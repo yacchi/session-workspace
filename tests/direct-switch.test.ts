@@ -36,6 +36,7 @@ import {
 import { parseIni } from "../src/domain/ini";
 import {
   extractIdentitySlotKey,
+  SINGLE_CONSOLE_SESSION_KEY,
   sessionInstanceRef,
   type AwsSessionSnapshot,
   type ObservedIdentity,
@@ -521,6 +522,35 @@ describe("Direct switch from the popup", () => {
     expect(
       evaluateDirectSwitch(graph, "working", [declared, sibling], open, true),
     ).toMatchObject({ preferredSourceSlotKey: declared.identitySlotKey });
+  });
+
+  it("takes the labelled session as the source when a stale unlabelled tab shows the same identity", () => {
+    const graph = active();
+    const identity: ObservedIdentity = {
+      accountId: "111111111111",
+      accountName: null,
+      principal: "arn:aws:iam::111111111111:role/MainRole",
+    };
+    const labelled: AwsSessionRecord = {
+      ...baseRecord,
+      identitySlotKey: "console.aws.amazon.com|111111111111-declared",
+      identity,
+    };
+    const unlabelled: AwsSessionRecord = {
+      ...labelled,
+      identitySlotKey: SINGLE_CONSOLE_SESSION_KEY,
+    };
+    const open = new Set([
+      labelled.identitySlotKey,
+      unlabelled.identitySlotKey,
+    ]);
+
+    expect(
+      evaluateDirectSwitch(graph, "working", [unlabelled, labelled], open),
+    ).toMatchObject({
+      sourceChoice: "declared-source",
+      preferredSourceSlotKey: labelled.identitySlotKey,
+    });
   });
 
   // Two candidates is a question this cannot answer. Acting as one of the

@@ -9,6 +9,7 @@ import {
   type IdentitySlotKey,
   type ObservedIdentity,
   identifiedProfileName,
+  isSingleSessionKey,
 } from "../domain/session";
 import { identityCenterRoot } from "../domain/issuing-connection";
 import { sessionRouteOf, type SessionRoute } from "../domain/session-route";
@@ -106,10 +107,14 @@ export const evaluateDirectSwitch = (
   const target = active.graph.profilesByName[targetProfileName];
   if (!target) return null;
   const credentialSourceName = target.sourceProfileName ?? target.profileName;
+  const listedSlots = [...activeAwsSlotKeys].some(
+    (key) => !isSingleSessionKey(key),
+  );
   const open = records.filter(
     (record) =>
       record.status === "active" &&
-      activeAwsSlotKeys.has(record.identitySlotKey),
+      activeAwsSlotKeys.has(record.identitySlotKey) &&
+      !(listedSlots && isSingleSessionKey(record.identitySlotKey)),
   );
   const declaredSource = declaredSourceMatcherOf(
     active.graph.profilesByName,
