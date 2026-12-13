@@ -1078,6 +1078,7 @@ export class AwsSessionRegistry
       this.writeObservation(record, {
         ...advancedIncarnation(record, observedAt, "replaced"),
         status: "active",
+        ...(continuity.kind === "continuity-unknown" ? { sessionId } : {}),
       });
     if (continuity.consumed !== null)
       this.writeObservation(record, { pendingContinuityBoundary: null });

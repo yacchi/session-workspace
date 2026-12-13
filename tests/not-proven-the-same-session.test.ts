@@ -87,6 +87,34 @@ describe("a slot held again after AWS let it go", () => {
     ).toBe(2);
   });
 
+  it("keeps what the new session confirmed when AWS names it afterwards", () => {
+    const registry = new AwsSessionRegistry();
+    const key = slot("named-late");
+    registry.observe({ key, identity, observedAt: 1_000, sessionId: "s-old" });
+    registry.markEnded(key, 2_000);
+    registry.observe({ key, identity, observedAt: 3_000 });
+    registry.confirmTransition(
+      {
+        kind: "activation",
+        expected: { identitySlotKey: key, activationEpoch: 1 },
+      },
+      evidence("op-2", 3_100),
+      { requestedAt: 2_900, observedAt: 3_100 },
+    );
+
+    const named = registry.observe({
+      key,
+      identity,
+      observedAt: 4_000,
+      sessionId: "s-new",
+    });
+
+    expect(named.record.sessionId).toBe("s-new");
+    expect(named.record.activationEpoch).toBe(2);
+    expect(named.record.matchConfidence).toBe("confirmed");
+    expect(named.record.matchedProfileName).toBe("example-profile");
+  });
+
   it("is not fenced when AWS names it what it named before", () => {
     const registry = new AwsSessionRegistry();
     const key = slot("named");
