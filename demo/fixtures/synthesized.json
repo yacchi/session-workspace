@@ -1,0 +1,18 @@
+{
+  "note": "Hand-written, not recorded. A real press opens an AWS Console tab and answers only after the Console does, so it cannot be recorded without an AWS session. The demo answers as if the switch was submitted; the shim fills in targetProfileName and tells the host page.",
+  "messages": {
+    "START_DIRECT_SWITCH": {
+      "request": { "protocolVersion": 3, "type": "START_DIRECT_SWITCH", "payload": { "targetProfileName": "<pressed profile>" } },
+      "response": {
+        "protocolVersion": 3,
+        "ok": true,
+        "transition": {
+          "transitionId": "demo",
+          "state": "switch_submitted",
+          "targetProfileName": "<pressed profile>",
+          "openedConsoleTab": false
+        }
+      }
+    }
+  }
+}

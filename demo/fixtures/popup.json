@@ -1,0 +1,679 @@
+{
+  "recordedAt": "2026-12-13",
+  "messages": {
+    "GET_SESSION_VIEW": {
+      "request": {
+        "protocolVersion": 2,
+        "type": "GET_SESSION_VIEW",
+        "payload": {}
+      },
+      "response": {
+        "protocolVersion": 2,
+        "ok": true,
+        "sections": [
+          {
+            "kind": "locale",
+            "locale": "ja"
+          },
+          {
+            "kind": "sessions",
+            "rows": []
+          },
+          {
+            "kind": "recoveries",
+            "rows": []
+          },
+          {
+            "kind": "actions",
+            "rows": []
+          }
+        ]
+      }
+    },
+    "GET_ACTIVE_CONFIGURATION": {
+      "request": {
+        "protocolVersion": 1,
+        "type": "GET_ACTIVE_CONFIGURATION",
+        "payload": {}
+      },
+      "response": {
+        "protocolVersion": 1,
+        "ok": true,
+        "active": {
+          "schemaVersion": 1,
+          "rawIni": "[profile corp-identity]\naws_account_id = 210987654321\naws_account_alias = corp-identity\nrole_name_display = corp-identity\nsws_source = manual\n\n[profile prod-readonly]\nrole_arn = arn:aws:iam::111122223333:role/ReadOnly\nsource_profile = corp-identity\naws_account_alias = acme-prod\ncolor = d13212\nregion = us-east-1\nsws_tags = prod\naws_account_name = prod\nrole_name_display = 111122223333 / prod-readonly\nsws_source = manual\n\n[profile prod-admin]\nrole_arn = arn:aws:iam::111122223333:role/Administrator\nsource_profile = corp-identity\naws_account_alias = acme-prod\ncolor = d13212\nregion = us-east-1\nsws_tags = prod, admin\naws_account_name = prod\nrole_name_display = 111122223333 / prod-admin\nsws_source = manual\n\n[profile staging-developer]\nrole_arn = arn:aws:iam::444455556666:role/Developer\nsource_profile = corp-identity\naws_account_alias = acme-staging\ncolor = ff9900\nregion = ap-northeast-1\nsws_tags = staging\nrole_name_display = 444455556666 / staging-developer\nsws_source = manual\n\n[profile dev-developer]\nrole_arn = arn:aws:iam::777788889999:role/Developer\nsource_profile = corp-identity\naws_account_alias = acme-dev\ncolor = 1d8102\nregion = ap-northeast-1\nsws_tags = dev\naws_account_name = dev\nrole_name_display = 777788889999 / dev-developer\nsws_source = manual\n\n[profile dev-admin]\nrole_arn = arn:aws:iam::777788889999:role/Administrator\nsource_profile = corp-identity\naws_account_alias = acme-dev\ncolor = 1d8102\nregion = ap-northeast-1\nsws_tags = dev, admin\naws_account_name = dev\nrole_name_display = 777788889999 / dev-admin\nsws_source = manual\n\n[profile data-analyst]\nrole_arn = arn:aws:iam::123456789012:role/DataAnalyst\nsource_profile = corp-identity\naws_account_alias = acme-data\ncolor = 0073bb\nregion = us-west-2\nsws_tags = data\nrole_name_display = 123456789012 / data-analyst\nsws_source = manual\n\n[profile security-audit]\nrole_arn = arn:aws:iam::999988887777:role/SecurityAudit\nsource_profile = corp-identity\naws_account_alias = acme-security\ncolor = 8c4fff\nregion = us-east-1\nsws_tags = security, readonly\nrole_name_display = 999988887777 / security-audit\nsws_source = manual\n\n[profile sandbox-admin]\nrole_arn = arn:aws:iam::333344445555:role/Administrator\nsource_profile = corp-identity\naws_account_alias = acme-sandbox\ncolor = 879596\nregion = ap-northeast-1\nsws_tags = sandbox, admin\nrole_name_display = 333344445555 / sandbox-admin\nsws_source = manual\n\n[profile billing-viewer]\nrole_arn = arn:aws:iam::210987654321:role/BillingViewer\nsource_profile = corp-identity\naws_account_alias = corp-identity\ncolor = 545b64\nregion = us-east-1\nsws_tags = billing, readonly\nrole_name_display = 210987654321 / billing-viewer\nsws_source = manual\n",
+          "revision": 2,
+          "graph": {
+            "profilesByName": {
+              "corp-identity": {
+                "profileName": "corp-identity",
+                "accountRef": "210987654321",
+                "roleName": "",
+                "displayName": "corp-identity",
+                "sourceProfileName": null,
+                "sourceIdentityMatcher": {
+                  "accountRef": "210987654321",
+                  "roleName": null
+                },
+                "targetRoleName": null,
+                "region": null,
+                "color": null,
+                "colorTag": null,
+                "image": null,
+                "arwAutoRenew": false,
+                "arwSource": "manual",
+                "arwPriority": null,
+                "priorityTag": null,
+                "tags": [],
+                "accountName": null,
+                "usable": false,
+                "identityCenter": false,
+                "identityCenterBase": null,
+                "roleSessionName": null,
+                "diagnostics": []
+              },
+              "prod-readonly": {
+                "profileName": "prod-readonly",
+                "accountRef": "111122223333",
+                "roleName": "ReadOnly",
+                "displayName": "111122223333 / prod-readonly",
+                "sourceProfileName": "corp-identity",
+                "sourceIdentityMatcher": {
+                  "accountRef": "210987654321",
+                  "roleName": null
+                },
+                "targetRoleName": "ReadOnly",
+                "region": "us-east-1",
+                "color": "#d13212",
+                "colorTag": null,
+                "image": null,
+                "arwAutoRenew": false,
+                "arwSource": "manual",
+                "arwPriority": null,
+                "priorityTag": null,
+                "tags": [
+                  "prod"
+                ],
+                "accountName": "prod",
+                "usable": true,
+                "identityCenter": false,
+                "identityCenterBase": null,
+                "roleSessionName": null,
+                "diagnostics": []
+              },
+              "prod-admin": {
+                "profileName": "prod-admin",
+                "accountRef": "111122223333",
+                "roleName": "Administrator",
+                "displayName": "111122223333 / prod-admin",
+                "sourceProfileName": "corp-identity",
+                "sourceIdentityMatcher": {
+                  "accountRef": "210987654321",
+                  "roleName": null
+                },
+                "targetRoleName": "Administrator",
+                "region": "us-east-1",
+                "color": "#d13212",
+                "colorTag": null,
+                "image": null,
+                "arwAutoRenew": false,
+                "arwSource": "manual",
+                "arwPriority": null,
+                "priorityTag": null,
+                "tags": [
+                  "prod",
+                  "admin"
+                ],
+                "accountName": "prod",
+                "usable": true,
+                "identityCenter": false,
+                "identityCenterBase": null,
+                "roleSessionName": null,
+                "diagnostics": []
+              },
+              "staging-developer": {
+                "profileName": "staging-developer",
+                "accountRef": "444455556666",
+                "roleName": "Developer",
+                "displayName": "444455556666 / staging-developer",
+                "sourceProfileName": "corp-identity",
+                "sourceIdentityMatcher": {
+                  "accountRef": "210987654321",
+                  "roleName": null
+                },
+                "targetRoleName": "Developer",
+                "region": "ap-northeast-1",
+                "color": "#ff9900",
+                "colorTag": null,
+                "image": null,
+                "arwAutoRenew": false,
+                "arwSource": "manual",
+                "arwPriority": null,
+                "priorityTag": null,
+                "tags": [
+                  "staging"
+                ],
+                "accountName": null,
+                "usable": true,
+                "identityCenter": false,
+                "identityCenterBase": null,
+                "roleSessionName": null,
+                "diagnostics": []
+              },
+              "dev-developer": {
+                "profileName": "dev-developer",
+                "accountRef": "777788889999",
+                "roleName": "Developer",
+                "displayName": "777788889999 / dev-developer",
+                "sourceProfileName": "corp-identity",
+                "sourceIdentityMatcher": {
+                  "accountRef": "210987654321",
+                  "roleName": null
+                },
+                "targetRoleName": "Developer",
+                "region": "ap-northeast-1",
+                "color": "#1d8102",
+                "colorTag": null,
+                "image": null,
+                "arwAutoRenew": false,
+                "arwSource": "manual",
+                "arwPriority": null,
+                "priorityTag": null,
+                "tags": [
+                  "dev"
+                ],
+                "accountName": "dev",
+                "usable": true,
+                "identityCenter": false,
+                "identityCenterBase": null,
+                "roleSessionName": null,
+                "diagnostics": []
+              },
+              "dev-admin": {
+                "profileName": "dev-admin",
+                "accountRef": "777788889999",
+                "roleName": "Administrator",
+                "displayName": "777788889999 / dev-admin",
+                "sourceProfileName": "corp-identity",
+                "sourceIdentityMatcher": {
+                  "accountRef": "210987654321",
+                  "roleName": null
+                },
+                "targetRoleName": "Administrator",
+                "region": "ap-northeast-1",
+                "color": "#1d8102",
+                "colorTag": null,
+                "image": null,
+                "arwAutoRenew": false,
+                "arwSource": "manual",
+                "arwPriority": null,
+                "priorityTag": null,
+                "tags": [
+                  "dev",
+                  "admin"
+                ],
+                "accountName": "dev",
+                "usable": true,
+                "identityCenter": false,
+                "identityCenterBase": null,
+                "roleSessionName": null,
+                "diagnostics": []
+              },
+              "data-analyst": {
+                "profileName": "data-analyst",
+                "accountRef": "123456789012",
+                "roleName": "DataAnalyst",
+                "displayName": "123456789012 / data-analyst",
+                "sourceProfileName": "corp-identity",
+                "sourceIdentityMatcher": {
+                  "accountRef": "210987654321",
+                  "roleName": null
+                },
+                "targetRoleName": "DataAnalyst",
+                "region": "us-west-2",
+                "color": "#0073bb",
+                "colorTag": null,
+                "image": null,
+                "arwAutoRenew": false,
+                "arwSource": "manual",
+                "arwPriority": null,
+                "priorityTag": null,
+                "tags": [
+                  "data"
+                ],
+                "accountName": null,
+                "usable": true,
+                "identityCenter": false,
+                "identityCenterBase": null,
+                "roleSessionName": null,
+                "diagnostics": []
+              },
+              "security-audit": {
+                "profileName": "security-audit",
+                "accountRef": "999988887777",
+                "roleName": "SecurityAudit",
+                "displayName": "999988887777 / security-audit",
+                "sourceProfileName": "corp-identity",
+                "sourceIdentityMatcher": {
+                  "accountRef": "210987654321",
+                  "roleName": null
+                },
+                "targetRoleName": "SecurityAudit",
+                "region": "us-east-1",
+                "color": "#8c4fff",
+                "colorTag": null,
+                "image": null,
+                "arwAutoRenew": false,
+                "arwSource": "manual",
+                "arwPriority": null,
+                "priorityTag": null,
+                "tags": [
+                  "security",
+                  "readonly"
+                ],
+                "accountName": null,
+                "usable": true,
+                "identityCenter": false,
+                "identityCenterBase": null,
+                "roleSessionName": null,
+                "diagnostics": []
+              },
+              "sandbox-admin": {
+                "profileName": "sandbox-admin",
+                "accountRef": "333344445555",
+                "roleName": "Administrator",
+                "displayName": "333344445555 / sandbox-admin",
+                "sourceProfileName": "corp-identity",
+                "sourceIdentityMatcher": {
+                  "accountRef": "210987654321",
+                  "roleName": null
+                },
+                "targetRoleName": "Administrator",
+                "region": "ap-northeast-1",
+                "color": "#879596",
+                "colorTag": null,
+                "image": null,
+                "arwAutoRenew": false,
+                "arwSource": "manual",
+                "arwPriority": null,
+                "priorityTag": null,
+                "tags": [
+                  "sandbox",
+                  "admin"
+                ],
+                "accountName": null,
+                "usable": true,
+                "identityCenter": false,
+                "identityCenterBase": null,
+                "roleSessionName": null,
+                "diagnostics": []
+              },
+              "billing-viewer": {
+                "profileName": "billing-viewer",
+                "accountRef": "210987654321",
+                "roleName": "BillingViewer",
+                "displayName": "210987654321 / billing-viewer",
+                "sourceProfileName": "corp-identity",
+                "sourceIdentityMatcher": {
+                  "accountRef": "210987654321",
+                  "roleName": null
+                },
+                "targetRoleName": "BillingViewer",
+                "region": "us-east-1",
+                "color": "#545b64",
+                "colorTag": null,
+                "image": null,
+                "arwAutoRenew": false,
+                "arwSource": "manual",
+                "arwPriority": null,
+                "priorityTag": null,
+                "tags": [
+                  "billing",
+                  "readonly"
+                ],
+                "accountName": null,
+                "usable": true,
+                "identityCenter": false,
+                "identityCenterBase": null,
+                "roleSessionName": null,
+                "diagnostics": []
+              }
+            },
+            "entryProfileNames": [
+              "prod-readonly",
+              "prod-admin",
+              "staging-developer",
+              "dev-developer",
+              "dev-admin",
+              "data-analyst",
+              "security-audit",
+              "sandbox-admin",
+              "billing-viewer"
+            ],
+            "dependencyGraph": {
+              "nodeNames": [
+                "billing-viewer",
+                "corp-identity",
+                "data-analyst",
+                "dev-admin",
+                "dev-developer",
+                "prod-admin",
+                "prod-readonly",
+                "sandbox-admin",
+                "security-audit",
+                "staging-developer"
+              ],
+              "edges": [
+                {
+                  "profileName": "billing-viewer",
+                  "sourceProfileName": "corp-identity"
+                },
+                {
+                  "profileName": "data-analyst",
+                  "sourceProfileName": "corp-identity"
+                },
+                {
+                  "profileName": "dev-admin",
+                  "sourceProfileName": "corp-identity"
+                },
+                {
+                  "profileName": "dev-developer",
+                  "sourceProfileName": "corp-identity"
+                },
+                {
+                  "profileName": "prod-admin",
+                  "sourceProfileName": "corp-identity"
+                },
+                {
+                  "profileName": "prod-readonly",
+                  "sourceProfileName": "corp-identity"
+                },
+                {
+                  "profileName": "sandbox-admin",
+                  "sourceProfileName": "corp-identity"
+                },
+                {
+                  "profileName": "security-audit",
+                  "sourceProfileName": "corp-identity"
+                },
+                {
+                  "profileName": "staging-developer",
+                  "sourceProfileName": "corp-identity"
+                }
+              ],
+              "chainsByProfile": {
+                "billing-viewer": {
+                  "profileName": "billing-viewer",
+                  "chain": [
+                    "corp-identity",
+                    "billing-viewer"
+                  ],
+                  "hopCount": 1,
+                  "rootProfileName": "corp-identity",
+                  "reachable": true,
+                  "brokenLinkProfileName": null,
+                  "brokenLinkReason": null,
+                  "cyclic": false
+                },
+                "corp-identity": {
+                  "profileName": "corp-identity",
+                  "chain": [
+                    "corp-identity"
+                  ],
+                  "hopCount": 0,
+                  "rootProfileName": "corp-identity",
+                  "reachable": true,
+                  "brokenLinkProfileName": null,
+                  "brokenLinkReason": null,
+                  "cyclic": false
+                },
+                "data-analyst": {
+                  "profileName": "data-analyst",
+                  "chain": [
+                    "corp-identity",
+                    "data-analyst"
+                  ],
+                  "hopCount": 1,
+                  "rootProfileName": "corp-identity",
+                  "reachable": true,
+                  "brokenLinkProfileName": null,
+                  "brokenLinkReason": null,
+                  "cyclic": false
+                },
+                "dev-admin": {
+                  "profileName": "dev-admin",
+                  "chain": [
+                    "corp-identity",
+                    "dev-admin"
+                  ],
+                  "hopCount": 1,
+                  "rootProfileName": "corp-identity",
+                  "reachable": true,
+                  "brokenLinkProfileName": null,
+                  "brokenLinkReason": null,
+                  "cyclic": false
+                },
+                "dev-developer": {
+                  "profileName": "dev-developer",
+                  "chain": [
+                    "corp-identity",
+                    "dev-developer"
+                  ],
+                  "hopCount": 1,
+                  "rootProfileName": "corp-identity",
+                  "reachable": true,
+                  "brokenLinkProfileName": null,
+                  "brokenLinkReason": null,
+                  "cyclic": false
+                },
+                "prod-admin": {
+                  "profileName": "prod-admin",
+                  "chain": [
+                    "corp-identity",
+                    "prod-admin"
+                  ],
+                  "hopCount": 1,
+                  "rootProfileName": "corp-identity",
+                  "reachable": true,
+                  "brokenLinkProfileName": null,
+                  "brokenLinkReason": null,
+                  "cyclic": false
+                },
+                "prod-readonly": {
+                  "profileName": "prod-readonly",
+                  "chain": [
+                    "corp-identity",
+                    "prod-readonly"
+                  ],
+                  "hopCount": 1,
+                  "rootProfileName": "corp-identity",
+                  "reachable": true,
+                  "brokenLinkProfileName": null,
+                  "brokenLinkReason": null,
+                  "cyclic": false
+                },
+                "sandbox-admin": {
+                  "profileName": "sandbox-admin",
+                  "chain": [
+                    "corp-identity",
+                    "sandbox-admin"
+                  ],
+                  "hopCount": 1,
+                  "rootProfileName": "corp-identity",
+                  "reachable": true,
+                  "brokenLinkProfileName": null,
+                  "brokenLinkReason": null,
+                  "cyclic": false
+                },
+                "security-audit": {
+                  "profileName": "security-audit",
+                  "chain": [
+                    "corp-identity",
+                    "security-audit"
+                  ],
+                  "hopCount": 1,
+                  "rootProfileName": "corp-identity",
+                  "reachable": true,
+                  "brokenLinkProfileName": null,
+                  "brokenLinkReason": null,
+                  "cyclic": false
+                },
+                "staging-developer": {
+                  "profileName": "staging-developer",
+                  "chain": [
+                    "corp-identity",
+                    "staging-developer"
+                  ],
+                  "hopCount": 1,
+                  "rootProfileName": "corp-identity",
+                  "reachable": true,
+                  "brokenLinkProfileName": null,
+                  "brokenLinkReason": null,
+                  "cyclic": false
+                }
+              },
+              "descendantsByProfile": {
+                "billing-viewer": [],
+                "corp-identity": [
+                  "billing-viewer",
+                  "data-analyst",
+                  "dev-admin",
+                  "dev-developer",
+                  "prod-admin",
+                  "prod-readonly",
+                  "sandbox-admin",
+                  "security-audit",
+                  "staging-developer"
+                ],
+                "data-analyst": [],
+                "dev-admin": [],
+                "dev-developer": [],
+                "prod-admin": [],
+                "prod-readonly": [],
+                "sandbox-admin": [],
+                "security-audit": [],
+                "staging-developer": []
+              },
+              "cyclicProfileNames": []
+            },
+            "diagnostics": []
+          },
+          "diagnostics": []
+        }
+      }
+    },
+    "GET_PROVIDER_STATUS": {
+      "request": {
+        "protocolVersion": 1,
+        "type": "GET_PROVIDER_STATUS",
+        "payload": {}
+      },
+      "response": {
+        "protocolVersion": 1,
+        "ok": true,
+        "code": null,
+        "status": {
+          "schemaVersion": 1,
+          "phase": "idle",
+          "providerId": null,
+          "operation": null,
+          "candidate": null,
+          "failureCode": null
+        },
+        "settings": {
+          "schemaVersion": 2,
+          "providers": []
+        },
+        "auth": null,
+        "auths": [],
+        "refreshes": [],
+        "diagnostics": null,
+        "configurationDiagnostics": null
+      }
+    },
+    "GET_SESSION_WORKSPACE": {
+      "request": {
+        "protocolVersion": 2,
+        "type": "GET_SESSION_WORKSPACE",
+        "payload": {}
+      },
+      "response": {
+        "protocolVersion": 2,
+        "ok": true,
+        "workspace": {
+          "canReturnToBasis": false,
+          "awsReportedSessionCount": null,
+          "observedTabCount": 0,
+          "trackedSessionCount": 0,
+          "multiSessionState": "unknown",
+          "canAddIdentity": null,
+          "capacity": "unknown",
+          "sessions": []
+        }
+      }
+    }
+  },
+  "storage": {
+    "local": {
+      "settings.ui": {
+        "autoRefreshIntervalMinutes": 0,
+        "consoleEnhancements": {
+          "headerTint": true,
+          "japaneseMenuFit": false,
+          "quietSignOut": true,
+          "renewalNotice": true,
+          "resumePrompt": true,
+          "sessionChooserNames": true,
+          "signedOutDialogGuard": true,
+          "tabGrouping": false
+        },
+        "effectiveColumns": [
+          "profile",
+          "display",
+          "target",
+          "account",
+          "color",
+          "tags",
+          "origin",
+          "renew",
+          "uses",
+          "usable"
+        ],
+        "lifecycleAutomationEnabled": true,
+        "locale": "system",
+        "profileOrder": "name",
+        "renewBeforeMinutes": 10,
+        "renewalNoticeSeconds": 8,
+        "sameAccountEntry": "ask",
+        "sameAccountSwitching": true,
+        "schemaVersion": 1,
+        "tagRules": [
+          {
+            "listed": "always",
+            "tag": "prod"
+          },
+          {
+            "listed": "always",
+            "tag": "staging"
+          },
+          {
+            "listed": "always",
+            "tag": "dev"
+          },
+          {
+            "listed": "always",
+            "tag": "admin"
+          },
+          {
+            "listed": "always",
+            "tag": "sandbox"
+          }
+        ],
+        "theme": "system"
+      }
+    },
+    "sync": {},
+    "session": {}
+  },
+  "permissions": []
+}
