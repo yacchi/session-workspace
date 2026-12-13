@@ -237,6 +237,7 @@ const boot = async (options: {
       );
     });
   return {
+    aws,
     main,
     walk,
     iconOf,
@@ -406,5 +407,19 @@ describe("a quiet sign-out stranded before its answer was read", () => {
       ?.rows as Array<{ status: string }>;
     expect(rows.filter((row) => row.status === "active")).toEqual([]);
     expect(booted.pendingOperations()).toBe(0);
+  }, 30_000);
+});
+
+describe("a session AWS no longer lists when the popup opens", () => {
+  it("is not offered among the open sessions", async () => {
+    const booted = await boot({ logoutDropsSession: false });
+    booted.aws.sessions = [];
+    SHARED_SESSION_LISTING.forget();
+
+    const view = await booted.ask("GET_SESSION_VIEW", {});
+    const rows = view.sections?.find((s) => s.kind === "sessions")
+      ?.rows as Array<{ status: string }>;
+
+    expect(rows.filter((row) => row.status === "active")).toEqual([]);
   }, 30_000);
 });

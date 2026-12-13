@@ -2768,9 +2768,10 @@ export const registerMessageRouter = (
         const origin: RequestOrigin = await readRequestOrigin(request.windowId);
         if (request.type === "GET_SESSION_VIEW") {
           await lifecycle.settleStrandedQuietSignOuts().catch(() => undefined);
-          const view = await sessions.serialize(() =>
-            lifecycle.sessionView(viewContext, origin),
-          );
+          const view = await sessions.serialize(async () => {
+            await observeSessionListing(sessions, service).catch(() => false);
+            return lifecycle.sessionView(viewContext, origin);
+          });
           return {
             protocolVersion: SESSION_VIEW_PROTOCOL_VERSION,
             requestId: request.requestId,
