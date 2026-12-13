@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Session Workspace for AWS"
+  },
+  "extShortName": {
+    "message": "Session Workspace"
+  },
+  "extDescription": {
+    "message": "AWS のロールを切り替え、複数の AWS Console セッションを並べて使えます。IAM Identity Center に対応し、AESR 形式の INI も読めます。"
+  }
+}

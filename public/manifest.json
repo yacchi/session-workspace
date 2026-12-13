@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Session Workspace for AWS",
-  "short_name": "Session Workspace",
+  "name": "__MSG_extName__",
+  "short_name": "__MSG_extShortName__",
   "version": "0.1.0",
   "minimum_chrome_version": "127",
-  "description": "Switch AWS roles and keep multiple AWS Console sessions side by side. Works with IAM Identity Center and reads AESR-format INI.",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
