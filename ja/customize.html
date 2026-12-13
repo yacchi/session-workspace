@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一覧を整える · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/customize.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/customize.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/customize.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/customize.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/customize.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/customize.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/customize.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/customize.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/customize.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html">Provider</a><a href="customize.html" aria-current="page">一覧を整える</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="privacy.html">プライバシー</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../customize.html">English</option><option value="../de/customize.html">Deutsch</option><option value="../es/customize.html">Español</option><option value="../fr/customize.html">Français</option><option value="../ja/customize.html" selected>日本語</option><option value="../ko/customize.html">한국어</option><option value="../pt-BR/customize.html">Português (Brasil)</option><option value="../zh-CN/customize.html">简体中文</option><option value="../zh-TW/customize.html">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome に追加</a>
+  </div>
+</header>
+<main class="page-customize">
+<h1 id="_1">一覧を整える</h1>
+<h2 id="_2">タグ</h2>
+<p>タグは Profile を分類します。タグ自体は何もしません。設定ページの<strong>タグ</strong>にある規則が、そのタグの働きを決めます。拡張機能がロール名やアカウント名からタグを推測することはありません。</p>
+<h3 id="_3">タグの書き方</h3>
+<ul>
+<li>INI では <code>sws_tags</code> にカンマ区切りで書きます。タグは小文字の英字、数字、<code>.</code>、<code>_</code>、<code>-</code> からなる 1 〜 32 文字で、先頭は英字か数字です。無効なタグは警告つきで捨てられ、残るのは最大 16 個です。</li>
+<li>スクリプトでは <code>arw.tag(tag, match)</code> が、<code>match</code> で選んだ各 Profile にタグを付けます。<code>match</code> には、Profile 名、名前に対して試す RegExp、Profile を受け取る関数のいずれかを渡せます。ほかの行が付けたタグは残ります。</li>
+</ul>
+<h3 id="_4">タグの規則</h3>
+<p><strong>タグ</strong>のセクションには、タグごとに 1 つ、最大 32 個の規則があります。Profile が持っているタグも一覧され、そこから規則を追加できます。規則には次の項目があります。</p>
+<ul>
+<li><strong>一覧への出し方</strong>: <strong>いつも一覧に出す</strong>（既定）か<strong>検索したときだけ出す</strong>。検索したときだけ出すタグを持つ Profile は、検索するかそのタグを選ぶまで popup に出ません。</li>
+<li><strong>色</strong>: そのタグを持ち、自分の <code>color</code> を持たない Profile に使います。</li>
+<li><strong>並び順の重み</strong>: popup の並び順が <strong>sws_priority 順</strong>のとき、<code>sws_priority</code>（−1000000 〜 1000000）として使われます。</li>
+</ul>
+<p>規則は上から順に読まれ、複数が当てはまるときは上のものが優先されます。Profile 自身の <code>color</code> と <code>sws_priority</code> は、どの規則よりも優先されます。</p>
+<p>popup では、規則のあるタグごとにボタンが出ます。押すとそのタグを持つ Profile だけが並び、もう一度押すと絞り込みが解除されます。</p>
+<p><img alt="タグで絞る" src="../assets/img/ja/shot-2.png" /></p>
+<h2 id="_5">スクリプト</h2>
+<p>すべての Source は 1 本の JavaScript のスクリプトを通って Profile になります。名前、色、タグ、絞り込みはすべてここで決まります。既定のスクリプトがインストールされていて、触る必要はありません。変えたいときは<strong>スクリプト</strong>で編集し、<strong>保存せずに試す</strong>を押して、実際の設定での結果を先に確かめます。</p>
+<p><img alt="スクリプトと試し実行" src="../assets/img/ja/shot-3.png" /></p>
+<p>型は <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> にあり、エディターの横にも表示されます。このファイルをスクリプトの隣に置いておくと、お使いのエディターが検査してくれます。</p>
+<h3 id="popup">popup を整える</h3>
+<p><code>pipeline</code> のほかに、スクリプトは 2 つの省略できる関数を宣言できます。</p>
+<ul>
+<li><code>controls(context)</code> は、popup の左の欄に出すトグルとセレクトを最大 6 個返します。その状態はこのブラウザにだけ保存されます。</li>
+<li><code>visibleProfiles(profiles, context)</code> は、一覧に出す Profile を順番どおりに返します。context には、コントロールの状態、手前のタブのアカウント、開いているセッション、いま開ける名前が入っています。</li>
+</ul>
+<p>呼び出しごとの制限時間は 500 ms です。関数が例外を投げたり、別のものを返したり、遅すぎたりしたときは、その開き方に限って popup が既定の一覧を表示します。</p>
+<pre><code class="language-js">function controls(context) {
+  return [
+    { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
+  ];
+}
+
+function visibleProfiles(profiles, context) {
+  return profiles
+    .filter((p) =&gt; context.controls.showArchive || !p.tags.includes(&quot;archive&quot;))
+    .map((p) =&gt; p.name);
+}
+
+const pipeline = [
+  arw.tag(&quot;archive&quot;, /^legacy-/),
+];
+</code></pre>
+<p>検索、タグのボタン、検索したときだけ出すタグ、手前のページのアカウントによる範囲指定は、このあとも popup が適用します。</p>
+<h2 id="_6">実際に使われる設定</h2>
+<p>設定ページの<strong>実際に使われる設定</strong>には、すべての Source とスクリプトを通ったあとの、実際に使われているすべての Profile が並びます。アカウント、ロール、色、タグ、出どころ、利用回数、いま開けるかどうかが分かります。ここに出ていない Profile は、どこにも使われていません。</p>
+<p><img alt="実際に使われる設定" src="../assets/img/ja/shot-4.png" /></p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">ソースコード</a> · <a href="privacy.html">プライバシー</a></p>
+  <p class="fine">これは独立したプロジェクトで、Amazon Web Services, Inc. およびその関連会社とは提携・後援・承認の関係にありません。AWS および AWS のサービス名は Amazon.com, Inc. またはその関連会社の商標です。</p>
+</footer>
+</body>
+</html>

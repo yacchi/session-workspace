@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provider · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/providers.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/providers.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/providers.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/providers.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/providers.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/providers.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/providers.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/providers.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/providers.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html" aria-current="page">Provider</a><a href="customize.html">一覧を整える</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="privacy.html">プライバシー</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../providers.html">English</option><option value="../de/providers.html">Deutsch</option><option value="../es/providers.html">Español</option><option value="../fr/providers.html">Français</option><option value="../ja/providers.html" selected>日本語</option><option value="../ko/providers.html">한국어</option><option value="../pt-BR/providers.html">Português (Brasil)</option><option value="../zh-CN/providers.html">简体中文</option><option value="../zh-TW/providers.html">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome に追加</a>
+  </div>
+</header>
+<main class="page-providers">
+<h1 id="provider">Provider</h1>
+<p>Provider は、Profile の取得元です。設定ページの <strong>Provider</strong> で追加します。有効な Provider と手動設定はすべて、まとめて<a href="customize.html">スクリプト</a>を通り、出てきたものが実際に使われる設定になります。</p>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>読むもの</th>
+<th>サインイン</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#iam-identity-center">IAM Identity Center</a></td>
+<td>割り当てられたアカウントとロール、S3 オブジェクト、またはその両方</td>
+<td>アクセスポータルのセッションを借りるか、OIDC</td>
+</tr>
+<tr>
+<td><a href="#native-local-service">ローカルサービス</a></td>
+<td>127.0.0.1 のエンドポイント</td>
+<td>なし</td>
+</tr>
+<tr>
+<td><a href="#aws-projects-builder-id">AWS のプロジェクト（Builder ID）</a></td>
+<td>このブラウザがサインインしているプロジェクト</td>
+<td>トークンなし</td>
+</tr>
+</tbody>
+</table>
+<p>拡張機能が Chrome にホストの許可を求めるのは、それを必要とする Provider を保存または接続したときだけです。ホストとそれぞれの用途は <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> に一覧があります。</p>
+<h2 id="iam-identity-center">IAM Identity Center</h2>
+<h3 id="_1">設定</h3>
+<p><strong>種別</strong>に <strong>IAM Identity Center</strong> を選び、次を入力します。</p>
+<ul>
+<li><strong>名前</strong>: 一覧に表示される名前です。Provider の名前を変えても、認可と取得済みのデータは残ります。</li>
+<li><strong>sso-session</strong>: 手動設定の <code>[sso-session …]</code> のセクションから選びます。start URL（<code>sso_start_url</code>）とリージョン（<code>sso_region</code>）はここから取られます。変えるには手動設定を変えてください。</li>
+<li><strong>接続の方式</strong>: <strong>ポータルのセッション</strong>（既定）か <strong>OIDC</strong>。後述します。</li>
+<li><strong>データソース</strong>: <strong>Identity Center API（アカウントとロールの一覧）</strong>、<strong>S3 オブジェクト</strong>、またはその両方。両方にすると、スクリプトはこの Provider から 2 つの Source を受け取ります。</li>
+<li><strong>S3 URI</strong>: <strong>S3 オブジェクト</strong>のときだけ。<code>s3://&lt;bucket&gt;/&lt;key&gt;</code> または <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>。</li>
+<li><strong>バケットのリージョン</strong>: <strong>S3 オブジェクト</strong>のときだけ。誤ったリージョンで保存すると、拡張機能はバケットの場所を知らせ、保存しません。</li>
+<li><strong>取得に使う profile</strong>: <strong>S3 オブジェクト</strong>のときだけ。手動設定の <code>[profile …]</code> を指定します。オブジェクトはその profile として読まれるので、連鎖の先にあるロールでも使えます。</li>
+</ul>
+<p>Provider の詳細では、start URL は AWS access portal へのリンクになります。</p>
+<h3 id="_2">ポータルのセッション（既定）</h3>
+<p>拡張機能は、ブラウザの AWS access portal のセッションを借ります。OIDC クライアントもトークンも持たず、認証情報も保持しません。ロールの認証情報は、使うたびに読み直されます。</p>
+<ul>
+<li>start URL は app.aws の形でなければなりません。<code>https://ssoins-….portal.&lt;region&gt;.app.aws</code> です。<code>~/.aws/config</code> の <code>sso_start_url</code> か、IAM Identity Center のコンソールで確認できます。<code>awsapps.com</code> の start URL では OIDC を使ってください。</li>
+<li><strong>Connect</strong> は、ポータルのホストへの許可を一度だけ求めます。</li>
+<li>あなたが始めた操作（Connect、ロールを押す、<strong>Fetch</strong>）でポータルのセッションが見つからないと、access portal が小さな窓で開きます。そこでサインインすると窓は自動で閉じ、操作が続きます。</li>
+<li>タイマーによる更新が、その窓を開くことはありません。</li>
+<li>ポータルのセッションの残り時間は、設定ページに表示されます。期限が近いときは popup にも表示されます。</li>
+<li>ポータル自身の API が想定どおりに応答しなくなったときは、設定ページに OIDC への一時的な切り替えが出ます。どちらに切り替えるかは、常にあなたが選びます。</li>
+</ul>
+<p>外部の SAML ID プロバイダーを使う場合、app.aws のポータルは IdP に ACS URL <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code> を送ります。IdP の SAML アプリケーションに <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code> しかないと、IdP での認証が済んだあとに AWS がサインインを拒否します。IdP 側に ACS URL を追加するか、<code>awsapps.com</code> の start URL と OIDC を使ってください。</p>
+<h3 id="oidc">OIDC</h3>
+<ol>
+<li>設定ページで <strong>Connect</strong> を押します。初回は、Chrome が S3 と IAM Identity Center のホスト、そしてサインインのリダイレクトを受け取る <code>http://127.0.0.1/*</code> の許可を求めます。許可してください。</li>
+<li>AWS のサインインが小さな窓で開きます。サインインしてアクセスを許可します。窓を閉じるとキャンセルになります。</li>
+<li>設定ページが結果を表示します。<strong>Fetch</strong> を押します。</li>
+</ol>
+<p>拡張機能が保持するのは、クライアント登録と約 1 時間有効なアクセストークンだけで、どちらもセッションのメモリにあります。リフレッシュトークンは保持しません。トークンが切れたら、次にあなたが始めた操作で承認の窓が開きます。IAM Identity Center または IdP のサインインが生きていれば窓は自動で閉じ、操作が続きます。タイマーによる更新が、その窓を開くことはありません。</p>
+<h3 id="_3">トラブルシューティング</h3>
+<p>設定ページの<strong>診断ログ</strong>には、各リクエストのエンドポイント、ステータス、所要時間と、取得した設定が拒否された理由が表示されます。連鎖を拡張機能の外で試すには、<a href="https://github.com/yacchi/session-workspace">ソースコード</a>の <code>scripts/probe-identity-center.ts</code> を使います。</p>
+<h2 id="_4"><span id="native-local-service"></span>ローカルサービス</h2>
+<p>自分のツール（たとえば <code>aws sso login</code> と小さなローカルサービス）が設定を管理しているときに使います。</p>
+<ol>
+<li><strong>Provider</strong> で<strong>ローカルサービス</strong>を選び、その URL を入力します。</li>
+<li><strong>Provider を保存</strong>を押し、続けて <strong>Connect</strong>（Chrome が <code>http://127.0.0.1/*</code> を尋ねます）、<strong>Fetch</strong> を押します。</li>
+</ol>
+<p>エンドポイントは次を満たす必要があります。</p>
+<ul>
+<li>正確に <code>http://127.0.0.1:&lt;port&gt;/&lt;path&gt;</code> で、<code>GET</code> のみ、リダイレクトなし</li>
+<li>設定を載せた <code>200</code>、または変更がないときの <code>304</code></li>
+<li>UTF-8 で、Content-Type は <code>text/plain</code>、<code>text/ini</code>、<code>text/x-ini</code>、<code>application/x-ini</code>、<code>application/json</code> のいずれか</li>
+<li>任意で、リビジョンのヘッダー <code>x-arw-revision: &lt;token&gt;</code></li>
+</ul>
+<p>出来上がった INI を返すことも、スクリプトが Profile に変えられるデータを返すこともできます。</p>
+<h2 id="aws-builder-id"><span id="aws-projects-builder-id"></span>AWS のプロジェクト（Builder ID）</h2>
+<p>Builder ID でサインインしているプロジェクトを、INI を書かずに Profile にします。</p>
+<ol>
+<li><strong>Provider</strong> で <strong>AWS のプロジェクト（Builder ID）</strong>を選びます。</li>
+<li>
+<p><strong>Provider を保存</strong>を押します。プロジェクトはすぐに一度取得されます。</p>
+</li>
+<li>
+<p>トークンは持ちません。ブラウザの AWS サインインで <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> を読みます。</p>
+</li>
+<li>各プロジェクトは、<code>aws_account_id</code>、<code>role_name</code>、<code>aws_account_name</code>、<code>sws_source = projects</code> を持つ Profile になります。ほかの Profile は <code>source_profile</code> でそのうちの 1 つにつなげられます。</li>
+<li>サインインしていないときは、Provider に <code>https://settings.aws.com/projects</code> への<strong>サインイン</strong>のリンクが出て、popup の状態行にもその旨が出ます。最後に取得したプロジェクトは、次に取得が成功するまで残ります。</li>
+</ol>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">ソースコード</a> · <a href="privacy.html">プライバシー</a></p>
+  <p class="fine">これは独立したプロジェクトで、Amazon Web Services, Inc. およびその関連会社とは提携・後援・承認の関係にありません。AWS および AWS のサービス名は Amazon.com, Inc. またはその関連会社の商標です。</p>
+</footer>
+</body>
+</html>

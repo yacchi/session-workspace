@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>はじめに · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/getting-started.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/getting-started.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/getting-started.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/getting-started.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/getting-started.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/getting-started.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/getting-started.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/getting-started.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/getting-started.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html" aria-current="page">はじめに</a><a href="providers.html">Provider</a><a href="customize.html">一覧を整える</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="privacy.html">プライバシー</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../getting-started.html">English</option><option value="../de/getting-started.html">Deutsch</option><option value="../es/getting-started.html">Español</option><option value="../fr/getting-started.html">Français</option><option value="../ja/getting-started.html" selected>日本語</option><option value="../ko/getting-started.html">한국어</option><option value="../pt-BR/getting-started.html">Português (Brasil)</option><option value="../zh-CN/getting-started.html">简体中文</option><option value="../zh-TW/getting-started.html">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome に追加</a>
+  </div>
+</header>
+<main class="page-getting-started">
+<h1 id="_1">はじめに</h1>
+<h2 id="1">1. インストール</h2>
+<p><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome ウェブストア</a>から拡張機能を追加します。Chrome 127 以降が必要です。</p>
+<p>自分でビルドする場合は、<a href="https://github.com/yacchi/session-workspace">ソースコード</a>を参照してください。<code>pnpm install</code>、<code>pnpm build</code> のあと、<code>chrome://extensions</code> で<strong>デベロッパー モード</strong>をオンにして <code>dist/</code> を読み込みます。</p>
+<h2 id="2-profile">2. 最初の Profile を追加する</h2>
+<p>いちばん手早いのは、INI を貼り付ける方法です。</p>
+<ol>
+<li>設定ページを開きます。拡張機能のアイコンを右クリックして<strong>オプション</strong>を選ぶか、popup の歯車を押します。</li>
+<li><strong>手動設定</strong>を開き、AWS config 形式の INI を貼り付けて<strong>設定を有効化</strong>を押します。</li>
+</ol>
+<pre><code class="language-ini">[profile base]
+aws_account_id = 111122223333
+
+[profile dev-admin]
+role_arn = arn:aws:iam::444455556666:role/Administrator
+source_profile = base
+color = 1d8102
+sws_tags = dev
+</code></pre>
+<p>AESR 形式の INI はそのまま貼り付けられます。IAM Identity Center や S3 などから Profile を読むには、<a href="providers.html">Provider</a> を追加します。</p>
+<h2 id="3">3. ロールを開く</h2>
+<p>ツールバーから popup を開き、Profile を押します。専用のタブに AWS Console のセッションとして開きます。検索は Profile、ロール、アカウントで行えます。並び順は、名前順、利用頻度順、<code>sws_priority</code> 順から選べます。</p>
+<p><img alt="popup" src="../assets/img/ja/shot-1.png" /></p>
+<h2 id="_2">設定ページ</h2>
+<table>
+<thead>
+<tr>
+<th>セクション</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一般</td>
+<td>配色、表示言語、Console のオプション、拡張機能に許可したホスト</td>
+</tr>
+<tr>
+<td>セッション</td>
+<td>拡張機能が把握している Console セッション</td>
+</tr>
+<tr>
+<td>Provider</td>
+<td>Profile の取得元</td>
+</tr>
+<tr>
+<td>手動設定</td>
+<td>貼り付けたり書いたりした INI</td>
+</tr>
+<tr>
+<td>スクリプト</td>
+<td>すべての Source を Profile に変換し、popup を整える JavaScript</td>
+</tr>
+<tr>
+<td>AI と設定する</td>
+<td>AI エージェントでの設定</td>
+</tr>
+<tr>
+<td>実際に使われる設定</td>
+<td>すべての Source とスクリプトを通ったあとの、実際に使われているすべての Profile</td>
+</tr>
+<tr>
+<td>タグ</td>
+<td>Profile のタグの規則</td>
+</tr>
+<tr>
+<td>設定の同期</td>
+<td>設定をこの端末だけに置くか、Chrome の同期に載せるか</td>
+</tr>
+<tr>
+<td>診断ログ</td>
+<td>取得やサインインに失敗したときの詳細</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="実際に使われる設定" src="../assets/img/ja/shot-4.png" /></p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">ソースコード</a> · <a href="privacy.html">プライバシー</a></p>
+  <p class="fine">これは独立したプロジェクトで、Amazon Web Services, Inc. およびその関連会社とは提携・後援・承認の関係にありません。AWS および AWS のサービス名は Amazon.com, Inc. またはその関連会社の商標です。</p>
+</footer>
+</body>
+</html>
