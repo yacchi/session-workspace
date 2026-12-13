@@ -459,13 +459,26 @@ export class ElevationCoordinator {
       if (this.sessions.getWorkspace()?.multiSessionState === "disabled")
         return this.refuse(targetProfileName, "MULTI_SESSION_DISABLED");
     }
-    const evaluated = evaluateDirectSwitch(
-      active,
-      targetProfileName,
-      this.sessions.records(),
-      this.sessions.visibleSlotKeys(),
-      await this.sameAccountSwitchingEnabled(),
-    );
+    const sameAccountFallback = await this.sameAccountSwitchingEnabled();
+    const evaluateNow = () =>
+      evaluateDirectSwitch(
+        active,
+        targetProfileName,
+        this.sessions.records(),
+        this.sessions.visibleSlotKeys(),
+        sameAccountFallback,
+      );
+    let evaluated = evaluateNow();
+    if (
+      evaluated?.canContinue &&
+      evaluated.route.entry === "chain" &&
+      !replaceSlotKey &&
+      evaluated.sourceChoice !== "declared-source" &&
+      this.browser.observeSessions
+    ) {
+      await this.browser.observeSessions();
+      evaluated = evaluateNow();
+    }
     if (!evaluated)
       return this.refuse(targetProfileName, "TARGET_NOT_CONFIGURED");
     if (!evaluated.canContinue)

@@ -291,7 +291,10 @@ describe("a chain-declared source posts from its declared source's slot", () => 
   });
 });
 
-const harness = (sessions: SessionService) => {
+const harness = (
+  sessions: SessionService,
+  observeSessions?: () => Promise<boolean>,
+) => {
   const calls = {
     resolved: [] as Array<{
       source: string | null;
@@ -309,6 +312,7 @@ const harness = (sessions: SessionService) => {
       return { tabId: 42, opened: false };
     },
     submitConsoleSwitch: async () => ({ ok: true, submittedAt: 120 }),
+    ...(observeSessions ? { observeSessions } : {}),
   };
   const coordinator = new ElevationCoordinator(
     new ConfigurationService({
@@ -410,5 +414,36 @@ describe("a chain-declared source posting, end to end", () => {
       "profile=hop-one route=chain+1 via=none",
     ]);
     expect(calls.resolved).toEqual([{ source: null, preferred: null }]);
+  });
+
+  it("looks at the session list again before posting from anything but the declared source", async () => {
+    const sessions = new SessionService();
+    observeOpen(
+      sessions,
+      { url: readerUrl, identity: reader.identity },
+      [],
+      [{ id: 7, url: readerUrl }],
+    );
+    const { coordinator, calls, diagnostics } = harness(sessions, async () => {
+      observeOpen(
+        sessions,
+        { url: readerUrl, identity: reader.identity },
+        [{ url: rootUrl, identity: rootOpen.identity }],
+        [
+          { id: 7, url: readerUrl },
+          { id: 8, url: rootUrl },
+        ],
+      );
+      return true;
+    });
+
+    await coordinator.startDirect("hop-one");
+
+    expect(postingDetails(diagnostics)).toEqual([
+      "profile=hop-one route=chain+1 via=declared-source",
+    ]);
+    expect(calls.resolved).toEqual([
+      { source: null, preferred: extractIdentitySlotKey(rootUrl) },
+    ]);
   });
 });
