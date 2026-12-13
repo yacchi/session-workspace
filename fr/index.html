@@ -12,43 +12,43 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./" aria-current="page">Accueil</a><a href="getting-started.html">Premiers pas</a><a href="providers.html">Providers</a><a href="customize.html">Façonner la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html">Confidentialité</a></nav>
+  <nav class="primary"><a href="./" aria-current="page">Accueil</a><a href="getting-started.html">Prise en main</a><a href="providers.html">Providers</a><a href="customize.html">Personnaliser la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html">Confidentialité</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../" data-lang="en">English</option><option value="../de/" data-lang="de">Deutsch</option><option value="../es/" data-lang="es">Español</option><option value="../fr/" data-lang="fr" selected>Français</option><option value="../ja/" data-lang="ja">日本語</option><option value="../ko/" data-lang="ko">한국어</option><option value="../pt-BR/" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/" data-lang="zh-CN">简体中文</option><option value="../zh-TW/" data-lang="zh-TW">繁體中文</option></select>
-    <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Auto</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
     <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a>
   </div>
 </header>
 <main class="page-index">
-<h1>Session Workspace for AWS</h1><p class="lead">Changez de rôle AWS dans la Console AWS et gardez plusieurs sessions de la Console côte à côte, chacune dans son propre groupe d'onglets.</p>
+<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">Une extension Chrome pour changer de rôle AWS dans l'AWS Console et garder plusieurs sessions Console ouvertes côte à côte, chacune dans son propre groupe d'onglets.</p>
 
-<p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a> <a class="button secondary" href="getting-started.html">Premiers pas</a></p>
+<p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a> <a class="button secondary" href="getting-started.html">Prise en main</a></p>
 
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup.png" alt="La popup liste tous les rôles que vous pouvez ouvrir" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup.png" alt="La popup liste tous les rôles que vous pouvez ouvrir" loading="lazy"></span></p>
-<h2 id="ce-quelle-fait">Ce qu'elle fait</h2>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup.png" alt="Popup de l&#x27;extension affichant les rôles AWS disponibles" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup.png" alt="Popup de l&#x27;extension affichant les rôles AWS disponibles" loading="lazy"></span></p>
+<h2 id="apercu">Aperçu</h2>
 <ul>
-<li><strong>Tous les rôles dans une seule popup.</strong> Les profils proviennent d'IAM Identity Center, d'un objet S3, d'un service local sur 127.0.0.1, des AWS projects de votre Builder ID, ou d'un INI que vous collez. Un INI au format AESR fonctionne tel quel.</li>
-<li><strong>Des sessions côte à côte.</strong> Un profil s'ouvre comme sa propre session de la Console AWS grâce à la connexion multi-session d'AWS, de sorte que la production et le développement peuvent rester ouverts en même temps.</li>
-<li><strong>Chaînes de rôles.</strong> Les chaînes <code>source_profile</code> sont suivies pour vous. Une session expirée est rouverte quand vous cliquez sur <strong>Resume</strong>.</li>
-<li><strong>Votre propre liste.</strong> Les tags, la recherche et un court script décident de ce que la popup affiche, de son nom et de sa couleur.</li>
-<li><strong>L'aide d'un agent IA.</strong> Un agent peut rédiger votre configuration et votre script. Rien ne change tant que vous ne l'adoptez pas.</li>
+<li>Charge les profils depuis IAM Identity Center, un objet S3, un service local sur <code>127.0.0.1</code>, des projets AWS Builder ID ou un fichier INI collé (les fichiers INI au format AESR fonctionnent sans modification).</li>
+<li>Ouvre chaque profil comme sa propre session AWS Console grâce à la connexion multi-session d'AWS, ce qui permet de garder production et développement ouverts en même temps.</li>
+<li>Suit automatiquement les chaînes de rôles <code>source_profile</code> et rouvre les sessions expirées quand vous cliquez sur <strong>Resume</strong>.</li>
+<li>Utilise des tags, la recherche et un court script pour contrôler les profils affichés dans le popup, ainsi que leurs noms et leurs couleurs.</li>
+<li>Permet éventuellement à un agent IA de rédiger votre configuration et votre script ; rien ne change tant que vous ne l'avez pas adopté.</li>
 </ul>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="Filtrer par tag et rechercher" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="Filtrer par tag et rechercher" loading="lazy"></span></p>
-<h2 id="pour-aller-plus-loin">Pour aller plus loin</h2>
+<h2 id="documentation">Documentation</h2>
 <ul>
-<li><a href="getting-started.html">Premiers pas</a> : installer, ajouter vos premiers profils, ouvrir un rôle.</li>
-<li><a href="providers.html">Providers</a> : IAM Identity Center, S3, un service local, AWS projects.</li>
-<li><a href="customize.html">Façonner la liste</a> : les tags, le script et les contrôles de la popup.</li>
+<li><a href="getting-started.html">Prise en main</a> : installer l'extension et ouvrir votre premier rôle</li>
+<li><a href="providers.html">Providers</a> : charger des profils depuis IAM Identity Center, S3, un service local ou des projets AWS</li>
+<li><a href="customize.html">Personnaliser la liste</a> : tags, script et contrôles du popup</li>
 <li><a href="ai.html">Configurer avec un agent IA</a></li>
-<li><a href="aesr.html">Passer d'AESR à Session Workspace</a></li>
+<li><a href="aesr.html">Migrer depuis AESR</a></li>
 <li><a href="privacy.html">Confidentialité</a></li>
 </ul>
-<h2 id="la-confidentialite-en-un-paragraphe">La confidentialité en un paragraphe</h2>
-<p>L'extension n'a pas de serveur propre et n'envoie rien à l'auteur, à des outils d'analyse ou à la publicité. Elle ne communique qu'avec AWS, avec le bucket S3 ou le service local que vous configurez, et avec 127.0.0.1. Elle ne conserve aucun identifiant de rôle ni aucun secret de longue durée. Voir <a href="privacy.html">Confidentialité</a> et le code source sur <a href="https://github.com/yacchi/session-workspace">GitHub</a>.</p>
+<h2 id="confidentialite">Confidentialité</h2>
+<p>L'extension n'a pas de serveur propre et n'envoie aucune donnée à l'auteur, ni à des services d'analyse ou de publicité. Elle se connecte uniquement à AWS, au bucket S3 ou au service local que vous configurez, et à 127.0.0.1. Les identifiants des rôles et les secrets de longue durée ne sont pas stockés. Les détails figurent dans la <a href="privacy.html">politique de confidentialité</a>, et le code source est sur <a href="https://github.com/yacchi/session-workspace">GitHub</a>.</p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Code source</a> · <a href="privacy.html">Confidentialité</a></p>
-  <p class="fine">Un projet indépendant, non affilié à Amazon Web Services, Inc. ni à ses sociétés affiliées, et ni parrainé ni approuvé par elles. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
+  <p class="fine">Projet indépendant, non affilié à Amazon Web Services, Inc. ou à ses sociétés affiliées, ni parrainé ou approuvé par celles-ci. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
 </footer>
 </body>
 </html>

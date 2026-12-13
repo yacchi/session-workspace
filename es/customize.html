@@ -12,44 +12,44 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Inicio</a><a href="getting-started.html">Primeros pasos</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Dar forma a la lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Desde AESR</a><a href="privacy.html">Privacidad</a></nav>
+  <nav class="primary"><a href="./">Inicio</a><a href="getting-started.html">Primeros pasos</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Personalizar la lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Desde AESR</a><a href="privacy.html">Privacidad</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../customize.html" data-lang="en">English</option><option value="../de/customize.html" data-lang="de">Deutsch</option><option value="../es/customize.html" data-lang="es" selected>Español</option><option value="../fr/customize.html" data-lang="fr">Français</option><option value="../ja/customize.html" data-lang="ja">日本語</option><option value="../ko/customize.html" data-lang="ko">한국어</option><option value="../pt-BR/customize.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/customize.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/customize.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
-    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Añadir a Chrome</a>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a>
   </div>
 </header>
 <main class="page-customize">
 <h1 id="dar-forma-a-la-lista">Dar forma a la lista</h1>
 <h2 id="etiquetas">Etiquetas</h2>
-<p>Las etiquetas clasifican los perfiles. Una etiqueta no hace nada por sí sola: las reglas de <strong>Tags</strong> en la página de ajustes deciden qué hace. La extensión nunca deduce una etiqueta a partir del nombre de un rol o de una cuenta.</p>
+<p>Las etiquetas clasifican los perfiles, y una etiqueta no hace nada por sí sola hasta que configuras reglas en <strong>Tags</strong> en la página de ajustes. La extensión nunca deduce etiquetas a partir del nombre de un rol o de una cuenta.</p>
 <h3 id="escribir-etiquetas">Escribir etiquetas</h3>
 <ul>
-<li>En el INI, ponlas en <code>sws_tags</code>, separadas por comas. Una etiqueta tiene de 1 a 32 letras minúsculas, dígitos, <code>.</code>, <code>_</code> y <code>-</code>, y empieza por una letra o un dígito. Una etiqueta no válida se descarta con una advertencia; se conservan 16 como máximo.</li>
-<li>En el script, <code>arw.tag(tag, match)</code> etiqueta cada perfil que <code>match</code> selecciona: un nombre de perfil, una RegExp probada sobre el nombre o una función del perfil. Conserva las etiquetas que hayan puesto otras líneas.</li>
+<li>En el INI, ponlas en <code>sws_tags</code>, separadas por comas. Una etiqueta tiene de 1 a 32 caracteres entre letras minúsculas, dígitos, <code>.</code>, <code>_</code> y <code>-</code>, y empieza por una letra o un dígito. Una etiqueta no válida se descarta con una advertencia; se conservan como máximo 16.</li>
+<li>En el script, <code>arw.tag(tag, match)</code> aplica <code>tag</code> a cada perfil que <code>match</code> seleccione. <code>match</code> puede ser un nombre de perfil, una RegExp que se prueba contra el nombre, o una función que recibe el perfil. Las etiquetas puestas por otras líneas se conservan.</li>
 </ul>
 <h3 id="reglas-de-etiquetas">Reglas de etiquetas</h3>
-<p>La sección <strong>Tags</strong> contiene una regla por etiqueta, hasta 32, y enumera las etiquetas que llevan tus perfiles para que puedas añadir una regla a cualquiera de ellas. Una regla tiene:</p>
+<p>La sección <strong>Tags</strong> admite hasta 32 reglas, una por etiqueta, y lista las etiquetas que tienen ahora tus perfiles para que puedas añadir una regla a cualquiera de ellas. Una regla tiene:</p>
 <ul>
-<li><strong>Listing</strong>: <strong>Always list</strong> (por defecto) o <strong>List only when searching</strong>. Un perfil con una etiqueta listada solo al buscar no aparece en el popup hasta que busques o elijas la etiqueta.</li>
+<li><strong>Listing</strong>: <strong>Always list</strong> (el valor por defecto) o <strong>List only when searching</strong>. Un perfil con una etiqueta que solo se lista al buscar no aparece en el popup hasta que buscas o eliges la etiqueta.</li>
 <li><strong>Color</strong>: para un perfil con la etiqueta que no tenga <code>color</code> propio.</li>
 <li><strong>Sort weight</strong>: se usa como <code>sws_priority</code> (de −1000000 a 1000000) cuando el popup se ordena <strong>By sws_priority</strong>.</li>
 </ul>
 <p>Las reglas se leen de arriba abajo; cuando se aplican varias, gana la de más arriba. El <code>color</code> y el <code>sws_priority</code> propios de un perfil prevalecen sobre cualquier regla.</p>
-<p>En el popup, cada etiqueta con una regla recibe un botón. Al pulsarlo se listan solo los perfiles con esa etiqueta; al pulsarlo de nuevo se quita el filtro.</p>
+<p>En el popup, cada etiqueta con regla tiene un botón. Al pulsarlo se listan solo los perfiles con esa etiqueta; al pulsarlo de nuevo se quita el filtro.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="Filtrar por etiqueta" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="Filtrar por etiqueta" loading="lazy"></span></p>
 <h2 id="el-script">El script</h2>
-<p>Todos los orígenes pasan por un único script de JavaScript, que los convierte en perfiles: los nombres, los colores, las etiquetas y el filtrado se deciden allí. Hay un script por defecto instalado y nunca tienes que tocarlo. Para cambiar algo, edítalo en <strong>Script</strong> y pulsa <strong>Try without saving</strong> para ver antes el resultado con tu configuración real.</p>
+<p>Todas las fuentes pasan por un único script de JavaScript que las convierte en perfiles y decide sus nombres, colores, etiquetas y filtrado. Se instala un script por defecto y nunca tienes que tocarlo. Para cambiar algo, edítalo en <strong>Script</strong> y pulsa <strong>Try without saving</strong> para ver antes el resultado con tu configuración real.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script.png" alt="El script y su ejecución de prueba" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script.png" alt="El script y su ejecución de prueba" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
-<p>Los tipos están en <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> y se muestran junto al editor. Mantén ese archivo junto a tu script y tu editor lo comprobará por ti.</p>
+<p>Los tipos están en <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> y se muestran junto al editor. Si guardas ese archivo junto a tu script, tu editor lo comprueba por ti.</p>
 <h3 id="dar-forma-al-popup">Dar forma al popup</h3>
 <p>Además de <code>pipeline</code>, un script puede declarar dos funciones opcionales:</p>
 <ul>
 <li><code>controls(context)</code> devuelve hasta 6 interruptores y selectores que se muestran en el panel izquierdo del popup. Sus estados se guardan solo en este navegador.</li>
-<li><code>visibleProfiles(profiles, context)</code> devuelve los perfiles que se listarán, en orden. El contexto contiene los estados de los controles, la cuenta de la pestaña en primer plano, las sesiones abiertas y los nombres que se pueden abrir ahora.</li>
+<li><code>visibleProfiles(profiles, context)</code> devuelve los perfiles que se van a listar, en orden. El contexto incluye los estados de los controles, la cuenta de la pestaña activa, las sesiones abiertas y los nombres de perfil que se pueden abrir ahora.</li>
 </ul>
-<p>Cada llamada dispone de 500 ms. Si una función lanza una excepción, devuelve otra cosa o tarda demasiado, el popup lista su lista por defecto en esa apertura.</p>
+<p>Cada llamada tiene un límite de 500 ms. Si una función lanza un error, devuelve un valor no válido o tarda demasiado, el popup recurre a su lista por defecto en esa apertura.</p>
 <pre><code class="language-js">function controls(context) {
   return [
     { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
@@ -66,9 +66,9 @@ const pipeline = [
   arw.tag(&quot;archive&quot;, /^legacy-/),
 ];
 </code></pre>
-<p>El popup sigue aplicando la búsqueda, los botones de etiqueta, las etiquetas listadas solo al buscar y el ámbito de cuenta de la página en primer plano.</p>
+<p>Después, el popup sigue aplicando la búsqueda, los botones de etiqueta, las etiquetas que solo se listan al buscar y el ámbito de cuenta de la página activa.</p>
 <h2 id="la-configuracion-efectiva">La configuración efectiva</h2>
-<p><strong>Effective configuration</strong> en la página de ajustes enumera todos los perfiles realmente en uso, después de todos los orígenes y del script: cuenta, rol, color, etiquetas, de dónde vino, con qué frecuencia lo usaste y si se puede abrir ahora. Un perfil que no aparece ahí no se usa en ningún sitio.</p>
+<p><strong>Effective configuration</strong> en la página de ajustes muestra todos los perfiles que realmente se usan, después de todas las fuentes y del script: cuenta, rol, color, etiquetas, origen, con qué frecuencia lo has usado y si se puede abrir ahora. Un perfil que no aparece ahí no se usa en ningún sitio.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="La configuración efectiva" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="La configuración efectiva" loading="lazy"></span></p>
 </main>
 <footer>

@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">首页</a><a href="getting-started.html" aria-current="page">开始使用</a><a href="providers.html">Provider</a><a href="customize.html">调整列表</a><a href="ai.html">AI 代理</a><a href="aesr.html">从 AESR 迁移</a><a href="privacy.html">隐私</a></nav>
+  <nav class="primary"><a href="./">首页</a><a href="getting-started.html" aria-current="page">开始使用</a><a href="providers.html">Provider</a><a href="customize.html">自定义列表</a><a href="ai.html">AI 代理</a><a href="aesr.html">从 AESR 迁移</a><a href="privacy.html">隐私</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../getting-started.html" data-lang="en">English</option><option value="../de/getting-started.html" data-lang="de">Deutsch</option><option value="../es/getting-started.html" data-lang="es">Español</option><option value="../fr/getting-started.html" data-lang="fr">Français</option><option value="../ja/getting-started.html" data-lang="ja">日本語</option><option value="../ko/getting-started.html" data-lang="ko">한국어</option><option value="../pt-BR/getting-started.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/getting-started.html" data-lang="zh-CN" selected>简体中文</option><option value="../zh-TW/getting-started.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="主题" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">自动</option><option value="light">浅色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -22,13 +22,13 @@
 <main class="page-getting-started">
 <h1 id="_1">开始使用</h1>
 <h2 id="1">1. 安装</h2>
-<p>从 <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a> 添加本扩展。需要 Chrome 127 或更高版本。</p>
-<p>如果想自行构建,请参阅<a href="https://github.com/yacchi/session-workspace">源代码</a>:执行 <code>pnpm install</code>、<code>pnpm build</code>,然后在开启 <strong>Developer mode</strong> 的 <code>chrome://extensions</code> 中加载 <code>dist/</code>。</p>
+<p>从 <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a> 添加扩展。需要 Chrome 127 或更高版本。</p>
+<p>如果想自己构建，请参阅<a href="https://github.com/yacchi/session-workspace">源代码</a>：执行 <code>pnpm install</code>、<code>pnpm build</code>，然后在开启 <strong>Developer mode</strong> 的 <code>chrome://extensions</code> 中加载 <code>dist/</code>。</p>
 <h2 id="2-profile">2. 添加第一批 profile</h2>
-<p>最快的方式是粘贴一段 INI:</p>
+<p>最快的方式是粘贴一份 INI：</p>
 <ol>
-<li>打开设置页面:右键点击扩展图标并选择 <strong>Options</strong>,或点击弹出窗口中的齿轮图标。</li>
-<li>打开 <strong>Manual configuration</strong>,粘贴 AWS config 风格的 INI,然后点击 <strong>Activate configuration</strong>。</li>
+<li>打开设置页：右键点击扩展图标并选择 <strong>Options</strong>，或点击弹出窗口中的齿轮图标。</li>
+<li>打开 <strong>Manual configuration</strong>，粘贴 AWS config 风格的 INI，然后点击 <strong>Activate configuration</strong>。</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -39,26 +39,26 @@ source_profile = base
 color = 1d8102
 sws_tags = dev
 </code></pre>
-<p>AESR 格式的 INI 可以直接粘贴。如果想改为从 IAM Identity Center、S3 或其他来源读取 profile,请添加一个 <a href="providers.html">Provider</a>。</p>
+<p>也可以直接粘贴 AESR 格式的 INI。若要改为从 IAM Identity Center、S3 或其他来源读取 profile，请添加 <a href="providers.html">Provider</a>。</p>
 <h2 id="3">3. 打开角色</h2>
-<p>从工具栏打开弹出窗口,点击某个 profile。它会作为 AWS Console 会话在独立的标签页中打开。可以按 profile、角色或账户搜索;排序可以按名称、按 profile 的使用频率,或按 <code>sws_priority</code>。</p>
+<p>从工具栏打开弹出窗口，点击某个 profile。它会在自己的标签页中作为 AWS Console 会话打开。可以按 profile、角色或账号搜索；排序方式可以是按名称、按使用频率，或按 <code>sws_priority</code>。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup.png" alt="弹出窗口" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup.png" alt="弹出窗口" loading="lazy"></span></p>
-<h2 id="_2">设置页面</h2>
+<h2 id="_2">设置页</h2>
 <table>
 <thead>
 <tr>
-<th>栏目</th>
+<th>部分</th>
 <th>内容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>General</td>
-<td>主题、语言、Console 选项,以及已授予扩展的主机</td>
+<td>主题、语言、Console 选项，以及已授予扩展的主机</td>
 </tr>
 <tr>
 <td>Sessions</td>
-<td>扩展所知的 Console 会话</td>
+<td>扩展已知的 Console 会话</td>
 </tr>
 <tr>
 <td>Providers</td>
@@ -74,11 +74,11 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Set up with AI</td>
-<td>使用 AI 代理进行配置</td>
+<td>用 AI 代理进行配置</td>
 </tr>
 <tr>
 <td>Effective configuration</td>
-<td>经过所有来源和脚本处理后,实际使用的全部 profile</td>
+<td>汇总所有来源并经脚本处理后，实际在用的全部 profile</td>
 </tr>
 <tr>
 <td>Tags</td>
@@ -86,7 +86,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Configuration sync</td>
-<td>设置是保留在本设备上,还是使用 Chrome 同步</td>
+<td>设置是只保留在本设备，还是通过 Chrome 同步</td>
 </tr>
 <tr>
 <td>Diagnostics</td>
@@ -94,11 +94,11 @@ sws_tags = dev
 </tr>
 </tbody>
 </table>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="有效配置" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="有效配置" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="生效的配置" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="生效的配置" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">源代码</a> · <a href="privacy.html">隐私</a></p>
-  <p class="fine">这是一个独立项目,与 Amazon Web Services, Inc. 及其关联公司无关,也未获其赞助或认可。AWS 及 AWS 服务的名称是 Amazon.com, Inc. 或其关联公司的商标。</p>
+  <p class="fine">这是一个独立项目，与 Amazon Web Services, Inc. 及其关联公司无隶属、赞助或认可关系。AWS 及 AWS 服务的名称是 Amazon.com, Inc. 或其关联公司的商标。</p>
 </footer>
 </body>
 </html>

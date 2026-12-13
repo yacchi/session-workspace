@@ -22,34 +22,34 @@
 <main class="page-customize">
 <h1 id="_1">一覧を整える</h1>
 <h2 id="_2">タグ</h2>
-<p>タグは Profile を分類します。タグ自体は何もしません。設定ページの<strong>タグ</strong>にある規則が、そのタグの働きを決めます。拡張機能がロール名やアカウント名からタグを推測することはありません。</p>
+<p>タグはプロファイルを分類するためのものです。タグを付けただけでは何も起きず、設定ページの<strong>タグ</strong>にある規則によって動作が決まります。ロール名やアカウント名からタグが推測されることはありません。</p>
 <h3 id="_3">タグの書き方</h3>
 <ul>
-<li>INI では <code>sws_tags</code> にカンマ区切りで書きます。タグは小文字の英字、数字、<code>.</code>、<code>_</code>、<code>-</code> からなる 1 〜 32 文字で、先頭は英字か数字です。無効なタグは警告つきで捨てられ、残るのは最大 16 個です。</li>
-<li>スクリプトでは <code>arw.tag(tag, match)</code> が、<code>match</code> で選んだ各 Profile にタグを付けます。<code>match</code> には、Profile 名、名前に対して試す RegExp、Profile を受け取る関数のいずれかを渡せます。ほかの行が付けたタグは残ります。</li>
+<li>INI では <code>sws_tags</code> にカンマ区切りで書きます。タグは小文字の英字、数字、<code>.</code>、<code>_</code>、<code>-</code> からなる 1 〜 32 文字で、先頭は英字または数字です。無効なタグは警告を出して除外され、保持されるのは最大 16 個です。</li>
+<li>スクリプトでは <code>arw.tag(tag, match)</code> を使って、<code>match</code> で選んだ各プロファイルにタグを付けます。<code>match</code> には、プロファイル名、名前と照合する RegExp、プロファイルを受け取る関数のいずれかを渡せます。ほかの行が付けたタグは残ります。</li>
 </ul>
 <h3 id="_4">タグの規則</h3>
-<p><strong>タグ</strong>のセクションには、タグごとに 1 つ、最大 32 個の規則があります。Profile が持っているタグも一覧され、そこから規則を追加できます。規則には次の項目があります。</p>
+<p><strong>タグ</strong>のセクションには、タグごとに 1 つずつ、最大 32 個の規則を登録できます。プロファイルが持っているタグも一覧表示され、そこから規則を追加できます。規則には次の項目があります。</p>
 <ul>
-<li><strong>一覧への出し方</strong>: <strong>いつも一覧に出す</strong>（既定）か<strong>検索したときだけ出す</strong>。検索したときだけ出すタグを持つ Profile は、検索するかそのタグを選ぶまで popup に出ません。</li>
-<li><strong>色</strong>: そのタグを持ち、自分の <code>color</code> を持たない Profile に使います。</li>
-<li><strong>並び順の重み</strong>: popup の並び順が <strong>sws_priority 順</strong>のとき、<code>sws_priority</code>（−1000000 〜 1000000）として使われます。</li>
+<li><strong>一覧への出し方</strong>: <strong>いつも一覧に出す</strong>（既定）か<strong>検索したときだけ出す</strong>を選びます。検索したときだけ出すタグを持つプロファイルは、検索するかそのタグを選ぶまでポップアップに表示されません。</li>
+<li><strong>色</strong>: そのタグを持ち、プロファイル自身に <code>color</code> がない場合に適用されます。</li>
+<li><strong>並び順の重み</strong>: ポップアップの並び順が <strong>sws_priority 順</strong>のとき、<code>sws_priority</code>（−1000000 〜 1000000）として使われます。</li>
 </ul>
-<p>規則は上から順に読まれ、複数が当てはまるときは上のものが優先されます。Profile 自身の <code>color</code> と <code>sws_priority</code> は、どの規則よりも優先されます。</p>
-<p>popup では、規則のあるタグごとにボタンが出ます。押すとそのタグを持つ Profile だけが並び、もう一度押すと絞り込みが解除されます。</p>
+<p>規則は上から順に読まれ、複数が当てはまるときは上のものが優先されます。プロファイル自身の <code>color</code> と <code>sws_priority</code> は、どの規則よりも優先されます。</p>
+<p>ポップアップでは、規則のあるタグごとにボタンが出ます。押すとそのタグを持つプロファイルだけが並び、もう一度押すと絞り込みが解除されます。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/popup-tag.png" alt="タグで絞る" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/popup-tag.png" alt="タグで絞る" loading="lazy"></span></p>
 <h2 id="_5">スクリプト</h2>
-<p>すべての Source は 1 本の JavaScript のスクリプトを通って Profile になります。名前、色、タグ、絞り込みはすべてここで決まります。既定のスクリプトがインストールされていて、触る必要はありません。変えたいときは<strong>スクリプト</strong>で編集し、<strong>保存せずに試す</strong>を押して、実際の設定での結果を先に確かめます。</p>
+<p>すべての Source は 1 本の JavaScript スクリプトで処理されてプロファイルになり、名前、色、タグ、絞り込みもここで決まります。既定のスクリプトがインストールされていて、触る必要はありません。変えたいときは<strong>スクリプト</strong>で編集し、<strong>保存せずに試す</strong>を押して、実際の設定での結果を先に確かめます。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/script.png" alt="スクリプトと試し実行" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/script.png" alt="スクリプトと試し実行" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/script-result.png" alt="" loading="lazy"></span></p>
-<p>型は <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> にあり、エディターの横にも表示されます。このファイルをスクリプトの隣に置いておくと、お使いのエディターが検査してくれます。</p>
-<h3 id="popup">popup を整える</h3>
-<p><code>pipeline</code> のほかに、スクリプトは 2 つの省略できる関数を宣言できます。</p>
+<p>型は <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> にあり、エディターの横にも表示されます。このファイルをスクリプトと同じ場所に置いておくと、お使いのエディターで型チェックが効きます。</p>
+<h3 id="_6">ポップアップを整える</h3>
+<p><code>pipeline</code> のほかに、スクリプトでは任意で 2 つの関数を宣言できます。</p>
 <ul>
-<li><code>controls(context)</code> は、popup の左の欄に出すトグルとセレクトを最大 6 個返します。その状態はこのブラウザにだけ保存されます。</li>
-<li><code>visibleProfiles(profiles, context)</code> は、一覧に出す Profile を順番どおりに返します。context には、コントロールの状態、手前のタブのアカウント、開いているセッション、いま開ける名前が入っています。</li>
+<li><code>controls(context)</code> は、ポップアップの左側に表示するトグルとセレクトを最大 6 個返します。その状態はこのブラウザにだけ保存されます。</li>
+<li><code>visibleProfiles(profiles, context)</code> は、一覧に出すプロファイルを順番どおりに返します。context には、コントロールの状態、アクティブなタブのアカウント、開いているセッション、現在開けるプロファイル名が含まれます。</li>
 </ul>
-<p>呼び出しごとの制限時間は 500 ms です。関数が例外を投げたり、別のものを返したり、遅すぎたりしたときは、その開き方に限って popup が既定の一覧を表示します。</p>
+<p>呼び出しごとの制限時間は 500 ms です。関数が例外を投げた場合、想定外の値を返した場合、遅すぎた場合は、その開き方に限ってポップアップが既定の一覧を表示します。</p>
 <pre><code class="language-js">function controls(context) {
   return [
     { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
@@ -66,9 +66,9 @@ const pipeline = [
   arw.tag(&quot;archive&quot;, /^legacy-/),
 ];
 </code></pre>
-<p>検索、タグのボタン、検索したときだけ出すタグ、手前のページのアカウントによる範囲指定は、このあとも popup が適用します。</p>
-<h2 id="_6">実際に使われる設定</h2>
-<p>設定ページの<strong>実際に使われる設定</strong>には、すべての Source とスクリプトを通ったあとの、実際に使われているすべての Profile が並びます。アカウント、ロール、色、タグ、出どころ、利用回数、いま開けるかどうかが分かります。ここに出ていない Profile は、どこにも使われていません。</p>
+<p>この処理のあとにも、検索、タグのボタン、検索したときだけ出すタグ、表示中のページのアカウントによる範囲指定がポップアップ側で適用されます。</p>
+<h2 id="_7">実際に使われる設定</h2>
+<p>設定ページの<strong>実際に使われる設定</strong>では、すべての Source とスクリプトを通ったあとの、実際に使われているすべてのプロファイルを確認できます。アカウント、ロール、色、タグ、取得元、利用回数、現在開けるかどうかが表示されます。ここに出ていないプロファイルは、どこでも使われていません。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/effective.png" alt="実際に使われる設定" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/effective.png" alt="実際に使われる設定" loading="lazy"></span></p>
 </main>
 <footer>

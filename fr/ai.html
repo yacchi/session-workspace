@@ -12,41 +12,41 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Premiers pas</a><a href="providers.html">Providers</a><a href="customize.html">Façonner la liste</a><a href="ai.html" aria-current="page">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html">Confidentialité</a></nav>
+  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Prise en main</a><a href="providers.html">Providers</a><a href="customize.html">Personnaliser la liste</a><a href="ai.html" aria-current="page">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html">Confidentialité</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../ai.html" data-lang="en">English</option><option value="../de/ai.html" data-lang="de">Deutsch</option><option value="../es/ai.html" data-lang="es">Español</option><option value="../fr/ai.html" data-lang="fr" selected>Français</option><option value="../ja/ai.html" data-lang="ja">日本語</option><option value="../ko/ai.html" data-lang="ko">한국어</option><option value="../pt-BR/ai.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/ai.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/ai.html" data-lang="zh-TW">繁體中文</option></select>
-    <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Auto</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
     <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a>
   </div>
 </header>
 <main class="page-ai">
 <h1 id="configurer-avec-un-agent-ia">Configurer avec un agent IA</h1>
-<p>La page de paramètres peut transmettre votre configuration à une IA, de deux façons :</p>
+<p>Depuis la page de paramètres, vous pouvez partager votre configuration avec une IA de deux façons :</p>
 <ul>
-<li><strong>Copy message</strong> copie un message contenant les types, le script actuel et la forme de vos données. Collez-le dans un chat comme claude.ai, puis recopiez vous-même la réponse.</li>
-<li><strong>Ask an AI agent</strong> copie une demande destinée à un agent de code tel que Claude Code. La demande contient un petit programme de pont que l'agent exécute avec Node.js sur votre machine. Grâce à lui, l'agent lit votre configuration, vérifie et prévisualise un brouillon, envoie une modification et récupère de nouveau les providers.</li>
+<li><strong>Copy message</strong> copie un message contenant les types, le script actuel et la forme de vos données d'entrée. Collez-le dans un chat comme claude.ai, puis recopiez vous-même la réponse.</li>
+<li><strong>Ask an AI agent</strong> copie une demande destinée à un agent de programmation comme Claude Code. La demande inclut un petit programme de liaison (bridge) que l'agent exécute avec Node.js sur votre machine. Grâce à lui, l'agent peut lire votre configuration, vérifier et prévisualiser un brouillon, envoyer une modification et relancer la récupération des providers.</li>
 </ul>
-<p>Une modification envoyée par l'IA s'affiche sur la page de paramètres et ne change rien tant que vous ne l'adoptez pas.</p>
+<p>Les modifications envoyées par l'IA apparaissent sur la page de paramètres et ne prennent effet qu'une fois que vous les avez adoptées.</p>
 <h2 id="ce-qui-est-envoye">Ce qui est envoyé</h2>
 <p><strong>Include the actual input values</strong> détermine ce qui parvient à l'IA :</p>
 <ul>
-<li><strong>Off</strong> : les types et le nombre des sources, la forme de la configuration manuelle et de la configuration effective, les noms de clés connus, le script actuel tel qu'il est écrit et vos paramètres, à l'exception des règles de tags, qui ne sont envoyées que sous forme de nombres. Les noms de profils et les valeurs ne sont pas envoyés.</li>
-<li><strong>On</strong> : les valeurs réelles aussi, y compris les ID de compte, les noms de rôle, les URL de démarrage et les noms de profils.</li>
+<li><strong>Désactivé</strong> : les types et le nombre des sources, la forme de la configuration manuelle et de la configuration effective, les noms de clés connus, le script actuel tel qu'il est écrit, et vos paramètres, à l'exception des règles de tags, qui ne sont envoyées que sous forme de nombres. Les noms et les valeurs des profils ne sont pas envoyés.</li>
+<li><strong>Activé</strong> : les valeurs réelles également, y compris les ID de compte, les noms de rôle, les URL de démarrage et les noms de profil.</li>
 </ul>
-<p>Tout ce qui est envoyé parvient au service de l'IA.</p>
+<p>Tout ce qui est envoyé est transmis au service de l'IA.</p>
 <h2 id="laisser-lia-adopter">Laisser l'IA adopter</h2>
-<p>Désactivé par défaut, et seulement pour la connexion en cours ; ce réglage n'est jamais enregistré. Tant qu'il est activé, l'IA peut adopter ses propres modifications de la configuration manuelle, des paramètres, du script, ainsi que du nom, de l'état d'activation et de l'identité de récupération d'un provider existant.</p>
-<p>L'IA n'ajoute ni ne supprime jamais de provider, ne change jamais l'endroit où l'un d'eux lit, et ne touche jamais à la connexion, à la synchronisation ni au multi-session. Cela attend votre décision sur la page de paramètres.</p>
-<h2 id="le-pont-local">Le pont local</h2>
+<p>Désactivé par défaut, et uniquement pour la connexion en cours ; ce réglage n'est jamais enregistré. Tant qu'il est activé, l'IA peut adopter ses propres modifications de la configuration manuelle, des paramètres, du script, ainsi que du nom, de l'état d'activation et de l'identité de récupération d'un provider existant.</p>
+<p>L'IA n'ajoute ni ne supprime jamais de provider, ne change jamais la source d'où il lit, et ne touche ni à la connexion, ni à la synchronisation, ni au multi-session. Ces réglages restent sur la page de paramètres, à votre main.</p>
+<h2 id="le-bridge-local">Le bridge local</h2>
 <ul>
 <li>Il n'écoute que sur 127.0.0.1 et refuse tout autre en-tête Host.</li>
-<li>La demande copiée et le fichier <code>arw-bridge.mjs</code> enregistré contiennent un secret : quiconque le détient est traité comme l'agent. Traitez-les comme un mot de passe.</li>
-<li>La page n'envoie le secret qu'après que le pont a prouvé qu'il détient un second secret provenant de la même demande.</li>
+<li>La demande copiée et le fichier <code>arw-bridge.mjs</code> enregistré contiennent un secret, et tout ce qui le détient est traité comme l'agent. Manipulez-les comme un mot de passe.</li>
+<li>La page de paramètres n'envoie ce secret qu'après que le bridge a prouvé qu'il possède un second secret issu de la même demande.</li>
 </ul>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Code source</a> · <a href="privacy.html">Confidentialité</a></p>
-  <p class="fine">Un projet indépendant, non affilié à Amazon Web Services, Inc. ni à ses sociétés affiliées, et ni parrainé ni approuvé par elles. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
+  <p class="fine">Projet indépendant, non affilié à Amazon Web Services, Inc. ou à ses sociétés affiliées, ni parrainé ou approuvé par celles-ci. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
 </footer>
 </body>
 </html>

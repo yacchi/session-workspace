@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>프로바이더 · Session Workspace for AWS</title>
+<title>Provider · Session Workspace for AWS</title>
 <link rel="icon" href="../assets/img/icon.svg">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ko",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="providers.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
 <link rel="stylesheet" href="../assets/site.css">
@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">홈</a><a href="getting-started.html">시작하기</a><a href="providers.html" aria-current="page">프로바이더</a><a href="customize.html">목록 다듬기</a><a href="ai.html">AI 에이전트</a><a href="aesr.html">AESR에서 옮겨 오기</a><a href="privacy.html">개인정보 보호</a></nav>
+  <nav class="primary"><a href="./">홈</a><a href="getting-started.html">시작하기</a><a href="providers.html" aria-current="page">Provider</a><a href="customize.html">목록 구성하기</a><a href="ai.html">AI 에이전트</a><a href="aesr.html">AESR에서 옮겨 오기</a><a href="privacy.html">개인정보 보호</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../providers.html" data-lang="en">English</option><option value="../de/providers.html" data-lang="de">Deutsch</option><option value="../es/providers.html" data-lang="es">Español</option><option value="../fr/providers.html" data-lang="fr">Français</option><option value="../ja/providers.html" data-lang="ja">日本語</option><option value="../ko/providers.html" data-lang="ko" selected>한국어</option><option value="../pt-BR/providers.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/providers.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/providers.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="테마" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">자동</option><option value="light">라이트</option><option value="dark">다크</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -20,8 +20,8 @@
   </div>
 </header>
 <main class="page-providers">
-<h1 id="_1">프로바이더</h1>
-<p>프로바이더는 프로필을 가져오는 곳입니다. 설정 페이지의 <strong>Providers</strong>에서 추가합니다. 활성화된 모든 프로바이더와 수동 설정은 함께 <a href="customize.html">스크립트</a>를 거치며, 그 결과가 유효 설정입니다.</p>
+<h1 id="provider">Provider</h1>
+<p>Provider는 profile의 출처입니다. 설정 페이지의 <strong>Providers</strong>에서 추가합니다. 활성화된 모든 provider는 수동 구성과 합쳐진 뒤 <a href="customize.html">스크립트</a>를 거쳐 유효 구성이 됩니다.</p>
 <table>
 <thead>
 <tr>
@@ -33,8 +33,8 @@
 <tbody>
 <tr>
 <td><a href="#iam-identity-center">IAM Identity Center</a></td>
-<td>할당된 계정과 역할, S3 객체, 또는 둘 다</td>
-<td>액세스 포털 세션을 빌리거나 OIDC</td>
+<td>사용자에게 할당된 계정과 역할, S3 객체, 또는 둘 다</td>
+<td>access portal 세션을 빌려 쓰거나 OIDC</td>
 </tr>
 <tr>
 <td><a href="#native-local-service">Native local service</a></td>
@@ -43,76 +43,76 @@
 </tr>
 <tr>
 <td><a href="#aws-projects-builder-id">AWS projects (Builder ID)</a></td>
-<td>이 브라우저에서 로그인한 projects</td>
+<td>이 브라우저에 로그인되어 있는 projects</td>
 <td>토큰 없음</td>
 </tr>
 </tbody>
 </table>
-<p>확장 프로그램은 호스트가 필요한 프로바이더를 저장하거나 연결할 때만 Chrome에 해당 호스트 권한을 요청합니다. 호스트 목록과 각각의 용도는 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>에 있습니다.</p>
+<p>확장 프로그램은 호스트가 필요한 provider를 저장하거나 연결할 때에만 Chrome에 해당 호스트 권한을 요청합니다. 호스트 목록과 각각의 용도는 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>에 있습니다.</p>
 <h2 id="iam-identity-center">IAM Identity Center</h2>
-<h3 id="_2">설정</h3>
-<p><strong>Kind</strong>로 <strong>IAM Identity Center</strong>를 선택한 뒤 다음을 입력합니다.</p>
+<h3 id="_1">설정</h3>
+<p><strong>Kind</strong>에서 <strong>IAM Identity Center</strong>를 선택하고 다음을 입력합니다.</p>
 <ul>
-<li><strong>Name</strong>: 목록에 표시되는 이름. 프로바이더 이름을 바꿔도 인증과 가져온 데이터는 유지됩니다.</li>
-<li><strong>sso-session</strong>: 수동 설정의 <code>[sso-session …]</code> 섹션에서 선택합니다. 시작 URL(<code>sso_start_url</code>)과 리전(<code>sso_region</code>)을 제공합니다. 바꾸려면 수동 설정을 바꾸세요.</li>
+<li><strong>Name</strong>: 목록에 표시되는 이름. provider의 이름을 바꿔도 인증과 가져온 데이터는 유지됩니다.</li>
+<li><strong>sso-session</strong>: 수동 구성의 <code>[sso-session …]</code> 섹션 중에서 선택합니다. 시작 URL(<code>sso_start_url</code>)과 리전(<code>sso_region</code>)이 여기서 정해집니다. 바꾸려면 수동 구성을 수정하세요.</li>
 <li><strong>Connection method</strong>: <strong>Portal session</strong>(기본값) 또는 <strong>OIDC</strong>. 아래를 참고하세요.</li>
-<li><strong>Data sources</strong>: <strong>Identity Center API (accounts and roles)</strong>, <strong>S3 object</strong>, 또는 둘 다. 둘 다 선택하면 스크립트는 이 프로바이더로부터 두 개의 소스를 받습니다.</li>
-<li><strong>S3 URI</strong>: <strong>S3 object</strong>에만 해당. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> 또는 <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
-<li><strong>Bucket region</strong>: <strong>S3 object</strong>에만 해당. 잘못된 리전으로 저장하면 확장 프로그램이 버킷이 있는 리전을 알려 주고 저장하지 않습니다.</li>
-<li><strong>Profile to read as</strong>: <strong>S3 object</strong>에만 해당. 수동 설정의 <code>[profile …]</code> 하나. 객체는 그 프로필로 읽히므로, 체인을 거쳐 도달하는 역할도 사용할 수 있습니다.</li>
+<li><strong>Data sources</strong>: <strong>Identity Center API (accounts and roles)</strong>, <strong>S3 object</strong>, 또는 둘 다. 둘 다 선택하면 스크립트가 이 provider로부터 두 개의 소스를 받습니다.</li>
+<li><strong>S3 URI</strong>: <strong>S3 object</strong>를 선택했을 때만 사용합니다. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> 또는 <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
+<li><strong>Bucket region</strong>: <strong>S3 object</strong>를 선택했을 때만 사용합니다. 잘못된 리전으로 저장하려 하면 확장 프로그램이 버킷이 있는 리전을 알려 주고 저장하지 않습니다.</li>
+<li><strong>Profile to read as</strong>: <strong>S3 object</strong>를 선택했을 때만 사용합니다. 수동 구성의 <code>[profile …]</code> 하나를 지정하며, 객체는 그 profile로 읽습니다. 따라서 체인을 거쳐야 닿는 역할도 쓸 수 있습니다.</li>
 </ul>
-<p>프로바이더의 상세 화면에서 시작 URL은 AWS 액세스 포털로 가는 링크입니다.</p>
-<h3 id="portal-session">Portal session(기본값)</h3>
-<p>확장 프로그램은 브라우저의 AWS 액세스 포털 세션을 빌려 씁니다. OIDC 클라이언트도 토큰도 갖지 않고 자격 증명도 보관하지 않으며, 역할 자격 증명은 사용할 때마다 새로 읽습니다.</p>
+<p>provider의 상세 화면에서 시작 URL은 AWS access portal로 연결되는 링크입니다.</p>
+<h3 id="portal-session">Portal session (기본값)</h3>
+<p>확장 프로그램은 브라우저에 이미 있는 AWS access portal 세션을 사용합니다. OIDC 클라이언트를 등록하지 않고, 토큰이나 자격 증명도 저장하지 않습니다. 역할 자격 증명은 사용할 때마다 새로 가져옵니다.</p>
 <ul>
-<li>시작 URL은 app.aws 형식이어야 합니다. <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. <code>~/.aws/config</code>의 <code>sso_start_url</code> 또는 IAM Identity Center 콘솔에서 찾을 수 있습니다. 시작 URL이 <code>awsapps.com</code>이면 OIDC를 사용하세요.</li>
-<li><strong>Connect</strong>는 포털 호스트에 대한 권한을 한 번 요청합니다.</li>
-<li>사용자가 시작한 동작(Connect, 역할 누르기, <strong>Fetch / refresh</strong>)에서 포털 세션이 없으면, 액세스 포털이 작은 창으로 열립니다. 거기서 로그인하면 창이 스스로 닫히고 동작이 이어집니다.</li>
-<li>타이머에 의한 새로 고침은 그 창을 절대 열지 않습니다.</li>
-<li>설정 페이지에는 포털 세션의 남은 시간이 표시되며, 팝업에도 종료가 가까워지면 표시됩니다.</li>
-<li>포털 자체의 API가 예상대로 응답하지 않으면, 설정 페이지에서 OIDC로 임시 전환할 수 있습니다. 어느 방향으로 전환할지는 항상 사용자가 정합니다.</li>
+<li>시작 URL은 app.aws 형식이어야 합니다. <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. <code>~/.aws/config</code>의 <code>sso_start_url</code> 또는 IAM Identity Center 콘솔에서 확인할 수 있습니다. 시작 URL이 <code>awsapps.com</code>이라면 OIDC를 사용하세요.</li>
+<li><strong>Connect</strong>는 portal 호스트에 대한 권한을 한 번 요청합니다.</li>
+<li>사용자가 시작한 동작(Connect, 역할 클릭, <strong>Fetch / refresh</strong>)에서 portal 세션이 없는 것을 발견하면, 작은 창에서 access portal이 열립니다. 로그인하면 창이 자동으로 닫히고 동작이 이어집니다.</li>
+<li>타이머로 실행되는 새로 고침은 이 창을 열지 않습니다.</li>
+<li>설정 페이지에는 portal 세션의 남은 시간이 표시되며, 세션이 곧 만료될 때는 팝업에도 표시됩니다.</li>
+<li>portal 자체의 API가 예상대로 응답하지 않으면, 설정 페이지에서 일시적으로 OIDC로 전환하는 옵션이 나옵니다. 어느 방향으로 전환할지는 항상 사용자가 정합니다.</li>
 </ul>
-<p>외부 SAML 아이덴티티 공급자를 쓰는 경우, app.aws 포털은 IdP에 ACS URL <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>를 보냅니다. IdP의 SAML 애플리케이션에 <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code>만 있으면, IdP가 인증을 마친 뒤 AWS가 로그인을 거부합니다. IdP 쪽에 해당 ACS URL을 추가하거나, <code>awsapps.com</code> 시작 URL과 OIDC를 사용하세요.</p>
+<p>외부 SAML ID 공급자를 쓰는 경우, app.aws portal은 IdP에 ACS URL <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>를 보냅니다. IdP의 SAML 애플리케이션에 <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code>만 등록되어 있으면, IdP에서 인증을 마친 뒤 AWS가 로그인을 거부합니다. IdP 쪽에 해당 ACS URL을 추가하거나, <code>awsapps.com</code> 시작 URL과 OIDC를 사용하세요.</p>
 <h3 id="oidc">OIDC</h3>
 <ol>
-<li>설정 페이지에서 <strong>Connect</strong>를 누릅니다. 처음에는 Chrome이 S3와 IAM Identity Center 호스트, 그리고 로그인 리디렉션을 받는 <code>http://127.0.0.1/*</code>에 대한 권한을 요청합니다. 허용하세요.</li>
-<li>AWS 로그인이 작은 창으로 열립니다. 로그인하고 접근을 허용하세요. 창을 닫으면 취소됩니다.</li>
-<li>설정 페이지가 결과를 알려 줍니다. <strong>Fetch / refresh</strong>를 누릅니다.</li>
+<li>설정 페이지에서 <strong>Connect</strong>를 클릭합니다. 처음에는 Chrome이 S3 및 IAM Identity Center 호스트와, 로그인 리디렉션을 받기 위한 <code>http://127.0.0.1/*</code>에 대한 권한을 묻습니다. 수락하세요.</li>
+<li>작은 창에서 AWS 로그인이 열립니다. 로그인한 뒤 접근을 허용하거나, 창을 닫아 취소합니다.</li>
+<li>설정 페이지에 결과가 표시됩니다. <strong>Fetch / refresh</strong>를 클릭합니다.</li>
 </ol>
-<p>확장 프로그램이 보관하는 것은 클라이언트 등록 정보와 약 한 시간 유효한 액세스 토큰뿐이며, 둘 다 세션 메모리에만 있습니다. 리프레시 토큰은 보관하지 않습니다. 토큰이 만료되면 사용자가 시작하는 다음 동작에서 승인 창이 열리고, IAM Identity Center 또는 IdP 로그인이 유지되는 동안에는 창이 스스로 닫히면서 동작이 이어집니다. 타이머에 의한 새로 고침은 이 창을 절대 열지 않습니다.</p>
-<h3 id="_3">문제 해결</h3>
-<p>설정 페이지의 <strong>Diagnostics</strong>에는 각 요청의 엔드포인트, 상태, 소요 시간, 그리고 가져온 설정이 거부된 이유가 표시됩니다. 확장 프로그램 밖에서 이 체인을 테스트하려면 <a href="https://github.com/yacchi/session-workspace">소스 코드</a>의 <code>scripts/probe-identity-center.ts</code>를 사용하세요.</p>
+<p>확장 프로그램은 클라이언트 등록 정보와 약 한 시간 동안 유효한 액세스 토큰만 세션 메모리에 보관하며, 리프레시 토큰은 보관하지 않습니다. 토큰이 만료되면 사용자가 시작하는 다음 동작에서 승인 창이 열립니다. IAM Identity Center나 IdP 로그인이 아직 유효하면 창이 자동으로 닫히고 동작이 이어집니다. 타이머로 실행되는 새로 고침은 이 창을 열지 않습니다.</p>
+<h3 id="_2">문제 해결</h3>
+<p>설정 페이지의 <strong>Diagnostics</strong>에는 각 요청의 엔드포인트, 상태, 소요 시간과, 가져온 구성이 거부된 이유가 표시됩니다. 확장 프로그램 밖에서 이 체인을 시험하려면 <a href="https://github.com/yacchi/session-workspace">소스 코드</a>의 <code>scripts/probe-identity-center.ts</code>를 사용하세요.</p>
 <h2 id="native-local-service">Native local service</h2>
-<p>직접 만든 도구(예: <code>aws sso login</code>과 작은 로컬 서비스)가 설정을 관리할 때 사용합니다.</p>
+<p>직접 만든 도구(예: <code>aws sso login</code>과 작은 로컬 서비스)가 구성을 관리할 때 사용합니다.</p>
 <ol>
 <li><strong>Providers</strong>에서 <strong>Native local service</strong>를 선택하고 URL을 입력합니다.</li>
-<li><strong>Save provider</strong>를 누른 뒤 <strong>Connect</strong>(Chrome이 <code>http://127.0.0.1/*</code>를 요청합니다), 그다음 <strong>Fetch / refresh</strong>를 누릅니다.</li>
+<li><strong>Save provider</strong>를 클릭하고, <strong>Connect</strong>(Chrome이 <code>http://127.0.0.1/*</code>를 요청합니다), <strong>Fetch / refresh</strong> 순서로 클릭합니다.</li>
 </ol>
-<p>엔드포인트는 다음 조건을 충족해야 합니다.</p>
+<p>엔드포인트는 다음 조건을 만족해야 합니다.</p>
 <ul>
-<li>정확히 <code>http://127.0.0.1:&lt;port&gt;/&lt;path&gt;</code>, <code>GET</code>만 허용, 리디렉션 없음</li>
-<li>설정과 함께 <code>200</code>, 변경이 없으면 <code>304</code></li>
-<li>UTF-8이며 Content-Type은 <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code> 또는 <code>application/json</code></li>
+<li>정확히 <code>http://127.0.0.1:&lt;port&gt;/&lt;path&gt;</code> 형태이며, <code>GET</code>만 지원하고 리디렉션은 없음</li>
+<li>구성을 담은 <code>200</code>, 또는 변경이 없을 때 <code>304</code></li>
+<li>UTF-8이며, Content-Type이 <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code>, <code>application/json</code> 중 하나</li>
 <li>선택적으로 리비전 헤더 <code>x-arw-revision: &lt;token&gt;</code></li>
 </ul>
-<p>완성된 INI를 반환해도 되고, 스크립트가 프로필로 바꿀 수 있는 어떤 데이터를 반환해도 됩니다.</p>
+<p>완성된 INI를 반환해도 되고, 스크립트가 profile로 바꿔 줄 수 있는 어떤 데이터를 반환해도 됩니다.</p>
 <h2 id="aws-projects-builder-id">AWS projects (Builder ID)</h2>
-<p>INI를 작성하지 않고, Builder ID 로그인에 연결된 projects를 프로필로 바꿉니다.</p>
+<p>INI를 작성하지 않고, Builder ID로 로그인한 projects를 profile로 바꿉니다.</p>
 <ol>
 <li><strong>Providers</strong>에서 <strong>AWS projects (Builder ID)</strong>를 선택합니다.</li>
 <li>
-<p><strong>Save provider</strong>를 누릅니다. projects는 곧바로 한 번 가져옵니다.</p>
+<p><strong>Save provider</strong>를 클릭합니다. projects를 바로 한 번 가져옵니다.</p>
 </li>
 <li>
-<p>토큰을 갖지 않습니다. 브라우저의 AWS 로그인으로 <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code>를 읽습니다.</p>
+<p>토큰을 보관하지 않습니다. 브라우저의 AWS 로그인 상태로 <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code>를 읽습니다.</p>
 </li>
-<li>각 project는 <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code>, <code>sws_source = projects</code>를 가진 프로필이 됩니다. 다른 프로필은 <code>source_profile</code>로 이것에 연결할 수 있습니다.</li>
-<li>로그인하지 않은 상태에서는 프로바이더에 <code>https://settings.aws.com/projects</code>로 가는 <strong>Sign in</strong> 링크가 표시되고, 팝업의 상태 줄에도 그렇게 표시됩니다. 마지막으로 가져온 projects는 다음 가져오기가 성공할 때까지 유지됩니다.</li>
+<li>각 project는 <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code>, <code>sws_source = projects</code>를 가진 profile이 됩니다. 다른 profile은 <code>source_profile</code>로 그중 하나에 연결할 수 있습니다.</li>
+<li>로그인되어 있지 않으면 provider에 <code>https://settings.aws.com/projects</code>로 가는 <strong>Sign in</strong> 링크가 표시되고, 팝업의 상태 줄에 로그아웃 상태라고 나옵니다. 가장 최근에 가져온 projects는 다음 가져오기가 성공할 때까지 유지됩니다.</li>
 </ol>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">소스 코드</a> · <a href="privacy.html">개인정보 보호</a></p>
-  <p class="fine">독립 프로젝트이며, Amazon Web Services, Inc. 또는 그 계열사와 제휴, 후원, 승인 관계가 없습니다. AWS 및 AWS 서비스의 이름은 Amazon.com, Inc. 또는 그 계열사의 상표입니다.</p>
+  <p class="fine">독립적인 프로젝트이며, Amazon Web Services, Inc. 및 그 계열사와 제휴, 후원, 보증 관계가 없습니다. AWS와 AWS 서비스의 이름은 Amazon.com, Inc. 또는 그 계열사의 상표입니다.</p>
 </footer>
 </body>
 </html>

@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">홈</a><a href="getting-started.html">시작하기</a><a href="providers.html">프로바이더</a><a href="customize.html">목록 다듬기</a><a href="ai.html">AI 에이전트</a><a href="aesr.html" aria-current="page">AESR에서 옮겨 오기</a><a href="privacy.html">개인정보 보호</a></nav>
+  <nav class="primary"><a href="./">홈</a><a href="getting-started.html">시작하기</a><a href="providers.html">Provider</a><a href="customize.html">목록 구성하기</a><a href="ai.html">AI 에이전트</a><a href="aesr.html" aria-current="page">AESR에서 옮겨 오기</a><a href="privacy.html">개인정보 보호</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../aesr.html" data-lang="en">English</option><option value="../de/aesr.html" data-lang="de">Deutsch</option><option value="../es/aesr.html" data-lang="es">Español</option><option value="../fr/aesr.html" data-lang="fr">Français</option><option value="../ja/aesr.html" data-lang="ja">日本語</option><option value="../ko/aesr.html" data-lang="ko" selected>한국어</option><option value="../pt-BR/aesr.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/aesr.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/aesr.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="테마" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">자동</option><option value="light">라이트</option><option value="dark">다크</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -21,26 +21,26 @@
 </header>
 <main class="page-aesr">
 <h1 id="aws-extend-switch-roles">AWS Extend Switch Roles에서 옮겨 오기</h1>
-<p>Session Workspace는 AWS Extend Switch Roles(AESR)용으로 작성한 INI를 그대로 읽습니다.</p>
+<p>Session Workspace는 기존 AWS Extend Switch Roles(AESR)의 INI 구성을 그대로 읽습니다.</p>
 <ol>
-<li>AESR의 옵션에서 전체 설정을 복사합니다.</li>
+<li>AESR의 옵션에서 구성 전체를 복사합니다.</li>
 <li><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Session Workspace를 설치</a>하고 설정 페이지를 엽니다.</li>
-<li><strong>Manual configuration</strong>을 열어 붙여 넣고 <strong>Activate configuration</strong>을 누릅니다.</li>
-<li><strong>Effective configuration</strong>을 열어 모든 프로필이 있고 열 수 있는지 확인합니다.</li>
+<li><strong>Manual configuration</strong>을 열어 붙여넣고 <strong>Activate configuration</strong>을 클릭합니다.</li>
+<li><strong>Effective configuration</strong>을 열어 모든 profile이 있고 열 수 있는지 확인합니다.</li>
 </ol>
-<p>익숙한 키는 의미가 그대로입니다. <code>aws_account_id</code>, <code>role_name</code>, <code>role_arn</code>, <code>source_profile</code>, <code>target_role_name</code>, <code>color</code>, <code>region</code>, <code>image</code>, <code>role_name_display</code>.</p>
+<p>AESR의 표준 키는 의미가 그대로 유지됩니다. <code>aws_account_id</code>, <code>role_name</code>, <code>role_arn</code>, <code>source_profile</code>, <code>target_role_name</code>, <code>color</code>, <code>region</code>, <code>image</code>, <code>role_name_display</code>.</p>
 <h2 id="_1">달라지는 점</h2>
 <ul>
-<li><strong>프로필마다 세션.</strong> 프로필은 AWS 멀티 세션 로그인을 통해 각각 별도의 Console 세션으로 열리므로 여러 계정을 나란히 열어 둘 수 있습니다. 각 세션의 탭은 탭 그룹에 들어갑니다.</li>
-<li><strong>더 많은 소스.</strong> 붙여 넣은 INI 외에도 <a href="providers.html">IAM Identity Center, S3, 로컬 서비스, AWS projects</a>에서 프로필을 가져올 수 있습니다.</li>
-<li><strong>태그와 스크립트</strong>로 팝업을 다듬습니다. <a href="customize.html">목록 다듬기</a>를 참고하세요.</li>
-<li><strong>동기화는 선택 사항.</strong> <strong>Configuration sync</strong>에서 Chrome 동기화를 켜지 않는 한 설정은 이 기기에 남습니다.</li>
+<li>각 profile은 AWS 멀티 세션 로그인을 통해 독립된 Console 세션으로 열리므로, 여러 계정을 나란히 열어 둘 수 있습니다. 각 세션의 탭은 탭 그룹에 들어갑니다.</li>
+<li>붙여넣은 INI 외에도 <a href="providers.html">IAM Identity Center, S3, 로컬 서비스, AWS projects</a>에서 profile을 가져올 수 있습니다.</li>
+<li>태그와 스크립트로 팝업을 구성합니다. <a href="customize.html">목록 구성하기</a>를 참고하세요.</li>
+<li>동기화는 직접 켜야 합니다. <strong>Configuration sync</strong>에서 Chrome 동기화를 켜지 않으면 설정은 이 기기에만 남습니다.</li>
 </ul>
-<p>사용해 보는 동안 두 확장 프로그램을 동시에 설치해 둘 수 있습니다.</p>
+<p>사용해 보는 동안에는 두 확장 프로그램을 동시에 설치해 둘 수 있습니다.</p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">소스 코드</a> · <a href="privacy.html">개인정보 보호</a></p>
-  <p class="fine">독립 프로젝트이며, Amazon Web Services, Inc. 또는 그 계열사와 제휴, 후원, 승인 관계가 없습니다. AWS 및 AWS 서비스의 이름은 Amazon.com, Inc. 또는 그 계열사의 상표입니다.</p>
+  <p class="fine">독립적인 프로젝트이며, Amazon Web Services, Inc. 및 그 계열사와 제휴, 후원, 보증 관계가 없습니다. AWS와 AWS 서비스의 이름은 Amazon.com, Inc. 또는 그 계열사의 상표입니다.</p>
 </footer>
 </body>
 </html>

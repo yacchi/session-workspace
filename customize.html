@@ -22,14 +22,14 @@
 <main class="page-customize">
 <h1 id="shaping-the-list">Shaping the list</h1>
 <h2 id="tags">Tags</h2>
-<p>Tags classify profiles. A tag does nothing by itself: the rules under <strong>Tags</strong> on the settings page decide what it does. The extension never guesses a tag from a role or account name.</p>
+<p>Tags classify profiles, and a tag does nothing on its own until you configure rules under <strong>Tags</strong> on the settings page. The extension never infers tags from a role or account name.</p>
 <h3 id="writing-tags">Writing tags</h3>
 <ul>
 <li>In the INI, put them in <code>sws_tags</code>, comma-separated. A tag is 1 to 32 lowercase letters, digits, <code>.</code>, <code>_</code> and <code>-</code>, starting with a letter or digit. An invalid tag is dropped with a warning; at most 16 are kept.</li>
-<li>In the script, <code>arw.tag(tag, match)</code> tags each profile that <code>match</code> selects: a profile name, a RegExp tested on the name, or a function of the profile. It keeps the tags other lines set.</li>
+<li>In the script, <code>arw.tag(tag, match)</code> applies <code>tag</code> to every profile that <code>match</code> selects. <code>match</code> can be a profile name, a RegExp tested against the name, or a function that receives the profile. Tags set by other lines are kept.</li>
 </ul>
 <h3 id="tag-rules">Tag rules</h3>
-<p>The <strong>Tags</strong> section holds one rule per tag, up to 32, and lists the tags your profiles carry so you can add a rule for one. A rule has:</p>
+<p>The <strong>Tags</strong> section holds up to 32 rules, one per tag, and lists the tags currently on your profiles so you can add a rule for one. A rule has:</p>
 <ul>
 <li><strong>Listing</strong>: <strong>Always list</strong> (the default) or <strong>List only when searching</strong>. A profile with a tag listed only when searching stays off the popup until you search or pick the tag.</li>
 <li><strong>Color</strong>: for a profile with the tag that has no <code>color</code> of its own.</li>
@@ -39,17 +39,17 @@
 <p>In the popup, each tag with a rule gets a button. Clicking it lists only the profiles with that tag; clicking it again clears the filter.</p>
 <p><span class="shot"><img class="shot-light" src="assets/shots/en/light/popup-tag.png" alt="Filter by tag" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/popup-tag.png" alt="Filter by tag" loading="lazy"></span></p>
 <h2 id="the-script">The script</h2>
-<p>Every source goes through one JavaScript script, which turns it into profiles: names, colors, tags and filtering are all decided there. A default script is installed, and you never have to touch it. To change something, edit it under <strong>Script</strong> and click <strong>Try without saving</strong> to see the result on your real configuration first.</p>
+<p>Every source passes through a single JavaScript script that turns it into profiles and decides their names, colors, tags and filtering. A default script is installed, and you never have to touch it. To change something, edit it under <strong>Script</strong> and click <strong>Try without saving</strong> to preview the result on your real configuration first.</p>
 <p><span class="shot"><img class="shot-light" src="assets/shots/en/light/script.png" alt="The script and its trial run" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/script.png" alt="The script and its trial run" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>The types are in <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a>, and shown beside the editor. Keep that file next to your script and your editor checks it for you.</p>
 <h3 id="shaping-the-popup">Shaping the popup</h3>
-<p>Beside <code>pipeline</code>, a script may declare two optional functions:</p>
+<p>Besides <code>pipeline</code>, a script can declare two optional functions:</p>
 <ul>
 <li><code>controls(context)</code> returns up to 6 toggles and selects shown in the popup's left pane. Their states are kept in this browser only.</li>
-<li><code>visibleProfiles(profiles, context)</code> returns the profiles to list, in order. The context holds the controls' states, the front tab's account, the open sessions and the names that can be opened now.</li>
+<li><code>visibleProfiles(profiles, context)</code> returns the profiles to list, in order. The context includes the controls' states, the active tab's account, the open sessions and the profile names that can be opened now.</li>
 </ul>
-<p>Each call has 500 ms. If a function throws, returns something else or is too slow, the popup lists its default list for that opening.</p>
+<p>Each call has a 500 ms limit. If a function throws an error, returns an invalid value or is too slow, the popup falls back to its default list for that opening.</p>
 <pre><code class="language-js">function controls(context) {
   return [
     { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
@@ -66,9 +66,9 @@ const pipeline = [
   arw.tag(&quot;archive&quot;, /^legacy-/),
 ];
 </code></pre>
-<p>The popup still applies search, the tag buttons, tags listed only when searching, and the account scope of the front page.</p>
+<p>Afterward, the popup still applies search, the tag buttons, tags listed only when searching, and the account scope of the active page.</p>
 <h2 id="the-effective-configuration">The effective configuration</h2>
-<p><strong>Effective configuration</strong> on the settings page lists every profile actually in use, after every source and the script: account, role, color, tags, where it came from, how often you used it, and whether it can be opened now. A profile that is not listed there is used nowhere.</p>
+<p><strong>Effective configuration</strong> on the settings page shows every profile actually in use, after every source and the script: account, role, color, tags, where it came from, how often you used it, and whether it can be opened now. A profile that does not appear there is not used anywhere.</p>
 <p><span class="shot"><img class="shot-light" src="assets/shots/en/light/effective.png" alt="The effective configuration" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/effective.png" alt="The effective configuration" loading="lazy"></span></p>
 </main>
 <footer>

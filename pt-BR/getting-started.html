@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Início</a><a href="getting-started.html" aria-current="page">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html">Moldando a lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
+  <nav class="primary"><a href="./">Início</a><a href="getting-started.html" aria-current="page">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html">Personalizando a lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../getting-started.html" data-lang="en">English</option><option value="../de/getting-started.html" data-lang="de">Deutsch</option><option value="../es/getting-started.html" data-lang="es">Español</option><option value="../fr/getting-started.html" data-lang="fr">Français</option><option value="../ja/getting-started.html" data-lang="ja">日本語</option><option value="../ko/getting-started.html" data-lang="ko">한국어</option><option value="../pt-BR/getting-started.html" data-lang="pt-BR" selected>Português (Brasil)</option><option value="../zh-CN/getting-started.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/getting-started.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -21,14 +21,14 @@
 </header>
 <main class="page-getting-started">
 <h1 id="primeiros-passos">Primeiros passos</h1>
-<h2 id="1-instalar">1. Instalar</h2>
+<h2 id="1-instale">1. Instale</h2>
 <p>Adicione a extensão pela <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a>. Ela exige o Chrome 127 ou posterior.</p>
-<p>Para compilá-la você mesmo, veja o <a href="https://github.com/yacchi/session-workspace">código-fonte</a>: <code>pnpm install</code>, <code>pnpm build</code> e, em seguida, carregue <code>dist/</code> em <code>chrome://extensions</code> com <strong>Developer mode</strong> ativado.</p>
-<h2 id="2-adicionar-seus-primeiros-perfis">2. Adicionar seus primeiros perfis</h2>
+<p>Para compilar por conta própria, veja o <a href="https://github.com/yacchi/session-workspace">código-fonte</a>: <code>pnpm install</code>, <code>pnpm build</code> e depois carregue <code>dist/</code> em <code>chrome://extensions</code> com <strong>Developer mode</strong> ativado.</p>
+<h2 id="2-adicione-seus-primeiros-perfis">2. Adicione seus primeiros perfis</h2>
 <p>O jeito mais rápido de começar é colar um INI:</p>
 <ol>
-<li>Abra a página de configurações: clique com o botão direito no ícone da extensão e escolha <strong>Options</strong>, ou clique na engrenagem no popup.</li>
-<li>Abra <strong>Manual configuration</strong>, cole um INI no estilo da configuração da AWS e clique em <strong>Activate configuration</strong>.</li>
+<li>Abra a página de configurações: clique com o botão direito no ícone da extensão e escolha <strong>Options</strong>, ou clique no ícone de engrenagem no popup.</li>
+<li>Abra <strong>Manual configuration</strong>, cole um INI no estilo do config da AWS e clique em <strong>Activate configuration</strong>.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -39,9 +39,9 @@ source_profile = base
 color = 1d8102
 sws_tags = dev
 </code></pre>
-<p>Um INI no formato AESR pode ser colado como está. Para ler perfis do IAM Identity Center, do S3 ou de outra origem, adicione um <a href="providers.html">provider</a>.</p>
-<h2 id="3-abrir-uma-role">3. Abrir uma role</h2>
-<p>Abra o popup na barra de ferramentas e clique em um perfil. Ele abre como uma sessão do Console da AWS em uma aba própria. Busque por perfil, role ou conta; a ordem pode ser por nome, por frequência de uso de um perfil ou por <code>sws_priority</code>.</p>
+<p>Um INI no formato do AESR também pode ser colado. Para ler perfis do IAM Identity Center, do S3 ou de outra fonte, adicione um <a href="providers.html">provider</a>.</p>
+<h2 id="3-abra-uma-role">3. Abra uma role</h2>
+<p>Abra o popup pela barra de ferramentas e clique em um perfil. Ele abre como uma sessão do AWS Console em uma aba própria. Pesquise por perfil, role ou conta; a ordem pode ser por nome, por frequência de uso ou por <code>sws_priority</code>.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup.png" alt="O popup" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup.png" alt="O popup" loading="lazy"></span></p>
 <h2 id="a-pagina-de-configuracoes">A página de configurações</h2>
 <table>
@@ -54,7 +54,7 @@ sws_tags = dev
 <tbody>
 <tr>
 <td>General</td>
-<td>Tema, idioma, opções do Console e os hosts aos quais a extensão recebeu acesso</td>
+<td>Tema, idioma, opções do Console e os hosts concedidos à extensão</td>
 </tr>
 <tr>
 <td>Sessions</td>
@@ -70,15 +70,15 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Script</td>
-<td>O JavaScript que transforma cada origem em perfis e molda o popup</td>
+<td>O JavaScript que transforma todas as fontes em perfis e molda o popup</td>
 </tr>
 <tr>
 <td>Set up with AI</td>
-<td>Configurando com um agente de IA</td>
+<td>Configuração com um agente de IA</td>
 </tr>
 <tr>
 <td>Effective configuration</td>
-<td>Todos os perfis realmente em uso, depois de todas as origens e do script</td>
+<td>Todos os perfis realmente em uso, depois de todas as fontes e do script</td>
 </tr>
 <tr>
 <td>Tags</td>

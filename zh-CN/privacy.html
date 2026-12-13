@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">首页</a><a href="getting-started.html">开始使用</a><a href="providers.html">Provider</a><a href="customize.html">调整列表</a><a href="ai.html">AI 代理</a><a href="aesr.html">从 AESR 迁移</a><a href="privacy.html" aria-current="page">隐私</a></nav>
+  <nav class="primary"><a href="./">首页</a><a href="getting-started.html">开始使用</a><a href="providers.html">Provider</a><a href="customize.html">自定义列表</a><a href="ai.html">AI 代理</a><a href="aesr.html">从 AESR 迁移</a><a href="privacy.html" aria-current="page">隐私</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../privacy.html" data-lang="en">English</option><option value="../de/privacy.html" data-lang="de">Deutsch</option><option value="../es/privacy.html" data-lang="es">Español</option><option value="../fr/privacy.html" data-lang="fr">Français</option><option value="../ja/privacy.html" data-lang="ja">日本語</option><option value="../ko/privacy.html" data-lang="ko">한국어</option><option value="../pt-BR/privacy.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/privacy.html" data-lang="zh-CN" selected>简体中文</option><option value="../zh-TW/privacy.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="主题" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">自动</option><option value="light">浅色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -21,25 +21,25 @@
 </header>
 <main class="page-privacy">
 <h1 id="_1">隐私政策</h1>
-<p>Session Workspace for AWS 没有自己的服务器。它不为作者收集任何数据,也不向分析服务或广告服务发送任何数据。它不运行远程代码:它运行的每一段脚本,要么随扩展一起打包,要么由你在设置页面编写,要么由你运行的 AI 代理提出并经你在该页面采纳。脚本在一个无法连接到任何地方的沙盒页面中运行。</p>
-<h2 id="_2">它处理哪些数据</h2>
-<p>以下所有数据仅用于提供本扩展的功能。</p>
+<p>Session Workspace for AWS 不运营自己的服务器，不为作者收集数据，也不向分析服务或广告服务发送数据。它不运行远程代码：它运行的每一段脚本，要么随扩展一起打包，要么由你在设置页编写，要么由你运行的 AI 代理提出并经你在设置页采用。脚本在一个无法连接到任何地方的沙盒页面中运行。</p>
+<h2 id="_2">它会处理什么</h2>
+<p>以下所有内容都只用于提供扩展的功能。</p>
 <ul>
-<li><strong>AWS 登录状态。</strong> 它使用浏览器中的 AWS Console 和 access portal 会话来切换角色、列出会话和登录。它不读取 Cookie。使用 OIDC 方式时,它会保存一个有效期约一小时的访问令牌,且仅存于会话内存中。它不保存角色凭证,也不保存长期有效的密钥。</li>
-<li><strong>AWS Console 页面和标签页。</strong> 它的内容脚本会读取 AWS Console 和登录页面上显示的账户、角色和会话列表。<code>tabs</code> 权限用于查找 AWS Console 标签页并在其中打开会话。</li>
-<li><strong>你的配置。</strong> Profile、provider、脚本、标签和设置由 Chrome 存储在本设备上。如果你开启同步,手动配置、脚本、provider 设置和界面设置会存储在 Chrome 同步中,它属于你的 Google 账户。登录状态、会话和诊断信息从不同步。</li>
-<li><strong>数据发送到哪里。</strong> 仅发送到 AWS、你配置的 S3 存储桶或本地服务,以及你机器上的 127.0.0.1。具体的主机列在 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> 中。</li>
-<li><strong>AI 功能。</strong> 只有当你使用 <strong>Copy message</strong> 并自行粘贴,或者用你选择的代理运行 <strong>Ask an AI agent</strong> 时,数据才会到达 AI 服务。参见<a href="ai.html#what-is-sent">会发送什么</a>。</li>
+<li>为了切换角色、列出会话和登录，扩展使用浏览器中的 AWS Console 和 access portal 会话。它不读取 cookie。使用 OIDC 方式时，它会保留一个有效期约一小时的访问令牌，且只存放在会话内存中。它不保留角色凭证，也不保留长期有效的密钥。</li>
+<li>它的内容脚本会读取 AWS Console 和登录页面上显示的账号、角色和会话列表。<code>tabs</code> 权限用于查找 AWS Console 标签页，并在其中打开会话。</li>
+<li>profile、provider、脚本、标签和设置由 Chrome 存储在本设备上。如果你开启同步，手动配置、脚本、provider 设置和 UI 设置会存储在 Chrome 同步中，它属于你的 Google 账号。登录状态、会话和诊断信息永远不会被同步。</li>
+<li>数据只会发送到 AWS、你配置的 S3 存储桶或本地服务，以及你本机上的 127.0.0.1。具体的主机列在 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> 中。</li>
+<li>只有在你使用 <strong>Copy message</strong> 并自己粘贴，或者用你选择的代理运行 <strong>Ask an AI agent</strong> 时，数据才会到达 AI 服务。参见<a href="ai.html#what-is-sent">会发送什么</a>。</li>
 </ul>
-<p>对从 Chrome API 获取的信息的使用和传输,遵守 <a href="https://developer.chrome.com/docs/webstore/program-policies/">Chrome Web Store User Data Policy</a>,包括其中的 Limited Use 要求。不会出售任何数据,不会将其用于广告或信用评估,也不会被人工查看。</p>
+<p>对从 Chrome API 获得的信息的使用和传输，遵守 <a href="https://developer.chrome.com/docs/webstore/program-policies/">Chrome Web Store User Data Policy</a>，包括 Limited Use 的要求。数据不会被出售，不会用于广告或信用评估，也不会被人工查看。</p>
 <h2 id="_3">删除你的数据</h2>
-<p>卸载本扩展即可。你选择同步的数据,也可以通过在你的 Google 账户中清除 Chrome 同步数据来删除。</p>
+<p>卸载扩展即可。你选择同步的数据，也可以通过在 Google 账号中清除 Chrome 同步数据来删除。</p>
 <h2 id="_4">联系方式</h2>
-<p>问题请提交到 <a href="https://github.com/yacchi/session-workspace/issues">GitHub Issues</a>。安全问题请通过<a href="https://github.com/yacchi/session-workspace/security/advisories/new">私密漏洞报告</a>提交。</p>
+<p>如有疑问，请使用 <a href="https://github.com/yacchi/session-workspace/issues">GitHub Issues</a>。安全问题请通过<a href="https://github.com/yacchi/session-workspace/security/advisories/new">私密漏洞报告</a>提交。</p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">源代码</a> · <a href="privacy.html">隐私</a></p>
-  <p class="fine">这是一个独立项目,与 Amazon Web Services, Inc. 及其关联公司无关,也未获其赞助或认可。AWS 及 AWS 服务的名称是 Amazon.com, Inc. 或其关联公司的商标。</p>
+  <p class="fine">这是一个独立项目，与 Amazon Web Services, Inc. 及其关联公司无隶属、赞助或认可关系。AWS 及 AWS 服务的名称是 Amazon.com, Inc. 或其关联公司的商标。</p>
 </footer>
 </body>
 </html>

@@ -21,19 +21,19 @@
 </header>
 <main class="page-privacy">
 <h1 id="_1">プライバシーポリシー</h1>
-<p>Session Workspace for AWS は自前のサーバーを持ちません。作者のために何かを収集することも、分析や広告に何かを送ることもありません。リモートのコードは実行しません。実行するスクリプトは、拡張機能に同梱されたもの、設定ページであなたが書いたもの、あなたが動かす AI エージェントが提案してあなたが採用したもののいずれかです。スクリプトは、どこにも接続できないサンドボックスのページで動きます。</p>
+<p>Session Workspace for AWS は独自のサーバーを持たず、作者向けのデータ収集や、分析・広告への送信も行いません。リモートのコードも実行しません。実行するスクリプトは、拡張機能に同梱されたもの、設定ページで自分で書いたもの、自分で動かした AI エージェントが提案して設定ページで採用したもののいずれかです。スクリプトは、どこにも接続できないサンドボックスのページで動きます。</p>
 <h2 id="_2">扱うもの</h2>
 <p>これらはすべて、拡張機能の機能を提供するためだけに使います。</p>
 <ul>
-<li><strong>AWS のサインイン状態。</strong> ロールの切り替え、セッションの一覧表示、サインインのために、ブラウザの AWS Console とアクセスポータルのセッションを使います。Cookie は読みません。OIDC の方式では、約 1 時間有効なアクセストークンを、セッションのメモリにだけ保持します。ロールの認証情報や長く使える秘密は保持しません。</li>
-<li><strong>AWS Console のページとタブ。</strong> コンテンツスクリプトが、AWS Console とサインインのページに表示されるアカウント、ロール、セッションの一覧を読みます。<code>tabs</code> 権限は、AWS Console のタブを見つけ、そこにセッションを開くために使います。</li>
-<li><strong>あなたの設定。</strong> Profile、Provider、スクリプト、タグ、設定は、この端末の Chrome が保存します。同期を有効にすると、手動設定、スクリプト、Provider の設定、UI の設定が、あなたの Google アカウントに属する Chrome の同期に保存されます。サインイン状態、セッション、診断ログは同期されません。</li>
-<li><strong>データの送信先。</strong> AWS、設定した S3 バケットやローカルのサービス、そしてお使いのマシンの 127.0.0.1 だけです。正確なホストは <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> に一覧があります。</li>
-<li><strong>AI の機能。</strong> データが AI のサービスに届くのは、<strong>メッセージをコピー</strong>を使って自分で貼り付けるとき、またはあなたが選んだエージェントで <strong>AI エージェントに頼む</strong>を実行するときだけです。<a href="ai.html#what-is-sent">送られるもの</a>を参照してください。</li>
+<li>ロールの切り替え、セッションの一覧表示、サインインのために、ブラウザの AWS Console とアクセスポータルのセッションを使います。Cookie は読みません。OIDC の方式では、約 1 時間有効なアクセストークンを、セッションのメモリにだけ保持します。ロールの認証情報や長期間有効なシークレットは保持しません。</li>
+<li>コンテンツスクリプトが、AWS Console とサインインのページに表示されるアカウント、ロール、セッションの一覧を読みます。<code>tabs</code> 権限は、AWS Console のタブを見つけ、そこにセッションを開くために使います。</li>
+<li>プロファイル、Provider、スクリプト、タグ、設定は、この端末の Chrome に保存されます。同期を有効にすると、手動設定、スクリプト、Provider の設定、UI の設定が、お使いの Google アカウントに属する Chrome の同期に保存されます。サインイン状態、セッション、診断ログは同期されません。</li>
+<li>データの送信先は、AWS、設定した S3 バケットやローカルのサービス、そしてお使いのマシンの 127.0.0.1 だけです。正確なホストは <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> に一覧があります。</li>
+<li>データが AI のサービスに届くのは、<strong>メッセージをコピー</strong>を使って自分で貼り付けるとき、または自分で選んだエージェントで <strong>AI エージェントに頼む</strong>を実行するときだけです。<a href="ai.html#what-is-sent">送られるもの</a>を参照してください。</li>
 </ul>
-<p>Chrome の API から受け取った情報の使用と転送は、Limited Use の要件を含む <a href="https://developer.chrome.com/docs/webstore/program-policies/">Chrome Web Store User Data Policy</a> に従います。データが販売されること、広告や信用力の判断に使われること、人に読まれることはありません。</p>
+<p>Chrome の API から受け取った情報の使用と転送は、Limited Use の要件を含む <a href="https://developer.chrome.com/docs/webstore/program-policies/">Chrome Web Store User Data Policy</a> に従います。データが販売されたり、広告や信用力の判断に使われたり、人に読まれたりすることはありません。</p>
 <h2 id="_3">データの削除</h2>
-<p>拡張機能をアンインストールしてください。同期することを選んだデータは、Google アカウントで Chrome の同期データを消去しても削除できます。</p>
+<p>拡張機能をアンインストールしてください。同期を有効にしたデータは、Google アカウントで Chrome の同期データを消去することでも削除できます。</p>
 <h2 id="_4">お問い合わせ</h2>
 <p>質問は <a href="https://github.com/yacchi/session-workspace/issues">GitHub Issues</a> へお寄せください。セキュリティ上の問題は、<a href="https://github.com/yacchi/session-workspace/security/advisories/new">非公開の脆弱性報告</a>から報告してください。</p>
 </main>

@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html">Moldando a lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html" aria-current="page">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
+  <nav class="primary"><a href="./">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html">Personalizando a lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html" aria-current="page">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../aesr.html" data-lang="en">English</option><option value="../de/aesr.html" data-lang="de">Deutsch</option><option value="../es/aesr.html" data-lang="es">Español</option><option value="../fr/aesr.html" data-lang="fr">Français</option><option value="../ja/aesr.html" data-lang="ja">日本語</option><option value="../ko/aesr.html" data-lang="ko">한국어</option><option value="../pt-BR/aesr.html" data-lang="pt-BR" selected>Português (Brasil)</option><option value="../zh-CN/aesr.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/aesr.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -21,22 +21,22 @@
 </header>
 <main class="page-aesr">
 <h1 id="migrando-do-aws-extend-switch-roles">Migrando do AWS Extend Switch Roles</h1>
-<p>O Session Workspace lê como está o INI que você escreveu para o AWS Extend Switch Roles (AESR).</p>
+<p>O Session Workspace lê como está a sua configuração INI do AWS Extend Switch Roles (AESR).</p>
 <ol>
-<li>Nas opções do AESR, copie toda a sua configuração.</li>
-<li><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Instale o Session Workspace</a> e abra a página de configurações dele.</li>
-<li>Abra <strong>Manual configuration</strong>, cole a configuração e clique em <strong>Activate configuration</strong>.</li>
-<li>Abra <strong>Effective configuration</strong> para conferir se todos os perfis estão lá e podem ser abertos.</li>
+<li>Nas opções do AESR, copie a configuração inteira.</li>
+<li><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Instale o Session Workspace</a> e abra a página de configurações.</li>
+<li>Abra <strong>Manual configuration</strong>, cole o conteúdo e clique em <strong>Activate configuration</strong>.</li>
+<li>Abra <strong>Effective configuration</strong> para conferir se todos os perfis estão lá e se podem ser abertos.</li>
 </ol>
-<p>As chaves que você já conhece mantêm o significado: <code>aws_account_id</code>, <code>role_name</code>, <code>role_arn</code>, <code>source_profile</code>, <code>target_role_name</code>, <code>color</code>, <code>region</code>, <code>image</code> e <code>role_name_display</code>.</p>
-<h2 id="o-que-e-diferente">O que é diferente</h2>
+<p>As chaves padrão do AESR mantêm o significado: <code>aws_account_id</code>, <code>role_name</code>, <code>role_arn</code>, <code>source_profile</code>, <code>target_role_name</code>, <code>color</code>, <code>region</code>, <code>image</code> e <code>role_name_display</code>.</p>
+<h2 id="o-que-muda">O que muda</h2>
 <ul>
-<li><strong>Uma sessão por perfil.</strong> Um perfil abre como sua própria sessão do Console por meio do login multissessão da AWS, então várias contas ficam abertas lado a lado. As abas de cada sessão ficam em um grupo de abas.</li>
-<li><strong>Mais origens.</strong> Além do INI colado, os perfis podem vir do <a href="providers.html">IAM Identity Center, do S3, de um serviço local ou de AWS projects</a>.</li>
-<li><strong>Tags e um script</strong> moldam o popup. Veja <a href="customize.html">Moldando a lista</a>.</li>
-<li><strong>A sincronização é opcional.</strong> As configurações ficam neste dispositivo, a menos que você ative a sincronização do Chrome em <strong>Configuration sync</strong>.</li>
+<li>Cada perfil abre como uma sessão própria do Console por meio do login com várias sessões da AWS, e várias contas ficam abertas lado a lado. As abas de cada sessão ficam em um grupo de abas.</li>
+<li>Além do INI colado, os perfis podem vir do <a href="providers.html">IAM Identity Center, do S3, de um serviço local ou de projetos da AWS</a>.</li>
+<li>Tags e um script definem como o popup aparece. Veja <a href="customize.html">Moldando a lista</a>.</li>
+<li>A sincronização é opcional: as configurações ficam neste dispositivo, a menos que você ative a sincronização do Chrome em <strong>Configuration sync</strong>.</li>
 </ul>
-<p>As duas extensões podem ficar instaladas ao mesmo tempo enquanto você experimenta.</p>
+<p>As duas extensões podem ficar instaladas ao mesmo tempo enquanto você testa.</p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Código-fonte</a> · <a href="privacy.html">Privacidade</a></p>

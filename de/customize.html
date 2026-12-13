@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Die Liste gestalten · Session Workspace for AWS</title>
+<title>Die Liste anpassen · Session Workspace for AWS</title>
 <link rel="icon" href="../assets/img/icon.svg">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="de",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="customize.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
 <link rel="stylesheet" href="../assets/site.css">
@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Startseite</a><a href="getting-started.html">Erste Schritte</a><a href="providers.html">Provider</a><a href="customize.html" aria-current="page">Die Liste gestalten</a><a href="ai.html">KI-Agent</a><a href="aesr.html">Von AESR</a><a href="privacy.html">Datenschutz</a></nav>
+  <nav class="primary"><a href="./">Startseite</a><a href="getting-started.html">Erste Schritte</a><a href="providers.html">Provider</a><a href="customize.html" aria-current="page">Die Liste anpassen</a><a href="ai.html">KI-Agent</a><a href="aesr.html">Von AESR</a><a href="privacy.html">Datenschutz</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../customize.html" data-lang="en">English</option><option value="../de/customize.html" data-lang="de" selected>Deutsch</option><option value="../es/customize.html" data-lang="es">Español</option><option value="../fr/customize.html" data-lang="fr">Français</option><option value="../ja/customize.html" data-lang="ja">日本語</option><option value="../ko/customize.html" data-lang="ko">한국어</option><option value="../pt-BR/customize.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/customize.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/customize.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Design" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -20,36 +20,36 @@
   </div>
 </header>
 <main class="page-customize">
-<h1 id="die-liste-gestalten">Die Liste gestalten</h1>
+<h1 id="die-liste-anpassen">Die Liste anpassen</h1>
 <h2 id="tags">Tags</h2>
-<p>Tags ordnen Profile ein. Ein Tag bewirkt für sich allein nichts: Die Regeln unter <strong>Tags</strong> auf der Einstellungsseite bestimmen, was er bewirkt. Die Erweiterung errät nie einen Tag aus einem Rollen- oder Kontonamen.</p>
+<p>Tags ordnen Profile ein. Ein Tag bewirkt allein nichts, solange Sie nicht auf der Einstellungsseite unter <strong>Tags</strong> Regeln dafür anlegen. Die Erweiterung leitet Tags nie aus einem Rollen- oder Kontonamen ab.</p>
 <h3 id="tags-schreiben">Tags schreiben</h3>
 <ul>
-<li>In der INI stehen sie in <code>sws_tags</code>, durch Kommas getrennt. Ein Tag besteht aus 1 bis 32 Kleinbuchstaben, Ziffern, <code>.</code>, <code>_</code> und <code>-</code> und beginnt mit einem Buchstaben oder einer Ziffer. Ein ungültiger Tag wird mit einer Warnung verworfen; höchstens 16 bleiben erhalten.</li>
-<li>Im Skript versieht <code>arw.tag(tag, match)</code> jedes Profil, das <code>match</code> auswählt, mit dem Tag: ein Profilname, ein RegExp, der gegen den Namen geprüft wird, oder eine Funktion des Profils. Die Tags, die andere Zeilen gesetzt haben, bleiben erhalten.</li>
+<li>In der INI stehen sie in <code>sws_tags</code>, durch Kommas getrennt. Ein Tag besteht aus 1 bis 32 Kleinbuchstaben, Ziffern, <code>.</code>, <code>_</code> und <code>-</code> und beginnt mit einem Buchstaben oder einer Ziffer. Ein ungültiger Tag wird mit einer Warnung verworfen; höchstens 16 werden behalten.</li>
+<li>Im Skript wendet <code>arw.tag(tag, match)</code> den <code>tag</code> auf jedes Profil an, das <code>match</code> auswählt. <code>match</code> kann ein Profilname sein, ein RegExp, der gegen den Namen geprüft wird, oder eine Funktion, die das Profil erhält. Tags aus anderen Zeilen bleiben erhalten.</li>
 </ul>
 <h3 id="tag-regeln">Tag-Regeln</h3>
-<p>Der Abschnitt <strong>Tags</strong> enthält eine Regel pro Tag, bis zu 32, und listet die Tags auf, die deine Profile tragen, damit du für einen davon eine Regel hinzufügen kannst. Eine Regel hat:</p>
+<p>Der Abschnitt <strong>Tags</strong> enthält bis zu 32 Regeln, eine pro Tag, und listet die Tags auf, die Ihre Profile derzeit tragen, damit Sie für einen davon eine Regel anlegen können. Eine Regel hat:</p>
 <ul>
-<li><strong>Listing</strong>: <strong>Always list</strong> (Standard) oder <strong>List only when searching</strong>. Ein Profil mit einem Tag, der nur bei der Suche aufgelistet wird, bleibt aus dem Popup heraus, bis du suchst oder den Tag auswählst.</li>
-<li><strong>Color</strong>: für ein Profil mit dem Tag, das keine eigene <code>color</code> hat.</li>
+<li><strong>Listing</strong>: <strong>Always list</strong> (Standard) oder <strong>List only when searching</strong>. Ein Profil mit einem Tag, das nur bei der Suche gelistet wird, bleibt aus dem Popup heraus, bis Sie suchen oder den Tag auswählen.</li>
+<li><strong>Color</strong>: für ein Profil mit diesem Tag, das keine eigene <code>color</code> hat.</li>
 <li><strong>Sort weight</strong>: wird als <code>sws_priority</code> (−1000000 bis 1000000) verwendet, wenn das Popup nach <strong>By sws_priority</strong> sortiert ist.</li>
 </ul>
-<p>Regeln werden von oben nach unten gelesen; treffen mehrere zu, gewinnt die obere. Die eigenen <code>color</code> und <code>sws_priority</code> eines Profils gehen jeder Regel vor.</p>
-<p>Im Popup erhält jeder Tag mit einer Regel eine Schaltfläche. Ein Klick darauf listet nur die Profile mit diesem Tag auf; ein erneuter Klick hebt den Filter auf.</p>
+<p>Regeln werden von oben nach unten gelesen; treffen mehrere zu, gewinnt die obere. Die eigenen Werte <code>color</code> und <code>sws_priority</code> eines Profils haben Vorrang vor jeder Regel.</p>
+<p>Im Popup erhält jeder Tag mit einer Regel eine Schaltfläche. Ein Klick darauf listet nur die Profile mit diesem Tag; ein weiterer Klick hebt den Filter auf.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="Nach Tag filtern" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="Nach Tag filtern" loading="lazy"></span></p>
 <h2 id="das-skript">Das Skript</h2>
-<p>Jede Quelle durchläuft ein einziges JavaScript-Skript, das daraus Profile macht: Namen, Farben, Tags und Filterung werden dort bestimmt. Ein Standardskript ist installiert, und du musst es nie anfassen. Um etwas zu ändern, bearbeite es unter <strong>Script</strong> und klicke auf <strong>Try without saving</strong>, um das Ergebnis zuerst mit deiner echten Konfiguration zu sehen.</p>
+<p>Jede Quelle durchläuft ein einziges JavaScript-Skript, das sie in Profile umwandelt und deren Namen, Farben, Tags und Filterung festlegt. Ein Standardskript ist installiert, und Sie müssen es nie anfassen. Wenn Sie etwas ändern wollen, bearbeiten Sie es unter <strong>Script</strong> und klicken auf <strong>Try without saving</strong>, um das Ergebnis zuerst an Ihrer echten Konfiguration in der Vorschau zu sehen.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script.png" alt="Das Skript und sein Testlauf" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script.png" alt="Das Skript und sein Testlauf" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
-<p>Die Typen stehen in <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> und werden neben dem Editor angezeigt. Lege diese Datei neben dein Skript, dann prüft dein Editor es für dich.</p>
+<p>Die Typen stehen in <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> und werden neben dem Editor angezeigt. Legen Sie diese Datei neben Ihr Skript, dann prüft Ihr Editor es für Sie.</p>
 <h3 id="das-popup-gestalten">Das Popup gestalten</h3>
-<p>Neben <code>pipeline</code> darf ein Skript zwei optionale Funktionen deklarieren:</p>
+<p>Neben <code>pipeline</code> kann ein Skript zwei optionale Funktionen deklarieren:</p>
 <ul>
-<li><code>controls(context)</code> gibt bis zu 6 Schalter und Auswahlfelder zurück, die im linken Bereich des Popups angezeigt werden. Ihre Zustände werden nur in diesem Browser gespeichert.</li>
-<li><code>visibleProfiles(profiles, context)</code> gibt die aufzulistenden Profile in der gewünschten Reihenfolge zurück. Der Kontext enthält die Zustände der Steuerelemente, das Konto des vordersten Tabs, die offenen Sitzungen und die Namen, die jetzt geöffnet werden können.</li>
+<li><code>controls(context)</code> gibt bis zu 6 Schalter und Auswahlfelder zurück, die im linken Bereich des Popups erscheinen. Ihre Zustände bleiben nur in diesem Browser gespeichert.</li>
+<li><code>visibleProfiles(profiles, context)</code> gibt die zu listenden Profile in der gewünschten Reihenfolge zurück. Der Kontext enthält die Zustände der Controls, das Konto des aktiven Tabs, die offenen Sitzungen und die Profilnamen, die jetzt geöffnet werden können.</li>
 </ul>
-<p>Jeder Aufruf hat 500 ms. Wenn eine Funktion eine Ausnahme wirft, etwas anderes zurückgibt oder zu langsam ist, listet das Popup für diese Öffnung seine Standardliste auf.</p>
+<p>Jeder Aufruf hat ein Limit von 500 ms. Wirft eine Funktion einen Fehler, gibt einen ungültigen Wert zurück oder ist zu langsam, greift das Popup für dieses Öffnen auf seine Standardliste zurück.</p>
 <pre><code class="language-js">function controls(context) {
   return [
     { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
@@ -66,14 +66,14 @@ const pipeline = [
   arw.tag(&quot;archive&quot;, /^legacy-/),
 ];
 </code></pre>
-<p>Das Popup wendet weiterhin die Suche, die Tag-Schaltflächen, die nur bei der Suche aufgelisteten Tags und die Kontoeingrenzung der vordersten Seite an.</p>
+<p>Danach wendet das Popup weiterhin die Suche, die Tag-Schaltflächen, die nur bei der Suche gelisteten Tags und den Kontobereich der aktiven Seite an.</p>
 <h2 id="die-effektive-konfiguration">Die effektive Konfiguration</h2>
-<p><strong>Effective configuration</strong> auf der Einstellungsseite listet jedes tatsächlich verwendete Profil auf, nach allen Quellen und dem Skript: Konto, Rolle, Farbe, Tags, Herkunft, wie oft du es verwendet hast und ob es jetzt geöffnet werden kann. Ein Profil, das dort nicht steht, wird nirgends verwendet.</p>
+<p><strong>Effective configuration</strong> auf der Einstellungsseite zeigt jedes tatsächlich verwendete Profil, nach allen Quellen und dem Skript: Konto, Rolle, Farbe, Tags, Herkunft, wie oft Sie es verwendet haben und ob es jetzt geöffnet werden kann. Ein Profil, das dort nicht erscheint, wird nirgends verwendet.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="Die effektive Konfiguration" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="Die effektive Konfiguration" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Quellcode</a> · <a href="privacy.html">Datenschutz</a></p>
-  <p class="fine">Ein unabhängiges Projekt, das nicht mit Amazon Web Services, Inc. oder deren verbundenen Unternehmen verbunden ist und weder von diesen gesponsert noch unterstützt wird. AWS und die Namen von AWS-Diensten sind Marken von Amazon.com, Inc. oder deren verbundenen Unternehmen.</p>
+  <p class="fine">Ein unabhängiges Projekt, das weder mit Amazon Web Services, Inc. oder deren Tochtergesellschaften verbunden ist noch von diesen gesponsert oder unterstützt wird. AWS und die Namen der AWS-Dienste sind Marken von Amazon.com, Inc. oder deren Tochtergesellschaften.</p>
 </footer>
 </body>
 </html>

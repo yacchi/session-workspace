@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Premiers pas · Session Workspace for AWS</title>
+<title>Prise en main · Session Workspace for AWS</title>
 <link rel="icon" href="../assets/img/icon.svg">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="fr",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="getting-started.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
 <link rel="stylesheet" href="../assets/site.css">
@@ -12,23 +12,23 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html" aria-current="page">Premiers pas</a><a href="providers.html">Providers</a><a href="customize.html">Façonner la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html">Confidentialité</a></nav>
+  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html" aria-current="page">Prise en main</a><a href="providers.html">Providers</a><a href="customize.html">Personnaliser la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html">Confidentialité</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../getting-started.html" data-lang="en">English</option><option value="../de/getting-started.html" data-lang="de">Deutsch</option><option value="../es/getting-started.html" data-lang="es">Español</option><option value="../fr/getting-started.html" data-lang="fr" selected>Français</option><option value="../ja/getting-started.html" data-lang="ja">日本語</option><option value="../ko/getting-started.html" data-lang="ko">한국어</option><option value="../pt-BR/getting-started.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/getting-started.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/getting-started.html" data-lang="zh-TW">繁體中文</option></select>
-    <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Auto</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
     <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a>
   </div>
 </header>
 <main class="page-getting-started">
-<h1 id="premiers-pas">Premiers pas</h1>
+<h1 id="prise-en-main">Prise en main</h1>
 <h2 id="1-installer">1. Installer</h2>
-<p>Ajoutez l'extension depuis le <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a>. Elle nécessite Chrome 127 ou une version ultérieure.</p>
+<p>Ajoutez l'extension depuis le <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a>. Chrome 127 ou une version plus récente est nécessaire.</p>
 <p>Pour la compiler vous-même, consultez le <a href="https://github.com/yacchi/session-workspace">code source</a> : <code>pnpm install</code>, <code>pnpm build</code>, puis chargez <code>dist/</code> depuis <code>chrome://extensions</code> avec <strong>Developer mode</strong> activé.</p>
 <h2 id="2-ajouter-vos-premiers-profils">2. Ajouter vos premiers profils</h2>
 <p>Le plus rapide est de coller un INI :</p>
 <ol>
-<li>Ouvrez la page de paramètres : faites un clic droit sur l'icône de l'extension et choisissez <strong>Options</strong>, ou cliquez sur l'engrenage dans la popup.</li>
-<li>Ouvrez <strong>Manual configuration</strong>, collez un INI au format de la configuration AWS et cliquez sur <strong>Activate configuration</strong>.</li>
+<li>Ouvrez la page de paramètres : clic droit sur l'icône de l'extension puis <strong>Options</strong>, ou clic sur l'icône d'engrenage dans le popup.</li>
+<li>Ouvrez <strong>Manual configuration</strong>, collez un INI au format de configuration AWS et cliquez sur <strong>Activate configuration</strong>.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -39,10 +39,10 @@ source_profile = base
 color = 1d8102
 sws_tags = dev
 </code></pre>
-<p>Un INI au format AESR peut être collé tel quel. Pour lire plutôt des profils depuis IAM Identity Center, S3 ou une autre source, ajoutez un <a href="providers.html">provider</a>.</p>
+<p>Un INI au format AESR peut être collé tel quel. Pour lire plutôt les profils depuis IAM Identity Center, S3 ou une autre source, ajoutez un <a href="providers.html">provider</a>.</p>
 <h2 id="3-ouvrir-un-role">3. Ouvrir un rôle</h2>
-<p>Ouvrez la popup depuis la barre d'outils et cliquez sur un profil. Il s'ouvre comme une session de la Console AWS dans son propre onglet. Recherchez par profil, rôle ou compte ; l'ordre peut être par nom, par fréquence d'utilisation d'un profil ou par <code>sws_priority</code>.</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup.png" alt="La popup" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup.png" alt="La popup" loading="lazy"></span></p>
+<p>Ouvrez le popup depuis la barre d'outils et cliquez sur un profil. Il s'ouvre comme une session AWS Console dans son propre onglet. La recherche porte sur le profil, le rôle ou le compte ; le tri peut se faire par nom, par fréquence d'utilisation d'un profil ou par <code>sws_priority</code>.</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup.png" alt="Le popup" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup.png" alt="Le popup" loading="lazy"></span></p>
 <h2 id="la-page-de-parametres">La page de paramètres</h2>
 <table>
 <thead>
@@ -54,15 +54,15 @@ sws_tags = dev
 <tbody>
 <tr>
 <td>General</td>
-<td>Thème, langue, options de la Console et hôtes auxquels l'extension a reçu l'accès</td>
+<td>Thème, langue, options de la Console et hôtes accordés à l'extension</td>
 </tr>
 <tr>
 <td>Sessions</td>
-<td>Les sessions de la Console que l'extension connaît</td>
+<td>Les sessions Console connues de l'extension</td>
 </tr>
 <tr>
 <td>Providers</td>
-<td>D'où les profils sont récupérés</td>
+<td>Les sources d'où les profils sont récupérés</td>
 </tr>
 <tr>
 <td>Manual configuration</td>
@@ -70,7 +70,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Script</td>
-<td>Le JavaScript qui transforme chaque source en profils et façonne la popup</td>
+<td>Le JavaScript qui transforme chaque source en profils et façonne le popup</td>
 </tr>
 <tr>
 <td>Set up with AI</td>
@@ -78,7 +78,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Effective configuration</td>
-<td>Chaque profil réellement utilisé, après toutes les sources et le script</td>
+<td>Tous les profils réellement utilisés, après toutes les sources et le script</td>
 </tr>
 <tr>
 <td>Tags</td>
@@ -90,7 +90,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Diagnostics</td>
-<td>Détails lorsqu'une récupération ou une connexion échoue</td>
+<td>Détails en cas d'échec d'une récupération ou d'une connexion</td>
 </tr>
 </tbody>
 </table>
@@ -98,7 +98,7 @@ sws_tags = dev
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Code source</a> · <a href="privacy.html">Confidentialité</a></p>
-  <p class="fine">Un projet indépendant, non affilié à Amazon Web Services, Inc. ni à ses sociétés affiliées, et ni parrainé ni approuvé par elles. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
+  <p class="fine">Projet indépendant, non affilié à Amazon Web Services, Inc. ou à ses sociétés affiliées, ni parrainé ou approuvé par celles-ci. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
 </footer>
 </body>
 </html>

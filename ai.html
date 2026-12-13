@@ -21,27 +21,27 @@
 </header>
 <main class="page-ai">
 <h1 id="configuring-with-an-ai-agent">Configuring with an AI agent</h1>
-<p>The settings page can hand your configuration to an AI, in two ways:</p>
+<p>You can share your configuration with an AI from the settings page in two ways:</p>
 <ul>
 <li><strong>Copy message</strong> copies one message with the types, the current script and the shape of your input. Paste it into a chat such as claude.ai, and copy the answer back yourself.</li>
-<li><strong>Ask an AI agent</strong> copies a request for a coding agent such as Claude Code. The request holds a small bridge program that the agent runs with Node.js on your machine. Through it the agent reads your configuration, checks and previews a draft, sends a change and fetches the providers again.</li>
+<li><strong>Ask an AI agent</strong> copies a request for a coding agent such as Claude Code. The request includes a small bridge program that the agent runs with Node.js on your machine. Through it the agent can read your configuration, check and preview a draft, send a change and fetch the providers again.</li>
 </ul>
-<p>A change the AI sends is shown on the settings page and changes nothing until you adopt it.</p>
+<p>Changes the AI sends appear on the settings page and do not take effect until you adopt them.</p>
 <h2 id="what-is-sent">What is sent</h2>
 <p><strong>Include the actual input values</strong> decides what reaches the AI:</p>
 <ul>
-<li><strong>Off</strong>: the kinds and counts of the sources, the shape of the manual and effective configuration, well-known key names, the current script as written, and your settings except the tag rules, which go only as counts. Profile names and values are not sent.</li>
+<li><strong>Off</strong>: the kinds and counts of the sources, the shape of the manual and effective configuration, well-known key names, the current script as written, and your settings except the tag rules, which are sent only as counts. Profile names and values are not sent.</li>
 <li><strong>On</strong>: the actual values too, including account IDs, role names, start URLs and profile names.</li>
 </ul>
-<p>Everything that is sent reaches the AI's service.</p>
+<p>Everything that is sent is transmitted to the AI's service.</p>
 <h2 id="let-the-ai-adopt">Let the AI adopt</h2>
 <p>Off by default, and only for the current connection; it is never saved. While it is on, the AI can adopt its own changes to the manual configuration, the settings, the script, and an existing provider's name, enabled state and fetch identity.</p>
-<p>The AI never adds or deletes a provider, never changes where one reads from, and never touches sign-in, sync or multi-session. Those wait on the settings page for you.</p>
+<p>The AI never adds or deletes a provider, changes where one reads from, or touches sign-in, sync or multi-session. Those stay on the settings page for you to change.</p>
 <h2 id="the-local-bridge">The local bridge</h2>
 <ul>
 <li>It listens on 127.0.0.1 only and refuses any other Host header.</li>
-<li>The copied request and the saved <code>arw-bridge.mjs</code> hold a secret: whatever holds it is treated as the agent. Treat them like a password.</li>
-<li>The page sends the secret only after the bridge proves it holds a second secret from the same request.</li>
+<li>The copied request and the saved <code>arw-bridge.mjs</code> contain a secret, and anything that has it is treated as the agent. Handle them like a password.</li>
+<li>The settings page sends that secret only after the bridge proves it has a second secret from the same request.</li>
 </ul>
 </main>
 <footer>

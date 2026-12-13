@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html">Moldando a lista</a><a href="ai.html" aria-current="page">Agente de IA</a><a href="aesr.html">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
+  <nav class="primary"><a href="./">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html">Personalizando a lista</a><a href="ai.html" aria-current="page">Agente de IA</a><a href="aesr.html">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../ai.html" data-lang="en">English</option><option value="../de/ai.html" data-lang="de">Deutsch</option><option value="../es/ai.html" data-lang="es">Español</option><option value="../fr/ai.html" data-lang="fr">Français</option><option value="../ja/ai.html" data-lang="ja">日本語</option><option value="../ko/ai.html" data-lang="ko">한국어</option><option value="../pt-BR/ai.html" data-lang="pt-BR" selected>Português (Brasil)</option><option value="../zh-CN/ai.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/ai.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -21,27 +21,27 @@
 </header>
 <main class="page-ai">
 <h1 id="configurando-com-um-agente-de-ia">Configurando com um agente de IA</h1>
-<p>A página de configurações pode entregar a sua configuração a uma IA de duas maneiras:</p>
+<p>Na página de configurações, você pode compartilhar sua configuração com uma IA de duas maneiras:</p>
 <ul>
-<li><strong>Copy message</strong> copia uma mensagem com os tipos, o script atual e o formato dos seus dados. Cole em um chat como o claude.ai e copie a resposta de volta você mesmo.</li>
-<li><strong>Ask an AI agent</strong> copia uma solicitação para um agente de programação como o Claude Code. A solicitação contém um pequeno programa-ponte que o agente executa com Node.js na sua máquina. Por meio dele, o agente lê a sua configuração, verifica e visualiza um rascunho, envia uma alteração e busca os providers de novo.</li>
+<li><strong>Copy message</strong> copia uma mensagem com os tipos, o script atual e o formato da sua entrada. Cole em um chat como o claude.ai e copie a resposta de volta você mesmo.</li>
+<li><strong>Ask an AI agent</strong> copia um pedido para um agente de código, como o Claude Code. O pedido inclui um pequeno programa-ponte que o agente executa com Node.js na sua máquina. Por ele, o agente pode ler sua configuração, verificar e pré-visualizar um rascunho, enviar uma alteração e buscar os providers novamente.</li>
 </ul>
-<p>Uma alteração enviada pela IA é mostrada na página de configurações e não muda nada até que você a adote.</p>
+<p>As alterações enviadas pela IA aparecem na página de configurações e só entram em vigor depois que você as adota.</p>
 <h2 id="o-que-e-enviado">O que é enviado</h2>
 <p><strong>Include the actual input values</strong> define o que chega à IA:</p>
 <ul>
-<li><strong>Off</strong>: os tipos e a quantidade das origens, o formato da configuração manual e da efetiva, nomes de chave conhecidos, o script atual como foi escrito e as suas configurações, exceto as regras de tags, que vão apenas como contagens. Nomes de perfis e valores não são enviados.</li>
-<li><strong>On</strong>: os valores reais também, incluindo IDs de conta, nomes de role, URLs de início e nomes de perfis.</li>
+<li><strong>Desativado</strong>: os tipos e a quantidade das fontes, o formato da configuração manual e da efetiva, nomes de chaves conhecidos, o script atual como foi escrito e suas configurações, exceto as regras de tags, que vão apenas como contagem. Nomes e valores dos perfis não são enviados.</li>
+<li><strong>Ativado</strong>: os valores reais também, incluindo IDs de conta, nomes de role, URLs de início e nomes de perfis.</li>
 </ul>
-<p>Tudo o que é enviado chega ao serviço da IA.</p>
+<p>Tudo o que é enviado é transmitido ao serviço da IA.</p>
 <h2 id="deixar-a-ia-adotar">Deixar a IA adotar</h2>
-<p>Desativado por padrão e somente para a conexão atual; nunca é salvo. Enquanto estiver ativado, a IA pode adotar suas próprias alterações na configuração manual, nas configurações, no script e no nome, no estado de ativação e na identidade de busca de um provider existente.</p>
-<p>A IA nunca adiciona nem exclui um provider, nunca altera de onde um provider lê e nunca mexe no login, na sincronização nem na multissessão. Isso fica esperando por você na página de configurações.</p>
+<p>Vem desativado e vale só para a conexão atual; nunca é salvo. Enquanto está ativado, a IA pode adotar as próprias alterações na configuração manual, nas configurações, no script e, em um provider existente, no nome, no estado de ativação e na identidade de busca.</p>
+<p>A IA nunca adiciona nem exclui um provider, nem muda de onde ele lê, nem mexe em login, sincronização ou várias sessões. Isso continua na página de configurações, para você alterar.</p>
 <h2 id="a-ponte-local">A ponte local</h2>
 <ul>
-<li>Ela escuta somente em 127.0.0.1 e recusa qualquer outro cabeçalho Host.</li>
-<li>A solicitação copiada e o <code>arw-bridge.mjs</code> salvo contêm um segredo: quem o possuir é tratado como o agente. Trate-os como uma senha.</li>
-<li>A página só envia o segredo depois que a ponte prova que possui um segundo segredo da mesma solicitação.</li>
+<li>Ela escuta apenas em 127.0.0.1 e recusa qualquer outro cabeçalho Host.</li>
+<li>O pedido copiado e o <code>arw-bridge.mjs</code> salvo contêm um segredo, e tudo o que o possui é tratado como o agente. Trate-os como uma senha.</li>
+<li>A página de configurações só envia esse segredo depois que a ponte prova que tem um segundo segredo vindo do mesmo pedido.</li>
 </ul>
 </main>
 <footer>

@@ -21,7 +21,7 @@
 </header>
 <main class="page-providers">
 <h1 id="providers">Providers</h1>
-<p>A provider is a place profiles are fetched from. Add one under <strong>Providers</strong> on the settings page. Every enabled provider and the manual configuration go through the <a href="customize.html">script</a> together, and what comes out is the effective configuration.</p>
+<p>A provider is a source of profiles. Add one under <strong>Providers</strong> on the settings page. Every enabled provider is combined with the manual configuration and run through the <a href="customize.html">script</a> to produce the effective configuration.</p>
 <table>
 <thead>
 <tr>
@@ -63,23 +63,23 @@
 </ul>
 <p>In the provider's details the start URL is a link to the AWS access portal.</p>
 <h3 id="portal-session-default">Portal session (default)</h3>
-<p>The extension borrows the browser's AWS access portal session. It holds no OIDC client and no token, and keeps no credentials; role credentials are read anew for each use.</p>
+<p>The extension uses the browser's existing AWS access portal session without registering an OIDC client or storing tokens or credentials. Role credentials are fetched fresh on each use.</p>
 <ul>
 <li>The start URL must be the app.aws form: <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. You find it in <code>sso_start_url</code> in <code>~/.aws/config</code> or in the IAM Identity Center console. With an <code>awsapps.com</code> start URL, use OIDC.</li>
 <li><strong>Connect</strong> asks once for permission to the portal host.</li>
-<li>When something you start (Connect, clicking a role, <strong>Fetch / refresh</strong>) finds no portal session, the access portal opens in a small window. Sign in there; the window closes itself and the operation continues.</li>
+<li>When an action you start (Connect, clicking a role, or <strong>Fetch / refresh</strong>) finds no portal session, the access portal opens in a small window. Once you sign in, the window closes automatically and the operation continues.</li>
 <li>Refreshes on a timer never open that window.</li>
-<li>The settings page, and the popup when it is near its end, show how long the portal session has left.</li>
-<li>If the portal's own API stops answering as expected, the settings page offers a temporary switch to OIDC. Switching either way is always your choice.</li>
+<li>The settings page shows how long the portal session has left, and the popup shows it too when the session is about to expire.</li>
+<li>If the portal's own API stops responding as expected, the settings page offers a temporary switch to OIDC. Switching in either direction is always up to you.</li>
 </ul>
 <p>With an external SAML identity provider, the app.aws portal sends the IdP the ACS URL <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>. If the IdP's SAML application only has <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code>, AWS rejects the sign-in after the IdP has authenticated you. Add the ACS URL on the IdP side, or use an <code>awsapps.com</code> start URL with OIDC.</p>
 <h3 id="oidc">OIDC</h3>
 <ol>
 <li>Click <strong>Connect</strong> on the settings page. The first time, Chrome asks for the S3 and IAM Identity Center hosts and <code>http://127.0.0.1/*</code>, which catches the sign-in redirect. Accept it.</li>
-<li>AWS sign-in opens in a small window. Sign in and allow access. Closing the window cancels.</li>
+<li>AWS sign-in opens in a small window. Sign in and allow access, or close the window to cancel.</li>
 <li>The settings page reports the result. Click <strong>Fetch / refresh</strong>.</li>
 </ol>
-<p>The extension keeps only the client registration and an access token that lasts about an hour, both in session memory; it never keeps a refresh token. When the token has lapsed, the next action you start opens the approval window, which closes by itself while your IAM Identity Center or IdP sign-in is alive, and the action continues. Refreshes on a timer never open it.</p>
+<p>The extension keeps only the client registration and an access token that lasts about an hour, both in session memory, and never keeps a refresh token. Once the token expires, the next action you start opens the approval window. If your IAM Identity Center or IdP sign-in is still active, the window closes automatically and the action continues. Refreshes on a timer never open this window.</p>
 <h3 id="troubleshooting">Troubleshooting</h3>
 <p><strong>Diagnostics</strong> on the settings page shows each request's endpoint, status and timing, and why a fetched configuration was rejected. To test the chain outside the extension, use <code>scripts/probe-identity-center.ts</code> in the <a href="https://github.com/yacchi/session-workspace">source code</a>.</p>
 <h2 id="native-local-service">Native local service</h2>
@@ -107,7 +107,7 @@
 <p>It holds no token. It reads <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> with the browser's AWS sign-in.</p>
 </li>
 <li>Each project becomes a profile with <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> and <code>sws_source = projects</code>. Other profiles chain to one with <code>source_profile</code>.</li>
-<li>When you are not signed in, the provider shows a <strong>Sign in</strong> link to <code>https://settings.aws.com/projects</code>, and the popup's status line says so. The projects fetched last stay until the next successful fetch.</li>
+<li>When you are not signed in, the provider shows a <strong>Sign in</strong> link to <code>https://settings.aws.com/projects</code>, and the popup's status line indicates that you are signed out. The most recently fetched projects remain until the next successful fetch.</li>
 </ol>
 </main>
 <footer>

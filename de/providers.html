@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Startseite</a><a href="getting-started.html">Erste Schritte</a><a href="providers.html" aria-current="page">Provider</a><a href="customize.html">Die Liste gestalten</a><a href="ai.html">KI-Agent</a><a href="aesr.html">Von AESR</a><a href="privacy.html">Datenschutz</a></nav>
+  <nav class="primary"><a href="./">Startseite</a><a href="getting-started.html">Erste Schritte</a><a href="providers.html" aria-current="page">Provider</a><a href="customize.html">Die Liste anpassen</a><a href="ai.html">KI-Agent</a><a href="aesr.html">Von AESR</a><a href="privacy.html">Datenschutz</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../providers.html" data-lang="en">English</option><option value="../de/providers.html" data-lang="de" selected>Deutsch</option><option value="../es/providers.html" data-lang="es">Español</option><option value="../fr/providers.html" data-lang="fr">Français</option><option value="../ja/providers.html" data-lang="ja">日本語</option><option value="../ko/providers.html" data-lang="ko">한국어</option><option value="../pt-BR/providers.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/providers.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/providers.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Design" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -21,7 +21,7 @@
 </header>
 <main class="page-providers">
 <h1 id="provider">Provider</h1>
-<p>Ein Provider ist ein Ort, von dem Profile abgerufen werden. Füge einen unter <strong>Providers</strong> auf der Einstellungsseite hinzu. Jeder aktivierte Provider und die manuelle Konfiguration durchlaufen gemeinsam das <a href="customize.html">Skript</a>, und was herauskommt, ist die effektive Konfiguration.</p>
+<p>Ein Provider ist eine Quelle für Profile. Fügen Sie einen auf der Einstellungsseite unter <strong>Providers</strong> hinzu. Jeder aktivierte Provider wird mit der manuellen Konfiguration kombiniert und durchläuft das <a href="customize.html">Skript</a>, woraus die effektive Konfiguration entsteht.</p>
 <table>
 <thead>
 <tr>
@@ -33,7 +33,7 @@
 <tbody>
 <tr>
 <td><a href="#iam-identity-center">IAM Identity Center</a></td>
-<td>Die dir zugewiesenen Konten und Rollen, ein S3-Objekt oder beides</td>
+<td>Die Ihnen zugewiesenen Konten und Rollen, ein S3-Objekt oder beides</td>
 <td>Übernimmt die Access-Portal-Sitzung, oder OIDC</td>
 </tr>
 <tr>
@@ -48,45 +48,45 @@
 </tr>
 </tbody>
 </table>
-<p>Die Erweiterung fragt Chrome erst dann nach einem Host, wenn du einen Provider speicherst oder verbindest, der ihn benötigt. Die Hosts und wofür jeder verwendet wird, sind in der <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> aufgeführt.</p>
+<p>Die Erweiterung fragt Chrome nur dann nach einem Host, wenn Sie einen Provider speichern oder verbinden, der ihn benötigt. Die Hosts und wofür jeder verwendet wird, stehen in der <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</p>
 <h2 id="iam-identity-center">IAM Identity Center</h2>
 <h3 id="einrichtung">Einrichtung</h3>
-<p>Wähle <strong>IAM Identity Center</strong> als <strong>Kind</strong> und fülle dann aus:</p>
+<p>Wählen Sie <strong>IAM Identity Center</strong> als <strong>Kind</strong> und füllen Sie dann aus:</p>
 <ul>
-<li><strong>Name</strong>: der in der Liste angezeigte Name. Beim Umbenennen eines Providers bleiben seine Autorisierung und seine abgerufenen Daten erhalten.</li>
-<li><strong>sso-session</strong>: ausgewählt aus den <code>[sso-session …]</code>-Abschnitten der manuellen Konfiguration. Sie liefert die Start-URL (<code>sso_start_url</code>) und die Region (<code>sso_region</code>). Um sie zu ändern, ändere die manuelle Konfiguration.</li>
+<li><strong>Name</strong>: der Name, der in der Liste angezeigt wird. Beim Umbenennen eines Providers bleiben Autorisierung und abgerufene Daten erhalten.</li>
+<li><strong>sso-session</strong>: Auswahl aus den Abschnitten <code>[sso-session …]</code> der manuellen Konfiguration. Sie liefert die Start-URL (<code>sso_start_url</code>) und die Region (<code>sso_region</code>). Um sie zu ändern, ändern Sie die manuelle Konfiguration.</li>
 <li><strong>Connection method</strong>: <strong>Portal session</strong> (Standard) oder <strong>OIDC</strong>. Siehe unten.</li>
-<li><strong>Data sources</strong>: <strong>Identity Center API (accounts and roles)</strong>, <strong>S3 object</strong> oder beides. Bei beiden erhält das Skript zwei Quellen von diesem Provider.</li>
+<li><strong>Data sources</strong>: <strong>Identity Center API (accounts and roles)</strong>, <strong>S3 object</strong> oder beides. Bei beidem erhält das Skript von diesem Provider zwei Quellen.</li>
 <li><strong>S3 URI</strong>: nur bei <strong>S3 object</strong>. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> oder <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
-<li><strong>Bucket region</strong>: nur bei <strong>S3 object</strong>. Wenn du mit der falschen Region speicherst, teilt dir die Erweiterung mit, wo der Bucket liegt, und speichert nicht.</li>
-<li><strong>Profile to read as</strong>: nur bei <strong>S3 object</strong>. Ein <code>[profile …]</code> der manuellen Konfiguration; das Objekt wird als dieses Profil gelesen, sodass auch eine über eine Kette erreichte Rolle funktioniert.</li>
+<li><strong>Bucket region</strong>: nur bei <strong>S3 object</strong>. Wenn Sie mit der falschen Region speichern, teilt die Erweiterung mit, wo der Bucket liegt, und speichert nicht.</li>
+<li><strong>Profile to read as</strong>: nur bei <strong>S3 object</strong>. Ein <code>[profile …]</code> der manuellen Konfiguration; das Objekt wird als dieses Profil gelesen, sodass auch eine Rolle funktioniert, die über eine Kette erreicht wird.</li>
 </ul>
 <p>In den Details des Providers ist die Start-URL ein Link zum AWS-Access-Portal.</p>
 <h3 id="portal-session-standard">Portal session (Standard)</h3>
-<p>Die Erweiterung übernimmt die AWS-Access-Portal-Sitzung des Browsers. Sie hält keinen OIDC-Client und kein Token und speichert keine Anmeldedaten; Rollen-Anmeldedaten werden bei jeder Verwendung neu gelesen.</p>
+<p>Die Erweiterung nutzt die bestehende AWS-Access-Portal-Sitzung des Browsers, ohne einen OIDC-Client zu registrieren oder Token oder Anmeldedaten zu speichern. Rollen-Anmeldedaten werden bei jeder Verwendung neu abgerufen.</p>
 <ul>
-<li>Die Start-URL muss die app.aws-Form haben: <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. Du findest sie in <code>sso_start_url</code> in <code>~/.aws/config</code> oder in der IAM-Identity-Center-Console. Bei einer Start-URL mit <code>awsapps.com</code> verwende OIDC.</li>
+<li>Die Start-URL muss die app.aws-Form haben: <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. Sie finden sie in <code>sso_start_url</code> in <code>~/.aws/config</code> oder in der IAM-Identity-Center-Console. Bei einer Start-URL mit <code>awsapps.com</code> verwenden Sie OIDC.</li>
 <li><strong>Connect</strong> fragt einmalig nach der Berechtigung für den Portal-Host.</li>
-<li>Wenn bei etwas, das du startest (Connect, ein Klick auf eine Rolle, <strong>Fetch / refresh</strong>), keine Portal-Sitzung gefunden wird, öffnet sich das Access-Portal in einem kleinen Fenster. Melde dich dort an; das Fenster schließt sich selbst und der Vorgang wird fortgesetzt.</li>
-<li>Zeitgesteuerte Aktualisierungen öffnen dieses Fenster nie.</li>
-<li>Die Einstellungsseite und, wenn sie fast abgelaufen ist, das Popup zeigen an, wie lange die Portal-Sitzung noch gültig ist.</li>
-<li>Wenn die eigene API des Portals nicht wie erwartet antwortet, bietet die Einstellungsseite einen vorübergehenden Wechsel zu OIDC an. Der Wechsel in beide Richtungen ist immer deine Entscheidung.</li>
+<li>Wenn eine Aktion, die Sie starten (Connect, ein Klick auf eine Rolle oder <strong>Fetch / refresh</strong>), keine Portalsitzung findet, öffnet sich das Access-Portal in einem kleinen Fenster. Sobald Sie sich anmelden, schließt sich das Fenster automatisch und der Vorgang wird fortgesetzt.</li>
+<li>Aktualisierungen per Timer öffnen dieses Fenster nie.</li>
+<li>Die Einstellungsseite zeigt, wie lange die Portalsitzung noch gültig ist; das Popup zeigt es ebenfalls, wenn die Sitzung bald abläuft.</li>
+<li>Wenn die API des Portals nicht mehr wie erwartet antwortet, bietet die Einstellungsseite einen vorübergehenden Wechsel zu OIDC an. Ein Wechsel in beide Richtungen liegt immer bei Ihnen.</li>
 </ul>
-<p>Bei einem externen SAML-Identitätsanbieter sendet das app.aws-Portal dem IdP die ACS-URL <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>. Wenn die SAML-Anwendung des IdP nur <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code> kennt, lehnt AWS die Anmeldung ab, nachdem der IdP dich authentifiziert hat. Füge die ACS-URL auf der IdP-Seite hinzu oder verwende eine Start-URL mit <code>awsapps.com</code> mit OIDC.</p>
+<p>Bei einem externen SAML-Identitätsanbieter sendet das app.aws-Portal dem IdP die ACS-URL <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>. Wenn die SAML-Anwendung des IdP nur <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code> kennt, weist AWS die Anmeldung ab, nachdem der IdP Sie authentifiziert hat. Tragen Sie die ACS-URL auf Seiten des IdP ein oder verwenden Sie eine Start-URL mit <code>awsapps.com</code> zusammen mit OIDC.</p>
 <h3 id="oidc">OIDC</h3>
 <ol>
-<li>Klicke auf der Einstellungsseite auf <strong>Connect</strong>. Beim ersten Mal fragt Chrome nach den Hosts für S3 und IAM Identity Center sowie nach <code>http://127.0.0.1/*</code>, das die Weiterleitung der Anmeldung abfängt. Akzeptiere es.</li>
-<li>Die AWS-Anmeldung öffnet sich in einem kleinen Fenster. Melde dich an und erlaube den Zugriff. Das Schließen des Fensters bricht ab.</li>
-<li>Die Einstellungsseite meldet das Ergebnis. Klicke auf <strong>Fetch / refresh</strong>.</li>
+<li>Klicken Sie auf der Einstellungsseite auf <strong>Connect</strong>. Beim ersten Mal fragt Chrome nach den Hosts für S3 und IAM Identity Center sowie nach <code>http://127.0.0.1/*</code>, das die Weiterleitung nach der Anmeldung auffängt. Bestätigen Sie die Anfrage.</li>
+<li>Die AWS-Anmeldung öffnet sich in einem kleinen Fenster. Melden Sie sich an und erlauben Sie den Zugriff, oder schließen Sie das Fenster, um abzubrechen.</li>
+<li>Die Einstellungsseite meldet das Ergebnis. Klicken Sie auf <strong>Fetch / refresh</strong>.</li>
 </ol>
-<p>Die Erweiterung behält nur die Client-Registrierung und ein Zugriffstoken, das etwa eine Stunde gültig ist, beides im Sitzungsspeicher; ein Refresh-Token behält sie nie. Ist das Token abgelaufen, öffnet die nächste von dir gestartete Aktion das Genehmigungsfenster, das sich von selbst schließt, solange deine Anmeldung bei IAM Identity Center oder beim IdP aktiv ist, und die Aktion wird fortgesetzt. Zeitgesteuerte Aktualisierungen öffnen es nie.</p>
+<p>Die Erweiterung behält nur die Client-Registrierung und ein Zugriffstoken mit etwa einer Stunde Lebensdauer, beides im Sitzungsspeicher, und bewahrt nie ein Refresh-Token auf. Sobald das Token abgelaufen ist, öffnet die nächste von Ihnen gestartete Aktion das Genehmigungsfenster. Ist Ihre Anmeldung bei IAM Identity Center oder beim IdP noch aktiv, schließt sich das Fenster automatisch und die Aktion wird fortgesetzt. Aktualisierungen per Timer öffnen dieses Fenster nie.</p>
 <h3 id="fehlerbehebung">Fehlerbehebung</h3>
-<p><strong>Diagnostics</strong> auf der Einstellungsseite zeigt Endpunkt, Status und Zeitverhalten jeder Anfrage sowie den Grund, warum eine abgerufene Konfiguration abgelehnt wurde. Um die Kette außerhalb der Erweiterung zu testen, verwende <code>scripts/probe-identity-center.ts</code> im <a href="https://github.com/yacchi/session-workspace">Quellcode</a>.</p>
+<p><strong>Diagnostics</strong> auf der Einstellungsseite zeigt für jede Anfrage Endpunkt, Status und Dauer sowie den Grund, warum eine abgerufene Konfiguration abgelehnt wurde. Um die Kette außerhalb der Erweiterung zu testen, verwenden Sie <code>scripts/probe-identity-center.ts</code> im <a href="https://github.com/yacchi/session-workspace">Quellcode</a>.</p>
 <h2 id="native-local-service">Native local service</h2>
-<p>Verwende dies, wenn deine eigenen Werkzeuge (zum Beispiel <code>aws sso login</code> und ein kleiner lokaler Dienst) die Konfiguration verwalten.</p>
+<p>Verwenden Sie dies, wenn Ihre eigenen Werkzeuge (zum Beispiel <code>aws sso login</code> und ein kleiner lokaler Dienst) die Konfiguration verwalten.</p>
 <ol>
-<li>Wähle unter <strong>Providers</strong> <strong>Native local service</strong> und gib seine URL ein.</li>
-<li>Klicke auf <strong>Save provider</strong>, dann auf <strong>Connect</strong> (Chrome fragt nach <code>http://127.0.0.1/*</code>), dann auf <strong>Fetch / refresh</strong>.</li>
+<li>Wählen Sie unter <strong>Providers</strong> die Option <strong>Native local service</strong> und geben Sie die URL ein.</li>
+<li>Klicken Sie auf <strong>Save provider</strong>, dann auf <strong>Connect</strong> (Chrome fragt nach <code>http://127.0.0.1/*</code>) und danach auf <strong>Fetch / refresh</strong>.</li>
 </ol>
 <p>Der Endpunkt muss Folgendes erfüllen:</p>
 <ul>
@@ -95,24 +95,24 @@
 <li>UTF-8, mit einem Content-Type von <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code> oder <code>application/json</code></li>
 <li>optional mit einem Revisions-Header <code>x-arw-revision: &lt;token&gt;</code></li>
 </ul>
-<p>Er kann eine fertige INI zurückgeben oder beliebige Daten, die dein Skript in Profile umwandelt.</p>
+<p>Er kann eine fertige INI zurückgeben oder beliebige Daten, die Ihr Skript in Profile umwandelt.</p>
 <h2 id="aws-projects-builder-id">AWS projects (Builder ID)</h2>
-<p>Wandelt die Projekte deiner Builder-ID-Anmeldung in Profile um, ohne dass du eine INI schreiben musst.</p>
+<p>Wandelt die Projekte Ihrer Builder-ID-Anmeldung in Profile um, ohne dass Sie eine INI schreiben müssen.</p>
 <ol>
-<li>Wähle unter <strong>Providers</strong> <strong>AWS projects (Builder ID)</strong>.</li>
+<li>Wählen Sie unter <strong>Providers</strong> die Option <strong>AWS projects (Builder ID)</strong>.</li>
 <li>
-<p>Klicke auf <strong>Save provider</strong>. Die Projekte werden sofort einmal abgerufen.</p>
+<p>Klicken Sie auf <strong>Save provider</strong>. Die Projekte werden sofort einmal abgerufen.</p>
 </li>
 <li>
-<p>Es hält kein Token. Es liest <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> mit der AWS-Anmeldung des Browsers.</p>
+<p>Er hält kein Token. Er liest <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> mit der AWS-Anmeldung des Browsers.</p>
 </li>
-<li>Jedes Projekt wird zu einem Profil mit <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> und <code>sws_source = projects</code>. Andere Profile verketten sich per <code>source_profile</code> mit einem davon.</li>
-<li>Wenn du nicht angemeldet bist, zeigt der Provider einen Link <strong>Sign in</strong> zu <code>https://settings.aws.com/projects</code>, und die Statuszeile des Popups weist darauf hin. Die zuletzt abgerufenen Projekte bleiben bis zum nächsten erfolgreichen Abruf erhalten.</li>
+<li>Jedes Projekt wird zu einem Profil mit <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> und <code>sws_source = projects</code>. Andere Profile verketten sich über <code>source_profile</code> mit einem davon.</li>
+<li>Wenn Sie nicht angemeldet sind, zeigt der Provider einen <strong>Sign in</strong>-Link zu <code>https://settings.aws.com/projects</code>, und die Statuszeile des Popups weist darauf hin, dass Sie abgemeldet sind. Die zuletzt abgerufenen Projekte bleiben bis zum nächsten erfolgreichen Abruf erhalten.</li>
 </ol>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Quellcode</a> · <a href="privacy.html">Datenschutz</a></p>
-  <p class="fine">Ein unabhängiges Projekt, das nicht mit Amazon Web Services, Inc. oder deren verbundenen Unternehmen verbunden ist und weder von diesen gesponsert noch unterstützt wird. AWS und die Namen von AWS-Diensten sind Marken von Amazon.com, Inc. oder deren verbundenen Unternehmen.</p>
+  <p class="fine">Ein unabhängiges Projekt, das weder mit Amazon Web Services, Inc. oder deren Tochtergesellschaften verbunden ist noch von diesen gesponsert oder unterstützt wird. AWS und die Namen der AWS-Dienste sind Marken von Amazon.com, Inc. oder deren Tochtergesellschaften.</p>
 </footer>
 </body>
 </html>
