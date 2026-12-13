@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Session Workspace for AWS</title>
+<link rel="icon" href="assets/img/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/getting-started.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Home</a><a href="getting-started.html" aria-current="page">Getting started</a><a href="providers.html">Providers</a><a href="customize.html">Shaping the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="privacy.html">Privacy</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="getting-started.html" selected>English</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a>
+  </div>
+</header>
+<main class="page-getting-started">
+<h1 id="getting-started">Getting started</h1>
+<h2 id="1-install">1. Install</h2>
+<p>Add the extension from the <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a>. It needs Chrome 127 or later.</p>
+<p>To build it yourself instead, see the <a href="https://github.com/yacchi/session-workspace">source code</a>: <code>pnpm install</code>, <code>pnpm build</code>, then load <code>dist/</code> from <code>chrome://extensions</code> with <strong>Developer mode</strong> on.</p>
+<h2 id="2-add-your-first-profiles">2. Add your first profiles</h2>
+<p>The quickest start is to paste an INI:</p>
+<ol>
+<li>Open the settings page: right-click the extension's icon and choose <strong>Options</strong>, or press the gear in the popup.</li>
+<li>Open <strong>Manual configuration</strong>, paste an AWS config-style INI and press <strong>Activate configuration</strong>.</li>
+</ol>
+<pre><code class="language-ini">[profile base]
+aws_account_id = 111122223333
+
+[profile dev-admin]
+role_arn = arn:aws:iam::444455556666:role/Administrator
+source_profile = base
+color = 1d8102
+sws_tags = dev
+</code></pre>
+<p>An AESR-format INI can be pasted as it is. To read profiles from IAM Identity Center, S3 or another source instead, add a <a href="providers.html">provider</a>.</p>
+<h2 id="3-open-a-role">3. Open a role</h2>
+<p>Open the popup from the toolbar and press a profile. It opens as an AWS Console session in its own tab. Search by profile, role or account; the order can be by name, by how often you use a profile, or by <code>sws_priority</code>.</p>
+<p><img alt="The popup" src="assets/img/en/shot-1.png" /></p>
+<h2 id="the-settings-page">The settings page</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>General</td>
+<td>Theme, language, Console options, and the hosts the extension has been granted</td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td>The Console sessions the extension knows about</td>
+</tr>
+<tr>
+<td>Providers</td>
+<td>Where profiles are fetched from</td>
+</tr>
+<tr>
+<td>Manual configuration</td>
+<td>The INI you paste or write</td>
+</tr>
+<tr>
+<td>Script</td>
+<td>The JavaScript that turns every source into profiles and shapes the popup</td>
+</tr>
+<tr>
+<td>Set up with AI</td>
+<td>Configuring with an AI agent</td>
+</tr>
+<tr>
+<td>Effective configuration</td>
+<td>Every profile actually in use, after every source and the script</td>
+</tr>
+<tr>
+<td>Tags</td>
+<td>Rules for the tags on your profiles</td>
+</tr>
+<tr>
+<td>Configuration sync</td>
+<td>Whether settings stay on this device or go to Chrome sync</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td>Details for when a fetch or a sign-in fails</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="The effective configuration" src="assets/img/en/shot-4.png" /></p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Source code</a> · <a href="privacy.html">Privacy</a></p>
+  <p class="fine">An independent project, not affiliated with, sponsored by, or endorsed by Amazon Web Services, Inc. or its affiliates. AWS and the names of AWS services are trademarks of Amazon.com, Inc. or its affiliates.</p>
+</footer>
+</body>
+</html>

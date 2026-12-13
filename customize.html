@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shaping the list · Session Workspace for AWS</title>
+<link rel="icon" href="assets/img/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/customize.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Shaping the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="privacy.html">Privacy</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="customize.html" selected>English</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a>
+  </div>
+</header>
+<main class="page-customize">
+<h1 id="shaping-the-list">Shaping the list</h1>
+<h2 id="tags">Tags</h2>
+<p>Tags classify profiles. A tag does nothing by itself: the rules under <strong>Tags</strong> on the settings page decide what it does. The extension never guesses a tag from a role or account name.</p>
+<h3 id="writing-tags">Writing tags</h3>
+<ul>
+<li>In the INI, put them in <code>sws_tags</code>, comma-separated. A tag is 1 to 32 lowercase letters, digits, <code>.</code>, <code>_</code> and <code>-</code>, starting with a letter or digit. An invalid tag is dropped with a warning; at most 16 are kept.</li>
+<li>In the script, <code>arw.tag(tag, match)</code> tags each profile that <code>match</code> selects: a profile name, a RegExp tested on the name, or a function of the profile. It keeps the tags other lines set.</li>
+</ul>
+<h3 id="tag-rules">Tag rules</h3>
+<p>The <strong>Tags</strong> section holds one rule per tag, up to 32, and lists the tags your profiles carry so you can add a rule for one. A rule has:</p>
+<ul>
+<li><strong>Listing</strong>: <strong>Always list</strong> (the default) or <strong>List only when searching</strong>. A profile with a tag listed only when searching stays off the popup until you search or pick the tag.</li>
+<li><strong>Color</strong>: for a profile with the tag that has no <code>color</code> of its own.</li>
+<li><strong>Sort weight</strong>: used as <code>sws_priority</code> (−1000000 to 1000000) when the popup is ordered <strong>By sws_priority</strong>.</li>
+</ul>
+<p>Rules are read from the top down; when several apply, the higher one wins. A profile's own <code>color</code> and <code>sws_priority</code> win over every rule.</p>
+<p>In the popup, each tag with a rule gets a button. Pressing it lists only the profiles with that tag; pressing it again clears the filter.</p>
+<p><img alt="Filter by tag" src="assets/img/en/shot-2.png" /></p>
+<h2 id="the-script">The script</h2>
+<p>Every source goes through one JavaScript script, which turns it into profiles: names, colours, tags and filtering are all decided there. A default script is installed, and you never have to touch it. To change something, edit it under <strong>Script</strong> and press <strong>Try without saving</strong> to see the result on your real configuration first.</p>
+<p><img alt="The script and its trial run" src="assets/img/en/shot-3.png" /></p>
+<p>The types are in <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a>, and shown beside the editor. Keep that file next to your script and your editor checks it for you.</p>
+<h3 id="shaping-the-popup">Shaping the popup</h3>
+<p>Beside <code>pipeline</code>, a script may declare two optional functions:</p>
+<ul>
+<li><code>controls(context)</code> returns up to 6 toggles and selects shown in the popup's left pane. Their states are kept in this browser only.</li>
+<li><code>visibleProfiles(profiles, context)</code> returns the profiles to list, in order. The context holds the controls' states, the front tab's account, the open sessions and the names that can be opened now.</li>
+</ul>
+<p>Each call has 500 ms. If a function throws, returns something else or is too slow, the popup lists its default list for that opening.</p>
+<pre><code class="language-js">function controls(context) {
+  return [
+    { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
+  ];
+}
+
+function visibleProfiles(profiles, context) {
+  return profiles
+    .filter((p) =&gt; context.controls.showArchive || !p.tags.includes(&quot;archive&quot;))
+    .map((p) =&gt; p.name);
+}
+
+const pipeline = [
+  arw.tag(&quot;archive&quot;, /^legacy-/),
+];
+</code></pre>
+<p>The popup still applies search, the tag buttons, tags listed only when searching, and the account scope of the front page.</p>
+<h2 id="the-effective-configuration">The effective configuration</h2>
+<p><strong>Effective configuration</strong> on the settings page lists every profile actually in use, after every source and the script: account, role, colour, tags, where it came from, how often you used it, and whether it can be opened now. A profile that is not listed there is used nowhere.</p>
+<p><img alt="The effective configuration" src="assets/img/en/shot-4.png" /></p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Source code</a> · <a href="privacy.html">Privacy</a></p>
+  <p class="fine">An independent project, not affiliated with, sponsored by, or endorsed by Amazon Web Services, Inc. or its affiliates. AWS and the names of AWS services are trademarks of Amazon.com, Inc. or its affiliates.</p>
+</footer>
+</body>
+</html>

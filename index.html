@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session Workspace for AWS</title>
+<link rel="icon" href="assets/img/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./" aria-current="page">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html">Providers</a><a href="customize.html">Shaping the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="privacy.html">Privacy</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="./" selected>English</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a>
+  </div>
+</header>
+<main class="page-index">
+<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">Switch AWS roles in the AWS Console and keep several Console sessions side by side, each in its own tab group.</p>
+
+<p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a> <a class="button secondary" href="getting-started.html">Get started</a></p>
+
+<p><img alt="The popup lists every role you can open" src="assets/img/en/shot-1.png" /></p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li><strong>Every role in one popup.</strong> Profiles come from IAM Identity Center, an S3 object, a local service on 127.0.0.1, the AWS projects of your Builder ID, or an INI you paste. An AESR-format INI works as it is.</li>
+<li><strong>Sessions side by side.</strong> A profile opens as its own AWS Console session through AWS multi-session sign-in, so production and development can stay open at the same time.</li>
+<li><strong>Role chains.</strong> <code>source_profile</code> chains are followed for you. An expired session is opened again when you press <strong>Resume</strong>.</li>
+<li><strong>Your own list.</strong> Tags, search and a short script decide what the popup shows and how it is named and coloured.</li>
+<li><strong>Help from an AI agent.</strong> An agent can draft your configuration and script. Nothing changes until you adopt it.</li>
+</ul>
+<p><img alt="Filter by tag and search" src="assets/img/en/shot-2.png" /></p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="getting-started.html">Getting started</a>: install, add your first profiles, open a role.</li>
+<li><a href="providers.html">Providers</a>: IAM Identity Center, S3, a local service, AWS projects.</li>
+<li><a href="customize.html">Shaping the list</a>: tags, the script and the popup controls.</li>
+<li><a href="ai.html">Configuring with an AI agent</a></li>
+<li><a href="aesr.html">Moving from AESR</a></li>
+<li><a href="privacy.html">Privacy</a></li>
+</ul>
+<h2 id="privacy-in-one-paragraph">Privacy in one paragraph</h2>
+<p>The extension has no server of its own and sends nothing to the author, to analytics or to advertising. It talks only to AWS, to the S3 bucket or local service you configure, and to 127.0.0.1. It keeps no role credentials and no long-lived secret. See <a href="privacy.html">Privacy</a>, and the source code on <a href="https://github.com/yacchi/session-workspace">GitHub</a>.</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Source code</a> · <a href="privacy.html">Privacy</a></p>
+  <p class="fine">An independent project, not affiliated with, sponsored by, or endorsed by Amazon Web Services, Inc. or its affiliates. AWS and the names of AWS services are trademarks of Amazon.com, Inc. or its affiliates.</p>
+</footer>
+</body>
+</html>

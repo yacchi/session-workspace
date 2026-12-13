@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Session Workspace for AWS</title>
+<link rel="icon" href="assets/img/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/privacy.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html">Providers</a><a href="customize.html">Shaping the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="privacy.html" aria-current="page">Privacy</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="privacy.html" selected>English</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a>
+  </div>
+</header>
+<main class="page-privacy">
+<h1 id="privacy-policy">Privacy policy</h1>
+<p>Session Workspace for AWS has no server of its own. It collects nothing for the author and sends nothing to analytics or advertising. It runs no remote code: every script it runs is bundled with it, written by you on the settings page, or proposed by an AI agent you run and adopted there. Scripts run in a sandbox page that cannot connect anywhere.</p>
+<h2 id="what-it-handles">What it handles</h2>
+<p>All of this is used only to provide the features of the extension.</p>
+<ul>
+<li><strong>AWS sign-in state.</strong> It uses the browser's AWS Console and access portal sessions to switch roles, list sessions and sign in. It does not read cookies. With the OIDC method it keeps an access token that lasts about an hour, in session memory only. It keeps no role credentials and no long-lived secret.</li>
+<li><strong>AWS Console pages and tabs.</strong> Its content scripts read the account, role and session list shown on AWS Console and sign-in pages. The <code>tabs</code> permission is used to find AWS Console tabs and open sessions in them.</li>
+<li><strong>Your configuration.</strong> Profiles, providers, the script, tags and settings are stored by Chrome on this device. If you turn on syncing, the manual configuration, the script, the provider settings and the UI settings are stored in Chrome sync, which belongs to your Google account. Sign-in state, sessions and diagnostics are never synced.</li>
+<li><strong>Where data is sent.</strong> Only to AWS, to the S3 bucket or local service you configure, and to 127.0.0.1 on your machine. The exact hosts are listed in the <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</li>
+<li><strong>AI features.</strong> Data reaches an AI service only when you use <strong>Copy message</strong> and paste it yourself, or run <strong>Ask an AI agent</strong> with an agent you choose. See <a href="ai.html#what-is-sent">what is sent</a>.</li>
+</ul>
+<p>The use and transfer of information received from Chrome APIs adheres to the <a href="https://developer.chrome.com/docs/webstore/program-policies/">Chrome Web Store User Data Policy</a>, including the Limited Use requirements. No data is sold, used for advertising or creditworthiness, or read by people.</p>
+<h2 id="deleting-your-data">Deleting your data</h2>
+<p>Uninstall the extension. Data you chose to sync can also be removed by clearing Chrome sync data in your Google account.</p>
+<h2 id="contact">Contact</h2>
+<p>Questions go to <a href="https://github.com/yacchi/session-workspace/issues">GitHub Issues</a>. Report security problems through <a href="https://github.com/yacchi/session-workspace/security/advisories/new">private vulnerability reporting</a>.</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Source code</a> · <a href="privacy.html">Privacy</a></p>
+  <p class="fine">An independent project, not affiliated with, sponsored by, or endorsed by Amazon Web Services, Inc. or its affiliates. AWS and the names of AWS services are trademarks of Amazon.com, Inc. or its affiliates.</p>
+</footer>
+</body>
+</html>

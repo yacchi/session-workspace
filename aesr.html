@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving from AESR · Session Workspace for AWS</title>
+<link rel="icon" href="assets/img/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/aesr.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html">Providers</a><a href="customize.html">Shaping the list</a><a href="ai.html">AI agent</a><a href="aesr.html" aria-current="page">From AESR</a><a href="privacy.html">Privacy</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="aesr.html" selected>English</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a>
+  </div>
+</header>
+<main class="page-aesr">
+<h1 id="moving-from-aws-extend-switch-roles">Moving from AWS Extend Switch Roles</h1>
+<p>Session Workspace reads the INI you wrote for AWS Extend Switch Roles (AESR) as it is.</p>
+<ol>
+<li>In AESR's options, copy your whole configuration.</li>
+<li><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Install Session Workspace</a> and open its settings page.</li>
+<li>Open <strong>Manual configuration</strong>, paste it, and press <strong>Activate configuration</strong>.</li>
+<li>Open <strong>Effective configuration</strong> to check that every profile is there and can be opened.</li>
+</ol>
+<p>The keys you know keep their meaning: <code>aws_account_id</code>, <code>role_name</code>, <code>role_arn</code>, <code>source_profile</code>, <code>target_role_name</code>, <code>color</code>, <code>region</code>, <code>image</code> and <code>role_name_display</code>.</p>
+<h2 id="what-is-different">What is different</h2>
+<ul>
+<li><strong>A session per profile.</strong> A profile opens as its own Console session through AWS multi-session sign-in, so several accounts stay open side by side. Each session's tabs go in a tab group.</li>
+<li><strong>More sources.</strong> Besides the pasted INI, profiles can come from <a href="providers.html">IAM Identity Center, S3, a local service or AWS projects</a>.</li>
+<li><strong>Tags and a script</strong> shape the popup. See <a href="customize.html">Shaping the list</a>.</li>
+<li><strong>Sync is opt-in.</strong> Settings stay on this device unless you turn on Chrome sync under <strong>Configuration sync</strong>.</li>
+</ul>
+<p>Both extensions can be installed at the same time while you try it.</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Source code</a> · <a href="privacy.html">Privacy</a></p>
+  <p class="fine">An independent project, not affiliated with, sponsored by, or endorsed by Amazon Web Services, Inc. or its affiliates. AWS and the names of AWS services are trademarks of Amazon.com, Inc. or its affiliates.</p>
+</footer>
+</body>
+</html>
