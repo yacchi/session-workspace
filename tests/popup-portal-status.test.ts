@@ -137,7 +137,7 @@ describe("popup status line with the portal session", () => {
         [auth("a", "connected", { expiresAt: NOW + HOUR })],
       ),
     );
-    expect(status.text).toBe("接続済み");
+    expect(status.text).toBe("");
   });
 
   it("ignores an OIDC deadline and uses the portal entry's span", () => {
@@ -160,14 +160,14 @@ describe("popup status line with the portal session", () => {
         [auth("a", "connected", { expiresAt: NOW + 31 * DAY })],
       ),
     );
-    expect(status.text).toBe("接続済み");
+    expect(status.text).toBe("");
   });
 
   it("omits the span when the portal deadline is unknown", () => {
     const status = statusOf(
       read([portalEntry("a")], [auth("a", "connected", { expiresAt: null })]),
     );
-    expect(status.text).toBe("接続済み");
+    expect(status.text).toBe("");
   });
 
   it("shows connecting over the span while another entry is connecting", () => {

@@ -84,7 +84,7 @@ export const describePopupStatus = (input: {
 
   const { settings, auths, refreshes } = read.value;
   const live = settings.providers.filter((entry) => entry.enabled);
-  if (live.length === 0) return line(copy.statusNoProvider, false);
+  if (live.length === 0) return line("", false);
 
   let worst: StateKey = "connected";
   let authExpiredEntry: ProviderEntry | null = null;
@@ -161,7 +161,7 @@ export const describePopupStatus = (input: {
                   ? copy.statusConnectedFor(
                       portalSessionRemaining(deadline, locale, now),
                     )
-                  : copy.statusConnected;
+                  : "";
   return line(
     text,
     worst === "portalBroken" ||
@@ -198,6 +198,7 @@ export const createPopupStatusLine = (options: {
       read,
     });
     element.textContent = status.text;
+    element.hidden = status.text === "";
     element.classList.toggle("problem", status.problem);
   };
   const load = async (): Promise<void> => {

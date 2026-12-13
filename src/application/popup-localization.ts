@@ -7,7 +7,6 @@ export const popupCopy = (locale: PopupLocale) =>
   locale === "ja"
     ? {
         openSettings: "設定ページを開く",
-        statusConnected: "接続済み",
         statusConnectedFor: (span: string) => `接続済み（あと ${span}）`,
         statusPortalBroken: "ポータルの API が使えません（設定ページで切替）",
         statusConnecting: "接続中…",
@@ -16,7 +15,6 @@ export const popupCopy = (locale: PopupLocale) =>
         statusNotConnected: "未接続（設定ページで Connect を押してください）",
         statusFetchFailed: "設定の取得に失敗",
         statusProjectSignedOut: "プロジェクトにサインインしていません",
-        statusNoProvider: "Provider 未設定",
         statusUnreadable: "状態を取得できません",
         searchProfiles: "利用可能な Profile を検索",
         searchPlaceholder: "Profile、ロール、アカウント",
@@ -129,7 +127,6 @@ export const popupCopy = (locale: PopupLocale) =>
       }
     : {
         openSettings: "Open settings page",
-        statusConnected: "Connected",
         statusConnectedFor: (span: string) => `Connected (${span} left)`,
         statusPortalBroken: "Portal API unavailable (switch in settings)",
         statusConnecting: "Connecting…",
@@ -139,7 +136,6 @@ export const popupCopy = (locale: PopupLocale) =>
           "Not connected — press Connect on the settings page",
         statusFetchFailed: "Settings fetch failed",
         statusProjectSignedOut: "Not signed in to projects",
-        statusNoProvider: "No provider",
         statusUnreadable: "Status unavailable",
         searchProfiles: "Search usable profiles",
         searchPlaceholder: "Profile, role, or account",

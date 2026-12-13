@@ -79,12 +79,12 @@ const read = (
 const textOf = (state: ReturnType<typeof read>, locale: "ja" | "en" = "ja") =>
   describePopupStatus({ locale, read: state }).text;
 
-describe("the popup status line says the state in one line", () => {
+describe("the popup status line speaks only when something needs attention", () => {
   it.each([
     [
       "all connected and fetched",
       read([entry("a")], [auth("a", "connected")], [refresh("a", "ok")]),
-      "接続済み",
+      "",
     ],
     [
       "expired",
@@ -106,11 +106,11 @@ describe("the popup status line says the state in one line", () => {
       read([entry("a")], [auth("a", "connected")], [refresh("a", "failed")]),
       "設定の取得に失敗",
     ],
-    ["no provider", read([], []), "Provider 未設定"],
+    ["no provider", read([], []), ""],
     [
       "only disabled providers",
       read([entry("a", false)], [auth("a", "expired")]),
-      "Provider 未設定",
+      "",
     ],
     [
       "a flow in progress",
@@ -134,7 +134,6 @@ describe("the popup status line says the state in one line", () => {
     expect(textOf(read([entry("a")], [auth("a", "expired")]), "en")).toBe(
       en.statusAuth,
     );
-    expect(textOf(read([], []), "en")).toBe(en.statusNoProvider);
   });
 
   it("uses portal-specific copy for a lapsed portal provider", () => {

@@ -111,7 +111,7 @@ describe("the popup status line names a signed-out project provider", () => {
       [refresh(PROJECT_PROVIDER_ID, "ok", PROJECT_SIGNED_OUT_CODE)],
     );
     expect(statusOf(state)).toEqual({
-      text: popupCopy("ja").statusConnected,
+      text: "",
       problem: false,
     });
   });
@@ -127,7 +127,7 @@ describe("the popup status line names a signed-out project provider", () => {
       refresh(PROJECT_PROVIDER_ID, "ok"),
     ]);
     expect(statusOf(state)).toEqual({
-      text: popupCopy("ja").statusConnected,
+      text: "",
       problem: false,
     });
   });
