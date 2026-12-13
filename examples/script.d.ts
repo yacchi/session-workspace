@@ -712,7 +712,17 @@ export interface BuiltInStages {
  */
 export interface UiSettingsPatch {
   lifecycleAutomationEnabled?: boolean;
-  locale?: "en" | "ja" | "system";
+  locale?:
+    | "en"
+    | "ja"
+    | "zh-CN"
+    | "zh-TW"
+    | "ko"
+    | "de"
+    | "fr"
+    | "es"
+    | "pt-BR"
+    | "system";
   theme?: "system" | "light" | "dark";
   /** 0 turns the automatic refresh off. */
   autoRefreshIntervalMinutes?: 0 | 15 | 60 | 360 | 1440;

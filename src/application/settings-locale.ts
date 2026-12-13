@@ -1,9 +1,10 @@
+import type { Locale } from "../domain/locale";
 import { resolveUiLocale } from "../domain/ui-settings";
 import { browserUiLanguage } from "../infrastructure/browser-language";
 import { createSyncStack } from "../infrastructure/sync-stack";
 import { ChromeStorageUiSettingsRepository } from "../infrastructure/ui-settings-repository";
 
-export const readSettingsLocale = async (): Promise<"en" | "ja"> => {
+export const readSettingsLocale = async (): Promise<Locale> => {
   try {
     const { settings } = await new ChromeStorageUiSettingsRepository(
       createSyncStack().area,

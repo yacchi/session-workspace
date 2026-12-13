@@ -1,9 +1,9 @@
 import { popupCopy } from "./popup-localization";
-import type { LifecycleLocale } from "./lifecycle-view-controller";
+import type { Locale } from "../domain/locale";
 
 export interface ReturnToBasisControlDeps {
   document: Document;
-  locale: () => LifecycleLocale;
+  locale: () => Locale;
   returnToBasis: () => Promise<{ ok: true } | { ok: false; code: string }>;
 }
 

@@ -30,6 +30,7 @@ import {
   validateThemePreference,
   type ThemePreference,
 } from "./theme";
+import { closestLocale, isLocale, type Locale } from "./locale";
 
 export const DEFAULT_RENEWAL_NOTICE_SECONDS = 8;
 export const MAX_RENEWAL_NOTICE_SECONDS = 60;
@@ -37,7 +38,7 @@ export const MAX_RENEWAL_NOTICE_SECONDS = 60;
 export interface UiSettings {
   schemaVersion: 1;
   lifecycleAutomationEnabled: boolean;
-  locale: "en" | "ja" | "system";
+  locale: Locale | "system";
   theme: ThemePreference;
   autoRefreshIntervalMinutes: AutoRefreshIntervalMinutes;
   renewalNoticeSeconds: number;
@@ -144,9 +145,8 @@ export const validateUiSettings = (value: unknown): value is UiSettings =>
   hasExactKeys(value as Record<string, unknown>, UI_SETTINGS_KEYS) &&
   (value as UiSettings).schemaVersion === 1 &&
   typeof (value as UiSettings).lifecycleAutomationEnabled === "boolean" &&
-  ((value as UiSettings).locale === "en" ||
-    (value as UiSettings).locale === "ja" ||
-    (value as UiSettings).locale === "system") &&
+  ((value as UiSettings).locale === "system" ||
+    isLocale((value as UiSettings).locale)) &&
   validateThemePreference((value as UiSettings).theme) &&
   validateAutoRefreshIntervalMinutes(
     (value as UiSettings).autoRefreshIntervalMinutes,
@@ -202,8 +202,5 @@ export const parseUiSettings = (value: unknown): UiSettings | null => {
 export const resolveUiLocale = (
   preference: UiSettings["locale"],
   browserLanguage: string | null | undefined,
-): "en" | "ja" => {
-  if (preference !== "system") return preference;
-  const primary = (browserLanguage ?? "").toLowerCase().split("-")[0];
-  return primary === "ja" ? "ja" : "en";
-};
+): Locale =>
+  preference === "system" ? closestLocale(browserLanguage) : preference;

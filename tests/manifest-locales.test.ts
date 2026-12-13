@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { SUPPORTED_LOCALES } from "../src/domain/locale";
+
 const root = resolve(import.meta.dirname, "..");
 const readJson = (path: string): Record<string, unknown> =>
   JSON.parse(readFileSync(resolve(root, path), "utf8")) as Record<
@@ -19,6 +21,12 @@ describe("manifest locales", () => {
 
   it("has the default locale among the locales", () => {
     expect(locales).toContain(manifest.default_locale);
+  });
+
+  it("has one directory per supported locale", () => {
+    expect([...locales].sort()).toEqual(
+      SUPPORTED_LOCALES.map((locale) => locale.replace("-", "_")).sort(),
+    );
   });
 
   it.each(locales)("%s defines every message the manifest names", (locale) => {

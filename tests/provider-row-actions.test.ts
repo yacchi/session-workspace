@@ -660,6 +660,8 @@ describe("Provider row actions are ranked by consequence", () => {
       read("src/application/provider-ui.ts"),
       read("src/options.ts"),
       read("src/options.css"),
+      read("src/locales/en/providers.ts"),
+      read("src/locales/en/configuration.ts"),
     ];
     // The mechanism is gone, not merely unused: its classes, its ids, its
     // aria wiring and its copy keys leave nothing behind to be revived.
@@ -726,6 +728,8 @@ describe("the details dialog hides what does not apply", () => {
       read("src/application/provider-list-section.ts"),
       read("src/application/provider-ui.ts"),
       read("src/options.css"),
+      read("src/locales/en/providers.ts"),
+      read("src/locales/en/configuration.ts"),
     ];
     for (const orphan of [
       "disconnectHelp",

@@ -119,6 +119,9 @@ describe("Options page surface", () => {
     expect(read("src/application/popup-localization.ts")).not.toContain(
       "activateConfiguration",
     );
+    expect(read("src/locales/en/popup.ts")).not.toContain(
+      "activateConfiguration",
+    );
   });
 
   // What the section BUILDS is checked by building it, in

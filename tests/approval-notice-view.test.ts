@@ -4,11 +4,11 @@ import {
   approvalNoticeCopy,
   renderApprovalNotice,
 } from "../src/application/approval-notice-view";
-import type { LifecycleLocale } from "../src/application/lifecycle-view-controller";
 import type {
   ApprovalNotice,
   SignInReason,
 } from "../src/domain/approval-notice";
+import type { Locale } from "../src/domain/locale";
 import {
   type FakeElement,
   installFakeDocument,
@@ -62,7 +62,7 @@ const actions = () => ({
 
 const render = (
   value: ApprovalNotice | null,
-  locale: LifecycleLocale,
+  locale: Locale,
   handlers = actions(),
 ) =>
   renderApprovalNotice(

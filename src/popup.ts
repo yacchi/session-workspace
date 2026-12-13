@@ -37,8 +37,8 @@ import {
   lifecyclePressLine,
   pressLifecycleAction,
   withoutSpentSignOut,
-  type LifecycleLocale,
 } from "./application/lifecycle-view-controller";
+import type { Locale } from "./domain/locale";
 import { deadEndNotice, popupCopy } from "./application/popup-localization";
 import { deadEndOf, type DeadEnd } from "./domain/dead-end";
 import { createSyncStack } from "./infrastructure/sync-stack";
@@ -114,7 +114,7 @@ void readThemePreference().then((preference) => {
   theme.set(preference);
 });
 
-let lifecycleLocale: LifecycleLocale = "en";
+let lifecycleLocale: Locale = "en";
 let workerAnsweredLocale = false;
 let selectedTag: string | null = null;
 let activeDeadEnd: { tabId: number; deadEnd: DeadEnd } | null = null;

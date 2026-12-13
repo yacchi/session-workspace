@@ -1,4 +1,5 @@
 import type { SessionDisplayLabel } from "../../application/session-label-service";
+import type { Locale } from "../../domain/locale";
 import { consoleSessionKey, type IdentitySlotKey } from "../../domain/session";
 import {
   validateConsoleRenewalNoticeRequest,
@@ -125,7 +126,7 @@ export function startConsoleContent(
   const promptDocument = document as unknown as ResumePromptDocument;
   const handoffDocument = document as unknown as HandoffDocument;
   let pressedPrompt: { remove(): void } | null = null;
-  const press = (locale: "en" | "ja"): void => {
+  const press = (locale: Locale): void => {
     const slotKey = consoleSessionKey(document.location.href);
     if (!slotKey) return;
     try {
@@ -142,7 +143,7 @@ export function startConsoleContent(
   };
   const answerPress = async (
     slotKey: IdentitySlotKey,
-    locale: "en" | "ja",
+    locale: Locale,
   ): Promise<void> => {
     const pressed = standingResumePrompt(promptDocument);
     pressedPrompt = pressed;

@@ -1,11 +1,18 @@
+import { readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
+import { approvalNoticeCopy } from "../src/application/approval-notice-view";
+import { hostAccessCopy } from "../src/application/host-access-section";
 import { lifecycleCopy } from "../src/application/lifecycle-view-controller";
 import { popupCopy } from "../src/application/popup-localization";
 import { providerCopy } from "../src/application/provider-ui";
+import { SUPPORTED_LOCALES, type Locale } from "../src/domain/locale";
 
 const shape = (value: unknown): unknown => {
-  if (typeof value === "function") return "fn";
+  if (typeof value === "function") return `fn/${value.length}`;
   if (Array.isArray(value)) return value.map(shape);
   if (typeof value === "object" && value !== null)
     return Object.fromEntries(
@@ -23,25 +30,73 @@ const strings = (value: unknown): string[] =>
       ? Object.values(value).flatMap(strings)
       : [];
 
-describe("copy is structurally parallel across languages", () => {
-  it("gives providerCopy, popupCopy and lifecycleCopy the same keys in both languages", () => {
-    expect(shape(providerCopy("ja"))).toEqual(shape(providerCopy("en")));
-    expect(shape(popupCopy("ja"))).toEqual(shape(popupCopy("en")));
-    expect(shape(lifecycleCopy("ja"))).toEqual(shape(lifecycleCopy("en")));
+const localesDir = resolve(import.meta.dirname, "../src/locales");
+const groups = readdirSync(resolve(localesDir, "en")).sort();
+
+const loadCopy = async (locale: Locale, file: string): Promise<unknown> => {
+  const module = (await import(
+    pathToFileURL(resolve(localesDir, locale, file)).href
+  )) as Record<string, unknown>;
+  expect(Object.keys(module), `${locale}/${file}`).toHaveLength(1);
+  return Object.values(module)[0];
+};
+
+const otherLocales = SUPPORTED_LOCALES.filter((locale) => locale !== "en");
+
+describe("every locale holds the English copy files with the English shape", () => {
+  it("finds the English copy files", () => {
+    expect(groups.length).toBeGreaterThan(0);
+    for (const file of groups) expect(file).toMatch(/\.ts$/);
   });
 
-  it("never leaves a Japanese string equal to its English counterpart for the prose keys", () => {
-    const ja = providerCopy("ja");
-    const en = providerCopy("en");
-    for (const key of [
-      "providersIntro",
-      "manualHelp",
-      "refreshAllHelp",
-      "storageIntro",
-      "previewNotSaved",
-    ] as const)
-      expect(ja[key]).not.toBe(en[key]);
+  it.each(SUPPORTED_LOCALES)(
+    "%s holds exactly the English file names",
+    (locale) => {
+      expect(readdirSync(resolve(localesDir, locale)).sort()).toEqual(groups);
+    },
+  );
+
+  it.each(groups)("en/%s has a single export", async (file) => {
+    await loadCopy("en", file);
   });
+
+  describe.each(otherLocales)("%s", (locale) => {
+    it.each(groups)(
+      "%s has the English shape and its own object",
+      async (file) => {
+        const english = await loadCopy("en", file);
+        const copy = await loadCopy(locale, file);
+        expect(shape(copy)).toEqual(shape(english));
+        expect(copy).not.toBe(english);
+      },
+    );
+  });
+});
+
+describe("the prose is translated in every language", () => {
+  it.each(otherLocales)(
+    "%s differs from English for the prose keys",
+    (locale) => {
+      for (const key of [
+        "providersIntro",
+        "manualHelp",
+        "refreshAllHelp",
+        "storageIntro",
+        "previewNotSaved",
+      ] as const)
+        expect(providerCopy(locale)[key], `${locale}: ${key}`).not.toBe(
+          providerCopy("en")[key],
+        );
+      expect(popupCopy(locale).pasteConfiguration).not.toBe(
+        popupCopy("en").pasteConfiguration,
+      );
+      expect(lifecycleCopy(locale).manual).not.toBe(lifecycleCopy("en").manual);
+      expect(hostAccessCopy(locale).intro).not.toBe(hostAccessCopy("en").intro);
+      expect(approvalNoticeCopy(locale).heading).not.toBe(
+        approvalNoticeCopy("en").heading,
+      );
+    },
+  );
 });
 
 describe("the Japanese copy keeps the technical vocabulary in English", () => {

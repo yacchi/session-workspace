@@ -20,22 +20,22 @@ import {
   ChromeStorageEffectiveColumnWidthsRepository,
   type EffectiveColumnWidthsRepository,
 } from "../infrastructure/effective-column-widths-repository";
+import type { Locale } from "../domain/locale";
 import {
   formatConfigurationDiagnostic,
   providerCopy,
   type ProviderCopy,
-  type ProviderUiLocale,
 } from "./provider-ui";
 
 export interface EffectiveProfileTable {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   render(view: EffectiveConfiguration | null): void;
   setColumns(columns: readonly EffectiveColumn[]): void;
 }
 
 export interface EffectiveProfileTableOptions {
-  locale: ProviderUiLocale;
+  locale: Locale;
   idPrefix: string;
   sourceLabel: (sourceId: string) => string;
   columns?: readonly EffectiveColumn[];
@@ -647,13 +647,13 @@ export const createEffectiveProfileTable = (
 
 export interface EffectiveConfigurationSection {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   refresh(): Promise<void>;
   setColumns(columns: readonly EffectiveColumn[]): void;
 }
 
 export const createEffectiveConfigurationSection = (options: {
-  locale: ProviderUiLocale;
+  locale: Locale;
   sourceLabel: (sourceId: string) => string;
   load: () => Promise<EffectiveConfiguration | null>;
   columns?: readonly EffectiveColumn[];

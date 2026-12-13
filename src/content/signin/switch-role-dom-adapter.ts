@@ -2,6 +2,7 @@ import {
   identitySlotKeyOfLabel,
   type IdentitySlotKey,
 } from "../../domain/session";
+import type { Locale } from "../../domain/locale";
 import type { PendingTransitionFailureCode } from "../../domain/transition";
 import { isSupportedSwitchRoleUrl } from "../../domain/aws-url";
 import type { SwitchRoleLookupField } from "../../domain/switch-role-form";
@@ -35,7 +36,7 @@ export interface SwitchRolePreparation {
   color: string | null;
   sourceAccountRef?: string | null;
   sourceRoleName?: string | null;
-  locale?: "en" | "ja";
+  locale?: Locale;
 }
 
 export type SwitchRoleFallbackCode = Extract<

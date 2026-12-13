@@ -16,10 +16,8 @@ import {
 } from "../src/application/provider-status-panel";
 import { createStorageModePanel } from "../src/application/storage-mode-panel";
 import { createScriptPreviewPanel } from "../src/application/script-preview-panel";
-import {
-  providerCopy,
-  type ProviderUiLocale,
-} from "../src/application/provider-ui";
+import { providerCopy } from "../src/application/provider-ui";
+import type { Locale } from "../src/domain/locale";
 import {
   DEFAULT_RENEW_BEFORE_MINUTES,
   DEFAULT_UI_SETTINGS,
@@ -52,7 +50,7 @@ export interface MountedSurface {
 // them were spelling the whole record out, and every one of those had to be
 // found by the compiler when "General" became three sections.
 export const optionsSectionLabels = (
-  locale: ProviderUiLocale = "en",
+  locale: Locale = "en",
 ): OptionsSectionLabels => {
   const text = providerCopy(locale);
   return {
@@ -77,7 +75,7 @@ const asFake = (element: unknown): FakeElement => element as FakeElement;
 
 // The components the OPTIONS page mounts, in the order it mounts them.
 export const mountOptionsSurfaces = (
-  locale: ProviderUiLocale = "en",
+  locale: Locale = "en",
 ): MountedSurface[] => {
   const noop = (): void => undefined;
   return [
@@ -194,9 +192,7 @@ export const mountOptionsSurfaces = (
 
 // The one component the POPUP mounts. Its own script creates the rest, and the
 // ids it must not collide with are the ones above.
-export const mountPopupSurfaces = (
-  locale: ProviderUiLocale = "en",
-): MountedSurface[] => [
+export const mountPopupSurfaces = (locale: Locale = "en"): MountedSurface[] => [
   {
     name: "popup status line",
     element: asFake(

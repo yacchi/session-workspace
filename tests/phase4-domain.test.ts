@@ -646,8 +646,23 @@ describe("Which language the extension speaks", () => {
   });
 
   it("falls back to English rather than to a half-translated page", () => {
-    for (const language of ["en", "en-GB", "de", "fr-CA", "zh-TW", "", null])
+    for (const language of ["en", "en-GB", "it", "kl", "", null])
       expect(resolveUiLocale("system", language), String(language)).toBe("en");
+  });
+
+  it("matches the browser to the closest supported language", () => {
+    expect(resolveUiLocale("system", "de-AT")).toBe("de");
+    expect(resolveUiLocale("system", "zh-HK")).toBe("zh-TW");
+    expect(resolveUiLocale("system", "pt-PT")).toBe("pt-BR");
+  });
+
+  it("stores a supported tag only in its BCP-47 spelling", () => {
+    expect(
+      validateUiSettings({ ...DEFAULT_UI_SETTINGS, locale: "pt-BR" }),
+    ).toBe(true);
+    expect(
+      validateUiSettings({ ...DEFAULT_UI_SETTINGS, locale: "pt_BR" }),
+    ).toBe(false);
   });
 
   it("leaves an explicit choice alone, whatever the browser says", () => {

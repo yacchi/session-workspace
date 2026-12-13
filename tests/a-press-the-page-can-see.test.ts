@@ -427,7 +427,7 @@ describe("the press on the page that expired", () => {
     // page's own slot, is nothing to act on and nothing to acknowledge.
     it.each([
       ["another slot", "console.aws.amazon.com|333333333333-other", "ja"],
-      ["a locale outside the two", SLOT, "fr"],
+      ["a locale the extension does not support", SLOT, "it"],
       ["no locale", SLOT, undefined],
       ["no slot", undefined, "ja"],
     ])("is ignored for %s", async (_name, slot, locale) => {

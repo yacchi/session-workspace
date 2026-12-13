@@ -5,7 +5,10 @@ import {
   removeFakeDocument,
   type FakeElement,
 } from "./fake-dom";
-import { createSessionAdvancedSection } from "../src/application/session-advanced-section";
+import {
+  createSessionAdvancedSection,
+  type SessionAdvancedSectionDeps,
+} from "../src/application/session-advanced-section";
 import { lifecycleCopy } from "../src/application/lifecycle-view-controller";
 import { popupCopy } from "../src/application/popup-localization";
 import type { SessionResponse } from "../src/shared/messages";
@@ -121,14 +124,16 @@ const remedyOf = (workspace: FakeElement | null): FakeElement | null =>
 const textOf = (element: FakeElement): string =>
   [element.textContent ?? "", ...element.children.map(textOf)].join(" ");
 
+type SectionLocale = Parameters<SessionAdvancedSectionDeps["onLocale"]>[0];
+
 const sectionWith = (
   options: {
     session?: () => Promise<SessionResponse>;
     lifecycle?: (type: string, payload: unknown) => Promise<SessionViewPayload>;
   } = {},
 ) => {
-  const locales: Array<"en" | "ja"> = [];
-  let locale: "en" | "ja" = "en";
+  const locales: SectionLocale[] = [];
+  let locale: SectionLocale = "en";
   const sent: string[] = [];
   const runs: unknown[] = [];
   const section = createSessionAdvancedSection({

@@ -1,0 +1,10 @@
+import type { SessionChooserCopy } from "../en/session-chooser";
+
+export const sessionChooserCopyDe: SessionChooserCopy = {
+  title: "Mit einer Rolle öffnen, die nicht in dieser Liste steht",
+  detail: (account: string) =>
+    `Wählen Sie in Session Workspace eine Rolle für ${account}`,
+  button: "Rolle wählen",
+  failed:
+    "Wählen Sie eine Rolle über das Erweiterungssymbol in der Symbolleiste",
+};

@@ -1,19 +1,25 @@
+import {
+  isLocale,
+  LOCALE_NAMES,
+  SUPPORTED_LOCALES,
+  type Locale,
+} from "../domain/locale";
 import type { ThemePreference } from "../domain/theme";
 import type { UiSettings } from "../domain/ui-settings";
-import { providerCopy, type ProviderUiLocale } from "./provider-ui";
+import { providerCopy } from "./provider-ui";
 import { createThemeSelect } from "./theme-select";
 
 type UiLocalePreference = UiSettings["locale"];
 
 export interface AppearanceSettingsSection {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   setLocalePreference(preference: UiLocalePreference): void;
   setTheme(preference: ThemePreference): void;
 }
 
 export const createAppearanceSettingsSection = (options: {
-  locale: ProviderUiLocale;
+  locale: Locale;
   localePreference?: UiLocalePreference;
   theme: ThemePreference;
   onThemeChange: (preference: ThemePreference) => void;
@@ -47,9 +53,10 @@ export const createAppearanceSettingsSection = (options: {
   const localeSelect = document.createElement("select");
   localeSelect.id = "options-locale";
   const localeItems = new Map<UiLocalePreference, HTMLOptionElement>();
-  for (const value of ["system", "en", "ja"] as const) {
+  for (const value of ["system", ...SUPPORTED_LOCALES] as const) {
     const item = document.createElement("option");
     item.value = value;
+    if (value !== "system") item.setAttribute("lang", value);
     localeItems.set(value, item);
     localeSelect.append(item);
   }
@@ -64,15 +71,15 @@ export const createAppearanceSettingsSection = (options: {
     intro.textContent = text.appearanceIntro;
     localeCaption.textContent = text.localeLabel;
     for (const [value, item] of localeItems)
-      item.textContent = text.localeNames[value];
+      item.textContent =
+        value === "system" ? text.localeSystem : LOCALE_NAMES[value];
     theme.setLocale(locale);
   };
   applyLocale();
 
   localeSelect.addEventListener("change", () => {
     const value = localeSelect.value;
-    if (value === "system" || value === "en" || value === "ja")
-      options.onLocaleChange(value);
+    if (value === "system" || isLocale(value)) options.onLocaleChange(value);
   });
 
   return {

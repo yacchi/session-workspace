@@ -9,9 +9,9 @@ import {
   reduceLifecycleView,
   renderLifecycleView,
   type LifecycleActionRequest,
-  type LifecycleLocale,
   type LifecycleViewState,
 } from "./lifecycle-view-controller";
+import type { Locale } from "../domain/locale";
 import type {
   SessionResponse,
   SessionWorkspaceRequest,
@@ -23,7 +23,7 @@ import type {
 
 export interface SessionAdvancedSectionDeps {
   document: Document;
-  locale: () => LifecycleLocale;
+  locale: () => Locale;
   sendSession: (
     type: SessionWorkspaceRequest["type"],
   ) => Promise<SessionResponse>;
@@ -36,7 +36,7 @@ export interface SessionAdvancedSectionDeps {
           { type: "RUN_SESSION_VIEW_COMMAND" }
         >["payload"],
   ) => Promise<SessionViewPayload>;
-  onLocale: (locale: LifecycleLocale) => void;
+  onLocale: (locale: Locale) => void;
 }
 
 export interface SessionAdvancedSection {

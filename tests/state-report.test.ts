@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { providerCopy } from "../src/application/provider-ui";
 import { collectStateReport } from "../src/application/state-report";
 import { renderStateReport } from "../src/domain/state-report";
 import { blankStoreSection, storeHolding } from "./session-snapshot-surfaces";
@@ -780,12 +781,14 @@ describe("handing the report over without pasting it", () => {
       click.indexOf("options.writeClipboard(name)"),
     );
 
-    const ui = read("src/application/provider-ui.ts");
-    // Both locales, and both taking the name rather than announcing a place.
-    for (const said of ["stateReportSaved:", "stateReportSavedNameCopied:"])
-      expect(
-        ui.match(new RegExp(`${said} \\(name: string\\)`, "g")),
-        said,
-      ).toHaveLength(2);
+    for (const locale of ["en", "ja"] as const) {
+      const copy = providerCopy(locale);
+      expect(copy.stateReportSaved("report-x.txt"), locale).toContain(
+        "report-x.txt",
+      );
+      expect(copy.stateReportSavedNameCopied("report-x.txt"), locale).toContain(
+        "report-x.txt",
+      );
+    }
   });
 });

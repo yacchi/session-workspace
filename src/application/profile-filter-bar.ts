@@ -1,5 +1,5 @@
 import { popupCopy } from "./popup-localization";
-import type { LifecycleLocale } from "./lifecycle-view-controller";
+import type { Locale } from "../domain/locale";
 import type { TagRule } from "../domain/ui-settings";
 import {
   DEFAULT_PROFILE_ORDER,
@@ -10,7 +10,7 @@ import {
 
 export interface ProfileFilterBarDeps {
   document: Document;
-  locale: () => LifecycleLocale;
+  locale: () => Locale;
   onQuery: (query: string) => void;
   onOrder: (order: ProfileOrder) => void;
   onNavigate?: (key: "up" | "down" | "enter") => boolean;
@@ -108,7 +108,7 @@ export const createProfileFilterBar = (
 
 export interface ProfileTagFilterDeps {
   document: Document;
-  locale: () => LifecycleLocale;
+  locale: () => Locale;
   onSelect: (tag: string | null) => void;
 }
 

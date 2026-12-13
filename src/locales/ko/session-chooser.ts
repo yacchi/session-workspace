@@ -1,0 +1,9 @@
+import type { SessionChooserCopy } from "../en/session-chooser";
+
+export const sessionChooserCopyKo: SessionChooserCopy = {
+  title: "이 목록에 없는 역할로 열기",
+  detail: (account: string) =>
+    `Session Workspace에서 ${account}의 역할을 선택하세요`,
+  button: "역할 선택",
+  failed: "도구 모음의 확장 프로그램 아이콘에서 역할을 선택하세요",
+};

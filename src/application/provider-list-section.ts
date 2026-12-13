@@ -32,6 +32,7 @@ import {
 import { resolveFetchIdentityProfile } from "../domain/identity-center-from-config";
 import { addableConnections } from "../domain/derived-identity-center-providers";
 import type { ParsedIni } from "../domain/ini";
+import type { Locale } from "../domain/locale";
 import type { ProviderAuthState } from "../domain/configuration-provider";
 import type { ProviderAuthSummary } from "../shared/provider-integration-messages";
 import type { ProviderRefreshSummary } from "../shared/provider-integration-messages";
@@ -65,7 +66,6 @@ import {
   sessionDeadlineInSight,
   s3UriOfEntry,
   type ProviderCopy,
-  type ProviderUiLocale,
 } from "./provider-ui";
 import {
   exactS3PermissionOrigin,
@@ -91,7 +91,7 @@ export interface ProviderRefreshOutcome {
 }
 
 export interface ProviderListSectionOptions {
-  locale: ProviderUiLocale;
+  locale: Locale;
   autoRefreshIntervalMinutes?: AutoRefreshIntervalMinutes;
   onAutoRefreshIntervalChange?: (minutes: AutoRefreshIntervalMinutes) => void;
   onSave: (
@@ -108,7 +108,7 @@ export interface ProviderListSectionOptions {
 
 export interface ProviderListSection {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   setAutoRefreshInterval(minutes: AutoRefreshIntervalMinutes): void;
   setManualConfiguration(parsed: ParsedIni | null): void;
   setSettings(settings: ProviderIntegrationSettings | null): void;
@@ -1701,7 +1701,7 @@ export const createProviderListSection = (
     event.preventDefault();
   });
 
-  const setLocale = (next: ProviderUiLocale): void => {
+  const setLocale = (next: Locale): void => {
     locale = next;
     const text = copy();
     title.textContent = text.sectionProvider;

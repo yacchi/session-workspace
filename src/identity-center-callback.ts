@@ -7,11 +7,23 @@ import {
   readThemePreference,
 } from "./infrastructure/theme-preference-source";
 import { readSettingsLocale } from "./application/settings-locale";
-import type { LifecycleLocale } from "./application/lifecycle-view-controller";
+import type { Locale } from "./domain/locale";
 import {
   callbackRequestFromSearch,
   type IdentityCenterCallbackResponse,
 } from "./shared/identity-center-callback-messages";
+import {
+  identityCenterCallbackCopyEn,
+  type IdentityCenterCallbackCopy,
+} from "./locales/en/identity-center-callback";
+import { identityCenterCallbackCopyJa } from "./locales/ja/identity-center-callback";
+import { identityCenterCallbackCopyZhCN } from "./locales/zh-CN/identity-center-callback";
+import { identityCenterCallbackCopyZhTW } from "./locales/zh-TW/identity-center-callback";
+import { identityCenterCallbackCopyKo } from "./locales/ko/identity-center-callback";
+import { identityCenterCallbackCopyDe } from "./locales/de/identity-center-callback";
+import { identityCenterCallbackCopyFr } from "./locales/fr/identity-center-callback";
+import { identityCenterCallbackCopyEs } from "./locales/es/identity-center-callback";
+import { identityCenterCallbackCopyPtBR } from "./locales/pt-BR/identity-center-callback";
 
 const theme = createThemeController({
   root: document.documentElement,
@@ -41,21 +53,25 @@ const show = (text: string): void => {
   }
 };
 
+const IDENTITY_CENTER_CALLBACK_COPY: Record<
+  Locale,
+  IdentityCenterCallbackCopy
+> = {
+  en: identityCenterCallbackCopyEn,
+  ja: identityCenterCallbackCopyJa,
+  "zh-CN": identityCenterCallbackCopyZhCN,
+  "zh-TW": identityCenterCallbackCopyZhTW,
+  ko: identityCenterCallbackCopyKo,
+  de: identityCenterCallbackCopyDe,
+  fr: identityCenterCallbackCopyFr,
+  es: identityCenterCallbackCopyEs,
+  "pt-BR": identityCenterCallbackCopyPtBR,
+};
+
 void (async () => {
-  const locale: LifecycleLocale = await readSettingsLocale();
+  const locale: Locale = await readSettingsLocale();
   document.documentElement.lang = locale;
-  const copy =
-    locale === "ja"
-      ? {
-          completing: "サインインを完了しています…",
-          failure:
-            "このブラウザーではサインインを完了できませんでした。期限が切れたか、この拡張機能が開始したサインインではない可能性があります。設定ページからもう一度「接続」を押してください。",
-        }
-      : {
-          completing: "Completing sign-in…",
-          failure:
-            "Sign-in could not be completed here. It may have expired, or it was not started by this extension. Connect again from the options page.",
-        };
+  const copy = IDENTITY_CENTER_CALLBACK_COPY[locale];
 
   if (request === null) {
     show(copy.failure);

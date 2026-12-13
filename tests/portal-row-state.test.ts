@@ -1,11 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createProviderListSection } from "../src/application/provider-list-section";
-import {
-  failureText,
-  providerCopy,
-  type ProviderUiLocale,
-} from "../src/application/provider-ui";
+import { failureText, providerCopy } from "../src/application/provider-ui";
+import type { Locale } from "../src/domain/locale";
 import {
   defaultProviderIntegrationSettings,
   type ProviderEntry,
@@ -133,7 +130,7 @@ const refreshOf = (
 
 const listOf = (
   overrides: Partial<Parameters<typeof createProviderListSection>[0]> = {},
-  locale: ProviderUiLocale = "en",
+  locale: Locale = "en",
 ) =>
   createProviderListSection({
     locale,

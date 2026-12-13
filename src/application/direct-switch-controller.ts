@@ -1,10 +1,11 @@
+import type { Locale } from "../domain/locale";
 import type { IdentitySlotKey } from "../domain/session";
 import type { ElevationResponse } from "../shared/messages";
-import { popupCopy, type PopupLocale } from "./popup-localization";
+import { popupCopy } from "./popup-localization";
 import { boundedText } from "./provider-ui";
 
 export interface DirectSwitchDeps {
-  locale: PopupLocale;
+  locale: Locale;
   send: (
     targetProfileName: string,
     replaceSlotKey?: IdentitySlotKey,

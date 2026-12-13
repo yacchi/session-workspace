@@ -1,14 +1,15 @@
+import type { Locale } from "../domain/locale";
 import { renderStateReport, type StateReport } from "../domain/state-report";
-import { providerCopy, type ProviderUiLocale } from "./provider-ui";
+import { providerCopy } from "./provider-ui";
 
 export interface StateReportSection {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   refresh(): Promise<void>;
 }
 
 export const createStateReportSection = (options: {
-  locale: ProviderUiLocale;
+  locale: Locale;
   collect: () => Promise<StateReport>;
   writeClipboard: (value: string) => Promise<void>;
   saveFile?: (name: string, value: string) => void;

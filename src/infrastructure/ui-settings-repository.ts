@@ -7,6 +7,7 @@ import {
   type TagRule,
   type UiSettings,
 } from "../domain/ui-settings";
+import { isLocale } from "../domain/locale";
 import {
   DEFAULT_THEME_PREFERENCE,
   validateThemePreference,
@@ -20,8 +21,10 @@ const asRecord = (value: unknown): Record<string, unknown> | null =>
     ? (value as Record<string, unknown>)
     : null;
 
-const safelyResolvedLocale = (value: unknown): UiSettings["locale"] =>
-  asRecord(value)?.locale === "ja" ? "ja" : "en";
+const safelyResolvedLocale = (value: unknown): UiSettings["locale"] => {
+  const locale = asRecord(value)?.locale;
+  return isLocale(locale) ? locale : "en";
+};
 
 const safelyResolvedTheme = (value: unknown): UiSettings["theme"] => {
   const theme = asRecord(value)?.theme;

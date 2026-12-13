@@ -1,16 +1,17 @@
 import { scriptTypesPathOf, scriptTypesSourceOf } from "../domain/script-types";
-import { providerCopy, type ProviderUiLocale } from "./provider-ui";
+import { providerCopy } from "./provider-ui";
+import type { Locale } from "../domain/locale";
 import { paintScript } from "./script-editor-highlight";
 
 export interface ScriptTypesPanel {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   followHeightOf(editor: HTMLElement): void;
   remeasure(): void;
 }
 
 export const createScriptTypesPanel = (options: {
-  locale: ProviderUiLocale;
+  locale: Locale;
 }): ScriptTypesPanel => {
   const element = document.createElement("aside");
   element.id = "options-script-types";
@@ -57,7 +58,7 @@ export const createScriptTypesPanel = (options: {
     heightObserver.observe(editor);
   };
 
-  const setLocale = (locale: ProviderUiLocale): void => {
+  const setLocale = (locale: Locale): void => {
     const text = providerCopy(locale);
     title.textContent = text.scriptTypesTitle;
     help.textContent = text.scriptTypesHelp;

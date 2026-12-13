@@ -1,3 +1,4 @@
+import type { Locale } from "../domain/locale";
 import { resolveUiLocale } from "../domain/ui-settings";
 import type {
   ActiveConfiguration,
@@ -136,7 +137,7 @@ export interface LifecycleBrowser {
       roleName: string;
       displayName: string | null;
       color: string | null;
-      locale: "en" | "ja";
+      locale: Locale;
     },
   ): Promise<boolean>;
   submitExactRecovery(
@@ -168,18 +169,18 @@ export interface LifecycleBrowser {
   offerResume?(
     identitySlotKey: IdentitySlotKey,
     profileName: string,
-    locale: "en" | "ja",
+    locale: Locale,
   ): Promise<void>;
   announceSourceLapsed?(
     identitySlotKey: IdentitySlotKey,
     sourceProfileName: string,
-    locale: "en" | "ja",
+    locale: Locale,
   ): Promise<void>;
   announceResumed?(
     identitySlotKey: IdentitySlotKey,
-    locale: "en" | "ja",
+    locale: Locale,
   ): Promise<void>;
-  announceReloading?(tabId: number, locale: "en" | "ja"): Promise<void>;
+  announceReloading?(tabId: number, locale: Locale): Promise<void>;
   reissue(
     profileName: string,
   ): Promise<
@@ -828,7 +829,7 @@ export class SessionLifecycleCoordinator {
     return this.startHardReactivation(profileName, slot);
   }
 
-  async locale(): Promise<"en" | "ja"> {
+  async locale(): Promise<Locale> {
     const result = await this.settings.read();
     return resolveUiLocale(result.settings.locale, this.browserLanguage());
   }

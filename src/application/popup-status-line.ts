@@ -3,6 +3,7 @@ import type {
   ProviderIntegrationSettings,
 } from "../domain/provider-integration";
 import { identityCenterMethodOf } from "../domain/identity-center-authorization";
+import type { Locale } from "../domain/locale";
 import { isProjectSignedOut } from "../domain/project-entry";
 import type {
   ProviderAuthSummary,
@@ -14,7 +15,7 @@ import {
   unread,
   type ReadState,
 } from "../domain/read-state";
-import { popupCopy, type PopupLocale } from "./popup-localization";
+import { popupCopy } from "./popup-localization";
 import {
   portalSessionRemaining,
   providerMessageFailureCode,
@@ -68,7 +69,7 @@ export interface PopupStatus {
 }
 
 export const describePopupStatus = (input: {
-  locale: PopupLocale;
+  locale: Locale;
   read: ReadState<ProviderStatusRead>;
   nowMs?: number;
 }): PopupStatus => {
@@ -180,7 +181,7 @@ export interface PopupStatusLine {
 
 export const createPopupStatusLine = (options: {
   document: Document;
-  locale: () => PopupLocale;
+  locale: () => Locale;
   send?: typeof sendProviderMessageWithRetry;
   retryDelayMs?: number;
 }): PopupStatusLine => {

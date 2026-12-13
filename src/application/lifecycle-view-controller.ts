@@ -1,8 +1,5 @@
-import {
-  isIssueDeclineCode,
-  type IssueDeclineCode,
-  type LifecycleActionState,
-} from "../domain/lifecycle";
+import { isIssueDeclineCode } from "../domain/lifecycle";
+import type { Locale } from "../domain/locale";
 import type { SessionInstanceRef } from "../domain/session";
 import {
   sessionViewLabelOf,
@@ -14,6 +11,15 @@ import {
   type SessionViewRequest,
   type SessionViewRow,
 } from "../shared/session-view-messages";
+import { lifecycleCopyEn, type LifecycleCopy } from "../locales/en/lifecycle";
+import { lifecycleCopyJa } from "../locales/ja/lifecycle";
+import { lifecycleCopyZhCN } from "../locales/zh-CN/lifecycle";
+import { lifecycleCopyZhTW } from "../locales/zh-TW/lifecycle";
+import { lifecycleCopyKo } from "../locales/ko/lifecycle";
+import { lifecycleCopyDe } from "../locales/de/lifecycle";
+import { lifecycleCopyFr } from "../locales/fr/lifecycle";
+import { lifecycleCopyEs } from "../locales/es/lifecycle";
+import { lifecycleCopyPtBR } from "../locales/pt-BR/lifecycle";
 
 export type LifecycleViewState =
   | { kind: "loading"; token: number }
@@ -32,127 +38,33 @@ export const reduceLifecycleView = (
   return { kind: "success", token, view };
 };
 
-export type LifecycleLocale = "en" | "ja";
-
 export interface LifecycleActionRequest {
   command: SessionViewCommand;
   target: SessionInstanceRef;
   source: SessionInstanceRef | null;
 }
 
-export const lifecycleCopy = (locale: LifecycleLocale) =>
-  locale === "ja"
-    ? {
-        loading: "ライフサイクル操作を読み込んでいます…",
-        empty: "操作できる管理対象ロールはありません。",
-        failure:
-          "ライフサイクル操作を安全に読み込めません。AWS の標準画面を使用してください。",
-        success: "利用可能な操作を読み込みました。",
-        active: "有効",
-        expired: "期限切れ",
-        inactive: "無効",
-        manual:
-          "設定済みの Source から AWS の Switch Role を手動で完了し、元のタブに戻って再読み込みしてください。",
-        different:
-          "AWS は別のセッション枠でロールを復旧しました。保存したページをその確認済み枠で開くには、もう一度明示的に確認してください。",
-        acting: {
-          signOut: {
-            pending: "サインアウトしています…",
-            "awaiting-sign-in":
-              "サインアウトするには IAM Identity Center へのサインインが必要です。開いた承認の画面で承認すると、続けてサインアウトします。",
-            completed: "サインアウトしました。",
-            "handed-off":
-              "AWS のページに引き継ぎました。開いたページで続けてください。",
-            failed: "サインアウトできませんでした。",
-          },
-          resume: {
-            pending: "再開しています…",
-            "awaiting-sign-in":
-              "再開するには IAM Identity Center へのサインインが必要です。開いた承認の画面で承認すると、続けて再開します。",
-            completed: "再開しました。",
-            "handed-off":
-              "AWS のページに引き継ぎました。開いたページで続けてください。",
-            failed: "再開できませんでした。",
-          },
-        } satisfies Record<
-          "signOut" | "resume",
-          Record<LifecycleActionState, string>
-        >,
-        actingRetry: "もう一度実行できます。",
-        actingNoRetry: "同じ操作はもう選べません。",
-        issueDeclineReason: {
-          ISSUE_SIGN_IN_REQUIRED: "IAM Identity Center への再接続が必要です。",
-          ISSUE_NOT_ISSUABLE: "このロールは発行では開けません。",
-          ISSUE_SESSION_LIMIT:
-            "AWS が同時に持てるセッションの上限に達しています。",
-          ISSUE_UNREACHABLE:
-            "AWS または IAM Identity Center から応答がありませんでした。",
-        } satisfies Record<Exclude<IssueDeclineCode, "ISSUE_DECLINED">, string>,
-        issueDeclineSettingsHint: "詳しくは設定ページを開いてください。",
-        signOut: "ロールをサインアウト",
-        reactivate: "ロールを再有効化",
-        returnToWorking: "作業していたロールに戻る",
-        showManual: "手動復旧の手順を表示",
-        confirmDifferent: "確認済みの別セッションでページを開く",
-      }
-    : {
-        loading: "Loading lifecycle actions…",
-        empty: "No managed role lifecycle actions are available.",
-        failure:
-          "Lifecycle actions could not be loaded safely. Use the native AWS flow.",
-        success: "Lifecycle actions loaded.",
-        active: "Active",
-        expired: "Expired",
-        inactive: "Inactive",
-        manual:
-          "Use the configured source to complete AWS Switch Role manually, then return to the original tab and reload it.",
-        different:
-          "AWS recovered the role in a different session slot. Confirm again to open the preserved page in that verified slot.",
-        acting: {
-          signOut: {
-            pending: "Signing out…",
-            "awaiting-sign-in":
-              "Signing out needs an Identity Center sign-in. Approve it in the window that opened and signing out continues.",
-            completed: "Signed out.",
-            "handed-off": "Handed over to AWS. Continue on the page it opened.",
-            failed: "Could not sign out.",
-          },
-          resume: {
-            pending: "Getting the session back…",
-            "awaiting-sign-in":
-              "Getting the session back needs an Identity Center sign-in. Approve it in the window that opened and it continues.",
-            completed: "The session is back.",
-            "handed-off": "Handed over to AWS. Continue on the page it opened.",
-            failed: "Could not get the session back.",
-          },
-        } satisfies Record<
-          "signOut" | "resume",
-          Record<LifecycleActionState, string>
-        >,
-        actingRetry: "You can run it again.",
-        actingNoRetry: "That act is no longer offered.",
-        issueDeclineReason: {
-          ISSUE_SIGN_IN_REQUIRED:
-            "Identity Center needs to be connected again.",
-          ISSUE_NOT_ISSUABLE: "This role cannot be opened by issuing.",
-          ISSUE_SESSION_LIMIT:
-            "AWS already holds as many sessions as it allows.",
-          ISSUE_UNREACHABLE: "AWS or Identity Center did not answer.",
-        } satisfies Record<Exclude<IssueDeclineCode, "ISSUE_DECLINED">, string>,
-        issueDeclineSettingsHint: "Open the settings page for details.",
-        signOut: "Sign out role",
-        reactivate: "Reactivate role",
-        returnToWorking: "Return to the working role",
-        showManual: "Show manual recovery steps",
-        confirmDifferent: "Open page in verified session",
-      };
+const LIFECYCLE_COPY: Record<Locale, LifecycleCopy> = {
+  en: lifecycleCopyEn,
+  ja: lifecycleCopyJa,
+  "zh-CN": lifecycleCopyZhCN,
+  "zh-TW": lifecycleCopyZhTW,
+  ko: lifecycleCopyKo,
+  de: lifecycleCopyDe,
+  fr: lifecycleCopyFr,
+  es: lifecycleCopyEs,
+  "pt-BR": lifecycleCopyPtBR,
+};
+
+export const lifecycleCopy = (locale: Locale): LifecycleCopy =>
+  LIFECYCLE_COPY[locale];
 
 const actionFamilyOf = (kind: SessionViewCommandKind): "signOut" | "resume" =>
   kind === "START_SIGN_OUT" ? "signOut" : "resume";
 
 export const lifecycleActionLine = (
   action: LifecycleActionViewRow,
-  locale: LifecycleLocale,
+  locale: Locale,
 ): string => {
   const copy = lifecycleCopy(locale);
   const said = copy.acting[actionFamilyOf(action.kind)][action.state];
@@ -169,7 +81,7 @@ export const lifecycleActionLine = (
 export const issueDeclineLine = (
   rows: readonly Pick<SessionViewRow, "rowId" | "status">[],
   actions: readonly LifecycleActionViewRow[],
-  locale: LifecycleLocale,
+  locale: Locale,
 ): string | null => {
   const copy = lifecycleCopy(locale);
   const action = actions.find(
@@ -254,7 +166,7 @@ export const withoutSpentSignOut = (
 export const lifecyclePressLine = (
   outcome: LifecyclePressOutcome,
   action: LifecycleActionViewRow | undefined,
-  locale: LifecycleLocale,
+  locale: Locale,
   kind: SessionViewCommandKind,
 ): { text: string; alert: boolean } | null => {
   const copy = lifecycleCopy(locale);
@@ -276,7 +188,7 @@ export const lifecyclePressLine = (
 export const lifecycleChoices = (
   row: SessionViewRow,
   recoveries: ReadonlyArray<RecoveryViewRow>,
-  locale: LifecycleLocale,
+  locale: Locale,
 ): Array<{ request: LifecycleActionRequest; label: string }> => {
   const copy = lifecycleCopy(locale);
   const labelOf = (command: SessionViewCommand): string => {
@@ -312,7 +224,7 @@ export const renderLifecycleView = (input: {
   status: HTMLElement;
   body: HTMLElement;
   state: LifecycleViewState;
-  locale: LifecycleLocale;
+  locale: Locale;
   onAction: (request: LifecycleActionRequest) => void;
   focusRowId?: string | null;
 }): void => {
@@ -349,8 +261,7 @@ export const renderLifecycleView = (input: {
     card.append(heading);
     const detail = input.document.createElement("p");
     const stateLabel = copy[row.status];
-    detail.textContent =
-      input.locale === "ja" ? `状態: ${stateLabel}` : `State: ${stateLabel}`;
+    detail.textContent = copy.stateLine(stateLabel);
     card.append(detail);
     for (const action of actions)
       if (action.targetRowId === row.rowId) {
@@ -374,12 +285,7 @@ export const renderLifecycleView = (input: {
     }
     const controls = input.document.createElement("div");
     controls.setAttribute("role", "group");
-    controls.setAttribute(
-      "aria-label",
-      input.locale === "ja"
-        ? `${label.slice(0, 120)} の操作`
-        : `Actions for ${label.slice(0, 120)}`,
-    );
+    controls.setAttribute("aria-label", copy.actionsFor(label.slice(0, 120)));
     for (const choice of lifecycleChoices(row, recoveries, input.locale)) {
       const button = input.document.createElement("button");
       button.type = "button";

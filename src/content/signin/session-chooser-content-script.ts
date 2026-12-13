@@ -9,8 +9,21 @@ import {
 } from "../../domain/session-chooser";
 import { groupedAccountId } from "../../domain/account-id";
 import { deadEndOf } from "../../domain/dead-end";
+import { isLocale, type Locale } from "../../domain/locale";
 import iconSvg from "../../../assets/icon.svg?raw";
 import { guard, guardAsync } from "../report-failure";
+import {
+  sessionChooserCopyEn,
+  type SessionChooserCopy,
+} from "../../locales/en/session-chooser";
+import { sessionChooserCopyJa } from "../../locales/ja/session-chooser";
+import { sessionChooserCopyZhCN } from "../../locales/zh-CN/session-chooser";
+import { sessionChooserCopyZhTW } from "../../locales/zh-TW/session-chooser";
+import { sessionChooserCopyKo } from "../../locales/ko/session-chooser";
+import { sessionChooserCopyDe } from "../../locales/de/session-chooser";
+import { sessionChooserCopyFr } from "../../locales/fr/session-chooser";
+import { sessionChooserCopyEs } from "../../locales/es/session-chooser";
+import { sessionChooserCopyPtBR } from "../../locales/pt-BR/session-chooser";
 
 interface ChooserNode {
   textContent: string | null;
@@ -34,31 +47,18 @@ export interface ChooserDocument {
   querySelector(selector: string): ChooserNode | null;
 }
 
-type Locale = "en" | "ja";
-
 const REDRAW_SETTLE_MS = 75;
 
-const DEAD_END_COPY: Record<
-  Locale,
-  {
-    readonly title: string;
-    readonly detail: (account: string) => string;
-    readonly button: string;
-    readonly failed: string;
-  }
-> = {
-  en: {
-    title: "Open with a role not in this list",
-    detail: (account) => `Choose a role for ${account} in Session Workspace`,
-    button: "Choose a role",
-    failed: "Choose a role from the extension icon in the toolbar",
-  },
-  ja: {
-    title: "この一覧に無いロールで開く",
-    detail: (account) => `Session Workspace から ${account} のロールを選べます`,
-    button: "ロールを選ぶ",
-    failed: "ツールバーの拡張機能のアイコンからロールを選んでください",
-  },
+const DEAD_END_COPY: Record<Locale, SessionChooserCopy> = {
+  en: sessionChooserCopyEn,
+  ja: sessionChooserCopyJa,
+  "zh-CN": sessionChooserCopyZhCN,
+  "zh-TW": sessionChooserCopyZhTW,
+  ko: sessionChooserCopyKo,
+  de: sessionChooserCopyDe,
+  fr: sessionChooserCopyFr,
+  es: sessionChooserCopyEs,
+  "pt-BR": sessionChooserCopyPtBR,
 };
 
 const ICON_SRC = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
@@ -124,9 +124,10 @@ const answerDeadEnd = async (
     available?: unknown;
     locale?: unknown;
   } | null;
+  const locale = record?.locale;
   return {
     available: record?.ok === true && record.available === true,
-    locale: record?.locale === "ja" ? "ja" : "en",
+    locale: isLocale(locale) ? locale : "en",
   };
 };
 
@@ -195,7 +196,8 @@ const createPart = (
 
 const failBand = (band: ChooserNode): void => {
   band.setAttribute(CHOOSER_DEAD_END_FAILED_MARKER, "");
-  const copy = DEAD_END_COPY[band.getAttribute("lang") === "ja" ? "ja" : "en"];
+  const lang = band.getAttribute("lang");
+  const copy = DEAD_END_COPY[isLocale(lang) ? lang : "en"];
   const title = partOf(band, "title");
   if (title) setText(title, copy.failed);
   partOf(band, "detail")?.remove();

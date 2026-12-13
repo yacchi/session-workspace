@@ -1,4 +1,5 @@
 import { hasExactKeys, keysOf, membersOf } from "../domain/exact-keys";
+import { isLocale, type Locale } from "../domain/locale";
 import {
   isDiagnosticErrorCategory,
   type DiagnosticErrorCategory,
@@ -124,7 +125,7 @@ export interface SwitchRolePreparationPayload {
   roleName: string;
   displayName: string | null;
   color: string | null;
-  locale: "en" | "ja";
+  locale: Locale;
 }
 export interface SwitchRoleSubmitEvidenceRequest {
   protocolVersion: 1;
@@ -172,25 +173,25 @@ export interface ConsoleResumePromptRequest {
   protocolVersion: 1;
   requestId: string;
   type: "SHOW_CONSOLE_RESUME_PROMPT";
-  payload: { profileName: string; locale: "en" | "ja" };
+  payload: { profileName: string; locale: Locale };
 }
 export interface ConsoleSourceLapsedRequest {
   protocolVersion: 1;
   requestId: string;
   type: "SHOW_CONSOLE_SOURCE_LAPSED";
-  payload: { sourceProfileName: string | null; locale: "en" | "ja" };
+  payload: { sourceProfileName: string | null; locale: Locale };
 }
 export interface ConsoleResumedRequest {
   protocolVersion: 1;
   requestId: string;
   type: "SHOW_CONSOLE_RESUMED";
-  payload: { locale: "en" | "ja" };
+  payload: { locale: Locale };
 }
 export interface ConsoleReloadingRequest {
   protocolVersion: 1;
   requestId: string;
   type: "SHOW_CONSOLE_RELOADING";
-  payload: { locale: "en" | "ja" };
+  payload: { locale: Locale };
 }
 export interface ConsoleResumeRequest {
   protocolVersion: 1;
@@ -240,7 +241,7 @@ export interface SessionChooserDeadEndResponse {
   requestId: string;
   ok: true;
   available: boolean;
-  locale: "en" | "ja";
+  locale: Locale;
 }
 export interface SessionChooserOpenPopupRequest {
   protocolVersion: 1;
@@ -948,7 +949,7 @@ export const validateSwitchRoleContentRequest = (
     (value.payload.color !== null &&
       (typeof value.payload.color !== "string" ||
         !/^#[0-9a-f]{6}$/i.test(value.payload.color))) ||
-    (value.payload.locale !== "en" && value.payload.locale !== "ja")
+    !isLocale(value.payload.locale)
   )
     return null;
   return value as unknown as SwitchRoleContentRequest;
@@ -960,7 +961,7 @@ export const validateConsoleResumePromptRequest = (
   value.type === "SHOW_CONSOLE_RESUME_PROMPT" &&
   hasExactKeys(value.payload, RESUME_PROMPT_PAYLOAD_KEYS) &&
   validProfileName(value.payload.profileName) &&
-  (value.payload.locale === "en" || value.payload.locale === "ja")
+  isLocale(value.payload.locale)
     ? (value as unknown as ConsoleResumePromptRequest)
     : null;
 export const validateConsoleSourceLapsedRequest = (
@@ -971,7 +972,7 @@ export const validateConsoleSourceLapsedRequest = (
   hasExactKeys(value.payload, SOURCE_LAPSED_PAYLOAD_KEYS) &&
   (value.payload.sourceProfileName === null ||
     validProfileName(value.payload.sourceProfileName)) &&
-  (value.payload.locale === "en" || value.payload.locale === "ja")
+  isLocale(value.payload.locale)
     ? (value as unknown as ConsoleSourceLapsedRequest)
     : null;
 export const validateConsoleResumedRequest = (
@@ -980,7 +981,7 @@ export const validateConsoleResumedRequest = (
   validRequestEnvelope(value) &&
   value.type === "SHOW_CONSOLE_RESUMED" &&
   hasExactKeys(value.payload, RESUMED_PAYLOAD_KEYS) &&
-  (value.payload.locale === "en" || value.payload.locale === "ja")
+  isLocale(value.payload.locale)
     ? (value as unknown as ConsoleResumedRequest)
     : null;
 export const validateConsoleReloadingRequest = (
@@ -989,7 +990,7 @@ export const validateConsoleReloadingRequest = (
   validRequestEnvelope(value) &&
   value.type === "SHOW_CONSOLE_RELOADING" &&
   hasExactKeys(value.payload, RELOADING_PAYLOAD_KEYS) &&
-  (value.payload.locale === "en" || value.payload.locale === "ja")
+  isLocale(value.payload.locale)
     ? (value as unknown as ConsoleReloadingRequest)
     : null;
 export const validateConsoleResumeRequest = (

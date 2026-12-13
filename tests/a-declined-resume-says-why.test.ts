@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   issueDeclineLine,
   lifecycleActionLine,
-  type LifecycleLocale,
 } from "../src/application/lifecycle-view-controller";
 import type { LifecycleFailureCode } from "../src/domain/lifecycle";
+import type { Locale } from "../src/domain/locale";
 import {
   extractIdentitySlotKey,
   type IdentitySlotKey,
@@ -36,7 +36,7 @@ const declineSentences: Array<{
     | "ISSUE_NOT_ISSUABLE"
     | "ISSUE_SESSION_LIMIT"
     | "ISSUE_UNREACHABLE";
-  locale: LifecycleLocale;
+  locale: Locale;
   reason: string;
 }> = [
   {

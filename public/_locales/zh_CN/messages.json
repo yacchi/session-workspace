@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Session Workspace for AWS"
+  },
+  "extShortName": {
+    "message": "Session Workspace"
+  },
+  "extDescription": {
+    "message": "切换 AWS 角色，并排使用多个 AWS Console 会话。支持 IAM Identity Center，可读取 AESR 格式的 INI。"
+  }
+}

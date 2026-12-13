@@ -1,3 +1,4 @@
+import { isLocale, type Locale } from "../../domain/locale";
 import { consoleSessionKey } from "../../domain/session";
 import {
   standingResumePrompt,
@@ -42,7 +43,7 @@ const clearQuietly = (document: HandoffDocument): void => {
 export const handOffPress = (
   document: HandoffDocument,
   slotKey: string,
-  locale: "en" | "ja",
+  locale: Locale,
 ): boolean => {
   try {
     clear(document);
@@ -61,7 +62,7 @@ export const listenForResumeHandoff = (
   document: HandoffDocument &
     ResumePromptDocument & { location: { href: string } },
   contextAlive: () => boolean,
-  take: (locale: "en" | "ja") => boolean,
+  take: (locale: Locale) => boolean,
 ): void => {
   let armed = false;
   document.addEventListener(
@@ -85,7 +86,7 @@ export const listenForResumeHandoff = (
     const slot = root.getAttribute(SLOT);
     const locale = root.getAttribute(LOCALE);
     if (typeof slot !== "string") return;
-    if (locale !== "en" && locale !== "ja") return;
+    if (!isLocale(locale)) return;
     if (slot !== consoleSessionKey(document.location.href)) return;
     if (!contextAlive()) return;
     if (!take(locale)) return;

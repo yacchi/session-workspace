@@ -1,5 +1,6 @@
 import { isIdentitySlotKey } from "../domain/lifecycle";
 import { hasExactKeys, keysOf } from "../domain/exact-keys";
+import { isLocale, type Locale } from "../domain/locale";
 
 export type ConsoleLifecycleRequest =
   | {
@@ -62,7 +63,7 @@ export interface ExactRecoverySubmissionPayload {
   displayName: string | null;
   color: string | null;
   evidenceObservedAt: number;
-  locale: "en" | "ja";
+  locale: Locale;
 }
 
 export interface ExactRecoverySubmitRequest {
@@ -250,7 +251,7 @@ export const validateExactRecoverySubmitRequest = (
       (typeof payload.color === "string" &&
         /^#[0-9a-f]{6}$/i.test(payload.color))) &&
     safeTime(payload.evidenceObservedAt) &&
-    (payload.locale === "en" || payload.locale === "ja")
+    isLocale(payload.locale)
     ? (value as unknown as ExactRecoverySubmitRequest)
     : null;
 };

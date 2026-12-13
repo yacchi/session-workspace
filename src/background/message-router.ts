@@ -1,6 +1,7 @@
 import type { DiagnosticErrorCategory } from "../domain/diagnostic-error-category";
 import type { PortalShortcutAccess } from "../domain/portal-shortcut";
 import { portalShortcutUrl } from "../domain/portal-shortcut";
+import type { Locale } from "../domain/locale";
 import { networkDeadline } from "../domain/network-deadline";
 import { slotMoves } from "../domain/same-account-entry";
 import {
@@ -1775,7 +1776,7 @@ export class ChromeLifecycleBrowser implements LifecycleBrowser {
       roleName: string;
       displayName: string | null;
       color: string | null;
-      locale: "en" | "ja";
+      locale: Locale;
     },
   ): Promise<boolean> {
     const requestId = crypto.randomUUID();
@@ -1890,7 +1891,7 @@ export class ChromeLifecycleBrowser implements LifecycleBrowser {
   async offerResume(
     identitySlotKey: IdentitySlotKey,
     profileName: string,
-    locale: "en" | "ja",
+    locale: Locale,
   ): Promise<void> {
     if (!(await this.consoleEnhancements()).resumePrompt) return;
     let tabs: SupportedTab[];
@@ -1915,7 +1916,7 @@ export class ChromeLifecycleBrowser implements LifecycleBrowser {
   async announceSourceLapsed(
     identitySlotKey: IdentitySlotKey,
     sourceProfileName: string,
-    locale: "en" | "ja",
+    locale: Locale,
   ): Promise<void> {
     if (!(await this.consoleEnhancements()).resumePrompt) {
       return;
@@ -1948,7 +1949,7 @@ export class ChromeLifecycleBrowser implements LifecycleBrowser {
 
   async announceResumed(
     identitySlotKey: IdentitySlotKey,
-    locale: "en" | "ja",
+    locale: Locale,
   ): Promise<void> {
     let tabs: SupportedTab[];
     try {
@@ -1969,7 +1970,7 @@ export class ChromeLifecycleBrowser implements LifecycleBrowser {
     }
   }
 
-  async announceReloading(tabId: number, locale: "en" | "ja"): Promise<void> {
+  async announceReloading(tabId: number, locale: Locale): Promise<void> {
     await chrome.tabs
       .sendMessage(tabId, {
         protocolVersion: 1,
@@ -2722,7 +2723,7 @@ export const registerMessageRouter = (
       const refusal = (
         requestId: string,
         code: SessionViewRefusalCode,
-        locale: "en" | "ja" | null,
+        locale: Locale | null,
       ): SessionViewResponse => ({
         protocolVersion: SESSION_VIEW_PROTOCOL_VERSION,
         requestId,
@@ -2760,7 +2761,7 @@ export const registerMessageRouter = (
             tokenTaken.delete(viewContext);
         });
       }
-      let responseLocale: "en" | "ja" = "en";
+      let responseLocale: Locale = "en";
       const execute = async (): Promise<SessionViewResponse> => {
         const locale = await lifecycle.locale();
         responseLocale = locale;

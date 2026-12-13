@@ -1,0 +1,10 @@
+import type { SessionChooserCopy } from "../en/session-chooser";
+
+export const sessionChooserCopyFr: SessionChooserCopy = {
+  title: "Ouvrir avec un rôle absent de cette liste",
+  detail: (account: string) =>
+    `Choisissez un rôle pour ${account} dans Session Workspace`,
+  button: "Choisir un rôle",
+  failed:
+    "Choisissez un rôle depuis l'icône de l'extension dans la barre d'outils",
+};

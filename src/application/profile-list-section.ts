@@ -6,10 +6,7 @@ import {
   compactRemaining,
   remainingSpan,
 } from "./provider-ui";
-import {
-  lifecycleCopy,
-  type LifecycleLocale,
-} from "./lifecycle-view-controller";
+import { lifecycleCopy } from "./lifecycle-view-controller";
 import {
   sessionViewLabelOf,
   type SessionViewCommand,
@@ -37,6 +34,7 @@ import {
   type FieldsMatch,
   type MatchField,
 } from "../domain/fuzzy-match";
+import type { Locale } from "../domain/locale";
 import { enterableNow } from "../domain/session-route";
 import {
   listedProfileOf,
@@ -58,7 +56,7 @@ export const LIST_HEADING_HEIGHT_PX = 30;
 
 export interface ProfileListSectionDeps {
   document: Document;
-  locale: () => LifecycleLocale;
+  locale: () => Locale;
   onSwitch: (profileName: string) => void;
   onEnterSession?: (identitySlotKey: string) => void;
   onSignOut?: (row: SessionViewRow, command: SessionViewCommand) => void;

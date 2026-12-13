@@ -3,22 +3,23 @@ import {
   type ConsoleEnhancement,
   type ConsoleEnhancements,
 } from "../domain/console-enhancements";
+import type { Locale } from "../domain/locale";
 import {
   DEFAULT_RENEWAL_NOTICE_SECONDS,
   MAX_RENEWAL_NOTICE_SECONDS,
 } from "../domain/ui-settings";
 import { createOptionsDetail } from "./options-detail";
-import { providerCopy, type ProviderUiLocale } from "./provider-ui";
+import { providerCopy } from "./provider-ui";
 
 export interface ConsoleSettingsSection {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   setConsoleEnhancements(value: ConsoleEnhancements): void;
   setRenewalNoticeSeconds(seconds: number): void;
 }
 
 export const createConsoleSettingsSection = (options: {
-  locale: ProviderUiLocale;
+  locale: Locale;
   consoleEnhancements: ConsoleEnhancements;
   renewalNoticeSeconds: number;
   onConsoleEnhancementsChange: (value: ConsoleEnhancements) => void;

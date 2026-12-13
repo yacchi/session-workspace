@@ -12,6 +12,7 @@ import {
   type SessionRowCommandKind,
   type SessionViewCommandKind,
 } from "../domain/lifecycle";
+import { isLocale, type Locale } from "../domain/locale";
 import {
   isSessionInstanceRef,
   type IdentitySlotKey,
@@ -115,7 +116,7 @@ export type SessionViewRequest =
     };
 
 export type SessionViewSection =
-  | { kind: "locale"; locale: "en" | "ja" }
+  | { kind: "locale"; locale: Locale }
   | { kind: "refusal"; code: SessionViewRefusalCode }
   | { kind: "operation"; operation: SessionViewOperation }
   | { kind: "sessions"; rows: SessionViewRow[] }
@@ -136,7 +137,7 @@ export interface SessionViewDiagnostic {
 
 export interface SessionViewPayload {
   requestId: string;
-  locale: "en" | "ja" | null;
+  locale: Locale | null;
   refusal: SessionViewRefusalCode | null;
   operation: SessionViewOperation | null;
   rows: SessionViewRow[];
@@ -553,7 +554,7 @@ export const parseSessionViewResponse = (
     if (kind === "locale") {
       if (
         !hasExactKeys(section, LOCALE_SECTION_KEYS) ||
-        (section.locale !== "en" && section.locale !== "ja")
+        !isLocale(section.locale)
       ) {
         drop();
         return;

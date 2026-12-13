@@ -3,7 +3,8 @@ import {
   createEffectiveProfileTable,
   type EffectiveProfileTable,
 } from "./effective-configuration-section";
-import { providerCopy, type ProviderUiLocale } from "./provider-ui";
+import { providerCopy } from "./provider-ui";
+import type { Locale } from "../domain/locale";
 import type { ScriptPreviewResult } from "./script-preview";
 
 export interface ScriptPreviewOutcome {
@@ -14,13 +15,13 @@ export interface ScriptPreviewOutcome {
 export interface ScriptPreviewPanel {
   readonly element: HTMLElement;
   readonly runButton: HTMLButtonElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   setBusy(busy: boolean): void;
   run(): Promise<void>;
 }
 
 export const createScriptPreviewPanel = (options: {
-  locale: ProviderUiLocale;
+  locale: Locale;
   sourceLabel: (sourceId: string) => string;
   run: () => Promise<ScriptPreviewOutcome>;
 }): ScriptPreviewPanel => {

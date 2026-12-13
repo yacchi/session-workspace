@@ -21,6 +21,7 @@ import {
   ensureConnectPermissions,
 } from "./provider-connect-permissions";
 import type { Diagnostic } from "../domain/diagnostics";
+import type { Locale } from "../domain/locale";
 import {
   describeProviderPhase,
   describeProviderTerminal,
@@ -32,7 +33,6 @@ import {
   providerMessageFailureCode,
   sendProviderMessage,
   sendProviderMessageWithRetry,
-  type ProviderUiLocale,
 } from "./provider-ui";
 import {
   describeAbsence,
@@ -53,7 +53,7 @@ class ProviderStatusUnavailable extends Error {
 }
 
 export interface ProviderStatusPanelOptions {
-  locale: ProviderUiLocale;
+  locale: Locale;
   onSettings?: (settings: ProviderIntegrationSettings) => void;
   onBusy?: (busy: boolean) => void;
   onOperationSettled?: () => Promise<void> | void;
@@ -67,7 +67,7 @@ export interface ProviderStatusPanelOptions {
 
 export interface ProviderStatusPanel {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   setStatus(text: string, alert?: boolean): void;
   setBusy(busy: boolean): void;
   savedSettings(): ProviderIntegrationSettings | null;
@@ -98,12 +98,12 @@ const terminalCode = (
 
 export interface ProviderDiagnosticsSection {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   refresh(): Promise<void>;
 }
 
 export const createProviderDiagnosticsSection = (options: {
-  locale: ProviderUiLocale;
+  locale: Locale;
 }): ProviderDiagnosticsSection => {
   let locale = options.locale;
   const copy = () => providerCopy(locale);
@@ -204,7 +204,7 @@ export const createProviderDiagnosticsSection = (options: {
     })();
   });
 
-  const setLocale = (next: ProviderUiLocale): void => {
+  const setLocale = (next: Locale): void => {
     locale = next;
     const text = copy();
     title.textContent = text.diagnosticsTitle;
@@ -569,7 +569,7 @@ export const createProviderStatusPanel = (
     void action("DISCONNECT_CONFIGURATION_PROVIDER");
   });
 
-  const setLocale = (next: ProviderUiLocale): void => {
+  const setLocale = (next: Locale): void => {
     locale = next;
     const text = copy();
     selectedLabel.title = text.select;

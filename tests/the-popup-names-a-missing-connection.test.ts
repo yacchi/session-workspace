@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { startDirectSwitch } from "../src/application/direct-switch-controller";
-import { type PopupLocale } from "../src/application/popup-localization";
 import { ELEVATION_PROTOCOL_VERSION } from "../src/shared/messages";
 
-const SENTENCES: Record<PopupLocale, string> = {
+const SENTENCES = {
   ja: "この Profile の sso-session に接続（Provider）がありません。設定ページの Provider で追加してください。",
   en: "This profile's sso-session has no connection (Provider). Add one under Providers in the settings page.",
 };

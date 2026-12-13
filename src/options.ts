@@ -21,8 +21,8 @@ import {
   hasExactS3ObjectHostPermissions,
   sendProviderMessage,
   sendProviderMessageWithRetry,
-  type ProviderUiLocale,
 } from "./application/provider-ui";
+import type { Locale } from "./domain/locale";
 import { createProviderListSection } from "./application/provider-list-section";
 import { createHostAccessSection } from "./application/host-access-section";
 import { ChromeHostPermissionLedger } from "./application/host-permission-ledger";
@@ -179,7 +179,7 @@ const theme = createThemeController({
   media: prefersDarkQuery(),
 });
 
-let locale: ProviderUiLocale = "en";
+let locale: Locale = "en";
 const copy = () => providerCopy(locale);
 
 const header = document.createElement("header");

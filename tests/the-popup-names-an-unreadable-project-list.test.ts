@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { startDirectSwitch } from "../src/application/direct-switch-controller";
-import { type PopupLocale } from "../src/application/popup-localization";
 import { ELEVATION_PROTOCOL_VERSION } from "../src/shared/messages";
 
-const SENTENCES: Record<PopupLocale, string> = {
+const SENTENCES = {
   ja: "AWS のプロジェクトの一覧を読めませんでした。AWS にサインインしてから押してください。",
   en: "The list of your AWS projects could not be read. Sign in to AWS, then press it again.",
 };

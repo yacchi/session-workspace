@@ -1,15 +1,15 @@
 import { popupCopy } from "./popup-localization";
-import type { LifecycleLocale } from "./lifecycle-view-controller";
+import type { Locale } from "../domain/locale";
 
 export interface SameAccountDialog {
   readonly element: HTMLElement;
-  setLocale(locale: LifecycleLocale): void;
+  setLocale(locale: Locale): void;
   ask(): Promise<{ move: boolean; remember: boolean } | null>;
 }
 
 export const createSameAccountDialog = (options: {
   document: Document;
-  locale: () => LifecycleLocale;
+  locale: () => Locale;
 }): SameAccountDialog => {
   const { document } = options;
   const copy = () => popupCopy(options.locale());

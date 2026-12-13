@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Session Workspace for AWS"
+  },
+  "extShortName": {
+    "message": "Session Workspace"
+  },
+  "extDescription": {
+    "message": "AWS 역할을 전환하고 여러 AWS Console 세션을 나란히 사용할 수 있습니다. IAM Identity Center를 지원하며 AESR 형식의 INI도 읽습니다."
+  }
+}

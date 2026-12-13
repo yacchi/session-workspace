@@ -22,6 +22,31 @@ import {
   mutationSenderContext,
 } from "../../shared/mutation-replay";
 import { lazyInjectedTheme } from "../injected-theme";
+import type { Locale } from "../../domain/locale";
+import {
+  switchRoleCopyEn,
+  type SwitchRoleCopy,
+} from "../../locales/en/switch-role";
+import { switchRoleCopyJa } from "../../locales/ja/switch-role";
+import { switchRoleCopyZhCN } from "../../locales/zh-CN/switch-role";
+import { switchRoleCopyZhTW } from "../../locales/zh-TW/switch-role";
+import { switchRoleCopyKo } from "../../locales/ko/switch-role";
+import { switchRoleCopyDe } from "../../locales/de/switch-role";
+import { switchRoleCopyFr } from "../../locales/fr/switch-role";
+import { switchRoleCopyEs } from "../../locales/es/switch-role";
+import { switchRoleCopyPtBR } from "../../locales/pt-BR/switch-role";
+
+const SWITCH_ROLE_COPY: Record<Locale, SwitchRoleCopy> = {
+  en: switchRoleCopyEn,
+  ja: switchRoleCopyJa,
+  "zh-CN": switchRoleCopyZhCN,
+  "zh-TW": switchRoleCopyZhTW,
+  ko: switchRoleCopyKo,
+  de: switchRoleCopyDe,
+  fr: switchRoleCopyFr,
+  es: switchRoleCopyEs,
+  "pt-BR": switchRoleCopyPtBR,
+};
 
 const bounded = (value: string, limit = 160): string =>
   [...value]
@@ -39,7 +64,7 @@ const renderGuidance = (
     sourceProfileName: string | null;
     accountRef: string;
     roleName: string;
-    locale: "en" | "ja";
+    locale: Locale;
   },
   result:
     | Extract<SwitchRolePreparationResult, { kind: "prepared" }>
@@ -60,30 +85,24 @@ const renderGuidance = (
   );
   guidance.setAttribute("aria-live", "polite");
   guidance.className = "arw-switch-role-guidance";
+  const copy = SWITCH_ROLE_COPY[payload.locale];
   const source =
     payload.sourceProfileName === null
       ? ""
-      : payload.locale === "ja"
-        ? `想定している Source: ${bounded(payload.sourceProfileName, 120)}。`
-        : `Expected source: ${bounded(payload.sourceProfileName, 120)}. `;
-  const expected =
-    payload.locale === "ja"
-      ? `${source}アカウント: ${bounded(payload.accountRef)}。IAM ロール: ${bounded(payload.roleName)}。`
-      : `${source}Account: ${bounded(payload.accountRef)}. IAM role: ${bounded(payload.roleName)}.`;
+      : copy.expectedSource(bounded(payload.sourceProfileName, 120));
+  const expected = copy.expected(
+    source,
+    bounded(payload.accountRef),
+    bounded(payload.roleName),
+  );
   const where =
     result.kind === "prepared" || !result.field
       ? ""
-      : payload.locale === "ja"
-        ? `見つからなかった項目: ${result.field}。`
-        : `Field involved: ${result.field}. `;
+      : copy.fieldInvolved(result.field);
   guidance.textContent =
-    payload.locale === "ja"
-      ? result.kind === "prepared"
-        ? `認可は AWS が実行します。${expected} AWS の標準フォームを確認して送信してください。`
-        : `ARW は標準フォームを安全に準備できませんでした (${result.code})。${where}${expected} AWS で手動で完了してください。`
-      : result.kind === "prepared"
-        ? `AWS performs authorization. ${expected} Review the native form and submit it in AWS.`
-        : `ARW could not safely complete the native form (${result.code}). ${where}${expected} Complete it manually in AWS.`;
+    result.kind === "prepared"
+      ? copy.prepared(expected)
+      : copy.manualFallback(result.code, where, expected);
   if (!existing) (document.body ?? document.documentElement).prepend(guidance);
 };
 
@@ -291,9 +310,7 @@ export function startSwitchRoleContent(
                 document,
                 {
                   sourceProfileName:
-                    recovery.payload.locale === "ja"
-                      ? "設定済みの Source"
-                      : "configured source",
+                    SWITCH_ROLE_COPY[recovery.payload.locale].configuredSource,
                   accountRef: recovery.payload.accountRef,
                   roleName: recovery.payload.roleName,
                   locale: recovery.payload.locale,

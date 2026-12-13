@@ -12,7 +12,7 @@ import {
 } from "./shared/session-view-messages";
 import "./session-details.css";
 import { createSessionAdvancedSection } from "./application/session-advanced-section";
-import type { LifecycleLocale } from "./application/lifecycle-view-controller";
+import type { Locale } from "./domain/locale";
 import { popupCopy } from "./application/popup-localization";
 import { requestFromBackground } from "./application/extension-request";
 import {
@@ -35,7 +35,7 @@ void readThemePreference().then((preference) => {
   theme.set(preference);
 });
 
-let locale: LifecycleLocale = "en";
+let locale: Locale = "en";
 const root = document.querySelector("main");
 if (!root) throw new Error("Session details root missing");
 const heading = document.createElement("h1");

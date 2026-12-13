@@ -2,6 +2,7 @@ import {
   MAX_READY_INI_BYTES,
   MAX_SOURCE_DATA_BYTES,
 } from "../domain/configuration-provider";
+import type { Locale } from "../domain/locale";
 import type { StorageMode, SyncBudgetReport } from "../domain/sync-storage";
 import type { ScriptCacheStatus } from "./cached-source-script";
 import type { StorageModeSwitchReport } from "./storage-mode-service";
@@ -11,11 +12,10 @@ import {
   providerCopy,
   storageItemLabel,
   storageStateLabel,
-  type ProviderUiLocale,
 } from "./provider-ui";
 
 export interface StorageModePanelOptions {
-  locale: ProviderUiLocale;
+  locale: Locale;
   loadBudget: () => Promise<SyncBudgetReport>;
   onSwitch: (mode: StorageMode) => Promise<StorageModeSwitchReport | null>;
   loadScriptCache?: () => Promise<ScriptCacheStatus>;
@@ -23,7 +23,7 @@ export interface StorageModePanelOptions {
 
 export interface StorageModePanel {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   refresh(): Promise<void>;
   notifyRemoteChange(): Promise<void>;
 }
@@ -287,7 +287,7 @@ export const createStorageModePanel = (
 
   return {
     element: section,
-    setLocale: (next: ProviderUiLocale) => {
+    setLocale: (next: Locale) => {
       locale = next;
       applyLocale();
     },

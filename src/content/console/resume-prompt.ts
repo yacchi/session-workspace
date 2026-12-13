@@ -1,4 +1,17 @@
 import { guard } from "../report-failure";
+import type { Locale } from "../../domain/locale";
+import {
+  resumePromptCopyEn,
+  type ResumePromptCopy,
+} from "../../locales/en/resume-prompt";
+import { resumePromptCopyJa } from "../../locales/ja/resume-prompt";
+import { resumePromptCopyZhCN } from "../../locales/zh-CN/resume-prompt";
+import { resumePromptCopyZhTW } from "../../locales/zh-TW/resume-prompt";
+import { resumePromptCopyKo } from "../../locales/ko/resume-prompt";
+import { resumePromptCopyDe } from "../../locales/de/resume-prompt";
+import { resumePromptCopyFr } from "../../locales/fr/resume-prompt";
+import { resumePromptCopyEs } from "../../locales/es/resume-prompt";
+import { resumePromptCopyPtBR } from "../../locales/pt-BR/resume-prompt";
 
 const ELEMENT_ID = "arw-resume-prompt";
 const STYLE_ID = "arw-resume-prompt-style";
@@ -40,63 +53,17 @@ export interface ResumePromptElement {
   append(node: unknown): void;
 }
 
-const offerCopy = (locale: "en" | "ja", profileName: string) =>
-  locale === "ja"
-    ? {
-        line: `${profileName} のセッションが期限切れです。`,
-        action: "このロールで再開",
-      }
-    : {
-        line: `The ${profileName} session has expired.`,
-        action: "Resume this role",
-      };
-
-const sourceLapsedCopy = (
-  locale: "en" | "ja",
-  sourceProfileName: string | null,
-): string => {
-  if (sourceProfileName === null) {
-    return locale === "ja"
-      ? "手前のセッションも切れています。popup から開き直してください。"
-      : "The session before it has also expired. Reopen it from the popup.";
-  }
-  return locale === "ja"
-    ? `手前の ${sourceProfileName} も切れています。popup から ${sourceProfileName} を開き直してください。`
-    : `The session before it, ${sourceProfileName}, has also expired. Reopen ${sourceProfileName} from the popup.`;
+const RESUME_PROMPT_COPY: Record<Locale, ResumePromptCopy> = {
+  en: resumePromptCopyEn,
+  ja: resumePromptCopyJa,
+  "zh-CN": resumePromptCopyZhCN,
+  "zh-TW": resumePromptCopyZhTW,
+  ko: resumePromptCopyKo,
+  de: resumePromptCopyDe,
+  fr: resumePromptCopyFr,
+  es: resumePromptCopyEs,
+  "pt-BR": resumePromptCopyPtBR,
 };
-
-const outcomeCopy = (locale: "en" | "ja") =>
-  locale === "ja"
-    ? {
-        pressed: "再開しています…",
-        resumed: "再開しました。この画面は古いままです。",
-        reload: "再読み込み",
-        reloading: "再読み込みしています…",
-        underWay: "再開の手続きを続けています。",
-        awaitingSignIn:
-          "Identity Center へのサインインが必要です。承認の画面を開きました。承認すると、このロールで再開します。",
-        failed: "再開できませんでした。",
-        retry: "もう一度試す",
-        usePopup:
-          "再開できませんでした。拡張機能のポップアップから操作してください。",
-      }
-    : {
-        pressed: "Resuming…",
-        resumed: "Resumed. This page is still showing the old session.",
-        reload: "Reload this page",
-        reloading: "Reloading…",
-        underWay: "The resume is still going.",
-        awaitingSignIn:
-          "A sign-in to Identity Center is needed. An approval window has opened; approve it to resume this role.",
-        failed: "Could not resume.",
-        retry: "Try again",
-        usePopup: "Could not resume. Use the extension's popup instead.",
-      };
-
-const staleCopy = (locale: "en" | "ja") =>
-  locale === "ja"
-    ? "拡張機能が更新されました。拡張機能のポップアップから再開してください。"
-    : "The extension was updated. Resume from the extension's popup.";
 
 interface ResumeAction {
   label: string;
@@ -215,18 +182,18 @@ const replaceStanding = (
 export const showResumePrompt = (
   document: ResumePromptDocument,
   profileName: string,
-  locale: "en" | "ja",
+  locale: Locale,
   onResume: (() => void) | null,
 ): void => {
-  const offer = offerCopy(locale, profileName);
+  const copy = RESUME_PROMPT_COPY[locale];
   render(
     document,
-    offer.line,
+    copy.offerLine(profileName),
     onResume === null
       ? null
       : {
-          label: offer.action,
-          pressed: outcomeCopy(locale).pressed,
+          label: copy.offerAction,
+          pressed: copy.pressed,
           onPress: onResume,
         },
   );
@@ -235,29 +202,36 @@ export const showResumePrompt = (
 export const showSourceLapsedNotice = (
   document: ResumePromptDocument,
   sourceProfileName: string | null,
-  locale: "en" | "ja",
+  locale: Locale,
 ): void => {
-  render(document, sourceLapsedCopy(locale, sourceProfileName), null);
+  const copy = RESUME_PROMPT_COPY[locale];
+  render(
+    document,
+    sourceProfileName === null
+      ? copy.sourceLapsed
+      : copy.sourceLapsedNamed(sourceProfileName),
+    null,
+  );
 };
 
 export const showResumeResumed = (
   document: ResumePromptDocument,
-  locale: "en" | "ja",
+  locale: Locale,
   onReload: () => void,
 ): void => {
-  const text = outcomeCopy(locale);
-  replaceStanding(document, text.resumed, {
-    label: text.reload,
-    pressed: text.reloading,
+  const copy = RESUME_PROMPT_COPY[locale];
+  replaceStanding(document, copy.resumed, {
+    label: copy.reload,
+    pressed: copy.reloading,
     onPress: onReload,
   });
 };
 
 export const showResumeUnderWay = (
   document: ResumePromptDocument,
-  locale: "en" | "ja",
+  locale: Locale,
 ): void => {
-  replaceStanding(document, outcomeCopy(locale).underWay, null);
+  replaceStanding(document, RESUME_PROMPT_COPY[locale].underWay, null);
 };
 
 const renderOverPressed = (
@@ -273,49 +247,58 @@ const renderOverPressed = (
 
 export const showResumeReloading = (
   document: ResumePromptDocument,
-  locale: "en" | "ja",
+  locale: Locale,
   pressed: { remove(): void } | null,
 ): void => {
-  renderOverPressed(document, outcomeCopy(locale).reloading, pressed, true);
+  renderOverPressed(
+    document,
+    RESUME_PROMPT_COPY[locale].reloading,
+    pressed,
+    true,
+  );
 };
 
 export const showResumeAwaitingSignIn = (
   document: ResumePromptDocument,
-  locale: "en" | "ja",
+  locale: Locale,
   pressed: { remove(): void } | null,
 ): void => {
-  renderOverPressed(document, outcomeCopy(locale).awaitingSignIn, pressed);
+  renderOverPressed(
+    document,
+    RESUME_PROMPT_COPY[locale].awaitingSignIn,
+    pressed,
+  );
 };
 
 export const showResumeFailed = (
   document: ResumePromptDocument,
-  locale: "en" | "ja",
+  locale: Locale,
   onRetry: (() => void) | null,
 ): void => {
-  const text = outcomeCopy(locale);
+  const copy = RESUME_PROMPT_COPY[locale];
   replaceStanding(
     document,
-    onRetry === null ? text.usePopup : text.failed,
+    onRetry === null ? copy.usePopup : copy.failed,
     onRetry === null
       ? null
-      : { label: text.retry, pressed: text.pressed, onPress: onRetry },
+      : { label: copy.retry, pressed: copy.pressed, onPress: onRetry },
   );
 };
 
 export const showResumeStale = (
   document: ResumePromptDocument,
-  locale: "en" | "ja",
+  locale: Locale,
 ): void => {
-  replaceStanding(document, staleCopy(locale), null);
+  replaceStanding(document, RESUME_PROMPT_COPY[locale].stale, null);
 };
 
 export const takeOverResumePress = (
   document: ResumePromptDocument,
-  locale: "en" | "ja",
+  locale: Locale,
 ): boolean => {
   const standing = standingResumePrompt(document);
   if (standing === null || standing === lastDrawn) return false;
-  render(document, outcomeCopy(locale).pressed, null, true);
+  render(document, RESUME_PROMPT_COPY[locale].pressed, null, true);
   return true;
 };
 

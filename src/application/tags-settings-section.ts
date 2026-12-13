@@ -4,6 +4,7 @@ import {
   isProfilePriority,
   isProfileTag,
 } from "../domain/configuration";
+import type { Locale } from "../domain/locale";
 import {
   MAX_TAG_RULES,
   TAG_LISTINGS,
@@ -11,7 +12,7 @@ import {
   type TagListing,
   type TagRule,
 } from "../domain/ui-settings";
-import { providerCopy, type ProviderUiLocale } from "./provider-ui";
+import { providerCopy } from "./provider-ui";
 
 export interface TagCount {
   tag: string;
@@ -35,7 +36,7 @@ export const tagCountsOf = (
 
 export interface TagsSettingsSection {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   setRules(rules: readonly TagRule[]): void;
   refresh(): Promise<void>;
 }
@@ -69,7 +70,7 @@ const parsePriority = (text: string): number | null | undefined => {
 };
 
 export const createTagsSettingsSection = (options: {
-  locale: ProviderUiLocale;
+  locale: Locale;
   rules: readonly TagRule[];
   loadTags: () => Promise<readonly TagCount[]>;
   onRulesChange: (rules: readonly TagRule[]) => void;

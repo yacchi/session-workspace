@@ -1,10 +1,10 @@
 import { popupCopy } from "./popup-localization";
-import type { LifecycleLocale } from "./lifecycle-view-controller";
+import type { Locale } from "../domain/locale";
 import { consoleUrlWithoutSlot } from "../domain/session";
 
 export interface ShareConsoleUrlDeps {
   document: Document;
-  locale: () => LifecycleLocale;
+  locale: () => Locale;
   readActiveTabUrl: () => Promise<string | null>;
   writeClipboard: (text: string) => Promise<void>;
 }

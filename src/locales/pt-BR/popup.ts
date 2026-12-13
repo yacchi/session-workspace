@@ -1,0 +1,129 @@
+import type { PopupCopy } from "../en/popup";
+
+export const popupCopyPtBR: PopupCopy = {
+  openSettings: "Abrir a página de configurações",
+  statusConnectedFor: (span: string) => `Conectado (restam ${span})`,
+  statusPortalBroken:
+    "A API do portal não está disponível (troque nas configurações)",
+  statusConnecting: "Conectando…",
+  statusAuth:
+    "Autorização expirada — pressione uma função para aprovar novamente",
+  statusAuthPortal: "Login necessário — pressione uma função para fazer login",
+  statusNotConnected:
+    "Não conectado — pressione Connect na página de configurações",
+  statusFetchFailed: "Falha ao obter as configurações",
+  statusProjectSignedOut: "Sem login nos projetos",
+  statusUnreadable: "Status indisponível",
+  searchProfiles: "Pesquisar Profiles utilizáveis",
+  searchPlaceholder: "Profile, função ou conta",
+  profileOrderLabel: "Ordem",
+  profileOrderNames: {
+    name: "Por nome",
+    usage: "Mais usados",
+    priority: "Por sws_priority",
+  } as Record<string, string>,
+  tagFilterLabel: "Filtrar por tag",
+  initialSelection: "Seleção inicial",
+  sessionDetails: "Detalhes da sessão",
+  sessionWorkspace: "Espaço de trabalho de sessões",
+  refreshSessions: "Atualizar observações das sessões",
+  nativeMultiSession: "Abrir os controles nativos de multissessão",
+  lifecycleTitle: "Ciclo de vida da sessão",
+  noActiveConfiguration: "Nenhuma configuração ativa",
+  pasteConfiguration:
+    "Nenhuma configuração ativa. Cole um arquivo INI na página de configurações ou use Fetch em um Provider.",
+  noMatchingProfiles: "Nenhum Profile utilizável corresponde à pesquisa.",
+  hiddenUntilSearch: (count: number) =>
+    count === 1
+      ? "1 Profile aparece quando você pesquisa."
+      : `${count} Profiles aparecem quando você pesquisa.`,
+  currentAccountGroup: (account: string) => `Esta conta (${account})`,
+  otherAccountsGroup: "Outras contas",
+  switchProfile: (name: string) => `Trocar de função para ${name}`,
+  enterSession: (name: string) => `Ir para a sessão ${name}`,
+  switchAlreadyStarting: (name: string) =>
+    `A troca para ${name} já está começando. Aguarde a conclusão.`,
+  sessionRemaining: (span: string) => `Restam ${span}`,
+  sessionParentClosed: "A sessão de onde isto foi aberto não está aberta",
+  sessionInferredProfile: "inferido",
+  sessionInferredProfileHelp:
+    "Este Profile é o único na configuração em vigor que corresponde a esta identidade. Não foi confirmado por uma troca registrada.",
+  runningSessionsGroup: "Sessões abertas",
+  nativeFallback: (code: string) =>
+    `Necessário recorrer ao nativo/manual: ${code}.`,
+  manualSwitchRole:
+    "Abra o Switch Role da AWS manualmente e verifique a Source, a conta e a função do IAM.",
+  switchSubmitted: "A troca de função foi enviada no AWS Console.",
+  switchSubmittedInNewTab:
+    "Nenhuma guia do AWS Console estava aberta, então uma foi aberta e a troca foi enviada nela.",
+  noConsoleTab:
+    "Não foi possível abrir nenhuma página do AWS Console. Abra o Console e tente novamente.",
+  noSourceSession:
+    "A sessão de onde esta troca é feita não está aberta. Um Console com multissessão só aceita a troca a partir dessa sessão; abra a guia dela e tente novamente.",
+  identityCenterUnavailable:
+    "O Identity Center não pôde emitir esta sessão. Verifique a conexão com o Identity Center e tente novamente.",
+  noConnection:
+    "O sso-session deste Profile não tem conexão (Provider). Adicione uma em Providers, na página de configurações.",
+  projectListUnreadable:
+    "Não foi possível ler a lista dos seus projetos da AWS. Faça login na AWS e pressione novamente.",
+  identityCenterAuthorizationStarted: (name: string) =>
+    `O Identity Center precisa que você faça login, então uma janela de aprovação foi aberta. Aprove-a lá e ${name} será aberto depois.`,
+  sessionLimitReached:
+    "A AWS atingiu o limite de sessões simultâneas (cinco, contando a que você usou para entrar). Encerre uma e troque novamente.",
+  switchUnauthorized:
+    "A AWS respondeu que a sessão de onde esta troca foi feita pode não assumir essa função. Verifique o source_profile do Profile ou abra uma sessão que possa assumi-la.",
+  endpointUnanswered:
+    "A AWS nunca respondeu a esta troca. Isso não é uma recusa — elas chegam rapidamente e com mensagem —, então verifique a conexão e tente novamente.",
+  multiSessionRequiredNotice:
+    "Este AWS Console está com a multissessão desativada. Esta extensão exige a multissessão, então nenhuma função pode ser trocada até que ela seja ativada.",
+  multiSessionRequired:
+    "Este AWS Console está com a multissessão desativada. Esta extensão exige a multissessão, então a troca não foi feita. Abra os controles da AWS em “Detalhes da sessão” na página de configurações e ative-a.",
+  nativeFormFailure:
+    "Não foi possível enviar a troca de função. Use o fluxo nativo da AWS.",
+  observationsLoaded: "Observações das sessões carregadas.",
+  noObservedSessions: "Nenhuma sessão foi observada.",
+  unknown: "desconhecido",
+  unmatchedIdentity: "Identidade da AWS sem correspondência ou ambígua",
+  sessionHere: "A guia em que você está",
+  shareConsoleUrl: "Copiar URL de compartilhamento",
+  shareConsoleUrlCopied:
+    "URL copiada sem a posição. A AWS direciona quem a abrir para a própria sessão.",
+  shareConsoleUrlFailure: (url: string) =>
+    `Não foi possível gravar na área de transferência. Copie esta URL manualmente: ${url}`,
+  deadEndChooseRole: "Escolha uma função à direita para abrir este link",
+  returnToBasis: "Voltar à base",
+  returnToBasisHelp:
+    "Sai da função e volta à identidade de onde ela foi assumida.",
+  returnToBasisFailure:
+    "Não foi possível voltar à base. Use a troca de volta do próprio AWS Console.",
+  sessionMatchConfidence: {
+    confirmed: "Confirmado",
+    "unique-inferred": "Inferido de forma única",
+  },
+  sessionLoading: "Carregando observações das sessões…",
+  sessionFailure:
+    "Falha nas observações das sessões; use o menu nativo da AWS.",
+  sessionFallback:
+    "O fallback manual está disponível em uma guia compatível do AWS Console.",
+  nativeEnableGuidance:
+    "Use o controle nativo da AWS para ativar a multissessão e depois atualize.",
+  nativeEnableFallback:
+    "Abra o menu nativo da conta na AWS e ative a multissessão manualmente.",
+  verifyingNative: "Verificando a tela nativa da AWS…",
+  configurationLoading: "Carregando configuração…",
+  configurationLoaded: "Configuração carregada.",
+  configurationUnreadable:
+    "Não foi possível ler a configuração salva. Reabra esta janela em instantes — nada foi excluído.",
+  configurationUnable: "Não é possível carregar a configuração.",
+  activeRevision: (revision: number, mode: string) =>
+    `Revisão ativa ${revision} · modo ${mode}`,
+  noActiveRevision: "Nenhuma revisão ativa",
+  sameAccountDialogTitle: "Outra função da conta em que você está",
+  sameAccountDialogMessage:
+    "Fechar a sessão que você está vendo e ir para lá? Suas páginas abertas são levadas para a nova sessão e a contagem de sessões não aumenta. Adicionar abre ao lado, como antes.",
+  sameAccountDialogRemember: "Lembrar desta escolha",
+  sameAccountDialogRememberHelp:
+    "Você pode alterar depois na página de configurações.",
+  sameAccountDialogAdd: "Abrir ao lado",
+  sameAccountDialogMove: "Fechar e ir para lá",
+};

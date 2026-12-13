@@ -17,7 +17,8 @@ import {
   type SettingsPlan,
 } from "./assistant-proposal";
 import { redactAdoptionReason, type AssistantEvent } from "./assistant-event";
-import { providerCopy, type ProviderUiLocale } from "./provider-ui";
+import { providerCopy } from "./provider-ui";
+import type { Locale } from "../domain/locale";
 
 export interface AssistantPendingProposal {
   proposal: AgentProposal;
@@ -28,7 +29,7 @@ export interface AssistantPendingProposal {
 
 export interface ScriptAiMessagePanel {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   setTarget(target: AssistantTarget | null): void;
   copy(): Promise<void>;
   includeValues(): boolean;
@@ -155,7 +156,7 @@ const say = (line: HTMLElement, message: string, alert: boolean): void => {
 };
 
 export const createScriptAiMessagePanel = (options: {
-  locale: ProviderUiLocale;
+  locale: Locale;
   build: (includeValues: boolean) => Promise<string>;
   writeText: (text: string) => Promise<void>;
   agent?: {

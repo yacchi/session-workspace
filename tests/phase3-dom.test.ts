@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   SwitchRoleDomAdapter,
@@ -7,6 +8,16 @@ import {
 } from "../src/content/signin/switch-role-dom-adapter";
 import { startSwitchRoleContent } from "../src/content/signin/switch-role-content-script";
 import type { IdentitySlotKey } from "../src/domain/session";
+
+const contentWithEnglishCopy = (path: string): string => {
+  const source = readFileSync(path, "utf8");
+  const copies = [
+    ...source.matchAll(/from\s+"(\.\.\/\.\.\/locales\/en\/[^"]+)"/g),
+  ].map((match) =>
+    readFileSync(resolve(dirname(path), `${match[1]}.ts`), "utf8"),
+  );
+  return [source, ...copies].join("\n");
+};
 
 class ElementFake implements SwitchRoleElement {
   id?: string;
@@ -360,7 +371,10 @@ describe("Phase 3 sign-in content and manifest boundary", () => {
       "utf8",
     );
     expect(content).toContain("arw-switch-role-guidance");
-    expect(content).toContain("AWS performs authorization");
+    const withCopy = contentWithEnglishCopy(
+      "src/content/signin/switch-role-content-script.ts",
+    );
+    expect(withCopy).toContain("AWS performs authorization");
     expect(content).toContain("manual-fallback");
     expect(content).toContain('"submit"');
     expect(content).toContain("isSubmissionTarget");

@@ -6,11 +6,12 @@ import {
   type SameAccountEntry,
 } from "../domain/ui-settings";
 import { createOptionsDetail } from "./options-detail";
-import { providerCopy, type ProviderUiLocale } from "./provider-ui";
+import type { Locale } from "../domain/locale";
+import { providerCopy } from "./provider-ui";
 
 export interface SessionSettingsSection {
   readonly element: HTMLElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   setLifecycleAutomation(enabled: boolean): void;
   setSameAccountSwitching(enabled: boolean): void;
   setSameAccountEntry(entry: SameAccountEntry): void;
@@ -18,7 +19,7 @@ export interface SessionSettingsSection {
 }
 
 export const createSessionSettingsSection = (options: {
-  locale: ProviderUiLocale;
+  locale: Locale;
   lifecycleAutomationEnabled: boolean;
   renewBeforeMinutes: number;
   sameAccountSwitching: boolean;

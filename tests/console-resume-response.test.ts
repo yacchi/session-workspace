@@ -173,10 +173,10 @@ describe("validateConsoleSourceLapsedRequest", () => {
     ).toBeNull();
   });
 
-  it("rejects a locale outside en and ja", () => {
+  it("rejects a locale the extension does not support", () => {
     expect(
       validateConsoleSourceLapsedRequest(
-        request({ payload: { sourceProfileName: "root", locale: "fr" } }),
+        request({ payload: { sourceProfileName: "root", locale: "it" } }),
       ),
     ).toBeNull();
   });

@@ -1,14 +1,15 @@
+import type { Locale } from "../domain/locale";
 import { THEME_PREFERENCES, type ThemePreference } from "../domain/theme";
-import { providerCopy, type ProviderUiLocale } from "./provider-ui";
+import { providerCopy } from "./provider-ui";
 
 export interface ThemeSelect {
   element: HTMLDivElement;
-  setLocale(locale: ProviderUiLocale): void;
+  setLocale(locale: Locale): void;
   setPreference(preference: ThemePreference): void;
 }
 
 export const createThemeSelect = (options: {
-  locale: ProviderUiLocale;
+  locale: Locale;
   preference: ThemePreference;
   onChange: (preference: ThemePreference) => void;
 }): ThemeSelect => {

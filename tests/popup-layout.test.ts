@@ -205,6 +205,7 @@ describe("What the popup refuses to spend its space on", () => {
       for (const file of [
         "src/popup.ts",
         "src/application/popup-localization.ts",
+        "src/locales/en/popup.ts",
       ])
         expect(read(file), `${file}: ${retired}`).not.toContain(retired);
   });

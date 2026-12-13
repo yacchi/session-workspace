@@ -9,6 +9,11 @@ import { createConsoleSettingsSection } from "../src/application/console-setting
 import { createSessionSettingsSection } from "../src/application/session-settings-section";
 import { providerCopy } from "../src/application/provider-ui";
 import {
+  LOCALE_NAMES,
+  SUPPORTED_LOCALES,
+  type Locale,
+} from "../src/domain/locale";
+import {
   createThemeController,
   THEME_MIRROR_KEY,
 } from "../src/application/theme-controller";
@@ -182,7 +187,7 @@ describe("the preference sections", () => {
   });
 });
 
-const appearanceOf = (locale: "en" | "ja" = "en") => {
+const appearanceOf = (locale: Locale = "en") => {
   const recorded = { themes: [] as string[], locales: [] as string[] };
   const section = createAppearanceSettingsSection({
     locale,
@@ -235,7 +240,17 @@ describe("the Appearance section", () => {
       "system",
       "en",
       "ja",
+      "zh-CN",
+      "zh-TW",
+      "ko",
+      "de",
+      "fr",
+      "es",
+      "pt-BR",
     ]);
+    expect(
+      language.options.map((option) => option.getAttribute("lang")),
+    ).toEqual([null, ...SUPPORTED_LOCALES]);
     expect(language.value).toBe("en");
 
     // Nothing about sessions or about AWS's pages ended up here.
@@ -267,9 +282,8 @@ describe("the Appearance section", () => {
     // the page is in. "Match the browser" is not a language name, so it is the
     // one entry that follows the page.
     expect(language.options.map((option) => option.textContent)).toEqual([
-      providerCopy("ja").localeNames.system,
-      providerCopy("en").localeNames.en,
-      providerCopy("en").localeNames.ja,
+      providerCopy("ja").localeSystem,
+      ...SUPPORTED_LOCALES.map((tag) => LOCALE_NAMES[tag]),
     ]);
   });
 
@@ -314,6 +328,44 @@ describe("the Appearance section", () => {
     section.setTheme("light");
     expect(control.value).toBe("light");
     expect(written).toHaveLength(1);
+  });
+
+  it("reports each supported language and ignores any other value", () => {
+    const { element, recorded } = appearanceOf();
+
+    const language = byId(element, "options-locale");
+    for (const value of ["pt-BR", "zh-TW", "system"]) {
+      language.value = value;
+      language.dispatch("change");
+    }
+    expect(recorded.locales).toEqual(["pt-BR", "zh-TW", "system"]);
+
+    for (const value of ["pt_BR", "zh-cn", "EN", "it", ""]) {
+      language.value = value;
+      language.dispatch("change");
+    }
+    expect(recorded.locales).toEqual(["pt-BR", "zh-TW", "system"]);
+  });
+
+  it("shows the stored preference, not the language the page resolved to", () => {
+    const section = createAppearanceSettingsSection({
+      locale: "de",
+      localePreference: "system",
+      theme: "system",
+      onThemeChange: () => undefined,
+      onLocaleChange: () => undefined,
+    });
+    const language = byId(asFake(section.element), "options-locale");
+    expect(language.value).toBe("system");
+
+    section.setLocale("fr");
+    expect(language.value).toBe("system");
+    expect(language.options[0].textContent).toBe(
+      providerCopy("fr").localeSystem,
+    );
+
+    section.setLocalePreference("ko");
+    expect(language.value).toBe("ko");
   });
 
   it("reports a language change, and reflects a stored record without echoing it", () => {
