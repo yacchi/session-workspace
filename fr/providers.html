@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Providers · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/providers.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/providers.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/providers.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/providers.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/providers.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/providers.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/providers.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/providers.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Premiers pas</a><a href="providers.html" aria-current="page">Providers</a><a href="customize.html">Façonner la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html">Confidentialité</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../providers.html">English</option><option value="../de/providers.html">Deutsch</option><option value="../es/providers.html">Español</option><option value="../fr/providers.html" selected>Français</option><option value="../ko/providers.html">한국어</option><option value="../pt-BR/providers.html">Português (Brasil)</option><option value="../zh-CN/providers.html">简体中文</option><option value="../zh-TW/providers.html">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a>
+  </div>
+</header>
+<main class="page-providers">
+<h1 id="providers">Providers</h1>
+<p>Un provider est un endroit d'où les profils sont récupérés. Ajoutez-en un sous <strong>Providers</strong> sur la page de paramètres. Chaque provider activé et la configuration manuelle passent ensemble par le <a href="customize.html">script</a>, et ce qui en sort est la configuration effective.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Lit</th>
+<th>Connexion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#iam-identity-center">IAM Identity Center</a></td>
+<td>Les comptes et rôles qui vous sont attribués, un objet S3, ou les deux</td>
+<td>Emprunte la session du portail d'accès, ou OIDC</td>
+</tr>
+<tr>
+<td><a href="#native-local-service">Native local service</a></td>
+<td>Un point de terminaison sur 127.0.0.1</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><a href="#aws-projects-builder-id">AWS projects (Builder ID)</a></td>
+<td>Les projets auxquels ce navigateur est connecté</td>
+<td>Aucun jeton</td>
+</tr>
+</tbody>
+</table>
+<p>L'extension ne demande un hôte à Chrome que lorsque vous enregistrez ou connectez un provider qui en a besoin. Les hôtes et l'usage de chacun sont listés dans le <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</p>
+<h2 id="iam-identity-center">IAM Identity Center</h2>
+<h3 id="configuration">Configuration</h3>
+<p>Choisissez <strong>IAM Identity Center</strong> comme <strong>Kind</strong>, puis renseignez :</p>
+<ul>
+<li><strong>Name</strong> : le nom affiché dans la liste. Renommer un provider conserve son autorisation et ses données récupérées.</li>
+<li><strong>sso-session</strong> : choisi parmi les sections <code>[sso-session …]</code> de la configuration manuelle. Elle fournit l'URL de démarrage (<code>sso_start_url</code>) et la région (<code>sso_region</code>). Pour les changer, modifiez la configuration manuelle.</li>
+<li><strong>Connection method</strong> : <strong>Portal session</strong> (par défaut) ou <strong>OIDC</strong>. Voir plus bas.</li>
+<li><strong>Data sources</strong> : <strong>Identity Center API (accounts and roles)</strong>, <strong>S3 object</strong>, ou les deux. Avec les deux, le script reçoit deux sources de ce provider.</li>
+<li><strong>S3 URI</strong> : avec <strong>S3 object</strong> uniquement. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> ou <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
+<li><strong>Bucket region</strong> : avec <strong>S3 object</strong> uniquement. Si vous enregistrez avec une mauvaise région, l'extension vous indique où se trouve le bucket et n'enregistre pas.</li>
+<li><strong>Profile to read as</strong> : avec <strong>S3 object</strong> uniquement. Un <code>[profile …]</code> de la configuration manuelle ; l'objet est lu sous ce profil, de sorte qu'un rôle atteint via une chaîne fonctionne aussi.</li>
+</ul>
+<p>Dans les détails du provider, l'URL de démarrage est un lien vers le portail d'accès AWS.</p>
+<h3 id="portal-session-par-defaut">Portal session (par défaut)</h3>
+<p>L'extension emprunte la session du portail d'accès AWS du navigateur. Elle ne détient ni client OIDC ni jeton, et ne conserve aucun identifiant ; les identifiants de rôle sont relus à chaque utilisation.</p>
+<ul>
+<li>L'URL de démarrage doit être de la forme app.aws : <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. Vous la trouvez dans <code>sso_start_url</code> dans <code>~/.aws/config</code> ou dans la console IAM Identity Center. Avec une URL de démarrage <code>awsapps.com</code>, utilisez OIDC.</li>
+<li><strong>Connect</strong> demande une fois l'autorisation pour l'hôte du portail.</li>
+<li>Quand une action que vous lancez (Connect, un clic sur un rôle, <strong>Fetch / refresh</strong>) ne trouve aucune session de portail, le portail d'accès s'ouvre dans une petite fenêtre. Connectez-vous-y ; la fenêtre se ferme d'elle-même et l'opération se poursuit.</li>
+<li>Les actualisations planifiées n'ouvrent jamais cette fenêtre.</li>
+<li>La page de paramètres, et la popup lorsque la session approche de sa fin, indiquent le temps restant de la session du portail.</li>
+<li>Si l'API propre du portail cesse de répondre comme prévu, la page de paramètres propose un passage temporaire à OIDC. Basculer dans un sens comme dans l'autre reste toujours votre choix.</li>
+</ul>
+<p>Avec un fournisseur d'identité SAML externe, le portail app.aws envoie à l'IdP l'URL ACS <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>. Si l'application SAML de l'IdP n'a que <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code>, AWS rejette la connexion après que l'IdP vous a authentifié. Ajoutez l'URL ACS côté IdP, ou utilisez une URL de démarrage <code>awsapps.com</code> avec OIDC.</p>
+<h3 id="oidc">OIDC</h3>
+<ol>
+<li>Cliquez sur <strong>Connect</strong> sur la page de paramètres. La première fois, Chrome demande les hôtes S3 et IAM Identity Center ainsi que <code>http://127.0.0.1/*</code>, qui capte la redirection de connexion. Acceptez.</li>
+<li>La connexion AWS s'ouvre dans une petite fenêtre. Connectez-vous et autorisez l'accès. Fermer la fenêtre annule l'opération.</li>
+<li>La page de paramètres indique le résultat. Cliquez sur <strong>Fetch / refresh</strong>.</li>
+</ol>
+<p>L'extension ne conserve que l'enregistrement du client et un jeton d'accès valable environ une heure, tous deux en mémoire de session ; elle ne conserve jamais de jeton d'actualisation. Quand le jeton a expiré, la prochaine action que vous lancez ouvre la fenêtre d'approbation, qui se ferme d'elle-même tant que votre connexion IAM Identity Center ou IdP est active, et l'action se poursuit. Les actualisations planifiées ne l'ouvrent jamais.</p>
+<h3 id="depannage">Dépannage</h3>
+<p><strong>Diagnostics</strong> sur la page de paramètres montre le point de terminaison, l'état et la durée de chaque requête, ainsi que la raison pour laquelle une configuration récupérée a été rejetée. Pour tester la chaîne en dehors de l'extension, utilisez <code>scripts/probe-identity-center.ts</code> dans le <a href="https://github.com/yacchi/session-workspace">code source</a>.</p>
+<h2 id="native-local-service">Native local service</h2>
+<p>À utiliser lorsque vos propres outils (par exemple <code>aws sso login</code> et un petit service local) gèrent la configuration.</p>
+<ol>
+<li>Dans <strong>Providers</strong>, choisissez <strong>Native local service</strong> et saisissez son URL.</li>
+<li>Cliquez sur <strong>Save provider</strong>, puis sur <strong>Connect</strong> (Chrome demande <code>http://127.0.0.1/*</code>), puis sur <strong>Fetch / refresh</strong>.</li>
+</ol>
+<p>Le point de terminaison doit être :</p>
+<ul>
+<li>exactement <code>http://127.0.0.1:&lt;port&gt;/&lt;path&gt;</code>, <code>GET</code> uniquement, sans redirection</li>
+<li><code>200</code> avec la configuration, ou <code>304</code> quand rien n'a changé</li>
+<li>en UTF-8, avec un Content-Type de <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code> ou <code>application/json</code></li>
+<li>éventuellement avec un en-tête de révision <code>x-arw-revision: &lt;token&gt;</code></li>
+</ul>
+<p>Il peut renvoyer un INI prêt à l'emploi, ou toute donnée que votre script transforme en profils.</p>
+<h2 id="aws-projects-builder-id">AWS projects (Builder ID)</h2>
+<p>Transforme les projets de votre connexion Builder ID en profils, sans écrire d'INI.</p>
+<ol>
+<li>Dans <strong>Providers</strong>, choisissez <strong>AWS projects (Builder ID)</strong>.</li>
+<li>
+<p>Cliquez sur <strong>Save provider</strong>. Les projets sont récupérés une fois immédiatement.</p>
+</li>
+<li>
+<p>Il ne détient aucun jeton. Il lit <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> avec la connexion AWS du navigateur.</p>
+</li>
+<li>Chaque projet devient un profil avec <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> et <code>sws_source = projects</code>. Les autres profils s'enchaînent à l'un d'eux avec <code>source_profile</code>.</li>
+<li>Quand vous n'êtes pas connecté, le provider affiche un lien <strong>Sign in</strong> vers <code>https://settings.aws.com/projects</code>, et la ligne d'état de la popup l'indique. Les derniers projets récupérés restent jusqu'à la prochaine récupération réussie.</li>
+</ol>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Code source</a> · <a href="privacy.html">Confidentialité</a></p>
+  <p class="fine">Un projet indépendant, non affilié à Amazon Web Services, Inc. ni à ses sociétés affiliées, et ni parrainé ni approuvé par elles. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
+</footer>
+</body>
+</html>

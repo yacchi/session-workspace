@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從 AESR 遷移 · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/aesr.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/aesr.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/aesr.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/aesr.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/aesr.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/aesr.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/aesr.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/aesr.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">調整清單</a><a href="ai.html">AI 代理程式</a><a href="aesr.html" aria-current="page">從 AESR 遷移</a><a href="privacy.html">隱私權</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../aesr.html">English</option><option value="../de/aesr.html">Deutsch</option><option value="../es/aesr.html">Español</option><option value="../fr/aesr.html">Français</option><option value="../ko/aesr.html">한국어</option><option value="../pt-BR/aesr.html">Português (Brasil)</option><option value="../zh-CN/aesr.html">简体中文</option><option value="../zh-TW/aesr.html" selected>繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">新增至 Chrome</a>
+  </div>
+</header>
+<main class="page-aesr">
+<h1 id="aws-extend-switch-roles">從 AWS Extend Switch Roles 遷移</h1>
+<p>Session Workspace 可直接讀取你為 AWS Extend Switch Roles(AESR)撰寫的 INI。</p>
+<ol>
+<li>在 AESR 的選項中,複製你的全部設定。</li>
+<li><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">安裝 Session Workspace</a>,並開啟其設定頁面。</li>
+<li>開啟 <strong>Manual configuration</strong>,貼上,然後按下 <strong>Activate configuration</strong>。</li>
+<li>開啟 <strong>Effective configuration</strong>,確認所有 profile 都在,並且可以開啟。</li>
+</ol>
+<p>你熟悉的鍵保持原有的意義:<code>aws_account_id</code>、<code>role_name</code>、<code>role_arn</code>、<code>source_profile</code>、<code>target_role_name</code>、<code>color</code>、<code>region</code>、<code>image</code> 與 <code>role_name_display</code>。</p>
+<h2 id="_1">有哪些不同</h2>
+<ul>
+<li><strong>每個 profile 一個工作階段。</strong> 每個 profile 透過 AWS 多工作階段登入,以獨立的 Console 工作階段開啟,因此多個帳戶可以並排保持開啟。每個工作階段的分頁放在一個分頁群組中。</li>
+<li><strong>更多來源。</strong> 除了貼上的 INI,profile 還可以來自 <a href="providers.html">IAM Identity Center、S3、本機服務或 AWS projects</a>。</li>
+<li><strong>標籤與指令碼</strong>用於調整彈出視窗。請參閱<a href="customize.html">調整清單</a>。</li>
+<li><strong>同步需主動開啟。</strong> 除非在 <strong>Configuration sync</strong> 下開啟 Chrome 同步,否則設定保留在本裝置上。</li>
+</ul>
+<p>試用期間,兩個擴充功能可以同時安裝。</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a></p>
+  <p class="fine">這是一個獨立專案,與 Amazon Web Services, Inc. 及其關係企業無關,也未獲其贊助或認可。AWS 及 AWS 服務的名稱是 Amazon.com, Inc. 或其關係企業的商標。</p>
+</footer>
+</body>
+</html>

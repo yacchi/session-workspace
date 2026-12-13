@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>목록 다듬기 · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/customize.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/customize.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/customize.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/customize.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/customize.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/customize.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/customize.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/customize.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">홈</a><a href="getting-started.html">시작하기</a><a href="providers.html">프로바이더</a><a href="customize.html" aria-current="page">목록 다듬기</a><a href="ai.html">AI 에이전트</a><a href="aesr.html">AESR에서 옮겨 오기</a><a href="privacy.html">개인정보 보호</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../customize.html">English</option><option value="../de/customize.html">Deutsch</option><option value="../es/customize.html">Español</option><option value="../fr/customize.html">Français</option><option value="../ko/customize.html" selected>한국어</option><option value="../pt-BR/customize.html">Português (Brasil)</option><option value="../zh-CN/customize.html">简体中文</option><option value="../zh-TW/customize.html">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome에 추가</a>
+  </div>
+</header>
+<main class="page-customize">
+<h1 id="_1">목록 다듬기</h1>
+<h2 id="_2">태그</h2>
+<p>태그는 프로필을 분류합니다. 태그 자체는 아무 일도 하지 않으며, 설정 페이지의 <strong>Tags</strong> 아래 규칙이 그 태그가 하는 일을 정합니다. 확장 프로그램은 역할 이름이나 계정 이름으로 태그를 추측하지 않습니다.</p>
+<h3 id="_3">태그 작성</h3>
+<ul>
+<li>INI에서는 <code>sws_tags</code>에 쉼표로 구분해 적습니다. 태그는 소문자, 숫자, <code>.</code>, <code>_</code>, <code>-</code>로 이루어진 1~32자이며 문자나 숫자로 시작해야 합니다. 유효하지 않은 태그는 경고와 함께 버려지며, 최대 16개까지 유지됩니다.</li>
+<li>스크립트에서는 <code>arw.tag(tag, match)</code>가 <code>match</code>가 선택한 각 프로필에 태그를 붙입니다. <code>match</code>는 프로필 이름, 이름에 적용하는 RegExp, 또는 프로필을 받는 함수입니다. 다른 줄에서 설정한 태그는 그대로 유지됩니다.</li>
+</ul>
+<h3 id="_4">태그 규칙</h3>
+<p><strong>Tags</strong> 섹션에는 태그마다 하나의 규칙을 최대 32개까지 둘 수 있으며, 프로필이 가진 태그가 나열되어 거기서 규칙을 추가할 수 있습니다. 규칙에는 다음이 있습니다.</p>
+<ul>
+<li><strong>Listing</strong>: <strong>Always list</strong>(기본값) 또는 <strong>List only when searching</strong>. 검색할 때만 나열되는 태그를 가진 프로필은 검색하거나 그 태그를 고르기 전까지 팝업에 나타나지 않습니다.</li>
+<li><strong>Color</strong>: 해당 태그를 가졌지만 자체 <code>color</code>가 없는 프로필에 적용됩니다.</li>
+<li><strong>Sort weight</strong>: 팝업을 <strong>By sws_priority</strong>로 정렬할 때 <code>sws_priority</code>(−1000000~1000000)로 사용됩니다.</li>
+</ul>
+<p>규칙은 위에서 아래로 읽으며, 여러 규칙이 적용되면 위쪽이 우선합니다. 프로필 자체의 <code>color</code>와 <code>sws_priority</code>는 모든 규칙보다 우선합니다.</p>
+<p>팝업에서는 규칙이 있는 태그마다 버튼이 생깁니다. 누르면 그 태그를 가진 프로필만 나열되고, 다시 누르면 필터가 해제됩니다.</p>
+<p><img alt="태그로 필터링" src="../assets/img/ko/shot-2.png" /></p>
+<h2 id="_5">스크립트</h2>
+<p>모든 소스는 하나의 JavaScript 스크립트를 거쳐 프로필이 됩니다. 이름, 색, 태그, 필터링이 모두 여기서 정해집니다. 기본 스크립트가 설치되어 있으므로 손댈 필요는 없습니다. 바꾸고 싶다면 <strong>Script</strong>에서 편집하고, <strong>Try without saving</strong>을 눌러 실제 설정에 적용한 결과를 먼저 확인하세요.</p>
+<p><img alt="스크립트와 시험 실행" src="../assets/img/ko/shot-3.png" /></p>
+<p>타입은 <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a>에 있으며 편집기 옆에 표시됩니다. 이 파일을 스크립트 옆에 두면 편집기가 검사해 줍니다.</p>
+<h3 id="_6">팝업 다듬기</h3>
+<p><code>pipeline</code> 외에, 스크립트는 선택적인 함수 두 개를 선언할 수 있습니다.</p>
+<ul>
+<li><code>controls(context)</code>는 팝업 왼쪽 창에 표시되는 토글과 셀렉트를 최대 6개 반환합니다. 그 상태는 이 브라우저에만 보관됩니다.</li>
+<li><code>visibleProfiles(profiles, context)</code>는 나열할 프로필을 순서대로 반환합니다. context에는 컨트롤의 상태, 맨 앞 탭의 계정, 열려 있는 세션, 지금 열 수 있는 이름이 들어 있습니다.</li>
+</ul>
+<p>각 호출에는 500 ms가 주어집니다. 함수가 예외를 던지거나, 다른 것을 반환하거나, 너무 느리면 팝업은 그 열림에 한해 기본 목록을 표시합니다.</p>
+<pre><code class="language-js">function controls(context) {
+  return [
+    { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
+  ];
+}
+
+function visibleProfiles(profiles, context) {
+  return profiles
+    .filter((p) =&gt; context.controls.showArchive || !p.tags.includes(&quot;archive&quot;))
+    .map((p) =&gt; p.name);
+}
+
+const pipeline = [
+  arw.tag(&quot;archive&quot;, /^legacy-/),
+];
+</code></pre>
+<p>팝업은 여전히 검색, 태그 버튼, 검색할 때만 나열되는 태그, 맨 앞 페이지의 계정 범위를 적용합니다.</p>
+<h2 id="_7">유효 설정</h2>
+<p>설정 페이지의 <strong>Effective configuration</strong>에는 모든 소스와 스크립트를 거친 뒤 실제로 사용 중인 모든 프로필이 나열됩니다. 계정, 역할, 색, 태그, 출처, 사용 빈도, 지금 열 수 있는지 여부가 표시됩니다. 여기에 없는 프로필은 어디서도 사용되지 않습니다.</p>
+<p><img alt="유효 설정" src="../assets/img/ko/shot-4.png" /></p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">소스 코드</a> · <a href="privacy.html">개인정보 보호</a></p>
+  <p class="fine">독립 프로젝트이며, Amazon Web Services, Inc. 또는 그 계열사와 제휴, 후원, 승인 관계가 없습니다. AWS 및 AWS 서비스의 이름은 Amazon.com, Inc. 또는 그 계열사의 상표입니다.</p>
+</footer>
+</body>
+</html>

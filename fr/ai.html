@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurer avec un agent IA · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/ai.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/ai.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/ai.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/ai.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/ai.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/ai.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/ai.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/ai.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Premiers pas</a><a href="providers.html">Providers</a><a href="customize.html">Façonner la liste</a><a href="ai.html" aria-current="page">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html">Confidentialité</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../ai.html">English</option><option value="../de/ai.html">Deutsch</option><option value="../es/ai.html">Español</option><option value="../fr/ai.html" selected>Français</option><option value="../ko/ai.html">한국어</option><option value="../pt-BR/ai.html">Português (Brasil)</option><option value="../zh-CN/ai.html">简体中文</option><option value="../zh-TW/ai.html">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a>
+  </div>
+</header>
+<main class="page-ai">
+<h1 id="configurer-avec-un-agent-ia">Configurer avec un agent IA</h1>
+<p>La page de paramètres peut transmettre votre configuration à une IA, de deux façons :</p>
+<ul>
+<li><strong>Copy message</strong> copie un message contenant les types, le script actuel et la forme de vos données. Collez-le dans un chat comme claude.ai, puis recopiez vous-même la réponse.</li>
+<li><strong>Ask an AI agent</strong> copie une demande destinée à un agent de code tel que Claude Code. La demande contient un petit programme de pont que l'agent exécute avec Node.js sur votre machine. Grâce à lui, l'agent lit votre configuration, vérifie et prévisualise un brouillon, envoie une modification et récupère de nouveau les providers.</li>
+</ul>
+<p>Une modification envoyée par l'IA s'affiche sur la page de paramètres et ne change rien tant que vous ne l'adoptez pas.</p>
+<h2 id="ce-qui-est-envoye">Ce qui est envoyé</h2>
+<p><strong>Include the actual input values</strong> détermine ce qui parvient à l'IA :</p>
+<ul>
+<li><strong>Off</strong> : les types et le nombre des sources, la forme de la configuration manuelle et de la configuration effective, les noms de clés connus, le script actuel tel qu'il est écrit et vos paramètres, à l'exception des règles de tags, qui ne sont envoyées que sous forme de nombres. Les noms de profils et les valeurs ne sont pas envoyés.</li>
+<li><strong>On</strong> : les valeurs réelles aussi, y compris les ID de compte, les noms de rôle, les URL de démarrage et les noms de profils.</li>
+</ul>
+<p>Tout ce qui est envoyé parvient au service de l'IA.</p>
+<h2 id="laisser-lia-adopter">Laisser l'IA adopter</h2>
+<p>Désactivé par défaut, et seulement pour la connexion en cours ; ce réglage n'est jamais enregistré. Tant qu'il est activé, l'IA peut adopter ses propres modifications de la configuration manuelle, des paramètres, du script, ainsi que du nom, de l'état d'activation et de l'identité de récupération d'un provider existant.</p>
+<p>L'IA n'ajoute ni ne supprime jamais de provider, ne change jamais l'endroit où l'un d'eux lit, et ne touche jamais à la connexion, à la synchronisation ni au multi-session. Cela attend votre décision sur la page de paramètres.</p>
+<h2 id="le-pont-local">Le pont local</h2>
+<ul>
+<li>Il n'écoute que sur 127.0.0.1 et refuse tout autre en-tête Host.</li>
+<li>La demande copiée et le fichier <code>arw-bridge.mjs</code> enregistré contiennent un secret : quiconque le détient est traité comme l'agent. Traitez-les comme un mot de passe.</li>
+<li>La page n'envoie le secret qu'après que le pont a prouvé qu'il détient un second secret provenant de la même demande.</li>
+</ul>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Code source</a> · <a href="privacy.html">Confidentialité</a></p>
+  <p class="fine">Un projet indépendant, non affilié à Amazon Web Services, Inc. ni à ses sociétés affiliées, et ni parrainé ni approuvé par elles. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
+</footer>
+</body>
+</html>

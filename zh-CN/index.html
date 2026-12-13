@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./" aria-current="page">首页</a><a href="getting-started.html">开始使用</a><a href="providers.html">Provider</a><a href="customize.html">调整列表</a><a href="ai.html">AI 代理</a><a href="aesr.html">从 AESR 迁移</a><a href="privacy.html">隐私</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../">English</option><option value="../de/">Deutsch</option><option value="../es/">Español</option><option value="../fr/">Français</option><option value="../ko/">한국어</option><option value="../pt-BR/">Português (Brasil)</option><option value="../zh-CN/" selected>简体中文</option><option value="../zh-TW/">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">添加到 Chrome</a>
+  </div>
+</header>
+<main class="page-index">
+<h1>Session Workspace for AWS</h1><p class="lead">在 AWS Console 中切换 AWS 角色,并让多个 Console 会话并排保持打开,每个会话位于各自的标签页组中。</p>
+
+<p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">添加到 Chrome</a> <a class="button secondary" href="getting-started.html">开始使用</a></p>
+
+<p><img alt="弹出窗口列出了你可以打开的所有角色" src="../assets/img/zh-CN/shot-1.png" /></p>
+<h2 id="_1">功能</h2>
+<ul>
+<li><strong>所有角色集中在一个弹出窗口中。</strong> Profile 可来自 IAM Identity Center、S3 对象、127.0.0.1 上的本地服务、你的 Builder ID 的 AWS projects,或你粘贴的 INI。AESR 格式的 INI 可直接使用。</li>
+<li><strong>会话并排。</strong> 每个 profile 通过 AWS 多会话登录作为独立的 AWS Console 会话打开,因此生产环境和开发环境可以同时保持打开。</li>
+<li><strong>角色链。</strong> 会自动跟随 <code>source_profile</code> 链。会话过期后,按下 <strong>Resume</strong> 即可重新打开。</li>
+<li><strong>自定义列表。</strong> 标签、搜索和一段简短的脚本决定弹出窗口显示什么,以及如何命名和着色。</li>
+<li><strong>AI 代理的协助。</strong> AI 代理可以起草你的配置和脚本。在你采纳之前,不会有任何改动。</li>
+</ul>
+<p><img alt="按标签筛选并搜索" src="../assets/img/zh-CN/shot-2.png" /></p>
+<h2 id="_2">接下来看哪里</h2>
+<ul>
+<li><a href="getting-started.html">开始使用</a>:安装、添加第一批 profile、打开角色。</li>
+<li><a href="providers.html">Provider</a>:IAM Identity Center、S3、本地服务、AWS projects。</li>
+<li><a href="customize.html">调整列表</a>:标签、脚本和弹出窗口的控件。</li>
+<li><a href="ai.html">使用 AI 代理进行配置</a></li>
+<li><a href="aesr.html">从 AESR 迁移</a></li>
+<li><a href="privacy.html">隐私</a></li>
+</ul>
+<h2 id="_3">一段话说明隐私</h2>
+<p>本扩展没有自己的服务器,不会向作者、分析服务或广告服务发送任何数据。它只与 AWS、你配置的 S3 存储桶或本地服务,以及 127.0.0.1 通信。它不保存角色凭证,也不保存长期有效的密钥。详见<a href="privacy.html">隐私</a>,源代码在 <a href="https://github.com/yacchi/session-workspace">GitHub</a>。</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">源代码</a> · <a href="privacy.html">隐私</a></p>
+  <p class="fine">这是一个独立项目,与 Amazon Web Services, Inc. 及其关联公司无关,也未获其赞助或认可。AWS 及 AWS 服务的名称是 Amazon.com, Inc. 或其关联公司的商标。</p>
+</footer>
+</body>
+</html>

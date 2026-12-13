@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provider · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/providers.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/providers.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/providers.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/providers.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/providers.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/providers.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/providers.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/providers.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">首页</a><a href="getting-started.html">开始使用</a><a href="providers.html" aria-current="page">Provider</a><a href="customize.html">调整列表</a><a href="ai.html">AI 代理</a><a href="aesr.html">从 AESR 迁移</a><a href="privacy.html">隐私</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../providers.html">English</option><option value="../de/providers.html">Deutsch</option><option value="../es/providers.html">Español</option><option value="../fr/providers.html">Français</option><option value="../ko/providers.html">한국어</option><option value="../pt-BR/providers.html">Português (Brasil)</option><option value="../zh-CN/providers.html" selected>简体中文</option><option value="../zh-TW/providers.html">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">添加到 Chrome</a>
+  </div>
+</header>
+<main class="page-providers">
+<h1 id="provider">Provider</h1>
+<p>Provider 是获取 profile 的来源。在设置页面的 <strong>Providers</strong> 下添加。所有已启用的 provider 和手动配置会一起交给<a href="customize.html">脚本</a>处理,输出的结果就是有效配置。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>读取内容</th>
+<th>登录方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#iam-identity-center">IAM Identity Center</a></td>
+<td>分配给你的账户和角色、一个 S3 对象,或两者</td>
+<td>借用 access portal 会话,或使用 OIDC</td>
+</tr>
+<tr>
+<td><a href="#native-local-service">Native local service</a></td>
+<td>127.0.0.1 上的一个端点</td>
+<td>不需要</td>
+</tr>
+<tr>
+<td><a href="#aws-projects-builder-id">AWS projects (Builder ID)</a></td>
+<td>此浏览器已登录的 projects</td>
+<td>无令牌</td>
+</tr>
+</tbody>
+</table>
+<p>仅当你保存或连接需要某个主机的 provider 时,扩展才会向 Chrome 申请该主机的权限。各主机及其用途列在 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> 中。</p>
+<h2 id="iam-identity-center">IAM Identity Center</h2>
+<h3 id="_1">设置</h3>
+<p>将 <strong>Kind</strong> 选为 <strong>IAM Identity Center</strong>,然后填写:</p>
+<ul>
+<li><strong>Name</strong>:列表中显示的名称。重命名 provider 会保留其授权和已获取的数据。</li>
+<li><strong>sso-session</strong>:从手动配置的 <code>[sso-session …]</code> 小节中选择。它提供起始 URL(<code>sso_start_url</code>)和区域(<code>sso_region</code>)。如需更改,请修改手动配置。</li>
+<li><strong>Connection method</strong>:<strong>Portal session</strong>(默认)或 <strong>OIDC</strong>。见下文。</li>
+<li><strong>Data sources</strong>:<strong>Identity Center API (accounts and roles)</strong>、<strong>S3 object</strong>,或两者。同时选择时,脚本会从该 provider 收到两个来源。</li>
+<li><strong>S3 URI</strong>:仅在选择 <strong>S3 object</strong> 时使用。<code>s3://&lt;bucket&gt;/&lt;key&gt;</code> 或 <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>。</li>
+<li><strong>Bucket region</strong>:仅在选择 <strong>S3 object</strong> 时使用。如果保存时区域填错,扩展会告知存储桶所在的区域,并且不会保存。</li>
+<li><strong>Profile to read as</strong>:仅在选择 <strong>S3 object</strong> 时使用。手动配置中的某个 <code>[profile …]</code>;该对象会以此 profile 的身份读取,因此经由角色链才能到达的角色同样可用。</li>
+</ul>
+<p>在 provider 的详情中,起始 URL 是指向 AWS access portal 的链接。</p>
+<h3 id="portal-session">Portal session(默认)</h3>
+<p>扩展借用浏览器的 AWS access portal 会话。它不持有 OIDC 客户端和令牌,也不保存凭证;角色凭证在每次使用时重新读取。</p>
+<ul>
+<li>起始 URL 必须是 app.aws 形式:<code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>。可在 <code>~/.aws/config</code> 的 <code>sso_start_url</code> 或 IAM Identity Center 控制台中找到。如果起始 URL 是 <code>awsapps.com</code> 形式,请使用 OIDC。</li>
+<li><strong>Connect</strong> 会一次性请求对 portal 主机的权限。</li>
+<li>当你发起的操作(Connect、点击角色、<strong>Fetch / refresh</strong>)发现没有 portal 会话时,access portal 会在一个小窗口中打开。在其中登录;窗口会自行关闭,操作随后继续。</li>
+<li>定时刷新绝不会打开该窗口。</li>
+<li>设置页面会显示 portal 会话的剩余时间;弹出窗口在会话临近结束时也会显示。</li>
+<li>如果 portal 自身的 API 不再按预期响应,设置页面会提供临时切换到 OIDC 的选项。无论朝哪个方向切换,始终由你决定。</li>
+</ul>
+<p>使用外部 SAML 身份提供商时,app.aws portal 会向 IdP 发送 ACS URL <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>。如果 IdP 的 SAML 应用只有 <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code>,则在 IdP 完成认证后,AWS 会拒绝该次登录。请在 IdP 一侧添加该 ACS URL,或者使用 <code>awsapps.com</code> 起始 URL 并配合 OIDC。</p>
+<h3 id="oidc">OIDC</h3>
+<ol>
+<li>在设置页面点击 <strong>Connect</strong>。首次使用时,Chrome 会请求 S3 和 IAM Identity Center 的主机,以及用于接收登录重定向的 <code>http://127.0.0.1/*</code>。请接受。</li>
+<li>AWS 登录会在一个小窗口中打开。登录并允许访问。关闭窗口即取消。</li>
+<li>设置页面会报告结果。点击 <strong>Fetch / refresh</strong>。</li>
+</ol>
+<p>扩展只保存客户端注册信息和一个有效期约一小时的访问令牌,二者都仅存于会话内存中;它从不保存刷新令牌。令牌失效后,你发起的下一个操作会打开授权窗口;只要你的 IAM Identity Center 或 IdP 登录仍然有效,该窗口会自行关闭,操作随后继续。定时刷新绝不会打开它。</p>
+<h3 id="_2">故障排查</h3>
+<p>设置页面上的 <strong>Diagnostics</strong> 会显示每个请求的端点、状态和耗时,以及获取到的配置被拒绝的原因。若要在扩展之外测试这条链路,请使用<a href="https://github.com/yacchi/session-workspace">源代码</a>中的 <code>scripts/probe-identity-center.ts</code>。</p>
+<h2 id="native-local-service">Native local service</h2>
+<p>当配置由你自己的工具(例如 <code>aws sso login</code> 加一个小型本地服务)管理时,请使用此类型。</p>
+<ol>
+<li>在 <strong>Providers</strong> 中选择 <strong>Native local service</strong>,并输入其 URL。</li>
+<li>点击 <strong>Save provider</strong>,然后点击 <strong>Connect</strong>(Chrome 会请求 <code>http://127.0.0.1/*</code>),再点击 <strong>Fetch / refresh</strong>。</li>
+</ol>
+<p>端点必须满足:</p>
+<ul>
+<li>严格为 <code>http://127.0.0.1:&lt;port&gt;/&lt;path&gt;</code>,仅限 <code>GET</code>,不得重定向</li>
+<li>返回带配置的 <code>200</code>,或在没有变化时返回 <code>304</code></li>
+<li>UTF-8,Content-Type 为 <code>text/plain</code>、<code>text/ini</code>、<code>text/x-ini</code>、<code>application/x-ini</code> 或 <code>application/json</code></li>
+<li>可选地带有修订头 <code>x-arw-revision: &lt;token&gt;</code></li>
+</ul>
+<p>它可以返回现成的 INI,也可以返回任何由你的脚本转换为 profile 的数据。</p>
+<h2 id="aws-projects-builder-id">AWS projects (Builder ID)</h2>
+<p>将你的 Builder ID 登录所对应的 projects 转换为 profile,无需编写 INI。</p>
+<ol>
+<li>在 <strong>Providers</strong> 中选择 <strong>AWS projects (Builder ID)</strong>。</li>
+<li>
+<p>点击 <strong>Save provider</strong>。projects 会立即获取一次。</p>
+</li>
+<li>
+<p>它不持有令牌。它借助浏览器的 AWS 登录状态读取 <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code>。</p>
+</li>
+<li>每个 project 会成为一个带有 <code>aws_account_id</code>、<code>role_name</code>、<code>aws_account_name</code> 和 <code>sws_source = projects</code> 的 profile。其他 profile 可通过 <code>source_profile</code> 链接到它。</li>
+<li>未登录时,provider 会显示指向 <code>https://settings.aws.com/projects</code> 的 <strong>Sign in</strong> 链接,弹出窗口的状态行也会提示这一点。上一次获取到的 projects 会保留,直到下一次获取成功。</li>
+</ol>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">源代码</a> · <a href="privacy.html">隐私</a></p>
+  <p class="fine">这是一个独立项目,与 Amazon Web Services, Inc. 及其关联公司无关,也未获其赞助或认可。AWS 及 AWS 服务的名称是 Amazon.com, Inc. 或其关联公司的商标。</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primeros pasos · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/getting-started.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/getting-started.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/getting-started.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/getting-started.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/getting-started.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/getting-started.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/getting-started.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/getting-started.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Inicio</a><a href="getting-started.html" aria-current="page">Primeros pasos</a><a href="providers.html">Providers</a><a href="customize.html">Dar forma a la lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Desde AESR</a><a href="privacy.html">Privacidad</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../getting-started.html">English</option><option value="../de/getting-started.html">Deutsch</option><option value="../es/getting-started.html" selected>Español</option><option value="../fr/getting-started.html">Français</option><option value="../ko/getting-started.html">한국어</option><option value="../pt-BR/getting-started.html">Português (Brasil)</option><option value="../zh-CN/getting-started.html">简体中文</option><option value="../zh-TW/getting-started.html">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Añadir a Chrome</a>
+  </div>
+</header>
+<main class="page-getting-started">
+<h1 id="primeros-pasos">Primeros pasos</h1>
+<h2 id="1-instalar">1. Instalar</h2>
+<p>Añade la extensión desde la <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a>. Requiere Chrome 127 o posterior.</p>
+<p>Para compilarla tú mismo, consulta el <a href="https://github.com/yacchi/session-workspace">código fuente</a>: <code>pnpm install</code>, <code>pnpm build</code> y luego carga <code>dist/</code> desde <code>chrome://extensions</code> con <strong>Developer mode</strong> activado.</p>
+<h2 id="2-anadir-tus-primeros-perfiles">2. Añadir tus primeros perfiles</h2>
+<p>Lo más rápido para empezar es pegar un INI:</p>
+<ol>
+<li>Abre la página de ajustes: haz clic derecho en el icono de la extensión y elige <strong>Options</strong>, o pulsa el engranaje en el popup.</li>
+<li>Abre <strong>Manual configuration</strong>, pega un INI con el estilo de la configuración de AWS y pulsa <strong>Activate configuration</strong>.</li>
+</ol>
+<pre><code class="language-ini">[profile base]
+aws_account_id = 111122223333
+
+[profile dev-admin]
+role_arn = arn:aws:iam::444455556666:role/Administrator
+source_profile = base
+color = 1d8102
+sws_tags = dev
+</code></pre>
+<p>Un INI en formato AESR se puede pegar tal cual. Para leer en cambio perfiles de IAM Identity Center, S3 u otro origen, añade un <a href="providers.html">provider</a>.</p>
+<h2 id="3-abrir-un-rol">3. Abrir un rol</h2>
+<p>Abre el popup desde la barra de herramientas y pulsa un perfil. Se abre como una sesión de la Consola de AWS en su propia pestaña. Busca por perfil, rol o cuenta; el orden puede ser por nombre, por la frecuencia con que usas un perfil o por <code>sws_priority</code>.</p>
+<p><img alt="El popup" src="../assets/img/es/shot-1.png" /></p>
+<h2 id="la-pagina-de-ajustes">La página de ajustes</h2>
+<table>
+<thead>
+<tr>
+<th>Sección</th>
+<th>Qué contiene</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>General</td>
+<td>Tema, idioma, opciones de la Consola y los hosts a los que se ha concedido acceso a la extensión</td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td>Las sesiones de la Consola que conoce la extensión</td>
+</tr>
+<tr>
+<td>Providers</td>
+<td>De dónde se obtienen los perfiles</td>
+</tr>
+<tr>
+<td>Manual configuration</td>
+<td>El INI que pegas o escribes</td>
+</tr>
+<tr>
+<td>Script</td>
+<td>El JavaScript que convierte todos los orígenes en perfiles y da forma al popup</td>
+</tr>
+<tr>
+<td>Set up with AI</td>
+<td>Configurar con un agente de IA</td>
+</tr>
+<tr>
+<td>Effective configuration</td>
+<td>Todos los perfiles realmente en uso, después de todos los orígenes y del script</td>
+</tr>
+<tr>
+<td>Tags</td>
+<td>Reglas para las etiquetas de tus perfiles</td>
+</tr>
+<tr>
+<td>Configuration sync</td>
+<td>Si los ajustes se quedan en este dispositivo o van a la sincronización de Chrome</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td>Detalles para cuando falla una obtención o un inicio de sesión</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="La configuración efectiva" src="../assets/img/es/shot-4.png" /></p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Código fuente</a> · <a href="privacy.html">Privacidad</a></p>
+  <p class="fine">Un proyecto independiente, sin afiliación, patrocinio ni respaldo de Amazon Web Services, Inc. ni de sus filiales. AWS y los nombres de los servicios de AWS son marcas comerciales de Amazon.com, Inc. o de sus filiales.</p>
+</footer>
+</body>
+</html>

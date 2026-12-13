@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./" aria-current="page">Accueil</a><a href="getting-started.html">Premiers pas</a><a href="providers.html">Providers</a><a href="customize.html">Façonner la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html">Confidentialité</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../">English</option><option value="../de/">Deutsch</option><option value="../es/">Español</option><option value="../fr/" selected>Français</option><option value="../ko/">한국어</option><option value="../pt-BR/">Português (Brasil)</option><option value="../zh-CN/">简体中文</option><option value="../zh-TW/">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a>
+  </div>
+</header>
+<main class="page-index">
+<h1>Session Workspace for AWS</h1><p class="lead">Changez de rôle AWS dans la Console AWS et gardez plusieurs sessions de la Console côte à côte, chacune dans son propre groupe d'onglets.</p>
+
+<p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a> <a class="button secondary" href="getting-started.html">Premiers pas</a></p>
+
+<p><img alt="La popup liste tous les rôles que vous pouvez ouvrir" src="../assets/img/fr/shot-1.png" /></p>
+<h2 id="ce-quelle-fait">Ce qu'elle fait</h2>
+<ul>
+<li><strong>Tous les rôles dans une seule popup.</strong> Les profils proviennent d'IAM Identity Center, d'un objet S3, d'un service local sur 127.0.0.1, des AWS projects de votre Builder ID, ou d'un INI que vous collez. Un INI au format AESR fonctionne tel quel.</li>
+<li><strong>Des sessions côte à côte.</strong> Un profil s'ouvre comme sa propre session de la Console AWS grâce à la connexion multi-session d'AWS, de sorte que la production et le développement peuvent rester ouverts en même temps.</li>
+<li><strong>Chaînes de rôles.</strong> Les chaînes <code>source_profile</code> sont suivies pour vous. Une session expirée est rouverte quand vous cliquez sur <strong>Resume</strong>.</li>
+<li><strong>Votre propre liste.</strong> Les tags, la recherche et un court script décident de ce que la popup affiche, de son nom et de sa couleur.</li>
+<li><strong>L'aide d'un agent IA.</strong> Un agent peut rédiger votre configuration et votre script. Rien ne change tant que vous ne l'adoptez pas.</li>
+</ul>
+<p><img alt="Filtrer par tag et rechercher" src="../assets/img/fr/shot-2.png" /></p>
+<h2 id="pour-aller-plus-loin">Pour aller plus loin</h2>
+<ul>
+<li><a href="getting-started.html">Premiers pas</a> : installer, ajouter vos premiers profils, ouvrir un rôle.</li>
+<li><a href="providers.html">Providers</a> : IAM Identity Center, S3, un service local, AWS projects.</li>
+<li><a href="customize.html">Façonner la liste</a> : les tags, le script et les contrôles de la popup.</li>
+<li><a href="ai.html">Configurer avec un agent IA</a></li>
+<li><a href="aesr.html">Passer d'AESR à Session Workspace</a></li>
+<li><a href="privacy.html">Confidentialité</a></li>
+</ul>
+<h2 id="la-confidentialite-en-un-paragraphe">La confidentialité en un paragraphe</h2>
+<p>L'extension n'a pas de serveur propre et n'envoie rien à l'auteur, à des outils d'analyse ou à la publicité. Elle ne communique qu'avec AWS, avec le bucket S3 ou le service local que vous configurez, et avec 127.0.0.1. Elle ne conserve aucun identifiant de rôle ni aucun secret de longue durée. Voir <a href="privacy.html">Confidentialité</a> et le code source sur <a href="https://github.com/yacchi/session-workspace">GitHub</a>.</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Code source</a> · <a href="privacy.html">Confidentialité</a></p>
+  <p class="fine">Un projet indépendant, non affilié à Amazon Web Services, Inc. ni à ses sociétés affiliées, et ni parrainé ni approuvé par elles. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
+</footer>
+</body>
+</html>

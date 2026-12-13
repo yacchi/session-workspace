@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>調整清單 · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/customize.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/customize.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/customize.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/customize.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/customize.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/customize.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/customize.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/customize.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html" aria-current="page">調整清單</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 遷移</a><a href="privacy.html">隱私權</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../customize.html">English</option><option value="../de/customize.html">Deutsch</option><option value="../es/customize.html">Español</option><option value="../fr/customize.html">Français</option><option value="../ko/customize.html">한국어</option><option value="../pt-BR/customize.html">Português (Brasil)</option><option value="../zh-CN/customize.html">简体中文</option><option value="../zh-TW/customize.html" selected>繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">新增至 Chrome</a>
+  </div>
+</header>
+<main class="page-customize">
+<h1 id="_1">調整清單</h1>
+<h2 id="_2">標籤</h2>
+<p>標籤用於為 profile 分類。標籤本身不起任何作用:它的作用由設定頁面 <strong>Tags</strong> 下的規則決定。擴充功能絕不會根據角色名稱或帳戶名稱去猜測標籤。</p>
+<h3 id="_3">撰寫標籤</h3>
+<ul>
+<li>在 INI 中,寫入 <code>sws_tags</code>,以逗號分隔。標籤由 1 到 32 個小寫字母、數字、<code>.</code>、<code>_</code> 與 <code>-</code> 組成,且以字母或數字開頭。無效的標籤會被捨棄並顯示警告;最多保留 16 個。</li>
+<li>在指令碼中,<code>arw.tag(tag, match)</code> 會為 <code>match</code> 選中的每個 profile 加上標籤:<code>match</code> 可以是 profile 名稱、對名稱進行測試的 RegExp,或以 profile 為參數的函式。它會保留其他行所設定的標籤。</li>
+</ul>
+<h3 id="_4">標籤規則</h3>
+<p><strong>Tags</strong> 區段中每個標籤對應一條規則,最多 32 條,並列出你的 profile 所帶的標籤,方便為其新增規則。規則包含:</p>
+<ul>
+<li><strong>Listing</strong>:<strong>Always list</strong>(預設)或 <strong>List only when searching</strong>。帶有僅在搜尋時列出之標籤的 profile,在你搜尋或選擇該標籤之前不會出現在彈出視窗中。</li>
+<li><strong>Color</strong>:用於帶有該標籤、但自身沒有 <code>color</code> 的 profile。</li>
+<li><strong>Sort weight</strong>:彈出視窗依 <strong>By sws_priority</strong> 排序時,用作 <code>sws_priority</code>(−1000000 到 1000000)。</li>
+</ul>
+<p>規則由上而下讀取;多條規則同時適用時,較上方的優先。profile 自身的 <code>color</code> 與 <code>sws_priority</code> 優先於所有規則。</p>
+<p>在彈出視窗中,每個有規則的標籤都有一個按鈕。按下它只列出帶有該標籤的 profile;再按一次則取消篩選。</p>
+<p><img alt="依標籤篩選" src="../assets/img/zh-TW/shot-2.png" /></p>
+<h2 id="_5">指令碼</h2>
+<p>所有來源都經過同一段 JavaScript 指令碼轉換為 profile:名稱、顏色、標籤與過濾都在其中決定。系統已安裝預設指令碼,你無須變動它。如需修改,請在 <strong>Script</strong> 下編輯,並按下 <strong>Try without saving</strong>,先在你的實際設定上查看結果。</p>
+<p><img alt="指令碼及其試執行" src="../assets/img/zh-TW/shot-3.png" /></p>
+<p>型別定義在 <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> 中,並顯示在編輯器旁邊。把該檔案放在指令碼旁邊,你的編輯器就會替你檢查。</p>
+<h3 id="_6">調整彈出視窗</h3>
+<p>除了 <code>pipeline</code> 之外,指令碼還可以宣告兩個選用函式:</p>
+<ul>
+<li><code>controls(context)</code> 回傳最多 6 個開關與選擇器,顯示在彈出視窗的左側窗格中。它們的狀態僅保存在此瀏覽器中。</li>
+<li><code>visibleProfiles(profiles, context)</code> 回傳要列出的 profile 及其順序。context 包含各控制項的狀態、最前方分頁所屬的帳戶、已開啟的工作階段,以及目前可以開啟的名稱。</li>
+</ul>
+<p>每次呼叫有 500 毫秒的時限。若函式擲出例外、回傳了其他內容或耗時過長,彈出視窗在這次開啟時會列出其預設清單。</p>
+<pre><code class="language-js">function controls(context) {
+  return [
+    { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
+  ];
+}
+
+function visibleProfiles(profiles, context) {
+  return profiles
+    .filter((p) =&gt; context.controls.showArchive || !p.tags.includes(&quot;archive&quot;))
+    .map((p) =&gt; p.name);
+}
+
+const pipeline = [
+  arw.tag(&quot;archive&quot;, /^legacy-/),
+];
+</code></pre>
+<p>彈出視窗仍會套用搜尋、標籤按鈕、僅在搜尋時列出的標籤,以及最前方頁面的帳戶範圍。</p>
+<h2 id="_7">有效設定</h2>
+<p>設定頁面上的 <strong>Effective configuration</strong> 列出經過所有來源與指令碼處理後實際使用的全部 profile:帳戶、角色、顏色、標籤、來源、你的使用頻率,以及目前是否可以開啟。未列在這裡的 profile 不會在任何地方使用。</p>
+<p><img alt="有效設定" src="../assets/img/zh-TW/shot-4.png" /></p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a></p>
+  <p class="fine">這是一個獨立專案,與 Amazon Web Services, Inc. 及其關係企業無關,也未獲其贊助或認可。AWS 及 AWS 服務的名稱是 Amazon.com, Inc. 或其關係企業的商標。</p>
+</footer>
+</body>
+</html>

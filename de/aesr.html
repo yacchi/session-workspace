@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umstieg von AESR · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/aesr.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/aesr.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/aesr.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/aesr.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/aesr.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/aesr.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/aesr.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/aesr.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Startseite</a><a href="getting-started.html">Erste Schritte</a><a href="providers.html">Provider</a><a href="customize.html">Die Liste gestalten</a><a href="ai.html">KI-Agent</a><a href="aesr.html" aria-current="page">Von AESR</a><a href="privacy.html">Datenschutz</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../aesr.html">English</option><option value="../de/aesr.html" selected>Deutsch</option><option value="../es/aesr.html">Español</option><option value="../fr/aesr.html">Français</option><option value="../ko/aesr.html">한국어</option><option value="../pt-BR/aesr.html">Português (Brasil)</option><option value="../zh-CN/aesr.html">简体中文</option><option value="../zh-TW/aesr.html">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Zu Chrome hinzufügen</a>
+  </div>
+</header>
+<main class="page-aesr">
+<h1 id="umstieg-von-aws-extend-switch-roles">Umstieg von AWS Extend Switch Roles</h1>
+<p>Session Workspace liest die INI, die du für AWS Extend Switch Roles (AESR) geschrieben hast, unverändert ein.</p>
+<ol>
+<li>Kopiere in den Optionen von AESR deine gesamte Konfiguration.</li>
+<li><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Installiere Session Workspace</a> und öffne die Einstellungsseite.</li>
+<li>Öffne <strong>Manual configuration</strong>, füge die Konfiguration ein und klicke auf <strong>Activate configuration</strong>.</li>
+<li>Öffne <strong>Effective configuration</strong> und prüfe, dass jedes Profil vorhanden ist und geöffnet werden kann.</li>
+</ol>
+<p>Die Schlüssel, die du kennst, behalten ihre Bedeutung: <code>aws_account_id</code>, <code>role_name</code>, <code>role_arn</code>, <code>source_profile</code>, <code>target_role_name</code>, <code>color</code>, <code>region</code>, <code>image</code> und <code>role_name_display</code>.</p>
+<h2 id="was-anders-ist">Was anders ist</h2>
+<ul>
+<li><strong>Eine Sitzung pro Profil.</strong> Ein Profil wird über die Multi-Session-Anmeldung von AWS als eigene Console-Sitzung geöffnet, sodass mehrere Konten nebeneinander geöffnet bleiben. Die Tabs jeder Sitzung liegen in einer Tab-Gruppe.</li>
+<li><strong>Mehr Quellen.</strong> Neben der eingefügten INI können Profile aus <a href="providers.html">IAM Identity Center, S3, einem lokalen Dienst oder AWS projects</a> stammen.</li>
+<li><strong>Tags und ein Skript</strong> bestimmen das Popup. Siehe <a href="customize.html">Die Liste gestalten</a>.</li>
+<li><strong>Synchronisierung ist optional.</strong> Die Einstellungen bleiben auf diesem Gerät, solange du unter <strong>Configuration sync</strong> die Chrome-Synchronisierung nicht einschaltest.</li>
+</ul>
+<p>Beide Erweiterungen können gleichzeitig installiert sein, solange du es ausprobierst.</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Quellcode</a> · <a href="privacy.html">Datenschutz</a></p>
+  <p class="fine">Ein unabhängiges Projekt, das nicht mit Amazon Web Services, Inc. oder deren verbundenen Unternehmen verbunden ist und weder von diesen gesponsert noch unterstützt wird. AWS und die Namen von AWS-Diensten sind Marken von Amazon.com, Inc. oder deren verbundenen Unternehmen.</p>
+</footer>
+</body>
+</html>

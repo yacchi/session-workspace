@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隱私權 · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/privacy.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/privacy.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/privacy.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/privacy.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/privacy.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/privacy.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/privacy.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/privacy.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">調整清單</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 遷移</a><a href="privacy.html" aria-current="page">隱私權</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../privacy.html">English</option><option value="../de/privacy.html">Deutsch</option><option value="../es/privacy.html">Español</option><option value="../fr/privacy.html">Français</option><option value="../ko/privacy.html">한국어</option><option value="../pt-BR/privacy.html">Português (Brasil)</option><option value="../zh-CN/privacy.html">简体中文</option><option value="../zh-TW/privacy.html" selected>繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">新增至 Chrome</a>
+  </div>
+</header>
+<main class="page-privacy">
+<h1 id="_1">隱私權政策</h1>
+<p>Session Workspace for AWS 沒有自己的伺服器。它不為作者蒐集任何資料,也不向分析服務或廣告服務傳送任何資料。它不執行遠端程式碼:它執行的每一段指令碼,要麼隨擴充功能一起打包,要麼由你在設定頁面撰寫,要麼由你執行的 AI 代理程式提出並經你在該頁面採用。指令碼在一個無法連線到任何地方的沙盒頁面中執行。</p>
+<h2 id="_2">它處理哪些資料</h2>
+<p>以下所有資料僅用於提供本擴充功能的功能。</p>
+<ul>
+<li><strong>AWS 登入狀態。</strong> 它使用瀏覽器中的 AWS Console 與 access portal 工作階段來切換角色、列出工作階段與登入。它不讀取 Cookie。使用 OIDC 方式時,它會保存一個有效期約一小時的存取權杖,且僅存於工作階段記憶體中。它不保存角色憑證,也不保存長期有效的密鑰。</li>
+<li><strong>AWS Console 頁面與分頁。</strong> 它的內容指令碼會讀取 AWS Console 與登入頁面上顯示的帳戶、角色與工作階段清單。<code>tabs</code> 權限用於尋找 AWS Console 分頁並在其中開啟工作階段。</li>
+<li><strong>你的設定。</strong> Profile、provider、指令碼、標籤與設定由 Chrome 儲存在本裝置上。若你開啟同步,手動設定、指令碼、provider 設定與介面設定會儲存在 Chrome 同步中,它屬於你的 Google 帳戶。登入狀態、工作階段與診斷資訊從不同步。</li>
+<li><strong>資料傳送到哪裡。</strong> 僅傳送到 AWS、你設定的 S3 儲存貯體或本機服務,以及你機器上的 127.0.0.1。具體的主機列在 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> 中。</li>
+<li><strong>AI 功能。</strong> 只有當你使用 <strong>Copy message</strong> 並自行貼上,或者以你選擇的代理程式執行 <strong>Ask an AI agent</strong> 時,資料才會到達 AI 服務。請參閱<a href="ai.html#what-is-sent">會傳送什麼</a>。</li>
+</ul>
+<p>對從 Chrome API 取得的資訊的使用與傳輸,遵守 <a href="https://developer.chrome.com/docs/webstore/program-policies/">Chrome Web Store User Data Policy</a>,包括其中的 Limited Use 要求。不會出售任何資料,不會將其用於廣告或信用評估,也不會被人工檢視。</p>
+<h2 id="_3">刪除你的資料</h2>
+<p>解除安裝本擴充功能即可。你選擇同步的資料,也可以透過在你的 Google 帳戶中清除 Chrome 同步資料來刪除。</p>
+<h2 id="_4">聯絡方式</h2>
+<p>問題請提交到 <a href="https://github.com/yacchi/session-workspace/issues">GitHub Issues</a>。安全性問題請透過<a href="https://github.com/yacchi/session-workspace/security/advisories/new">私下回報漏洞</a>提交。</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a></p>
+  <p class="fine">這是一個獨立專案,與 Amazon Web Services, Inc. 及其關係企業無關,也未獲其贊助或認可。AWS 及 AWS 服務的名稱是 Amazon.com, Inc. 或其關係企業的商標。</p>
+</footer>
+</body>
+</html>

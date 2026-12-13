@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidentialité · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/privacy.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/privacy.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/privacy.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/privacy.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/privacy.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/privacy.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/privacy.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/privacy.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Premiers pas</a><a href="providers.html">Providers</a><a href="customize.html">Façonner la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html" aria-current="page">Confidentialité</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../privacy.html">English</option><option value="../de/privacy.html">Deutsch</option><option value="../es/privacy.html">Español</option><option value="../fr/privacy.html" selected>Français</option><option value="../ko/privacy.html">한국어</option><option value="../pt-BR/privacy.html">Português (Brasil)</option><option value="../zh-CN/privacy.html">简体中文</option><option value="../zh-TW/privacy.html">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a>
+  </div>
+</header>
+<main class="page-privacy">
+<h1 id="politique-de-confidentialite">Politique de confidentialité</h1>
+<p>Session Workspace for AWS n'a pas de serveur propre. Elle ne collecte rien pour l'auteur et n'envoie rien à des outils d'analyse ou à la publicité. Elle n'exécute aucun code distant : chaque script qu'elle exécute est fourni avec elle, écrit par vous sur la page de paramètres, ou proposé par un agent IA que vous exécutez et adopté là. Les scripts s'exécutent dans une page isolée (sandbox) qui ne peut se connecter nulle part.</p>
+<h2 id="ce-quelle-traite">Ce qu'elle traite</h2>
+<p>Tout cela est utilisé uniquement pour fournir les fonctionnalités de l'extension.</p>
+<ul>
+<li><strong>État de connexion AWS.</strong> Elle utilise les sessions de la Console AWS et du portail d'accès du navigateur pour changer de rôle, lister les sessions et se connecter. Elle ne lit pas les cookies. Avec la méthode OIDC, elle conserve un jeton d'accès valable environ une heure, en mémoire de session uniquement. Elle ne conserve aucun identifiant de rôle ni aucun secret de longue durée.</li>
+<li><strong>Pages et onglets de la Console AWS.</strong> Ses scripts de contenu lisent le compte, le rôle et la liste des sessions affichés sur les pages de la Console AWS et de connexion. L'autorisation <code>tabs</code> sert à trouver les onglets de la Console AWS et à y ouvrir des sessions.</li>
+<li><strong>Votre configuration.</strong> Les profils, les providers, le script, les tags et les paramètres sont stockés par Chrome sur cet appareil. Si vous activez la synchronisation, la configuration manuelle, le script, les paramètres des providers et les paramètres de l'interface sont stockés dans la synchronisation Chrome, qui appartient à votre compte Google. L'état de connexion, les sessions et les diagnostics ne sont jamais synchronisés.</li>
+<li><strong>Où les données sont envoyées.</strong> Uniquement à AWS, au bucket S3 ou au service local que vous configurez, et à 127.0.0.1 sur votre machine. Les hôtes exacts sont listés dans le <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</li>
+<li><strong>Fonctionnalités d'IA.</strong> Des données n'atteignent un service d'IA que si vous utilisez <strong>Copy message</strong> et le collez vous-même, ou si vous exécutez <strong>Ask an AI agent</strong> avec un agent de votre choix. Voir <a href="ai.html#what-is-sent">ce qui est envoyé</a>.</li>
+</ul>
+<p>L'utilisation et le transfert des informations reçues des API de Chrome respectent la <a href="https://developer.chrome.com/docs/webstore/program-policies/">Chrome Web Store User Data Policy</a>, y compris les exigences d'utilisation limitée (Limited Use). Aucune donnée n'est vendue, utilisée à des fins publicitaires ou d'évaluation de solvabilité, ni lue par des personnes.</p>
+<h2 id="supprimer-vos-donnees">Supprimer vos données</h2>
+<p>Désinstallez l'extension. Les données que vous avez choisi de synchroniser peuvent aussi être supprimées en effaçant les données de synchronisation Chrome dans votre compte Google.</p>
+<h2 id="contact">Contact</h2>
+<p>Les questions vont dans les <a href="https://github.com/yacchi/session-workspace/issues">GitHub Issues</a>. Signalez les problèmes de sécurité via le <a href="https://github.com/yacchi/session-workspace/security/advisories/new">signalement privé de vulnérabilités</a>.</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Code source</a> · <a href="privacy.html">Confidentialité</a></p>
+  <p class="fine">Un projet indépendant, non affilié à Amazon Web Services, Inc. ni à ses sociétés affiliées, et ni parrainé ni approuvé par elles. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
+</footer>
+</body>
+</html>

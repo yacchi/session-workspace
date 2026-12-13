@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dar forma a la lista · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/customize.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/customize.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/customize.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/customize.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/customize.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/customize.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/customize.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/customize.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Inicio</a><a href="getting-started.html">Primeros pasos</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Dar forma a la lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Desde AESR</a><a href="privacy.html">Privacidad</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../customize.html">English</option><option value="../de/customize.html">Deutsch</option><option value="../es/customize.html" selected>Español</option><option value="../fr/customize.html">Français</option><option value="../ko/customize.html">한국어</option><option value="../pt-BR/customize.html">Português (Brasil)</option><option value="../zh-CN/customize.html">简体中文</option><option value="../zh-TW/customize.html">繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Añadir a Chrome</a>
+  </div>
+</header>
+<main class="page-customize">
+<h1 id="dar-forma-a-la-lista">Dar forma a la lista</h1>
+<h2 id="etiquetas">Etiquetas</h2>
+<p>Las etiquetas clasifican los perfiles. Una etiqueta no hace nada por sí sola: las reglas de <strong>Tags</strong> en la página de ajustes deciden qué hace. La extensión nunca deduce una etiqueta a partir del nombre de un rol o de una cuenta.</p>
+<h3 id="escribir-etiquetas">Escribir etiquetas</h3>
+<ul>
+<li>En el INI, ponlas en <code>sws_tags</code>, separadas por comas. Una etiqueta tiene de 1 a 32 letras minúsculas, dígitos, <code>.</code>, <code>_</code> y <code>-</code>, y empieza por una letra o un dígito. Una etiqueta no válida se descarta con una advertencia; se conservan 16 como máximo.</li>
+<li>En el script, <code>arw.tag(tag, match)</code> etiqueta cada perfil que <code>match</code> selecciona: un nombre de perfil, una RegExp probada sobre el nombre o una función del perfil. Conserva las etiquetas que hayan puesto otras líneas.</li>
+</ul>
+<h3 id="reglas-de-etiquetas">Reglas de etiquetas</h3>
+<p>La sección <strong>Tags</strong> contiene una regla por etiqueta, hasta 32, y enumera las etiquetas que llevan tus perfiles para que puedas añadir una regla a cualquiera de ellas. Una regla tiene:</p>
+<ul>
+<li><strong>Listing</strong>: <strong>Always list</strong> (por defecto) o <strong>List only when searching</strong>. Un perfil con una etiqueta listada solo al buscar no aparece en el popup hasta que busques o elijas la etiqueta.</li>
+<li><strong>Color</strong>: para un perfil con la etiqueta que no tenga <code>color</code> propio.</li>
+<li><strong>Sort weight</strong>: se usa como <code>sws_priority</code> (de −1000000 a 1000000) cuando el popup se ordena <strong>By sws_priority</strong>.</li>
+</ul>
+<p>Las reglas se leen de arriba abajo; cuando se aplican varias, gana la de más arriba. El <code>color</code> y el <code>sws_priority</code> propios de un perfil prevalecen sobre cualquier regla.</p>
+<p>En el popup, cada etiqueta con una regla recibe un botón. Al pulsarlo se listan solo los perfiles con esa etiqueta; al pulsarlo de nuevo se quita el filtro.</p>
+<p><img alt="Filtrar por etiqueta" src="../assets/img/es/shot-2.png" /></p>
+<h2 id="el-script">El script</h2>
+<p>Todos los orígenes pasan por un único script de JavaScript, que los convierte en perfiles: los nombres, los colores, las etiquetas y el filtrado se deciden allí. Hay un script por defecto instalado y nunca tienes que tocarlo. Para cambiar algo, edítalo en <strong>Script</strong> y pulsa <strong>Try without saving</strong> para ver antes el resultado con tu configuración real.</p>
+<p><img alt="El script y su ejecución de prueba" src="../assets/img/es/shot-3.png" /></p>
+<p>Los tipos están en <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> y se muestran junto al editor. Mantén ese archivo junto a tu script y tu editor lo comprobará por ti.</p>
+<h3 id="dar-forma-al-popup">Dar forma al popup</h3>
+<p>Además de <code>pipeline</code>, un script puede declarar dos funciones opcionales:</p>
+<ul>
+<li><code>controls(context)</code> devuelve hasta 6 interruptores y selectores que se muestran en el panel izquierdo del popup. Sus estados se guardan solo en este navegador.</li>
+<li><code>visibleProfiles(profiles, context)</code> devuelve los perfiles que se listarán, en orden. El contexto contiene los estados de los controles, la cuenta de la pestaña en primer plano, las sesiones abiertas y los nombres que se pueden abrir ahora.</li>
+</ul>
+<p>Cada llamada dispone de 500 ms. Si una función lanza una excepción, devuelve otra cosa o tarda demasiado, el popup lista su lista por defecto en esa apertura.</p>
+<pre><code class="language-js">function controls(context) {
+  return [
+    { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
+  ];
+}
+
+function visibleProfiles(profiles, context) {
+  return profiles
+    .filter((p) =&gt; context.controls.showArchive || !p.tags.includes(&quot;archive&quot;))
+    .map((p) =&gt; p.name);
+}
+
+const pipeline = [
+  arw.tag(&quot;archive&quot;, /^legacy-/),
+];
+</code></pre>
+<p>El popup sigue aplicando la búsqueda, los botones de etiqueta, las etiquetas listadas solo al buscar y el ámbito de cuenta de la página en primer plano.</p>
+<h2 id="la-configuracion-efectiva">La configuración efectiva</h2>
+<p><strong>Effective configuration</strong> en la página de ajustes enumera todos los perfiles realmente en uso, después de todos los orígenes y del script: cuenta, rol, color, etiquetas, de dónde vino, con qué frecuencia lo usaste y si se puede abrir ahora. Un perfil que no aparece ahí no se usa en ningún sitio.</p>
+<p><img alt="La configuración efectiva" src="../assets/img/es/shot-4.png" /></p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Código fuente</a> · <a href="privacy.html">Privacidad</a></p>
+  <p class="fine">Un proyecto independiente, sin afiliación, patrocinio ni respaldo de Amazon Web Services, Inc. ni de sus filiales. AWS y los nombres de los servicios de AWS son marcas comerciales de Amazon.com, Inc. o de sus filiales.</p>
+</footer>
+</body>
+</html>

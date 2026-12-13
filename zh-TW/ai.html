@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 AI 代理程式進行設定 · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/ai.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/ai.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/ai.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/ai.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/ai.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/ai.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/ai.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/ai.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">調整清單</a><a href="ai.html" aria-current="page">AI 代理程式</a><a href="aesr.html">從 AESR 遷移</a><a href="privacy.html">隱私權</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../ai.html">English</option><option value="../de/ai.html">Deutsch</option><option value="../es/ai.html">Español</option><option value="../fr/ai.html">Français</option><option value="../ko/ai.html">한국어</option><option value="../pt-BR/ai.html">Português (Brasil)</option><option value="../zh-CN/ai.html">简体中文</option><option value="../zh-TW/ai.html" selected>繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">新增至 Chrome</a>
+  </div>
+</header>
+<main class="page-ai">
+<h1 id="ai">使用 AI 代理程式進行設定</h1>
+<p>設定頁面可以透過兩種方式把你的設定交給 AI:</p>
+<ul>
+<li><strong>Copy message</strong> 會複製一則訊息,其中包含型別定義、目前的指令碼與你的輸入的結構。把它貼到 claude.ai 之類的聊天中,再由你自己把回答複製回來。</li>
+<li><strong>Ask an AI agent</strong> 會複製一份給 Claude Code 等程式碼代理程式的請求。該請求包含一個小型橋接程式,代理程式會在你的機器上以 Node.js 執行它。藉由它,代理程式可以讀取你的設定、檢查並預覽草稿、傳送變更,以及重新取得 provider。</li>
+</ul>
+<p>AI 傳送的變更會顯示在設定頁面上,在你採用之前不會改變任何內容。</p>
+<h2 id="_1">會傳送什麼</h2>
+<p><strong>Include the actual input values</strong> 決定哪些內容會到達 AI:</p>
+<ul>
+<li><strong>Off</strong>:來源的種類與數量、手動設定與有效設定的結構、常見的鍵名、依原樣撰寫的目前指令碼,以及除標籤規則之外的設定(標籤規則只以數量傳送)。不會傳送 profile 名稱與值。</li>
+<li><strong>On</strong>:同時傳送實際的值,包括帳戶 ID、角色名稱、起始 URL 與 profile 名稱。</li>
+</ul>
+<p>所有傳送的內容都會到達 AI 的服務。</p>
+<h2 id="ai_1">讓 AI 採用</h2>
+<p>預設關閉,且僅對目前的連線有效;從不儲存。開啟期間,AI 可以自行採用它對手動設定、設定、指令碼,以及既有 provider 的名稱、啟用狀態與取得身分所做的變更。</p>
+<p>AI 絕不會新增或刪除 provider,絕不會變更 provider 的讀取位置,也絕不會觸碰登入、同步或多工作階段。這些都留在設定頁面等你處理。</p>
+<h2 id="_2">本機橋接</h2>
+<ul>
+<li>它只監聽 127.0.0.1,並拒絕任何其他 Host 標頭。</li>
+<li>複製的請求與儲存的 <code>arw-bridge.mjs</code> 中含有一個密鑰:持有它的一方會被視為代理程式。請像對待密碼一樣對待它們。</li>
+<li>只有在橋接證明它持有同一請求中的第二個密鑰之後,頁面才會傳送該密鑰。</li>
+</ul>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a></p>
+  <p class="fine">這是一個獨立專案,與 Amazon Web Services, Inc. 及其關係企業無關,也未獲其贊助或認可。AWS 及 AWS 服務的名稱是 Amazon.com, Inc. 或其關係企業的商標。</p>
+</footer>
+</body>
+</html>

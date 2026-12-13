@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>開始使用 · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/getting-started.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/getting-started.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/getting-started.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/getting-started.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/getting-started.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/getting-started.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/getting-started.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/getting-started.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html" aria-current="page">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">調整清單</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 遷移</a><a href="privacy.html">隱私權</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="location.href=this.value"><option value="../getting-started.html">English</option><option value="../de/getting-started.html">Deutsch</option><option value="../es/getting-started.html">Español</option><option value="../fr/getting-started.html">Français</option><option value="../ko/getting-started.html">한국어</option><option value="../pt-BR/getting-started.html">Português (Brasil)</option><option value="../zh-CN/getting-started.html">简体中文</option><option value="../zh-TW/getting-started.html" selected>繁體中文</option></select>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">新增至 Chrome</a>
+  </div>
+</header>
+<main class="page-getting-started">
+<h1 id="_1">開始使用</h1>
+<h2 id="1">1. 安裝</h2>
+<p>從 <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a> 新增本擴充功能。需要 Chrome 127 或更新版本。</p>
+<p>若想自行建置,請參閱<a href="https://github.com/yacchi/session-workspace">原始碼</a>:執行 <code>pnpm install</code>、<code>pnpm build</code>,然後在開啟 <strong>Developer mode</strong> 的 <code>chrome://extensions</code> 中載入 <code>dist/</code>。</p>
+<h2 id="2-profile">2. 新增第一批 profile</h2>
+<p>最快的方式是貼上一段 INI:</p>
+<ol>
+<li>開啟設定頁面:在擴充功能圖示上按右鍵並選擇 <strong>Options</strong>,或按下彈出視窗中的齒輪圖示。</li>
+<li>開啟 <strong>Manual configuration</strong>,貼上 AWS config 風格的 INI,然後按下 <strong>Activate configuration</strong>。</li>
+</ol>
+<pre><code class="language-ini">[profile base]
+aws_account_id = 111122223333
+
+[profile dev-admin]
+role_arn = arn:aws:iam::444455556666:role/Administrator
+source_profile = base
+color = 1d8102
+sws_tags = dev
+</code></pre>
+<p>AESR 格式的 INI 可以直接貼上。若想改由 IAM Identity Center、S3 或其他來源讀取 profile,請新增一個 <a href="providers.html">Provider</a>。</p>
+<h2 id="3">3. 開啟角色</h2>
+<p>從工具列開啟彈出視窗,按下某個 profile。它會以 AWS Console 工作階段的形式在獨立的分頁中開啟。可以依 profile、角色或帳戶搜尋;排序可以依名稱、依 profile 的使用頻率,或依 <code>sws_priority</code>。</p>
+<p><img alt="彈出視窗" src="../assets/img/zh-TW/shot-1.png" /></p>
+<h2 id="_2">設定頁面</h2>
+<table>
+<thead>
+<tr>
+<th>區段</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>General</td>
+<td>佈景主題、語言、Console 選項,以及已授予擴充功能的主機</td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td>擴充功能所知的 Console 工作階段</td>
+</tr>
+<tr>
+<td>Providers</td>
+<td>取得 profile 的來源</td>
+</tr>
+<tr>
+<td>Manual configuration</td>
+<td>你貼上或撰寫的 INI</td>
+</tr>
+<tr>
+<td>Script</td>
+<td>將所有來源轉換為 profile 並調整彈出視窗的 JavaScript</td>
+</tr>
+<tr>
+<td>Set up with AI</td>
+<td>使用 AI 代理程式進行設定</td>
+</tr>
+<tr>
+<td>Effective configuration</td>
+<td>經過所有來源與指令碼處理後,實際使用的全部 profile</td>
+</tr>
+<tr>
+<td>Tags</td>
+<td>profile 標籤的規則</td>
+</tr>
+<tr>
+<td>Configuration sync</td>
+<td>設定是保留在本裝置上,還是使用 Chrome 同步</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td>取得或登入失敗時的詳細資訊</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="有效設定" src="../assets/img/zh-TW/shot-4.png" /></p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a></p>
+  <p class="fine">這是一個獨立專案,與 Amazon Web Services, Inc. 及其關係企業無關,也未獲其贊助或認可。AWS 及 AWS 服務的名稱是 Amazon.com, Inc. 或其關係企業的商標。</p>
+</footer>
+</body>
+</html>
