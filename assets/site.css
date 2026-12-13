@@ -79,3 +79,12 @@ footer .fine { font-size: 12px; max-width: 760px; margin: 8px auto 0; }
   header.top { padding: 10px 16px; }
   h1 { font-size: 28px; }
 }
+.shot { display: block; }
+.shot img { display: block; }
+.shot .shot-dark { display: none; }
+:root[data-theme="dark"] .shot .shot-light { display: none; }
+:root[data-theme="dark"] .shot .shot-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shot .shot-light { display: none; }
+  :root:not([data-theme="light"]) .shot .shot-dark { display: block; }
+}

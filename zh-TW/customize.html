@@ -37,10 +37,11 @@
 </ul>
 <p>規則由上而下讀取;多條規則同時適用時,較上方的優先。profile 自身的 <code>color</code> 與 <code>sws_priority</code> 優先於所有規則。</p>
 <p>在彈出視窗中,每個有規則的標籤都有一個按鈕。按下它只列出帶有該標籤的 profile;再按一次則取消篩選。</p>
-<p><img alt="依標籤篩選" src="../assets/img/zh-TW/shot-2.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="依標籤篩選" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="依標籤篩選" loading="lazy"></span></p>
 <h2 id="_5">指令碼</h2>
 <p>所有來源都經過同一段 JavaScript 指令碼轉換為 profile:名稱、顏色、標籤與過濾都在其中決定。系統已安裝預設指令碼,你無須變動它。如需修改,請在 <strong>Script</strong> 下編輯,並按下 <strong>Try without saving</strong>,先在你的實際設定上查看結果。</p>
-<p><img alt="指令碼及其試執行" src="../assets/img/zh-TW/shot-3.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script.png" alt="指令碼及其試執行" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script.png" alt="指令碼及其試執行" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>型別定義在 <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> 中,並顯示在編輯器旁邊。把該檔案放在指令碼旁邊,你的編輯器就會替你檢查。</p>
 <h3 id="_6">調整彈出視窗</h3>
 <p>除了 <code>pipeline</code> 之外,指令碼還可以宣告兩個選用函式:</p>
@@ -68,7 +69,7 @@ const pipeline = [
 <p>彈出視窗仍會套用搜尋、標籤按鈕、僅在搜尋時列出的標籤,以及最前方頁面的帳戶範圍。</p>
 <h2 id="_7">有效設定</h2>
 <p>設定頁面上的 <strong>Effective configuration</strong> 列出經過所有來源與指令碼處理後實際使用的全部 profile:帳戶、角色、顏色、標籤、來源、你的使用頻率,以及目前是否可以開啟。未列在這裡的 profile 不會在任何地方使用。</p>
-<p><img alt="有效設定" src="../assets/img/zh-TW/shot-4.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="有效設定" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="有效設定" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a></p>

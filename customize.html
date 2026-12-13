@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Shaping the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="privacy.html">Privacy</a></nav>
+  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Customizing the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="privacy.html">Privacy</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="customize.html" data-lang="en" selected>English</option><option value="de/customize.html" data-lang="de">Deutsch</option><option value="es/customize.html" data-lang="es">Español</option><option value="fr/customize.html" data-lang="fr">Français</option><option value="ja/customize.html" data-lang="ja">日本語</option><option value="ko/customize.html" data-lang="ko">한국어</option><option value="pt-BR/customize.html" data-lang="pt-BR">Português (Brasil)</option><option value="zh-CN/customize.html" data-lang="zh-CN">简体中文</option><option value="zh-TW/customize.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Theme" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -36,11 +36,12 @@
 <li><strong>Sort weight</strong>: used as <code>sws_priority</code> (−1000000 to 1000000) when the popup is ordered <strong>By sws_priority</strong>.</li>
 </ul>
 <p>Rules are read from the top down; when several apply, the higher one wins. A profile's own <code>color</code> and <code>sws_priority</code> win over every rule.</p>
-<p>In the popup, each tag with a rule gets a button. Pressing it lists only the profiles with that tag; pressing it again clears the filter.</p>
-<p><img alt="Filter by tag" src="assets/img/en/shot-2.png" /></p>
+<p>In the popup, each tag with a rule gets a button. Clicking it lists only the profiles with that tag; clicking it again clears the filter.</p>
+<p><span class="shot"><img class="shot-light" src="assets/shots/en/light/popup-tag.png" alt="Filter by tag" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/popup-tag.png" alt="Filter by tag" loading="lazy"></span></p>
 <h2 id="the-script">The script</h2>
-<p>Every source goes through one JavaScript script, which turns it into profiles: names, colours, tags and filtering are all decided there. A default script is installed, and you never have to touch it. To change something, edit it under <strong>Script</strong> and press <strong>Try without saving</strong> to see the result on your real configuration first.</p>
-<p><img alt="The script and its trial run" src="assets/img/en/shot-3.png" /></p>
+<p>Every source goes through one JavaScript script, which turns it into profiles: names, colors, tags and filtering are all decided there. A default script is installed, and you never have to touch it. To change something, edit it under <strong>Script</strong> and click <strong>Try without saving</strong> to see the result on your real configuration first.</p>
+<p><span class="shot"><img class="shot-light" src="assets/shots/en/light/script.png" alt="The script and its trial run" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/script.png" alt="The script and its trial run" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>The types are in <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a>, and shown beside the editor. Keep that file next to your script and your editor checks it for you.</p>
 <h3 id="shaping-the-popup">Shaping the popup</h3>
 <p>Beside <code>pipeline</code>, a script may declare two optional functions:</p>
@@ -67,8 +68,8 @@ const pipeline = [
 </code></pre>
 <p>The popup still applies search, the tag buttons, tags listed only when searching, and the account scope of the front page.</p>
 <h2 id="the-effective-configuration">The effective configuration</h2>
-<p><strong>Effective configuration</strong> on the settings page lists every profile actually in use, after every source and the script: account, role, colour, tags, where it came from, how often you used it, and whether it can be opened now. A profile that is not listed there is used nowhere.</p>
-<p><img alt="The effective configuration" src="assets/img/en/shot-4.png" /></p>
+<p><strong>Effective configuration</strong> on the settings page lists every profile actually in use, after every source and the script: account, role, color, tags, where it came from, how often you used it, and whether it can be opened now. A profile that is not listed there is used nowhere.</p>
+<p><span class="shot"><img class="shot-light" src="assets/shots/en/light/effective.png" alt="The effective configuration" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/effective.png" alt="The effective configuration" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Source code</a> · <a href="privacy.html">Privacy</a></p>

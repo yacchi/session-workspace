@@ -37,10 +37,11 @@
 </ul>
 <p>规则自上而下读取;多条规则同时适用时,靠上的优先。profile 自身的 <code>color</code> 和 <code>sws_priority</code> 优先于所有规则。</p>
 <p>在弹出窗口中,每个有规则的标签都有一个按钮。点击它只列出带有该标签的 profile;再次点击则取消筛选。</p>
-<p><img alt="按标签筛选" src="../assets/img/zh-CN/shot-2.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="按标签筛选" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="按标签筛选" loading="lazy"></span></p>
 <h2 id="_5">脚本</h2>
 <p>所有来源都经过同一段 JavaScript 脚本转换为 profile:名称、颜色、标签和过滤都在其中决定。系统已安装默认脚本,你无需改动它。如需修改,请在 <strong>Script</strong> 下编辑,并点击 <strong>Try without saving</strong>,先在你的真实配置上查看结果。</p>
-<p><img alt="脚本及其试运行" src="../assets/img/zh-CN/shot-3.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script.png" alt="脚本及其试运行" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script.png" alt="脚本及其试运行" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>类型定义在 <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> 中,并显示在编辑器旁边。把该文件放在脚本旁边,你的编辑器就会替你检查。</p>
 <h3 id="_6">调整弹出窗口</h3>
 <p>除 <code>pipeline</code> 外,脚本还可以声明两个可选函数:</p>
@@ -68,7 +69,7 @@ const pipeline = [
 <p>弹出窗口仍会应用搜索、标签按钮、仅在搜索时列出的标签,以及最前面页面的账户范围。</p>
 <h2 id="_7">有效配置</h2>
 <p>设置页面上的 <strong>Effective configuration</strong> 列出经过所有来源和脚本处理后实际使用的全部 profile:账户、角色、颜色、标签、来源、你的使用频率,以及当前是否可以打开。未列在这里的 profile 不会在任何地方使用。</p>
-<p><img alt="有效配置" src="../assets/img/zh-CN/shot-4.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="有效配置" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="有效配置" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">源代码</a> · <a href="privacy.html">隐私</a></p>

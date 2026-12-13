@@ -37,10 +37,11 @@
 </ul>
 <p>Les règles sont lues de haut en bas ; quand plusieurs s'appliquent, la plus haute l'emporte. Les propres <code>color</code> et <code>sws_priority</code> d'un profil l'emportent sur toutes les règles.</p>
 <p>Dans la popup, chaque tag qui a une règle reçoit un bouton. Un clic n'affiche que les profils portant ce tag ; un second clic retire le filtre.</p>
-<p><img alt="Filtrer par tag" src="../assets/img/fr/shot-2.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="Filtrer par tag" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="Filtrer par tag" loading="lazy"></span></p>
 <h2 id="le-script">Le script</h2>
 <p>Chaque source passe par un unique script JavaScript, qui la transforme en profils : les noms, les couleurs, les tags et le filtrage y sont tous décidés. Un script par défaut est installé, et vous n'avez jamais besoin d'y toucher. Pour changer quelque chose, modifiez-le sous <strong>Script</strong> et cliquez sur <strong>Try without saving</strong> pour voir d'abord le résultat sur votre configuration réelle.</p>
-<p><img alt="Le script et son essai" src="../assets/img/fr/shot-3.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script.png" alt="Le script et son essai" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script.png" alt="Le script et son essai" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>Les types se trouvent dans <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> et sont affichés à côté de l'éditeur. Gardez ce fichier à côté de votre script et votre éditeur le vérifie pour vous.</p>
 <h3 id="faconner-la-popup">Façonner la popup</h3>
 <p>En plus de <code>pipeline</code>, un script peut déclarer deux fonctions facultatives :</p>
@@ -68,7 +69,7 @@ const pipeline = [
 <p>La popup applique toujours la recherche, les boutons de tags, les tags listés seulement lors d'une recherche et la portée de compte de la page au premier plan.</p>
 <h2 id="la-configuration-effective">La configuration effective</h2>
 <p><strong>Effective configuration</strong> sur la page de paramètres liste chaque profil réellement utilisé, après toutes les sources et le script : compte, rôle, couleur, tags, provenance, fréquence d'utilisation et possibilité de l'ouvrir maintenant. Un profil qui n'y figure pas n'est utilisé nulle part.</p>
-<p><img alt="La configuration effective" src="../assets/img/fr/shot-4.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="La configuration effective" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="La configuration effective" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Code source</a> · <a href="privacy.html">Confidentialité</a></p>

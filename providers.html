@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html" aria-current="page">Providers</a><a href="customize.html">Shaping the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="privacy.html">Privacy</a></nav>
+  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html" aria-current="page">Providers</a><a href="customize.html">Customizing the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="privacy.html">Privacy</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="providers.html" data-lang="en" selected>English</option><option value="de/providers.html" data-lang="de">Deutsch</option><option value="es/providers.html" data-lang="es">Español</option><option value="fr/providers.html" data-lang="fr">Français</option><option value="ja/providers.html" data-lang="ja">日本語</option><option value="ko/providers.html" data-lang="ko">한국어</option><option value="pt-BR/providers.html" data-lang="pt-BR">Português (Brasil)</option><option value="zh-CN/providers.html" data-lang="zh-CN">简体中文</option><option value="zh-TW/providers.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Theme" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -67,7 +67,7 @@
 <ul>
 <li>The start URL must be the app.aws form: <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. You find it in <code>sso_start_url</code> in <code>~/.aws/config</code> or in the IAM Identity Center console. With an <code>awsapps.com</code> start URL, use OIDC.</li>
 <li><strong>Connect</strong> asks once for permission to the portal host.</li>
-<li>When something you start (Connect, a role press, <strong>Fetch / refresh</strong>) finds no portal session, the access portal opens in a small window. Sign in there; the window closes itself and the operation continues.</li>
+<li>When something you start (Connect, clicking a role, <strong>Fetch / refresh</strong>) finds no portal session, the access portal opens in a small window. Sign in there; the window closes itself and the operation continues.</li>
 <li>Refreshes on a timer never open that window.</li>
 <li>The settings page, and the popup when it is near its end, show how long the portal session has left.</li>
 <li>If the portal's own API stops answering as expected, the settings page offers a temporary switch to OIDC. Switching either way is always your choice.</li>
@@ -75,9 +75,9 @@
 <p>With an external SAML identity provider, the app.aws portal sends the IdP the ACS URL <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>. If the IdP's SAML application only has <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code>, AWS rejects the sign-in after the IdP has authenticated you. Add the ACS URL on the IdP side, or use an <code>awsapps.com</code> start URL with OIDC.</p>
 <h3 id="oidc">OIDC</h3>
 <ol>
-<li>Press <strong>Connect</strong> on the settings page. The first time, Chrome asks for the S3 and IAM Identity Center hosts and <code>http://127.0.0.1/*</code>, which catches the sign-in redirect. Accept it.</li>
+<li>Click <strong>Connect</strong> on the settings page. The first time, Chrome asks for the S3 and IAM Identity Center hosts and <code>http://127.0.0.1/*</code>, which catches the sign-in redirect. Accept it.</li>
 <li>AWS sign-in opens in a small window. Sign in and allow access. Closing the window cancels.</li>
-<li>The settings page reports the result. Press <strong>Fetch / refresh</strong>.</li>
+<li>The settings page reports the result. Click <strong>Fetch / refresh</strong>.</li>
 </ol>
 <p>The extension keeps only the client registration and an access token that lasts about an hour, both in session memory; it never keeps a refresh token. When the token has lapsed, the next action you start opens the approval window, which closes by itself while your IAM Identity Center or IdP sign-in is alive, and the action continues. Refreshes on a timer never open it.</p>
 <h3 id="troubleshooting">Troubleshooting</h3>
@@ -86,7 +86,7 @@
 <p>Use this when your own tooling (for example <code>aws sso login</code> and a small local service) owns the configuration.</p>
 <ol>
 <li>In <strong>Providers</strong>, choose <strong>Native local service</strong> and enter its URL.</li>
-<li>Press <strong>Save provider</strong>, then <strong>Connect</strong> (Chrome asks for <code>http://127.0.0.1/*</code>), then <strong>Fetch / refresh</strong>.</li>
+<li>Click <strong>Save provider</strong>, then <strong>Connect</strong> (Chrome asks for <code>http://127.0.0.1/*</code>), then <strong>Fetch / refresh</strong>.</li>
 </ol>
 <p>The endpoint must be:</p>
 <ul>
@@ -101,7 +101,7 @@
 <ol>
 <li>In <strong>Providers</strong>, choose <strong>AWS projects (Builder ID)</strong>.</li>
 <li>
-<p>Press <strong>Save provider</strong>. The projects are fetched once right away.</p>
+<p>Click <strong>Save provider</strong>. The projects are fetched once right away.</p>
 </li>
 <li>
 <p>It holds no token. It reads <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> with the browser's AWS sign-in.</p>

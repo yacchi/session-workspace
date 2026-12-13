@@ -37,10 +37,11 @@
 </ul>
 <p>Las reglas se leen de arriba abajo; cuando se aplican varias, gana la de más arriba. El <code>color</code> y el <code>sws_priority</code> propios de un perfil prevalecen sobre cualquier regla.</p>
 <p>En el popup, cada etiqueta con una regla recibe un botón. Al pulsarlo se listan solo los perfiles con esa etiqueta; al pulsarlo de nuevo se quita el filtro.</p>
-<p><img alt="Filtrar por etiqueta" src="../assets/img/es/shot-2.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="Filtrar por etiqueta" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="Filtrar por etiqueta" loading="lazy"></span></p>
 <h2 id="el-script">El script</h2>
 <p>Todos los orígenes pasan por un único script de JavaScript, que los convierte en perfiles: los nombres, los colores, las etiquetas y el filtrado se deciden allí. Hay un script por defecto instalado y nunca tienes que tocarlo. Para cambiar algo, edítalo en <strong>Script</strong> y pulsa <strong>Try without saving</strong> para ver antes el resultado con tu configuración real.</p>
-<p><img alt="El script y su ejecución de prueba" src="../assets/img/es/shot-3.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script.png" alt="El script y su ejecución de prueba" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script.png" alt="El script y su ejecución de prueba" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>Los tipos están en <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> y se muestran junto al editor. Mantén ese archivo junto a tu script y tu editor lo comprobará por ti.</p>
 <h3 id="dar-forma-al-popup">Dar forma al popup</h3>
 <p>Además de <code>pipeline</code>, un script puede declarar dos funciones opcionales:</p>
@@ -68,7 +69,7 @@ const pipeline = [
 <p>El popup sigue aplicando la búsqueda, los botones de etiqueta, las etiquetas listadas solo al buscar y el ámbito de cuenta de la página en primer plano.</p>
 <h2 id="la-configuracion-efectiva">La configuración efectiva</h2>
 <p><strong>Effective configuration</strong> en la página de ajustes enumera todos los perfiles realmente en uso, después de todos los orígenes y del script: cuenta, rol, color, etiquetas, de dónde vino, con qué frecuencia lo usaste y si se puede abrir ahora. Un perfil que no aparece ahí no se usa en ningún sitio.</p>
-<p><img alt="La configuración efectiva" src="../assets/img/es/shot-4.png" /></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="La configuración efectiva" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="La configuración efectiva" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Código fuente</a> · <a href="privacy.html">Privacidad</a></p>

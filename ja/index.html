@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./" aria-current="page">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html">Provider</a><a href="customize.html">一覧を整える</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="privacy.html">プライバシー</a></nav>
+  <nav class="primary"><a href="./" aria-current="page">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html">Provider</a><a href="customize.html">一覧のカスタマイズ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="privacy.html">プライバシー</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../" data-lang="en">English</option><option value="../de/" data-lang="de">Deutsch</option><option value="../es/" data-lang="es">Español</option><option value="../fr/" data-lang="fr">Français</option><option value="../ja/" data-lang="ja" selected>日本語</option><option value="../ko/" data-lang="ko">한국어</option><option value="../pt-BR/" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/" data-lang="zh-CN">简体中文</option><option value="../zh-TW/" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="テーマ" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -20,31 +20,31 @@
   </div>
 </header>
 <main class="page-index">
-<h1>Session Workspace for AWS</h1><p class="lead">AWS Console でロールを切り替え、複数の Console セッションをタブグループごとに並べて使えます。</p>
+<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">AWS Console のロール切り替えを行い、複数の Console セッションをタブグループごとに分けて同時に開いておける Chrome 拡張機能です。</p>
 
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome に追加</a> <a class="button secondary" href="getting-started.html">はじめに</a></p>
 
-<p><img alt="popup には開けるロールがすべて並びます" src="../assets/img/ja/shot-1.png" /></p>
-<h2 id="_1">できること</h2>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/popup.png" alt="利用可能なロール一覧を表示するポップアップ" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/popup.png" alt="利用可能なロール一覧を表示するポップアップ" loading="lazy"></span></p>
+<h2 id="_1">概要</h2>
 <ul>
-<li><strong>すべてのロールを 1 つの popup に。</strong> Profile は、IAM Identity Center、S3 オブジェクト、127.0.0.1 のローカルサービス、Builder ID の AWS projects、貼り付けた INI から取り込みます。AESR 形式の INI はそのまま使えます。</li>
-<li><strong>セッションを並べて。</strong> Profile は AWS のマルチセッションのサインインで、それぞれ独立した AWS Console セッションとして開きます。本番と開発を同時に開いたままにできます。</li>
-<li><strong>ロールの連鎖。</strong> <code>source_profile</code> の連鎖は自動でたどります。期限の切れたセッションは、<strong>再開</strong>を押すと開き直します。</li>
-<li><strong>自分の一覧。</strong> タグ、検索、短いスクリプトで、popup に何を出すか、どんな名前と色にするかを決めます。</li>
-<li><strong>AI エージェントの手助け。</strong> エージェントに設定とスクリプトの下書きを書かせられます。採用するまで何も変わりません。</li>
+<li>IAM Identity Center、S3 オブジェクト、127.0.0.1 上のローカルサービス、Builder ID の AWS プロジェクト、または貼り付けた INI からプロファイルを取り込めます。AESR 形式の INI もそのまま利用できます。</li>
+<li>AWS マルチセッションサインインを使ってプロファイルごとに独立した AWS Console セッションを開くため、本番環境と開発環境を同時に開いたまま作業できます。</li>
+<li><code>source_profile</code> によるロールチェーンを自動でたどります。期限が切れたセッションは、<strong>再開</strong>をクリックすると開き直せます。</li>
+<li>タグや検索、短いスクリプトを使って、ポップアップに表示する項目や名前・色を調整できます。</li>
+<li>AI エージェントに設定やスクリプトの下書きを作成してもらうこともできます。変更は採用するまで反映されません。</li>
 </ul>
-<p><img alt="タグと検索で絞る" src="../assets/img/ja/shot-2.png" /></p>
-<h2 id="_2">次に読むもの</h2>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/popup-tag.png" alt="タグと検索で絞る" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/popup-tag.png" alt="タグと検索で絞る" loading="lazy"></span></p>
+<h2 id="_2">ドキュメント</h2>
 <ul>
-<li><a href="getting-started.html">はじめに</a>: インストール、最初の Profile の追加、ロールを開くまで。</li>
-<li><a href="providers.html">Provider</a>: IAM Identity Center、S3、ローカルのサービス、AWS projects。</li>
-<li><a href="customize.html">一覧を整える</a>: タグ、スクリプト、popup のコントロール。</li>
+<li><a href="getting-started.html">はじめに</a>: インストールから最初のロールを開くまで</li>
+<li><a href="providers.html">Provider</a>: IAM Identity Center・S3・ローカルサービス・AWS プロジェクトからプロファイルを読み込む</li>
+<li><a href="customize.html">一覧のカスタマイズ</a>: タグ、スクリプト、ポップアップのコントロール</li>
 <li><a href="ai.html">AI エージェントで設定する</a></li>
 <li><a href="aesr.html">AESR から移る</a></li>
 <li><a href="privacy.html">プライバシー</a></li>
 </ul>
-<h2 id="_3">プライバシーを一段落で</h2>
-<p>この拡張機能は自前のサーバーを持たず、作者・分析・広告へは何も送りません。通信先は AWS、設定した S3 バケットやローカルのサービス、127.0.0.1 だけです。ロールの認証情報や長く使える秘密は保持しません。詳しくは<a href="privacy.html">プライバシー</a>と、<a href="https://github.com/yacchi/session-workspace">GitHub</a> のソースコードを参照してください。</p>
+<h2 id="_3">プライバシー</h2>
+<p>この拡張機能は独自のサーバーを持たず、作者や分析サービス、広告向けにデータを送信することはありません。通信先は AWS、設定した S3 バケットやローカルサービス、127.0.0.1 のみです。ロールの認証情報や長期的なシークレットは保持しません。詳しくは<a href="privacy.html">プライバシーポリシー</a>を、ソースコードは <a href="https://github.com/yacchi/session-workspace">GitHub</a> を参照してください。</p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">ソースコード</a> · <a href="privacy.html">プライバシー</a></p>
