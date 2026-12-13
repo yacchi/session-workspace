@@ -1,0 +1,325 @@
+import { afterEach, describe, expect, it } from "vitest";
+import type { ProviderSourceScriptGateway } from "../src/application/configuration-provider-coordinator";
+import {
+  ConfigurationService,
+  type ActiveConfiguration,
+  type ConfigurationRepository,
+} from "../src/application/configuration-service";
+import { ProviderRuntimeController } from "../src/background/provider-runtime-controller";
+import {
+  sameAwsCredentialDeployment,
+  type AwsCredentialDeployment,
+} from "../src/domain/identity-center-authorization";
+import type { ProviderDiagnosticEvent } from "../src/domain/provider-diagnostics";
+import {
+  defaultProviderIntegrationSettings,
+  validateProviderIntegrationSettings,
+  type ProviderIntegrationSettings,
+} from "../src/domain/provider-integration";
+import type {
+  ProviderAuthRuntime,
+  ProviderBootstrapSettings,
+} from "../src/domain/configuration-provider";
+
+const now = 1_753_574_400_000;
+
+const identityCenterDeployment = (): AwsCredentialDeployment => ({
+  kind: "identity-center",
+  startUrl: "https://sanitized.awsapps.com/start",
+  oidcRegion: "ap-northeast-1",
+});
+
+const s3Settings = (): ProviderIntegrationSettings => ({
+  ...defaultProviderIntegrationSettings(),
+  providers: [
+    {
+      id: "s3-config",
+      name: "sanitized-config-bucket/workspace/config.ini",
+      kind: "s3",
+      sources: ["s3"],
+      enabled: true,
+      region: "ap-northeast-1",
+      bucket: "sanitized-config-bucket",
+      key: "workspace/config.ini",
+      awsDeployment: identityCenterDeployment(),
+      fetchIdentity: {
+        kind: "assignment",
+        accountId: "000000000000",
+        roleName: "SanitizedRole",
+      },
+      derivedFrom: null,
+    },
+  ],
+});
+
+const persistedRuntime = (): ProviderAuthRuntime =>
+  ({
+    schemaVersion: 1,
+    providerId: "s3-config",
+    authorizationState: null,
+    opaqueToken: null,
+    proofKey: null,
+    issuedAt: now,
+    expiresAt: now + 3_600_000,
+  }) as ProviderAuthRuntime;
+
+const chromeStub = (): void => {
+  Object.defineProperty(globalThis, "chrome", {
+    configurable: true,
+    value: {
+      runtime: { id: "test-extension" },
+      permissions: {
+        contains: async () => true,
+        request: async () => true,
+      },
+      tabs: {
+        create: async () => ({ id: 1 }),
+        remove: async () => undefined,
+      },
+    },
+  });
+};
+
+// The providers open their transports at construction time, so the controller
+// tests need a fetch that exists and never reaches the network.
+const offlineFetch = (): void => {
+  Object.defineProperty(globalThis, "fetch", {
+    configurable: true,
+    value: async () => {
+      throw new Error("network disabled in tests");
+    },
+  });
+};
+
+const controllerWith = (settings: ProviderIntegrationSettings) => {
+  const events: ProviderDiagnosticEvent[] = [];
+  let active: ActiveConfiguration | null = null;
+  const configuration: ConfigurationRepository = {
+    async read() {
+      return active;
+    },
+    async write(value) {
+      active = value;
+    },
+  };
+  let stored = structuredClone(settings);
+  let bootstrap: ProviderBootstrapSettings = {
+    schemaVersion: 1,
+    selectedProviderId: settings.providers[0]?.id ?? null,
+  };
+  let runtime: ProviderAuthRuntime | null = null;
+  // Every payload goes through the script now, so a runtime whose gateway
+  // cannot compose can activate nothing at all. These tests are about startup
+  // ordering, not about transforming, so the gateway hands back what it is
+  // given.
+  const script: ProviderSourceScriptGateway = {
+    async compose(candidates) {
+      return {
+        ok: true,
+        rawIni: candidates.map((candidate) => candidate.sourceText).join("\n"),
+      };
+    },
+  };
+  const controller = new ProviderRuntimeController(
+    new ConfigurationService(configuration),
+    {
+      async read() {
+        return structuredClone(stored);
+      },
+      async write(value) {
+        stored = structuredClone(value);
+      },
+    },
+    {
+      async read() {
+        return bootstrap;
+      },
+      async write(value) {
+        bootstrap = value;
+      },
+    },
+    {
+      // One slot shared by every id: these harnesses configure a single
+      // provider, so the store is the simplest thing that satisfies the port.
+      for: () => ({
+        async read() {
+          return runtime;
+        },
+        async write(value: ProviderAuthRuntime) {
+          runtime = value;
+        },
+        async clear() {
+          runtime = null;
+        },
+        async readLastFailure() {
+          return null;
+        },
+        async writeLastFailure() {},
+      }),
+      async clear() {
+        runtime = null;
+      },
+    },
+    script,
+    undefined,
+    undefined,
+    {
+      async read() {
+        return [...events];
+      },
+      async append(event) {
+        events.push(event);
+      },
+      async clear() {
+        events.length = 0;
+      },
+    },
+    {
+      async read() {
+        return [];
+      },
+      async write() {},
+      async clear() {},
+    },
+    () => now,
+  );
+  return {
+    controller,
+    events,
+    getRuntime: () => runtime,
+    getStored: () => stored,
+    setRuntime: (value: ProviderAuthRuntime | null) => {
+      runtime = value;
+    },
+  };
+};
+
+const saveAgainst = async (
+  base: ProviderIntegrationSettings,
+  next: (base: ProviderIntegrationSettings) => ProviderIntegrationSettings,
+) => {
+  const fixture = controllerWith(base);
+  await fixture.controller.initialize();
+  const runtime = persistedRuntime();
+  fixture.setRuntime(runtime);
+  const settings = next(structuredClone(base));
+  expect(validateProviderIntegrationSettings(settings)).toBe(true);
+  await fixture.controller.saveSettings(settings);
+  return { ...fixture, runtime, settings };
+};
+
+afterEach(() => {
+  Reflect.deleteProperty(globalThis, "chrome");
+  Reflect.deleteProperty(globalThis, "fetch");
+});
+
+const clearEvents = (events: ProviderDiagnosticEvent[]) =>
+  events.filter((event) => event.code === "RUNTIME_CLEAR_ON_DEPLOYMENT_CHANGE");
+
+describe("Phase 7 session retention — adversarial", () => {
+  it("treats deployment objects with reordered keys as equal and keeps the runtime through a real save", async () => {
+    chromeStub();
+    offlineFetch();
+    const reordered = {
+      oidcRegion: "ap-northeast-1",
+      startUrl: "https://sanitized.awsapps.com/start",
+      kind: "identity-center",
+    } as AwsCredentialDeployment;
+    // Pure-function guard: an implementation that fell back to
+    // JSON.stringify comparison would fail this immediately.
+    expect(
+      sameAwsCredentialDeployment(identityCenterDeployment(), reordered),
+    ).toBe(true);
+
+    const fixture = await saveAgainst(s3Settings(), (base) => ({
+      ...base,
+      providers: [{ ...base.providers[0], awsDeployment: reordered }],
+    }));
+    expect(fixture.getRuntime()).toBe(fixture.runtime);
+    expect(clearEvents(fixture.events)).toEqual([]);
+  });
+
+  it("keeps the session when the fetch identity's roleName changes", async () => {
+    chromeStub();
+    offlineFetch();
+    const fixture = await saveAgainst(s3Settings(), (base) => ({
+      ...base,
+      providers: [
+        {
+          ...base.providers[0],
+          fetchIdentity: {
+            kind: "assignment" as const,
+            accountId: "000000000000",
+            roleName: "SanitizedRolf",
+          },
+        },
+      ],
+    }));
+    expect(fixture.getRuntime()).toBe(fixture.runtime);
+    expect(clearEvents(fixture.events)).toEqual([]);
+  });
+
+  it("does not clear the session when a loopback entry is renamed", async () => {
+    chromeStub();
+    offlineFetch();
+    const loopbackOnly: ProviderIntegrationSettings = {
+      ...defaultProviderIntegrationSettings(),
+      providers: [
+        {
+          id: "loopback-config",
+          name: "local",
+          kind: "loopback",
+          enabled: true,
+          endpoint: "http://127.0.0.1:8123/",
+        },
+      ],
+    };
+    expect(validateProviderIntegrationSettings(loopbackOnly)).toBe(true);
+    const fixture = await saveAgainst(loopbackOnly, (base) => ({
+      ...base,
+      providers: [{ ...base.providers[0], name: "local service" }],
+    }));
+    expect(fixture.getRuntime()).toBe(fixture.runtime);
+    expect(clearEvents(fixture.events)).toEqual([]);
+  });
+
+  it("clears the session when the provider it belonged to is removed", async () => {
+    chromeStub();
+    offlineFetch();
+    const fixture = await saveAgainst(s3Settings(), () => ({
+      ...defaultProviderIntegrationSettings(),
+      providers: [],
+    }));
+    expect(fixture.getRuntime()).toBeNull();
+    expect(clearEvents(fixture.events)).toEqual([
+      {
+        at: now,
+        providerId: "s3-config",
+        area: "auth",
+        level: "info",
+        code: "RUNTIME_CLEAR_ON_DEPLOYMENT_CHANGE",
+        detail: "status=provider-removed",
+      },
+    ]);
+  });
+
+  it("clears the session when the provider is dropped and never leaks deployment secrets in the diagnostic detail", async () => {
+    chromeStub();
+    offlineFetch();
+    const fixture = await saveAgainst(s3Settings(), (base) => ({
+      ...base,
+      providers: [],
+    }));
+    expect(fixture.getRuntime()).toBeNull();
+    const events = clearEvents(fixture.events);
+    expect(events).toHaveLength(1);
+    const detail = events[0]?.detail ?? "";
+    expect(detail).toBe("status=provider-removed");
+    // Diagnostics are observability, not a leak channel: no startUrl,
+    // accountId, roleName, region, tokens or credentials.
+    expect(detail).not.toMatch(/sanitized/i);
+    expect(detail).not.toMatch(/awsapps\.com/);
+    expect(detail).not.toMatch(/000000000000/);
+    expect(JSON.stringify(events[0])).not.toMatch(/sanitized/i);
+  });
+});

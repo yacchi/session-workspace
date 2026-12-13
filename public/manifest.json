@@ -1,0 +1,78 @@
+{
+  "manifest_version": 3,
+  "name": "Session Workspace for AWS",
+  "short_name": "Session Workspace",
+  "version": "0.1.0",
+  "minimum_chrome_version": "127",
+  "description": "Switch AWS roles and keep multiple AWS Console sessions side by side. Works with IAM Identity Center and reads AESR-format INI.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "sandbox": {
+    "pages": ["sandbox.html"]
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'self'; child-src 'self'; default-src 'self'; img-src 'self' data:; form-action 'none'; connect-src 'self' https://*.amazonaws.com https://console.aws.amazon.com https://*.console.aws.amazon.com https://signin.aws.amazon.com https://*.signin.aws.amazon.com https://*.app.aws http://127.0.0.1:*; require-trusted-types-for 'script'; trusted-types 'none'",
+    "sandbox": "sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-eval'; worker-src 'none'; connect-src 'none'; form-action 'none'; frame-src 'none'; child-src 'none'; img-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "alarms",
+    "offscreen",
+    "tabGroups",
+    "scripting",
+    "idle",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "https://*.console.aws.amazon.com/*",
+    "https://*.signin.aws.amazon.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*.amazonaws.com/*",
+    "http://127.0.0.1/*",
+    "https://*.app.aws/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["identity-center-callback.html"],
+      "matches": ["https://*.app.aws/*", "https://*.awsapps.com/*"]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://*.console.aws.amazon.com/*"],
+      "js": ["console-content-script.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://signin.aws.amazon.com/switchrole*"],
+      "js": ["switch-role-content-script.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://*.signin.aws.amazon.com/sessions*"],
+      "js": ["session-chooser-content-script.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

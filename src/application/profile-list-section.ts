@@ -1,0 +1,739 @@
+import type { ActiveConfiguration } from "./configuration-service";
+import { applyProfileRowColor } from "./profile-row-color";
+import { popupCopy } from "./popup-localization";
+import {
+  boundedText as bounded,
+  compactRemaining,
+  remainingSpan,
+} from "./provider-ui";
+import {
+  lifecycleCopy,
+  type LifecycleLocale,
+} from "./lifecycle-view-controller";
+import {
+  sessionViewLabelOf,
+  type SessionViewCommand,
+  type SessionViewRow,
+} from "../shared/session-view-messages";
+import {
+  describeAbsence,
+  failedRead,
+  loaded,
+  unread,
+  type ReadState,
+} from "../domain/read-state";
+import {
+  DEFAULT_PROFILE_ORDER,
+  orderProfileNames,
+  type ProfileOrder,
+} from "../domain/profile-order";
+import {
+  EMPTY_PROFILE_USAGE,
+  type ProfileUsage,
+} from "../domain/profile-usage";
+import {
+  matchFields,
+  queryTokens,
+  type FieldsMatch,
+  type MatchField,
+} from "../domain/fuzzy-match";
+import { enterableNow } from "../domain/session-route";
+import {
+  listedProfileOf,
+  profileLabelOf,
+  visibleNamesAmong,
+  type ViewHookInput,
+} from "../domain/view-hooks";
+import type { TagRule } from "../domain/ui-settings";
+import {
+  includeIndex,
+  rowOffsets,
+  scrollTopToReveal,
+  visibleRange,
+  type WindowRange,
+} from "./virtual-window";
+
+export const LIST_ROW_HEIGHT_PX = 40;
+export const LIST_HEADING_HEIGHT_PX = 30;
+
+export interface ProfileListSectionDeps {
+  document: Document;
+  locale: () => LifecycleLocale;
+  onSwitch: (profileName: string) => void;
+  onEnterSession?: (identitySlotKey: string) => void;
+  onSignOut?: (row: SessionViewRow, command: SessionViewCommand) => void;
+  viewport?: HTMLElement;
+}
+
+export interface ProfileListSection {
+  list: HTMLUListElement;
+  setActive(value: ActiveConfiguration | null): void;
+  setUnreadable(code: string): void;
+  setQuery(query: string): void;
+  setCurrentAccount(account: string | null): void;
+  setOrder(order: ProfileOrder): void;
+  setTagRules(rules: readonly TagRule[]): void;
+  setTagFilter(tag: string | null): void;
+  setDeadEnd(accountId: string | null, active: boolean): void;
+  setUsage(usage: ProfileUsage): void;
+  setVisibleProfiles(value: readonly string[] | null | "pending"): void;
+  setHere(identitySlotKey: string | null): void;
+  setSessions(sessions: readonly SessionViewRow[] | null): void;
+  moveSelection(delta: number): string | null;
+  activateSelected(): boolean;
+  render(): void;
+  hookInput(): ViewHookInput | null;
+}
+
+const FIELD_WEIGHTS = [1, 0.95, 0.85, 0.9, 0.8];
+
+export const accountFilterOf = (
+  profilesByName: Readonly<Record<string, { readonly accountRef: string }>>,
+  accountId: string | null,
+): string | null =>
+  accountId !== null &&
+  Object.values(profilesByName).some(
+    (profile) => profile.accountRef === accountId,
+  )
+    ? accountId
+    : null;
+
+const profileFields = (
+  name: string,
+  config: ActiveConfiguration,
+): MatchField[] => {
+  const profile = config.graph.profilesByName[name];
+  const parts = profile
+    ? [
+        profileLabelOf(profile),
+        profile.roleName,
+        profile.accountRef,
+        profile.profileName,
+        profile.tags.join(" "),
+      ]
+    : ["", "", "", "", ""];
+  return parts.map((value, index) => ({
+    text: index < 4 ? bounded(value, 120) : value,
+    weight: FIELD_WEIGHTS[index],
+  }));
+};
+
+const appendMarked = (
+  document: Document,
+  parent: HTMLElement,
+  text: string,
+  indices: readonly number[],
+): void => {
+  const marked = new Set(indices);
+  let run = "";
+  let runMarked = false;
+  const flush = (): void => {
+    if (run === "") return;
+    if (runMarked) {
+      const mark = document.createElement("span");
+      mark.className = "match";
+      mark.textContent = run;
+      parent.append(mark);
+    } else parent.append(document.createTextNode(run));
+    run = "";
+  };
+  for (let index = 0; index < text.length; index++) {
+    const isMarked = marked.has(index);
+    if (isMarked !== runMarked) {
+      flush();
+      runMarked = isMarked;
+    }
+    run += text[index];
+  }
+  flush();
+};
+
+export const createProfileListSection = (
+  deps: ProfileListSectionDeps,
+): ProfileListSection => {
+  const { document, viewport } = deps;
+  const copy = () => popupCopy(deps.locale());
+
+  const list = document.createElement("ul");
+  list.setAttribute("aria-live", "polite");
+
+  let known: ActiveConfiguration | null = null;
+  let state: ReadState<ActiveConfiguration | null> = unread();
+  let selected: string | null = null;
+  let query = "";
+  let order: ProfileOrder = DEFAULT_PROFILE_ORDER;
+  let searchOnlyTags = new Set<string>();
+  let tagFilter: string | null = null;
+  let deadEnd: { accountId: string | null } | null = null;
+  let usage: ProfileUsage = EMPTY_PROFILE_USAGE;
+  let visible: readonly string[] | null | "pending" = null;
+  let currentAccount: string | null = null;
+  let running = new Set<string>();
+  let sessions: readonly SessionViewRow[] = [];
+  let here: string | null = null;
+  let refocus: string | null = null;
+  let rendered: string[] = [];
+  let view: ListView | null = null;
+  let painted: WindowRange | null = null;
+  let drawn: { key: string; button: HTMLButtonElement }[] = [];
+  let renderedQuery = "";
+
+  const profileKey = (name: string): string => `p:${name}`;
+  const sessionKey = (slot: string): string => `s:${slot}`;
+
+  const appendHeading = (title: string): void => {
+    const group = document.createElement("li");
+    group.className = "profile-group";
+    group.style.setProperty("height", `${LIST_HEADING_HEIGHT_PX}px`);
+    group.setAttribute("role", "presentation");
+    group.textContent = title;
+    list.append(group);
+  };
+
+  interface SessionRow {
+    action: SessionViewRow;
+    depth: number;
+    attached: boolean;
+  }
+
+  type ListRow =
+    | { kind: "heading"; title: string }
+    | { kind: "session"; key: string; index: number; session: SessionRow }
+    | { kind: "profile"; key: string; index: number; name: string };
+  interface ListView {
+    active: ActiveConfiguration;
+    matches: ReadonlyMap<string, FieldsMatch>;
+    rows: ListRow[];
+    offsets: number[];
+    positions: ReadonlyMap<string, number>;
+  }
+
+  const orderedSessions = (): SessionRow[] => {
+    const open = sessions.filter((row) => row.status === "active");
+    const here = new Set(open.map((row) => row.rowId));
+    const childrenOf = new Map<string, SessionViewRow[]>();
+    for (const row of open) {
+      const parent = row.parent?.identitySlotKey;
+      const bucket = parent && here.has(parent) ? parent : "";
+      childrenOf.set(bucket, [...(childrenOf.get(bucket) ?? []), row]);
+    }
+    const rows: SessionRow[] = [];
+    const walk = (parent: string, depth: number): void => {
+      for (const row of childrenOf.get(parent) ?? []) {
+        const at = parent === "" ? row.depth : depth;
+        rows.push({ action: row, depth: at, attached: parent !== "" });
+        walk(row.rowId, at + 1);
+      }
+    };
+    walk("", 0);
+    return rows;
+  };
+
+  const appendSessionRow = (row: SessionRow, index: number): void => {
+    const text = copy();
+    const { action } = row;
+    const key = sessionKey(action.rowId);
+    const namedBy = action.profileName ?? action.entryProfileName;
+    const profileOfRow = namedBy
+      ? known?.graph.profilesByName[namedBy]
+      : undefined;
+    const label = profileOfRow
+      ? profileLabelOf(profileOfRow)
+      : sessionViewLabelOf(action);
+    const inferred =
+      action.profileName === null && action.entryProfileName !== null;
+    const item = document.createElement("li");
+    item.className = "session-item";
+    item.style.setProperty("height", `${LIST_ROW_HEIGHT_PX}px`);
+    if (row.depth > 0) item.style.marginInlineStart = `${row.depth * 0.9}rem`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "profile session-row";
+    button.setAttribute("aria-pressed", String(selected === key));
+    button.setAttribute("aria-selected", String(selected === key));
+    if (namedBy) button.dataset.profileName = namedBy;
+    if (inferred) button.dataset.inferredProfile = "true";
+    button.id = `profile-row-${index}`;
+    if (selected === key) button.classList.add("selected");
+    applyProfileRowColor(button, profileOfRow?.color ?? null);
+    const name = document.createElement("span");
+    name.className = "session-name";
+    name.textContent = bounded(label, 120);
+    button.append(name);
+    if (inferred) {
+      const mark = document.createElement("span");
+      mark.className = "session-inferred";
+      mark.textContent = text.sessionInferredProfile;
+      mark.title = text.sessionInferredProfileHelp;
+      button.append(mark);
+    }
+    if (action.rowId === here) {
+      const mark = document.createElement("span");
+      mark.className = "profile-in-use";
+      mark.textContent = text.sessionHere;
+      button.append(mark);
+    }
+    if (action.expiresAt !== null) {
+      const left = document.createElement("span");
+      left.className = "profile-remaining";
+      left.textContent = compactRemaining(action.expiresAt);
+      left.title = text.sessionRemaining(
+        remainingSpan(action.expiresAt, deps.locale()),
+      );
+      button.append(left);
+    }
+    button.setAttribute(
+      "aria-label",
+      namedBy
+        ? text.switchProfile(bounded(label, 120))
+        : text.enterSession(bounded(label, 120)),
+    );
+    const profileName = action.entryProfileName;
+    button.addEventListener("click", () => {
+      if (document.activeElement === button) refocus = key;
+      selected = key;
+      render();
+      if (profileName) deps.onSwitch(profileName);
+      else deps.onEnterSession?.(action.rowId);
+    });
+    if (row.depth > 0) {
+      const branch = document.createElement("span");
+      branch.className = row.attached
+        ? "session-branch"
+        : "session-branch session-branch-detached";
+      branch.textContent = row.attached ? "\u2514" : "\u2574";
+      branch.setAttribute("aria-hidden", "true");
+      if (!row.attached) branch.title = text.sessionParentClosed;
+      item.append(branch);
+    }
+    item.append(button);
+    const signOut = action.commands.find(
+      (command) => command.kind === "START_SIGN_OUT",
+    );
+    if (signOut && deps.onSignOut) {
+      const onSignOut = deps.onSignOut;
+      const leave = document.createElement("button");
+      leave.type = "button";
+      leave.className = "session-sign-out";
+      leave.setAttribute("aria-label", lifecycleCopy(deps.locale()).signOut);
+      leave.addEventListener("click", (event?: Event) => {
+        event?.stopPropagation();
+        onSignOut(action, signOut);
+      });
+      item.append(leave);
+    }
+    drawn.push({ key, button });
+    list.append(item);
+    if (refocus === key) {
+      refocus = null;
+      button.focus();
+    }
+  };
+
+  const selectedProfile = (): string | null => {
+    if (selected === null) return null;
+    if (selected.startsWith("p:")) return selected.slice(2);
+    const slot = selected.slice(2);
+    const row = sessions.find((item) => item.rowId === slot);
+    return row?.profileName ?? row?.entryProfileName ?? null;
+  };
+
+  const appendProfileRow = (
+    name: string,
+    index: number,
+    active: ActiveConfiguration,
+    matches: ReadonlyMap<string, FieldsMatch>,
+  ): void => {
+    const text = copy();
+    const profile = active.graph.profilesByName[name];
+    const key = profileKey(name);
+    const item = document.createElement("li");
+    item.style.setProperty("height", `${LIST_ROW_HEIGHT_PX}px`);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "profile";
+    button.setAttribute("aria-pressed", String(selected === key));
+    button.setAttribute("aria-selected", String(selected === key));
+    button.dataset.profileName = name;
+    button.id = `profile-row-${index}`;
+    applyProfileRowColor(button, profile.color);
+    if (selected === key) button.classList.add("selected");
+    const fields = profileFields(name, active);
+    const landed = matches.get(name)?.indicesByField ?? [];
+    button.textContent = "";
+    appendMarked(document, button, fields[0].text, landed[0] ?? []);
+    button.setAttribute(
+      "aria-label",
+      text.switchProfile(bounded(profile.profileName, 120)),
+    );
+    button.addEventListener("click", () => {
+      if (document.activeElement === button) refocus = key;
+      selected = key;
+      render();
+      deps.onSwitch(name);
+    });
+    item.append(button);
+    drawn.push({ key, button });
+    list.append(item);
+    if (refocus === key) {
+      refocus = null;
+      button.focus();
+    }
+  };
+
+  const windowOf = (current: ListView): WindowRange => {
+    const base = viewport
+      ? visibleRange(current.offsets, viewport.scrollTop, viewport.clientHeight)
+      : visibleRange(current.offsets, 0, 0);
+    return includeIndex(
+      base,
+      selected === null ? null : (current.positions.get(selected) ?? null),
+      current.rows.length,
+    );
+  };
+
+  const paint = (current: ListView, range: WindowRange): void => {
+    painted = range;
+    drawn = [];
+    list.replaceChildren();
+    list.style.setProperty("padding-top", `${current.offsets[range.start]}px`);
+    list.style.setProperty(
+      "padding-bottom",
+      `${current.offsets[current.rows.length] - current.offsets[range.end]}px`,
+    );
+    for (let position = range.start; position < range.end; position += 1) {
+      const row = current.rows[position];
+      if (row.kind === "heading") {
+        appendHeading(row.title);
+      } else if (row.kind === "session") {
+        appendSessionRow(row.session, row.index);
+      } else {
+        appendProfileRow(row.name, row.index, current.active, current.matches);
+      }
+    }
+  };
+
+  const showAbsence = (message: string): void => {
+    selected = null;
+    rendered = [];
+    view = null;
+    list.style.removeProperty("padding-top");
+    list.style.removeProperty("padding-bottom");
+    list.textContent = message;
+  };
+
+  const render = (): void => {
+    list.replaceChildren();
+    const text = copy();
+    list.setAttribute("aria-label", text.initialSelection);
+    if (query !== renderedQuery) {
+      renderedQuery = query;
+      if (viewport) {
+        viewport.scrollTop = 0;
+      }
+    }
+    if (!known || known.graph.entryProfileNames.length === 0) {
+      const absence = describeAbsence(
+        state,
+        {
+          loading: text.configurationLoading,
+          unreadable: text.configurationUnreadable,
+          empty: text.pasteConfiguration,
+        },
+        (value) => value === null || value.graph.entryProfileNames.length === 0,
+      );
+      showAbsence(absence?.text ?? "");
+      return;
+    }
+    const active = known;
+    if (visible === "pending") {
+      showAbsence(text.configurationLoading);
+      return;
+    }
+    const chosen = Array.isArray(visible)
+      ? visibleNamesAmong(visible, active.graph.entryProfileNames)
+      : orderProfileNames(active.graph.entryProfileNames, order, {
+          profilesByName: active.graph.profilesByName,
+          usage,
+        });
+    const tokens = queryTokens(query);
+    const narrowed = tokens.length > 0 || tagFilter !== null;
+    const showSessions = !narrowed && deadEnd === null;
+    const linked = deadEnd?.accountId ?? null;
+    const carriesTag = (name: string): boolean =>
+      tagFilter === null ||
+      (active.graph.profilesByName[name]?.tags.includes(tagFilter) ?? false);
+    const accountScope = accountFilterOf(active.graph.profilesByName, linked);
+    const carriesAccount = (name: string): boolean =>
+      accountScope === null ||
+      active.graph.profilesByName[name]?.accountRef === accountScope;
+    const matches = new Map<string, FieldsMatch>();
+    let names: string[] = [];
+    for (const name of chosen) {
+      if (!enterableNow(active.graph, name, running)) continue;
+      if (!carriesTag(name)) continue;
+      if (!carriesAccount(name)) continue;
+      const match = matchFields(profileFields(name, active), tokens);
+      if (match === null) continue;
+      matches.set(name, match);
+      names.push(name);
+    }
+    if (tokens.length) {
+      const position = new Map(chosen.map((name, index) => [name, index]));
+      names.sort(
+        (left, right) =>
+          (matches.get(right)?.score ?? 0) - (matches.get(left)?.score ?? 0) ||
+          (position.get(left) ?? 0) - (position.get(right) ?? 0),
+      );
+    }
+    if (showSessions) names = names.filter((name) => !running.has(name));
+    let hiddenCount = 0;
+    if (!narrowed && searchOnlyTags.size) {
+      names = names.filter((name) => {
+        const profile = active.graph.profilesByName[name];
+        if (
+          !profile ||
+          (currentAccount !== null && profile.accountRef === currentAccount) ||
+          !profile.tags.some((tag) => searchOnlyTags.has(tag))
+        )
+          return true;
+        hiddenCount += 1;
+        return false;
+      });
+    }
+    const anchor = linked ?? currentAccount;
+    const groups = Array.isArray(visible)
+      ? [names]
+      : tokens.length || !anchor
+        ? [names]
+        : [
+            names.filter(
+              (name) =>
+                active.graph.profilesByName[name]?.accountRef === anchor,
+            ),
+            names.filter(
+              (name) =>
+                active.graph.profilesByName[name]?.accountRef !== anchor,
+            ),
+          ];
+    const grouped = groups
+      .map((group) =>
+        group.filter((name) => !!active.graph.profilesByName[name]),
+      )
+      .filter((group) => group.length > 0);
+    const sessionRows = showSessions ? orderedSessions() : [];
+    const heads =
+      !Array.isArray(visible) &&
+      grouped.length + (sessionRows.length ? 1 : 0) > 1;
+    names = grouped.flat();
+    rendered = [
+      ...sessionRows.map((row) => sessionKey(row.action.rowId)),
+      ...names.map(profileKey),
+    ];
+    if (!rendered.length) {
+      showAbsence(
+        hiddenCount > 0
+          ? text.hiddenUntilSearch(hiddenCount)
+          : text.noMatchingProfiles,
+      );
+      return;
+    }
+    if (selected && !rendered.includes(selected)) selected = rendered[0];
+    else if (!selected && query.trim()) selected = rendered[0];
+    const headingAt = new Map<string, string>();
+    if (heads) {
+      const titleOf = (group: string[]): string => {
+        const ref = active.graph.profilesByName[group[0]]?.accountRef;
+        return currentAccount !== null && ref === currentAccount
+          ? text.currentAccountGroup(currentAccount)
+          : text.otherAccountsGroup;
+      };
+      for (const group of grouped) headingAt.set(group[0], titleOf(group));
+    }
+    const rows: ListRow[] = [];
+    if (heads && sessionRows.length) {
+      rows.push({ kind: "heading", title: text.runningSessionsGroup });
+    }
+    for (const [index, session] of sessionRows.entries()) {
+      rows.push({
+        kind: "session",
+        key: sessionKey(session.action.rowId),
+        index,
+        session,
+      });
+    }
+    for (const [index, name] of names.entries()) {
+      const heading = headingAt.get(name);
+      if (heading !== undefined) {
+        rows.push({ kind: "heading", title: heading });
+      }
+      rows.push({
+        kind: "profile",
+        key: profileKey(name),
+        index: sessionRows.length + index,
+        name,
+      });
+    }
+    const offsets = rowOffsets(
+      rows.map((row) =>
+        row.kind === "heading" ? LIST_HEADING_HEIGHT_PX : LIST_ROW_HEIGHT_PX,
+      ),
+    );
+    const positions = new Map<string, number>();
+    for (const [position, row] of rows.entries()) {
+      if (row.kind !== "heading") {
+        positions.set(row.key, position);
+      }
+    }
+    view = { active, matches, rows, offsets, positions };
+    paint(view, windowOf(view));
+  };
+
+  viewport?.addEventListener("scroll", () => {
+    if (view === null) {
+      return;
+    }
+    const range = windowOf(view);
+    if (range.start === painted?.start && range.end === painted?.end) {
+      return;
+    }
+    const held = drawn.find(
+      (entry) => entry.button === document.activeElement,
+    )?.key;
+    paint(view, range);
+    if (held !== undefined) {
+      drawn
+        .find((entry) => entry.key === held)
+        ?.button.focus({ preventScroll: true });
+    }
+  });
+
+  return {
+    list,
+    setActive(value) {
+      known = value;
+      state = loaded(value);
+      selected = null;
+      render();
+    },
+    setUnreadable(code) {
+      state = failedRead(code);
+      render();
+    },
+    setQuery(value) {
+      query = value;
+    },
+    setOrder(value) {
+      order = value;
+    },
+    setTagRules(rules) {
+      searchOnlyTags = new Set(
+        rules
+          .filter((rule) => rule.listed === "search")
+          .map((rule) => rule.tag),
+      );
+    },
+    setTagFilter(tag) {
+      tagFilter = tag;
+    },
+    setDeadEnd(accountId, active) {
+      deadEnd = active ? { accountId } : null;
+    },
+    setCurrentAccount(account) {
+      currentAccount = account && /^[0-9]{12}$/.test(account) ? account : null;
+    },
+    setUsage(value) {
+      usage = value;
+    },
+    setVisibleProfiles(value) {
+      visible = value;
+    },
+    setHere(identitySlotKey) {
+      here = identitySlotKey;
+      render();
+    },
+    setSessions(value) {
+      if (value === null) return;
+      sessions = value;
+      running = new Set(
+        value.flatMap((session) => {
+          const name = session.profileName ?? session.entryProfileName;
+          return session.status === "active" && name ? [name] : [];
+        }),
+      );
+    },
+    moveSelection(delta) {
+      if (rendered.length === 0) return null;
+      const at = selected ? rendered.indexOf(selected) : -1;
+      const next =
+        at === -1
+          ? delta > 0
+            ? 0
+            : rendered.length - 1
+          : Math.min(Math.max(at + delta, 0), rendered.length - 1);
+      selected = rendered[next];
+      if (viewport && view) {
+        const position = view.positions.get(selected);
+        if (typeof position === "number") {
+          viewport.scrollTop = scrollTopToReveal(
+            view.offsets,
+            position,
+            viewport.scrollTop,
+            viewport.clientHeight,
+          );
+        }
+      }
+      render();
+      return `profile-row-${next}`;
+    },
+    activateSelected() {
+      const name = selectedProfile();
+      if (selected === null || !rendered.includes(selected) || name === null)
+        return false;
+      deps.onSwitch(name);
+      return true;
+    },
+    hookInput() {
+      if (!known || known.graph.entryProfileNames.length === 0) {
+        return null;
+      }
+      const active = known;
+      const entryProfileNames = active.graph.entryProfileNames;
+      const profiles = orderProfileNames(entryProfileNames, order, {
+        profilesByName: active.graph.profilesByName,
+        usage,
+      })
+        .map((name) => active.graph.profilesByName[name])
+        .filter((profile): profile is NonNullable<typeof profile> => !!profile)
+        .map(listedProfileOf);
+      const activeSessions = sessions
+        .filter((row) => row.status === "active")
+        .map((row) => ({
+          profileName: row.profileName ?? row.entryProfileName,
+          accountId: row.accountId,
+          expiresAt: row.expiresAt,
+        }));
+      const currentSession = sessions.find((row) => row.rowId === here);
+      return {
+        profiles,
+        context: {
+          current:
+            currentAccount === null && here === null
+              ? null
+              : {
+                  accountId: currentAccount,
+                  profileName:
+                    currentSession?.profileName ??
+                    currentSession?.entryProfileName ??
+                    null,
+                },
+          sessions: activeSessions,
+          enterable: entryProfileNames.filter((name) =>
+            enterableNow(active.graph, name, running),
+          ),
+        },
+      };
+    },
+    render,
+  };
+};

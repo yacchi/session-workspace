@@ -1,0 +1,1727 @@
+import type { SignedInUser } from "./domain/identity-center-authorization";
+import type { ProviderAuthSummary } from "./shared/provider-integration-messages";
+import { resolveUiLocale } from "./domain/ui-settings";
+import { browserUiLanguage } from "./infrastructure/browser-language";
+import { attachScriptHighlight } from "./application/script-editor-highlight";
+import { createScriptTypesPanel } from "./application/script-types-panel";
+import "./options.css";
+import {
+  createProviderDiagnosticsSection,
+  createProviderStatusPanel,
+} from "./application/provider-status-panel";
+import {
+  formatConfigurationDiagnostic,
+  formatStorageBytes,
+  describeProviderTerminal,
+  failureText,
+  providerCopy,
+  providerEntryDisplayName,
+  providerMessageFailureCode,
+  requestExactS3ObjectHostPermissions,
+  hasExactS3ObjectHostPermissions,
+  sendProviderMessage,
+  sendProviderMessageWithRetry,
+  type ProviderUiLocale,
+} from "./application/provider-ui";
+import { createProviderListSection } from "./application/provider-list-section";
+import { createHostAccessSection } from "./application/host-access-section";
+import { ChromeHostPermissionLedger } from "./application/host-permission-ledger";
+import {
+  ELEVATION_PROTOCOL_VERSION,
+  SESSION_DETAILS_PAGE,
+  validateResponse,
+  type ElevationRequest,
+  type Response,
+} from "./shared/messages";
+import {
+  IDENTITY_CENTER_BASE_MESSAGE,
+  validateIdentityCenterBaseResponse,
+} from "./shared/identity-center-base-messages";
+import type { IdentityCenterBase } from "./domain/console-federation";
+import {
+  MANUAL_PROVIDER_ID,
+  PROVIDER_INTEGRATION_SCHEMA_VERSION,
+  enabledProviderSources,
+  providerEntryOf,
+  type ProviderEntry,
+  type ProviderIntegrationSettings,
+} from "./domain/provider-integration";
+import {
+  ChromeStorageUiSettingsRepository,
+  watchTagRules,
+} from "./infrastructure/ui-settings-repository";
+import {
+  createThemeController,
+  prefersDarkQuery,
+} from "./application/theme-controller";
+import { createAppearanceSettingsSection } from "./application/appearance-settings-section";
+import { createConsoleSettingsSection } from "./application/console-settings-section";
+import { createSessionSettingsSection } from "./application/session-settings-section";
+import {
+  chromeSessionDetailsWindowApi,
+  createSessionDetailsOpener,
+} from "./application/session-details-window";
+import { popupCopy } from "./application/popup-localization";
+import { observeThemePreference } from "./infrastructure/theme-preference-source";
+import {
+  DEFAULT_UI_SETTINGS,
+  type TagRule,
+  type UiSettings,
+} from "./domain/ui-settings";
+import { applyTagRules } from "./domain/tag-rules";
+import {
+  providerFetchEvent,
+  redactAssistantEvent,
+  signInEvents,
+  signInFailedEvent,
+  type AssistantEvent,
+  type AssistantEventSource,
+} from "./application/assistant-event";
+import { persistUiSettingsPatch } from "./application/ui-settings-writer";
+import { ChromeSessionProviderDiagnosticsRepository } from "./infrastructure/provider-diagnostics-repository";
+import { createStateReportSection } from "./application/state-report-section";
+import { collectStateReport } from "./application/state-report";
+import { ChromeStorageSessionRegistryReader } from "./infrastructure/session-registry-repository";
+import { consoleSessionKey } from "./domain/session";
+import { ChromeStorageManualIniRepository } from "./infrastructure/manual-ini-repository";
+import { createSyncStack } from "./infrastructure/sync-stack";
+import { observeSyncChanges } from "./infrastructure/sync-change-watcher";
+import { StorageModeService } from "./application/storage-mode-service";
+import { createStorageModePanel } from "./application/storage-mode-panel";
+import { readScriptCacheStatus } from "./application/cached-source-script";
+import { ChromeStorageScriptCacheRepository } from "./infrastructure/script-cache-repository";
+import {
+  createOptionsSectionShell,
+  type OptionsSectionLabels,
+} from "./application/options-section-shell";
+import { ChromeStorageOptionsSectionRepository } from "./infrastructure/options-section-repository";
+import {
+  DEFAULT_SCRIPT_SOURCE,
+  isDefaultScriptSource,
+} from "./domain/default-script";
+import { ScriptService } from "./application/script-service";
+import { createEffectiveConfigurationSection } from "./application/effective-configuration-section";
+import {
+  createTagsSettingsSection,
+  tagCountsOf,
+} from "./application/tags-settings-section";
+import { createScriptPreviewPanel } from "./application/script-preview-panel";
+import { createScriptAiMessagePanel } from "./application/script-ai-message-panel";
+import { buildScriptAiMessage } from "./application/script-ai-message";
+import {
+  buildAgentPrompt,
+  createAgentCredentials,
+} from "./application/script-agent-bridge";
+import { createAgentSessionController } from "./application/script-agent-session";
+import {
+  clearAgentAttachment,
+  readAgentAttachment,
+  writeAgentAttachment,
+} from "./application/script-agent-attachment";
+import {
+  agentInspectReply,
+  buildAgentContextReply,
+  buildAssistantPreviewReply,
+  effectiveProfilesOf,
+  expectationFailuresReply,
+} from "./application/assistant-reply";
+import {
+  diffEffectiveConfiguration,
+  planProviders,
+  planSettings,
+  providerAccessTargets,
+  providersPlanNeedsConfirmation,
+  type AdoptResult,
+  type AgentProposal,
+  type EffectiveDelta,
+} from "./application/assistant-proposal";
+import {
+  ScriptPreview,
+  scriptPreviewSources,
+} from "./application/script-preview";
+import { ScriptInspection } from "./application/script-inspection";
+import {
+  cacheTagRules,
+  ConfigurationService,
+  inspectConfiguration,
+} from "./application/configuration-service";
+import { MAX_SCRIPT_SOURCE_BYTES } from "./domain/script";
+import {
+  buildEffectiveConfiguration,
+  profileNamesOfIni,
+  profileNamesOfSource,
+  type EffectiveConfiguration,
+  type EffectiveContribution,
+} from "./domain/effective-configuration";
+import type { Diagnostic } from "./domain/diagnostics";
+import {
+  iniProfileNames,
+  locateIniLine,
+  locateIniProfile,
+} from "./domain/ini-location";
+import { parseIni, type ParsedIni } from "./domain/ini";
+import { refreshDerivedProviders } from "./domain/derived-identity-center-providers";
+import type { WorkflowGraph } from "./domain/configuration";
+import { ChromeStorageConfigurationRepository } from "./infrastructure/storage-repository";
+import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
+import {
+  ChromeStorageProfileUsageRepository,
+  PROFILE_USAGE_STORAGE_KEY,
+} from "./infrastructure/profile-usage-repository";
+import { SandboxScriptAdapter } from "./infrastructure/sandbox-script-adapter";
+import { SandboxFrame } from "./infrastructure/sandbox-frame";
+
+const root = document.querySelector("main");
+if (!root) throw new Error("Options root missing");
+
+const theme = createThemeController({
+  root: document.documentElement,
+  media: prefersDarkQuery(),
+});
+
+let locale: ProviderUiLocale = "en";
+const copy = () => providerCopy(locale);
+
+const header = document.createElement("header");
+header.className = "options-header";
+const heading = document.createElement("h1");
+const intro = document.createElement("p");
+intro.className = "options-intro";
+header.append(heading, intro);
+root.append(header);
+
+const sectionLabels = (): OptionsSectionLabels => {
+  const text = copy();
+  return {
+    menu: text.optionsMenu,
+    proposalMark: text.optionsProposalMark,
+    sections: {
+      appearance: text.sectionAppearance,
+      session: text.sectionSession,
+      providers: text.sectionProvider,
+      manual: text.sectionManual,
+      script: text.sectionScript,
+      assistant: text.sectionAssistant,
+      effective: text.sectionEffective,
+      tags: text.sectionTags,
+      storage: text.sectionStorage,
+      diagnostics: text.diagnosticsTitle,
+    },
+  };
+};
+const rememberedSection = new ChromeStorageOptionsSectionRepository();
+const shell = createOptionsSectionShell({
+  labels: sectionLabels(),
+  onSelect: (section) => {
+    void rememberedSection.write(section);
+    if (section === "script") scriptTypes.remeasure();
+    if (section === "tags") void tags.refresh();
+  },
+});
+root.append(shell.element);
+if (__ARW_DEV_SURFACE__) {
+  void (async () => {
+    const { createDevSurface } = await import("./application/dev-surface");
+    document.body.append(
+      createDevSurface({
+        document,
+        setRecordings: async (recordings) => {
+          if (recordings === null)
+            await chrome.storage.session.remove("dev.recordings");
+          else
+            await chrome.storage.session.set({ "dev.recordings": recordings });
+        },
+        startDirectSwitch: async (targetProfileName) => {
+          const asked = await chrome.windows
+            .getCurrent()
+            .then((window) => window.id ?? null)
+            .catch(() => null);
+          if (asked === null) return { ok: false, code: "UNSUPPORTED_SENDER" };
+          return new Promise((resolve) => {
+            chrome.runtime.sendMessage(
+              {
+                protocolVersion: ELEVATION_PROTOCOL_VERSION,
+                requestId: `dev-${Date.now()}`,
+                windowId: asked,
+                type: "START_DIRECT_SWITCH",
+                payload: { targetProfileName },
+              } satisfies ElevationRequest,
+              (response: { ok?: boolean; code?: string } | undefined) =>
+                resolve({
+                  ok: response?.ok === true,
+                  code: response?.code,
+                }),
+            );
+          });
+        },
+      }).element,
+    );
+  })();
+}
+
+const appearance = createAppearanceSettingsSection({
+  locale,
+  theme: theme.preference(),
+  onThemeChange: (preference) => {
+    theme.set(preference);
+    void persistUiSettings({ theme: preference });
+  },
+  onLocaleChange: (next) => {
+    locale = resolveUiLocale(next, browserUiLanguage());
+    applyLocale();
+    void persistUiSettings({ locale: next });
+  },
+});
+shell.panelOf("appearance").append(appearance.element);
+
+const session = createSessionSettingsSection({
+  locale,
+  lifecycleAutomationEnabled: DEFAULT_UI_SETTINGS.lifecycleAutomationEnabled,
+  renewBeforeMinutes: DEFAULT_UI_SETTINGS.renewBeforeMinutes,
+  sameAccountSwitching: DEFAULT_UI_SETTINGS.sameAccountSwitching,
+  sameAccountEntry: DEFAULT_UI_SETTINGS.sameAccountEntry,
+  onLifecycleAutomationChange: (enabled) => {
+    void persistUiSettings({ lifecycleAutomationEnabled: enabled });
+  },
+  onSameAccountSwitchingChange: (enabled) => {
+    void persistUiSettings({ sameAccountSwitching: enabled });
+  },
+  onSameAccountEntryChange: (entry) => {
+    void persistUiSettings({ sameAccountEntry: entry });
+  },
+  onRenewBeforeMinutesChange: (minutes) => {
+    void persistUiSettings({ renewBeforeMinutes: minutes });
+  },
+});
+shell.panelOf("session").append(session.element);
+const openSessionDetails = createSessionDetailsOpener(
+  chromeSessionDetailsWindowApi,
+  chrome.runtime.getURL(SESSION_DETAILS_PAGE),
+);
+const sessionDetails = document.createElement("button");
+sessionDetails.type = "button";
+sessionDetails.id = "options-session-details";
+sessionDetails.className = "options-session-details";
+sessionDetails.addEventListener("click", () => {
+  void openSessionDetails().catch(() => undefined);
+});
+shell.panelOf("session").append(sessionDetails);
+
+const consoleSettings = createConsoleSettingsSection({
+  locale,
+  consoleEnhancements: DEFAULT_UI_SETTINGS.consoleEnhancements,
+  renewalNoticeSeconds: DEFAULT_UI_SETTINGS.renewalNoticeSeconds,
+  onConsoleEnhancementsChange: (value) => {
+    void persistUiSettings({ consoleEnhancements: value });
+  },
+  onRenewalNoticeSecondsChange: (seconds) => {
+    void persistUiSettings({ renewalNoticeSeconds: seconds });
+  },
+});
+const hostAccess = createHostAccessSection({
+  locale,
+  ledger: new ChromeHostPermissionLedger(),
+});
+shell.panelOf("appearance").append(consoleSettings.element);
+shell.panelOf("appearance").append(hostAccess.element);
+void hostAccess.refresh();
+
+const providerList = createProviderListSection({
+  locale,
+  onAutoRefreshIntervalChange: (minutes) => {
+    void persistUiSettings({ autoRefreshIntervalMinutes: minutes });
+  },
+  onSave: async (providers) => {
+    const saved = await saveProviders(providers);
+    if (saved !== null) void announce({ type: "saved", item: "providers" });
+    return saved;
+  },
+  onSelect: (providerId) => {
+    panel.selectProvider(providerId);
+  },
+  onConnect: () => {
+    void panel.connect();
+  },
+  onDisconnect: () => {
+    void panel.disconnect();
+  },
+  onRefreshProvider: async (providerId) => {
+    panel.selectProvider(providerId);
+    const outcome = await panel.refreshProvider(providerId);
+    void announceFetch(providerId, outcome.ok, outcome.code, "user");
+    return outcome;
+  },
+  onRefreshSettled: () => panel.settle(),
+  onRetryLoad: () => {
+    void panel.load();
+  },
+});
+shell.panelOf("providers").append(providerList.element);
+
+const panelHost = document.createElement("div");
+providerList.element.append(panelHost);
+
+interface Field {
+  caption: HTMLSpanElement;
+  help: HTMLParagraphElement;
+  error: HTMLParagraphElement;
+}
+const fields = new Map<HTMLElement, Field>();
+const field = (id: string, control: HTMLTextAreaElement): HTMLDivElement => {
+  control.id = id;
+  const wrapper = document.createElement("div");
+  wrapper.className = "options-field";
+  const label = document.createElement("label");
+  label.htmlFor = id;
+  const caption = document.createElement("span");
+  label.append(caption, control);
+  const help = document.createElement("p");
+  help.id = `${id}-help`;
+  help.className = "field-help";
+  const error = document.createElement("p");
+  error.id = `${id}-error`;
+  error.className = "field-error";
+  error.setAttribute("role", "alert");
+  control.setAttribute("aria-describedby", `${help.id} ${error.id}`);
+  wrapper.append(label, help, error);
+  fields.set(control, { caption, help, error });
+  return wrapper;
+};
+const showFieldError = (control: HTMLElement, message: string | null): void => {
+  const entry = fields.get(control);
+  if (!entry) return;
+  entry.error.textContent = message ?? "";
+  if (message) control.setAttribute("aria-invalid", "true");
+  else control.removeAttribute("aria-invalid");
+};
+
+const scriptSection = document.createElement("section");
+scriptSection.className = "options-section";
+scriptSection.setAttribute("aria-labelledby", "options-script-title");
+const scriptTitle = document.createElement("h2");
+scriptTitle.id = "options-script-title";
+scriptSection.append(scriptTitle);
+const scriptNotice = document.createElement("p");
+scriptNotice.id = "options-script-notice";
+scriptNotice.className = "field-help";
+const scriptNoticeText = document.createElement("span");
+scriptNotice.append(scriptNoticeText);
+scriptSection.append(scriptNotice);
+let lastPreview: {
+  attempted: string;
+  result: Awaited<ReturnType<ScriptPreview["run"]>>;
+} | null = null;
+const assistantEntry = document.createElement("button");
+assistantEntry.id = "options-script-assistant";
+assistantEntry.type = "button";
+assistantEntry.addEventListener("click", () => {
+  aiMessagePanel.setTarget("script");
+  shell.select("assistant");
+});
+scriptNotice.append(assistantEntry);
+let proposalPending = false;
+let requestPending = false;
+const paintAssistantMark = (): void =>
+  shell.setMark("assistant", proposalPending || requestPending);
+
+const aiMessagePanel = createScriptAiMessagePanel({
+  locale,
+  writeText: (message) => navigator.clipboard.writeText(message),
+  build: async (includeValues) => {
+    const input = await readScriptInput().catch(() => null);
+    const failed =
+      lastPreview !== null && !lastPreview.result.ok ? lastPreview : null;
+    return buildScriptAiMessage({
+      includeValues,
+      browserLanguage: chrome.i18n.getUILanguage(),
+      currentScript: scriptEditor.value,
+      diagnostic:
+        failed && !failed.result.ok
+          ? {
+              code: failed.result.code,
+              detail: failed.result.detail,
+              forCurrentScript: failed.attempted === scriptEditor.value,
+            }
+          : null,
+      input,
+    });
+  },
+  current: {
+    manualIni: () => iniEditor.value,
+    script: () => scriptEditor.value,
+  },
+  gates: {
+    providers: (text) => requestProviderAccess(text),
+  },
+  agentGates: {
+    providers: (text) => checkProviderAccess(text),
+  },
+  agentAdopters: {
+    providers: (text) => adoptProviders(text, true),
+  },
+  onEvent: (event) => {
+    void announce(event);
+  },
+  onProposalChange: (change) => {
+    proposalPending = change === "arrived";
+    paintAssistantMark();
+  },
+  onRequestChange: (pending) => {
+    requestPending = pending;
+    paintAssistantMark();
+  },
+  onSignIn: (providerId) => {
+    panel.selectProvider(providerId);
+    void panel.connect();
+  },
+  adopters: {
+    manualIni: async (rawIni) => {
+      const result = await activateManualConfiguration(rawIni);
+      await refreshEffective();
+      return result;
+    },
+    settings: async (text) => {
+      const current = await uiSettings.read();
+      const plan = planSettings(text, current.settings);
+      if (!plan.ok) return { ok: false, reason: plan.code };
+      if (!(await persistUiSettingsPatch(uiSettings, plan.patch)))
+        return { ok: false, reason: "SETTINGS_WRITE_FAILED" };
+      reflectUiSettings((await uiSettings.read()).settings);
+      return { ok: true };
+    },
+    providers: (text) => adoptProviders(text, false),
+    script: async (source) => {
+      const result = await saveScript(source);
+      if (result.ok) {
+        fillScriptEditor(source);
+        void previewPanel.run();
+      }
+      await Promise.allSettled([diagnostics.refresh(), refreshEffective()]);
+      return result;
+    },
+  },
+  agent: {
+    start: async (target) => {
+      const credentials = createAgentCredentials();
+      await navigator.clipboard.writeText(
+        buildAgentPrompt({
+          target,
+          browserLanguage: chrome.i18n.getUILanguage(),
+          config: {
+            ...credentials,
+            origin: `chrome-extension://${chrome.runtime.id}`,
+          },
+        }),
+      );
+      agentSession.start(credentials);
+    },
+    stop: () => agentSession.stop(),
+    resume: () => agentSession.resume(),
+  },
+});
+shell.panelOf("assistant").append(aiMessagePanel.element);
+const scriptSaveHint = document.createElement("p");
+scriptSaveHint.id = "options-script-save-hint";
+scriptSaveHint.className = "field-help";
+const scriptDirty = document.createElement("p");
+scriptDirty.id = "options-script-dirty";
+scriptDirty.className = "field-help options-unsaved";
+scriptDirty.hidden = true;
+let installedScriptSource: string | null = null;
+let previewedSource: string | null = null;
+const renderScriptSaveable = (): void => {
+  const text = copy();
+  const ready =
+    previewedSource !== null && previewedSource === scriptEditor.value;
+  saveScriptButton.disabled = !ready;
+  scriptSaveHint.hidden = ready;
+  scriptSaveHint.textContent = text.scriptSaveNeedsTrial;
+};
+
+const renderScriptDirty = (): void => {
+  scriptDirty.textContent = copy().scriptUnsaved;
+  scriptDirty.hidden =
+    installedScriptSource === null ||
+    scriptEditor.value === installedScriptSource;
+};
+
+const scriptEditor = document.createElement("textarea");
+scriptEditor.rows = 18;
+scriptEditor.spellcheck = false;
+const scriptEditorField = field("provider-script", scriptEditor);
+scriptEditorField.className = "options-field";
+const scriptWorkbench = document.createElement("div");
+scriptWorkbench.className = "script-workbench";
+const scriptTypes = createScriptTypesPanel({
+  locale,
+});
+scriptWorkbench.append(scriptEditorField, scriptTypes.element);
+scriptSection.append(scriptWorkbench);
+const scriptSize = document.createElement("span");
+scriptSize.id = "provider-script-size";
+scriptSize.className = "script-size";
+const scriptCaptionLabel = document.createElement("span");
+{
+  const scriptField = fields.get(scriptEditor);
+  scriptField?.caption.classList.add("script-caption");
+  scriptField?.caption.append(scriptCaptionLabel, scriptSize);
+}
+
+const renderScriptSize = (): void => {
+  const bytes = new TextEncoder().encode(scriptEditor.value).byteLength;
+  scriptSize.textContent = copy().scriptSize(
+    formatStorageBytes(bytes),
+    formatStorageBytes(MAX_SCRIPT_SOURCE_BYTES),
+    Math.min(999, Math.round((bytes / MAX_SCRIPT_SOURCE_BYTES) * 100)),
+  );
+  scriptSize.classList.toggle(
+    "script-size-over",
+    bytes > MAX_SCRIPT_SOURCE_BYTES,
+  );
+};
+scriptEditor.addEventListener("input", () => {
+  renderScriptSize();
+  renderScriptDirty();
+  renderScriptSaveable();
+  aiMessagePanel.refreshProposal();
+});
+const scriptHighlight = attachScriptHighlight(scriptEditor);
+{
+  const frame = scriptEditor.parentElement;
+  if (frame) scriptTypes.followHeightOf(frame);
+}
+const fillScriptEditor = (source: string): void => {
+  scriptEditor.value = source;
+  renderScriptSize();
+  renderScriptDirty();
+  scriptHighlight.refresh();
+  aiMessagePanel.refreshProposal();
+};
+const scriptActions = document.createElement("div");
+scriptActions.className = "options-actions";
+const saveScriptButton = document.createElement("button");
+saveScriptButton.id = "provider-script-save";
+saveScriptButton.type = "button";
+const restoreScriptButton = document.createElement("button");
+restoreScriptButton.id = "provider-script-restore";
+restoreScriptButton.type = "button";
+restoreScriptButton.addEventListener("click", () => {
+  if (
+    scriptEditor.value.trim().length > 0 &&
+    !isDefaultScriptSource(scriptEditor.value) &&
+    !window.confirm(copy().scriptRestoreConfirm)
+  )
+    return;
+  fillScriptEditor(DEFAULT_SCRIPT_SOURCE);
+  renderScriptSize();
+  setScriptStatus(copy().scriptIsDefault);
+  scriptEditor.focus();
+});
+scriptActions.append(saveScriptButton, restoreScriptButton);
+scriptSection.append(scriptActions);
+scriptSection.append(scriptSaveHint);
+scriptSection.append(scriptDirty);
+const scriptStatus = document.createElement("p");
+scriptStatus.id = "options-script-status";
+scriptStatus.className = "options-status";
+scriptStatus.setAttribute("role", "status");
+scriptStatus.setAttribute("aria-live", "polite");
+scriptSection.append(scriptStatus);
+const setScriptStatus = (text: string, alert = false): void => {
+  scriptStatus.textContent = text;
+  scriptStatus.setAttribute("role", alert ? "alert" : "status");
+};
+const scriptPreviewHost = document.createElement("div");
+scriptSection.append(scriptPreviewHost);
+
+shell.panelOf("script").append(scriptSection);
+
+const manual = document.createElement("section");
+manual.className = "options-section";
+manual.setAttribute("aria-labelledby", "options-manual-title");
+const manualTitle = document.createElement("h2");
+manualTitle.id = "options-manual-title";
+manual.append(manualTitle);
+const manualHelp = document.createElement("p");
+manualHelp.id = "ini-help";
+manualHelp.className = "field-help";
+manual.append(manualHelp);
+const manualLabel = document.createElement("label");
+manualLabel.htmlFor = "ini";
+manual.append(manualLabel);
+const iniEditor = document.createElement("textarea");
+iniEditor.id = "ini";
+iniEditor.rows = 14;
+iniEditor.className = "options-editor";
+iniEditor.spellcheck = false;
+iniEditor.setAttribute("aria-describedby", "ini-help ini-status");
+manual.append(iniEditor);
+const manualStatus = document.createElement("p");
+manualStatus.id = "ini-status";
+manualStatus.setAttribute("role", "status");
+manualStatus.setAttribute("aria-live", "polite");
+manual.append(manualStatus);
+const manualDiagnostics = document.createElement("ul");
+manualDiagnostics.id = "ini-diagnostics";
+manualDiagnostics.className = "diagnostics-log manual-diagnostics";
+manualDiagnostics.setAttribute("aria-live", "polite");
+manual.append(manualDiagnostics);
+const renderManualDiagnostics = (items: readonly Diagnostic[]): void => {
+  const text = iniEditor.value;
+  const declared = new Set(iniProfileNames(text));
+  const mine = items.filter(
+    (item) => item.profile !== undefined && declared.has(item.profile),
+  );
+  manualDiagnostics.replaceChildren(
+    ...mine.map((item) => {
+      const entry = document.createElement("li");
+      const where =
+        item.line === undefined
+          ? locateIniProfile(text, item.profile ?? "", item.key)
+          : locateIniLine(text, item.line);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "manual-diagnostic";
+      button.textContent = where
+        ? `${copy().manualDiagnosticLine(String(where.line))} ${formatConfigurationDiagnostic(locale, item)}`
+        : formatConfigurationDiagnostic(locale, item);
+      button.disabled = where === null;
+      if (where)
+        button.addEventListener("click", () => {
+          iniEditor.focus();
+          iniEditor.setSelectionRange(where.start, where.end);
+          const lineHeight =
+            iniEditor.scrollHeight / (text.split("\n").length || 1);
+          iniEditor.scrollTop = Math.max(0, (where.line - 3) * lineHeight);
+        });
+      entry.append(button);
+      return entry;
+    }),
+  );
+};
+const manualActions = document.createElement("div");
+manualActions.className = "options-actions";
+const activateConfiguration = document.createElement("button");
+activateConfiguration.id = "config-activate";
+activateConfiguration.type = "button";
+manualActions.append(activateConfiguration);
+manual.append(manualActions);
+shell.panelOf("manual").append(manual);
+iniEditor.addEventListener("input", () => {
+  aiMessagePanel.refreshProposal();
+});
+
+const syncStack = createSyncStack();
+const manualIniStore = new ChromeStorageManualIniRepository(syncStack.area);
+const storageModes = new StorageModeService(
+  syncStack.local,
+  syncStack.store,
+  syncStack.modes,
+  new ChromeSessionProviderDiagnosticsRepository(),
+);
+const sandboxFrame = new SandboxFrame();
+const scriptStore = new ChromeStorageScriptRepository(syncStack.area);
+const configurationUiSettings = new ChromeStorageUiSettingsRepository(
+  syncStack.area,
+);
+const tagRulesCache = cacheTagRules(
+  async () => (await configurationUiSettings.read()).settings.tagRules,
+);
+const configurationService = new ConfigurationService(
+  new ChromeStorageConfigurationRepository(),
+  tagRulesCache.read,
+);
+const scriptExecutor = new SandboxScriptAdapter(
+  window,
+  sandboxFrame,
+  undefined,
+  undefined,
+  new ChromeSessionProviderDiagnosticsRepository(),
+);
+const scriptService = new ScriptService(
+  configurationService,
+  scriptStore,
+  scriptExecutor,
+);
+
+const scriptCache = new ChromeStorageScriptCacheRepository();
+const profileUsageStore = new ChromeStorageProfileUsageRepository();
+const storagePanel = createStorageModePanel({
+  locale,
+  loadBudget: () => storageModes.budget(),
+  onSwitch: (mode) => storageModes.switchTo(mode),
+  loadScriptCache: () =>
+    readScriptCacheStatus(scriptCache, enabledProviderSources(latestSettings)),
+});
+shell.panelOf("storage").append(storagePanel.element);
+
+const diagnostics = createProviderDiagnosticsSection({ locale });
+shell.panelOf("diagnostics").append(diagnostics.element);
+
+const stateReport = createStateReportSection({
+  locale,
+  collect: () =>
+    collectStateReport({
+      local: chrome.storage.local,
+      session: chrome.storage.session,
+      product: {
+        version: chrome.runtime.getManifest().version,
+        revision: __ARW_PRODUCT_REVISION__,
+        commit: __ARW_VCS_REVISION__,
+        modified: __ARW_VCS_MODIFIED__,
+      },
+      now: Date.now,
+      inspectStore: new ChromeStorageSessionRegistryReader(),
+      providers: async () => {
+        try {
+          const response = await sendProviderMessageWithRetry({
+            protocolVersion: 1,
+            requestId: crypto.randomUUID(),
+            type: "GET_PROVIDER_STATUS",
+            payload: {},
+          });
+          if (!response) return null;
+          const settings = response.settings?.providers ?? [];
+          const auths = response.auths ?? [];
+          const refreshes = response.refreshes ?? [];
+          return settings.map((provider) => {
+            const auth = auths.find((item) => item.providerId === provider.id);
+            const refresh = refreshes.find(
+              (item) => item.providerId === provider.id,
+            );
+            return {
+              id: provider.id,
+              name: provider.name,
+              kind: provider.kind,
+              enabled: provider.enabled,
+              method: auth?.method ?? null,
+              authState: auth?.authState ?? null,
+              originsGranted: auth?.originsGranted ?? null,
+              expiresAt: auth?.expiresAt ?? null,
+              phase: auth?.phase ?? null,
+              failureCode: auth?.failureCode ?? null,
+              fetch: refresh
+                ? {
+                    lastAttemptAt: refresh.lastAttemptAt,
+                    lastOutcome: refresh.lastOutcome,
+                    lastSuccessAt: refresh.lastSuccessAt,
+                    lastFailureCode: refresh.lastFailureCode,
+                  }
+                : null,
+            };
+          });
+        } catch {
+          return null;
+        }
+      },
+      tabs: async () => {
+        const all = await chrome.tabs.query({}).catch(() => []);
+        const groups = new Map<number, string>();
+        for (const group of await chrome.tabGroups
+          .query({})
+          .catch(() => [] as chrome.tabGroups.TabGroup[]))
+          if (group.title) groups.set(group.id, group.title);
+        const here = await chrome.storage.session
+          .get("session.lastConsoleSlot")
+          .then((value) => value["session.lastConsoleSlot"])
+          .catch(() => undefined);
+        return {
+          open: all.length,
+          here: typeof here === "string" ? here : null,
+          console: all.flatMap((tab) => {
+            const slot =
+              typeof tab.url === "string" ? consoleSessionKey(tab.url) : null;
+            return typeof tab.id === "number" && slot !== null
+              ? [
+                  {
+                    id: tab.id,
+                    slot,
+                    group: groups.get(tab.groupId ?? -1) ?? null,
+                  },
+                ]
+              : [];
+          }),
+        };
+      },
+    }),
+  writeClipboard: (value) => navigator.clipboard.writeText(value),
+  whenTheReaderReturns: (comeBack) => {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") comeBack();
+    });
+    window.addEventListener("focus", () => comeBack());
+  },
+  saveFile: (name, value) => {
+    const url = URL.createObjectURL(
+      new Blob([value], { type: "text/plain;charset=utf-8" }),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = name;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  },
+});
+shell.panelOf("diagnostics").append(stateReport.element);
+
+const effectiveContributions = async (
+  graph: WorkflowGraph | null,
+  proposedManualIni?: string | null,
+): Promise<EffectiveContribution[]> => {
+  const contributions: EffectiveContribution[] = [];
+  const manualIni =
+    proposedManualIni === undefined
+      ? await manualIniStore.read()
+      : proposedManualIni;
+  if (manualIni)
+    contributions.push({
+      sourceId: MANUAL_PROVIDER_ID,
+      kind: "manual",
+      profileNames: profileNamesOfIni(manualIni),
+    });
+  for (const source of await scriptCache.readSources(
+    enabledProviderSources(latestSettings),
+  ))
+    contributions.push({
+      sourceId: source.providerId,
+      kind: "provider",
+      profileNames: profileNamesOfIni(source.sourceText),
+    });
+  const known = new Set(
+    (latestSettings?.providers ?? []).map((provider) => provider.id),
+  );
+  const declared = new Map<string, string[]>();
+  for (const profile of Object.values(graph?.profilesByName ?? {})) {
+    const sourceId = profile.arwSource;
+    if (sourceId === null || !known.has(sourceId)) continue;
+    declared.set(sourceId, [
+      ...(declared.get(sourceId) ?? []),
+      profile.profileName,
+    ]);
+  }
+  for (const [sourceId, profileNames] of declared)
+    contributions.push({ sourceId, kind: "provider", profileNames });
+  return contributions;
+};
+
+const rejectionDiagnostics = async (): Promise<Diagnostic[]> => {
+  try {
+    const response = await sendProviderMessage({
+      protocolVersion: 1,
+      requestId: crypto.randomUUID(),
+      type: "GET_PROVIDER_DIAGNOSTICS",
+      payload: {},
+    });
+    return response?.configurationDiagnostics ?? [];
+  } catch {
+    return [];
+  }
+};
+
+const projectConfiguration = async (
+  graph: WorkflowGraph | null,
+  revision: number | null,
+  manualIni?: string | null,
+  tagRules?: readonly TagRule[],
+): Promise<EffectiveConfiguration> =>
+  buildEffectiveConfiguration({
+    graph:
+      graph &&
+      (tagRules
+        ? applyTagRules(graph, tagRules)
+        : await configurationService.applyTagRules(graph)),
+    revision,
+    contributions: await effectiveContributions(graph, manualIni),
+    rejections: await rejectionDiagnostics(),
+    usage: await profileUsageStore.read(),
+  });
+
+const sourceLabel = (sourceId: string): string => {
+  const text = copy();
+  if (sourceId === MANUAL_PROVIDER_ID) return text.effectiveOriginManual;
+  const entry = latestSettings
+    ? providerEntryOf(latestSettings, sourceId)
+    : null;
+  return entry
+    ? providerEntryDisplayName(text, entry)
+    : text.effectiveOriginUnknown(sourceId);
+};
+
+const effective = createEffectiveConfigurationSection({
+  locale,
+  sourceLabel,
+  load: async () => {
+    const active = await configurationService.getActive();
+    return projectConfiguration(
+      active?.graph ?? null,
+      active?.revision ?? null,
+    );
+  },
+  columns: DEFAULT_UI_SETTINGS.effectiveColumns,
+  onColumnsChange: (columns) => {
+    void persistUiSettings({ effectiveColumns: columns });
+  },
+});
+shell.panelOf("effective").append(effective.element);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !(PROFILE_USAGE_STORAGE_KEY in changes)) return;
+  void effective.refresh();
+});
+watchTagRules((rules) => {
+  tagRulesCache.set(rules);
+  void effective.refresh();
+});
+
+const tags = createTagsSettingsSection({
+  locale,
+  rules: DEFAULT_UI_SETTINGS.tagRules,
+  loadTags: async () =>
+    tagCountsOf(
+      Object.values(
+        (await configurationService.getActive())?.graph.profilesByName ?? {},
+      ),
+    ),
+  onRulesChange: (rules) => {
+    tagRulesCache.set(rules);
+    void effective.refresh();
+    void persistUiSettings({ tagRules: rules });
+  },
+});
+shell.panelOf("tags").append(tags.element);
+
+const refreshEffective = async (): Promise<void> => {
+  await Promise.allSettled([effective.refresh(), tags.refresh()]);
+};
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !("configuration.active" in changes)) return;
+  void refreshEffective();
+});
+
+const scriptSourcesWith = (manualIni?: string | null) =>
+  scriptPreviewSources({
+    repository: scriptCache,
+    providerSources: async () => enabledProviderSources(latestSettings),
+    savedManualIni: () => manualIniStore.read(),
+    previousIni: async () =>
+      (await configurationService.getActive())?.rawIni ?? "",
+    manualIni,
+  });
+const readScriptInput = (manualIni?: string | null) =>
+  scriptSourcesWith(manualIni).read();
+const scriptPreview = new ScriptPreview(scriptExecutor, scriptSourcesWith());
+const scriptInspection = new ScriptInspection(
+  scriptExecutor,
+  scriptSourcesWith(),
+);
+const previewPanel = createScriptPreviewPanel({
+  locale,
+  sourceLabel,
+  run: async () => {
+    const attempted = scriptEditor.value;
+    lastPreview = {
+      attempted,
+      result: {
+        ok: false,
+        code: "SCRIPT_SANDBOX_UNAVAILABLE",
+        detail: null,
+      },
+    };
+    const result = await scriptPreview.run(attempted);
+    previewedSource = result.ok ? attempted : null;
+    renderScriptSaveable();
+    const view = result.ok
+      ? await projectConfiguration(result.graph, null)
+      : null;
+    lastPreview = { attempted, result };
+    return { result, view };
+  },
+});
+scriptActions.prepend(previewPanel.runButton);
+scriptPreviewHost.append(previewPanel.element);
+
+const effectiveDeltaOf = async (
+  graph: WorkflowGraph,
+  manualIni: string | undefined,
+  tagRules?: readonly TagRule[],
+): Promise<EffectiveDelta | null> => {
+  try {
+    const active = await configurationService.getActive();
+    const [before, after] = await Promise.all([
+      projectConfiguration(active?.graph ?? null, active?.revision ?? null),
+      projectConfiguration(graph, null, manualIni, tagRules),
+    ]);
+    return diffEffectiveConfiguration(before, after);
+  } catch {
+    return null;
+  }
+};
+
+let latestAuths: readonly ProviderAuthSummary[] = [];
+
+const providerSignedInContext = (): Record<string, SignedInUser | null> =>
+  Object.fromEntries(
+    latestAuths.flatMap((auth) =>
+      auth.providerId !== null && auth.method === "identity-center"
+        ? [[auth.providerId, auth.signedIn ?? null]]
+        : [],
+    ),
+  );
+
+const currentProviderEntries = (): ProviderEntry[] | null =>
+  latestSettings === null ? null : latestSettings.providers;
+
+const readSignedIn = (): Promise<IdentityCenterBase | null> =>
+  new Promise((resolve) => {
+    const requestId = crypto.randomUUID();
+    chrome.runtime.sendMessage(
+      { protocolVersion: 1, requestId, type: IDENTITY_CENTER_BASE_MESSAGE },
+      (raw: unknown) => {
+        const response = chrome.runtime.lastError
+          ? null
+          : validateIdentityCenterBaseResponse(raw, requestId);
+        resolve(response?.ok === true ? response.base : null);
+      },
+    );
+  });
+
+const evaluateProposal = async (proposal: AgentProposal) => {
+  const manualIni =
+    proposal.manualIni === undefined
+      ? null
+      : inspectConfiguration(proposal.manualIni, "strict");
+  const settings =
+    proposal.settings === undefined
+      ? null
+      : planSettings(proposal.settings, (await uiSettings.read()).settings);
+  const providers =
+    proposal.providers === undefined
+      ? null
+      : planProviders(proposal.providers, currentProviderEntries());
+  const script =
+    proposal.script ??
+    (await scriptStore.read())?.source ??
+    DEFAULT_SCRIPT_SOURCE;
+  const scriptResult = await new ScriptPreview(
+    scriptExecutor,
+    scriptSourcesWith(proposal.manualIni),
+  ).run(script);
+  const delta = scriptResult.ok
+    ? await effectiveDeltaOf(
+        scriptResult.graph,
+        proposal.manualIni,
+        settings?.ok ? settings.next.tagRules : undefined,
+      )
+    : null;
+  return {
+    manualIni,
+    settings,
+    providers,
+    script: scriptResult,
+    delta,
+  };
+};
+
+const agentSession = createAgentSessionController({
+  handlers: {
+    context: async () => {
+      const includeValues = aiMessagePanel.includeValues();
+      const active = await configurationService.getActive().catch(() => null);
+      return buildAgentContextReply({
+        script: scriptEditor.value,
+        input: await readScriptInput().catch(() => null),
+        manualIni: iniEditor.value,
+        settings: (await uiSettings.read()).settings,
+        providers: currentProviderEntries(),
+        effective: await projectConfiguration(
+          active?.graph ?? null,
+          active?.revision ?? null,
+        ).catch(() => null),
+        signedIn: await readSignedIn().catch(() => null),
+        providerSignedIn: providerSignedInContext(),
+        includeValues,
+      });
+    },
+    inspect: async (script) =>
+      agentInspectReply({
+        includeValues: aiMessagePanel.includeValues(),
+        run: async () => {
+          const active = await configurationService.getActive();
+          return scriptInspection.run(
+            script,
+            effectiveProfilesOf(
+              await projectConfiguration(
+                active?.graph ?? null,
+                active?.revision ?? null,
+              ),
+            ),
+          );
+        },
+      }),
+    preview: async (proposal) => {
+      const evaluated = await evaluateProposal(proposal);
+      return buildAssistantPreviewReply({
+        proposal,
+        includeValues: aiMessagePanel.includeValues(),
+        ...evaluated,
+      });
+    },
+    apply: async (proposal) => {
+      const evaluated = await evaluateProposal(proposal).catch(() => null);
+      return aiMessagePanel.applyByAgent({
+        proposal,
+        delta: evaluated?.delta ?? null,
+        settings: evaluated?.settings ?? null,
+        providers: evaluated?.providers ?? null,
+      });
+    },
+    refresh: async (providerId) => {
+      const entries = currentProviderEntries() ?? [];
+      const targets =
+        providerId === null
+          ? entries.filter((entry) => entry.enabled)
+          : entries.filter((entry) => entry.id === providerId);
+      if (providerId !== null && targets.length === 0)
+        return { kind: "refresh", ok: false, code: "PROVIDER_NOT_FOUND" };
+      const providers = [];
+      for (const entry of targets) {
+        const outcome = await panel.refreshProvider(entry.id);
+        const profileCount = outcome.ok
+          ? await providerProfileCount(entry.id)
+          : undefined;
+        providers.push({
+          providerId: entry.id,
+          ok: outcome.ok,
+          ...(profileCount === undefined ? {} : { profileCount }),
+          ...(outcome.code === null ? {} : { code: outcome.code }),
+          ...(outcome.code === "AUTH_FAILED"
+            ? { signInRequired: true, askedUser: true }
+            : {}),
+        });
+        if (outcome.code === "AUTH_FAILED")
+          aiMessagePanel.requestSignIn({
+            providerId: entry.id,
+            name: entry.name,
+          });
+        else if (outcome.ok) aiMessagePanel.clearSignIn(entry.id);
+        await announceFetch(entry.id, outcome.ok, outcome.code, "ai");
+      }
+      await panel.settle();
+      aiMessagePanel.noteAgentActivity(
+        copy().aiAgentRefreshed(
+          providers.filter((result) => result.ok).length,
+          providers.length,
+        ),
+      );
+      const expectations = expectationFailuresReply(
+        await expectationFailuresOfCache(),
+        aiMessagePanel.includeValues(),
+      );
+      return {
+        kind: "refresh",
+        ok: true,
+        providers,
+        ...(expectations === null ? {} : { expectations }),
+      };
+    },
+  },
+  onState: (state) => {
+    aiMessagePanel.setAgentState(state);
+    if (
+      state.phase === "ended" &&
+      (state.reason === "stopped" || state.reason === "expired")
+    )
+      void clearAgentAttachment(chrome.storage.session);
+  },
+  onAttachment: (attachment) => {
+    void writeAgentAttachment(chrome.storage.session, attachment);
+  },
+  onConnectionLost: () => aiMessagePanel.revokeDelegation(),
+});
+
+const announce = (event: AssistantEvent): Promise<void> =>
+  agentSession.notify(
+    redactAssistantEvent(event, aiMessagePanel.includeValues()),
+  );
+
+void readAgentAttachment(chrome.storage.session, Date.now()).then(
+  (attachment) => {
+    if (attachment === null) return;
+    const { port, secret, proof } = attachment;
+    agentSession.restore({ port, secret, proof });
+  },
+  () => undefined,
+);
+
+const providerProfileCount = async (
+  providerId: string,
+): Promise<number | undefined> => {
+  try {
+    const active = await configurationService.getActive();
+    return active === null
+      ? undefined
+      : profileNamesOfSource(active.graph, providerId).length;
+  } catch {
+    return undefined;
+  }
+};
+
+const expectationFailuresOfCache = async (): Promise<string[]> =>
+  (await scriptCache.readCache().catch(() => null))?.expectationFailures ?? [];
+
+const announceFetch = async (
+  providerId: string,
+  ok: boolean,
+  code: string | null,
+  source: AssistantEventSource,
+): Promise<void> => {
+  const profileCount = ok ? await providerProfileCount(providerId) : undefined;
+  const expectationFailures = ok
+    ? await expectationFailuresOfCache()
+    : undefined;
+  await announce(
+    providerFetchEvent({
+      providerId,
+      ok,
+      code,
+      profileCount,
+      expectationFailures,
+      source,
+    }),
+  );
+};
+
+const panel = createProviderStatusPanel({
+  locale,
+  onSettings: (settings) => adoptSettings(settings),
+  onBusy: (busy) => {
+    saveScriptButton.disabled = busy;
+    providerList.setBusy(busy);
+  },
+  onAuths: (auths) => {
+    const before = latestAuths;
+    latestAuths = auths;
+    providerList.setAuths(auths);
+    for (const auth of auths)
+      if (auth.providerId !== null && auth.authState === "connected")
+        aiMessagePanel.clearSignIn(auth.providerId);
+    for (const event of signInEvents(before, auths)) void announce(event);
+  },
+  onSignInFailed: (providerId, code) => {
+    void announce(signInFailedEvent({ providerId, code }));
+  },
+  onRefreshes: (refreshes) => providerList.setRefreshes(refreshes),
+  onStatus: (text, alert) => providerList.setStatus(text, alert),
+  onSettingsUnavailable: (code) => providerList.setUnreadable(code),
+  onOperationSettled: async () => {
+    await diagnostics.refresh();
+    await refreshEffective();
+  },
+});
+panelHost.append(panel.element);
+
+let latestSettings: ProviderIntegrationSettings | null = null;
+function adoptSettings(settings: ProviderIntegrationSettings): void {
+  latestSettings = settings;
+  providerList.setSettings(settings);
+  hostAccess.setSettings(settings);
+}
+
+const applyLocale = (): void => {
+  const text = copy();
+  document.documentElement.lang = locale;
+  document.title = text.optionsTitle;
+  heading.textContent = text.optionsTitle;
+  intro.textContent = text.optionsIntro;
+  manualTitle.textContent = text.sectionManual;
+  manualLabel.textContent = text.manualFieldLabel;
+  manualHelp.textContent = text.manualHelp;
+  iniEditor.placeholder = text.manualPlaceholder;
+  activateConfiguration.textContent = text.manualActivate;
+  scriptTitle.textContent = text.sectionScript;
+  assistantEntry.textContent = text.assistantEntry;
+  scriptNoticeText.textContent = text.scriptSavedWithProvider;
+  scriptTypes.setLocale(locale);
+  renderScriptSize();
+  restoreScriptButton.textContent = text.scriptRestoreDefault;
+  restoreScriptButton.title = text.scriptRestoreDefaultHelp;
+  saveScriptButton.textContent = text.scriptSave;
+  renderScriptDirty();
+  renderScriptSaveable();
+  shell.setLabels(sectionLabels());
+  const scriptField = fields.get(scriptEditor);
+  if (scriptField) scriptCaptionLabel.textContent = text.script;
+  appearance.setLocale(locale);
+  session.setLocale(locale);
+  sessionDetails.textContent = popupCopy(locale).sessionDetails;
+  consoleSettings.setLocale(locale);
+  previewPanel.setLocale(locale);
+  aiMessagePanel.setLocale(locale);
+  effective.setLocale(locale);
+  tags.setLocale(locale);
+  panel.setLocale(locale);
+  providerList.setLocale(locale);
+  hostAccess.setLocale(locale);
+  diagnostics.setLocale(locale);
+  stateReport.setLocale(locale);
+  storagePanel.setLocale(locale);
+};
+
+const saveDefinition = async (
+  providers: ProviderEntry[],
+): Promise<ProviderIntegrationSettings | null> => {
+  const response = await sendProviderMessage({
+    protocolVersion: 1,
+    requestId: crypto.randomUUID(),
+    type: "SAVE_PROVIDER_SETTINGS",
+    payload: {
+      settings: {
+        schemaVersion: PROVIDER_INTEGRATION_SCHEMA_VERSION,
+        providers,
+      },
+    },
+  });
+  if (!response) return null;
+  panel.rememberSettings(response.settings);
+  const result = describeProviderTerminal(copy(), response);
+  panel.setStatus(result.text, result.alert);
+  await panel.refreshAuth();
+  return response.ok ? (response.settings ?? null) : null;
+};
+
+const saveProviders = async (
+  providers: ProviderEntry[],
+): Promise<ProviderIntegrationSettings | null> => {
+  try {
+    return await saveDefinition(providers);
+  } catch (error) {
+    panel.setStatus(
+      failureText(
+        copy(),
+        providerMessageFailureCode(error) ?? "PROVIDER_SAVE_FAILED",
+      ),
+      true,
+    );
+    return null;
+  }
+};
+
+const requestProviderAccess = async (text: string): Promise<AdoptResult> => {
+  try {
+    const plan = planProviders(text, currentProviderEntries());
+    if (!plan.ok) return { ok: false, reason: plan.code };
+    const targets = providerAccessTargets(plan.providers);
+    if (targets.length === 0) return { ok: true };
+    return (await requestExactS3ObjectHostPermissions(targets))
+      ? { ok: true }
+      : { ok: false, reason: "PERMISSION_DENIED" };
+  } catch {
+    return { ok: false, reason: "PERMISSION_DENIED" };
+  }
+};
+
+const adoptProviders = async (
+  text: string,
+  requireGrantedAccess: boolean,
+): Promise<AdoptResult> => {
+  const plan = planProviders(text, currentProviderEntries());
+  if (!plan.ok) return { ok: false, reason: plan.code };
+  if (requireGrantedAccess) {
+    if (providersPlanNeedsConfirmation(plan))
+      return { ok: false, reason: "CONFIRMATION_REQUIRED" };
+    const targets = providerAccessTargets(plan.providers);
+    const granted =
+      targets.length === 0 ||
+      (await hasExactS3ObjectHostPermissions(targets).catch(() => false));
+    if (!granted) return { ok: false, reason: "PERMISSION_REQUIRED" };
+  }
+  const saved = await saveProviders(plan.providers);
+  if (saved === null) return { ok: false, reason: "PROVIDER_SAVE_REFUSED" };
+  adoptSettings(saved);
+  return { ok: true };
+};
+
+const checkProviderAccess = async (text: string): Promise<AdoptResult> => {
+  try {
+    const plan = planProviders(text, currentProviderEntries());
+    if (!plan.ok) return { ok: false, reason: plan.code };
+    if (providersPlanNeedsConfirmation(plan))
+      return { ok: false, reason: "CONFIRMATION_REQUIRED" };
+    const targets = providerAccessTargets(plan.providers);
+    if (targets.length === 0) return { ok: true };
+    return (await hasExactS3ObjectHostPermissions(targets))
+      ? { ok: true }
+      : { ok: false, reason: "PERMISSION_REQUIRED" };
+  } catch {
+    return { ok: false, reason: "PERMISSION_REQUIRED" };
+  }
+};
+
+const recomposeConfiguration = async (): Promise<void> => {
+  try {
+    await sendProviderMessage({
+      protocolVersion: 1,
+      requestId: crypto.randomUUID(),
+      type: "RECOMPOSE_CONFIGURATION",
+      payload: {},
+    });
+  } catch {
+    return;
+  }
+};
+
+const saveScript = async (
+  source: string = scriptEditor.value,
+): Promise<AdoptResult> => {
+  const text = copy();
+  const fromEditor = source === scriptEditor.value;
+  if (fromEditor) showFieldError(scriptEditor, null);
+  saveScriptButton.disabled = true;
+  setScriptStatus(text.loading);
+  const installed = async (status: string): Promise<AdoptResult> => {
+    await recomposeConfiguration();
+    installedScriptSource = source;
+    renderScriptDirty();
+    setScriptStatus(status);
+    return { ok: true };
+  };
+  const refused = (code: string): AdoptResult => {
+    if (fromEditor) {
+      showFieldError(scriptEditor, code);
+      scriptEditor.focus();
+    }
+    setScriptStatus(text.failure, true);
+    return { ok: false, reason: code };
+  };
+  try {
+    const { sources } = await readScriptInput();
+    const first = await scriptService.save({
+      functionSource: source,
+      sources,
+      explicitUserAction: true,
+      confirmation: null,
+    });
+    if (first.ok) return await installed(text.empty);
+    if (!first.confirmation || first.preview === null)
+      return refused(first.code);
+    const second = await scriptService.save({
+      functionSource: source,
+      sources,
+      explicitUserAction: true,
+      confirmation: first.confirmation,
+    });
+    return second.ok ? await installed(text.success) : refused(second.code);
+  } catch {
+    setScriptStatus(text.failure, true);
+    return { ok: false, reason: text.failure };
+  } finally {
+    renderScriptSaveable();
+    applyLocale();
+  }
+};
+saveScriptButton.addEventListener("click", () => {
+  void saveScript().then(async (result) => {
+    if (!result.ok) return;
+    await Promise.allSettled([diagnostics.refresh(), refreshEffective()]);
+    void announce({ type: "saved", item: "script" });
+  });
+});
+
+let scriptEditorPrefilled = false;
+const loadInstalledScript = async (): Promise<void> => {
+  if (scriptEditorPrefilled) return;
+  const installed = await scriptStore.read();
+  installedScriptSource = installed?.source ?? DEFAULT_SCRIPT_SOURCE;
+  if (scriptEditor.value.length === 0) fillScriptEditor(installedScriptSource);
+  renderScriptSize();
+  renderScriptDirty();
+  scriptEditorPrefilled = true;
+};
+
+const sendConfiguration = (
+  type: "GET_ACTIVE_CONFIGURATION" | "ACTIVATE_MANUAL_CONFIGURATION",
+  payload: Record<string, never> | { rawIni: string },
+): Promise<Response> =>
+  new Promise((resolve, reject) => {
+    const requestId = crypto.randomUUID();
+    chrome.runtime.sendMessage(
+      { protocolVersion: 1, requestId, type, payload },
+      (raw: unknown) => {
+        const validated = validateResponse(raw);
+        if (
+          chrome.runtime.lastError ||
+          !validated ||
+          validated.requestId !== requestId
+        )
+          reject(new Error("Configuration message failed."));
+        else resolve(validated);
+      },
+    );
+  });
+
+const loadActiveConfiguration = async (): Promise<void> => {
+  try {
+    const result = await sendConfiguration("GET_ACTIVE_CONFIGURATION", {});
+    if (!result.ok) throw new Error("Active configuration unavailable.");
+    iniEditor.value =
+      (await manualIniStore.read()) ?? result.active?.rawIni ?? "";
+    try {
+      providerList.setManualConfiguration(
+        parseIni(iniEditor.value, "tolerant"),
+      );
+    } catch {
+      providerList.setManualConfiguration(null);
+    }
+  } catch {
+    manualStatus.textContent = copy().failure;
+    manualStatus.setAttribute("role", "alert");
+  }
+};
+
+const refreshProvidersFromManualConfiguration = async (
+  rawIni: string,
+): Promise<void> => {
+  const current = latestSettings;
+  if (current === null) {
+    return;
+  }
+  let parsed: ParsedIni;
+  try {
+    parsed = parseIni(rawIni, "tolerant");
+  } catch {
+    return;
+  }
+  providerList.setManualConfiguration(parsed);
+  const refreshed = refreshDerivedProviders(current, parsed);
+  if (refreshed.orphaned.length > 0) {
+    providerList.setStatus(
+      copy().providersOrphaned(String(refreshed.orphaned.length)),
+      true,
+    );
+  }
+  if (refreshed.updated.length === 0) {
+    return;
+  }
+  const saved = await saveProviders(refreshed.settings.providers);
+  if (saved === null) {
+    return;
+  }
+  adoptSettings(saved);
+  if (refreshed.orphaned.length === 0) {
+    providerList.setStatus(
+      copy().providersRefreshed(String(refreshed.updated.length)),
+    );
+  }
+};
+
+const MAX_REASON_DIAGNOSTICS = 3;
+const activateManualConfiguration = async (
+  rawIni: string = iniEditor.value,
+): Promise<AdoptResult> => {
+  activateConfiguration.disabled = true;
+  const text = copy();
+  const fromEditor = rawIni === iniEditor.value;
+  const report = (message: string, alert: boolean): void => {
+    manualStatus.textContent = message;
+    manualStatus.setAttribute("role", alert ? "alert" : "status");
+  };
+  report(text.manualValidating, false);
+  try {
+    const result = await sendConfiguration("ACTIVATE_MANUAL_CONFIGURATION", {
+      rawIni,
+    });
+    if (result.ok) {
+      iniEditor.value = rawIni;
+      report(text.manualActivated, false);
+      await refreshProvidersFromManualConfiguration(rawIni);
+      renderManualDiagnostics(result.active?.diagnostics ?? []);
+      return { ok: true };
+    }
+    if (fromEditor) {
+      report(
+        result.diagnostics.some((item) => item.code === "NO_USABLE_PROFILE")
+          ? `${text.manualRejected} ${text.manualNoUsableProfile}`
+          : text.manualRejected,
+        true,
+      );
+      renderManualDiagnostics(result.diagnostics);
+      iniEditor.focus();
+    } else report("", false);
+    return {
+      ok: false,
+      reason:
+        result.diagnostics
+          .slice(0, MAX_REASON_DIAGNOSTICS)
+          .map((item) => `${item.code}: ${item.message}`)
+          .join(" ") || text.manualRejected,
+    };
+  } catch {
+    if (fromEditor) {
+      report(text.manualFailed, true);
+      iniEditor.focus();
+    } else report("", false);
+    return { ok: false, reason: text.manualFailed };
+  } finally {
+    activateConfiguration.disabled = false;
+    await diagnostics.refresh();
+  }
+};
+activateConfiguration.addEventListener("click", () => {
+  void activateManualConfiguration().then((result) => {
+    if (result.ok) void announce({ type: "saved", item: "manualIni" });
+  });
+});
+
+observeSyncChanges(syncStack.ledger, () => {
+  void (async () => {
+    const rawIni = await manualIniStore.read();
+    if (rawIni !== null) iniEditor.value = rawIni;
+    await panel.refreshAuth();
+    await diagnostics.refresh();
+    await refreshEffective();
+    await storagePanel.notifyRemoteChange();
+  })();
+});
+
+const uiSettings = new ChromeStorageUiSettingsRepository(syncStack.area);
+const persistUiSettings = async (patch: Partial<UiSettings>): Promise<void> => {
+  if (await persistUiSettingsPatch(uiSettings, patch))
+    void announce({ type: "saved", item: "settings" });
+};
+
+observeThemePreference((preference) => {
+  if (preference === theme.preference()) return;
+  theme.set(preference);
+  appearance.setTheme(preference);
+});
+
+const reflectUiSettings = (settings: UiSettings): void => {
+  locale = resolveUiLocale(settings.locale, browserUiLanguage());
+  appearance.setLocalePreference(settings.locale);
+  theme.set(settings.theme);
+  appearance.setTheme(settings.theme);
+  session.setLifecycleAutomation(settings.lifecycleAutomationEnabled);
+  session.setSameAccountSwitching(settings.sameAccountSwitching);
+  session.setSameAccountEntry(settings.sameAccountEntry);
+  session.setRenewBeforeMinutes(settings.renewBeforeMinutes);
+  consoleSettings.setConsoleEnhancements(settings.consoleEnhancements);
+  consoleSettings.setRenewalNoticeSeconds(settings.renewalNoticeSeconds);
+  effective.setColumns(settings.effectiveColumns);
+  tags.setRules(settings.tagRules);
+  providerList.setAutoRefreshInterval(settings.autoRefreshIntervalMinutes);
+  applyLocale();
+};
+
+void (async () => {
+  const { settings } = await uiSettings.read();
+  reflectUiSettings(settings);
+  shell.select(await rememberedSection.read());
+  await panel.load();
+  await Promise.allSettled([
+    loadActiveConfiguration(),
+    loadInstalledScript(),
+    diagnostics.refresh(),
+    stateReport.refresh(),
+    refreshEffective(),
+    storagePanel.refresh(),
+  ]);
+})();

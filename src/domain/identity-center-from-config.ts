@@ -1,0 +1,157 @@
+import type { AwsCredentialDeployment } from "./identity-center-authorization";
+import {
+  defaultIdentityCenterMethod,
+  validateIdentityCenterAccountId,
+  validateIdentityCenterRegion,
+  validateIdentityCenterRoleName,
+  validateIdentityCenterStartUrl,
+  withIdentityCenterMethod,
+} from "./identity-center-authorization";
+import type { ParsedIni } from "./ini";
+
+export interface DerivedIdentityCenterConnection {
+  deployment: AwsCredentialDeployment;
+  sessionName: string;
+}
+
+const text = (values: Readonly<Record<string, string>>, key: string): string =>
+  values[key] ?? "";
+
+export const identityCenterConnectionsOfIni = (
+  parsed: ParsedIni,
+): DerivedIdentityCenterConnection[] => {
+  const found: DerivedIdentityCenterConnection[] = [];
+  for (const section of parsed.sections) {
+    if (section.type !== "sso-session") {
+      continue;
+    }
+    const deployment = {
+      kind: "identity-center",
+      startUrl: text(section.values, "sso_start_url"),
+      oidcRegion: text(section.values, "sso_region"),
+    } as const;
+    if (
+      !validateIdentityCenterStartUrl(deployment.startUrl) ||
+      !validateIdentityCenterRegion(deployment.oidcRegion)
+    ) {
+      continue;
+    }
+    found.push({
+      deployment: withIdentityCenterMethod(
+        deployment,
+        defaultIdentityCenterMethod(deployment.startUrl),
+      ),
+      sessionName: section.name,
+    });
+  }
+  return found;
+};
+
+export interface DerivedPermissionSetChoice {
+  profileName: string;
+  accountId: string;
+  roleName: string;
+}
+
+export const permissionSetChoicesOfIni = (
+  parsed: ParsedIni,
+  sessionName: string,
+): DerivedPermissionSetChoice[] => {
+  const found: DerivedPermissionSetChoice[] = [];
+  for (const profile of parsed.profiles) {
+    if (text(profile.values, "sso_session") !== sessionName) {
+      continue;
+    }
+    const accountId = text(profile.values, "sso_account_id");
+    const roleName = text(profile.values, "sso_role_name");
+    if (
+      !validateIdentityCenterAccountId(accountId) ||
+      !validateIdentityCenterRoleName(roleName)
+    ) {
+      continue;
+    }
+    found.push({ profileName: profile.name, accountId, roleName });
+  }
+  return found;
+};
+
+const normalizedStartUrl = (value: string): string => {
+  try {
+    const url = new URL(value);
+    return `${url.origin}${url.pathname.replace(/\/+$/, "")}${url.search}`;
+  } catch {
+    return value;
+  }
+};
+
+export const sameIdentityCenterConnection = (
+  left: AwsCredentialDeployment,
+  right: AwsCredentialDeployment,
+): boolean =>
+  normalizedStartUrl(left.startUrl) === normalizedStartUrl(right.startUrl) &&
+  left.oidcRegion === right.oidcRegion;
+
+export const distinctIdentityCenterConnections = (
+  connections: readonly DerivedIdentityCenterConnection[],
+): DerivedIdentityCenterConnection[] => {
+  const kept: DerivedIdentityCenterConnection[] = [];
+  for (const connection of connections) {
+    if (
+      kept.some((entry) =>
+        sameIdentityCenterConnection(entry.deployment, connection.deployment),
+      )
+    ) {
+      continue;
+    }
+    kept.push(connection);
+  }
+  return kept;
+};
+
+export interface ResolvedFetchIdentity {
+  accountId: string;
+  roleName: string;
+  assumeRoleArn: string | null;
+}
+
+const MAX_SOURCE_PROFILE_HOPS = 8;
+
+export const resolveFetchIdentityProfile = (
+  parsed: ParsedIni,
+  profileName: string,
+): ResolvedFetchIdentity | null => {
+  const byName = new Map(
+    parsed.profiles.map((profile) => [profile.name, profile.values]),
+  );
+  let current = byName.get(profileName);
+  let assumeRoleArn: string | null = null;
+  const seen = new Set<string>([profileName]);
+  for (
+    let hop = 0;
+    current !== undefined && hop < MAX_SOURCE_PROFILE_HOPS;
+    hop += 1
+  ) {
+    const accountId = text(current, "sso_account_id");
+    const roleName = text(current, "sso_role_name");
+    if (
+      validateIdentityCenterAccountId(accountId) &&
+      validateIdentityCenterRoleName(roleName)
+    ) {
+      return { accountId, roleName, assumeRoleArn };
+    }
+    const roleArn = text(current, "role_arn");
+    if (roleArn.length > 0) {
+      if (assumeRoleArn !== null) {
+        return null;
+      }
+      assumeRoleArn = roleArn;
+    }
+    const source = text(current, "source_profile");
+    if (source.length === 0 || seen.has(source)) {
+      return null;
+    }
+    seen.add(source);
+    current = byName.get(source);
+  }
+  return null;
+};

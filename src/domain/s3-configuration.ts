@@ -1,0 +1,142 @@
+import { hasExactKeys } from "./exact-keys";
+export const S3_PROVIDER_SCHEMA_VERSION = 1 as const;
+export const MAX_S3_SOURCE_BYTES = 4 * 1024 * 1024;
+export const DEFAULT_S3_TIMEOUT_MS = 15_000;
+
+export interface S3ProviderSettings {
+  schemaVersion: typeof S3_PROVIDER_SCHEMA_VERSION;
+  providerId: string;
+  region: string;
+  bucket: string;
+  key: string;
+  expectedETag: string | null;
+  expectedVersionId: string | null;
+  expectedSchema: string | null;
+}
+
+const plain = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
+const clean = (value: string): boolean =>
+  [...value].every((character) => {
+    const code = character.charCodeAt(0);
+    return code >= 32 && code !== 127;
+  });
+
+export const isCommercialAwsRegion = (value: unknown): value is string =>
+  typeof value === "string" &&
+  /^(?:af|ap|ca|eu|il|me|mx|sa|us)-(?!(?:gov|iso|isob|isoe|isof)-)[a-z]+(?:-[a-z]+)*-\d+$/.test(
+    value,
+  ) &&
+  value.length <= 32;
+
+export const isDnsCompatibleS3Bucket = (value: unknown): value is string => {
+  if (
+    typeof value !== "string" ||
+    value.length < 3 ||
+    value.length > 63 ||
+    !/^[a-z0-9][a-z0-9.-]*[a-z0-9]$/.test(value) ||
+    value.includes("..") ||
+    value.includes(".-") ||
+    value.includes("-.") ||
+    /^\d{1,3}(?:\.\d{1,3}){3}$/.test(value) ||
+    value.startsWith("xn--") ||
+    value.endsWith("-s3alias") ||
+    value.endsWith("--ol-s3") ||
+    value.endsWith(".mrap") ||
+    value.endsWith("--x-s3") ||
+    value.endsWith("--table-s3")
+  )
+    return false;
+  return true;
+};
+
+export const isExactS3Key = (value: unknown): value is string => {
+  if (
+    typeof value !== "string" ||
+    value.length === 0 ||
+    !clean(value) ||
+    value.includes("*") ||
+    value.includes("?") ||
+    value.split("/").some((segment) => segment === "." || segment === "..")
+  )
+    return false;
+  try {
+    encodeURIComponent(value);
+    return new TextEncoder().encode(value).byteLength <= 1_024;
+  } catch {
+    return false;
+  }
+};
+
+const isExpectedETag = (value: unknown): value is string =>
+  typeof value === "string" && /^"[a-fA-F0-9]{32}(?:-\d{1,10})?"$/.test(value);
+const isExpectedVersion = (value: unknown): value is string =>
+  typeof value === "string" &&
+  value.length <= 180 &&
+  /^[A-Za-z0-9][A-Za-z0-9._~+=/-]*$/.test(value);
+const isExpectedSchema = (value: unknown): value is string =>
+  typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(value);
+
+export const validateS3ProviderSettings = (
+  value: unknown,
+): value is S3ProviderSettings => {
+  if (!plain(value)) return false;
+  const keys = [
+    "schemaVersion",
+    "providerId",
+    "region",
+    "bucket",
+    "key",
+    "expectedETag",
+    "expectedVersionId",
+    "expectedSchema",
+  ];
+  return (
+    hasExactKeys(value, { required: keys, optional: [] }) &&
+    value.schemaVersion === S3_PROVIDER_SCHEMA_VERSION &&
+    typeof value.providerId === "string" &&
+    /^[a-z][a-z0-9-]{0,79}$/.test(value.providerId) &&
+    isCommercialAwsRegion(value.region) &&
+    isDnsCompatibleS3Bucket(value.bucket) &&
+    isExactS3Key(value.key) &&
+    (value.expectedETag === null || isExpectedETag(value.expectedETag)) &&
+    (value.expectedVersionId === null ||
+      isExpectedVersion(value.expectedVersionId)) &&
+    (value.expectedSchema === null || isExpectedSchema(value.expectedSchema))
+  );
+};
+
+export const awsPercentEncode = (value: string): string =>
+  encodeURIComponent(value).replace(
+    /[!'()*]/g,
+    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+
+export const canonicalS3Path = (key: string): string =>
+  `/${key.split("/").map(awsPercentEncode).join("/")}`;
+
+export const exactS3ObjectUrl = (target: {
+  bucket: string;
+  region: string;
+  key: string;
+  expectedVersionId: string | null;
+}): URL => {
+  const url = new URL(
+    `https://${target.bucket}.s3.${target.region}.amazonaws.com`,
+  );
+  url.pathname = canonicalS3Path(target.key);
+  if (target.expectedVersionId !== null)
+    url.search = `versionId=${awsPercentEncode(target.expectedVersionId)}`;
+  return url;
+};
+
+export const exactS3PermissionOrigin = (target: {
+  bucket: string;
+  region: string;
+}): string => `https://${target.bucket}.s3.${target.region}.amazonaws.com/*`;
+
+export const requiredProviderPermissionOrigins = (
+  settings: S3ProviderSettings,
+): string[] => [
+  ...(settings.bucket.length > 0 ? [exactS3PermissionOrigin(settings)] : []),
+];

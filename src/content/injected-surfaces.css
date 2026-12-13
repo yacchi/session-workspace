@@ -1,0 +1,24 @@
+@media (min-width: 640px) {
+  [data-arw-menu-fit] [data-testid="awsc-nav-account-menu-content"] {
+    width: max-content;
+    max-width: 96vw;
+  }
+}
+
+[data-arw-switch-role-guidance] {
+  position: relative;
+  z-index: 2147483647;
+  margin: 12px;
+  border: 2px solid var(--arw-accent);
+  border-radius: 6px;
+  padding: 12px;
+  background: var(--arw-surface);
+  color: var(--arw-text);
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+[data-arw-switch-role-guidance][data-arw-state="manual-fallback"] {
+  border-color: var(--arw-danger);
+  background: var(--arw-danger-soft);
+}

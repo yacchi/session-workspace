@@ -1,0 +1,61 @@
+@import "./theme.css";
+
+:root {
+  color-scheme: var(--arw-color-scheme);
+  background: var(--arw-canvas);
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+  color: var(--arw-text);
+}
+
+.notice {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+}
+
+.notice-target {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-weight: 600;
+}
+
+.notice-reason {
+  color: var(--arw-text-muted);
+}
+
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.notice-actions button {
+  padding: 6px 14px;
+  border: 1px solid var(--arw-border-strong);
+  background: var(--arw-surface);
+  color: var(--arw-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.notice-actions button:first-child {
+  border-color: var(--arw-accent);
+  background: var(--arw-accent);
+  color: var(--arw-accent-on);
+}
+
+.notice-actions button:focus-visible {
+  outline: 2px solid var(--arw-focus);
+  outline-offset: 2px;
+}

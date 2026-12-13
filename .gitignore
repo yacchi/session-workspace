@@ -1,0 +1,32 @@
+node_modules/
+dist/
+.DS_Store
+
+# JetBrains IDE settings
+.idea/
+
+# The observation browser's own profile: a real signed-in AWS session lives
+# here. It is never committed.
+.playwright/
+
+# Measurements taken against a real AWS account: account ids, role ARNs and
+# session shapes. Kept out of the repository — they are evidence for decisions,
+# not part of the product, and they name an organisation's accounts.
+.observations/
+
+# Page console output captured while observing. Same reason.
+.playwright-cli/
+
+# Local notes for this working copy. Never committed.
+CLAUDE.local.md
+plans
+
+# The build the development-surface test makes, kept out of `dist` so the
+# rest of the suite can read `dist` while it runs.
+dist-dev-surface-test/
+
+# Hand-off notes exist only while work is in progress. Never committed.
+HANDOFF*.md
+*handoff*.md
+
+.claude/scheduled_tasks.lock

@@ -1,0 +1,174 @@
+import {
+  DEFAULT_OPTIONS_SECTION,
+  OPTIONS_SECTION_IDS,
+  type OptionsSectionId,
+} from "../domain/options-section";
+
+export interface OptionsSectionLabels {
+  menu: string;
+  sections: Record<OptionsSectionId, string>;
+  proposalMark: string;
+}
+
+export interface OptionsSectionShell {
+  element: HTMLDivElement;
+  menu: HTMLDivElement;
+  panelOf(section: OptionsSectionId): HTMLElement;
+  tabOf(section: OptionsSectionId): HTMLButtonElement;
+  select(section: OptionsSectionId, options?: { focus?: boolean }): void;
+  selected(): OptionsSectionId;
+  setLabels(labels: OptionsSectionLabels): void;
+  setMark(section: OptionsSectionId, on: boolean): void;
+}
+
+const tabId = (section: OptionsSectionId): string => `options-tab-${section}`;
+const panelId = (section: OptionsSectionId): string =>
+  `options-panel-${section}`;
+
+export const createOptionsSectionShell = (options: {
+  labels: OptionsSectionLabels;
+  onSelect?: (section: OptionsSectionId) => void;
+}): OptionsSectionShell => {
+  let labels = options.labels;
+  let current: OptionsSectionId = DEFAULT_OPTIONS_SECTION;
+  const marked = new Set<OptionsSectionId>();
+
+  const element = document.createElement("div");
+  element.className = "options-body";
+
+  const menu = document.createElement("div");
+  menu.id = "options-menu";
+  menu.className = "options-menu";
+  menu.setAttribute("role", "tablist");
+  menu.setAttribute("aria-orientation", "vertical");
+  menu.setAttribute("aria-label", labels.menu);
+
+  const content = document.createElement("div");
+  content.id = "options-content";
+  content.className = "options-content";
+
+  const tabs = new Map<OptionsSectionId, HTMLButtonElement>();
+  const panels = new Map<OptionsSectionId, HTMLElement>();
+
+  const paintTab = (section: OptionsSectionId): void => {
+    const tab = tabs.get(section);
+    if (!tab) return;
+    const text = labels.sections[section];
+    if (!marked.has(section)) {
+      tab.replaceChildren();
+      tab.textContent = text;
+      tab.removeAttribute("aria-label");
+      return;
+    }
+    const label = document.createElement("span");
+    label.className = "options-menu-label";
+    label.textContent = text;
+    const mark = document.createElement("span");
+    mark.className = "options-menu-mark";
+    mark.setAttribute("aria-hidden", "true");
+    tab.replaceChildren(label, mark);
+    tab.setAttribute("aria-label", `${text}: ${labels.proposalMark}`);
+  };
+
+  const applySelection = (focus: boolean): void => {
+    for (const section of OPTIONS_SECTION_IDS) {
+      const tab = tabs.get(section);
+      const panel = panels.get(section);
+      if (!tab || !panel) continue;
+      const active = section === current;
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+      tab.setAttribute("tabindex", active ? "0" : "-1");
+      panel.hidden = !active;
+    }
+    if (focus) tabs.get(current)?.focus();
+  };
+
+  const select = (
+    section: OptionsSectionId,
+    selectOptions?: { focus?: boolean },
+  ): void => {
+    const changed = section !== current;
+    current = section;
+    marked.delete(section);
+    paintTab(section);
+    applySelection(selectOptions?.focus ?? false);
+    if (changed) options.onSelect?.(section);
+  };
+
+  const move = (from: OptionsSectionId, step: number): void => {
+    const index = OPTIONS_SECTION_IDS.indexOf(from);
+    const count = OPTIONS_SECTION_IDS.length;
+    const next = OPTIONS_SECTION_IDS[(index + step + count) % count];
+    select(next, { focus: true });
+  };
+
+  for (const section of OPTIONS_SECTION_IDS) {
+    const tab = document.createElement("button");
+    tab.id = tabId(section);
+    tab.type = "button";
+    tab.className = "options-menu-item";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", panelId(section));
+    tab.addEventListener("click", () => {
+      select(section);
+    });
+    tab.addEventListener("keydown", (event: KeyboardEvent) => {
+      switch (event.key) {
+        case "ArrowDown":
+        case "ArrowRight":
+          move(section, 1);
+          break;
+        case "ArrowUp":
+        case "ArrowLeft":
+          move(section, -1);
+          break;
+        case "Home":
+          select(OPTIONS_SECTION_IDS[0], { focus: true });
+          break;
+        case "End":
+          select(OPTIONS_SECTION_IDS[OPTIONS_SECTION_IDS.length - 1], {
+            focus: true,
+          });
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+    });
+    tabs.set(section, tab);
+    paintTab(section);
+    menu.append(tab);
+
+    const panel = document.createElement("section");
+    panel.id = panelId(section);
+    panel.className = "options-panel";
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tabId(section));
+    panel.setAttribute("tabindex", "0");
+    panels.set(section, panel);
+    content.append(panel);
+  }
+
+  element.append(menu, content);
+  applySelection(false);
+
+  return {
+    element,
+    menu,
+    panelOf: (section) => panels.get(section)!,
+    tabOf: (section) => tabs.get(section)!,
+    select,
+    selected: () => current,
+    setLabels: (next) => {
+      labels = next;
+      menu.setAttribute("aria-label", labels.menu);
+      for (const section of OPTIONS_SECTION_IDS) paintTab(section);
+    },
+    setMark: (section, on) => {
+      if (on && section === current) return;
+      if (on) marked.add(section);
+      else marked.delete(section);
+      paintTab(section);
+    },
+  };
+};

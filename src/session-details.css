@@ -1,0 +1,74 @@
+@import "./theme.css";
+
+:root {
+  color-scheme: var(--arw-color-scheme);
+  background: var(--arw-canvas);
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+}
+body {
+  margin: 0;
+  color: var(--arw-text);
+}
+main {
+  box-sizing: border-box;
+  padding: 14px 16px;
+}
+h1 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+h2 {
+  margin: 16px 0 6px;
+  font-size: 14px;
+}
+ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+button {
+  border: 0;
+  border-radius: 5px;
+  padding: 7px 10px;
+  color: var(--arw-accent-on);
+  background: var(--arw-accent-surface);
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid var(--arw-focus);
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.session-workspace,
+.session-lifecycle {
+  border-top: 1px solid var(--arw-border);
+  padding-top: 2px;
+}
+.session-workspace button + button {
+  margin-left: 5px;
+}
+.session-details-here {
+  color: var(--arw-text-muted);
+  font-size: 11px;
+}
+.session-lifecycle article {
+  margin: 8px 0;
+  border: 1px solid var(--arw-border);
+  border-radius: 6px;
+  padding: 8px;
+  background: var(--arw-surface);
+}
+.session-lifecycle h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.session-lifecycle [role="group"] {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}

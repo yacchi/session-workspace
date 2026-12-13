@@ -1,0 +1,85 @@
+:root {
+  --arw-color-scheme: light;
+  --arw-canvas: #f7f9fb;
+  --arw-surface: #ffffff;
+  --arw-selection: rgb(120 160 255 / 35%);
+  --arw-token-comment: #6a737d;
+  --arw-token-string: #0a7d38;
+  --arw-token-number: #a4560c;
+  --arw-token-keyword: #8250df;
+  --arw-surface-sunken: #f7f9fb;
+  --arw-text: #17202a;
+  --arw-text-muted: #5d6872;
+  --arw-border: #cbd5df;
+  --arw-border-subtle: #e4ebf1;
+  --arw-border-strong: #aeb8c2;
+  --arw-accent: #1769aa;
+  --arw-accent-surface: #1769aa;
+  --arw-accent-on: #ffffff;
+  --arw-accent-soft: #e7f2fb;
+  --arw-focus: #f0a500;
+  --arw-danger: #b4341f;
+  --arw-danger-soft: #fdecea;
+  --arw-danger-border: #e6b8ae;
+  --arw-success: #1c6b3d;
+  --arw-backdrop: rgb(23 32 42 / 45%);
+  --arw-tint-base: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-arw-theme="light"]) {
+    --arw-color-scheme: dark;
+    --arw-canvas: #12161a;
+    --arw-surface: #1c222a;
+    --arw-selection: rgb(120 160 255 / 40%);
+    --arw-token-comment: #8b949e;
+    --arw-token-string: #7ee787;
+    --arw-token-number: #ffa657;
+    --arw-token-keyword: #d2a8ff;
+    --arw-surface-sunken: #151a20;
+    --arw-text: #e7edf3;
+    --arw-text-muted: #9fadba;
+    --arw-border: #3a4552;
+    --arw-border-subtle: #2a323b;
+    --arw-border-strong: #4b5765;
+    --arw-accent: #7cc0f0;
+    --arw-accent-surface: #3d8fd0;
+    --arw-accent-on: #08131c;
+    --arw-accent-soft: #1d2c38;
+    --arw-focus: #ffc247;
+    --arw-danger: #ff9d8b;
+    --arw-danger-soft: #3a1c17;
+    --arw-danger-border: #7a3427;
+    --arw-success: #74d59b;
+    --arw-backdrop: rgb(0 0 0 / 62%);
+    --arw-tint-base: #1c222a;
+  }
+}
+
+:root[data-arw-theme="dark"] {
+  --arw-color-scheme: dark;
+  --arw-canvas: #12161a;
+  --arw-surface: #1c222a;
+  --arw-selection: rgb(120 160 255 / 40%);
+  --arw-token-comment: #8b949e;
+  --arw-token-string: #7ee787;
+  --arw-token-number: #ffa657;
+  --arw-token-keyword: #d2a8ff;
+  --arw-surface-sunken: #151a20;
+  --arw-text: #e7edf3;
+  --arw-text-muted: #9fadba;
+  --arw-border: #3a4552;
+  --arw-border-subtle: #2a323b;
+  --arw-border-strong: #4b5765;
+  --arw-accent: #7cc0f0;
+  --arw-accent-surface: #3d8fd0;
+  --arw-accent-on: #08131c;
+  --arw-accent-soft: #1d2c38;
+  --arw-focus: #ffc247;
+  --arw-danger: #ff9d8b;
+  --arw-danger-soft: #3a1c17;
+  --arw-danger-border: #7a3427;
+  --arw-success: #74d59b;
+  --arw-backdrop: rgb(0 0 0 / 62%);
+  --arw-tint-base: #1c222a;
+}

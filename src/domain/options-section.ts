@@ -1,0 +1,22 @@
+export const OPTIONS_SECTION_IDS = [
+  "appearance",
+  "session",
+  "providers",
+  "manual",
+  "script",
+  "assistant",
+  "effective",
+  "tags",
+  "storage",
+  "diagnostics",
+] as const;
+
+export type OptionsSectionId = (typeof OPTIONS_SECTION_IDS)[number];
+
+export const DEFAULT_OPTIONS_SECTION: OptionsSectionId = "providers";
+
+export const validateOptionsSectionId = (
+  value: unknown,
+): value is OptionsSectionId =>
+  typeof value === "string" &&
+  (OPTIONS_SECTION_IDS as readonly string[]).includes(value);

@@ -1,0 +1,33 @@
+{
+  "name": "session-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@11.0.9",
+  "type": "module",
+  "scripts": {
+    "format:check": "prettier --check package.json pnpm-workspace.yaml tsconfig.json vite.config.ts eslint.config.js popup.html options.html approval-notice.html identity-center-callback.html public/manifest.json src tests",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build && node scripts/build-content-scripts.ts",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run test:dev-surface && pnpm run build",
+    "probe:identity-center": "node scripts/probe-identity-center.ts",
+    "test:coverage": "vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=text-summary --coverage.include='src/**/*.ts'",
+    "test:dev-surface": "ARW_DEV_SURFACE=1 vitest run tests/dev-surface-router.test.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "@resvg/resvg-js": "2.6.2",
+    "@types/chrome": "0.1.5",
+    "@types/node": "24.10.1",
+    "@vitest/coverage-v8": "3.2.4",
+    "eslint": "9.39.1",
+    "fast-check": "4.11.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.46.3",
+    "vite": "7.1.12",
+    "vitest": "3.2.4"
+  }
+}

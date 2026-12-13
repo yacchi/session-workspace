@@ -1,0 +1,326 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { providerCopy } from "../src/application/provider-ui";
+import {
+  createTagsSettingsSection,
+  tagCountsOf,
+  type TagCount,
+} from "../src/application/tags-settings-section";
+import {
+  MAX_TAG_RULES,
+  validateTagRules,
+  type TagRule,
+} from "../src/domain/ui-settings";
+import {
+  FakeElement,
+  installFakeDocument,
+  removeFakeDocument,
+} from "./fake-dom";
+
+const copy = providerCopy("en");
+
+const asFake = (element: unknown): FakeElement => element as FakeElement;
+
+const walk = (node: FakeElement): FakeElement[] => [
+  node,
+  ...node.children.flatMap(walk),
+];
+
+const byId = (root: FakeElement, id: string): FakeElement => {
+  const found = walk(root).find((node) => node.id === id);
+  if (!found) throw new Error(`no #${id}`);
+  return found;
+};
+
+const byLabel = (root: FakeElement, label: string): FakeElement => {
+  const found = walk(root).find(
+    (node) => node.getAttribute("aria-label") === label,
+  );
+  if (!found) throw new Error(`no control labelled ${label}`);
+  return found;
+};
+
+const make = (
+  rules: readonly TagRule[] = [],
+  tags: readonly TagCount[] = [],
+) => {
+  const saved: TagRule[][] = [];
+  const section = createTagsSettingsSection({
+    locale: "en",
+    rules,
+    loadTags: async () => tags,
+    onRulesChange: (next) => {
+      saved.push([...next]);
+    },
+  });
+  const root = asFake(section.element);
+  return { section, root, saved };
+};
+
+const addTag = (root: FakeElement, value: string): void => {
+  byId(root, "options-tag-add").value = value;
+  byId(root, "options-tag-add-button").dispatch("click");
+};
+
+const priorityOf = (root: FakeElement, tag: string, value: string): void => {
+  const input = byId(root, `options-tag-rule-${tag}-priority`);
+  input.value = value;
+  input.dispatch("change");
+};
+
+describe("the tags section's rules list", () => {
+  beforeEach(installFakeDocument);
+  afterEach(removeFakeDocument);
+
+  it("adds a rule for a tag typed with spaces and capitals, listed always, and clears the field", () => {
+    const { root, saved } = make();
+
+    addTag(root, "  Admin ");
+
+    expect(saved).toEqual([[{ tag: "admin", listed: "always" }]]);
+    expect(byId(root, "options-tag-add").value).toBe("");
+    expect(validateTagRules(saved[0])).toBe(true);
+  });
+
+  it("adds a rule when Enter is pressed in the tag field", () => {
+    const { root, saved } = make();
+    const input = byId(root, "options-tag-add");
+
+    input.value = "readonly";
+    input.dispatch("keydown", {
+      key: "Enter",
+      preventDefault: () => undefined,
+    });
+
+    expect(saved).toEqual([[{ tag: "readonly", listed: "always" }]]);
+  });
+
+  it("refuses a tag outside the grammar, a duplicate, and a rule beyond the maximum, saving nothing", () => {
+    const { root, saved } = make([{ tag: "admin", listed: "search" }]);
+    const error = byId(root, "options-tag-add-error");
+
+    addTag(root, "has space");
+    expect(error.textContent).toBe(copy.tagAddInvalid);
+    expect(byId(root, "options-tag-add").getAttribute("aria-invalid")).toBe(
+      "true",
+    );
+
+    addTag(root, "ADMIN");
+    expect(error.textContent).toBe(copy.tagAddDuplicate("admin"));
+
+    const full = Array.from(
+      { length: MAX_TAG_RULES },
+      (_, index) => ({ tag: `tag-${index}`, listed: "always" }) as TagRule,
+    );
+    const fullMake = make(full);
+    addTag(fullMake.root, "one-more");
+    expect(byId(fullMake.root, "options-tag-add-error").textContent).toBe(
+      copy.tagAddFull(MAX_TAG_RULES),
+    );
+
+    expect(saved).toEqual([]);
+    expect(fullMake.saved).toEqual([]);
+  });
+
+  it("deletes a rule and saves the rest in their order", () => {
+    const { root, saved } = make([
+      { tag: "admin", listed: "always" },
+      { tag: "readonly", listed: "search" },
+    ]);
+
+    byLabel(root, copy.tagRuleDeleteFor("admin")).dispatch("click");
+
+    expect(saved).toEqual([[{ tag: "readonly", listed: "search" }]]);
+  });
+
+  it("moves a rule up and down, saving the whole new order, and keeps the moved rule's button usable", () => {
+    const { root, saved } = make([
+      { tag: "admin", listed: "always" },
+      { tag: "readonly", listed: "always" },
+      { tag: "customer-config", listed: "always" },
+    ]);
+
+    byLabel(root, copy.tagRuleMoveUpFor("readonly")).dispatch("click");
+    expect(saved.at(-1)?.map((rule) => rule.tag)).toEqual([
+      "readonly",
+      "admin",
+      "customer-config",
+    ]);
+    expect(byLabel(root, copy.tagRuleMoveUpFor("readonly")).disabled).toBe(
+      true,
+    );
+
+    byLabel(root, copy.tagRuleMoveDownFor("readonly")).dispatch("click");
+    expect(saved.at(-1)?.map((rule) => rule.tag)).toEqual([
+      "admin",
+      "readonly",
+      "customer-config",
+    ]);
+    expect(validateTagRules(saved.at(-1))).toBe(true);
+  });
+
+  it("saves a changed listing from the select", () => {
+    const { root, saved } = make([{ tag: "admin", listed: "always" }]);
+    const select = byId(root, "options-tag-rule-admin-listed");
+
+    select.value = "search";
+    select.dispatch("change");
+
+    expect(saved).toEqual([[{ tag: "admin", listed: "search" }]]);
+  });
+
+  it("saves a colour as #rrggbb and removes the key when no colour is chosen", () => {
+    const { root, saved } = make([{ tag: "admin", listed: "always" }]);
+    const noColor = byId(root, "options-tag-rule-admin-no-color");
+    const color = byId(root, "options-tag-rule-admin-color");
+
+    noColor.checked = false;
+    noColor.dispatch("change");
+    expect(color.disabled).toBe(false);
+    expect(saved.at(-1)).toEqual([
+      { tag: "admin", listed: "always", color: "#808080" },
+    ]);
+
+    color.value = "#ABCDEF";
+    color.dispatch("change");
+    expect(saved.at(-1)).toEqual([
+      { tag: "admin", listed: "always", color: "#abcdef" },
+    ]);
+
+    noColor.checked = true;
+    noColor.dispatch("change");
+    expect(color.disabled).toBe(true);
+    expect(saved.at(-1)).toEqual([{ tag: "admin", listed: "always" }]);
+    expect("color" in saved.at(-1)![0]).toBe(false);
+  });
+
+  it("saves a whole-number priority, clears it when empty, and refuses anything else with an inline error", () => {
+    const { root, saved } = make([{ tag: "admin", listed: "always" }]);
+
+    priorityOf(root, "admin", "-5");
+    expect(saved.at(-1)).toEqual([
+      { tag: "admin", listed: "always", priority: -5 },
+    ]);
+
+    const countBefore = saved.length;
+    priorityOf(root, "admin", "abc");
+    priorityOf(root, "admin", "1000001");
+    priorityOf(root, "admin", "1.5");
+    expect(saved.length).toBe(countBefore);
+    const input = byId(root, "options-tag-rule-admin-priority");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(
+      walk(root).some(
+        (node) => node.textContent === copy.tagRulePriorityInvalid(1_000_000),
+      ),
+    ).toBe(true);
+
+    priorityOf(root, "admin", "");
+    expect(saved.at(-1)).toEqual([{ tag: "admin", listed: "always" }]);
+    expect("priority" in saved.at(-1)![0]).toBe(false);
+  });
+
+  it("re-renders from rules that arrive from elsewhere, without saving them again", () => {
+    const { section, root, saved } = make();
+
+    section.setRules([{ tag: "readonly", listed: "search" }]);
+
+    expect(saved).toEqual([]);
+    expect(byLabel(root, copy.tagRuleDeleteFor("readonly"))).toBeDefined();
+    expect(byId(root, "options-tag-rule-readonly-listed").value).toBe("search");
+  });
+});
+
+describe("the tags section's list of tags in the configuration", () => {
+  beforeEach(installFakeDocument);
+  afterEach(removeFakeDocument);
+
+  it("shows each tag with its profile count, including a tag with no rule, and marks the tags that have one", async () => {
+    const tags = tagCountsOf([
+      { tags: ["admin", "customer-config"] },
+      { tags: ["admin"] },
+      { tags: ["readonly"] },
+      { tags: ["readonly", "zz"] },
+      { tags: ["readonly"] },
+    ]);
+    const { section, root, saved } = make(
+      [{ tag: "admin", listed: "search" }],
+      tags,
+    );
+    await section.refresh();
+
+    const items = byId(root, "options-tag-configured").children;
+    expect(
+      items.map((item) => ({
+        tag: item.children[0].textContent,
+        count: item.children[1].textContent,
+      })),
+    ).toEqual([
+      { tag: "readonly", count: copy.tagCount(3) },
+      { tag: "admin", count: copy.tagCount(2) },
+      { tag: "customer-config", count: copy.tagCount(1) },
+      { tag: "zz", count: copy.tagCount(1) },
+    ]);
+
+    expect(items[1].children[2].textContent).toBe(copy.tagHasRule);
+    expect(
+      walk(items[1]).some((node) => node.getAttribute("aria-label") !== null),
+    ).toBe(false);
+    expect(byLabel(root, copy.tagAddRuleFor("readonly")).tagName).toBe(
+      "button",
+    );
+    expect(saved).toEqual([]);
+  });
+
+  it("adds a rule for a tag from the list without typing it", async () => {
+    const { section, root, saved } = make(
+      [{ tag: "admin", listed: "search" }],
+      tagCountsOf([{ tags: ["admin"] }, { tags: ["customer-config"] }]),
+    );
+    await section.refresh();
+
+    byLabel(root, copy.tagAddRuleFor("customer-config")).dispatch("click");
+
+    expect(saved).toEqual([
+      [
+        { tag: "admin", listed: "search" },
+        { tag: "customer-config", listed: "always" },
+      ],
+    ]);
+    const item = byId(root, "options-tag-configured").children.find(
+      (node) => node.children[0].textContent === "customer-config",
+    );
+    expect(item?.children[2].textContent).toBe(copy.tagHasRule);
+  });
+
+  it("says so, in words, when the configuration has no tags", async () => {
+    const { section, root } = make();
+    await section.refresh();
+
+    expect(byId(root, "options-tag-configured").children).toEqual([]);
+    expect(
+      walk(root).some(
+        (node) => node.textContent === copy.tagsInConfigEmpty && !node.hidden,
+      ),
+    ).toBe(true);
+  });
+});
+
+describe("tagCountsOf", () => {
+  it("counts the profiles carrying each tag, most first, then by name", () => {
+    expect(
+      tagCountsOf([
+        { tags: ["readonly", "zz"] },
+        { tags: ["admin", "readonly"] },
+        { tags: ["customer-config"] },
+        { tags: ["admin", "customer-config"] },
+        { tags: ["readonly"] },
+      ]),
+    ).toEqual([
+      { tag: "readonly", count: 3 },
+      { tag: "admin", count: 2 },
+      { tag: "customer-config", count: 2 },
+      { tag: "zz", count: 1 },
+    ]);
+  });
+});

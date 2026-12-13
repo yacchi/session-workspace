@@ -1,0 +1,209 @@
+import {
+  isProfileColor,
+  isProfilePriority,
+  isProfileTag,
+} from "./configuration";
+import { hasExactKeys, keysOf } from "./exact-keys";
+import {
+  DEFAULT_CONSOLE_ENHANCEMENTS,
+  parseConsoleEnhancements,
+  validateConsoleEnhancements,
+  type ConsoleEnhancements,
+} from "./console-enhancements";
+import {
+  EFFECTIVE_COLUMNS,
+  isEffectiveColumn,
+  type EffectiveColumn,
+} from "./effective-configuration";
+import {
+  AUTO_REFRESH_OFF,
+  validateAutoRefreshIntervalMinutes,
+  type AutoRefreshIntervalMinutes,
+} from "./provider-refresh";
+import {
+  DEFAULT_PROFILE_ORDER,
+  validateProfileOrder,
+  type ProfileOrder,
+} from "./profile-order";
+import {
+  DEFAULT_THEME_PREFERENCE,
+  validateThemePreference,
+  type ThemePreference,
+} from "./theme";
+
+export const DEFAULT_RENEWAL_NOTICE_SECONDS = 8;
+export const MAX_RENEWAL_NOTICE_SECONDS = 60;
+
+export interface UiSettings {
+  schemaVersion: 1;
+  lifecycleAutomationEnabled: boolean;
+  locale: "en" | "ja" | "system";
+  theme: ThemePreference;
+  autoRefreshIntervalMinutes: AutoRefreshIntervalMinutes;
+  renewalNoticeSeconds: number;
+  profileOrder: ProfileOrder;
+  sameAccountSwitching: boolean;
+  sameAccountEntry: SameAccountEntry;
+  effectiveColumns: readonly EffectiveColumn[];
+  consoleEnhancements: ConsoleEnhancements;
+  renewBeforeMinutes: number;
+  tagRules: readonly TagRule[];
+}
+
+export const TAG_LISTINGS = ["always", "search"] as const;
+export type TagListing = (typeof TAG_LISTINGS)[number];
+export interface TagRule {
+  tag: string;
+  listed: TagListing;
+  color?: string;
+  priority?: number;
+}
+export const MAX_TAG_RULES = 32;
+export const DEFAULT_TAG_RULES: readonly TagRule[] = [];
+const TAG_RULE_KEYS = keysOf<TagRule>({
+  tag: "required",
+  listed: "required",
+  color: "optional",
+  priority: "optional",
+});
+const isTagRule = (value: unknown): value is TagRule =>
+  value !== null &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  hasExactKeys(value as Record<string, unknown>, TAG_RULE_KEYS) &&
+  isProfileTag((value as TagRule).tag) &&
+  (TAG_LISTINGS as readonly string[]).includes((value as TagRule).listed) &&
+  (!("color" in value) || isProfileColor((value as TagRule).color)) &&
+  (!("priority" in value) || isProfilePriority((value as TagRule).priority));
+export const validateTagRules = (value: unknown): value is readonly TagRule[] =>
+  Array.isArray(value) &&
+  value.length <= MAX_TAG_RULES &&
+  value.every(isTagRule) &&
+  new Set(value.map((rule) => rule.tag)).size === value.length;
+
+export const SAME_ACCOUNT_ENTRIES = ["ask", "add", "replace"] as const;
+export type SameAccountEntry = (typeof SAME_ACCOUNT_ENTRIES)[number];
+export const DEFAULT_SAME_ACCOUNT_ENTRY: SameAccountEntry = "ask";
+export const isSameAccountEntry = (value: unknown): value is SameAccountEntry =>
+  typeof value === "string" &&
+  (SAME_ACCOUNT_ENTRIES as readonly string[]).includes(value);
+
+export const DEFAULT_RENEW_BEFORE_MINUTES = 10;
+export const MAX_RENEW_BEFORE_MINUTES = 60;
+export const isRenewBeforeMinutes = (value: unknown): value is number =>
+  Number.isSafeInteger(value) &&
+  (value as number) >= 1 &&
+  (value as number) <= MAX_RENEW_BEFORE_MINUTES;
+export const renewBeforeMs = (minutes: number): number => minutes * 60 * 1000;
+
+export const DEFAULT_UI_SETTINGS: UiSettings = {
+  schemaVersion: 1,
+  lifecycleAutomationEnabled: true,
+  locale: "system",
+  theme: DEFAULT_THEME_PREFERENCE,
+  autoRefreshIntervalMinutes: AUTO_REFRESH_OFF,
+  renewalNoticeSeconds: DEFAULT_RENEWAL_NOTICE_SECONDS,
+  profileOrder: DEFAULT_PROFILE_ORDER,
+  sameAccountSwitching: true,
+  sameAccountEntry: DEFAULT_SAME_ACCOUNT_ENTRY,
+  effectiveColumns: EFFECTIVE_COLUMNS,
+  consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
+  renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
+  tagRules: DEFAULT_TAG_RULES,
+};
+
+const UI_SETTINGS_KEYS = keysOf<UiSettings>({
+  schemaVersion: "required",
+  lifecycleAutomationEnabled: "required",
+  locale: "required",
+  theme: "required",
+  autoRefreshIntervalMinutes: "required",
+  renewalNoticeSeconds: "required",
+  profileOrder: "required",
+  sameAccountSwitching: "required",
+  sameAccountEntry: "required",
+  effectiveColumns: "required",
+  consoleEnhancements: "required",
+  renewBeforeMinutes: "required",
+  tagRules: "required",
+});
+export const validateEffectiveColumns = (
+  value: unknown,
+): value is readonly EffectiveColumn[] =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.length <= EFFECTIVE_COLUMNS.length &&
+  value.every(isEffectiveColumn) &&
+  new Set(value).size === value.length &&
+  value.includes("profile");
+
+export const validateUiSettings = (value: unknown): value is UiSettings =>
+  value !== null &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  hasExactKeys(value as Record<string, unknown>, UI_SETTINGS_KEYS) &&
+  (value as UiSettings).schemaVersion === 1 &&
+  typeof (value as UiSettings).lifecycleAutomationEnabled === "boolean" &&
+  ((value as UiSettings).locale === "en" ||
+    (value as UiSettings).locale === "ja" ||
+    (value as UiSettings).locale === "system") &&
+  validateThemePreference((value as UiSettings).theme) &&
+  validateAutoRefreshIntervalMinutes(
+    (value as UiSettings).autoRefreshIntervalMinutes,
+  ) &&
+  validateProfileOrder((value as UiSettings).profileOrder) &&
+  typeof (value as UiSettings).sameAccountSwitching === "boolean" &&
+  isSameAccountEntry((value as UiSettings).sameAccountEntry) &&
+  validateEffectiveColumns((value as UiSettings).effectiveColumns) &&
+  validateConsoleEnhancements((value as UiSettings).consoleEnhancements) &&
+  Number.isSafeInteger((value as UiSettings).renewalNoticeSeconds) &&
+  (value as UiSettings).renewalNoticeSeconds >= 0 &&
+  (value as UiSettings).renewalNoticeSeconds <= MAX_RENEWAL_NOTICE_SECONDS &&
+  isRenewBeforeMinutes((value as UiSettings).renewBeforeMinutes) &&
+  validateTagRules((value as UiSettings).tagRules);
+
+const LATER_ADDITIONS: Readonly<Record<string, unknown>> = {
+  theme: DEFAULT_THEME_PREFERENCE,
+  autoRefreshIntervalMinutes: AUTO_REFRESH_OFF,
+  renewalNoticeSeconds: DEFAULT_RENEWAL_NOTICE_SECONDS,
+  profileOrder: DEFAULT_PROFILE_ORDER,
+  sameAccountSwitching: true,
+  sameAccountEntry: DEFAULT_SAME_ACCOUNT_ENTRY,
+  effectiveColumns: EFFECTIVE_COLUMNS,
+  consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
+  renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
+  tagRules: DEFAULT_TAG_RULES,
+};
+
+const RETIRED_KEYS = [
+  "identityCenterRefreshEnabled",
+  "identityCenterReauthorizeHours",
+  "sessionEntry",
+] as const;
+
+export const parseUiSettings = (value: unknown): UiSettings | null => {
+  if (validateUiSettings(value)) return structuredClone(value);
+  if (value === null || typeof value !== "object" || Array.isArray(value))
+    return null;
+  const record = { ...(value as Record<string, unknown>) };
+  for (const key of RETIRED_KEYS) {
+    delete record[key];
+  }
+  for (const [key, fallback] of Object.entries(LATER_ADDITIONS))
+    if (!(key in record)) record[key] = fallback;
+  if ("consoleEnhancements" in record) {
+    const filled = parseConsoleEnhancements(record.consoleEnhancements);
+    if (filled === null) return null;
+    record.consoleEnhancements = filled;
+  }
+  return validateUiSettings(record) ? record : null;
+};
+
+export const resolveUiLocale = (
+  preference: UiSettings["locale"],
+  browserLanguage: string | null | undefined,
+): "en" | "ja" => {
+  if (preference !== "system") return preference;
+  const primary = (browserLanguage ?? "").toLowerCase().split("-")[0];
+  return primary === "ja" ? "ja" : "en";
+};

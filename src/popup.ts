@@ -1,0 +1,820 @@
+import {
+  validateResponse,
+  ELEVATION_PROTOCOL_VERSION,
+  validateElevationResponse,
+  validateSessionResponse,
+  SESSION_WORKSPACE_PROTOCOL_VERSION,
+  type ElevationRequest,
+  type ElevationResponse,
+  type Response,
+  type SessionResponse,
+  type SessionWorkspaceRequest,
+} from "./shared/messages";
+import type { WarmIssuingRequest } from "./shared/provider-messages";
+import "./popup.css";
+import { createProfileListSection } from "./application/profile-list-section";
+import { createPopupViewControls } from "./application/popup-view-controls";
+import {
+  createPopupViewHooks,
+  POPUP_VIEW_HOOK_FAILED,
+} from "./application/popup-view-hooks";
+import { createReturnToBasisControl } from "./application/return-to-basis-control";
+import {
+  createProfileFilterBar,
+  createProfileTagFilter,
+} from "./application/profile-filter-bar";
+import {
+  parseSessionViewResponse,
+  SESSION_VIEW_PROTOCOL_VERSION,
+  type SessionViewCommand,
+  type SessionViewPayload,
+  type SessionViewRequest,
+  type SessionViewRow,
+} from "./shared/session-view-messages";
+import {
+  issueDeclineLine,
+  lifecycleCopy,
+  lifecyclePressLine,
+  pressLifecycleAction,
+  withoutSpentSignOut,
+  type LifecycleLocale,
+} from "./application/lifecycle-view-controller";
+import { deadEndNotice, popupCopy } from "./application/popup-localization";
+import { deadEndOf, type DeadEnd } from "./domain/dead-end";
+import { createSyncStack } from "./infrastructure/sync-stack";
+import { createPopupStatusLine } from "./application/popup-status-line";
+import { createDirectSwitchRunner } from "./application/direct-switch-controller";
+import { createSameAccountDialog } from "./application/same-account-dialog";
+import { createShareConsoleUrlControl } from "./application/share-console-url";
+import {
+  accountOfSlotHost,
+  sameAccountDecisionFor,
+} from "./domain/same-account-entry";
+import { differentiatorOf, extractIdentitySlotKey } from "./domain/session";
+import { withSessionDifferentiator } from "./domain/console-switch";
+import { SESSIONS_CHOOSER_URL } from "./domain/console-federation";
+import {
+  DEFAULT_SAME_ACCOUNT_ENTRY,
+  DEFAULT_TAG_RULES,
+  resolveUiLocale,
+  type SameAccountEntry,
+  type TagRule,
+} from "./domain/ui-settings";
+import { browserUiLanguage } from "./infrastructure/browser-language";
+import type { ActiveConfiguration } from "./application/configuration-service";
+import { requestFromBackground } from "./application/extension-request";
+import {
+  DEFAULT_PROFILE_ORDER,
+  type ProfileOrder,
+} from "./domain/profile-order";
+import {
+  EMPTY_PROFILE_USAGE,
+  recordProfileUse,
+  type ProfileUsage,
+} from "./domain/profile-usage";
+import { ChromeStorageProfileUsageRepository } from "./infrastructure/profile-usage-repository";
+import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
+import { SandboxScriptAdapter } from "./infrastructure/sandbox-script-adapter";
+import {
+  SandboxFrame,
+  createSandboxFrameElement,
+} from "./infrastructure/sandbox-frame";
+import { ChromeStorageViewControlStateRepository } from "./infrastructure/view-control-state-repository";
+import {
+  ChromeStorageUiSettingsRepository,
+  watchTagRules,
+} from "./infrastructure/ui-settings-repository";
+import { applyTagRules } from "./domain/tag-rules";
+import { persistUiSettingsPatch } from "./application/ui-settings-writer";
+import {
+  createThemeController,
+  prefersDarkQuery,
+} from "./application/theme-controller";
+import {
+  observeThemePreference,
+  readThemePreference,
+} from "./infrastructure/theme-preference-source";
+import {
+  createProviderDiagnosticEvent,
+  type ProviderDiagnosticDetailKey,
+  type ProviderDiagnosticLevel,
+} from "./domain/provider-diagnostics";
+import { ChromeSessionProviderDiagnosticsRepository } from "./infrastructure/provider-diagnostics-repository";
+import { VIEW_HOOK_TIMEOUT_MS } from "./domain/view-hooks";
+
+const scriptStartedAt = performance.now();
+const theme = createThemeController({
+  root: document.documentElement,
+  media: prefersDarkQuery(),
+});
+observeThemePreference((preference) => {
+  theme.set(preference);
+});
+void readThemePreference().then((preference) => {
+  theme.set(preference);
+});
+
+let lifecycleLocale: LifecycleLocale = "en";
+let workerAnsweredLocale = false;
+let selectedTag: string | null = null;
+let activeDeadEnd: { tabId: number; deadEnd: DeadEnd } | null = null;
+const popupText = () => popupCopy(lifecycleLocale);
+const root = document.querySelector("main");
+if (!root) throw new Error("Popup root missing");
+const side = document.createElement("div");
+side.className = "popup-side";
+const mainPane = document.createElement("div");
+mainPane.className = "popup-main";
+root.append(side, mainPane);
+
+const head = document.createElement("div");
+head.className = "popup-head";
+const attention = document.createElement("div");
+attention.className = "popup-attention";
+const gap = document.createElement("div");
+gap.className = "popup-side-gap";
+const listRegion = document.createElement("div");
+listRegion.className = "popup-list";
+const tools = document.createElement("div");
+tools.className = "popup-tools";
+tools.hidden = true;
+const tagChips = createProfileTagFilter({
+  document,
+  locale: () => lifecycleLocale,
+  onSelect: (tag) => {
+    selectedTag = tag;
+    tagChips.setSelected(tag);
+    profiles.setTagFilter(tag);
+    profiles.render();
+  },
+});
+const viewControls = createPopupViewControls({
+  document,
+  onChange: (id, value) => viewHooks.setControl(id, value),
+});
+side.append(
+  head,
+  attention,
+  gap,
+  tools,
+  viewControls.element,
+  tagChips.element,
+);
+
+const heading = document.createElement("h1");
+heading.textContent = "Session Workspace";
+const titleRow = document.createElement("div");
+titleRow.className = "popup-title-row";
+titleRow.append(heading);
+head.append(titleRow);
+const status = document.createElement("p");
+status.id = "status";
+status.className = "popup-note";
+status.setAttribute("role", "status");
+attention.append(status);
+const destination = document.createElement("div");
+destination.id = "popup-destination";
+destination.className = "popup-dead-end";
+destination.hidden = true;
+const destinationChoose = document.createElement("p");
+const destinationAccount = document.createElement("p");
+const destinationPath = document.createElement("p");
+destinationPath.className = "popup-dead-end-path";
+destination.append(destinationChoose, destinationAccount, destinationPath);
+attention.append(destination);
+const renderDestination = (): void => {
+  const notice =
+    activeDeadEnd === null
+      ? null
+      : deadEndNotice(lifecycleLocale, activeDeadEnd.deadEnd);
+  destination.hidden = notice === null;
+  destinationChoose.textContent = notice?.choose ?? "";
+  destinationAccount.hidden = notice?.account == null;
+  destinationAccount.textContent = notice?.account ?? "";
+  destinationPath.textContent = notice?.path ?? "";
+};
+const openOptions = document.createElement("button");
+openOptions.id = "popup-open-options";
+openOptions.type = "button";
+openOptions.className = "popup-settings";
+openOptions.textContent = "\u2699\uFE0E";
+openOptions.addEventListener("click", () => {
+  chrome.runtime.openOptionsPage();
+});
+const profiles = createProfileListSection({
+  document,
+  locale: () => lifecycleLocale,
+  onSwitch: (name) => runDirectSwitch(name),
+  onEnterSession: (identitySlotKey) => void enterSession(identitySlotKey),
+  onSignOut: (row, command) => void signOut(row, command),
+  viewport: listRegion,
+});
+
+const consoleHomeOf = (url: string): string => {
+  const parsed = new URL(url);
+  parsed.pathname = "/console/home";
+  parsed.search = "";
+  parsed.hash = "";
+  return parsed.href;
+};
+async function enterSession(identitySlotKey: string): Promise<void> {
+  const differentiator = differentiatorOf(identitySlotKey);
+  if (!differentiator) return;
+  try {
+    const open = await chrome.tabs.query({});
+    const anySlotTab = open.find(
+      (tab) =>
+        typeof tab.url === "string" && extractIdentitySlotKey(tab.url) !== null,
+    );
+    const rewritten = anySlotTab?.url
+      ? withSessionDifferentiator(anySlotTab.url, differentiator)
+      : null;
+    await chrome.tabs.create({
+      url: rewritten ? consoleHomeOf(rewritten) : SESSIONS_CHOOSER_URL,
+      active: true,
+    });
+  } catch {
+    return;
+  }
+}
+const filters = createProfileFilterBar({
+  document,
+  locale: () => lifecycleLocale,
+  onQuery: (query) => {
+    profiles.setQuery(query);
+    profiles.render();
+  },
+  onOrder: (order) => {
+    profileOrder = order;
+    profiles.setOrder(order);
+    profiles.render();
+    void viewHooks.refresh();
+    void persistProfileOrder(order);
+  },
+  onNavigate: (key) => {
+    if (key === "enter") return profiles.activateSelected();
+    const rowId = profiles.moveSelection(key === "down" ? 1 : -1);
+    if (rowId === null) return false;
+    filters.setActiveRow(rowId);
+    return true;
+  },
+});
+const statusLine = createPopupStatusLine({
+  document,
+  locale: () => lifecycleLocale,
+});
+titleRow.append(openOptions);
+head.append(statusLine.element);
+mainPane.append(filters.element, listRegion);
+listRegion.append(profiles.list);
+const returnToBasis = createReturnToBasisControl({
+  document,
+  locale: () => lifecycleLocale,
+  returnToBasis: () => sendElevation("START_RETURN_TO_BASIS", {}),
+});
+const shareUrl = createShareConsoleUrlControl({
+  document,
+  locale: () => lifecycleLocale,
+  readActiveTabUrl: async () => {
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    return tab?.url ?? null;
+  },
+  writeClipboard: (text) => navigator.clipboard.writeText(text),
+});
+tools.append(returnToBasis.element, shareUrl.element);
+const applyLocale = (): void => {
+  document.documentElement.lang = lifecycleLocale;
+  openOptions.setAttribute("aria-label", popupText().openSettings);
+  statusLine.render();
+  renderDestination();
+  filters.applyLocale();
+  tagChips.applyLocale();
+  sameAccountDialog.setLocale(lifecycleLocale);
+  returnToBasis.applyLocale();
+  shareUrl.applyLocale();
+  profiles.render();
+};
+const requestIdOf = (message: unknown): string | null =>
+  typeof message === "object" &&
+  message !== null &&
+  "requestId" in message &&
+  typeof (message as { requestId?: unknown }).requestId === "string"
+    ? (message as { requestId: string }).requestId
+    : null;
+const send = (message: unknown): Promise<Response> =>
+  requestFromBackground({
+    message: () => message,
+    validate: (response: unknown) => {
+      const requestId = requestIdOf(message);
+      const validated = validateResponse(response);
+      return validated && requestId && validated.requestId === requestId
+        ? validated
+        : null;
+    },
+    failure: "Message transport failed.",
+  });
+const windowId = chrome.windows
+  .getCurrent()
+  .then((window) => window.id ?? null)
+  .catch(() => null);
+const named = async (): Promise<number> => {
+  const asked = await windowId;
+  if (asked === null) throw new Error("Message transport failed.");
+  return asked;
+};
+const sendSession = async (
+  type: SessionWorkspaceRequest["type"],
+): Promise<SessionResponse> => {
+  const asked = await named();
+  return requestFromBackground({
+    message: (requestId: string) => ({
+      protocolVersion: SESSION_WORKSPACE_PROTOCOL_VERSION,
+      requestId,
+      windowId: asked,
+      type,
+      payload: {},
+    }),
+    validate: (response: unknown, requestId: string) => {
+      const validated = validateSessionResponse(response);
+      return validated && validated.requestId === requestId ? validated : null;
+    },
+    failure: "Session message failed.",
+  });
+};
+const sendElevation = async (
+  type: "START_DIRECT_SWITCH" | "START_RETURN_TO_BASIS",
+  payload: ElevationRequest["payload"],
+): Promise<ElevationResponse> => {
+  const asked = await named();
+  return requestFromBackground({
+    message: (requestId: string) => ({
+      protocolVersion: ELEVATION_PROTOCOL_VERSION,
+      requestId,
+      windowId: asked,
+      type,
+      payload,
+    }),
+    validate: (response: unknown, requestId: string) => {
+      const validated = validateElevationResponse(response);
+      return validated && validated.requestId === requestId ? validated : null;
+    },
+    failure: "Elevation message failed.",
+  });
+};
+const sendSessionView = async (
+  type: SessionViewRequest["type"],
+  payload:
+    | Record<string, never>
+    | Extract<
+        SessionViewRequest,
+        { type: "RUN_SESSION_VIEW_COMMAND" }
+      >["payload"],
+): Promise<SessionViewPayload> => {
+  const asked = await named();
+  return requestFromBackground({
+    message: (requestId: string) => ({
+      protocolVersion: SESSION_VIEW_PROTOCOL_VERSION,
+      requestId,
+      windowId: asked,
+      type,
+      payload,
+    }),
+    validate: (response: unknown, requestId: string) => {
+      const parsed = parseSessionViewResponse(response, requestId);
+      return parsed.accepted ? parsed.value : null;
+    },
+    failure: "Session view message failed.",
+  });
+};
+const popupDiagnostics = new ChromeSessionProviderDiagnosticsRepository();
+const recordPopupDiagnostic = (
+  level: ProviderDiagnosticLevel,
+  code: string,
+  detail?: Partial<Record<ProviderDiagnosticDetailKey, string | number>>,
+): void => {
+  try {
+    void popupDiagnostics
+      .append(
+        createProviderDiagnosticEvent({
+          at: Date.now(),
+          providerId: "popup",
+          area: "popup",
+          level,
+          code,
+          detail,
+        }),
+      )
+      .catch(() => undefined);
+  } catch {
+    return;
+  }
+};
+const stringProperty = (
+  value: unknown,
+  key: "name" | "code",
+): string | null => {
+  const found =
+    typeof value === "object" && value !== null
+      ? (value as Record<string, unknown>)[key]
+      : undefined;
+  return typeof found === "string" && found.length > 0 ? found : null;
+};
+window.addEventListener("error", (event) => {
+  const name = stringProperty(event.error, "name");
+  recordPopupDiagnostic(
+    "error",
+    "POPUP_ERROR",
+    name === null ? undefined : { code: name },
+  );
+});
+window.addEventListener("unhandledrejection", (event) => {
+  const name = stringProperty(event.reason, "name");
+  recordPopupDiagnostic(
+    "error",
+    "POPUP_ERROR",
+    name === null ? undefined : { code: name },
+  );
+});
+const loadSessions = async (): Promise<SessionViewPayload | null> => {
+  let answered: SessionViewPayload | null = null;
+  try {
+    const view = await sendSessionView("GET_SESSION_VIEW", {});
+    if (view.locale !== null) {
+      workerAnsweredLocale = true;
+      lifecycleLocale = view.locale;
+      applyLocale();
+    }
+    profiles.setSessions(
+      view.refusal === null
+        ? withoutSpentSignOut(view.rows, view.actions)
+        : null,
+    );
+    answered = view;
+  } catch (error) {
+    profiles.setSessions(null);
+    const code = stringProperty(error, "code");
+    recordPopupDiagnostic(
+      "error",
+      "POPUP_VIEW_FAILED",
+      code === null ? undefined : { code },
+    );
+  }
+  profiles.render();
+  void viewHooks.refresh();
+  return answered;
+};
+const SIGN_OUT_LINE_MS = 6_000;
+let signingOut = false;
+let signOutLineTimer: ReturnType<typeof setTimeout> | null = null;
+const sayAboutSignOut = (line: { text: string; alert: boolean }): void => {
+  status.textContent = line.text;
+  status.setAttribute("role", line.alert ? "alert" : "status");
+  if (signOutLineTimer !== null) clearTimeout(signOutLineTimer);
+  signOutLineTimer = setTimeout(() => {
+    signOutLineTimer = null;
+    if (status.textContent === line.text) status.textContent = "";
+  }, SIGN_OUT_LINE_MS);
+};
+const sayIssueDecline = (view: SessionViewPayload | null): void => {
+  if (view === null) return;
+  const line = issueDeclineLine(view.rows, view.actions, lifecycleLocale);
+  if (line === null || status.textContent !== "") return;
+  status.textContent = line;
+  status.setAttribute("role", "status");
+};
+async function signOut(
+  row: SessionViewRow,
+  command: SessionViewCommand,
+): Promise<void> {
+  if (signingOut) return;
+  signingOut = true;
+  sayAboutSignOut({
+    text: lifecycleCopy(lifecycleLocale).acting.signOut.pending,
+    alert: false,
+  });
+  try {
+    const outcome = await pressLifecycleAction({
+      send: (payload) => sendSessionView("RUN_SESSION_VIEW_COMMAND", payload),
+      request: { command, target: row.instance, source: row.parent },
+      reload: loadSessions,
+    });
+    const view = await loadSessions();
+    const line = lifecyclePressLine(
+      outcome,
+      view?.actions.find(
+        (action) =>
+          action.targetRowId === row.rowId && action.kind === "START_SIGN_OUT",
+      ),
+      lifecycleLocale,
+      command.kind,
+    );
+    if (line) sayAboutSignOut(line);
+    else status.textContent = "";
+  } finally {
+    signingOut = false;
+  }
+}
+const loadReturnToBasis = async (): Promise<void> => {
+  const response = await sendSession("GET_SESSION_WORKSPACE").catch(() => null);
+  returnToBasis.render(
+    Boolean(response?.ok && response.workspace?.canReturnToBasis),
+  );
+};
+const sameAccountDialog = createSameAccountDialog({
+  document,
+  locale: () => lifecycleLocale,
+});
+document.body.append(sameAccountDialog.element);
+
+const directSwitch = createDirectSwitchRunner({
+  get locale() {
+    return lifecycleLocale;
+  },
+  send: (name, replaceSlotKey) =>
+    activeDeadEnd !== null
+      ? sendElevation("START_DIRECT_SWITCH", {
+          targetProfileName: name,
+          deadEndTabId: activeDeadEnd.tabId,
+        }).then((response) => {
+          if (response.ok) window.close();
+          return response;
+        })
+      : sendElevation("START_DIRECT_SWITCH", {
+          targetProfileName: name,
+          ...(replaceSlotKey ? { replaceSlotKey } : {}),
+        }),
+  setStatus: (text, alert) => {
+    status.textContent = text;
+    status.setAttribute("role", alert ? "alert" : "status");
+  },
+  recordUse: (name) => {
+    profileUsage = recordProfileUse(profileUsage, name);
+    profiles.setUsage(profileUsage);
+    void profileUsageStore.record(name);
+  },
+});
+async function runDirectSwitch(targetProfileName: string): Promise<void> {
+  if (activeDeadEnd !== null) {
+    void directSwitch.run(targetProfileName);
+    return;
+  }
+  const target = activeConfiguration?.graph.profilesByName[targetProfileName];
+  const current = await currentConsoleTab();
+  const decision = sameAccountDecisionFor({
+    entry: sameAccountEntry,
+    currentSlotKey: current ? extractIdentitySlotKey(current.url) : null,
+    currentAccountRef: current ? accountOfSlotHost(current.url) : null,
+    targetAccountRef: target?.accountRef ?? null,
+  });
+  if (decision.kind !== "replace") {
+    void directSwitch.run(targetProfileName);
+    return;
+  }
+  const chosen =
+    sameAccountEntry === "replace"
+      ? { move: true, remember: false }
+      : await sameAccountDialog.ask();
+  if (chosen === null) return;
+  if (chosen.remember)
+    void persistUiSettingsPatch(uiSettingsStore, {
+      sameAccountEntry: chosen.move ? "replace" : "add",
+    });
+  void directSwitch.run(
+    targetProfileName,
+    chosen.move ? decision.slotKey : undefined,
+  );
+}
+
+const currentConsoleTab = async (): Promise<{ url: string } | null> => {
+  try {
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      lastFocusedWindow: true,
+    });
+    return typeof tab?.url === "string" ? { url: tab.url } : null;
+  } catch {
+    return null;
+  }
+};
+const load = async (): Promise<void> => {
+  const copy = popupText();
+  status.setAttribute("role", "status");
+  status.textContent = copy.configurationLoading;
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    try {
+      const answer = await send({
+        protocolVersion: 1,
+        requestId: crypto.randomUUID(),
+        type: "GET_ACTIVE_CONFIGURATION",
+        payload: {},
+      });
+      const result =
+        answer.ok && answer.active !== null
+          ? { ...answer, active: withTagRules(answer.active, tagRules) }
+          : answer;
+      if (result.ok) {
+        status.textContent = "";
+        status.setAttribute("role", "status");
+        activeConfiguration = result.active;
+        if (await viewHooks.declaresVisible()) {
+          profiles.setVisibleProfiles("pending");
+        }
+        profiles.setActive(result.active);
+        void viewHooks.refresh();
+        return;
+      }
+      break;
+    } catch {
+      if (attempt === 5) break;
+      await new Promise((done) => setTimeout(done, 200 * attempt));
+    }
+  }
+  status.textContent = copy.configurationUnable;
+  status.setAttribute("role", "alert");
+  profiles.setUnreadable("CONFIGURATION_UNREADABLE");
+};
+const syncStack = createSyncStack();
+const uiSettingsStore = new ChromeStorageUiSettingsRepository(syncStack.area);
+const scriptStore = new ChromeStorageScriptRepository(syncStack.area);
+const profileUsageStore = new ChromeStorageProfileUsageRepository();
+const viewHooks = createPopupViewHooks({
+  readSource: async () => (await scriptStore.read())?.source ?? null,
+  executor: () =>
+    new SandboxScriptAdapter(
+      window,
+      new SandboxFrame(createSandboxFrameElement, VIEW_HOOK_TIMEOUT_MS),
+      undefined,
+      VIEW_HOOK_TIMEOUT_MS,
+    ),
+  store: new ChromeStorageViewControlStateRepository(),
+  input: () => profiles.hookInput(),
+  apply: (names) => {
+    profiles.setVisibleProfiles(names);
+    profiles.render();
+  },
+  showControls: (controls, states) => viewControls.show(controls, states),
+  record: ({ phase, code }) =>
+    recordPopupDiagnostic("warn", POPUP_VIEW_HOOK_FAILED, { phase, code }),
+});
+let activeConfiguration: ActiveConfiguration | null = null;
+let tagRules: readonly TagRule[] | null = null;
+const withTagRules = (
+  active: ActiveConfiguration,
+  rules: readonly TagRule[] | null,
+): ActiveConfiguration =>
+  rules === null
+    ? active
+    : { ...active, graph: applyTagRules(active.graph, rules) };
+let sameAccountEntry: SameAccountEntry = DEFAULT_SAME_ACCOUNT_ENTRY;
+let profileOrder: ProfileOrder = DEFAULT_PROFILE_ORDER;
+let profileUsage: ProfileUsage = EMPTY_PROFILE_USAGE;
+const persistProfileOrder = async (order: ProfileOrder): Promise<void> => {
+  await persistUiSettingsPatch(uiSettingsStore, { profileOrder: order });
+};
+const warmIssuingToken = (): void => {
+  const message: WarmIssuingRequest = {
+    protocolVersion: 1,
+    requestId: crypto.randomUUID(),
+    type: "WARM_ISSUING_TOKEN",
+    payload: {},
+  };
+  try {
+    void Promise.resolve(chrome.runtime.sendMessage(message)).catch(
+      () => undefined,
+    );
+  } catch {
+    return;
+  }
+};
+const loadProfileOrder = async (): Promise<void> => {
+  const [settings, usage] = await Promise.all([
+    uiSettingsStore.read().catch(() => null),
+    profileUsageStore.read().catch(() => EMPTY_PROFILE_USAGE),
+  ]);
+  profileOrder = settings?.settings.profileOrder ?? DEFAULT_PROFILE_ORDER;
+  sameAccountEntry =
+    settings?.settings.sameAccountEntry ?? DEFAULT_SAME_ACCOUNT_ENTRY;
+  profileUsage = usage;
+  if (settings !== null && !workerAnsweredLocale)
+    lifecycleLocale = resolveUiLocale(
+      settings.settings.locale,
+      browserUiLanguage(),
+    );
+  warmIssuingToken();
+  filters.setOrder(profileOrder);
+  profiles.setOrder(profileOrder);
+  showTagRules(tagRules ?? settings?.settings.tagRules ?? DEFAULT_TAG_RULES);
+  profiles.setUsage(profileUsage);
+};
+const showTagRules = (rules: readonly TagRule[]): void => {
+  tagRules = rules;
+  if (selectedTag !== null && !rules.some((rule) => rule.tag === selectedTag))
+    selectedTag = null;
+  profiles.setTagRules(rules);
+  profiles.setTagFilter(selectedTag);
+  tagChips.setRules(rules);
+  tagChips.setSelected(selectedTag);
+  if (activeConfiguration !== null) {
+    activeConfiguration = withTagRules(activeConfiguration, rules);
+    profiles.setActive(activeConfiguration);
+    void viewHooks.refresh();
+  } else {
+    profiles.render();
+  }
+};
+watchTagRules((rules) => {
+  showTagRules(rules);
+});
+
+const activeDeadEndOf = async (): Promise<{
+  tabId: number;
+  deadEnd: DeadEnd;
+} | null> => {
+  try {
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    if (typeof tab?.url !== "string" || typeof tab.id !== "number") return null;
+    const deadEnd = deadEndOf(tab.url);
+    return deadEnd === null ? null : { tabId: tab.id, deadEnd };
+  } catch {
+    return null;
+  }
+};
+const refreshActiveDeadEnd = async (): Promise<void> => {
+  activeDeadEnd = await activeDeadEndOf();
+  profiles.setDeadEnd(
+    activeDeadEnd?.deadEnd.accountId ?? null,
+    activeDeadEnd !== null,
+  );
+  renderDestination();
+  profiles.render();
+};
+
+const loadCurrentAccount = async (): Promise<void> => {
+  const tab = await currentConsoleTab();
+  profiles.setCurrentAccount(tab ? accountOfSlotHost(tab.url) : null);
+  profiles.setHere(tab ? extractIdentitySlotKey(tab.url) : null);
+};
+
+const TOOLS_DEADLINE_MS = 400;
+const FIRST_PAINT_DEADLINE_MS = 1500;
+
+root.hidden = true;
+void (async () => {
+  viewHooks.start();
+  const batch = Promise.allSettled([
+    loadSessions(),
+    loadProfileOrder(),
+    loadCurrentAccount(),
+  ]);
+  let deadlineTimer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<"late">((done) => {
+    deadlineTimer = setTimeout(() => done("late"), FIRST_PAINT_DEADLINE_MS);
+  });
+  const first = await Promise.race([
+    batch.then(() => "settled" as const),
+    deadline,
+  ]);
+  clearTimeout(deadlineTimer);
+  applyLocale();
+  root.hidden = false;
+  recordPopupDiagnostic("info", "POPUP_PAINTED", {
+    elapsedMs: Math.round(performance.now() - scriptStartedAt),
+    startedMs: Math.round(scriptStartedAt),
+    ...(first === "late" ? { decision: "late" } : {}),
+  });
+  filters.focus();
+  const results = await batch;
+  const firstView = results[0].status === "fulfilled" ? results[0].value : null;
+  const toolsReady = Promise.race([
+    Promise.allSettled([
+      loadReturnToBasis(),
+      shareUrl.refresh(),
+      refreshActiveDeadEnd(),
+    ]),
+    new Promise<void>((done) => setTimeout(done, TOOLS_DEADLINE_MS)),
+  ]).then(() => {
+    tools.hidden = false;
+  });
+  await Promise.all([
+    load().finally(() => {
+      const [navigation] = performance.getEntriesByType("navigation") as
+        | PerformanceNavigationTiming[]
+        | [];
+      recordPopupDiagnostic("info", "POPUP_LISTED", {
+        elapsedMs: Math.round(performance.now() - scriptStartedAt),
+        ...(navigation !== undefined && navigation.loadEventEnd > 0
+          ? { loadedMs: Math.round(navigation.loadEventEnd) }
+          : {}),
+      });
+      sayIssueDecline(firstView);
+    }),
+    statusLine.load(),
+    toolsReady,
+  ]);
+})();
