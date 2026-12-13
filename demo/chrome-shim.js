@@ -1,6 +1,7 @@
 // Stands in for the extension's `chrome` so the built popup runs on a static page.
 // Answers come from fixtures recorded by record.mjs (fixtures/popup.json) and the few
-// hand-written ones in fixtures/synthesized.json. Query: ?lang=en|ja&theme=light|dark|system
+// hand-written ones in fixtures/synthesized.json and fixtures/sessions.json
+// (two open sessions and a front tab on dev-admin's account). Query: ?lang=en|ja&theme=light|dark|system
 (() => {
     const query = new URLSearchParams(location.search);
     const lang = query.get("lang") === "ja" ? "ja" : "en";
@@ -14,12 +15,22 @@
     };
 
     const fixtures = Promise.all(
-        ["popup", "synthesized"].map((name) =>
+        ["popup", "synthesized", "sessions"].map((name) =>
             fetch(new URL(`fixtures/${name}.json`, document.currentScript.src)).then((r) => r.json())),
-    ).then(([recorded, synthesized]) => {
+    ).then(([recorded, synthesized, sessions]) => {
         const settings = recorded.storage.local["settings.ui"];
         if (settings) Object.assign(settings, { locale: lang, theme });
-        return { ...recorded, messages: { ...recorded.messages, ...synthesized.messages } };
+        const view = sessions.messages.GET_SESSION_VIEW.response;
+        const now = Date.now();
+        for (const section of view.sections)
+            if (section.kind === "sessions")
+                for (const row of section.rows)
+                    row.expiresAt = now + sessions.expiresInMinutes[row.rowId] * 60_000;
+        return {
+            ...recorded,
+            frontTab: sessions.frontTab,
+            messages: { ...recorded.messages, ...synthesized.messages, ...sessions.messages },
+        };
     });
 
     const changeListeners = [];
@@ -92,7 +103,7 @@
         runtime,
         storage,
         tabs: {
-            query: async () => [],
+            query: async () => [(await fixtures).frontTab],
             create: async (properties) => { tell({ type: "open", url: properties?.url ?? null }); return {}; },
         },
         windows: { getCurrent: async () => ({ id: 1, focused: true }) },

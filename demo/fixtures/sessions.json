@@ -1,0 +1,59 @@
+{
+  "note": "Hand-written, not recorded. Recording needs live AWS Console sessions, so the demo answers as if two are open (prod-readonly and dev-admin) and the front tab is a Console page of dev-admin's account. Only fake values from store/source/fake.ini. expiresAt is not stored: the shim sets Date.now() + expiresInMinutes[rowId] so a session never looks expired. The response shape is the one parseSessionViewResponse accepts.",
+  "frontTab": { "id": 101, "windowId": 1, "active": true, "url": "https://777788889999-d3v4dm.ap-northeast-1.console.aws.amazon.com/console/home?region=ap-northeast-1" },
+  "expiresInMinutes": {
+    "console.aws.amazon.com|111122223333-r0ad0n": 41,
+    "console.aws.amazon.com|777788889999-d3v4dm": 27
+  },
+  "messages": {
+    "GET_SESSION_VIEW": {
+      "request": { "protocolVersion": 2, "type": "GET_SESSION_VIEW", "payload": {} },
+      "response": {
+        "protocolVersion": 2,
+        "ok": true,
+        "sections": [
+          { "kind": "locale", "locale": "en" },
+          {
+            "kind": "sessions",
+            "rows": [
+              {
+                "rowId": "console.aws.amazon.com|111122223333-r0ad0n",
+                "instance": { "identitySlotKey": "console.aws.amazon.com|111122223333-r0ad0n", "activationEpoch": 1 },
+                "parent": null,
+                "depth": 0,
+                "route": "from-session",
+                "status": "active",
+                "attribution": "resolved",
+                "profileName": "prod-readonly",
+                "entryProfileName": "prod-readonly",
+                "resolution": "confirmed-current",
+                "accountId": "111122223333",
+                "principalLabel": "ReadOnly",
+                "expiresAt": null,
+                "commands": [{ "kind": "START_SIGN_OUT", "actionId": "demo-signout-prod" }]
+              },
+              {
+                "rowId": "console.aws.amazon.com|777788889999-d3v4dm",
+                "instance": { "identitySlotKey": "console.aws.amazon.com|777788889999-d3v4dm", "activationEpoch": 1 },
+                "parent": null,
+                "depth": 0,
+                "route": "from-session",
+                "status": "active",
+                "attribution": "resolved",
+                "profileName": "dev-admin",
+                "entryProfileName": "dev-admin",
+                "resolution": "confirmed-current",
+                "accountId": "777788889999",
+                "principalLabel": "Administrator",
+                "expiresAt": null,
+                "commands": [{ "kind": "START_SIGN_OUT", "actionId": "demo-signout-dev" }]
+              }
+            ]
+          },
+          { "kind": "recoveries", "rows": [] },
+          { "kind": "actions", "rows": [] }
+        ]
+      }
+    }
+  }
+}
