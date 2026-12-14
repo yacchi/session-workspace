@@ -3,11 +3,16 @@ import {
   type ConsoleEnhancement,
   type ConsoleEnhancements,
 } from "../domain/console-enhancements";
+import {
+  NO_ORGANIZATION_MARKS,
+  type OrganizationMarks,
+} from "../domain/organization-record";
 import type { Locale } from "../domain/locale";
 import {
   DEFAULT_RENEWAL_NOTICE_SECONDS,
   MAX_RENEWAL_NOTICE_SECONDS,
 } from "../domain/ui-settings";
+import { markAdministered, organizationCopy } from "./organization-copy";
 import { createOptionsDetail } from "./options-detail";
 import { providerCopy } from "./provider-ui";
 
@@ -16,6 +21,7 @@ export interface ConsoleSettingsSection {
   setLocale(locale: Locale): void;
   setConsoleEnhancements(value: ConsoleEnhancements): void;
   setRenewalNoticeSeconds(seconds: number): void;
+  setAdministered(marks: OrganizationMarks): void;
 }
 
 export const createConsoleSettingsSection = (options: {
@@ -27,6 +33,7 @@ export const createConsoleSettingsSection = (options: {
 }): ConsoleSettingsSection => {
   let locale = options.locale;
   let enhancements: ConsoleEnhancements = { ...options.consoleEnhancements };
+  let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
 
   const section = document.createElement("section");
   section.id = "options-console";
@@ -74,12 +81,14 @@ export const createConsoleSettingsSection = (options: {
       "options-field-inert",
       !enhancements.renewalNotice,
     );
-    noticeInput.disabled = !enhancements.renewalNotice;
+    noticeInput.disabled =
+      !enhancements.renewalNotice || marks.settings.has("renewalNoticeSeconds");
   };
 
   const boxes = new Map<ConsoleEnhancement, HTMLInputElement>();
   const captions = new Map<ConsoleEnhancement, HTMLSpanElement>();
   const helps = new Map<ConsoleEnhancement, HTMLElement>();
+  const labels = new Map<ConsoleEnhancement, HTMLLabelElement>();
   const details = new Map<
     ConsoleEnhancement,
     ReturnType<typeof createOptionsDetail>
@@ -104,6 +113,7 @@ export const createConsoleSettingsSection = (options: {
       if (name === "renewalNotice") applyNoticeAvailability();
     });
     boxes.set(name, box);
+    labels.set(name, label);
     captions.set(name, caption);
     helps.set(name, help);
     const detail = createOptionsDetail();
@@ -133,6 +143,26 @@ export const createConsoleSettingsSection = (options: {
     noticeCaption.textContent = text.renewalNoticeSecondsLabel;
     noticeHelp.textContent = text.renewalNoticeSecondsHelp;
   };
+  const applyMarks = (): void => {
+    const text = organizationCopy(locale).administered;
+    for (const name of CONSOLE_ENHANCEMENTS) {
+      const label = labels.get(name);
+      const box = boxes.get(name);
+      if (label && box)
+        markAdministered(
+          label,
+          [box],
+          marks.consoleEnhancements.has(name) ? text : null,
+        );
+    }
+    markAdministered(
+      noticeLabel,
+      [noticeInput],
+      marks.settings.has("renewalNoticeSeconds") ? text : null,
+    );
+    applyNoticeAvailability();
+  };
+
   applyLocale();
   applyNoticeAvailability();
 
@@ -141,6 +171,7 @@ export const createConsoleSettingsSection = (options: {
     setLocale: (next) => {
       locale = next;
       applyLocale();
+      applyMarks();
     },
     setConsoleEnhancements: (value) => {
       enhancements = { ...value };
@@ -152,6 +183,10 @@ export const createConsoleSettingsSection = (options: {
     },
     setRenewalNoticeSeconds: (seconds) => {
       noticeInput.value = String(seconds);
+    },
+    setAdministered: (next) => {
+      marks = next;
+      applyMarks();
     },
   };
 };

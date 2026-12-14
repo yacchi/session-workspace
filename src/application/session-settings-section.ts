@@ -5,6 +5,12 @@ import {
   isRenewBeforeMinutes,
   type SameAccountEntry,
 } from "../domain/ui-settings";
+import {
+  NO_ORGANIZATION_MARKS,
+  type OrganizationMarks,
+} from "../domain/organization-record";
+import type { OrganizationSettingKey } from "../domain/organization-document";
+import { markAdministered, organizationCopy } from "./organization-copy";
 import { createOptionsDetail } from "./options-detail";
 import type { Locale } from "../domain/locale";
 import { providerCopy } from "./provider-ui";
@@ -16,6 +22,7 @@ export interface SessionSettingsSection {
   setSameAccountSwitching(enabled: boolean): void;
   setSameAccountEntry(entry: SameAccountEntry): void;
   setRenewBeforeMinutes(minutes: number): void;
+  setAdministered(marks: OrganizationMarks): void;
 }
 
 export const createSessionSettingsSection = (options: {
@@ -30,6 +37,7 @@ export const createSessionSettingsSection = (options: {
   onRenewBeforeMinutesChange: (minutes: number) => void;
 }): SessionSettingsSection => {
   let locale = options.locale;
+  let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
 
   const section = document.createElement("section");
   section.id = "options-session";
@@ -158,6 +166,28 @@ export const createSessionSettingsSection = (options: {
   }
   section.append(sameAccountEntryField);
 
+  const applyMarks = (): void => {
+    const text = organizationCopy(locale);
+    const label = (key: OrganizationSettingKey): string | null =>
+      marks.settings.has(key) ? text.administered : null;
+    markAdministered(
+      lifecycleField,
+      [lifecycleInput],
+      label("lifecycleAutomationEnabled"),
+    );
+    markAdministered(marginField, [marginInput], label("renewBeforeMinutes"));
+    markAdministered(
+      sameAccountField,
+      [sameAccountInput],
+      label("sameAccountSwitching"),
+    );
+    markAdministered(
+      sameAccountEntryField,
+      [...sameAccountInputs.values()],
+      label("sameAccountEntry"),
+    );
+  };
+
   const applyLocale = (): void => {
     const text = providerCopy(locale);
     title.textContent = text.sectionSession;
@@ -186,6 +216,7 @@ export const createSessionSettingsSection = (options: {
     }
     marginCaption.textContent = text.renewBeforeMinutesLabel;
     marginHelp.textContent = text.renewBeforeMinutesHelp;
+    applyMarks();
   };
   applyLocale();
 
@@ -213,6 +244,10 @@ export const createSessionSettingsSection = (options: {
     },
     setRenewBeforeMinutes: (minutes) => {
       marginInput.value = String(minutes);
+    },
+    setAdministered: (next) => {
+      marks = next;
+      applyMarks();
     },
   };
 };

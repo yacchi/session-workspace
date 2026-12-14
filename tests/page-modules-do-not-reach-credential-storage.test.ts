@@ -10,6 +10,7 @@ const PAGE_ENTRIES = [
   "session-details",
   "approval-notice",
   "identity-center-callback",
+  "setup",
 ];
 const NON_PAGE_INPUTS = ["service-worker", "offscreen", "sandbox-host"];
 const AUTH_STORAGE_KEYS = [

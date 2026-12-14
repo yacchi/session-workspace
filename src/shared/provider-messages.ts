@@ -1,4 +1,5 @@
 import { hasExactKeys, keysOf } from "../domain/exact-keys";
+import { extensionPageOf } from "./organization-messages";
 
 export type ProviderActionType =
   | "CONNECT_CONFIGURATION_PROVIDER"
@@ -67,15 +68,7 @@ export const validateProviderExtensionAction = (
 
 export const validateProviderExtensionSender = (
   sender: chrome.runtime.MessageSender,
-): boolean => {
-  const extensionId = chrome.runtime.id;
-  return Boolean(
-    extensionId &&
-      sender.id === extensionId &&
-      (sender.url === `chrome-extension://${extensionId}/popup.html` ||
-        sender.url === `chrome-extension://${extensionId}/options.html`),
-  );
-};
+): boolean => extensionPageOf(sender) !== null;
 
 export interface WarmIssuingRequest {
   protocolVersion: 1;

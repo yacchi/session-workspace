@@ -107,6 +107,7 @@ describe("Options side menu shell", () => {
       "effective",
       "tags",
       "storage",
+      "organization",
       "diagnostics",
     ]);
     expect(menu.children.map((tab) => tab.id)).toEqual(

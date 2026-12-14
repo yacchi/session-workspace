@@ -195,6 +195,15 @@ import {
   validateIdentityCenterBaseRequest,
   type IdentityCenterBaseResponse,
 } from "../shared/identity-center-base-messages";
+import {
+  extensionPageOf,
+  organizationSenderAllowed,
+  validateOrganizationRequest,
+} from "../shared/organization-messages";
+import type {
+  OrganizationRequestHandler,
+  OrganizationResponse,
+} from "../shared/organization-messages";
 
 export const CONSOLE_TAB_READY_ATTEMPTS = 40;
 export const CONSOLE_TAB_READY_INTERVAL_MS = 250;
@@ -2360,6 +2369,7 @@ export const registerMessageRouter = (
     lifecycle: SessionLifecycleCoordinator;
     renewal?: RenewalCoordinator;
     provider?: ProviderRuntimeController;
+    organization?: OrganizationRequestHandler;
     manualIni?: ManualIniRepository;
     onProviderObserved?: (surface: "popup" | "options") => void;
     onSwitchAwaitingConfirmation?: (tabId: number) => void;
@@ -2447,6 +2457,43 @@ export const registerMessageRouter = (
     };
   };
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    const organizationRequest = validateOrganizationRequest(message);
+    if (organizationRequest) {
+      if (
+        !runtime.organization ||
+        !organizationSenderAllowed(
+          organizationRequest.type,
+          extensionPageOf(sender),
+        )
+      ) {
+        sendResponse({
+          protocolVersion: 1,
+          requestId: organizationRequest.requestId,
+          ok: false,
+          code: "UNSUPPORTED_SENDER",
+        } satisfies OrganizationResponse);
+        return false;
+      }
+      void runtime.organization
+        .handle(organizationRequest)
+        .catch(
+          () =>
+            ({
+              protocolVersion: 1,
+              requestId: organizationRequest.requestId,
+              ok: false,
+              code: "FAILED",
+            }) satisfies OrganizationResponse,
+        )
+        .then((response) => {
+          try {
+            sendResponse(response);
+          } catch {
+            return;
+          }
+        });
+      return true;
+    }
     if (validateProviderScriptBridgeRequest(message)) return false;
     const callbackRequest = validateIdentityCenterCallbackRequest(message);
     if (callbackRequest) {
@@ -2548,10 +2595,12 @@ export const registerMessageRouter = (
         } satisfies ProviderIntegrationResponse);
         return false;
       }
-      if (providerRequest.type === "GET_PROVIDER_STATUS")
-        runtime.onProviderObserved?.(
-          sender.url?.endsWith("/options.html") ? "options" : "popup",
-        );
+      const page = extensionPageOf(sender);
+      if (
+        providerRequest.type === "GET_PROVIDER_STATUS" &&
+        (page === "popup" || page === "options")
+      )
+        runtime.onProviderObserved?.(page);
       const execute = async (): Promise<ProviderIntegrationResponse> => {
         let recomposed = true;
         if (providerRequest.type === "SAVE_PROVIDER_SETTINGS")

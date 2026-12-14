@@ -53,6 +53,7 @@ export const NEVER_SYNCED_STORAGE_KEYS = [
   "transitions.pending",
   "lifecycle.pending",
   "settings.approvalWindow",
+  "organization.state",
 ] as const;
 
 export const SYNCABLE_ITEM_BUDGET_BYTES: Record<SyncableStorageKey, number> = {

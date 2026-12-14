@@ -1,0 +1,371 @@
+import { describe, expect, it } from "vitest";
+
+import { DEFAULT_CONSOLE_ENHANCEMENTS } from "../src/domain/console-enhancements";
+import {
+  applyOrganizationDocument,
+  type OrganizationApplyInput,
+} from "../src/domain/organization-apply";
+import type {
+  OrganizationDocument,
+  OrganizationProvider,
+} from "../src/domain/organization-document";
+import { organizationProviderEntry } from "../src/domain/organization-document";
+import { EMPTY_ORGANIZATION_LEDGER } from "../src/domain/organization-record";
+import {
+  MAX_PROVIDER_ENTRIES,
+  providerSettingsFitSyncBudget,
+  validateProviderIntegrationSettings,
+  type ProviderEntry,
+  type ProviderIntegrationSettings,
+} from "../src/domain/provider-integration";
+import {
+  DEFAULT_UI_SETTINGS,
+  MAX_TAG_RULES,
+  validateUiSettings,
+  type TagRule,
+  type UiSettings,
+} from "../src/domain/ui-settings";
+
+const deployment = {
+  kind: "identity-center" as const,
+  startUrl: "https://example.awsapps.com/start",
+  oidcRegion: "us-east-1",
+};
+
+const mine: ProviderEntry = {
+  id: "s3-mine1234",
+  name: "Mine",
+  enabled: true,
+  kind: "s3",
+  sources: ["identity-center", "s3"],
+  region: "us-east-1",
+  bucket: "example-config",
+  key: "roles.ini",
+  awsDeployment: deployment,
+  fetchIdentity: {
+    kind: "assignment",
+    accountId: "111122223333",
+    roleName: "ConfigReader",
+  },
+  derivedFrom: null,
+};
+
+const roles: OrganizationProvider = {
+  id: "roles",
+  strength: "fixed",
+  kind: "s3",
+  name: "Roles",
+  sources: ["identity-center", "s3"],
+  region: "us-east-1",
+  bucket: "example-config",
+  key: "roles.ini",
+  awsDeployment: deployment,
+  fetchIdentity: {
+    kind: "assignment",
+    accountId: "111122223333",
+    roleName: "ConfigReader",
+  },
+};
+
+const team: OrganizationProvider = {
+  ...roles,
+  id: "team",
+  strength: "recommended",
+  name: "Team",
+  bucket: "example-team",
+};
+
+const emptyProviders: ProviderIntegrationSettings = {
+  schemaVersion: 2,
+  providers: [],
+};
+
+const input = (
+  overrides: Partial<OrganizationApplyInput> = {},
+): OrganizationApplyInput => ({
+  ui: DEFAULT_UI_SETTINGS,
+  providers: emptyProviders,
+  document: { version: 1 },
+  ledger: EMPTY_ORGANIZATION_LEDGER,
+  ...overrides,
+});
+
+const userTagRules = (count: number): TagRule[] =>
+  Array.from({ length: count }, (_, index) => ({
+    tag: `t${index}`,
+    listed: "always" as const,
+  }));
+
+describe("applyOrganizationDocument", () => {
+  it("leaves everything untouched for an empty document", () => {
+    const result = applyOrganizationDocument(input());
+    expect(result).toEqual({
+      uiPatch: {},
+      providers: null,
+      ledger: EMPTY_ORGANIZATION_LEDGER,
+      skipped: [],
+    });
+  });
+
+  it("writes a recommended value the user has not changed and records it", () => {
+    const result = applyOrganizationDocument(
+      input({
+        document: {
+          version: 1,
+          settings: { theme: { strength: "recommended", value: "dark" } },
+        },
+      }),
+    );
+    expect(result.uiPatch).toEqual({ theme: "dark" });
+    expect(result.ledger.settings.theme).toBe("dark");
+  });
+
+  it("keeps a recommended value the user has changed and does not record it", () => {
+    const result = applyOrganizationDocument(
+      input({
+        ui: { ...DEFAULT_UI_SETTINGS, theme: "light" },
+        document: {
+          version: 1,
+          settings: { theme: { strength: "recommended", value: "dark" } },
+        },
+      }),
+    );
+    expect(result.uiPatch).toEqual({});
+    expect(result.ledger.settings).not.toHaveProperty("theme");
+  });
+
+  it("applies a fixed value over a user change", () => {
+    const result = applyOrganizationDocument(
+      input({
+        ui: { ...DEFAULT_UI_SETTINGS, renewBeforeMinutes: 30 },
+        document: {
+          version: 1,
+          settings: { renewBeforeMinutes: { strength: "fixed", value: 20 } },
+        },
+      }),
+    );
+    expect(result.uiPatch).toEqual({ renewBeforeMinutes: 20 });
+    expect(result.ledger.settings.renewBeforeMinutes).toBe(20);
+  });
+
+  it("drops a withdrawn setting from the ledger without changing the value", () => {
+    const applied = applyOrganizationDocument(
+      input({
+        document: {
+          version: 1,
+          settings: { theme: { strength: "recommended", value: "dark" } },
+        },
+      }),
+    );
+    const result = applyOrganizationDocument(
+      input({
+        ui: { ...DEFAULT_UI_SETTINGS, theme: "dark" },
+        ledger: applied.ledger,
+        document: { version: 1 },
+      }),
+    );
+    expect(result.uiPatch).toEqual({});
+    expect(result.ledger.settings).not.toHaveProperty("theme");
+  });
+
+  it("writes the whole console enhancement record when one name changes", () => {
+    const result = applyOrganizationDocument(
+      input({
+        ui: {
+          ...DEFAULT_UI_SETTINGS,
+          consoleEnhancements: {
+            ...DEFAULT_CONSOLE_ENHANCEMENTS,
+            japaneseMenuFit: true,
+          },
+        },
+        document: {
+          version: 1,
+          settings: {
+            consoleEnhancements: {
+              tabGrouping: { strength: "fixed", value: true },
+            },
+          },
+        },
+      }),
+    );
+    expect(result.uiPatch.consoleEnhancements).toEqual({
+      ...DEFAULT_CONSOLE_ENHANCEMENTS,
+      japaneseMenuFit: true,
+      tabGrouping: true,
+    });
+  });
+
+  it("writes a tag rule without strength and replaces the user rule in place", () => {
+    const document: OrganizationDocument = {
+      version: 1,
+      tagRules: [
+        {
+          tag: "prod",
+          listed: "always",
+          color: "#d13212",
+          strength: "fixed",
+        },
+      ],
+    };
+    const result = applyOrganizationDocument(
+      input({
+        ui: {
+          ...DEFAULT_UI_SETTINGS,
+          tagRules: [
+            { tag: "dev", listed: "always" },
+            { tag: "prod", listed: "search" },
+          ],
+        },
+        document,
+      }),
+    );
+    expect(result.uiPatch.tagRules).toEqual([
+      { tag: "dev", listed: "always" },
+      { tag: "prod", listed: "always", color: "#d13212" },
+    ]);
+    expect(result.ledger.tagRules.prod).toEqual({
+      tag: "prod",
+      listed: "always",
+      color: "#d13212",
+    });
+  });
+
+  it("skips a recommended tag rule when the user list is full", () => {
+    const result = applyOrganizationDocument(
+      input({
+        ui: { ...DEFAULT_UI_SETTINGS, tagRules: userTagRules(MAX_TAG_RULES) },
+        document: {
+          version: 1,
+          tagRules: [{ tag: "new", listed: "always", strength: "recommended" }],
+        },
+      }),
+    );
+    expect(result.skipped).toEqual(["tagRule:new"]);
+    expect(result.uiPatch).not.toHaveProperty("tagRules");
+  });
+
+  it("adds a recommended organization provider to an empty list", () => {
+    const result = applyOrganizationDocument(
+      input({ document: { version: 1, providers: [team] } }),
+    );
+    expect(result.providers?.providers).toEqual([
+      organizationProviderEntry(team),
+    ]);
+    expect(result.ledger.providers["s3-org-team"]).toEqual(
+      organizationProviderEntry(team),
+    );
+    expect(result.skipped).toEqual([]);
+  });
+
+  it("does not duplicate a user provider's target and reports the document id", () => {
+    const result = applyOrganizationDocument(
+      input({
+        providers: { schemaVersion: 2, providers: [mine] },
+        document: { version: 1, providers: [roles] },
+      }),
+    );
+    expect(result.skipped).toEqual(["provider:roles"]);
+    expect(result.providers).toBeNull();
+    expect(result.uiPatch).toEqual({});
+  });
+
+  it("keeps the user's provider list intact when the sync budget would be exceeded", () => {
+    const userProviders: ProviderEntry[] = Array.from(
+      { length: MAX_PROVIDER_ENTRIES - 1 },
+      (_, index): ProviderEntry => ({
+        ...mine,
+        id: `s3-user000${index}`,
+        bucket: `example-user-${index}`,
+        key: "k".repeat(740),
+      }),
+    );
+    const user: ProviderIntegrationSettings = {
+      schemaVersion: 2,
+      providers: userProviders,
+    };
+    expect(providerSettingsFitSyncBudget(user)).toBe(true);
+    expect(
+      providerSettingsFitSyncBudget({
+        schemaVersion: 2,
+        providers: [...userProviders, organizationProviderEntry(team)],
+      }),
+    ).toBe(false);
+
+    const result = applyOrganizationDocument(
+      input({ providers: user, document: { version: 1, providers: [team] } }),
+    );
+    expect(result.skipped).toEqual(["provider:team"]);
+    expect(result.providers).toBeNull();
+    expect(result.ledger.providers).toEqual({});
+  });
+
+  it("skips a recommended provider when the user list has reached the entry limit", () => {
+    const full: ProviderIntegrationSettings = {
+      schemaVersion: 2,
+      providers: Array.from({ length: MAX_PROVIDER_ENTRIES }, (_, index) => ({
+        ...mine,
+        id: `s3-user000${index}`,
+        bucket: `example-user-${index}`,
+      })),
+    };
+    const result = applyOrganizationDocument(
+      input({ providers: full, document: { version: 1, providers: [team] } }),
+    );
+    expect(result.skipped).toEqual(["provider:team"]);
+    expect(result.providers).toBeNull();
+  });
+
+  it("returns no changes when the same document is applied to its own result", () => {
+    const document: OrganizationDocument = {
+      version: 1,
+      settings: {
+        theme: { strength: "recommended", value: "dark" },
+        renewBeforeMinutes: { strength: "fixed", value: 20 },
+        consoleEnhancements: {
+          tabGrouping: { strength: "fixed", value: true },
+        },
+      },
+      tagRules: [
+        { tag: "prod", listed: "always", color: "#d13212", strength: "fixed" },
+      ],
+      providers: [team],
+    };
+    const first = applyOrganizationDocument(input({ document }));
+    expect(first.uiPatch).not.toEqual({});
+    const ui: UiSettings = { ...DEFAULT_UI_SETTINGS, ...first.uiPatch };
+    expect(validateUiSettings(ui)).toBe(true);
+    const providers = first.providers ?? emptyProviders;
+    expect(validateProviderIntegrationSettings(providers)).toBe(true);
+
+    const second = applyOrganizationDocument(
+      input({ ui, providers, document, ledger: first.ledger }),
+    );
+    expect(second.uiPatch).toEqual({});
+    expect(second.providers).toBeNull();
+    expect(second.ledger).toEqual(first.ledger);
+  });
+
+  it("does not mutate its inputs", () => {
+    const ui: UiSettings = structuredClone({
+      ...DEFAULT_UI_SETTINGS,
+      tagRules: [{ tag: "prod", listed: "search" }],
+    });
+    const providers = structuredClone({
+      schemaVersion: 2,
+      providers: [mine],
+    }) as ProviderIntegrationSettings;
+    const ledger = structuredClone({
+      ...EMPTY_ORGANIZATION_LEDGER,
+      settings: { theme: "dark" },
+    }) as typeof EMPTY_ORGANIZATION_LEDGER;
+    const document = structuredClone({
+      version: 1,
+      tagRules: [{ tag: "prod", listed: "always", strength: "fixed" }],
+    }) as OrganizationDocument;
+    const snapshot = structuredClone({ ui, providers, ledger, document });
+
+    applyOrganizationDocument({ ui, providers, document, ledger });
+
+    expect({ ui, providers, ledger, document }).toEqual(snapshot);
+  });
+});

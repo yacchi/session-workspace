@@ -200,6 +200,7 @@ describe("the effective configuration", () => {
       "effective",
       "tags",
       "storage",
+      "organization",
       "diagnostics",
     ]);
   });

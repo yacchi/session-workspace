@@ -1,3 +1,9 @@
+import {
+  organizationDisplayStatus,
+  type OrganizationRecord,
+  type OrganizationStatus,
+} from "./organization-record";
+import type { OrganizationStrength } from "./organization-document";
 import type { ProviderDiagnosticEvent } from "./provider-diagnostics";
 import type { EntryDecisionFreshness } from "./entry-decision-log";
 import type {
@@ -26,6 +32,26 @@ export type EntryDecisionsReport =
   | { kind: "unreadable" }
   | { kind: "evaluated"; decisions: ReadonlyArray<EntryDecisionLine> };
 
+export interface OrganizationStrengthCount {
+  fixed: number;
+  recommended: number;
+}
+
+export interface OrganizationReport {
+  source: "setup" | "managed" | null;
+  status: OrganizationStatus | null;
+  approved: boolean | null;
+  certificateExpiresAt: number | null;
+  checkedAt: number | null;
+  document: {
+    settings: OrganizationStrengthCount;
+    tagRules: OrganizationStrengthCount;
+    providers: OrganizationStrengthCount;
+    script: boolean;
+  } | null;
+  skipped: number;
+}
+
 export interface StateReport {
   generatedAt: number;
   loadedAt: number | null;
@@ -50,6 +76,7 @@ export interface StateReport {
     diagnostics: ReadonlyArray<{ code: string; count: number }>;
   } | null;
   providers: ReadonlyArray<ProviderReportLine> | null;
+  organization?: OrganizationReport | null;
   tabs: {
     open: number;
     here: string | null;
@@ -128,6 +155,42 @@ export interface ProviderReportLine {
     lastFailureCode: string | null;
   } | null;
 }
+
+const strengthCount = (
+  items: ReadonlyArray<{ strength: OrganizationStrength }>,
+): OrganizationStrengthCount => ({
+  fixed: items.filter((item) => item.strength === "fixed").length,
+  recommended: items.filter((item) => item.strength === "recommended").length,
+});
+
+export const organizationReportOf = (
+  record: OrganizationRecord,
+  now: number,
+): OrganizationReport | null => {
+  if (record.setup === null && record.status === null) return null;
+  const document = record.document;
+  const { consoleEnhancements = {}, ...settings } = document?.settings ?? {};
+  return {
+    source: record.source,
+    status: organizationDisplayStatus(record, now),
+    approved: record.setup?.approved ?? null,
+    certificateExpiresAt: record.certificateExpiresAt,
+    checkedAt: record.checkedAt,
+    document:
+      document === null
+        ? null
+        : {
+            settings: strengthCount([
+              ...Object.values(settings),
+              ...Object.values(consoleEnhancements),
+            ]),
+            tagRules: strengthCount(document.tagRules ?? []),
+            providers: strengthCount(document.providers ?? []),
+            script: document.script !== undefined,
+          },
+    skipped: record.skipped.length,
+  };
+};
 
 const when = (at: number | null, now: number): string => {
   if (at === null) return "—";
@@ -212,6 +275,39 @@ export const renderStateReport = (report: StateReport): string => {
             }`,
       );
     }
+  }
+  out.push("");
+  const organization = report.organization;
+  out.push("organization");
+  if (organization === undefined || organization === null)
+    out.push("  not set up");
+  else {
+    out.push(
+      `  source ${organization.source ?? "—"}  status ${
+        organization.status ?? "not read"
+      }  approved ${
+        organization.approved === null
+          ? "—"
+          : organization.approved
+            ? "yes"
+            : "no"
+      }`,
+    );
+    out.push(
+      `  certificate expires ${when(organization.certificateExpiresAt, now)}  checked ${when(organization.checkedAt, now)}`,
+    );
+    const document = organization.document;
+    if (document === null) out.push("  document —");
+    else {
+      const { settings, tagRules, providers, script } = document;
+      out.push(
+        `  settings ${settings.fixed} fixed ${settings.recommended} recommended` +
+          `  tag rules ${tagRules.fixed} fixed ${tagRules.recommended} recommended` +
+          `  providers ${providers.fixed} fixed ${providers.recommended} recommended` +
+          `  script ${script ? "yes" : "no"}`,
+      );
+    }
+    out.push(`  skipped ${organization.skipped}`);
   }
   out.push("");
   const store = report.store;

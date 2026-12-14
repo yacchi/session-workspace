@@ -1,0 +1,385 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  createOrganizationSettingsSection,
+  type OrganizationSettingsSection,
+} from "../src/application/organization-settings-section";
+import { organizationCopy } from "../src/application/organization-copy";
+import {
+  EMPTY_ORGANIZATION_RECORD,
+  type OrganizationRecord,
+  type OrganizationSetup,
+} from "../src/domain/organization-record";
+import type { OrganizationDocument } from "../src/domain/organization-document";
+import type {
+  OrganizationRequest,
+  OrganizationResponse,
+} from "../src/shared/organization-messages";
+import {
+  installFakeDocument,
+  removeFakeDocument,
+  type FakeElement,
+} from "./fake-dom";
+
+const NOW = Date.UTC(2026, 11, 15, 12);
+const DAY = 86_400_000;
+const SCRIPT = "export default () => {}";
+
+const location = {
+  startUrl: "https://example.awsapps.com/start",
+  region: "us-east-1",
+  accountId: "210987654321",
+  roleName: "ConfigReader",
+};
+const setup: OrganizationSetup = {
+  providerId: "s3-org-roles",
+  location,
+  approved: false,
+};
+const document: OrganizationDocument = {
+  version: 1,
+  script: { source: SCRIPT },
+};
+
+const deferred = <T>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((next) => {
+    resolve = next;
+  });
+  return { promise, resolve };
+};
+
+const flush = (): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, 0));
+
+const nodesIn = (root: FakeElement): FakeElement[] =>
+  root.children.flatMap((child) => [child, ...nodesIn(child)]);
+
+const byId = (root: FakeElement, id: string): FakeElement => {
+  const found = nodesIn(root).find((node) => node.id === id);
+  if (!found) throw new Error(`missing #${id}`);
+  return found;
+};
+
+const reviewOf = (root: FakeElement): FakeElement => {
+  const found = nodesIn(root).find(
+    (node) => node.className === "organization-review",
+  );
+  if (!found) throw new Error("missing review view");
+  return found;
+};
+
+const visible = (node: FakeElement): boolean => !node.hidden;
+
+const ok: OrganizationResponse = {
+  protocolVersion: 1,
+  requestId: "ok",
+  ok: true,
+  code: null,
+};
+
+const makeSend = () =>
+  vi.fn<(request: OrganizationRequest) => Promise<OrganizationResponse | null>>(
+    () => Promise.resolve(ok),
+  );
+
+const mount = (
+  send = makeSend(),
+  onOpenScript = vi.fn<(source: string) => void>(),
+): {
+  section: OrganizationSettingsSection;
+  root: FakeElement;
+  send: ReturnType<typeof makeSend>;
+  onOpenScript: ReturnType<typeof vi.fn<(source: string) => void>>;
+} => {
+  const section = createOrganizationSettingsSection({
+    locale: "en",
+    send,
+    onOpenScript,
+  });
+  return {
+    section,
+    root: section.element as unknown as FakeElement,
+    send,
+    onOpenScript,
+  };
+};
+
+const awaitingRecord: OrganizationRecord = {
+  ...EMPTY_ORGANIZATION_RECORD,
+  setup,
+  source: "setup",
+  status: "awaiting-review",
+  checkedAt: NOW - 1000,
+  certificateExpiresAt: NOW + DAY,
+  document,
+};
+
+const managedRecord: OrganizationRecord = {
+  ...EMPTY_ORGANIZATION_RECORD,
+  source: "managed",
+  status: "applied",
+  document,
+};
+
+const dateText = (value: number, format: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("en", format).format(value);
+
+const copy = organizationCopy("en");
+
+beforeEach(() => {
+  installFakeDocument();
+});
+
+afterEach(() => {
+  removeFakeDocument();
+  vi.restoreAllMocks();
+});
+
+describe("the options page's Organization section", () => {
+  it("asks to set up when no record exists", () => {
+    const { section, root } = mount();
+    section.show({
+      record: EMPTY_ORGANIZATION_RECORD,
+      now: NOW,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    expect(visible(byId(root, "organization-not-set-up"))).toBe(true);
+    expect(byId(root, "organization-not-set-up").textContent).toBe(
+      copy.notSetUp,
+    );
+    expect(visible(byId(root, "organization-details"))).toBe(false);
+  });
+
+  it("shows the setup source with no status while the setup is not read yet", () => {
+    const { section, root } = mount();
+    section.show({
+      record: { ...EMPTY_ORGANIZATION_RECORD, setup },
+      now: NOW,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    expect(byId(root, "organization-source").textContent).toBe(
+      copy.fromSetup(location.accountId, location.startUrl),
+    );
+    const status = byId(root, "organization-status");
+    expect(visible(status)).toBe(false);
+    expect(status.textContent).toBe("");
+    expect(visible(byId(root, "organization-refresh"))).toBe(true);
+    expect(visible(byId(root, "organization-forget"))).toBe(true);
+  });
+
+  it("shows an awaiting review record with its certificate, review and Apply", () => {
+    const { section, root } = mount();
+    section.show({
+      record: awaitingRecord,
+      now: NOW,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    expect(byId(root, "organization-status").textContent).toBe(
+      copy.status["awaiting-review"],
+    );
+    expect(byId(root, "organization-certificate").textContent).toBe(
+      copy.validUntil(dateText(NOW + DAY, { dateStyle: "medium" })),
+    );
+    expect(visible(byId(root, "organization-apply"))).toBe(true);
+    expect(visible(byId(root, "organization-review-intro"))).toBe(true);
+    expect(visible(reviewOf(root))).toBe(true);
+    const code = nodesIn(reviewOf(root)).find(
+      (node) => node.tagName === "code",
+    );
+    expect(code?.textContent).toBe(SCRIPT);
+  });
+
+  it("shows the expired text and no Apply when show is called again with a later now", () => {
+    const { section, root } = mount();
+    section.show({
+      record: awaitingRecord,
+      now: NOW,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+    section.show({
+      record: awaitingRecord,
+      now: NOW + 2 * DAY,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    expect(byId(root, "organization-status").textContent).toBe(
+      copy.status["certificate-expired"],
+    );
+    expect(byId(root, "organization-certificate").textContent).toBe(
+      copy.expiredOn(dateText(NOW + DAY, { dateStyle: "medium" })),
+    );
+    expect(visible(byId(root, "organization-apply"))).toBe(false);
+    expect(visible(reviewOf(root))).toBe(false);
+  });
+
+  it("sends the checkedAt of the record shown on Apply", async () => {
+    const { section, root, send } = mount();
+    section.show({
+      record: awaitingRecord,
+      now: NOW,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    byId(root, "organization-apply").dispatch("click");
+    await flush();
+
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith({
+      protocolVersion: 1,
+      requestId: expect.any(String),
+      type: "ORGANIZATION_APPROVE",
+      payload: { checkedAt: NOW - 1000 },
+    });
+  });
+
+  it("disables Apply while its request is in flight and sends nothing on a second click", async () => {
+    const pending = deferred<OrganizationResponse | null>();
+    const send = makeSend();
+    send.mockReturnValueOnce(pending.promise);
+    const { section, root } = mount(send);
+    section.show({
+      record: awaitingRecord,
+      now: NOW,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+    const apply = byId(root, "organization-apply");
+
+    apply.dispatch("click");
+    expect(apply.disabled).toBe(true);
+    apply.dispatch("click");
+    expect(send).toHaveBeenCalledTimes(1);
+
+    pending.resolve(null);
+    await flush();
+    expect(apply.disabled).toBe(false);
+    expect(visible(byId(root, "organization-error"))).toBe(true);
+    expect(byId(root, "organization-error").textContent).toBe(
+      copy.status.unreadable,
+    );
+  });
+
+  it("shows the unreadable error for a response that is not ok", async () => {
+    const send = makeSend();
+    send.mockResolvedValueOnce({
+      protocolVersion: 1,
+      requestId: "stale",
+      ok: false,
+      code: "STALE",
+    });
+    const { section, root } = mount(send);
+    section.show({
+      record: awaitingRecord,
+      now: NOW,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    byId(root, "organization-apply").dispatch("click");
+    await flush();
+
+    expect(visible(byId(root, "organization-error"))).toBe(true);
+    expect(byId(root, "organization-error").textContent).toBe(
+      copy.status.unreadable,
+    );
+  });
+
+  it("hides Check again and Stop using for a managed record even when a setup is present", () => {
+    const { section, root } = mount();
+    section.show({
+      record: { ...managedRecord, setup },
+      now: NOW,
+      installedScriptSha256: "a",
+      scriptSha256: "a",
+    });
+
+    expect(byId(root, "organization-source").textContent).toBe(copy.fromPolicy);
+    expect(visible(byId(root, "organization-refresh"))).toBe(false);
+    expect(visible(byId(root, "organization-forget"))).toBe(false);
+    expect(visible(byId(root, "organization-forget-help"))).toBe(false);
+  });
+
+  it("offers the script only while active and when the hashes differ", () => {
+    const { section, root, onOpenScript } = mount();
+    section.show({
+      record: managedRecord,
+      now: NOW,
+      installedScriptSha256: "a",
+      scriptSha256: "b",
+    });
+    const open = byId(root, "organization-open-script");
+    expect(visible(open)).toBe(true);
+    open.dispatch("click");
+    expect(onOpenScript).toHaveBeenCalledWith(SCRIPT);
+
+    section.show({
+      record: managedRecord,
+      now: NOW,
+      installedScriptSha256: "a",
+      scriptSha256: "a",
+    });
+    expect(visible(open)).toBe(false);
+
+    section.show({
+      record: managedRecord,
+      now: NOW,
+      installedScriptSha256: "a",
+      scriptSha256: null,
+    });
+    expect(visible(open)).toBe(false);
+  });
+
+  it("hides the script offer while the setup awaits review", () => {
+    const { section, root } = mount();
+    section.show({
+      record: awaitingRecord,
+      now: NOW,
+      installedScriptSha256: "a",
+      scriptSha256: "b",
+    });
+
+    expect(visible(byId(root, "organization-open-script"))).toBe(false);
+    expect(visible(reviewOf(root))).toBe(true);
+  });
+
+  it("keeps the status line empty for a managed record with no status", () => {
+    const { section, root } = mount();
+    section.show({
+      record: { ...managedRecord, status: null },
+      now: NOW,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    const status = byId(root, "organization-status");
+    expect(visible(status)).toBe(false);
+    expect(status.textContent).toBe("");
+  });
+
+  it("names the number of skipped items", () => {
+    const { section, root } = mount();
+    section.show({
+      record: {
+        ...managedRecord,
+        skipped: ["provider:roles", "tagRule:prod"],
+      },
+      now: NOW,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    expect(byId(root, "organization-skipped").textContent).toBe(
+      copy.skipped(2),
+    );
+  });
+});

@@ -1,0 +1,83 @@
+import type { OrganizationCopy } from "../en/organization";
+
+export const organizationCopyKo: OrganizationCopy = {
+  title: "조직",
+  experimental: "실험적",
+  intro:
+    "조직의 관리자가 배포하는 설정입니다. 이 기능이 실험적인 동안에는 무료입니다.",
+  notSetUp:
+    "설정되지 않았습니다. 관리자가 설정 링크를 보내거나 브라우저 정책으로 설정할 수 있습니다.",
+  fromSetup: (accountId: string, startUrl: string) =>
+    `계정 ${accountId}에서 ${startUrl} 경로로 읽음`,
+  fromPolicy: "브라우저 정책에서 가져옴",
+  status: {
+    "waiting-for-sign-in": "Provider에 로그인하여 조직의 설정을 읽으세요.",
+    "not-assigned":
+      "설정 계정이 나에게 할당되어 있지 않아 설정을 읽지 않습니다.",
+    unreadable: "조직의 설정을 읽을 수 없습니다.",
+    "no-certificate":
+      "조직에 인증서가 없어 설정을 적용하지 않습니다. Provider는 유지됩니다.",
+    "certificate-invalid":
+      "조직의 인증서가 유효하지 않아 설정을 적용하지 않습니다.",
+    "certificate-expired":
+      "조직의 인증서가 만료되어 설정을 더 이상 적용하지 않습니다.",
+    "no-document": "조직이 설정을 게시하지 않았습니다.",
+    "document-invalid":
+      "조직의 설정을 이해할 수 없습니다. 아무것도 적용되지 않았습니다.",
+    "document-newer":
+      "조직의 설정을 사용하려면 이 확장 프로그램의 최신 버전이 필요합니다.",
+    "awaiting-review": "조직의 설정이 검토를 기다리고 있습니다.",
+    applied: "적용됨.",
+  },
+  validUntil: (date: string) => `인증서 유효 기간: ${date}`,
+  expiredOn: (date: string) => `인증서가 ${date}에 만료됨`,
+  checkedAt: (time: string) => `마지막 확인 ${time}`,
+  refresh: "다시 확인",
+  forget: "사용 중지",
+  forgetHelp: "Provider는 유지됩니다. 이미 적용된 값은 내 설정으로 남습니다.",
+  reviewIntro:
+    "적용하면 이 값들이 설정됩니다. 적용되는 동안 고정 값은 변경할 수 없습니다. 권장 값은 변경할 수 있는 시작점입니다.",
+  apply: "적용",
+  fixed: "고정",
+  recommended: "권장",
+  settingsHeading: "설정",
+  tagRulesHeading: "태그 규칙",
+  providersHeading: "Provider",
+  scriptHeading: "스크립트",
+  scriptOffered:
+    "조직이 이 스크립트를 제공합니다. 스크립트 편집기에서 채택한 후에만 실행됩니다.",
+  scriptAdopted: "내 스크립트는 조직이 제공하는 스크립트와 같습니다.",
+  openScript: "스크립트 편집기에서 열기",
+  skipped: (count: number) =>
+    `${count}개 항목이 들어가지 않아 추가되지 않았습니다.`,
+  administered: "관리자가 설정함",
+  fromOrganization: "조직에서 제공",
+  popupReview: "조직 설정이 검토를 기다리고 있습니다",
+  setup: {
+    title: "조직 설정하기",
+    intro:
+      "이 링크는 IAM Identity Center Provider를 추가하고, 로그인 후 조직의 설정을 읽습니다. 승인하기 전까지는 아무것도 바뀌지 않습니다.",
+    openedFrom: "연 위치",
+    unknown: "알 수 없음",
+    startUrl: "시작 URL",
+    region: "리전",
+    account: "설정 계정",
+    role: "읽기 역할",
+    bucket: "버킷",
+    existing: "이 시작 URL의 Provider가 이미 있으며, 그대로 사용됩니다.",
+    approve: "승인하고 로그인",
+    cancel: "취소",
+    invalid: "이 설정 링크는 유효하지 않습니다.",
+    newer: "이 설정 링크는 이 확장 프로그램의 최신 버전이 필요합니다.",
+    permissionDenied: "권한이 거부되었습니다. 아무것도 추가되지 않았습니다.",
+    full: "Provider 목록이 가득 찼습니다. Provider를 제거한 뒤 링크를 다시 여세요.",
+    disabled:
+      "이 시작 URL의 Provider가 꺼져 있습니다. 설정에서 켠 뒤 링크를 다시 여세요.",
+    failed: "Provider를 추가할 수 없습니다.",
+    signingIn: "열린 창에서 로그인하세요.",
+    signInAgain: "다시 로그인",
+    reading: "조직의 설정을 읽는 중…",
+    applied: "조직의 설정이 적용되었습니다. 이 탭을 닫아도 됩니다.",
+    openSettings: "설정 열기",
+  },
+};

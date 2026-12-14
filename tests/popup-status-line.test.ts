@@ -6,8 +6,13 @@ import {
   type ProviderStatusRead,
 } from "../src/application/popup-status-line";
 import { popupCopy } from "../src/application/popup-localization";
+import {
+  EMPTY_ORGANIZATION_RECORD,
+  type OrganizationRecord,
+} from "../src/domain/organization-record";
 import { defaultProviderIntegrationSettings } from "../src/domain/provider-integration";
 import { loaded, unread } from "../src/domain/read-state";
+import { organizationCopy } from "../src/application/organization-copy";
 import {
   FakeElement,
   installFakeDocument,
@@ -242,6 +247,142 @@ describe("the popup status line speaks only when something needs attention", () 
   });
 });
 
+const NOW = 1_700_000_000_000;
+const awaiting: OrganizationRecord = {
+  ...EMPTY_ORGANIZATION_RECORD,
+  source: "setup",
+  status: "awaiting-review",
+  certificateExpiresAt: NOW + 60_000,
+};
+const reviewOf = (
+  state: ReturnType<typeof read>,
+  organization: OrganizationRecord | undefined,
+  locale: "ja" | "en" = "en",
+) =>
+  describePopupStatus({
+    locale,
+    read: state,
+    organization,
+    nowMs: NOW,
+  });
+
+describe("the review line", () => {
+  const healthy = () =>
+    read([entry("a")], [auth("a", "connected")], [refresh("a", "ok")]);
+
+  it("shows the review line for an awaiting record", () => {
+    expect(reviewOf(healthy(), awaiting)).toEqual({
+      text: "Organization settings are waiting for your review",
+      problem: false,
+      review: true,
+    });
+    expect(reviewOf(healthy(), awaiting, "ja").text).toBe(
+      organizationCopy("ja").popupReview,
+    );
+  });
+
+  it.each([
+    ["an applied record", { ...awaiting, status: "applied" as const }],
+    [
+      "a setup record whose certificate expires now",
+      { ...awaiting, certificateExpiresAt: NOW },
+    ],
+    [
+      "a setup record with no certificate expiry",
+      { ...awaiting, certificateExpiresAt: null },
+    ],
+    ["a record with no organization", undefined],
+  ])("never shows the review line for %s", (_name, organization) => {
+    expect(reviewOf(healthy(), organization)).toEqual({
+      text: "",
+      problem: false,
+    });
+  });
+
+  it("shows the review line for a managed record, which never expires", () => {
+    expect(
+      reviewOf(healthy(), {
+        ...awaiting,
+        source: "managed",
+        certificateExpiresAt: null,
+      }).review,
+    ).toBe(true);
+  });
+
+  it.each([
+    [
+      "an expired provider",
+      read([entry("a")], [auth("a", "expired")]),
+      "authExpired",
+    ],
+    [
+      "a never-connected provider",
+      read([entry("a")], [auth("a", "not-connected")]),
+      "notConnected",
+    ],
+    [
+      "a failed fetch",
+      read([entry("a")], [auth("a", "connected")], [refresh("a", "failed")]),
+      "fetchFailed",
+    ],
+    [
+      "a broken portal",
+      read(
+        [portalEntry("a")],
+        [auth("a", "connected", { failureCode: "PORTAL_API_BROKEN" })],
+      ),
+      "portalBroken",
+    ],
+  ])("lets %s win over the review line", (_name, state) => {
+    const status = reviewOf(state, awaiting);
+    expect(status.review).toBeUndefined();
+    expect(status.problem).toBe(true);
+    expect(status.text).not.toBe(organizationCopy("en").popupReview);
+  });
+
+  it("lets an unreadable status win over the review line", () => {
+    expect(
+      reviewOf(
+        { kind: "failed", code: "PROVIDER_STATUS_UNREADABLE" },
+        awaiting,
+      ),
+    ).toEqual({ text: popupCopy("en").statusUnreadable, problem: true });
+  });
+
+  it("shows nothing for an unread status even with a review record", () => {
+    expect(reviewOf(unread(), awaiting)).toEqual({ text: "", problem: false });
+  });
+
+  it("shows the review line over a flow in progress and over the connected deadline", () => {
+    expect(
+      reviewOf(
+        read([entry("a")], [auth("a", "expired", { phase: "preparing" })]),
+        awaiting,
+      ).review,
+    ).toBe(true);
+    expect(
+      reviewOf(
+        read(
+          [portalEntry("a")],
+          [auth("a", "connected", { expiresAt: NOW + 60_000 })],
+        ),
+        awaiting,
+      ).review,
+    ).toBe(true);
+  });
+
+  it("shows the review line when no provider is enabled", () => {
+    expect(reviewOf(read([], []), awaiting).review).toBe(true);
+  });
+
+  it("adds no review key to ordinary statuses", () => {
+    expect(reviewOf(healthy(), undefined)).not.toHaveProperty("review");
+    expect(
+      reviewOf(read([entry("a")], [auth("a", "expired")]), awaiting),
+    ).not.toHaveProperty("review");
+  });
+});
+
 describe("the mounted line", () => {
   beforeEach(() => installFakeDocument());
   afterEach(() => removeFakeDocument());
@@ -270,6 +411,7 @@ describe("the mounted line", () => {
           auths: [auth("a", "expired")],
           refreshes: [],
         }) as never,
+      readOrganization: async () => EMPTY_ORGANIZATION_RECORD,
     });
     const element = line.element as unknown as FakeElement;
     expect(element.textContent).toBe("");
@@ -289,11 +431,164 @@ describe("the mounted line", () => {
       send: async () => {
         throw new Error("boom");
       },
+      readOrganization: async () => EMPTY_ORGANIZATION_RECORD,
     });
     await line.load();
     expect((line.element as unknown as FakeElement).textContent).toBe(
       popupCopy("en").statusUnreadable,
     );
+  });
+
+  const connected = async () =>
+    ({
+      protocolVersion: 1,
+      requestId: "r",
+      ok: true,
+      code: null,
+      status: null,
+      settings: {
+        ...defaultProviderIntegrationSettings(),
+        providers: [entry("a")],
+      },
+      auths: [auth("a", "connected")],
+      refreshes: [refresh("a", "ok")],
+    }) as never;
+  const awaitingNow: OrganizationRecord = {
+    ...awaiting,
+    certificateExpiresAt: Date.now() + 3_600_000,
+  };
+
+  it("opens the options page from a review line by click or Enter, and nothing else", async () => {
+    const sent: string[] = [];
+    let opened = 0;
+    const line = createPopupStatusLine({
+      document,
+      locale: () => "en",
+      send: async (message) => {
+        sent.push(message.type);
+        return connected();
+      },
+      readOrganization: async () => awaitingNow,
+      openOptions: () => {
+        opened += 1;
+      },
+    });
+    const element = line.element as unknown as FakeElement;
+
+    await line.load();
+
+    expect(element.textContent).toBe(organizationCopy("en").popupReview);
+    expect(element.classList.contains("review")).toBe(true);
+    expect(element.getAttribute("tabindex")).toBe("0");
+    expect(walk(element)).toHaveLength(1);
+    expect(sent).toEqual(["GET_PROVIDER_STATUS"]);
+
+    element.dispatch("click");
+    expect(opened).toBe(1);
+    element.dispatch("keydown", { key: "Enter", preventDefault() {} });
+    expect(opened).toBe(2);
+    element.dispatch("keydown", { key: "a", preventDefault() {} });
+    expect(opened).toBe(2);
+  });
+
+  it("does nothing on a problem line", async () => {
+    let opened = 0;
+    const line = createPopupStatusLine({
+      document,
+      locale: () => "en",
+      send: async () =>
+        ({
+          protocolVersion: 1,
+          requestId: "r",
+          ok: true,
+          code: null,
+          status: null,
+          settings: {
+            ...defaultProviderIntegrationSettings(),
+            providers: [entry("a")],
+          },
+          auths: [auth("a", "expired")],
+          refreshes: [],
+        }) as never,
+      readOrganization: async () => awaitingNow,
+      openOptions: () => {
+        opened += 1;
+      },
+    });
+    const element = line.element as unknown as FakeElement;
+
+    await line.load();
+
+    expect(element.textContent).toBe(popupCopy("en").statusAuth);
+    expect(element.classList.contains("review")).toBe(false);
+    expect(element.getAttribute("tabindex")).toBeNull();
+    element.dispatch("click");
+    element.dispatch("keydown", { key: "Enter", preventDefault() {} });
+    expect(opened).toBe(0);
+  });
+
+  it("reads the organization once, even when the provider status retries", async () => {
+    let organizationReads = 0;
+    let providerCalls = 0;
+    const line = createPopupStatusLine({
+      document,
+      locale: () => "en",
+      retryDelayMs: 0,
+      send: async () => {
+        providerCalls += 1;
+        return providerCalls === 1
+          ? ({
+              protocolVersion: 1,
+              requestId: "r",
+              ok: false,
+              code: "PROVIDER_NOT_READY",
+              status: null,
+            } as never)
+          : connected();
+      },
+      readOrganization: async () => {
+        organizationReads += 1;
+        return awaitingNow;
+      },
+    });
+
+    await line.load();
+
+    expect(providerCalls).toBe(2);
+    expect(organizationReads).toBe(1);
+    expect((line.element as unknown as FakeElement).textContent).toBe(
+      organizationCopy("en").popupReview,
+    );
+  });
+
+  it("renders the provider line as if the record were empty when reading it rejects", async () => {
+    const line = createPopupStatusLine({
+      document,
+      locale: () => "en",
+      send: async () =>
+        ({
+          protocolVersion: 1,
+          requestId: "r",
+          ok: true,
+          code: null,
+          status: null,
+          settings: {
+            ...defaultProviderIntegrationSettings(),
+            providers: [entry("a")],
+          },
+          auths: [auth("a", "expired")],
+          refreshes: [],
+        }) as never,
+      readOrganization: async () => {
+        throw new Error("storage gone");
+      },
+    });
+
+    await line.load();
+
+    const element = line.element as unknown as FakeElement;
+    expect(element.textContent).toBe(popupCopy("en").statusAuth);
+    expect(element.classList.contains("review")).toBe(false);
   });
 });
 

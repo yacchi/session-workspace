@@ -5,6 +5,11 @@ import type {
 import { identityCenterMethodOf } from "../domain/identity-center-authorization";
 import type { Locale } from "../domain/locale";
 import { isProjectSignedOut } from "../domain/project-entry";
+import {
+  EMPTY_ORGANIZATION_RECORD,
+  organizationDisplayStatus,
+  type OrganizationRecord,
+} from "../domain/organization-record";
 import type {
   ProviderAuthSummary,
   ProviderRefreshSummary,
@@ -15,6 +20,8 @@ import {
   unread,
   type ReadState,
 } from "../domain/read-state";
+import { ChromeStorageOrganizationRepository } from "../infrastructure/organization-repository";
+import { organizationCopy } from "./organization-copy";
 import { popupCopy } from "./popup-localization";
 import {
   portalSessionRemaining,
@@ -66,11 +73,13 @@ class StatusRefused extends Error {
 export interface PopupStatus {
   text: string;
   problem: boolean;
+  review?: true;
 }
 
 export const describePopupStatus = (input: {
   locale: Locale;
   read: ReadState<ProviderStatusRead>;
+  organization?: OrganizationRecord;
   nowMs?: number;
 }): PopupStatus => {
   const { locale, read } = input;
@@ -80,12 +89,20 @@ export const describePopupStatus = (input: {
     text,
     problem,
   });
+  const review =
+    input.organization !== undefined &&
+    organizationDisplayStatus(input.organization, now) === "awaiting-review";
+  const reviewLine: PopupStatus = {
+    text: organizationCopy(locale).popupReview,
+    problem: false,
+    review: true,
+  };
   if (read.kind === "unread") return { text: "", problem: false };
   if (read.kind === "failed") return line(copy.statusUnreadable, true);
 
   const { settings, auths, refreshes } = read.value;
   const live = settings.providers.filter((entry) => entry.enabled);
-  if (live.length === 0) return line("", false);
+  if (live.length === 0) return review ? reviewLine : line("", false);
 
   let worst: StateKey = "connected";
   let authExpiredEntry: ProviderEntry | null = null;
@@ -142,6 +159,8 @@ export const describePopupStatus = (input: {
     }
     return earliest;
   };
+  if (review && (worst === "connecting" || worst === "connected"))
+    return reviewLine;
   const deadline = worst === "connected" ? earliestDeadline() : null;
   const text =
     worst === "portalBroken"
@@ -184,25 +203,49 @@ export const createPopupStatusLine = (options: {
   locale: () => Locale;
   send?: typeof sendProviderMessageWithRetry;
   retryDelayMs?: number;
+  readOrganization?: () => Promise<OrganizationRecord>;
+  openOptions?: () => void;
 }): PopupStatusLine => {
   const send = options.send ?? sendProviderMessageWithRetry;
+  const readOrganization =
+    options.readOrganization ??
+    (() => new ChromeStorageOrganizationRepository().read());
+  const openOptions =
+    options.openOptions ??
+    (() => {
+      chrome.runtime.openOptionsPage();
+    });
   const element = options.document.createElement("p");
   element.id = "popup-status-line";
   element.className = "popup-status-line";
   element.setAttribute("role", "status");
   let read: ReadState<ProviderStatusRead> = unread();
+  let organization: OrganizationRecord = EMPTY_ORGANIZATION_RECORD;
+  let shown: PopupStatus = { text: "", problem: false };
   let retriedAfterStartup = false;
 
   const render = (): void => {
     const status = describePopupStatus({
       locale: options.locale(),
       read,
+      organization,
     });
+    shown = status;
     element.textContent = status.text;
     element.hidden = status.text === "";
     element.classList.toggle("problem", status.problem);
+    element.classList.toggle("review", status.review === true);
+    if (status.review === true) element.setAttribute("tabindex", "0");
+    else element.removeAttribute("tabindex");
   };
-  const load = async (): Promise<void> => {
+  const readRecord = async (): Promise<OrganizationRecord> => {
+    try {
+      return await readOrganization();
+    } catch {
+      return EMPTY_ORGANIZATION_RECORD;
+    }
+  };
+  const loadProviderStatus = async (): Promise<void> => {
     try {
       const response = await send({
         protocolVersion: 1,
@@ -229,12 +272,26 @@ export const createPopupStatusLine = (options: {
         await new Promise((done) =>
           setTimeout(done, options.retryDelayMs ?? 400),
         );
-        return load();
+        return loadProviderStatus();
       }
       read = failedRead(code);
     }
+  };
+  const load = async (): Promise<void> => {
+    const [record] = await Promise.all([readRecord(), loadProviderStatus()]);
+    organization = record;
     render();
   };
+  const activate = (): void => {
+    if (shown.review === true) openOptions();
+  };
+  element.addEventListener("click", activate);
+  element.addEventListener("keydown", (event) => {
+    if (shown.review !== true) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openOptions();
+  });
   render();
   return { element, load, render };
 };

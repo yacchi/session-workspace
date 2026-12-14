@@ -193,14 +193,15 @@ const renderDestination = (): void => {
   destinationAccount.textContent = notice?.account ?? "";
   destinationPath.textContent = notice?.path ?? "";
 };
+const showOptions = (): void => {
+  chrome.runtime.openOptionsPage();
+};
 const openOptions = document.createElement("button");
 openOptions.id = "popup-open-options";
 openOptions.type = "button";
 openOptions.className = "popup-settings";
 openOptions.textContent = "\u2699\uFE0E";
-openOptions.addEventListener("click", () => {
-  chrome.runtime.openOptionsPage();
-});
+openOptions.addEventListener("click", showOptions);
 const profiles = createProfileListSection({
   document,
   locale: () => lifecycleLocale,
@@ -262,6 +263,7 @@ const filters = createProfileFilterBar({
 const statusLine = createPopupStatusLine({
   document,
   locale: () => lifecycleLocale,
+  openOptions: showOptions,
 });
 titleRow.append(openOptions);
 head.append(statusLine.element);

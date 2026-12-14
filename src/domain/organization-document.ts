@@ -1,0 +1,237 @@
+import {
+  CONSOLE_ENHANCEMENTS,
+  type ConsoleEnhancement,
+} from "./console-enhancements";
+import { hasExactKeys, keysOf, type KeyList } from "./exact-keys";
+import {
+  MAX_PROVIDER_ENTRIES,
+  validateProviderEntry,
+  type ProviderEntry,
+  type SelectableProviderSourceKind,
+} from "./provider-integration";
+import type {
+  AwsCredentialDeployment,
+  ProviderFetchIdentity,
+} from "./identity-center-authorization";
+import { isBoundedUtf8, MAX_SCRIPT_SOURCE_BYTES, utf8Size } from "./script";
+import {
+  DEFAULT_UI_SETTINGS,
+  validateTagRules,
+  validateUiSettings,
+  type TagRule,
+  type UiSettings,
+} from "./ui-settings";
+
+export const ORGANIZATION_DOCUMENT_VERSION = 1;
+export const MAX_ORGANIZATION_DOCUMENT_BYTES = 320 * 1024;
+export type OrganizationStrength = "fixed" | "recommended";
+export interface OrganizationValue<T> {
+  strength: OrganizationStrength;
+  value: T;
+}
+
+export const ORGANIZATION_SETTING_KEYS = [
+  "lifecycleAutomationEnabled",
+  "locale",
+  "theme",
+  "autoRefreshIntervalMinutes",
+  "renewalNoticeSeconds",
+  "sameAccountSwitching",
+  "sameAccountEntry",
+  "renewBeforeMinutes",
+] as const;
+export type OrganizationSettingKey = (typeof ORGANIZATION_SETTING_KEYS)[number];
+export type OrganizationSettings = {
+  [K in OrganizationSettingKey]?: OrganizationValue<UiSettings[K]>;
+} & {
+  consoleEnhancements?: {
+    [N in ConsoleEnhancement]?: OrganizationValue<boolean>;
+  };
+};
+
+export type OrganizationTagRule = TagRule & { strength: OrganizationStrength };
+
+export const ORGANIZATION_PROVIDER_ID_PREFIX = "s3-org-";
+export interface OrganizationProvider {
+  id: string;
+  strength: OrganizationStrength;
+  kind: "s3";
+  name: string;
+  sources: SelectableProviderSourceKind[];
+  region: string;
+  bucket: string;
+  key: string;
+  awsDeployment: AwsCredentialDeployment;
+  fetchIdentity: ProviderFetchIdentity | null;
+}
+export interface OrganizationDocument {
+  version: 1;
+  settings?: OrganizationSettings;
+  tagRules?: OrganizationTagRule[];
+  providers?: OrganizationProvider[];
+  script?: { source: string };
+}
+export type OrganizationDocumentParse =
+  | { ok: true; document: OrganizationDocument }
+  | {
+      ok: false;
+      code: "DOCUMENT_TOO_LARGE" | "DOCUMENT_MALFORMED" | "DOCUMENT_NEWER";
+    };
+
+const DOCUMENT_KEYS = keysOf<OrganizationDocument>({
+  version: "required",
+  settings: "optional",
+  tagRules: "optional",
+  providers: "optional",
+  script: "optional",
+});
+const SETTINGS_KEYS: KeyList = {
+  required: [],
+  optional: [...ORGANIZATION_SETTING_KEYS, "consoleEnhancements"],
+};
+const CONSOLE_ENHANCEMENT_KEYS: KeyList = {
+  required: [],
+  optional: [...CONSOLE_ENHANCEMENTS],
+};
+const VALUE_KEYS = keysOf<OrganizationValue<unknown>>({
+  strength: "required",
+  value: "required",
+});
+const PROVIDER_KEYS = keysOf<OrganizationProvider>({
+  id: "required",
+  strength: "required",
+  kind: "required",
+  name: "required",
+  sources: "required",
+  region: "required",
+  bucket: "required",
+  key: "required",
+  awsDeployment: "required",
+  fetchIdentity: "required",
+});
+const SCRIPT_KEYS = keysOf<{ source: string }>({ source: "required" });
+const PROVIDER_ID_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
+
+const plain = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+const isStrength = (value: unknown): value is OrganizationStrength =>
+  value === "fixed" || value === "recommended";
+
+const isOrganizationValue = (
+  value: unknown,
+): value is OrganizationValue<unknown> =>
+  plain(value) && hasExactKeys(value, VALUE_KEYS) && isStrength(value.strength);
+
+const validateSettingItem = (key: string, item: unknown): boolean =>
+  isOrganizationValue(item) &&
+  validateUiSettings({ ...DEFAULT_UI_SETTINGS, [key]: item.value });
+
+const validateConsoleEnhancementItems = (value: unknown): boolean =>
+  plain(value) &&
+  hasExactKeys(value, CONSOLE_ENHANCEMENT_KEYS) &&
+  Object.values(value).every(
+    (item) => isOrganizationValue(item) && typeof item.value === "boolean",
+  );
+
+const validateSettings = (value: unknown): value is OrganizationSettings =>
+  plain(value) &&
+  hasExactKeys(value, SETTINGS_KEYS) &&
+  Object.entries(value).every(([key, item]) =>
+    key === "consoleEnhancements"
+      ? validateConsoleEnhancementItems(item)
+      : validateSettingItem(key, item),
+  );
+
+const validateTagRuleItems = (value: unknown): value is OrganizationTagRule[] =>
+  Array.isArray(value) &&
+  value.every((element) => plain(element) && isStrength(element.strength)) &&
+  validateTagRules(
+    value.map((element: Record<string, unknown>) => {
+      const rule: Record<string, unknown> = { ...element };
+      delete rule.strength;
+      return rule;
+    }),
+  );
+
+export const organizationProviderEntry = (
+  provider: OrganizationProvider,
+): ProviderEntry => ({
+  id: ORGANIZATION_PROVIDER_ID_PREFIX + provider.id,
+  name: provider.name,
+  kind: "s3",
+  enabled: true,
+  sources: provider.sources,
+  region: provider.region,
+  bucket: provider.bucket,
+  key: provider.key,
+  awsDeployment: provider.awsDeployment,
+  fetchIdentity: provider.fetchIdentity,
+  derivedFrom: null,
+});
+
+const validateProviderItems = (
+  value: unknown,
+): value is OrganizationProvider[] => {
+  if (!Array.isArray(value) || value.length > MAX_PROVIDER_ENTRIES)
+    return false;
+  const valid = value.every(
+    (element) =>
+      plain(element) &&
+      hasExactKeys(element, PROVIDER_KEYS) &&
+      typeof element.id === "string" &&
+      PROVIDER_ID_PATTERN.test(element.id) &&
+      isStrength(element.strength) &&
+      element.kind === "s3" &&
+      validateProviderEntry(
+        organizationProviderEntry(element as unknown as OrganizationProvider),
+      ),
+  );
+  return (
+    valid &&
+    new Set((value as OrganizationProvider[]).map((provider) => provider.id))
+      .size === value.length
+  );
+};
+
+const validateScript = (value: unknown): value is { source: string } =>
+  plain(value) &&
+  hasExactKeys(value, SCRIPT_KEYS) &&
+  isBoundedUtf8(value.source, MAX_SCRIPT_SOURCE_BYTES) &&
+  value.source.length > 0;
+
+export const validateOrganizationDocument = (
+  value: unknown,
+): value is OrganizationDocument =>
+  plain(value) &&
+  hasExactKeys(value, DOCUMENT_KEYS) &&
+  value.version === ORGANIZATION_DOCUMENT_VERSION &&
+  (!("settings" in value) || validateSettings(value.settings)) &&
+  (!("tagRules" in value) || validateTagRuleItems(value.tagRules)) &&
+  (!("providers" in value) || validateProviderItems(value.providers)) &&
+  (!("script" in value) || validateScript(value.script));
+
+const MALFORMED: OrganizationDocumentParse = {
+  ok: false,
+  code: "DOCUMENT_MALFORMED",
+};
+
+export const parseOrganizationDocument = (
+  text: string,
+): OrganizationDocumentParse => {
+  if (utf8Size(text) > MAX_ORGANIZATION_DOCUMENT_BYTES)
+    return { ok: false, code: "DOCUMENT_TOO_LARGE" };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return MALFORMED;
+  }
+  if (!plain(parsed) || !("version" in parsed)) return MALFORMED;
+  if (Number.isInteger(parsed.version) && (parsed.version as number) > 1)
+    return { ok: false, code: "DOCUMENT_NEWER" };
+  if (parsed.version !== ORGANIZATION_DOCUMENT_VERSION) return MALFORMED;
+  return validateOrganizationDocument(parsed)
+    ? { ok: true, document: parsed }
+    : MALFORMED;
+};

@@ -4,8 +4,13 @@ import {
   SUPPORTED_LOCALES,
   type Locale,
 } from "../domain/locale";
+import {
+  NO_ORGANIZATION_MARKS,
+  type OrganizationMarks,
+} from "../domain/organization-record";
 import type { ThemePreference } from "../domain/theme";
 import type { UiSettings } from "../domain/ui-settings";
+import { markAdministered, organizationCopy } from "./organization-copy";
 import { providerCopy } from "./provider-ui";
 import { createThemeSelect } from "./theme-select";
 
@@ -16,6 +21,7 @@ export interface AppearanceSettingsSection {
   setLocale(locale: Locale): void;
   setLocalePreference(preference: UiLocalePreference): void;
   setTheme(preference: ThemePreference): void;
+  setAdministered(marks: OrganizationMarks): void;
 }
 
 export const createAppearanceSettingsSection = (options: {
@@ -26,6 +32,7 @@ export const createAppearanceSettingsSection = (options: {
   onLocaleChange: (preference: UiLocalePreference) => void;
 }): AppearanceSettingsSection => {
   let locale = options.locale;
+  let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
 
   const section = document.createElement("section");
   section.id = "options-appearance";
@@ -65,6 +72,22 @@ export const createAppearanceSettingsSection = (options: {
   localeField.append(localeLabel);
   section.append(localeField);
 
+  const themeControls = Array.from(theme.element.querySelectorAll("select"));
+
+  const applyMarks = (): void => {
+    const text = organizationCopy(locale);
+    markAdministered(
+      theme.element,
+      themeControls,
+      marks.settings.has("theme") ? text.administered : null,
+    );
+    markAdministered(
+      localeField,
+      [localeSelect],
+      marks.settings.has("locale") ? text.administered : null,
+    );
+  };
+
   const applyLocale = (): void => {
     const text = providerCopy(locale);
     title.textContent = text.appearanceTitle;
@@ -74,6 +97,7 @@ export const createAppearanceSettingsSection = (options: {
       item.textContent =
         value === "system" ? text.localeSystem : LOCALE_NAMES[value];
     theme.setLocale(locale);
+    applyMarks();
   };
   applyLocale();
 
@@ -93,6 +117,10 @@ export const createAppearanceSettingsSection = (options: {
     },
     setTheme: (preference) => {
       theme.setPreference(preference);
+    },
+    setAdministered: (next) => {
+      marks = next;
+      applyMarks();
     },
   };
 };

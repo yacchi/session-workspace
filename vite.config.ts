@@ -79,6 +79,7 @@ export default defineConfig({
         options: "options.html",
         "approval-notice": "approval-notice.html",
         "identity-center-callback": "identity-center-callback.html",
+        setup: "setup.html",
         "session-details": "session-details.html",
         "service-worker": "src/background/service-worker.ts",
         offscreen: "src/offscreen.ts",

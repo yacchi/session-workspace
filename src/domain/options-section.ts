@@ -8,6 +8,7 @@ export const OPTIONS_SECTION_IDS = [
   "effective",
   "tags",
   "storage",
+  "organization",
   "diagnostics",
 ] as const;
 

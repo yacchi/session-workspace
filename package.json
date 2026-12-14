@@ -6,7 +6,7 @@
   "packageManager": "pnpm@11.0.9",
   "type": "module",
   "scripts": {
-    "format:check": "prettier --check package.json pnpm-workspace.yaml tsconfig.json vite.config.ts eslint.config.js popup.html options.html approval-notice.html identity-center-callback.html public/manifest.json public/_locales src tests",
+    "format:check": "prettier --check package.json pnpm-workspace.yaml tsconfig.json vite.config.ts eslint.config.js popup.html options.html approval-notice.html identity-center-callback.html setup.html public/manifest.json public/managed-schema.json public/_locales src tests",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

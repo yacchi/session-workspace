@@ -4,6 +4,19 @@ import { resolveUiLocale } from "./domain/ui-settings";
 import { browserUiLanguage } from "./infrastructure/browser-language";
 import { attachScriptHighlight } from "./application/script-editor-highlight";
 import { createScriptTypesPanel } from "./application/script-types-panel";
+import { organizationCopy } from "./application/organization-copy";
+import { createOrganizationSettingsSection } from "./application/organization-settings-section";
+import { sendOrganizationRequest } from "./shared/organization-messages";
+import {
+  ChromeStorageOrganizationRepository,
+  watchOrganizationRecord,
+} from "./infrastructure/organization-repository";
+import {
+  EMPTY_ORGANIZATION_RECORD,
+  organizationExpiryDelay,
+  organizationMarks,
+  type OrganizationRecord,
+} from "./domain/organization-record";
 import "./options.css";
 import {
   createProviderDiagnosticsSection,
@@ -145,7 +158,7 @@ import {
   ConfigurationService,
   inspectConfiguration,
 } from "./application/configuration-service";
-import { MAX_SCRIPT_SOURCE_BYTES } from "./domain/script";
+import { MAX_SCRIPT_SOURCE_BYTES, sha256Hex } from "./domain/script";
 import {
   buildEffectiveConfiguration,
   profileNamesOfIni,
@@ -205,6 +218,7 @@ const sectionLabels = (): OptionsSectionLabels => {
       effective: text.sectionEffective,
       tags: text.sectionTags,
       storage: text.sectionStorage,
+      organization: organizationCopy(locale).title,
       diagnostics: text.diagnosticsTitle,
     },
   };
@@ -357,6 +371,16 @@ const providerList = createProviderListSection({
   },
 });
 shell.panelOf("providers").append(providerList.element);
+const organizationSection = createOrganizationSettingsSection({
+  locale,
+  send: sendOrganizationRequest,
+  onOpenScript: (source) => {
+    fillScriptEditor(source);
+    renderScriptSaveable();
+    shell.select("script");
+  },
+});
+shell.panelOf("organization").append(organizationSection.element);
 
 const panelHost = document.createElement("div");
 providerList.element.append(panelHost);
@@ -1360,6 +1384,7 @@ const applyLocale = (): void => {
   tags.setLocale(locale);
   panel.setLocale(locale);
   providerList.setLocale(locale);
+  organizationSection.setLocale(locale);
   hostAccess.setLocale(locale);
   diagnostics.setLocale(locale);
   stateReport.setLocale(locale);
@@ -1480,6 +1505,8 @@ const saveScript = async (
   const installed = async (status: string): Promise<AdoptResult> => {
     await recomposeConfiguration();
     installedScriptSource = source;
+    installedScriptSha256 = (await scriptStore.read())?.sha256 ?? null;
+    renderOrganization();
     renderScriptDirty();
     setScriptStatus(status);
     return { ok: true };
@@ -1531,10 +1558,12 @@ const loadInstalledScript = async (): Promise<void> => {
   if (scriptEditorPrefilled) return;
   const installed = await scriptStore.read();
   installedScriptSource = installed?.source ?? DEFAULT_SCRIPT_SOURCE;
+  installedScriptSha256 = installed?.sha256 ?? null;
   if (scriptEditor.value.length === 0) fillScriptEditor(installedScriptSource);
   renderScriptSize();
   renderScriptDirty();
   scriptEditorPrefilled = true;
+  renderOrganization();
 };
 
 const sendConfiguration = (
@@ -1709,7 +1738,53 @@ const reflectUiSettings = (settings: UiSettings): void => {
   tags.setRules(settings.tagRules);
   providerList.setAutoRefreshInterval(settings.autoRefreshIntervalMinutes);
   applyLocale();
+  renderOrganization();
 };
+
+const organizationRepository = new ChromeStorageOrganizationRepository();
+let organizationRecord: OrganizationRecord = EMPTY_ORGANIZATION_RECORD;
+let organizationScriptSha256: string | null = null;
+let installedScriptSha256: string | null = null;
+let organizationTimer: ReturnType<typeof setTimeout> | null = null;
+let organizationTurn = 0;
+const renderOrganization = (): void => {
+  const now = Date.now();
+  organizationSection.show({
+    record: organizationRecord,
+    now,
+    installedScriptSha256,
+    scriptSha256: organizationScriptSha256,
+  });
+  const marks = organizationMarks(organizationRecord, now);
+  appearance.setAdministered(marks);
+  session.setAdministered(marks);
+  consoleSettings.setAdministered(marks);
+  tags.setAdministered(marks);
+  providerList.setAdministered(marks);
+  if (organizationTimer !== null) clearTimeout(organizationTimer);
+  organizationTimer = null;
+  const delay = organizationExpiryDelay(organizationRecord, now);
+  if (delay !== null) organizationTimer = setTimeout(renderOrganization, delay);
+};
+const adoptOrganizationRecord = async (
+  record: OrganizationRecord,
+): Promise<void> => {
+  const turn = ++organizationTurn;
+  const source = record.document?.script?.source;
+  const hash = source === undefined ? null : await sha256Hex(source);
+  if (turn !== organizationTurn) return;
+  organizationRecord = record;
+  organizationScriptSha256 = hash;
+  renderOrganization();
+};
+const loadOrganizationRecord = async (): Promise<void> => {
+  const turn = organizationTurn;
+  const record = await organizationRepository.read();
+  if (turn === organizationTurn) await adoptOrganizationRecord(record);
+};
+watchOrganizationRecord((record) => {
+  void adoptOrganizationRecord(record);
+});
 
 void (async () => {
   const { settings } = await uiSettings.read();
@@ -1719,6 +1794,7 @@ void (async () => {
   await Promise.allSettled([
     loadActiveConfiguration(),
     loadInstalledScript(),
+    loadOrganizationRecord(),
     diagnostics.refresh(),
     stateReport.refresh(),
     refreshEffective(),

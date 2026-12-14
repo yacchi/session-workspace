@@ -1,0 +1,295 @@
+import {
+  CONSOLE_ENHANCEMENTS,
+  type ConsoleEnhancement,
+} from "./console-enhancements";
+import { hasExactKeys, keysOf } from "./exact-keys";
+import {
+  ORGANIZATION_PROVIDER_ID_PREFIX,
+  ORGANIZATION_SETTING_KEYS,
+  validateOrganizationDocument,
+  type OrganizationDocument,
+  type OrganizationSettingKey,
+  type OrganizationStrength,
+} from "./organization-document";
+import {
+  validateOrganizationLocation,
+  type OrganizationLocation,
+} from "./organization-location";
+import {
+  validateProviderEntry,
+  validateProviderEntryId,
+  type ProviderEntry,
+} from "./provider-integration";
+import {
+  DEFAULT_UI_SETTINGS,
+  validateTagRules,
+  validateUiSettings,
+  type TagRule,
+} from "./ui-settings";
+
+export const ORGANIZATION_STORAGE_KEY = "organization.state";
+
+const ORGANIZATION_STATUSES = [
+  "waiting-for-sign-in",
+  "not-assigned",
+  "unreadable",
+  "no-certificate",
+  "certificate-invalid",
+  "certificate-expired",
+  "no-document",
+  "document-invalid",
+  "document-newer",
+  "awaiting-review",
+  "applied",
+] as const;
+export type OrganizationStatus = (typeof ORGANIZATION_STATUSES)[number];
+
+export interface OrganizationSetup {
+  providerId: string;
+  location: OrganizationLocation;
+  approved: boolean;
+}
+
+export interface OrganizationLedger {
+  settings: Partial<Record<OrganizationSettingKey, unknown>>;
+  consoleEnhancements: Partial<Record<ConsoleEnhancement, boolean>>;
+  tagRules: Record<string, TagRule>;
+  providers: Record<string, ProviderEntry>;
+}
+
+export interface OrganizationRecord {
+  version: 1;
+  setup: OrganizationSetup | null;
+  source: "setup" | "managed" | null;
+  status: OrganizationStatus | null;
+  checkedAt: number | null;
+  certificateExpiresAt: number | null;
+  document: OrganizationDocument | null;
+  ledger: OrganizationLedger;
+  skipped: string[];
+}
+
+export const EMPTY_ORGANIZATION_LEDGER: OrganizationLedger = {
+  settings: {},
+  consoleEnhancements: {},
+  tagRules: {},
+  providers: {},
+};
+
+export const EMPTY_ORGANIZATION_RECORD: OrganizationRecord = {
+  version: 1,
+  setup: null,
+  source: null,
+  status: null,
+  checkedAt: null,
+  certificateExpiresAt: null,
+  document: null,
+  ledger: EMPTY_ORGANIZATION_LEDGER,
+  skipped: [],
+};
+
+const RECORD_KEYS = keysOf<OrganizationRecord>({
+  version: "required",
+  setup: "required",
+  source: "required",
+  status: "required",
+  checkedAt: "required",
+  certificateExpiresAt: "required",
+  document: "required",
+  ledger: "required",
+  skipped: "required",
+});
+const SETUP_KEYS = keysOf<OrganizationSetup>({
+  providerId: "required",
+  location: "required",
+  approved: "required",
+});
+const LEDGER_KEYS = keysOf<OrganizationLedger>({
+  settings: "required",
+  consoleEnhancements: "required",
+  tagRules: "required",
+  providers: "required",
+});
+const SKIPPED_PATTERN = /^(provider|tagRule):.+$/;
+
+export const MAX_TIMER_DELAY_MS = 2_147_483_647;
+
+const plain = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+const isOrganizationStatus = (value: unknown): value is OrganizationStatus =>
+  typeof value === "string" &&
+  (ORGANIZATION_STATUSES as readonly string[]).includes(value);
+
+const isTimestamp = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+
+const isTimestampOrNull = (value: unknown): value is number | null =>
+  value === null || isTimestamp(value);
+
+const validateSetup = (value: unknown): value is OrganizationSetup =>
+  value === null ||
+  (plain(value) &&
+    hasExactKeys(value, SETUP_KEYS) &&
+    validateProviderEntryId(value.providerId) &&
+    validateOrganizationLocation(value.location) &&
+    typeof value.approved === "boolean");
+
+const validateLedgerSettings = (
+  value: unknown,
+): value is OrganizationLedger["settings"] =>
+  plain(value) &&
+  Object.entries(value).every(
+    ([key, item]) =>
+      (ORGANIZATION_SETTING_KEYS as readonly string[]).includes(key) &&
+      validateUiSettings({ ...DEFAULT_UI_SETTINGS, [key]: item }),
+  );
+
+const validateLedgerConsoleEnhancements = (
+  value: unknown,
+): value is OrganizationLedger["consoleEnhancements"] =>
+  plain(value) &&
+  Object.entries(value).every(
+    ([name, enabled]) =>
+      (CONSOLE_ENHANCEMENTS as readonly string[]).includes(name) &&
+      typeof enabled === "boolean",
+  );
+
+const validateLedgerTagRules = (
+  value: unknown,
+): value is OrganizationLedger["tagRules"] =>
+  plain(value) &&
+  Object.entries(value).every(
+    ([tag, rule]) =>
+      validateTagRules([rule]) && plain(rule) && rule.tag === tag,
+  );
+
+const validateLedgerProviders = (
+  value: unknown,
+): value is OrganizationLedger["providers"] =>
+  plain(value) &&
+  Object.entries(value).every(
+    ([id, entry]) =>
+      validateProviderEntry(entry) &&
+      entry.id === id &&
+      id.startsWith(ORGANIZATION_PROVIDER_ID_PREFIX),
+  );
+
+const validateLedger = (value: unknown): value is OrganizationLedger =>
+  plain(value) &&
+  hasExactKeys(value, LEDGER_KEYS) &&
+  validateLedgerSettings(value.settings) &&
+  validateLedgerConsoleEnhancements(value.consoleEnhancements) &&
+  validateLedgerTagRules(value.tagRules) &&
+  validateLedgerProviders(value.providers);
+
+const validateSkipped = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  value.every((item) => typeof item === "string" && SKIPPED_PATTERN.test(item));
+
+export const validateOrganizationRecord = (
+  value: unknown,
+): value is OrganizationRecord =>
+  plain(value) &&
+  hasExactKeys(value, RECORD_KEYS) &&
+  value.version === 1 &&
+  validateSetup(value.setup) &&
+  (value.source === null ||
+    value.source === "setup" ||
+    value.source === "managed") &&
+  (value.status === null || isOrganizationStatus(value.status)) &&
+  isTimestampOrNull(value.checkedAt) &&
+  isTimestampOrNull(value.certificateExpiresAt) &&
+  (value.document === null || validateOrganizationDocument(value.document)) &&
+  validateLedger(value.ledger) &&
+  validateSkipped(value.skipped);
+
+export const parseOrganizationRecord = (value: unknown): OrganizationRecord =>
+  validateOrganizationRecord(value) ? value : EMPTY_ORGANIZATION_RECORD;
+
+const certificateExpired = (record: OrganizationRecord, now: number): boolean =>
+  record.certificateExpiresAt === null || record.certificateExpiresAt <= now;
+
+export const organizationDisplayStatus = (
+  record: OrganizationRecord,
+  now: number,
+): OrganizationStatus | null => {
+  if (
+    record.source === "setup" &&
+    (record.status === "applied" || record.status === "awaiting-review") &&
+    certificateExpired(record, now)
+  )
+    return "certificate-expired";
+  return record.status;
+};
+
+export const organizationActive = (
+  record: OrganizationRecord,
+  now: number,
+): boolean =>
+  organizationDisplayStatus(record, now) === "applied" &&
+  record.document !== null;
+
+export const organizationExpiryDelay = (
+  record: OrganizationRecord,
+  now: number,
+): number | null => {
+  const expiresAt = record.certificateExpiresAt;
+  if (
+    record.source !== "setup" ||
+    record.document === null ||
+    expiresAt === null
+  )
+    return null;
+  const status = organizationDisplayStatus(record, now);
+  if (status !== "applied" && status !== "awaiting-review") return null;
+  return Math.min(expiresAt - now, MAX_TIMER_DELAY_MS);
+};
+
+export interface OrganizationMarks {
+  settings: ReadonlySet<OrganizationSettingKey>;
+  consoleEnhancements: ReadonlySet<ConsoleEnhancement>;
+  tagRules: ReadonlyMap<string, OrganizationStrength>;
+  providers: ReadonlyMap<string, OrganizationStrength>;
+}
+
+export const NO_ORGANIZATION_MARKS: OrganizationMarks = {
+  settings: new Set<OrganizationSettingKey>(),
+  consoleEnhancements: new Set<ConsoleEnhancement>(),
+  tagRules: new Map<string, OrganizationStrength>(),
+  providers: new Map<string, OrganizationStrength>(),
+};
+
+export const organizationMarks = (
+  record: OrganizationRecord,
+  now: number,
+): OrganizationMarks => {
+  const document = record.document;
+  if (document === null || !organizationActive(record, now))
+    return NO_ORGANIZATION_MARKS;
+  const settings = new Set<OrganizationSettingKey>();
+  for (const key of ORGANIZATION_SETTING_KEYS)
+    if (document.settings?.[key]?.strength === "fixed") settings.add(key);
+  const consoleEnhancements = new Set<ConsoleEnhancement>();
+  for (const name of CONSOLE_ENHANCEMENTS)
+    if (document.settings?.consoleEnhancements?.[name]?.strength === "fixed")
+      consoleEnhancements.add(name);
+  return {
+    settings,
+    consoleEnhancements,
+    tagRules: new Map(
+      (document.tagRules ?? []).map(
+        (rule) => [rule.tag, rule.strength] as const,
+      ),
+    ),
+    providers: new Map(
+      (document.providers ?? []).map(
+        (provider) =>
+          [
+            ORGANIZATION_PROVIDER_ID_PREFIX + provider.id,
+            provider.strength,
+          ] as const,
+      ),
+    ),
+  };
+};

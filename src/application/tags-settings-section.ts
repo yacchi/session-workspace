@@ -4,6 +4,10 @@ import {
   isProfilePriority,
   isProfileTag,
 } from "../domain/configuration";
+import {
+  NO_ORGANIZATION_MARKS,
+  type OrganizationMarks,
+} from "../domain/organization-record";
 import type { Locale } from "../domain/locale";
 import {
   MAX_TAG_RULES,
@@ -12,6 +16,7 @@ import {
   type TagListing,
   type TagRule,
 } from "../domain/ui-settings";
+import { markFromOrganization, organizationCopy } from "./organization-copy";
 import { providerCopy } from "./provider-ui";
 
 export interface TagCount {
@@ -38,6 +43,7 @@ export interface TagsSettingsSection {
   readonly element: HTMLElement;
   setLocale(locale: Locale): void;
   setRules(rules: readonly TagRule[]): void;
+  setAdministered(marks: OrganizationMarks): void;
   refresh(): Promise<void>;
 }
 
@@ -77,6 +83,7 @@ export const createTagsSettingsSection = (options: {
 }): TagsSettingsSection => {
   let locale = options.locale;
   let rules: readonly TagRule[] = options.rules;
+  let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
   let tags: readonly TagCount[] = [];
   const copy = () => providerCopy(locale);
 
@@ -359,6 +366,18 @@ export const createTagsSettingsSection = (options: {
     priorityLabel.append(priorityCaption, priorityInput);
     priorityField.append(priorityLabel, priorityHelp, priorityError);
 
+    const strength = marks.tagRules.get(tag);
+    if (strength !== undefined) {
+      markFromOrganization(row, organizationCopy(locale).fromOrganization);
+      if (strength === "fixed") {
+        listedSelect.disabled = true;
+        colorInput.disabled = true;
+        noColorInput.disabled = true;
+        priorityInput.disabled = true;
+        remove.disabled = true;
+      }
+    }
+
     row.append(head, listedField, colorField, priorityField);
     return row;
   };
@@ -439,6 +458,10 @@ export const createTagsSettingsSection = (options: {
     },
     setRules: (next) => {
       rules = next;
+      render();
+    },
+    setAdministered: (next) => {
+      marks = next;
       render();
     },
     refresh: async () => {

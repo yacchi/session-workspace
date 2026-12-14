@@ -126,6 +126,12 @@ import { reportSlowSessionListsTo } from "../infrastructure/console-session-list
 import { observeSyncChanges } from "../infrastructure/sync-change-watcher";
 import { ChromeStorageManualIniRepository } from "../infrastructure/manual-ini-repository";
 import { StorageModeService } from "../application/storage-mode-service";
+import { OrganizationCoordinator } from "../application/organization-coordinator";
+import {
+  ChromeStorageOrganizationRepository,
+  watchManagedOrganization,
+} from "../infrastructure/organization-repository";
+import { readOrganizationObject } from "../infrastructure/organization-bucket-reader";
 import { createProviderDiagnosticEvent as diagnosticEvent } from "../domain/provider-diagnostics";
 
 const redirectCapture = new ChromeIdentityCenterRedirectCapture();
@@ -301,11 +307,36 @@ const providerRuntime: ProviderRuntimeController =
     undefined,
     history,
   );
+const organization = new OrganizationCoordinator({
+  repository: new ChromeStorageOrganizationRepository(),
+  ui: uiSettings,
+  providers: {
+    read: () => providerRuntime.publicSettings(),
+    save: (settings) => providerRuntime.saveSettings(settings),
+  },
+  roles: (providerId) =>
+    providerRuntime.organizationRoleCredentials(providerId),
+  readObject: readOrganizationObject,
+  now: Date.now,
+});
+providerRuntime.onSignedIn((providerId) => {
+  void organization.signedIn(providerId).catch(() => undefined);
+});
+providerRuntime.onSettingsChanged(() => {
+  void organization.reassert().catch(() => undefined);
+});
+watchManagedOrganization(() => {
+  void organization.refresh().catch(() => undefined);
+});
 usesPortalSession = (providerId) =>
   providerRuntime.usesPortalSession(providerId);
-void providerRuntime.initialize(
-  adoptLegacyAutoRefreshInterval(providerSettings, uiSettings),
+const startOrganization = (): Promise<void> =>
+  organization.start().catch(() => undefined);
+const legacyAdoption = adoptLegacyAutoRefreshInterval(
+  providerSettings,
+  uiSettings,
 );
+void providerRuntime.initialize(legacyAdoption).then(startOrganization);
 const pressesAwaitingSignIn = new PressAwaitingAuthorization(
   (target) => providerRuntime.authorizeIssuing(target),
   providerDiagnostics,
@@ -549,6 +580,7 @@ export const sessionService = registerMessageRouter(
     lifecycle,
     renewal,
     provider: providerRuntime,
+    organization,
     pressesAwaitingSignIn,
     manualIni,
     identityCenterBase: new ChromeStorageIdentityCenterBaseRepository(
@@ -943,6 +975,7 @@ void adoptConsoleTabs()
 chrome.storage.onChanged.addListener((changes) => {
   if (!(UI_SETTINGS_STORAGE_KEY in changes)) return;
   sweepTabGroups();
+  void organization.reassert().catch(() => undefined);
 });
 watchTagRules((rules) => {
   tagRules.set(rules);

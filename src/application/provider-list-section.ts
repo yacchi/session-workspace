@@ -18,6 +18,15 @@ import {
   type AutoRefreshIntervalMinutes,
 } from "../domain/provider-refresh";
 import { createOptionsDetail } from "./options-detail";
+import {
+  markAdministered,
+  markFromOrganization,
+  organizationCopy,
+} from "./organization-copy";
+import {
+  NO_ORGANIZATION_MARKS,
+  type OrganizationMarks,
+} from "../domain/organization-record";
 import { DEFAULT_UI_SETTINGS } from "../domain/ui-settings";
 import {
   defaultIdentityCenterMethod,
@@ -110,6 +119,7 @@ export interface ProviderListSection {
   readonly element: HTMLElement;
   setLocale(locale: Locale): void;
   setAutoRefreshInterval(minutes: AutoRefreshIntervalMinutes): void;
+  setAdministered(marks: OrganizationMarks): void;
   setManualConfiguration(parsed: ParsedIni | null): void;
   setSettings(settings: ProviderIntegrationSettings | null): void;
   setUnreadable(code: string | null): void;
@@ -143,6 +153,8 @@ export const createProviderListSection = (
   let editorBaseline = "";
   let returnFocusTo: HTMLElement | null = null;
   let busy = false;
+  let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
+  const lockedRowButtons = new Set<HTMLButtonElement>();
   let statusProviderId: string | null = null;
   const rowStatus = new Map<string, { text: string; alert: boolean }>();
   let listStatusText = "";
@@ -720,7 +732,10 @@ export const createProviderListSection = (
     enabledField.hidden = entry === null;
     viewActions.hidden = entry === null || entry.kind === "project";
     editEntry.hidden = entry?.kind === "project";
-    if (!entry) return;
+    if (!entry) {
+      applyEntryLocks();
+      return;
+    }
     const shown = providerEntryDisplayName(text, entry);
     enabledToggle.checked = entry.enabled;
     summaryRow(text.columnName, shown);
@@ -781,6 +796,7 @@ export const createProviderListSection = (
       "aria-label",
       `${text.providerRemove}: ${shown}`,
     );
+    applyEntryLocks();
   };
 
   const selectedSourceKinds = (): SelectableProviderSourceKind[] =>
@@ -813,6 +829,7 @@ export const createProviderListSection = (
     const text = copy();
     list.replaceChildren();
     rowStatuses.clear();
+    lockedRowButtons.clear();
     rowMarks.clear();
     for (const entry of entries()) {
       const row = document.createElement("li");
@@ -828,6 +845,7 @@ export const createProviderListSection = (
         (failureCodeOf(entry.id) === "PORTAL_API_BROKEN" ||
           refreshOf(entry.id)?.lastFailureCode === "PORTAL_API_BROKEN");
       const rowState = rowStateOf(entry);
+      const strength = providerStrength(entry.id);
 
       const name = document.createElement("h3");
       name.className = "provider-card-name";
@@ -906,14 +924,22 @@ export const createProviderListSection = (
           openEditor(entry.id, button);
         }),
       );
-      if (portalBroken)
-        primary.append(
-          rowButton("provider-row-switch-oidc", text.portalSwitchToOidc, () => {
+      if (portalBroken) {
+        const switchOidc = rowButton(
+          "provider-row-switch-oidc",
+          text.portalSwitchToOidc,
+          () => {
             statusProviderId = entry.id;
             options.onSelect?.(entry.id);
             void switchToOidc(entry.id);
-          }),
+          },
         );
+        if (strength === "fixed") {
+          lockedRowButtons.add(switchOidc);
+          switchOidc.disabled = true;
+        }
+        primary.append(switchOidc);
+      }
 
       const facts = document.createElement("dl");
       facts.className = "provider-card-facts";
@@ -976,6 +1002,8 @@ export const createProviderListSection = (
       rowStatuses.set(entry.id, line);
 
       row.append(name, stateCell, primary, facts, line);
+      if (strength !== null)
+        markFromOrganization(row, organizationCopy(locale).fromOrganization);
       list.append(row);
     }
     for (const providerId of [...rowStatus.keys()])
@@ -1003,6 +1031,33 @@ export const createProviderListSection = (
 
   const editingEntry = (): ProviderEntry | null =>
     editing !== null && editing.length > 0 ? entryOf(editing) : null;
+
+  const providerStrength = (providerId: string) =>
+    marks.providers.get(providerId) ?? null;
+
+  const applyAutoRefreshMark = (): void => {
+    markAdministered(
+      refreshIntervalField,
+      [refreshIntervalSelect],
+      marks.settings.has("autoRefreshIntervalMinutes")
+        ? organizationCopy(locale).administered
+        : null,
+    );
+  };
+
+  const applyEntryLocks = (): void => {
+    const entry = editingEntry();
+    const strength = entry ? providerStrength(entry.id) : null;
+    const locked = strength === "fixed";
+    markFromOrganization(
+      summary,
+      strength !== null ? organizationCopy(locale).fromOrganization : null,
+    );
+    editEntry.disabled = busy || locked;
+    enabledToggle.disabled = busy || locked;
+    removeEntryButton.disabled = busy || locked;
+    saveEntry.disabled = busy || locked;
+  };
 
   const applyDerivedFields = (entry: ProviderEntry | null): void => {
     icSessionField.hidden = entry !== null;
@@ -1293,21 +1348,18 @@ export const createProviderListSection = (
       runningProviderId = next ? statusProviderId : null;
       renderRunning();
     }
-    saveEntry.disabled = next;
     cancelEntry.disabled = next;
-    editEntry.disabled = next;
-    enabledToggle.disabled = next;
     disconnectEntry.disabled = next;
-    removeEntryButton.disabled = next;
     confirmRemove.disabled = next;
     keepEditing.disabled = next;
     confirmDiscard.disabled = next;
     addProvider.disabled = next || entries().length >= MAX_PROVIDER_ENTRIES;
     refreshAllButton.disabled = next || entries().length === 0;
+    applyEntryLocks();
     for (const button of Array.from(
       list.querySelectorAll<HTMLButtonElement>("button"),
     ))
-      button.disabled = next;
+      button.disabled = next || lockedRowButtons.has(button);
   };
 
   const publish = async (providers: ProviderEntry[]): Promise<boolean> => {
@@ -1773,6 +1825,7 @@ export const createProviderListSection = (
       entry.help.textContent = help;
     }
     showMethodNote();
+    applyAutoRefreshMark();
     renderList();
   };
   setLocale(locale);
@@ -1786,6 +1839,11 @@ export const createProviderListSection = (
     },
     setAutoRefreshInterval: (minutes) => {
       refreshIntervalSelect.value = String(minutes);
+    },
+    setAdministered: (next) => {
+      marks = next;
+      applyAutoRefreshMark();
+      renderList();
     },
     setSettings: (next) => {
       state = next === null ? unread() : loaded(next);

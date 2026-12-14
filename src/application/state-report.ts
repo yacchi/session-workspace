@@ -1,4 +1,12 @@
-import type { EntryDecisionsReport, StateReport } from "../domain/state-report";
+import {
+  organizationReportOf,
+  type EntryDecisionsReport,
+  type StateReport,
+} from "../domain/state-report";
+import {
+  ORGANIZATION_STORAGE_KEY,
+  parseOrganizationRecord,
+} from "../domain/organization-record";
 import type { ProviderDiagnosticEvent } from "../domain/provider-diagnostics";
 import {
   sessionRouteLabel,
@@ -27,6 +35,7 @@ const LOCAL_KEYS = {
   acts: "session.acts",
   lifecycle: "lifecycle.pending",
   entryDecisions: "session.entryDecisions",
+  organization: ORGANIZATION_STORAGE_KEY,
 } as const;
 const SESSION_KEYS = {
   renewal: "session.renewalRuntime",
@@ -209,6 +218,10 @@ export const collectStateReport = async (input: {
         }
       : null,
     providers,
+    organization: organizationReportOf(
+      parseOrganizationRecord(local[LOCAL_KEYS.organization]),
+      input.now(),
+    ),
     tabs,
     profilesOfInterest: named.map((name) => {
       const profile = profiles[name];

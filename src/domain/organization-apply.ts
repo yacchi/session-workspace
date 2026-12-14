@@ -1,0 +1,191 @@
+import {
+  CONSOLE_ENHANCEMENTS,
+  DEFAULT_CONSOLE_ENHANCEMENTS,
+  type ConsoleEnhancement,
+  type ConsoleEnhancements,
+} from "./console-enhancements";
+import {
+  ORGANIZATION_PROVIDER_ID_PREFIX,
+  ORGANIZATION_SETTING_KEYS,
+  organizationProviderEntry,
+  type OrganizationDocument,
+  type OrganizationSettingKey,
+  type OrganizationValue,
+} from "./organization-document";
+import {
+  mergeOrganizationList,
+  mergeOrganizationValue,
+  sameValue,
+  type AdminItem,
+} from "./organization-merge";
+import type { OrganizationLedger } from "./organization-record";
+import {
+  MAX_PROVIDER_ENTRIES,
+  PROVIDER_INTEGRATION_SCHEMA_VERSION,
+  providerEntryTarget,
+  providerSettingsFitSyncBudget,
+  type ProviderEntry,
+  type ProviderIntegrationSettings,
+} from "./provider-integration";
+import {
+  DEFAULT_UI_SETTINGS,
+  MAX_TAG_RULES,
+  type TagRule,
+  type UiSettings,
+} from "./ui-settings";
+
+export interface OrganizationApplyInput {
+  ui: UiSettings;
+  providers: ProviderIntegrationSettings;
+  document: OrganizationDocument;
+  ledger: OrganizationLedger;
+}
+
+export interface OrganizationApplyResult {
+  uiPatch: Partial<UiSettings>;
+  providers: ProviderIntegrationSettings | null;
+  ledger: OrganizationLedger;
+  skipped: string[];
+}
+
+const applySetting = <K extends OrganizationSettingKey>(
+  key: K,
+  input: OrganizationApplyInput,
+): {
+  changed: boolean;
+  value: UiSettings[K];
+  applied: UiSettings[K] | undefined;
+} => {
+  const { ui, document, ledger } = input;
+  const { value, applied } = mergeOrganizationValue<UiSettings[K]>({
+    current: ui[key],
+    admin: document.settings?.[key] as
+      | OrganizationValue<UiSettings[K]>
+      | undefined,
+    applied: ledger.settings[key] as UiSettings[K] | undefined,
+    initial: DEFAULT_UI_SETTINGS[key],
+  });
+  return { changed: !sameValue(value, ui[key]), value, applied };
+};
+
+const applyConsoleEnhancements = (
+  input: OrganizationApplyInput,
+): {
+  changed: boolean;
+  value: ConsoleEnhancements;
+  applied: Partial<Record<ConsoleEnhancement, boolean>>;
+} => {
+  const { ui, document, ledger } = input;
+  const value = {} as Record<ConsoleEnhancement, boolean>;
+  const applied: Partial<Record<ConsoleEnhancement, boolean>> = {};
+  let changed = false;
+  for (const name of CONSOLE_ENHANCEMENTS) {
+    const merged = mergeOrganizationValue<boolean>({
+      current: ui.consoleEnhancements[name],
+      admin: document.settings?.consoleEnhancements?.[name],
+      applied: ledger.consoleEnhancements[name],
+      initial: DEFAULT_CONSOLE_ENHANCEMENTS[name],
+    });
+    value[name] = merged.value;
+    if (merged.value !== ui.consoleEnhancements[name]) changed = true;
+    if (merged.applied !== undefined) applied[name] = merged.applied;
+  }
+  return { changed, value, applied };
+};
+
+const providerAdmission = (
+  input: OrganizationApplyInput,
+): {
+  adminItems: AdminItem<ProviderEntry>[];
+  duplicateSkipped: string[];
+} => {
+  const userTargets = new Set(
+    input.providers.providers
+      .filter((entry) => !entry.id.startsWith(ORGANIZATION_PROVIDER_ID_PREFIX))
+      .map(providerEntryTarget),
+  );
+  const adminItems: AdminItem<ProviderEntry>[] = [];
+  const duplicateSkipped: string[] = [];
+  for (const provider of input.document.providers ?? []) {
+    const entry = organizationProviderEntry(provider);
+    if (userTargets.has(providerEntryTarget(entry))) {
+      duplicateSkipped.push(`provider:${provider.id}`);
+      continue;
+    }
+    adminItems.push({
+      key: entry.id,
+      strength: provider.strength,
+      item: entry,
+    });
+  }
+  return { adminItems, duplicateSkipped };
+};
+
+export const applyOrganizationDocument = (
+  input: OrganizationApplyInput,
+): OrganizationApplyResult => {
+  const { ui, providers, document, ledger } = input;
+  const uiPatch: Record<string, unknown> = {};
+  const settings: Partial<Record<OrganizationSettingKey, unknown>> = {};
+
+  for (const key of ORGANIZATION_SETTING_KEYS) {
+    const step = applySetting(key, input);
+    if (step.changed) uiPatch[key] = step.value;
+    if (step.applied !== undefined) settings[key] = step.applied;
+  }
+
+  const enhancements = applyConsoleEnhancements(input);
+  if (enhancements.changed) uiPatch.consoleEnhancements = enhancements.value;
+
+  const tagMerge = mergeOrganizationList<TagRule>({
+    current: ui.tagRules,
+    admin: (document.tagRules ?? []).map(({ strength, ...rule }) => ({
+      key: rule.tag,
+      strength,
+      item: rule,
+    })),
+    applied: ledger.tagRules,
+    keyOf: (rule) => rule.tag,
+    capacity: MAX_TAG_RULES,
+  });
+  if (!sameValue(tagMerge.items, ui.tagRules))
+    uiPatch.tagRules = tagMerge.items;
+
+  const admission = providerAdmission(input);
+  const providerMerge = mergeOrganizationList<ProviderEntry>({
+    current: providers.providers,
+    admin: admission.adminItems,
+    applied: ledger.providers,
+    keyOf: (entry) => entry.id,
+    capacity: MAX_PROVIDER_ENTRIES,
+    fits: (items) =>
+      providerSettingsFitSyncBudget({
+        schemaVersion: PROVIDER_INTEGRATION_SCHEMA_VERSION,
+        providers: [...items],
+      }),
+  });
+
+  return {
+    uiPatch: uiPatch as Partial<UiSettings>,
+    providers: sameValue(providerMerge.items, providers.providers)
+      ? null
+      : {
+          schemaVersion: providers.schemaVersion,
+          providers: providerMerge.items,
+        },
+    ledger: {
+      settings,
+      consoleEnhancements: enhancements.applied,
+      tagRules: tagMerge.applied,
+      providers: providerMerge.applied,
+    },
+    skipped: [
+      ...tagMerge.skipped.map((key) => `tagRule:${key}`),
+      ...admission.duplicateSkipped,
+      ...providerMerge.skipped.map(
+        (key) =>
+          `provider:${key.slice(ORGANIZATION_PROVIDER_ID_PREFIX.length)}`,
+      ),
+    ],
+  };
+};

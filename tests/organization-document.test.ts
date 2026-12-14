@@ -1,0 +1,274 @@
+import { describe, expect, it } from "vitest";
+import {
+  MAX_ORGANIZATION_DOCUMENT_BYTES,
+  organizationProviderEntry,
+  parseOrganizationDocument,
+  validateOrganizationDocument,
+  type OrganizationDocument,
+  type OrganizationProvider,
+} from "../src/domain/organization-document";
+import { MAX_SCRIPT_SOURCE_BYTES } from "../src/domain/script";
+
+const provider: OrganizationProvider = {
+  id: "roles",
+  strength: "recommended",
+  kind: "s3",
+  name: "Team roles",
+  sources: ["identity-center", "s3"],
+  region: "us-east-1",
+  bucket: "example-config",
+  key: "roles.ini",
+  awsDeployment: {
+    kind: "identity-center",
+    startUrl: "https://example.awsapps.com/start",
+    oidcRegion: "us-east-1",
+  },
+  fetchIdentity: {
+    kind: "assignment",
+    accountId: "111122223333",
+    roleName: "ConfigReader",
+  },
+};
+
+const document: OrganizationDocument = {
+  version: 1,
+  settings: {
+    theme: { strength: "recommended", value: "dark" },
+    consoleEnhancements: { tabGrouping: { strength: "fixed", value: true } },
+  },
+  tagRules: [
+    { tag: "prod", listed: "always", color: "#d13212", strength: "fixed" },
+  ],
+  providers: [provider],
+  script: { source: "return {};" },
+};
+
+const parseText = (text: string) => parseOrganizationDocument(text);
+const malformed = { ok: false, code: "DOCUMENT_MALFORMED" };
+
+describe("parseOrganizationDocument", () => {
+  it("parses the example document and the empty document", () => {
+    expect(parseText(JSON.stringify(document))).toEqual({
+      ok: true,
+      document,
+    });
+    expect(parseText('{"version":1}')).toEqual({
+      ok: true,
+      document: { version: 1 },
+    });
+  });
+
+  it("counts the size in UTF-8 bytes before parsing", () => {
+    const padded = `{"version":1}${" ".repeat(
+      MAX_ORGANIZATION_DOCUMENT_BYTES - '{"version":1}'.length,
+    )}`;
+    expect(parseText(padded).ok).toBe(true);
+    expect(parseText(`${padded} `)).toEqual({
+      ok: false,
+      code: "DOCUMENT_TOO_LARGE",
+    });
+    const multibyte = `{"version":1,"x":"${"あ".repeat(110000)}"}`;
+    expect(multibyte.length).toBeLessThan(MAX_ORGANIZATION_DOCUMENT_BYTES);
+    expect(parseText(multibyte)).toEqual({
+      ok: false,
+      code: "DOCUMENT_TOO_LARGE",
+    });
+  });
+
+  it("reports a version above 1 as newer, before any other key is checked", () => {
+    expect(parseText('{"version":2,"future":true}')).toEqual({
+      ok: false,
+      code: "DOCUMENT_NEWER",
+    });
+    expect(parseText('{"version":7}')).toEqual({
+      ok: false,
+      code: "DOCUMENT_NEWER",
+    });
+  });
+
+  it("rejects text that is not a version-1 document", () => {
+    for (const text of [
+      "not json",
+      "[]",
+      "null",
+      "1",
+      "{}",
+      '{"version":"1"}',
+      '{"version":0}',
+      '{"version":1.5}',
+      '{"version":1,"extra":1}',
+    ])
+      expect(parseText(text), text).toEqual(malformed);
+  });
+});
+
+describe("validateOrganizationDocument settings", () => {
+  const settings = (value: unknown) =>
+    validateOrganizationDocument({ version: 1, settings: value });
+
+  it("accepts known keys with valid values and rejects the rest", () => {
+    expect(settings({})).toBe(true);
+    expect(
+      settings({ theme: { strength: "recommended", value: "dark" } }),
+    ).toBe(true);
+    expect(
+      settings({
+        autoRefreshIntervalMinutes: { strength: "fixed", value: 15 },
+      }),
+    ).toBe(true);
+    expect(settings({ locale: { strength: "fixed", value: "ja" } })).toBe(true);
+    expect(
+      settings({ theme: { strength: "recommended", value: "purple" } }),
+    ).toBe(false);
+    expect(
+      settings({ theme: { strength: "unspecified", value: "dark" } }),
+    ).toBe(false);
+    expect(settings({ theme: { strength: "fixed" } })).toBe(false);
+    expect(
+      settings({
+        autoRefreshIntervalMinutes: { strength: "fixed", value: 7 },
+      }),
+    ).toBe(false);
+    for (const key of [
+      "profileOrder",
+      "effectiveColumns",
+      "schemaVersion",
+      "tagRules",
+    ])
+      expect(settings({ [key]: { strength: "fixed", value: null } }), key).toBe(
+        false,
+      );
+  });
+
+  it("accepts only known console enhancements with boolean values", () => {
+    expect(
+      settings({
+        consoleEnhancements: {
+          tabGrouping: { strength: "fixed", value: true },
+        },
+      }),
+    ).toBe(true);
+    expect(
+      settings({
+        consoleEnhancements: {
+          sessionLabels: { strength: "fixed", value: true },
+        },
+      }),
+    ).toBe(false);
+    expect(
+      settings({
+        consoleEnhancements: {
+          tabGrouping: { strength: "fixed", value: "true" },
+        },
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("validateOrganizationDocument tag rules", () => {
+  const tagRules = (value: unknown) =>
+    validateOrganizationDocument({ version: 1, tagRules: value });
+
+  it("strips the strength and checks the rest as a tag rule", () => {
+    expect(
+      tagRules([{ tag: "prod", listed: "always", strength: "fixed" }]),
+    ).toBe(true);
+    expect(tagRules([{ tag: "prod", listed: "always" }])).toBe(false);
+    expect(
+      tagRules([
+        { tag: "prod", listed: "always", strength: "fixed" },
+        { tag: "prod", listed: "search", strength: "recommended" },
+      ]),
+    ).toBe(false);
+    expect(
+      tagRules([{ tag: "Prod", listed: "always", strength: "fixed" }]),
+    ).toBe(false);
+    expect(
+      tagRules(
+        Array.from({ length: 33 }, (_, index) => ({
+          tag: `tag${index}`,
+          listed: "always",
+          strength: "fixed",
+        })),
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("validateOrganizationDocument providers", () => {
+  const providers = (value: unknown) =>
+    validateOrganizationDocument({ version: 1, providers: value });
+
+  it("accepts an identity-center-only provider with empty S3 address", () => {
+    expect(providers([provider])).toBe(true);
+    expect(
+      providers([
+        {
+          ...provider,
+          sources: ["identity-center"],
+          region: "",
+          bucket: "",
+          key: "",
+          fetchIdentity: null,
+        },
+      ]),
+    ).toBe(true);
+  });
+
+  it("checks provider ids against the id pattern", () => {
+    for (const id of ["Roles", "-roles", "roles-", "a".repeat(33)])
+      expect(providers([{ ...provider, id }]), id).toBe(false);
+    for (const id of ["a".repeat(32), "a"])
+      expect(providers([{ ...provider, id }]), id).toBe(true);
+  });
+
+  it("rejects duplicate ids, other kinds, missing keys and too many entries", () => {
+    expect(providers([provider, { ...provider }])).toBe(false);
+    expect(providers([{ ...provider, kind: "loopback" }])).toBe(false);
+    const withoutFetchIdentity: Record<string, unknown> = { ...provider };
+    delete withoutFetchIdentity.fetchIdentity;
+    expect(providers([withoutFetchIdentity])).toBe(false);
+    expect(
+      providers(
+        Array.from({ length: 9 }, (_, index) => ({
+          ...provider,
+          id: `roles${index}`,
+        })),
+      ),
+    ).toBe(false);
+  });
+
+  it("runs the provider entry validator on the organization entry", () => {
+    expect(providers([{ ...provider, fetchIdentity: null }])).toBe(false);
+  });
+
+  it("maps a provider to a prefixed, enabled S3 entry without strength", () => {
+    expect(organizationProviderEntry(provider)).toEqual({
+      id: "s3-org-roles",
+      name: "Team roles",
+      kind: "s3",
+      enabled: true,
+      sources: ["identity-center", "s3"],
+      region: "us-east-1",
+      bucket: "example-config",
+      key: "roles.ini",
+      awsDeployment: provider.awsDeployment,
+      fetchIdentity: provider.fetchIdentity,
+      derivedFrom: null,
+    });
+  });
+});
+
+describe("validateOrganizationDocument script", () => {
+  const script = (value: unknown) =>
+    validateOrganizationDocument({ version: 1, script: value });
+
+  it("requires a non-empty bounded source and no other key", () => {
+    expect(script({ source: "" })).toBe(false);
+    expect(script({ source: "x".repeat(MAX_SCRIPT_SOURCE_BYTES) })).toBe(true);
+    expect(script({ source: "x".repeat(MAX_SCRIPT_SOURCE_BYTES + 1) })).toBe(
+      false,
+    );
+    expect(script({ source: "x", extra: 1 })).toBe(false);
+  });
+});

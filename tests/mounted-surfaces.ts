@@ -17,6 +17,7 @@ import {
 import { createStorageModePanel } from "../src/application/storage-mode-panel";
 import { createScriptPreviewPanel } from "../src/application/script-preview-panel";
 import { providerCopy } from "../src/application/provider-ui";
+import { organizationCopy } from "../src/application/organization-copy";
 import type { Locale } from "../src/domain/locale";
 import {
   DEFAULT_RENEW_BEFORE_MINUTES,
@@ -66,6 +67,7 @@ export const optionsSectionLabels = (
       effective: text.sectionEffective,
       tags: text.sectionTags,
       storage: text.sectionStorage,
+      organization: organizationCopy(locale).title,
       diagnostics: text.diagnosticsTitle,
     },
   };

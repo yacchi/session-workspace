@@ -23,6 +23,9 @@
     "page": "options.html",
     "open_in_tab": true
   },
+  "storage": {
+    "managed_schema": "managed-schema.json"
+  },
   "background": {
     "service_worker": "service-worker.js",
     "type": "module"
@@ -57,6 +60,10 @@
     {
       "resources": ["identity-center-callback.html"],
       "matches": ["https://*.app.aws/*", "https://*.awsapps.com/*"]
+    },
+    {
+      "resources": ["setup.html"],
+      "matches": ["https://yacchi.github.io/*"]
     }
   ],
   "content_scripts": [

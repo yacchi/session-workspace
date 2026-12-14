@@ -73,9 +73,13 @@ export const signS3Get = async (
   input: {
     url: URL;
     region: string;
-    credentials: ProviderTemporaryCredentials;
+    credentials: Pick<
+      ProviderTemporaryCredentials,
+      "accessKeyId" | "secretAccessKey" | "sessionToken"
+    >;
     now: Date;
     ifNoneMatch?: string;
+    expectedBucketOwner?: string;
   },
   cryptoGateway: SigV4CryptoGateway = new WebCryptoSigV4Gateway(),
 ): Promise<SignedS3Get> => {
@@ -102,6 +106,9 @@ export const signS3Get = async (
   };
   if (input.ifNoneMatch !== undefined)
     canonicalHeaders["if-none-match"] = input.ifNoneMatch.trim();
+  if (input.expectedBucketOwner !== undefined)
+    canonicalHeaders["x-amz-expected-bucket-owner"] =
+      input.expectedBucketOwner.trim();
   const headerNames = Object.keys(canonicalHeaders).sort();
   const signedHeaders = headerNames.join(";");
   const canonicalHeaderBlock = `${headerNames
@@ -146,6 +153,8 @@ export const signS3Get = async (
   };
   if (input.ifNoneMatch !== undefined)
     headers["if-none-match"] = input.ifNoneMatch;
+  if (input.expectedBucketOwner !== undefined)
+    headers["x-amz-expected-bucket-owner"] = input.expectedBucketOwner;
   return {
     url: input.url.href,
     headers,

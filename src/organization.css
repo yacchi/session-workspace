@@ -1,0 +1,128 @@
+.organization-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--arw-border);
+  border-radius: 999px;
+  color: var(--arw-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.organization-administered {
+  opacity: 0.6;
+}
+
+.organization-item {
+  border-left: 3px solid var(--arw-accent);
+  padding-left: 8px;
+}
+
+.organization-experimental {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--arw-accent-soft);
+  color: var(--arw-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.organization-review {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.organization-review-intro {
+  margin: 0;
+  color: var(--arw-text-muted);
+  max-width: 42em;
+  text-wrap: pretty;
+}
+
+.organization-review-group {
+  border: 1px solid var(--arw-border);
+  border-radius: 8px;
+  padding: 4px 16px 16px;
+  background: var(--arw-surface);
+}
+
+.organization-review-group > h3 {
+  margin: 12px 0 4px;
+  font-size: 13px;
+}
+
+.organization-review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.organization-review-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--arw-border-subtle);
+}
+
+.organization-review-row:last-child {
+  border-bottom: none;
+}
+
+.organization-review-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.organization-review-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.organization-review-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--arw-border-strong);
+  border-radius: 2px;
+}
+
+.organization-review-priority {
+  color: var(--arw-text-muted);
+  font-size: 12px;
+}
+
+.organization-review-strength {
+  margin-left: auto;
+  color: var(--arw-text-muted);
+  font-size: 12px;
+}
+
+.organization-review-strength[data-strength="fixed"] {
+  color: var(--arw-text);
+  font-weight: 650;
+}
+
+.organization-review-script-status {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.organization-review-script {
+  box-sizing: border-box;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--arw-border);
+  border-radius: 6px;
+  background: var(--arw-surface-sunken);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  white-space: pre;
+  overflow: auto;
+  max-height: 24rem;
+}

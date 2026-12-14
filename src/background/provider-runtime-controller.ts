@@ -580,7 +580,24 @@ export class ProviderRuntimeController {
     IdentityCenterPortalSessionProvider
   >();
   private sessionIssuers = new Map<string, ConsoleSessionIssuer>();
+  private readonly signedInListeners: ((providerId: string) => void)[] = [];
+  private readonly settingsChangedListeners: (() => void)[] = [];
+  private organizationRoles = new Map<string, RoleCredentialsGateway>();
   private issuingSources: IssuingSources | null = null;
+
+  onSignedIn(listener: (providerId: string) => void): void {
+    this.signedInListeners.push(listener);
+  }
+
+  onSettingsChanged(listener: () => void): void {
+    this.settingsChangedListeners.push(listener);
+  }
+
+  organizationRoleCredentials(
+    providerId: string,
+  ): RoleCredentialsGateway | null {
+    return this.organizationRoles.get(providerId) ?? null;
+  }
 
   consoleSessionIssuers(): ConsoleSessionIssuer[] {
     return enabledProviderEntries(this.settings).flatMap((entry) => {
@@ -863,6 +880,7 @@ export class ProviderRuntimeController {
     await this.retainStoredSources();
     this.rebuild();
     void this.applyRefreshSettings();
+    this.notifyListeners(this.settingsChangedListeners);
   }
 
   whenReady(): Promise<ProviderReadyState> {
@@ -981,6 +999,21 @@ export class ProviderRuntimeController {
         enabledProviderSources(settings).map(providerSourceRefKey).join(" ")
     )
       await this.reapplyStoredSource();
+    this.notifyListeners(this.settingsChangedListeners);
+  }
+
+  private notifyListeners<Args extends unknown[]>(
+    listeners: ((...args: Args) => unknown)[],
+    ...args: Args
+  ): void {
+    for (const listener of listeners) {
+      try {
+        const result: unknown = listener(...args);
+        if (result instanceof Promise) void result.catch(() => undefined);
+      } catch {
+        continue;
+      }
+    }
   }
 
   private async forgetProvider(
@@ -1372,6 +1405,7 @@ export class ProviderRuntimeController {
   private async recordSignedIn(providerId: string): Promise<void> {
     await this.signInHistory?.remember(providerId, this.now());
     void this.refreshRecorder?.authorized(providerId).catch(() => undefined);
+    this.notifyListeners(this.signedInListeners, providerId);
   }
 
   private cancelDismissedApproval(): void {
@@ -1726,9 +1760,11 @@ export class ProviderRuntimeController {
       ),
     );
     this.sessionIssuers = new Map();
+    this.organizationRoles = new Map();
     for (const entry of enabledProviderEntries(settings)) {
       if (entry.kind === "s3") {
         const connection = this.identityCenterConnection(entry);
+        this.organizationRoles.set(entry.id, connection.roles);
         this.sessionIssuers.set(
           entry.id,
           new IdentityCenterSessionIssuer(

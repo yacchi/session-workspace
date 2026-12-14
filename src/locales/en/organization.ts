@@ -1,0 +1,85 @@
+export const organizationCopyEn = {
+  title: "Organization",
+  experimental: "Experimental",
+  intro:
+    "Settings that your organization's administrator distributes. Free while the feature is experimental.",
+  notSetUp:
+    "Not set up. Your administrator can send you a setup link, or set this through your browser's policy.",
+  fromSetup: (accountId: string, startUrl: string) =>
+    `From account ${accountId}, read through ${startUrl}`,
+  fromPolicy: "From your browser's policy",
+  status: {
+    "waiting-for-sign-in":
+      "Sign in to the provider to read your organization's settings.",
+    "not-assigned":
+      "The settings account is not assigned to you, so its settings are not read.",
+    unreadable: "Could not read your organization's settings.",
+    "no-certificate":
+      "Your organization has no certificate, so its settings are not applied. The provider stays.",
+    "certificate-invalid":
+      "Your organization's certificate is not valid, so its settings are not applied.",
+    "certificate-expired":
+      "Your organization's certificate has expired, so its settings are no longer applied.",
+    "no-document": "Your organization has not published settings.",
+    "document-invalid":
+      "Your organization's settings could not be understood. Nothing was applied.",
+    "document-newer":
+      "Your organization's settings need a newer version of this extension.",
+    "awaiting-review":
+      "Your organization's settings are waiting for your review.",
+    applied: "Applied.",
+  },
+  validUntil: (date: string) => `Certificate valid until ${date}`,
+  expiredOn: (date: string) => `Certificate expired on ${date}`,
+  checkedAt: (time: string) => `Last checked ${time}`,
+  refresh: "Check again",
+  forget: "Stop using",
+  forgetHelp: "The provider stays. Values already applied stay as your own.",
+  reviewIntro:
+    "Applying sets these values. Fixed values cannot be changed while they apply. Recommended values are a starting point you can change.",
+  apply: "Apply",
+  fixed: "Fixed",
+  recommended: "Recommended",
+  settingsHeading: "Settings",
+  tagRulesHeading: "Tag rules",
+  providersHeading: "Providers",
+  scriptHeading: "Script",
+  scriptOffered:
+    "Your organization offers this script. It runs only after you adopt it in the script editor.",
+  scriptAdopted: "Your script is the one your organization offers.",
+  openScript: "Open in the script editor",
+  skipped: (count: number) => `${count} items did not fit and were not added.`,
+  administered: "Set by your administrator",
+  fromOrganization: "From your organization",
+  popupReview: "Organization settings are waiting for your review",
+  setup: {
+    title: "Set up your organization",
+    intro:
+      "This link adds an IAM Identity Center provider and, after you sign in, reads your organization's settings. Nothing changes until you approve.",
+    openedFrom: "Opened from",
+    unknown: "Unknown",
+    startUrl: "Start URL",
+    region: "Region",
+    account: "Settings account",
+    role: "Read as",
+    bucket: "Bucket",
+    existing: "A provider for this start URL already exists and will be used.",
+    approve: "Approve and sign in",
+    cancel: "Cancel",
+    invalid: "This setup link is not valid.",
+    newer: "This setup link needs a newer version of this extension.",
+    permissionDenied: "The permission was declined. Nothing was added.",
+    full: "The provider list is full. Remove a provider and open the link again.",
+    disabled:
+      "The provider for this start URL is turned off. Turn it on in the settings and open the link again.",
+    failed: "The provider could not be added.",
+    signingIn: "Sign in in the window that opened.",
+    signInAgain: "Sign in again",
+    reading: "Reading your organization's settings…",
+    applied:
+      "Your organization's settings were applied. You can close this tab.",
+    openSettings: "Open the settings",
+  },
+};
+
+export type OrganizationCopy = typeof organizationCopyEn;

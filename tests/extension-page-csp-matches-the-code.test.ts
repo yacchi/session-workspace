@@ -66,6 +66,7 @@ describe("the extension page CSP against what the code does", () => {
       "infrastructure/console-session-listing.ts",
       "infrastructure/identity-center-portal-transport.ts",
       "infrastructure/identity-center-transport.ts",
+      "infrastructure/organization-bucket-reader.ts",
     ]);
   });
 
