@@ -38,12 +38,12 @@
 <p>規則由上往下讀取；多條規則同時適用時，靠前的優先。profile 自身的 <code>color</code> 與 <code>sws_priority</code> 優先於所有規則。</p>
 <p>在快顯視窗中，每個有規則的標籤都會有一個按鈕。點選後只列出帶有該標籤的 profile；再點一次則清除篩選。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/popup-tag.png" alt="依標籤篩選" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/popup-tag.png" alt="依標籤篩選" loading="lazy"></span></p>
-<h2 id="_5">指令碼</h2>
+<h2 id="the-script">指令碼</h2>
 <p>所有來源都會經過同一個 JavaScript 指令碼，由它轉成 profile，並決定名稱、顏色、標籤與篩選。系統已安裝預設指令碼，你不必去動它。如果想改動什麼，請在 <strong>指令碼</strong> 下編輯，並先按 <strong>不儲存先試執行</strong>，在你真實的設定上預覽結果。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/script.png" alt="指令碼及其試跑" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/script.png" alt="指令碼及其試跑" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>型別定義在 <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> 中，並顯示在編輯器旁邊。把該檔案放在指令碼旁邊，你的編輯器就會幫你檢查。</p>
-<h3 id="_6">調整快顯視窗</h3>
+<h3 id="_5">調整快顯視窗</h3>
 <p>除了 <code>pipeline</code>，指令碼還可以宣告兩個選用的函式：</p>
 <ul>
 <li><code>controls(context)</code> 回傳最多 6 個開關與下拉選單，顯示在快顯視窗的左側欄。它們的狀態只儲存在這個瀏覽器中。</li>
@@ -67,7 +67,7 @@ const pipeline = [
 ];
 </code></pre>
 <p>之後，快顯視窗仍會套用搜尋、標籤按鈕、「僅搜尋時列出」的標籤，以及目前頁面的帳號範圍。</p>
-<h2 id="_7">生效的設定</h2>
+<h2 id="_6">生效的設定</h2>
 <p>設定頁上的 <strong>實際使用的設定</strong> 會顯示彙整所有來源並經指令碼處理後實際在用的全部 profile：帳號、角色、顏色、標籤、來源、你的使用頻率，以及現在是否可以開啟。沒有出現在那裡的 profile 不會在任何地方使用。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/effective.png" alt="生效的設定" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/effective.png" alt="生效的設定" loading="lazy"></span></p>
 </main>

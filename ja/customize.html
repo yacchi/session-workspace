@@ -38,12 +38,12 @@
 <p>規則は上から順に読まれ、複数が当てはまるときは上のものが優先されます。プロファイル自身の <code>color</code> と <code>sws_priority</code> は、どの規則よりも優先されます。</p>
 <p>ポップアップでは、規則のあるタグごとにボタンが出ます。押すとそのタグを持つプロファイルだけが並び、もう一度押すと絞り込みが解除されます。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/popup-tag.png" alt="タグで絞る" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/popup-tag.png" alt="タグで絞る" loading="lazy"></span></p>
-<h2 id="_5">スクリプト</h2>
+<h2 id="the-script">スクリプト</h2>
 <p>すべての Source は 1 本の JavaScript スクリプトで処理されてプロファイルになり、名前、色、タグ、絞り込みもここで決まります。既定のスクリプトがインストールされていて、触る必要はありません。変えたいときは<strong>スクリプト</strong>で編集し、<strong>保存せずに試す</strong>を押して、実際の設定での結果を先に確かめます。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/script.png" alt="スクリプトと試し実行" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/script.png" alt="スクリプトと試し実行" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>型は <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> にあり、エディターの横にも表示されます。このファイルをスクリプトと同じ場所に置いておくと、お使いのエディターで型チェックが効きます。</p>
-<h3 id="_6">ポップアップを整える</h3>
+<h3 id="_5">ポップアップを整える</h3>
 <p><code>pipeline</code> のほかに、スクリプトでは任意で 2 つの関数を宣言できます。</p>
 <ul>
 <li><code>controls(context)</code> は、ポップアップの左側に表示するトグルとセレクトを最大 6 個返します。その状態はこのブラウザにだけ保存されます。</li>
@@ -67,7 +67,7 @@ const pipeline = [
 ];
 </code></pre>
 <p>この処理のあとにも、検索、タグのボタン、検索したときだけ出すタグ、表示中のページのアカウントによる範囲指定がポップアップ側で適用されます。</p>
-<h2 id="_7">実際に使われる設定</h2>
+<h2 id="_6">実際に使われる設定</h2>
 <p>設定ページの<strong>実際に使われる設定</strong>では、すべての Source とスクリプトを通ったあとの、実際に使われているすべてのプロファイルを確認できます。アカウント、ロール、色、タグ、取得元、利用回数、現在開けるかどうかが表示されます。ここに出ていないプロファイルは、どこでも使われていません。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/effective.png" alt="実際に使われる設定" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/effective.png" alt="実際に使われる設定" loading="lazy"></span></p>
 </main>

@@ -48,9 +48,11 @@
 </tr>
 </tbody>
 </table>
+<p>S3 객체나 로컬 서비스에 무엇을 두면 되는지는 <a href="#what-to-publish">S3나 로컬 서비스에 무엇을 둘까</a>를 참조하세요.</p>
 <p>확장 프로그램은 호스트가 필요한 provider를 저장하거나 연결할 때에만 Chrome에 해당 호스트 권한을 요청합니다. 호스트 목록과 각각의 용도는 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>에 있습니다.</p>
 <h2 id="iam-identity-center">IAM Identity Center</h2>
 <h3 id="_1">설정</h3>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/ko/light/provider-idc.png" alt="IAM Identity Center 공급자 추가" loading="lazy"><img class="shot-dark" src="../assets/shots/ko/dark/provider-idc.png" alt="IAM Identity Center 공급자 추가" loading="lazy"></span></p>
 <p><strong>종류</strong>에서 <strong>IAM Identity Center</strong>를 선택하고 다음을 입력합니다.</p>
 <ul>
 <li><strong>이름</strong>: 목록에 표시되는 이름. provider의 이름을 바꿔도 인증과 가져온 데이터는 유지됩니다.</li>
@@ -83,6 +85,7 @@
 <h3 id="_2">문제 해결</h3>
 <p>설정 페이지의 <strong>진단</strong>에는 각 요청의 엔드포인트, 상태, 소요 시간과, 가져온 구성이 거부된 이유가 표시됩니다. 확장 프로그램 밖에서 이 체인을 시험하려면 <a href="https://github.com/yacchi/session-workspace">소스 코드</a>의 <code>scripts/probe-identity-center.ts</code>를 사용하세요.</p>
 <h2 id="native-local-service">Native local service</h2>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/ko/light/provider-local.png" alt="네이티브 로컬 서비스 공급자 추가" loading="lazy"><img class="shot-dark" src="../assets/shots/ko/dark/provider-local.png" alt="네이티브 로컬 서비스 공급자 추가" loading="lazy"></span></p>
 <p>직접 만든 도구(예: <code>aws sso login</code>과 작은 로컬 서비스)가 구성을 관리할 때 사용합니다.</p>
 <ol>
 <li><strong>Provider</strong>에서 <strong>네이티브 로컬 서비스</strong>를 선택하고 URL을 입력합니다.</li>
@@ -96,7 +99,46 @@
 <li>선택적으로 리비전 헤더 <code>x-arw-revision: &lt;token&gt;</code></li>
 </ul>
 <p>완성된 INI를 반환해도 되고, 스크립트가 profile로 바꿔 줄 수 있는 어떤 데이터를 반환해도 됩니다.</p>
+<h2 id="what-to-publish">S3나 로컬 서비스에 무엇을 둘까</h2>
+<h3 id="awsconfig-ini"><code>~/.aws/config</code>와 같은 INI</h3>
+<p>가장 간단한 방법은 AWS 공유 구성 파일(<code>~/.aws/config</code>) 형식의 INI를 게시하는 것입니다. 수동 구성에 붙여 넣을 수 있는 것과 같은 형식이며, 스크립트가 필요 없습니다.</p>
+<pre><code class="language-ini">[profile prod-readonly]
+role_arn = arn:aws:iam::111122223333:role/ReadOnly
+source_profile = corp-identity
+color = d13212
+sws_tags = prod
+</code></pre>
+<p>profile은 수동 구성 같은 다른 소스에서 정의된 <code>source_profile</code>을 지정할 수 있습니다. 모든 소스는 함께 스크립트를 거칩니다.</p>
+<ul>
+<li>UTF-8, 최대 4 MiB.</li>
+<li>S3는 객체의 Content-Type으로 <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code>, <code>application/json</code>, <code>application/octet-stream</code>(타입 없이 업로드할 때 S3가 설정하는 값)를 받아들입니다. 예: <code>aws s3 cp aws-config.ini s3://example-bucket/aws-config.ini</code>.</li>
+<li>로컬 서비스는 <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code>, <code>application/json</code> 중 하나로 응답해야 합니다. <code>application/octet-stream</code>는 받아들여지지 않습니다.</li>
+</ul>
+<h3 id="_3">그 밖의 형식, 스크립트가 읽는다</h3>
+<p>확장 프로그램이 INI로 읽을 수 없는 내용은 <a href="customize.html#the-script">스크립트</a>에 넘어갑니다. <code>parseSource(source)</code>를 선언하고 profile을 반환하세요. <code>source.text</code>에 내용이 들어 있고, <code>source.kind</code>와 <code>source.identity</code>가 출처를 알려 줍니다(bucket과 key가 있는 <code>s3</code>, 또는 엔드포인트가 있는 <code>loopback</code>).</p>
+<p>다음과 같은 JSON이라면:</p>
+<pre><code class="language-json">{ &quot;roles&quot;: [
+  { &quot;name&quot;: &quot;prod-admin&quot;, &quot;arn&quot;: &quot;arn:aws:iam::111122223333:role/Administrator&quot; }
+] }
+</code></pre>
+<p>스크립트에 이렇게 추가합니다.</p>
+<pre><code class="language-js">function parseSource(source) {
+  if (source.kind !== &quot;s3&quot; || source.identity.key !== &quot;roles.json&quot;) return null;
+  return JSON.parse(source.text).roles.map((role) =&gt; ({
+    name: role.name,
+    values: { role_arn: role.arn, source_profile: &quot;corp-identity&quot; },
+  }));
+}
+</code></pre>
+<p>자신의 것이 아닌 내용에는 <code>null</code>을 반환하세요. 저장하기 전에 <strong>저장하지 않고 실행해 보기</strong>를 눌러 결과를 확인할 수 있습니다.</p>
+<h3 id="_4">최소한의 로컬 서비스</h3>
+<p>127.0.0.1에서 HTTP로 파일을 제공하는 프로그램이면 무엇이든 됩니다. 예를 들어 Python을 쓰면:</p>
+<pre><code class="language-sh">mkdir -p ~/aws-profiles &amp;&amp; cp aws-config.ini ~/aws-profiles/config.txt
+python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
+</code></pre>
+<p>그런 다음 <code>http://127.0.0.1:8080/config.txt</code>를 URL로 사용하세요. 파일 이름은 <code>.txt</code>로 합니다. Python은 <code>.txt</code>를 <code>text/plain</code>으로 제공하지만 <code>.ini</code>는 <code>application/octet-stream</code>으로 제공하며, 로컬 서비스는 이를 받아들이지 않을 수 있습니다.</p>
 <h2 id="aws-projects-builder-id">AWS projects (Builder ID)</h2>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/ko/light/provider-projects.png" alt="AWS 프로젝트 공급자 추가" loading="lazy"><img class="shot-dark" src="../assets/shots/ko/dark/provider-projects.png" alt="AWS 프로젝트 공급자 추가" loading="lazy"></span></p>
 <p>INI를 작성하지 않고, Builder ID로 로그인한 projects를 profile로 바꿉니다.</p>
 <ol>
 <li><strong>Provider</strong>에서 <strong>AWS 프로젝트(Builder ID)</strong>를 선택합니다.</li>

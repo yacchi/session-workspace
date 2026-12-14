@@ -38,12 +38,12 @@
 <p>规则从上到下读取；多条规则同时适用时，靠前的优先。profile 自身的 <code>color</code> 和 <code>sws_priority</code> 优先于所有规则。</p>
 <p>在弹出窗口中，每个有规则的标签都会有一个按钮。点击后只列出带有该标签的 profile；再次点击则清除筛选。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/popup-tag.png" alt="按标签筛选" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/popup-tag.png" alt="按标签筛选" loading="lazy"></span></p>
-<h2 id="_5">脚本</h2>
+<h2 id="the-script">脚本</h2>
 <p>所有来源都会经过同一个 JavaScript 脚本，由它转换为 profile，并决定名称、颜色、标签和筛选。系统已安装默认脚本，你不必去动它。如果想改动什么，请在 <strong>脚本</strong> 下编辑，并先点击 <strong>试运行（不保存）</strong>，在你真实的配置上预览结果。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/script.png" alt="脚本及其试运行" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/script.png" alt="脚本及其试运行" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>类型定义在 <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> 中，并显示在编辑器旁边。把该文件放在脚本旁边，你的编辑器就会为你做检查。</p>
-<h3 id="_6">调整弹出窗口</h3>
+<h3 id="_5">调整弹出窗口</h3>
 <p>除了 <code>pipeline</code>，脚本还可以声明两个可选函数：</p>
 <ul>
 <li><code>controls(context)</code> 返回最多 6 个开关和下拉选择，显示在弹出窗口的左侧栏。它们的状态只保存在此浏览器中。</li>
@@ -67,7 +67,7 @@ const pipeline = [
 ];
 </code></pre>
 <p>之后，弹出窗口仍会应用搜索、标签按钮、“仅搜索时列出”的标签，以及当前页面的账号范围。</p>
-<h2 id="_7">生效的配置</h2>
+<h2 id="_6">生效的配置</h2>
 <p>设置页上的 <strong>生效配置</strong> 会显示汇总所有来源并经脚本处理后实际在用的全部 profile：账号、角色、颜色、标签、来源、你的使用频率，以及现在是否可以打开。没有出现在那里的 profile 不会在任何地方使用。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/effective.png" alt="生效的配置" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/effective.png" alt="生效的配置" loading="lazy"></span></p>
 </main>

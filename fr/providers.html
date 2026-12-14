@@ -48,9 +48,11 @@
 </tr>
 </tbody>
 </table>
+<p>Pour savoir quoi mettre dans un objet S3 ou derrière un service local, voir <a href="#what-to-publish">Quoi mettre dans S3 ou le service local</a>.</p>
 <p>L'extension ne demande un hôte à Chrome que lorsque vous enregistrez ou connectez un provider qui en a besoin. Les hôtes et l'usage de chacun sont listés dans le <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</p>
 <h2 id="iam-identity-center">IAM Identity Center</h2>
 <h3 id="configuration">Configuration</h3>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/provider-idc.png" alt="Ajout d&#x27;un fournisseur IAM Identity Center" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/provider-idc.png" alt="Ajout d&#x27;un fournisseur IAM Identity Center" loading="lazy"></span></p>
 <p>Choisissez <strong>IAM Identity Center</strong> comme <strong>Type</strong>, puis renseignez :</p>
 <ul>
 <li><strong>Nom</strong> : le nom affiché dans la liste. Renommer un provider conserve son autorisation et ses données récupérées.</li>
@@ -83,6 +85,7 @@
 <h3 id="depannage">Dépannage</h3>
 <p><strong>Diagnostics</strong> dans la page de paramètres affiche pour chaque requête le point de terminaison, le statut et la durée, ainsi que la raison pour laquelle une configuration récupérée a été rejetée. Pour tester la chaîne en dehors de l'extension, utilisez <code>scripts/probe-identity-center.ts</code> dans le <a href="https://github.com/yacchi/session-workspace">code source</a>.</p>
 <h2 id="native-local-service">Native local service</h2>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/provider-local.png" alt="Ajout d&#x27;un fournisseur de service local natif" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/provider-local.png" alt="Ajout d&#x27;un fournisseur de service local natif" loading="lazy"></span></p>
 <p>À utiliser quand vos propres outils (par exemple <code>aws sso login</code> et un petit service local) gèrent la configuration.</p>
 <ol>
 <li>Dans <strong>Providers</strong>, choisissez <strong>Service local natif</strong> et saisissez son URL.</li>
@@ -96,7 +99,46 @@
 <li>éventuellement avec un en-tête de révision <code>x-arw-revision: &lt;token&gt;</code></li>
 </ul>
 <p>Il peut renvoyer un INI prêt à l'emploi, ou toute donnée que votre script transforme en profils.</p>
+<h2 id="what-to-publish">Quoi mettre dans S3 ou le service local</h2>
+<h3 id="la-meme-ini-que-awsconfig">La même INI que <code>~/.aws/config</code></h3>
+<p>Le plus simple est de publier une INI au format du fichier de configuration partagé AWS (<code>~/.aws/config</code>), le même format que vous pouvez coller dans la configuration manuelle. Aucun script n'est nécessaire.</p>
+<pre><code class="language-ini">[profile prod-readonly]
+role_arn = arn:aws:iam::111122223333:role/ReadOnly
+source_profile = corp-identity
+color = d13212
+sws_tags = prod
+</code></pre>
+<p>Un profil peut désigner un <code>source_profile</code> défini dans une autre source, comme la configuration manuelle : toutes les sources passent ensemble par le script.</p>
+<ul>
+<li>UTF-8, jusqu'à 4 MiB.</li>
+<li>S3 accepte pour l'objet un Content-Type <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code>, <code>application/json</code> ou <code>application/octet-stream</code> (ce que S3 définit quand vous téléversez sans type). Par exemple : <code>aws s3 cp aws-config.ini s3://example-bucket/aws-config.ini</code>.</li>
+<li>Un service local doit répondre avec <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code> ou <code>application/json</code>. <code>application/octet-stream</code> n'y est pas accepté.</li>
+</ul>
+<h3 id="tout-autre-format-lu-par-votre-script">Tout autre format, lu par votre script</h3>
+<p>Tout ce que l'extension ne peut pas lire comme une INI est transmis à votre <a href="customize.html#the-script">script</a> : déclarez <code>parseSource(source)</code> et renvoyez les profils. <code>source.text</code> contient le contenu, et <code>source.kind</code> et <code>source.identity</code> indiquent la provenance (<code>s3</code> avec son bucket et sa clé, ou <code>loopback</code> avec son point de terminaison).</p>
+<p>Pour un JSON comme celui-ci :</p>
+<pre><code class="language-json">{ &quot;roles&quot;: [
+  { &quot;name&quot;: &quot;prod-admin&quot;, &quot;arn&quot;: &quot;arn:aws:iam::111122223333:role/Administrator&quot; }
+] }
+</code></pre>
+<p>ajoutez ceci au script :</p>
+<pre><code class="language-js">function parseSource(source) {
+  if (source.kind !== &quot;s3&quot; || source.identity.key !== &quot;roles.json&quot;) return null;
+  return JSON.parse(source.text).roles.map((role) =&gt; ({
+    name: role.name,
+    values: { role_arn: role.arn, source_profile: &quot;corp-identity&quot; },
+  }));
+}
+</code></pre>
+<p>Renvoyez <code>null</code> pour tout ce qui ne vous concerne pas. Cliquez sur <strong>Essayer sans enregistrer</strong> pour vérifier le résultat avant d'enregistrer.</p>
+<h3 id="un-service-local-minimal">Un service local minimal</h3>
+<p>Tout programme qui sert le fichier en HTTP sur 127.0.0.1 convient. Par exemple, avec Python :</p>
+<pre><code class="language-sh">mkdir -p ~/aws-profiles &amp;&amp; cp aws-config.ini ~/aws-profiles/config.txt
+python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
+</code></pre>
+<p>Utilisez ensuite <code>http://127.0.0.1:8080/config.txt</code> comme URL. Nommez le fichier <code>.txt</code> : Python sert <code>.txt</code> en <code>text/plain</code>, mais <code>.ini</code> en <code>application/octet-stream</code>, qu'un service local peut ne pas utiliser.</p>
 <h2 id="aws-projects-builder-id">AWS projects (Builder ID)</h2>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/provider-projects.png" alt="Ajout d&#x27;un fournisseur de projets AWS" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/provider-projects.png" alt="Ajout d&#x27;un fournisseur de projets AWS" loading="lazy"></span></p>
 <p>Transforme les projets de votre connexion Builder ID en profils, sans écrire d'INI.</p>
 <ol>
 <li>Dans <strong>Providers</strong>, choisissez <strong>Projets AWS (Builder ID)</strong>.</li>
