@@ -22,26 +22,26 @@
 <main class="page-customize">
 <h1 id="faconner-la-liste">Façonner la liste</h1>
 <h2 id="tags">Tags</h2>
-<p>Les tags classent les profils, et un tag ne fait rien tant que vous n'avez pas configuré de règles sous <strong>Tags</strong> dans la page de paramètres. L'extension ne déduit jamais de tags à partir du nom d'un rôle ou d'un compte.</p>
+<p>Les tags classent les profils, et un tag ne fait rien tant que vous n'avez pas configuré de règles sous <strong>Étiquettes</strong> dans la page de paramètres. L'extension ne déduit jamais de tags à partir du nom d'un rôle ou d'un compte.</p>
 <h3 id="ecrire-des-tags">Écrire des tags</h3>
 <ul>
 <li>Dans l'INI, placez-les dans <code>sws_tags</code>, séparés par des virgules. Un tag comprend de 1 à 32 lettres minuscules, chiffres, <code>.</code>, <code>_</code> et <code>-</code>, et commence par une lettre ou un chiffre. Un tag invalide est ignoré avec un avertissement ; 16 tags au maximum sont conservés.</li>
 <li>Dans le script, <code>arw.tag(tag, match)</code> applique <code>tag</code> à chaque profil sélectionné par <code>match</code>. <code>match</code> peut être un nom de profil, une RegExp testée sur le nom, ou une fonction qui reçoit le profil. Les tags posés par d'autres lignes sont conservés.</li>
 </ul>
 <h3 id="regles-de-tags">Règles de tags</h3>
-<p>La section <strong>Tags</strong> contient jusqu'à 32 règles, une par tag, et liste les tags présents actuellement sur vos profils pour que vous puissiez ajouter une règle à l'un d'eux. Une règle comporte :</p>
+<p>La section <strong>Étiquettes</strong> contient jusqu'à 32 règles, une par tag, et liste les tags présents actuellement sur vos profils pour que vous puissiez ajouter une règle à l'un d'eux. Une règle comporte :</p>
 <ul>
-<li><strong>Listing</strong> : <strong>Always list</strong> (valeur par défaut) ou <strong>List only when searching</strong>. Un profil dont le tag n'est listé que lors d'une recherche reste absent du popup tant que vous ne cherchez pas ou ne choisissez pas ce tag.</li>
-<li><strong>Color</strong> : pour un profil portant le tag et n'ayant pas de <code>color</code> propre.</li>
-<li><strong>Sort weight</strong> : utilisé comme <code>sws_priority</code> (de −1000000 à 1000000) quand le popup est trié <strong>By sws_priority</strong>.</li>
+<li><strong>Affichage</strong> : <strong>Toujours lister</strong> (valeur par défaut) ou <strong>Lister seulement lors d'une recherche</strong>. Un profil dont le tag n'est listé que lors d'une recherche reste absent du popup tant que vous ne cherchez pas ou ne choisissez pas ce tag.</li>
+<li><strong>Couleur</strong> : pour un profil portant le tag et n'ayant pas de <code>color</code> propre.</li>
+<li><strong>Poids de tri (sws_priority)</strong> : utilisé comme <code>sws_priority</code> (de −1000000 à 1000000) quand le popup est trié <strong>Par sws_priority</strong>.</li>
 </ul>
 <p>Les règles sont lues de haut en bas ; quand plusieurs s'appliquent, la plus haute l'emporte. Les <code>color</code> et <code>sws_priority</code> propres à un profil l'emportent sur toutes les règles.</p>
 <p>Dans le popup, chaque tag qui a une règle reçoit un bouton. Un clic ne liste que les profils portant ce tag ; un second clic supprime le filtre.</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="Filtrer par tag" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="Filtrer par tag" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/popup-tag.png" alt="Filtrer par tag" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/popup-tag.png" alt="Filtrer par tag" loading="lazy"></span></p>
 <h2 id="le-script">Le script</h2>
-<p>Chaque source passe par un unique script JavaScript qui la transforme en profils et décide de leurs noms, couleurs, tags et du filtrage. Un script par défaut est installé, et vous n'avez jamais besoin d'y toucher. Pour changer quelque chose, modifiez-le sous <strong>Script</strong> et cliquez sur <strong>Try without saving</strong> pour prévisualiser d'abord le résultat sur votre vraie configuration.</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script.png" alt="Le script et son essai" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script.png" alt="Le script et son essai" loading="lazy"></span></p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
+<p>Chaque source passe par un unique script JavaScript qui la transforme en profils et décide de leurs noms, couleurs, tags et du filtrage. Un script par défaut est installé, et vous n'avez jamais besoin d'y toucher. Pour changer quelque chose, modifiez-le sous <strong>Script</strong> et cliquez sur <strong>Essayer sans enregistrer</strong> pour prévisualiser d'abord le résultat sur votre vraie configuration.</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/script.png" alt="Le script et son essai" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/script.png" alt="Le script et son essai" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>Les types se trouvent dans <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> et sont affichés à côté de l'éditeur. Gardez ce fichier à côté de votre script et votre éditeur le vérifie pour vous.</p>
 <h3 id="faconner-le-popup">Façonner le popup</h3>
 <p>Outre <code>pipeline</code>, un script peut déclarer deux fonctions facultatives :</p>
@@ -68,8 +68,8 @@ const pipeline = [
 </code></pre>
 <p>Ensuite, le popup applique encore la recherche, les boutons de tags, les tags listés uniquement lors d'une recherche, et la restriction au compte de la page active.</p>
 <h2 id="la-configuration-effective">La configuration effective</h2>
-<p><strong>Effective configuration</strong> dans la page de paramètres affiche tous les profils réellement utilisés, après toutes les sources et le script : compte, rôle, couleur, tags, origine, fréquence d'utilisation, et s'ils peuvent être ouverts maintenant. Un profil qui n'y figure pas n'est utilisé nulle part.</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="La configuration effective" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="La configuration effective" loading="lazy"></span></p>
+<p><strong>Configuration effective</strong> dans la page de paramètres affiche tous les profils réellement utilisés, après toutes les sources et le script : compte, rôle, couleur, tags, origine, fréquence d'utilisation, et s'ils peuvent être ouverts maintenant. Un profil qui n'y figure pas n'est utilisé nulle part.</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/effective.png" alt="La configuration effective" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/effective.png" alt="La configuration effective" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Code source</a> · <a href="privacy.html">Confidentialité</a></p>

@@ -22,26 +22,26 @@
 <main class="page-customize">
 <h1 id="_1">自訂清單</h1>
 <h2 id="_2">標籤</h2>
-<p>標籤用來為 profile 分類，在你於設定頁的 <strong>Tags</strong> 下設定規則之前，標籤本身不會產生任何作用。擴充功能不會根據角色名稱或帳號名稱推測標籤。</p>
+<p>標籤用來為 profile 分類，在你於設定頁的 <strong>標籤</strong> 下設定規則之前，標籤本身不會產生任何作用。擴充功能不會根據角色名稱或帳號名稱推測標籤。</p>
 <h3 id="_3">撰寫標籤</h3>
 <ul>
 <li>在 INI 中，寫在 <code>sws_tags</code> 裡，以逗號分隔。標籤長度為 1 到 32 個字元，可使用小寫字母、數字、<code>.</code>、<code>_</code> 與 <code>-</code>，而且必須以字母或數字開頭。無效的標籤會被捨棄並顯示警告；最多保留 16 個。</li>
 <li>在指令碼中，<code>arw.tag(tag, match)</code> 會把 <code>tag</code> 套用到 <code>match</code> 選中的每個 profile。<code>match</code> 可以是 profile 名稱、用來測試名稱的 RegExp，或接收 profile 的函式。由其他行設定的標籤會保留。</li>
 </ul>
 <h3 id="_4">標籤規則</h3>
-<p><strong>Tags</strong> 區段最多可容納 32 條規則，每個標籤一條，並列出目前 profile 上已有的標籤，方便你為其新增規則。一條規則包含：</p>
+<p><strong>標籤</strong> 區段最多可容納 32 條規則，每個標籤一條，並列出目前 profile 上已有的標籤，方便你為其新增規則。一條規則包含：</p>
 <ul>
-<li><strong>Listing</strong>：<strong>Always list</strong>（預設）或 <strong>List only when searching</strong>。帶有「僅搜尋時列出」標籤的 profile，在你搜尋或選取該標籤之前不會出現在快顯視窗中。</li>
-<li><strong>Color</strong>：用於帶有該標籤、但自身沒有 <code>color</code> 的 profile。</li>
-<li><strong>Sort weight</strong>：當快顯視窗依 <strong>By sws_priority</strong> 排序時，作為 <code>sws_priority</code>（−1000000 到 1000000）使用。</li>
+<li><strong>列出方式</strong>：<strong>一律列出</strong>（預設）或 <strong>僅在搜尋時列出</strong>。帶有「僅搜尋時列出」標籤的 profile，在你搜尋或選取該標籤之前不會出現在快顯視窗中。</li>
+<li><strong>顏色</strong>：用於帶有該標籤、但自身沒有 <code>color</code> 的 profile。</li>
+<li><strong>排序權重（sws_priority）</strong>：當快顯視窗的排序選擇 <strong>依 sws_priority 排序</strong> 時，作為 <code>sws_priority</code>（−1000000 到 1000000）使用。</li>
 </ul>
 <p>規則由上往下讀取；多條規則同時適用時，靠前的優先。profile 自身的 <code>color</code> 與 <code>sws_priority</code> 優先於所有規則。</p>
 <p>在快顯視窗中，每個有規則的標籤都會有一個按鈕。點選後只列出帶有該標籤的 profile；再點一次則清除篩選。</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="依標籤篩選" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="依標籤篩選" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/popup-tag.png" alt="依標籤篩選" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/popup-tag.png" alt="依標籤篩選" loading="lazy"></span></p>
 <h2 id="_5">指令碼</h2>
-<p>所有來源都會經過同一個 JavaScript 指令碼，由它轉成 profile，並決定名稱、顏色、標籤與篩選。系統已安裝預設指令碼，你不必去動它。如果想改動什麼，請在 <strong>Script</strong> 下編輯，並先按 <strong>Try without saving</strong>，在你真實的設定上預覽結果。</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script.png" alt="指令碼及其試跑" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script.png" alt="指令碼及其試跑" loading="lazy"></span></p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
+<p>所有來源都會經過同一個 JavaScript 指令碼，由它轉成 profile，並決定名稱、顏色、標籤與篩選。系統已安裝預設指令碼，你不必去動它。如果想改動什麼，請在 <strong>指令碼</strong> 下編輯，並先按 <strong>不儲存先試執行</strong>，在你真實的設定上預覽結果。</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/script.png" alt="指令碼及其試跑" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/script.png" alt="指令碼及其試跑" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>型別定義在 <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> 中，並顯示在編輯器旁邊。把該檔案放在指令碼旁邊，你的編輯器就會幫你檢查。</p>
 <h3 id="_6">調整快顯視窗</h3>
 <p>除了 <code>pipeline</code>，指令碼還可以宣告兩個選用的函式：</p>
@@ -68,8 +68,8 @@ const pipeline = [
 </code></pre>
 <p>之後，快顯視窗仍會套用搜尋、標籤按鈕、「僅搜尋時列出」的標籤，以及目前頁面的帳號範圍。</p>
 <h2 id="_7">生效的設定</h2>
-<p>設定頁上的 <strong>Effective configuration</strong> 會顯示彙整所有來源並經指令碼處理後實際在用的全部 profile：帳號、角色、顏色、標籤、來源、你的使用頻率，以及現在是否可以開啟。沒有出現在那裡的 profile 不會在任何地方使用。</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="生效的設定" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="生效的設定" loading="lazy"></span></p>
+<p>設定頁上的 <strong>實際使用的設定</strong> 會顯示彙整所有來源並經指令碼處理後實際在用的全部 profile：帳號、角色、顏色、標籤、來源、你的使用頻率，以及現在是否可以開啟。沒有出現在那裡的 profile 不會在任何地方使用。</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/effective.png" alt="生效的設定" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/effective.png" alt="生效的設定" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a></p>

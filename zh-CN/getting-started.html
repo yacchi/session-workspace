@@ -23,12 +23,12 @@
 <h1 id="_1">开始使用</h1>
 <h2 id="1">1. 安装</h2>
 <p>从 <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a> 添加扩展。需要 Chrome 127 或更高版本。</p>
-<p>如果想自己构建，请参阅<a href="https://github.com/yacchi/session-workspace">源代码</a>：执行 <code>pnpm install</code>、<code>pnpm build</code>，然后在开启 <strong>Developer mode</strong> 的 <code>chrome://extensions</code> 中加载 <code>dist/</code>。</p>
+<p>如果想自己构建，请参阅<a href="https://github.com/yacchi/session-workspace">源代码</a>：执行 <code>pnpm install</code>、<code>pnpm build</code>，然后在开启 <strong>开发者模式</strong> 的 <code>chrome://extensions</code> 中加载 <code>dist/</code>。</p>
 <h2 id="2-profile">2. 添加第一批 profile</h2>
 <p>最快的方式是粘贴一份 INI：</p>
 <ol>
-<li>打开设置页：右键点击扩展图标并选择 <strong>Options</strong>，或点击弹出窗口中的齿轮图标。</li>
-<li>打开 <strong>Manual configuration</strong>，粘贴 AWS config 风格的 INI，然后点击 <strong>Activate configuration</strong>。</li>
+<li>打开设置页：右键点击扩展图标并选择 <strong>选项</strong>，或点击弹出窗口中的齿轮图标。</li>
+<li>打开 <strong>手动配置</strong>，粘贴 AWS config 风格的 INI，然后点击 <strong>启用配置</strong>。</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -42,7 +42,7 @@ sws_tags = dev
 <p>也可以直接粘贴 AESR 格式的 INI。若要改为从 IAM Identity Center、S3 或其他来源读取 profile，请添加 <a href="providers.html">Provider</a>。</p>
 <h2 id="3">3. 打开角色</h2>
 <p>从工具栏打开弹出窗口，点击某个 profile。它会在自己的标签页中作为 AWS Console 会话打开。可以按 profile、角色或账号搜索；排序方式可以是按名称、按使用频率，或按 <code>sws_priority</code>。</p>
-<p><span class="demo"><iframe src="../demo/popup.html?lang=en&amp;theme=system" title="弹出窗口" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">这是装入示例配置文件、可以实际操作的弹出窗口。搜索和标签按钮可用；点击配置文件不会打开 AWS。</span></span></p>
+<p><span class="demo"><iframe src="../demo/popup.html?lang=zh-CN&amp;theme=system" title="弹出窗口" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">这是装入示例配置文件、可以实际操作的弹出窗口。搜索和标签按钮可用；点击配置文件不会打开 AWS。</span></span></p>
 <h2 id="_2">设置页</h2>
 <table>
 <thead>
@@ -94,7 +94,7 @@ sws_tags = dev
 </tr>
 </tbody>
 </table>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="生效的配置" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="生效的配置" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/effective.png" alt="生效的配置" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/effective.png" alt="生效的配置" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">源代码</a> · <a href="privacy.html">隐私</a></p>

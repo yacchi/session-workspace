@@ -4,7 +4,7 @@
 // (two open sessions and a front tab on dev-admin's account). Query: ?lang=en|ja&theme=light|dark|system
 (() => {
     const query = new URLSearchParams(location.search);
-    const lang = query.get("lang") === "ja" ? "ja" : "en";
+    const lang = ["en", "ja", "zh-CN", "zh-TW", "ko", "de", "fr", "es", "pt-BR"].includes(query.get("lang")) ? query.get("lang") : "en";
     const theme = ["light", "dark"].includes(query.get("theme")) ? query.get("theme") : "system";
     document.documentElement.setAttribute("data-arw-theme", theme);
 

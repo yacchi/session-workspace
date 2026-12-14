@@ -23,15 +23,15 @@
 <h1 id="ai">用 AI 代理进行配置</h1>
 <p>在设置页，你可以通过两种方式把配置分享给 AI：</p>
 <ul>
-<li><strong>Copy message</strong> 会复制一条消息，其中包含类型定义、当前脚本和输入数据的结构。把它粘贴到 claude.ai 之类的聊天中，再自己把回答复制回来。</li>
-<li><strong>Ask an AI agent</strong> 会复制一份给 Claude Code 之类编码代理的请求。该请求中包含一个小型桥接程序，代理会用 Node.js 在你的机器上运行它。通过它，代理可以读取你的配置、检查并预览草稿、发送改动，以及重新获取 provider。</li>
+<li><strong>复制消息</strong> 会复制一条消息，其中包含类型定义、当前脚本和输入数据的结构。把它粘贴到 claude.ai 之类的聊天中，再自己把回答复制回来。</li>
+<li><strong>交给 AI 代理</strong> 会复制一份给 Claude Code 之类编码代理的请求。该请求中包含一个小型桥接程序，代理会用 Node.js 在你的机器上运行它。通过它，代理可以读取你的配置、检查并预览草稿、发送改动，以及重新获取 provider。</li>
 </ul>
 <p>AI 发送的改动会显示在设置页上，在你采用之前不会生效。</p>
 <h2 id="_1">会发送什么</h2>
-<p><strong>Include the actual input values</strong> 决定哪些内容会到达 AI：</p>
+<p><strong>包含输入的实际值</strong> 决定哪些内容会到达 AI：</p>
 <ul>
-<li><strong>Off</strong>：来源的种类和数量、手动配置和生效配置的结构、常见的键名、当前脚本的原文，以及除标签规则之外的设置（标签规则只发送数量）。不会发送 profile 名称和各项值。</li>
-<li><strong>On</strong>：同时发送实际的值，包括账号 ID、角色名、起始 URL 和 profile 名称。</li>
+<li><strong>关闭</strong>：来源的种类和数量、手动配置和生效配置的结构、常见的键名、当前脚本的原文，以及除标签规则之外的设置（标签规则只发送数量）。不会发送 profile 名称和各项值。</li>
+<li><strong>开启</strong>：同时发送实际的值，包括账号 ID、角色名、起始 URL 和 profile 名称。</li>
 </ul>
 <p>所有发送出去的内容都会传输到 AI 的服务。</p>
 <h2 id="ai_1">让 AI 直接采用</h2>

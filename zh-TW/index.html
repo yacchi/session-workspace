@@ -24,16 +24,16 @@
 
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">加到 Chrome</a> <a class="button secondary" href="getting-started.html">開始使用</a></p>
 
-<p><span class="demo"><iframe src="../demo/popup.html?lang=en&amp;theme=system" title="顯示可用 AWS 角色的擴充功能快顯視窗" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">這是放入範例設定檔、可以實際操作的快顯視窗。搜尋和標籤按鈕可以使用；點選設定檔不會開啟 AWS。</span></span></p>
+<p><span class="demo"><iframe src="../demo/popup.html?lang=zh-TW&amp;theme=system" title="顯示可用 AWS 角色的擴充功能快顯視窗" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">這是放入範例設定檔、可以實際操作的快顯視窗。搜尋和標籤按鈕可以使用；點選設定檔不會開啟 AWS。</span></span></p>
 <h2 id="_1">概覽</h2>
 <ul>
 <li>可從 IAM Identity Center、S3 物件、<code>127.0.0.1</code> 上的本機服務、Builder ID 的 AWS projects，或貼上的 INI 檔載入 profile（AESR 格式的 INI 檔不必修改即可使用）。</li>
 <li>透過 AWS 多工作階段登入，將每個 profile 當成獨立的 AWS Console 工作階段開啟，因此正式環境與開發環境可以同時開著。</li>
-<li>自動沿著 <code>source_profile</code> 的角色鏈切換，工作階段過期後，按下 <strong>Resume</strong> 即可重新開啟。</li>
+<li>自動沿著 <code>source_profile</code> 的角色鏈切換，工作階段過期後，按下 <strong>以此角色恢復</strong> 即可重新開啟。</li>
 <li>透過標籤、搜尋和一小段指令碼，控制哪些 profile 會顯示在快顯視窗中，以及它們的名稱和顏色。</li>
 <li>也可以讓 AI 代理程式起草設定與指令碼；在你採用之前不會有任何變更。</li>
 </ul>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="依標籤篩選並搜尋" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="依標籤篩選並搜尋" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/popup-tag.png" alt="依標籤篩選並搜尋" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/popup-tag.png" alt="依標籤篩選並搜尋" loading="lazy"></span></p>
 <h2 id="_2">文件</h2>
 <ul>
 <li><a href="getting-started.html">開始使用</a>：安裝擴充功能並開啟第一個角色</li>

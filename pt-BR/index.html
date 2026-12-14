@@ -24,16 +24,16 @@
 
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a> <a class="button secondary" href="getting-started.html">Primeiros passos</a></p>
 
-<p><span class="demo"><iframe src="../demo/popup.html?lang=en&amp;theme=system" title="Popup da extensão mostrando as roles da AWS disponíveis" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Uma cópia funcional do popup com perfis de exemplo. A busca e os botões de tag funcionam; clicar em um perfil não abre a AWS.</span></span></p>
+<p><span class="demo"><iframe src="../demo/popup.html?lang=pt-BR&amp;theme=system" title="Popup da extensão mostrando as roles da AWS disponíveis" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Uma cópia funcional do popup com perfis de exemplo. A busca e os botões de tag funcionam; clicar em um perfil não abre a AWS.</span></span></p>
 <h2 id="visao-geral">Visão geral</h2>
 <ul>
 <li>Carrega perfis do IAM Identity Center, de um objeto do S3, de um serviço local em <code>127.0.0.1</code>, de projetos da AWS com Builder ID ou de um arquivo INI colado (arquivos INI no formato do AESR funcionam sem modificação).</li>
 <li>Abre cada perfil como uma sessão própria do AWS Console por meio do login com várias sessões da AWS, para você manter produção e desenvolvimento abertos ao mesmo tempo.</li>
-<li>Segue automaticamente as cadeias de roles de <code>source_profile</code> e reabre as sessões expiradas quando você clica em <strong>Resume</strong>.</li>
+<li>Segue automaticamente as cadeias de roles de <code>source_profile</code> e reabre as sessões expiradas quando você clica em <strong>Retomar esta função</strong>.</li>
 <li>Usa tags, busca e um script curto para controlar quais perfis aparecem no popup, com seus nomes e cores.</li>
 <li>Opcionalmente, deixa um agente de IA redigir sua configuração e seu script; nada muda até você adotar.</li>
 </ul>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="Filtro por tag e busca" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="Filtro por tag e busca" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/popup-tag.png" alt="Filtro por tag e busca" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/popup-tag.png" alt="Filtro por tag e busca" loading="lazy"></span></p>
 <h2 id="documentacao">Documentação</h2>
 <ul>
 <li><a href="getting-started.html">Primeiros passos</a>: instalar a extensão e abrir sua primeira role</li>

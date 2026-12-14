@@ -23,12 +23,12 @@
 <h1 id="erste-schritte">Erste Schritte</h1>
 <h2 id="1-installieren">1. Installieren</h2>
 <p>Fügen Sie die Erweiterung über den <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a> hinzu. Sie benötigt Chrome 127 oder neuer.</p>
-<p>Wenn Sie sie selbst bauen möchten, finden Sie den <a href="https://github.com/yacchi/session-workspace">Quellcode</a>: <code>pnpm install</code>, <code>pnpm build</code>, dann <code>dist/</code> über <code>chrome://extensions</code> bei eingeschaltetem <strong>Developer mode</strong> laden.</p>
+<p>Wenn Sie sie selbst bauen möchten, finden Sie den <a href="https://github.com/yacchi/session-workspace">Quellcode</a>: <code>pnpm install</code>, <code>pnpm build</code>, dann <code>dist/</code> über <code>chrome://extensions</code> bei eingeschaltetem <strong>Entwicklermodus</strong> laden.</p>
 <h2 id="2-die-ersten-profile-hinzufugen">2. Die ersten Profile hinzufügen</h2>
 <p>Am schnellsten gelingt der Einstieg, indem Sie eine INI einfügen:</p>
 <ol>
-<li>Öffnen Sie die Einstellungsseite: Klicken Sie mit der rechten Maustaste auf das Symbol der Erweiterung und wählen Sie <strong>Options</strong>, oder klicken Sie im Popup auf das Zahnradsymbol.</li>
-<li>Öffnen Sie <strong>Manual configuration</strong>, fügen Sie eine INI im Stil einer AWS-Konfigurationsdatei ein und klicken Sie auf <strong>Activate configuration</strong>.</li>
+<li>Öffnen Sie die Einstellungsseite: Klicken Sie mit der rechten Maustaste auf das Symbol der Erweiterung und wählen Sie <strong>Optionen</strong>, oder klicken Sie im Popup auf das Zahnradsymbol.</li>
+<li>Öffnen Sie <strong>Manuelle Konfiguration</strong>, fügen Sie eine INI im Stil einer AWS-Konfigurationsdatei ein und klicken Sie auf <strong>Konfiguration aktivieren</strong>.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -42,7 +42,7 @@ sws_tags = dev
 <p>Auch eine INI im AESR-Format lässt sich einfügen. Um Profile stattdessen aus IAM Identity Center, S3 oder einer anderen Quelle zu lesen, fügen Sie einen <a href="providers.html">Provider</a> hinzu.</p>
 <h2 id="3-eine-rolle-offnen">3. Eine Rolle öffnen</h2>
 <p>Öffnen Sie das Popup über die Symbolleiste und klicken Sie auf ein Profil. Es wird als AWS-Console-Sitzung in einem eigenen Tab geöffnet. Sie können nach Profil, Rolle oder Konto suchen; sortiert wird wahlweise nach Name, nach Nutzungshäufigkeit eines Profils oder nach <code>sws_priority</code>.</p>
-<p><span class="demo"><iframe src="../demo/popup.html?lang=en&amp;theme=system" title="Das Popup" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Ein bedienbares Popup mit Beispielprofilen. Suche und Tag-Schaltflächen funktionieren; ein Klick auf ein Profil öffnet AWS nicht.</span></span></p>
+<p><span class="demo"><iframe src="../demo/popup.html?lang=de&amp;theme=system" title="Das Popup" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Ein bedienbares Popup mit Beispielprofilen. Suche und Tag-Schaltflächen funktionieren; ein Klick auf ein Profil öffnet AWS nicht.</span></span></p>
 <h2 id="die-einstellungsseite">Die Einstellungsseite</h2>
 <table>
 <thead>
@@ -94,7 +94,7 @@ sws_tags = dev
 </tr>
 </tbody>
 </table>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="Die effektive Konfiguration" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="Die effektive Konfiguration" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/effective.png" alt="Die effektive Konfiguration" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/effective.png" alt="Die effektive Konfiguration" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Quellcode</a> · <a href="privacy.html">Datenschutz</a></p>

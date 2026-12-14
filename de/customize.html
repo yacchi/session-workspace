@@ -31,17 +31,17 @@
 <h3 id="tag-regeln">Tag-Regeln</h3>
 <p>Der Abschnitt <strong>Tags</strong> enthält bis zu 32 Regeln, eine pro Tag, und listet die Tags auf, die Ihre Profile derzeit tragen, damit Sie für einen davon eine Regel anlegen können. Eine Regel hat:</p>
 <ul>
-<li><strong>Listing</strong>: <strong>Always list</strong> (Standard) oder <strong>List only when searching</strong>. Ein Profil mit einem Tag, das nur bei der Suche gelistet wird, bleibt aus dem Popup heraus, bis Sie suchen oder den Tag auswählen.</li>
-<li><strong>Color</strong>: für ein Profil mit diesem Tag, das keine eigene <code>color</code> hat.</li>
-<li><strong>Sort weight</strong>: wird als <code>sws_priority</code> (−1000000 bis 1000000) verwendet, wenn das Popup nach <strong>By sws_priority</strong> sortiert ist.</li>
+<li><strong>Anzeige in der Liste</strong>: <strong>Immer auflisten</strong> (Standard) oder <strong>Nur bei Suche auflisten</strong>. Ein Profil mit einem Tag, das nur bei der Suche gelistet wird, bleibt aus dem Popup heraus, bis Sie suchen oder den Tag auswählen.</li>
+<li><strong>Farbe</strong>: für ein Profil mit diesem Tag, das keine eigene <code>color</code> hat.</li>
+<li><strong>Sortiergewicht (sws_priority)</strong>: wird als <code>sws_priority</code> (−1000000 bis 1000000) verwendet, wenn das Popup nach <strong>Nach sws_priority</strong> sortiert ist.</li>
 </ul>
 <p>Regeln werden von oben nach unten gelesen; treffen mehrere zu, gewinnt die obere. Die eigenen Werte <code>color</code> und <code>sws_priority</code> eines Profils haben Vorrang vor jeder Regel.</p>
 <p>Im Popup erhält jeder Tag mit einer Regel eine Schaltfläche. Ein Klick darauf listet nur die Profile mit diesem Tag; ein weiterer Klick hebt den Filter auf.</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="Nach Tag filtern" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="Nach Tag filtern" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/popup-tag.png" alt="Nach Tag filtern" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/popup-tag.png" alt="Nach Tag filtern" loading="lazy"></span></p>
 <h2 id="das-skript">Das Skript</h2>
-<p>Jede Quelle durchläuft ein einziges JavaScript-Skript, das sie in Profile umwandelt und deren Namen, Farben, Tags und Filterung festlegt. Ein Standardskript ist installiert, und Sie müssen es nie anfassen. Wenn Sie etwas ändern wollen, bearbeiten Sie es unter <strong>Script</strong> und klicken auf <strong>Try without saving</strong>, um das Ergebnis zuerst an Ihrer echten Konfiguration in der Vorschau zu sehen.</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script.png" alt="Das Skript und sein Testlauf" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script.png" alt="Das Skript und sein Testlauf" loading="lazy"></span></p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
+<p>Jede Quelle durchläuft ein einziges JavaScript-Skript, das sie in Profile umwandelt und deren Namen, Farben, Tags und Filterung festlegt. Ein Standardskript ist installiert, und Sie müssen es nie anfassen. Wenn Sie etwas ändern wollen, bearbeiten Sie es unter <strong>Skript</strong> und klicken auf <strong>Ohne Speichern testen</strong>, um das Ergebnis zuerst an Ihrer echten Konfiguration in der Vorschau zu sehen.</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/script.png" alt="Das Skript und sein Testlauf" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/script.png" alt="Das Skript und sein Testlauf" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>Die Typen stehen in <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> und werden neben dem Editor angezeigt. Legen Sie diese Datei neben Ihr Skript, dann prüft Ihr Editor es für Sie.</p>
 <h3 id="das-popup-gestalten">Das Popup gestalten</h3>
 <p>Neben <code>pipeline</code> kann ein Skript zwei optionale Funktionen deklarieren:</p>
@@ -68,8 +68,8 @@ const pipeline = [
 </code></pre>
 <p>Danach wendet das Popup weiterhin die Suche, die Tag-Schaltflächen, die nur bei der Suche gelisteten Tags und den Kontobereich der aktiven Seite an.</p>
 <h2 id="die-effektive-konfiguration">Die effektive Konfiguration</h2>
-<p><strong>Effective configuration</strong> auf der Einstellungsseite zeigt jedes tatsächlich verwendete Profil, nach allen Quellen und dem Skript: Konto, Rolle, Farbe, Tags, Herkunft, wie oft Sie es verwendet haben und ob es jetzt geöffnet werden kann. Ein Profil, das dort nicht erscheint, wird nirgends verwendet.</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="Die effektive Konfiguration" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="Die effektive Konfiguration" loading="lazy"></span></p>
+<p><strong>Wirksame Konfiguration</strong> auf der Einstellungsseite zeigt jedes tatsächlich verwendete Profil, nach allen Quellen und dem Skript: Konto, Rolle, Farbe, Tags, Herkunft, wie oft Sie es verwendet haben und ob es jetzt geöffnet werden kann. Ein Profil, das dort nicht erscheint, wird nirgends verwendet.</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/effective.png" alt="Die effektive Konfiguration" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/effective.png" alt="Die effektive Konfiguration" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Quellcode</a> · <a href="privacy.html">Datenschutz</a></p>

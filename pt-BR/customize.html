@@ -31,17 +31,17 @@
 <h3 id="regras-de-tags">Regras de tags</h3>
 <p>A seção <strong>Tags</strong> comporta até 32 regras, uma por tag, e lista as tags que existem hoje nos seus perfis para você adicionar uma regra a elas. Uma regra tem:</p>
 <ul>
-<li><strong>Listing</strong>: <strong>Always list</strong> (o padrão) ou <strong>List only when searching</strong>. Um perfil com uma tag listada só na busca fica fora do popup até você pesquisar ou escolher a tag.</li>
-<li><strong>Color</strong>: para um perfil com a tag que não tenha <code>color</code> própria.</li>
-<li><strong>Sort weight</strong>: usado como <code>sws_priority</code> (−1000000 a 1000000) quando o popup é ordenado <strong>By sws_priority</strong>.</li>
+<li><strong>Listagem</strong>: <strong>Sempre listar</strong> (o padrão) ou <strong>Listar somente ao pesquisar</strong>. Um perfil com uma tag listada só na busca fica fora do popup até você pesquisar ou escolher a tag.</li>
+<li><strong>Cor</strong>: para um perfil com a tag que não tenha <code>color</code> própria.</li>
+<li><strong>Peso de ordenação (sws_priority)</strong>: usado como <code>sws_priority</code> (−1000000 a 1000000) quando o popup é ordenado <strong>Por sws_priority</strong>.</li>
 </ul>
 <p>As regras são lidas de cima para baixo; quando várias se aplicam, a de cima vence. O <code>color</code> e o <code>sws_priority</code> do próprio perfil vencem qualquer regra.</p>
 <p>No popup, cada tag com regra ganha um botão. Clicar nele lista apenas os perfis com essa tag; clicar de novo limpa o filtro.</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="Filtro por tag" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="Filtro por tag" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/popup-tag.png" alt="Filtro por tag" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/popup-tag.png" alt="Filtro por tag" loading="lazy"></span></p>
 <h2 id="o-script">O script</h2>
-<p>Toda fonte passa por um único script JavaScript que a transforma em perfis e decide nomes, cores, tags e filtragem. Um script padrão já vem instalado, e você nunca precisa mexer nele. Para mudar algo, edite-o em <strong>Script</strong> e clique em <strong>Try without saving</strong> para ver antes o resultado na sua configuração real.</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script.png" alt="O script e sua execução de teste" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script.png" alt="O script e sua execução de teste" loading="lazy"></span></p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
+<p>Toda fonte passa por um único script JavaScript que a transforma em perfis e decide nomes, cores, tags e filtragem. Um script padrão já vem instalado, e você nunca precisa mexer nele. Para mudar algo, edite-o em <strong>Script</strong> e clique em <strong>Testar sem salvar</strong> para ver antes o resultado na sua configuração real.</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/script.png" alt="O script e sua execução de teste" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/script.png" alt="O script e sua execução de teste" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>Os tipos estão em <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> e aparecem ao lado do editor. Deixe esse arquivo junto do seu script e o seu editor o verifica para você.</p>
 <h3 id="moldando-o-popup">Moldando o popup</h3>
 <p>Além de <code>pipeline</code>, um script pode declarar duas funções opcionais:</p>
@@ -68,8 +68,8 @@ const pipeline = [
 </code></pre>
 <p>Depois disso, o popup ainda aplica a busca, os botões de tag, as tags listadas só na busca e o escopo de conta da página ativa.</p>
 <h2 id="a-configuracao-efetiva">A configuração efetiva</h2>
-<p><strong>Effective configuration</strong> na página de configurações mostra todos os perfis realmente em uso, depois de todas as fontes e do script: conta, role, cor, tags, de onde veio, com que frequência você o usou e se pode ser aberto agora. Um perfil que não aparece ali não é usado em lugar nenhum.</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="A configuração efetiva" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="A configuração efetiva" loading="lazy"></span></p>
+<p><strong>Configuração efetiva</strong> na página de configurações mostra todos os perfis realmente em uso, depois de todas as fontes e do script: conta, role, cor, tags, de onde veio, com que frequência você o usou e se pode ser aberto agora. Um perfil que não aparece ali não é usado em lugar nenhum.</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/effective.png" alt="A configuração efetiva" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/effective.png" alt="A configuração efetiva" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Código-fonte</a> · <a href="privacy.html">Privacidade</a></p>

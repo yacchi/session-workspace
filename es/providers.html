@@ -51,15 +51,15 @@
 <p>La extensión solo pide a Chrome un host cuando guardas o conectas un provider que lo necesita. Los hosts y para qué se usa cada uno figuran en el <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</p>
 <h2 id="iam-identity-center">IAM Identity Center</h2>
 <h3 id="configuracion">Configuración</h3>
-<p>Elige <strong>IAM Identity Center</strong> como <strong>Kind</strong> y rellena:</p>
+<p>Elige <strong>IAM Identity Center</strong> como <strong>Tipo</strong> y rellena:</p>
 <ul>
-<li><strong>Name</strong>: el nombre que se muestra en la lista. Renombrar un provider conserva su autorización y los datos obtenidos.</li>
+<li><strong>Nombre</strong>: el nombre que se muestra en la lista. Renombrar un provider conserva su autorización y los datos obtenidos.</li>
 <li><strong>sso-session</strong>: se elige entre las secciones <code>[sso-session …]</code> de la configuración manual. Aporta la URL de inicio (<code>sso_start_url</code>) y la región (<code>sso_region</code>). Para cambiarlas, cambia la configuración manual.</li>
-<li><strong>Connection method</strong>: <strong>Portal session</strong> (el valor por defecto) u <strong>OIDC</strong>. Consulta más abajo.</li>
-<li><strong>Data sources</strong>: <strong>Identity Center API (accounts and roles)</strong>, <strong>S3 object</strong>, o ambos. Con ambos, el script recibe dos fuentes de este provider.</li>
-<li><strong>S3 URI</strong>: solo con <strong>S3 object</strong>. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> o <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
-<li><strong>Bucket region</strong>: solo con <strong>S3 object</strong>. Si guardas con una región equivocada, la extensión te indica dónde está el bucket y no guarda.</li>
-<li><strong>Profile to read as</strong>: solo con <strong>S3 object</strong>. Un <code>[profile …]</code> de la configuración manual; el objeto se lee como ese perfil, así que también funciona un rol alcanzado a través de una cadena.</li>
+<li><strong>Método de conexión</strong>: <strong>Sesión del portal</strong> (el valor por defecto) u <strong>OIDC</strong>. Consulta más abajo.</li>
+<li><strong>Orígenes de datos</strong>: <strong>API de Identity Center (cuentas y roles)</strong>, <strong>Objeto de S3</strong>, o ambos. Con ambos, el script recibe dos fuentes de este provider.</li>
+<li><strong>URI de S3</strong>: solo con <strong>Objeto de S3</strong>. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> o <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
+<li><strong>Región del bucket</strong>: solo con <strong>Objeto de S3</strong>. Si guardas con una región equivocada, la extensión te indica dónde está el bucket y no guarda.</li>
+<li><strong>Profile desde el que leer</strong>: solo con <strong>Objeto de S3</strong>. Un <code>[profile …]</code> de la configuración manual; el objeto se lee como ese perfil, así que también funciona un rol alcanzado a través de una cadena.</li>
 </ul>
 <p>En los detalles del provider, la URL de inicio es un enlace al portal de acceso de AWS.</p>
 <h3 id="portal-session-por-defecto">Portal session (por defecto)</h3>
@@ -67,7 +67,7 @@
 <ul>
 <li>La URL de inicio debe tener la forma app.aws: <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. La encuentras en <code>sso_start_url</code> en <code>~/.aws/config</code> o en la consola de IAM Identity Center. Con una URL de inicio <code>awsapps.com</code>, usa OIDC.</li>
 <li><strong>Connect</strong> pide una sola vez permiso para el host del portal.</li>
-<li>Cuando una acción que inicias (Connect, hacer clic en un rol o <strong>Fetch / refresh</strong>) no encuentra una sesión del portal, el portal de acceso se abre en una ventana pequeña. Cuando inicias sesión, la ventana se cierra sola y la operación continúa.</li>
+<li>Cuando una acción que inicias (Connect, hacer clic en un rol o <strong>Fetch</strong>) no encuentra una sesión del portal, el portal de acceso se abre en una ventana pequeña. Cuando inicias sesión, la ventana se cierra sola y la operación continúa.</li>
 <li>Las actualizaciones programadas nunca abren esa ventana.</li>
 <li>La página de ajustes muestra cuánto le queda a la sesión del portal, y el popup también lo muestra cuando la sesión está a punto de caducar.</li>
 <li>Si la API propia del portal deja de responder como se espera, la página de ajustes ofrece un cambio temporal a OIDC. El cambio en cualquier sentido siempre depende de ti.</li>
@@ -77,16 +77,16 @@
 <ol>
 <li>Pulsa <strong>Connect</strong> en la página de ajustes. La primera vez, Chrome pide los hosts de S3 y de IAM Identity Center y <code>http://127.0.0.1/*</code>, que recoge la redirección del inicio de sesión. Acéptalo.</li>
 <li>El inicio de sesión de AWS se abre en una ventana pequeña. Inicia sesión y permite el acceso, o cierra la ventana para cancelar.</li>
-<li>La página de ajustes informa del resultado. Pulsa <strong>Fetch / refresh</strong>.</li>
+<li>La página de ajustes informa del resultado. Pulsa <strong>Fetch</strong>.</li>
 </ol>
 <p>La extensión conserva únicamente el registro del cliente y un token de acceso que dura aproximadamente una hora, ambos en la memoria de la sesión, y nunca conserva un refresh token. Cuando el token caduca, la siguiente acción que inicies abre la ventana de aprobación. Si tu inicio de sesión de IAM Identity Center o del IdP sigue activo, la ventana se cierra sola y la acción continúa. Las actualizaciones programadas nunca abren esta ventana.</p>
 <h3 id="solucion-de-problemas">Solución de problemas</h3>
-<p><strong>Diagnostics</strong> en la página de ajustes muestra el endpoint, el estado y la duración de cada petición, y por qué se rechazó una configuración obtenida. Para probar la cadena fuera de la extensión, usa <code>scripts/probe-identity-center.ts</code> en el <a href="https://github.com/yacchi/session-workspace">código fuente</a>.</p>
+<p><strong>Diagnósticos</strong> en la página de ajustes muestra el endpoint, el estado y la duración de cada petición, y por qué se rechazó una configuración obtenida. Para probar la cadena fuera de la extensión, usa <code>scripts/probe-identity-center.ts</code> en el <a href="https://github.com/yacchi/session-workspace">código fuente</a>.</p>
 <h2 id="native-local-service">Native local service</h2>
 <p>Úsalo cuando tus propias herramientas (por ejemplo <code>aws sso login</code> y un pequeño servicio local) son las que gestionan la configuración.</p>
 <ol>
-<li>En <strong>Providers</strong>, elige <strong>Native local service</strong> e introduce su URL.</li>
-<li>Pulsa <strong>Save provider</strong>, luego <strong>Connect</strong> (Chrome pide <code>http://127.0.0.1/*</code>) y después <strong>Fetch / refresh</strong>.</li>
+<li>En <strong>Providers</strong>, elige <strong>Servicio local nativo</strong> e introduce su URL.</li>
+<li>Pulsa <strong>Guardar Provider</strong>, luego <strong>Connect</strong> (Chrome pide <code>http://127.0.0.1/*</code>) y después <strong>Fetch</strong>.</li>
 </ol>
 <p>El endpoint debe cumplir lo siguiente:</p>
 <ul>
@@ -99,15 +99,15 @@
 <h2 id="aws-projects-builder-id">AWS projects (Builder ID)</h2>
 <p>Convierte los proyectos de tu inicio de sesión con Builder ID en perfiles, sin escribir un INI.</p>
 <ol>
-<li>En <strong>Providers</strong>, elige <strong>AWS projects (Builder ID)</strong>.</li>
+<li>En <strong>Providers</strong>, elige <strong>Proyectos de AWS (Builder ID)</strong>.</li>
 <li>
-<p>Pulsa <strong>Save provider</strong>. Los proyectos se obtienen una vez de inmediato.</p>
+<p>Pulsa <strong>Guardar Provider</strong>. Los proyectos se obtienen una vez de inmediato.</p>
 </li>
 <li>
 <p>No guarda ningún token. Lee <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> con el inicio de sesión de AWS del navegador.</p>
 </li>
 <li>Cada proyecto se convierte en un perfil con <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> y <code>sws_source = projects</code>. Otros perfiles se encadenan a uno con <code>source_profile</code>.</li>
-<li>Cuando no has iniciado sesión, el provider muestra un enlace <strong>Sign in</strong> a <code>https://settings.aws.com/projects</code>, y la línea de estado del popup indica que la sesión no está iniciada. Los proyectos obtenidos más recientemente permanecen hasta la siguiente obtención correcta.</li>
+<li>Cuando no has iniciado sesión, el provider muestra un enlace <strong>Iniciar sesión</strong> a <code>https://settings.aws.com/projects</code>, y la línea de estado del popup indica que la sesión no está iniciada. Los proyectos obtenidos más recientemente permanecen hasta la siguiente obtención correcta.</li>
 </ol>
 </main>
 <footer>

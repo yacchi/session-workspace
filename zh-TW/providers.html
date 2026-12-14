@@ -21,7 +21,7 @@
 </header>
 <main class="page-providers">
 <h1 id="provider">Provider</h1>
-<p>Provider 是 profile 的來源。在設定頁的 <strong>Providers</strong> 下加入。每個已啟用的 provider 都會與手動設定合併，再經過<a href="customize.html">指令碼</a>處理，產生生效的設定。</p>
+<p>Provider 是 profile 的來源。在設定頁的 <strong>Provider</strong> 下加入。每個已啟用的 provider 都會與手動設定合併，再經過<a href="customize.html">指令碼</a>處理，產生生效的設定。</p>
 <table>
 <thead>
 <tr>
@@ -51,15 +51,15 @@
 <p>只有在你儲存或連線需要某個主機的 provider 時，擴充功能才會向 Chrome 要求該主機的權限。各個主機及其用途列在 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> 中。</p>
 <h2 id="iam-identity-center">IAM Identity Center</h2>
 <h3 id="_1">設定</h3>
-<p>在 <strong>Kind</strong> 中選擇 <strong>IAM Identity Center</strong>，然後填寫：</p>
+<p>在 <strong>種類</strong> 中選擇 <strong>IAM Identity Center</strong>，然後填寫：</p>
 <ul>
-<li><strong>Name</strong>：清單中顯示的名稱。重新命名 provider 不會影響它的授權與已取得的資料。</li>
+<li><strong>名稱</strong>：清單中顯示的名稱。重新命名 provider 不會影響它的授權與已取得的資料。</li>
 <li><strong>sso-session</strong>：從手動設定的 <code>[sso-session …]</code> 區段中選擇。它提供起始 URL（<code>sso_start_url</code>）與區域（<code>sso_region</code>）。若要修改這些值，請修改手動設定。</li>
-<li><strong>Connection method</strong>：<strong>Portal session</strong>（預設）或 <strong>OIDC</strong>。見下文。</li>
-<li><strong>Data sources</strong>：<strong>Identity Center API (accounts and roles)</strong>、<strong>S3 object</strong>，或兩者都選。兩者都選時，指令碼會從該 provider 收到兩個來源。</li>
-<li><strong>S3 URI</strong>：僅在選擇 <strong>S3 object</strong> 時使用。<code>s3://&lt;bucket&gt;/&lt;key&gt;</code> 或 <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>。</li>
-<li><strong>Bucket region</strong>：僅在選擇 <strong>S3 object</strong> 時使用。如果儲存時填錯區域，擴充功能會告訴你儲存貯體所在的區域，並且不會儲存。</li>
-<li><strong>Profile to read as</strong>：僅在選擇 <strong>S3 object</strong> 時使用。填手動設定中的某個 <code>[profile …]</code>；物件會以該 profile 的身分讀取，因此需要經由角色鏈才能到達的角色也可以用。</li>
+<li><strong>連線方式</strong>：<strong>入口網站工作階段</strong>（預設）或 <strong>OIDC</strong>。見下文。</li>
+<li><strong>資料來源</strong>：<strong>Identity Center API（帳戶與角色）</strong>、<strong>S3 物件</strong>，或兩者都選。兩者都選時，指令碼會從該 provider 收到兩個來源。</li>
+<li><strong>S3 URI</strong>：僅在選擇 <strong>S3 物件</strong> 時使用。<code>s3://&lt;bucket&gt;/&lt;key&gt;</code> 或 <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>。</li>
+<li><strong>儲存貯體區域</strong>：僅在選擇 <strong>S3 物件</strong> 時使用。如果儲存時填錯區域，擴充功能會告訴你儲存貯體所在的區域，並且不會儲存。</li>
+<li><strong>要讀取所用的 Profile</strong>：僅在選擇 <strong>S3 物件</strong> 時使用。填手動設定中的某個 <code>[profile …]</code>；物件會以該 profile 的身分讀取，因此需要經由角色鏈才能到達的角色也可以用。</li>
 </ul>
 <p>在 provider 的詳細資料中，起始 URL 是指向 AWS access portal 的連結。</p>
 <h3 id="portal-session">Portal session（預設）</h3>
@@ -67,7 +67,7 @@
 <ul>
 <li>起始 URL 必須是 app.aws 形式：<code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>。可以在 <code>~/.aws/config</code> 的 <code>sso_start_url</code> 或 IAM Identity Center 主控台中找到。如果起始 URL 是 <code>awsapps.com</code>，請使用 OIDC。</li>
 <li><strong>Connect</strong> 會一次性要求對 portal 主機的權限。</li>
-<li>當你發起的操作（Connect、點選某個角色或 <strong>Fetch / refresh</strong>）發現沒有 portal 工作階段時，會在一個小視窗中開啟 access portal。登入後視窗會自動關閉，操作繼續進行。</li>
+<li>當你發起的操作（Connect、點選某個角色或 <strong>Fetch</strong>）發現沒有 portal 工作階段時，會在一個小視窗中開啟 access portal。登入後視窗會自動關閉，操作繼續進行。</li>
 <li>依計時器進行的重新整理不會開啟該視窗。</li>
 <li>設定頁會顯示 portal 工作階段的剩餘時間；工作階段快要過期時，快顯視窗中也會顯示。</li>
 <li>如果 portal 本身的 API 不再依預期回應，設定頁會提供暫時切換到 OIDC 的選項。任一方向的切換都由你決定。</li>
@@ -77,16 +77,16 @@
 <ol>
 <li>在設定頁按下 <strong>Connect</strong>。第一次使用時，Chrome 會要求 S3 與 IAM Identity Center 的主機權限，以及用來接收登入重新導向的 <code>http://127.0.0.1/*</code>。請接受。</li>
 <li>AWS 登入頁會在一個小視窗中開啟。登入並允許存取，或關閉視窗以取消。</li>
-<li>設定頁會顯示結果。按下 <strong>Fetch / refresh</strong>。</li>
+<li>設定頁會顯示結果。按下 <strong>Fetch</strong>。</li>
 </ol>
 <p>擴充功能只保留用戶端註冊資訊與一個有效期限約一小時的存取權杖，兩者都只存放在工作階段記憶體中，而且從不保留重新整理權杖。權杖過期後，你發起的下一次操作會開啟核准視窗。如果 IAM Identity Center 或 IdP 的登入仍然有效，視窗會自動關閉，操作繼續進行。依計時器進行的重新整理不會開啟此視窗。</p>
 <h3 id="_2">疑難排解</h3>
-<p>設定頁的 <strong>Diagnostics</strong> 會顯示每個要求的端點、狀態與耗時，以及取得的設定被拒絕的原因。若要在擴充功能之外測試整條鏈路，請使用<a href="https://github.com/yacchi/session-workspace">原始碼</a>中的 <code>scripts/probe-identity-center.ts</code>。</p>
+<p>設定頁的 <strong>診斷</strong> 會顯示每個要求的端點、狀態與耗時，以及取得的設定被拒絕的原因。若要在擴充功能之外測試整條鏈路，請使用<a href="https://github.com/yacchi/session-workspace">原始碼</a>中的 <code>scripts/probe-identity-center.ts</code>。</p>
 <h2 id="native-local-service">Native local service</h2>
 <p>適用於由你自己的工具（例如 <code>aws sso login</code> 加上一個小型本機服務）管理設定的情況。</p>
 <ol>
-<li>在 <strong>Providers</strong> 中選擇 <strong>Native local service</strong>，並輸入其 URL。</li>
-<li>按下 <strong>Save provider</strong>，再按 <strong>Connect</strong>（Chrome 會要求 <code>http://127.0.0.1/*</code>），然後按 <strong>Fetch / refresh</strong>。</li>
+<li>在 <strong>Provider</strong> 中選擇 <strong>原生本機服務</strong>，並輸入其 URL。</li>
+<li>按下 <strong>儲存 Provider</strong>，再按 <strong>Connect</strong>（Chrome 會要求 <code>http://127.0.0.1/*</code>），然後按 <strong>Fetch</strong>。</li>
 </ol>
 <p>端點必須符合：</p>
 <ul>
@@ -99,15 +99,15 @@
 <h2 id="aws-projects-builder-id">AWS projects (Builder ID)</h2>
 <p>將你以 Builder ID 登入的 projects 轉成 profile，不必撰寫 INI。</p>
 <ol>
-<li>在 <strong>Providers</strong> 中選擇 <strong>AWS projects (Builder ID)</strong>。</li>
+<li>在 <strong>Provider</strong> 中選擇 <strong>AWS 專案（Builder ID）</strong>。</li>
 <li>
-<p>按下 <strong>Save provider</strong>。projects 會立即取得一次。</p>
+<p>按下 <strong>儲存 Provider</strong>。projects 會立即取得一次。</p>
 </li>
 <li>
 <p>它不持有權杖。它借助瀏覽器的 AWS 登入狀態讀取 <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code>。</p>
 </li>
 <li>每個 project 會成為一個 profile，帶有 <code>aws_account_id</code>、<code>role_name</code>、<code>aws_account_name</code> 與 <code>sws_source = projects</code>。其他 profile 可以用 <code>source_profile</code> 串接到其中某一個。</li>
-<li>未登入時，provider 會顯示指向 <code>https://settings.aws.com/projects</code> 的 <strong>Sign in</strong> 連結，快顯視窗的狀態列會提示你已登出。最近一次取得的 projects 會保留，直到下一次成功取得。</li>
+<li>未登入時，provider 會顯示指向 <code>https://settings.aws.com/projects</code> 的 <strong>登入</strong> 連結，快顯視窗的狀態列會提示你已登出。最近一次取得的 projects 會保留，直到下一次成功取得。</li>
 </ol>
 </main>
 <footer>

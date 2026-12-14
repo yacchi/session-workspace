@@ -23,12 +23,12 @@
 <h1 id="primeros-pasos">Primeros pasos</h1>
 <h2 id="1-instalar">1. Instalar</h2>
 <p>Añade la extensión desde la <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a>. Requiere Chrome 127 o posterior.</p>
-<p>Si prefieres compilarla tú, consulta el <a href="https://github.com/yacchi/session-workspace">código fuente</a>: <code>pnpm install</code>, <code>pnpm build</code> y después carga <code>dist/</code> desde <code>chrome://extensions</code> con <strong>Developer mode</strong> activado.</p>
+<p>Si prefieres compilarla tú, consulta el <a href="https://github.com/yacchi/session-workspace">código fuente</a>: <code>pnpm install</code>, <code>pnpm build</code> y después carga <code>dist/</code> desde <code>chrome://extensions</code> con <strong>Modo de desarrollador</strong> activado.</p>
 <h2 id="2-anadir-tus-primeros-perfiles">2. Añadir tus primeros perfiles</h2>
 <p>Lo más rápido es pegar un INI:</p>
 <ol>
-<li>Abre la página de ajustes: haz clic derecho en el icono de la extensión y elige <strong>Options</strong>, o pulsa el icono de engranaje del popup.</li>
-<li>Abre <strong>Manual configuration</strong>, pega un INI al estilo del config de AWS y pulsa <strong>Activate configuration</strong>.</li>
+<li>Abre la página de ajustes: haz clic derecho en el icono de la extensión y elige <strong>Opciones</strong>, o pulsa el icono de engranaje del popup.</li>
+<li>Abre <strong>Configuración manual</strong>, pega un INI al estilo del config de AWS y pulsa <strong>Activar configuración</strong>.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -42,7 +42,7 @@ sws_tags = dev
 <p>También puedes pegar un INI en formato AESR. Para leer perfiles desde IAM Identity Center, S3 u otra fuente, añade un <a href="providers.html">provider</a>.</p>
 <h2 id="3-abrir-un-rol">3. Abrir un rol</h2>
 <p>Abre el popup desde la barra de herramientas y haz clic en un perfil. Se abre como una sesión de AWS Console en su propia pestaña. Puedes buscar por perfil, rol o cuenta; el orden puede ser por nombre, por la frecuencia con que usas un perfil o por <code>sws_priority</code>.</p>
-<p><span class="demo"><iframe src="../demo/popup.html?lang=en&amp;theme=system" title="El popup" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Una copia funcional del popup con perfiles de ejemplo. La búsqueda y los botones de etiquetas funcionan; al hacer clic en un perfil no se abre AWS.</span></span></p>
+<p><span class="demo"><iframe src="../demo/popup.html?lang=es&amp;theme=system" title="El popup" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Una copia funcional del popup con perfiles de ejemplo. La búsqueda y los botones de etiquetas funcionan; al hacer clic en un perfil no se abre AWS.</span></span></p>
 <h2 id="la-pagina-de-ajustes">La página de ajustes</h2>
 <table>
 <thead>
@@ -94,7 +94,7 @@ sws_tags = dev
 </tr>
 </tbody>
 </table>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/effective.png" alt="La configuración efectiva" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/effective.png" alt="La configuración efectiva" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/effective.png" alt="La configuración efectiva" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/effective.png" alt="La configuración efectiva" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Código fuente</a> · <a href="privacy.html">Privacidad</a></p>

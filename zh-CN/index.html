@@ -24,16 +24,16 @@
 
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">添加到 Chrome</a> <a class="button secondary" href="getting-started.html">开始使用</a></p>
 
-<p><span class="demo"><iframe src="../demo/popup.html?lang=en&amp;theme=system" title="显示可用 AWS 角色的扩展弹出窗口" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">这是装入示例配置文件、可以实际操作的弹出窗口。搜索和标签按钮可用；点击配置文件不会打开 AWS。</span></span></p>
+<p><span class="demo"><iframe src="../demo/popup.html?lang=zh-CN&amp;theme=system" title="显示可用 AWS 角色的扩展弹出窗口" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">这是装入示例配置文件、可以实际操作的弹出窗口。搜索和标签按钮可用；点击配置文件不会打开 AWS。</span></span></p>
 <h2 id="_1">概览</h2>
 <ul>
 <li>可从 IAM Identity Center、S3 对象、<code>127.0.0.1</code> 上的本地服务、Builder ID 的 AWS projects，或粘贴的 INI 文件加载 profile（AESR 格式的 INI 文件无需修改即可使用）。</li>
 <li>通过 AWS 多会话登录，将每个 profile 作为独立的 AWS Console 会话打开，因此生产环境和开发环境可以同时保持打开。</li>
-<li>自动沿着 <code>source_profile</code> 的角色链切换，会话过期后，点击 <strong>Resume</strong> 即可重新打开。</li>
+<li>自动沿着 <code>source_profile</code> 的角色链切换，会话过期后，点击 <strong>以此角色恢复</strong> 即可重新打开。</li>
 <li>通过标签、搜索和一小段脚本，控制哪些 profile 显示在弹出窗口中，以及它们的名称和颜色。</li>
 <li>也可以让 AI 代理起草配置和脚本；在你采用之前不会有任何改动。</li>
 </ul>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/en/light/popup-tag.png" alt="按标签筛选并搜索" loading="lazy"><img class="shot-dark" src="../assets/shots/en/dark/popup-tag.png" alt="按标签筛选并搜索" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/popup-tag.png" alt="按标签筛选并搜索" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/popup-tag.png" alt="按标签筛选并搜索" loading="lazy"></span></p>
 <h2 id="_2">文档</h2>
 <ul>
 <li><a href="getting-started.html">开始使用</a>：安装扩展并打开第一个角色</li>

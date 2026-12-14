@@ -51,15 +51,15 @@
 <p>L'extension ne demande un hôte à Chrome que lorsque vous enregistrez ou connectez un provider qui en a besoin. Les hôtes et l'usage de chacun sont listés dans le <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</p>
 <h2 id="iam-identity-center">IAM Identity Center</h2>
 <h3 id="configuration">Configuration</h3>
-<p>Choisissez <strong>IAM Identity Center</strong> comme <strong>Kind</strong>, puis renseignez :</p>
+<p>Choisissez <strong>IAM Identity Center</strong> comme <strong>Type</strong>, puis renseignez :</p>
 <ul>
-<li><strong>Name</strong> : le nom affiché dans la liste. Renommer un provider conserve son autorisation et ses données récupérées.</li>
+<li><strong>Nom</strong> : le nom affiché dans la liste. Renommer un provider conserve son autorisation et ses données récupérées.</li>
 <li><strong>sso-session</strong> : choisi parmi les sections <code>[sso-session …]</code> de la configuration manuelle. Elle fournit l'URL de démarrage (<code>sso_start_url</code>) et la région (<code>sso_region</code>). Pour les changer, modifiez la configuration manuelle.</li>
-<li><strong>Connection method</strong> : <strong>Portal session</strong> (par défaut) ou <strong>OIDC</strong>. Voir ci-dessous.</li>
-<li><strong>Data sources</strong> : <strong>Identity Center API (accounts and roles)</strong>, <strong>S3 object</strong>, ou les deux. Avec les deux, le script reçoit deux sources de ce provider.</li>
-<li><strong>S3 URI</strong> : avec <strong>S3 object</strong> uniquement. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> ou <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
-<li><strong>Bucket region</strong> : avec <strong>S3 object</strong> uniquement. Si vous enregistrez avec une mauvaise région, l'extension vous indique où se trouve le bucket et n'enregistre pas.</li>
-<li><strong>Profile to read as</strong> : avec <strong>S3 object</strong> uniquement. Un <code>[profile …]</code> de la configuration manuelle ; l'objet est lu sous ce profil, ce qui fonctionne donc aussi pour un rôle atteint par une chaîne.</li>
+<li><strong>Méthode de connexion</strong> : <strong>Session du portail</strong> (par défaut) ou <strong>OIDC</strong>. Voir ci-dessous.</li>
+<li><strong>Sources de données</strong> : <strong>API Identity Center (comptes et rôles)</strong>, <strong>Objet S3</strong>, ou les deux. Avec les deux, le script reçoit deux sources de ce provider.</li>
+<li><strong>URI S3</strong> : avec <strong>Objet S3</strong> uniquement. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> ou <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
+<li><strong>Région du compartiment</strong> : avec <strong>Objet S3</strong> uniquement. Si vous enregistrez avec une mauvaise région, l'extension vous indique où se trouve le bucket et n'enregistre pas.</li>
+<li><strong>Profile à lire en tant que</strong> : avec <strong>Objet S3</strong> uniquement. Un <code>[profile …]</code> de la configuration manuelle ; l'objet est lu sous ce profil, ce qui fonctionne donc aussi pour un rôle atteint par une chaîne.</li>
 </ul>
 <p>Dans les détails du provider, l'URL de démarrage est un lien vers le portail d'accès AWS.</p>
 <h3 id="session-du-portail-par-defaut">Session du portail (par défaut)</h3>
@@ -67,7 +67,7 @@
 <ul>
 <li>L'URL de démarrage doit être de la forme app.aws : <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. Vous la trouvez dans <code>sso_start_url</code> dans <code>~/.aws/config</code> ou dans la console IAM Identity Center. Avec une URL de démarrage <code>awsapps.com</code>, utilisez OIDC.</li>
 <li><strong>Connect</strong> demande une seule fois l'autorisation d'accéder à l'hôte du portail.</li>
-<li>Lorsqu'une action que vous lancez (Connect, clic sur un rôle ou <strong>Fetch / refresh</strong>) ne trouve aucune session de portail, le portail d'accès s'ouvre dans une petite fenêtre. Une fois la connexion faite, la fenêtre se ferme automatiquement et l'opération se poursuit.</li>
+<li>Lorsqu'une action que vous lancez (Connect, clic sur un rôle ou <strong>Fetch</strong>) ne trouve aucune session de portail, le portail d'accès s'ouvre dans une petite fenêtre. Une fois la connexion faite, la fenêtre se ferme automatiquement et l'opération se poursuit.</li>
 <li>Les actualisations sur minuteur n'ouvrent jamais cette fenêtre.</li>
 <li>La page de paramètres indique le temps restant de la session du portail, et le popup l'affiche aussi lorsque la session est sur le point d'expirer.</li>
 <li>Si l'API propre au portail cesse de répondre comme attendu, la page de paramètres propose un basculement temporaire vers OIDC. Le basculement, dans un sens comme dans l'autre, dépend toujours de vous.</li>
@@ -77,7 +77,7 @@
 <ol>
 <li>Cliquez sur <strong>Connect</strong> dans la page de paramètres. La première fois, Chrome demande les hôtes S3 et IAM Identity Center ainsi que <code>http://127.0.0.1/*</code>, qui reçoit la redirection de connexion. Acceptez.</li>
 <li>La connexion AWS s'ouvre dans une petite fenêtre. Connectez-vous et autorisez l'accès, ou fermez la fenêtre pour annuler.</li>
-<li>La page de paramètres indique le résultat. Cliquez sur <strong>Fetch / refresh</strong>.</li>
+<li>La page de paramètres indique le résultat. Cliquez sur <strong>Fetch</strong>.</li>
 </ol>
 <p>L'extension ne conserve que l'enregistrement du client et un jeton d'accès valable environ une heure, tous deux dans la mémoire de session, et ne conserve jamais de jeton d'actualisation. Une fois le jeton expiré, la prochaine action que vous lancez ouvre la fenêtre d'approbation. Si votre connexion IAM Identity Center ou IdP est toujours active, la fenêtre se ferme automatiquement et l'action se poursuit. Les actualisations sur minuteur n'ouvrent jamais cette fenêtre.</p>
 <h3 id="depannage">Dépannage</h3>
@@ -85,8 +85,8 @@
 <h2 id="native-local-service">Native local service</h2>
 <p>À utiliser quand vos propres outils (par exemple <code>aws sso login</code> et un petit service local) gèrent la configuration.</p>
 <ol>
-<li>Dans <strong>Providers</strong>, choisissez <strong>Native local service</strong> et saisissez son URL.</li>
-<li>Cliquez sur <strong>Save provider</strong>, puis sur <strong>Connect</strong> (Chrome demande <code>http://127.0.0.1/*</code>), puis sur <strong>Fetch / refresh</strong>.</li>
+<li>Dans <strong>Providers</strong>, choisissez <strong>Service local natif</strong> et saisissez son URL.</li>
+<li>Cliquez sur <strong>Enregistrer le Provider</strong>, puis sur <strong>Connect</strong> (Chrome demande <code>http://127.0.0.1/*</code>), puis sur <strong>Fetch</strong>.</li>
 </ol>
 <p>Le point de terminaison doit respecter ceci :</p>
 <ul>
@@ -99,15 +99,15 @@
 <h2 id="aws-projects-builder-id">AWS projects (Builder ID)</h2>
 <p>Transforme les projets de votre connexion Builder ID en profils, sans écrire d'INI.</p>
 <ol>
-<li>Dans <strong>Providers</strong>, choisissez <strong>AWS projects (Builder ID)</strong>.</li>
+<li>Dans <strong>Providers</strong>, choisissez <strong>Projets AWS (Builder ID)</strong>.</li>
 <li>
-<p>Cliquez sur <strong>Save provider</strong>. Les projets sont récupérés une première fois immédiatement.</p>
+<p>Cliquez sur <strong>Enregistrer le Provider</strong>. Les projets sont récupérés une première fois immédiatement.</p>
 </li>
 <li>
 <p>Il ne détient aucun jeton. Il lit <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> avec la connexion AWS du navigateur.</p>
 </li>
 <li>Chaque projet devient un profil avec <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> et <code>sws_source = projects</code>. D'autres profils s'y enchaînent avec <code>source_profile</code>.</li>
-<li>Lorsque vous n'êtes pas connecté, le provider affiche un lien <strong>Sign in</strong> vers <code>https://settings.aws.com/projects</code>, et la ligne d'état du popup indique que vous êtes déconnecté. Les projets récupérés en dernier restent jusqu'à la prochaine récupération réussie.</li>
+<li>Lorsque vous n'êtes pas connecté, le provider affiche un lien <strong>Se connecter</strong> vers <code>https://settings.aws.com/projects</code>, et la ligne d'état du popup indique que vous êtes déconnecté. Les projets récupérés en dernier restent jusqu'à la prochaine récupération réussie.</li>
 </ol>
 </main>
 <footer>
