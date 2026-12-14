@@ -1113,8 +1113,8 @@ export class ProviderRuntimeController {
     entry: ProviderEntry,
   ): Promise<ProviderAuthSummary> {
     const method = entry.kind === "s3" ? "identity-center" : null;
-    const { runtime, identityStatus, lastFailure, authState } =
-      await this.readAuthState(entry.id);
+    const read = await this.readAuthState(entry.id);
+    const { runtime, identityStatus, lastFailure } = read;
     const approval = identityStatus?.approval ?? null;
     const origins =
       this.settings === null
@@ -1124,6 +1124,12 @@ export class ProviderRuntimeController {
       origins,
       this.hostPermissions,
     );
+    const authState: ProviderAuthState =
+      entry.kind === "loopback"
+        ? missing.length === 0
+          ? "connected"
+          : "not-connected"
+        : read.authState;
     return {
       schemaVersion: 1,
       providerId: entry.id,

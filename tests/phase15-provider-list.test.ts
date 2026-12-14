@@ -348,6 +348,49 @@ describe("Phase 15 providers as a managed list", () => {
     ]);
   });
 
+  it("reports a local service as connected exactly when its endpoint permission is held", async () => {
+    let granted = true;
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        runtime: { id: "test-extension" },
+        permissions: {
+          contains: async () => granted,
+          request: async () => true,
+        },
+        tabs: {
+          create: async () => ({ id: 1 }),
+          remove: async () => undefined,
+        },
+      },
+    });
+    offlineFetch();
+    const fixture = controllerWith(
+      {
+        ...defaultProviderIntegrationSettings(),
+        providers: [
+          {
+            id: "loopback-local",
+            name: "Local",
+            kind: "loopback",
+            enabled: true,
+            endpoint: "http://127.0.0.1:8080/config.txt",
+          },
+        ],
+      },
+      new MemoryArea(),
+    );
+    await fixture.controller.initialize();
+
+    const [connected] = await fixture.controller.authSummaries();
+    expect(connected?.authState).toBe("connected");
+    expect(connected?.originsGranted).toBe(true);
+
+    granted = false;
+    const [revoked] = await fixture.controller.authSummaries();
+    expect(revoked?.authState).toBe("not-connected");
+  });
+
   it("shows a durable terminal failure after the worker forgets its status", async () => {
     chromeStub();
     offlineFetch();
