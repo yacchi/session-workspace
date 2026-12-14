@@ -27,20 +27,20 @@
 <li><strong>AI-Agenten fragen</strong> kopiert eine Anfrage für einen Coding-Agenten wie Claude Code. Die Anfrage enthält ein kleines Bridge-Programm, das der Agent mit Node.js auf Ihrem Rechner ausführt. Darüber kann der Agent Ihre Konfiguration lesen, einen Entwurf prüfen und in der Vorschau ansehen, eine Änderung senden und die Provider erneut abrufen.</li>
 </ul>
 <p>Änderungen, die die KI sendet, erscheinen auf der Einstellungsseite und werden erst wirksam, wenn Sie sie übernehmen.</p>
-<h2 id="was-gesendet-wird">Was gesendet wird</h2>
+<h2 id="what-is-sent">Was gesendet wird</h2>
 <p><strong>Die tatsächlichen Eingabewerte einbeziehen</strong> legt fest, was die KI erhält:</p>
 <ul>
-<li><strong>Aus</strong>: die Arten und Anzahlen der Quellen, die Form der manuellen und der effektiven Konfiguration, bekannte Schlüsselnamen, das aktuelle Skript im Wortlaut und Ihre Einstellungen; die Tag-Regeln werden nur als Anzahl gesendet. Profilnamen und Werte werden nicht gesendet.</li>
+<li><strong>Aus</strong>: die Arten und Anzahlen der Quellen, die Form der manuellen und der wirksamen Konfiguration, bekannte Schlüsselnamen, das aktuelle Skript im Wortlaut und Ihre Einstellungen; die Tag-Regeln werden nur als Anzahl gesendet. Profilnamen und Werte werden nicht gesendet.</li>
 <li><strong>An</strong>: zusätzlich die tatsächlichen Werte, darunter Konto-IDs, Rollennamen, Start-URLs und Profilnamen.</li>
 </ul>
-<p>Alles, was gesendet wird, wird an den Dienst der KI übertragen.</p>
+<p>Alles, was gesendet wird, geht an den Dienst der KI.</p>
 <h2 id="ki-ubernehmen-lassen">KI übernehmen lassen</h2>
-<p>Standardmäßig aus und nur für die aktuelle Verbindung; die Einstellung wird nie gespeichert. Solange sie an ist, kann die KI ihre eigenen Änderungen an der manuellen Konfiguration, den Einstellungen, dem Skript sowie an Name, Aktivierungsstatus und Abrufidentität eines bestehenden Providers selbst übernehmen.</p>
-<p>Die KI fügt nie einen Provider hinzu und löscht auch keinen, ändert nicht, woher einer liest, und berührt weder Anmeldung noch Synchronisierung noch Multi-Session. Das bleibt Ihnen auf der Einstellungsseite vorbehalten.</p>
+<p>Standardmäßig ist das aus, und es gilt nur für die aktuelle Verbindung. Die Einstellung wird nie gespeichert. Solange sie an ist, kann die KI ihre eigenen Änderungen an der manuellen Konfiguration, den Einstellungen und dem Skript selbst übernehmen. Das Gleiche gilt für Name, Aktivierungsstatus und das Profil, unter dem gelesen wird, bei einem bestehenden Provider.</p>
+<p>Die KI fügt nie einen Provider hinzu oder löscht einen, ändert nicht, woher einer liest, und berührt weder Anmeldung noch Synchronisierung noch Multi-Session. Das erledigen Sie selbst auf der Einstellungsseite.</p>
 <h2 id="die-lokale-bridge">Die lokale Bridge</h2>
 <ul>
 <li>Sie lauscht nur auf 127.0.0.1 und weist jeden anderen Host-Header ab.</li>
-<li>Die kopierte Anfrage und die gespeicherte Datei <code>arw-bridge.mjs</code> enthalten ein Geheimnis; wer es besitzt, wird als der Agent behandelt. Gehen Sie damit um wie mit einem Passwort.</li>
+<li>Die kopierte Anfrage und die gespeicherte Datei <code>arw-bridge.mjs</code> enthalten ein Geheimnis. Wer es kennt, wird als der Agent behandelt. Behandeln Sie es wie ein Passwort.</li>
 <li>Die Einstellungsseite sendet dieses Geheimnis erst, nachdem die Bridge nachgewiesen hat, dass sie ein zweites Geheimnis aus derselben Anfrage kennt.</li>
 </ul>
 </main>

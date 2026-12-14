@@ -21,22 +21,22 @@
 </header>
 <main class="page-aesr">
 <h1 id="aws-extend-switch-roles">从 AWS Extend Switch Roles 迁移</h1>
-<p>Session Workspace 可以原样读取你现有的 AWS Extend Switch Roles（AESR）配置。AESR 配置与 AWS 共享 config 文件（<code>~/.aws/config</code>）使用相同的 INI 格式，Session Workspace 同样可以读取后者。</p>
+<p>Session Workspace 可以原样读取你现有的 AWS Extend Switch Roles（AESR）配置。AESR 配置与 AWS 共享 config 文件（<code>~/.aws/config</code>）使用相同的 INI 格式，后者 Session Workspace 也能读取。</p>
 <ol>
 <li>在 AESR 的选项中，复制你的整份配置。</li>
-<li><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">安装 Session Workspace</a>，并打开它的设置页。</li>
+<li><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">安装 Session Workspace</a>，并打开它的设置页面。</li>
 <li>打开 <strong>手动配置</strong>，粘贴配置，然后点击 <strong>启用配置</strong>。</li>
-<li>打开 <strong>生效配置</strong>，确认所有 profile 都在，并且可以打开。</li>
+<li>打开 <strong>生效配置</strong>，确认所有 Profile 都在，并且可以打开。</li>
 </ol>
 <p>AESR 的标准键保持原有含义：<code>aws_account_id</code>、<code>role_name</code>、<code>role_arn</code>、<code>source_profile</code>、<code>target_role_name</code>、<code>color</code>、<code>region</code>、<code>image</code> 和 <code>role_name_display</code>。</p>
 <h2 id="_1">不同之处</h2>
 <ul>
-<li>每个 profile 通过 AWS 多会话登录作为独立的 Console 会话打开，因此多个账号可以并排保持打开。每个会话的标签页放在一个标签页分组中。</li>
-<li>除了粘贴的 INI，profile 还可以来自 <a href="providers.html">IAM Identity Center、S3、本地服务或 AWS projects</a>。</li>
-<li>标签和脚本用于调整弹出窗口。参见<a href="customize.html">自定义列表</a>。</li>
-<li>同步需要主动开启：除非你在 <strong>配置同步</strong> 下开启 Chrome 同步，否则设置只保留在本设备上。</li>
+<li>每个 Profile 通过 AWS 多会话登录作为独立的 Console 会话打开，因此多个账号可以并排保持打开。每个会话的标签页放在一个标签页分组中。</li>
+<li>除了粘贴的 INI，Profile 还可以来自 <a href="providers.html">IAM Identity Center、S3、本地服务或 AWS projects</a>。</li>
+<li>标签和脚本可以调整弹出窗口。见<a href="customize.html">自定义列表</a>。</li>
+<li>同步默认关闭：除非你在 <strong>配置同步</strong> 下开启 Chrome 同步，否则设置只保留在本设备上。</li>
 </ul>
-<p>试用期间，两个扩展可以同时安装。</p>
+<p>试用期间，两个扩展程序可以同时安装。</p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">源代码</a> · <a href="privacy.html">隐私</a></p>

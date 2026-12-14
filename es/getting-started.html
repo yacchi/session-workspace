@@ -30,7 +30,7 @@
 <h2 id="3-anadir-tus-primeros-perfiles">3. Añadir tus primeros perfiles</h2>
 <p>Lo más rápido es pegar la configuración que ya tienes:</p>
 <ol>
-<li>Abre la página de ajustes: haz clic derecho en el icono de la extensión y elige <strong>Opciones</strong>, o pulsa el icono de engranaje del popup.</li>
+<li>Abre la página de configuración: haz clic derecho en el icono de la extensión y elige <strong>Opciones</strong>, o pulsa el icono de engranaje del popup.</li>
 <li>Abre <strong>Configuración manual</strong>, pégala y pulsa <strong>Activar configuración</strong>.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
@@ -47,7 +47,7 @@ sws_tags = dev
 <h2 id="4-abrir-un-rol">4. Abrir un rol</h2>
 <p>Abre el popup desde la barra de herramientas y haz clic en un perfil. Se abre como una sesión de AWS Console en su propia pestaña. Puedes buscar por perfil, rol o cuenta; el orden puede ser por nombre, por la frecuencia con que usas un perfil o por <code>sws_priority</code>.</p>
 <p><span class="demo"><iframe src="../demo/popup.html?lang=es&amp;theme=system" title="El popup" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Una copia funcional del popup con perfiles de ejemplo. La búsqueda y los botones de etiquetas funcionan; al hacer clic en un perfil no se abre AWS.</span></span></p>
-<h2 id="la-pagina-de-ajustes">La página de ajustes</h2>
+<h2 id="la-pagina-de-configuracion">La página de configuración</h2>
 <table>
 <thead>
 <tr>
@@ -61,7 +61,7 @@ sws_tags = dev
 <td>Tema, idioma, opciones de la Console y los hosts a los que se ha dado permiso a la extensión</td>
 </tr>
 <tr>
-<td>Sessions</td>
+<td>Sesiones</td>
 <td>Las sesiones de la Console que conoce la extensión</td>
 </tr>
 <tr>
@@ -69,7 +69,7 @@ sws_tags = dev
 <td>De dónde se obtienen los perfiles</td>
 </tr>
 <tr>
-<td>Manual configuration</td>
+<td>Configuración manual</td>
 <td>La configuración que pegas o escribes (<code>~/.aws/config</code> o formato AESR)</td>
 </tr>
 <tr>
@@ -77,23 +77,23 @@ sws_tags = dev
 <td>El JavaScript que convierte cada fuente en perfiles y da forma al popup</td>
 </tr>
 <tr>
-<td>Set up with AI</td>
+<td>Configurar con IA</td>
 <td>Configurar con un agente de IA</td>
 </tr>
 <tr>
-<td>Effective configuration</td>
+<td>Configuración efectiva</td>
 <td>Todos los perfiles que realmente se usan, después de todas las fuentes y del script</td>
 </tr>
 <tr>
-<td>Tags</td>
+<td>Etiquetas</td>
 <td>Reglas para las etiquetas de tus perfiles</td>
 </tr>
 <tr>
-<td>Configuration sync</td>
+<td>Sincronización de la configuración</td>
 <td>Si los ajustes se quedan en este dispositivo o van a la sincronización de Chrome</td>
 </tr>
 <tr>
-<td>Diagnostics</td>
+<td>Diagnósticos</td>
 <td>Detalles para cuando falla una obtención o un inicio de sesión</td>
 </tr>
 </tbody>

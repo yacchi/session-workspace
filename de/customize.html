@@ -22,7 +22,7 @@
 <main class="page-customize">
 <h1 id="die-liste-anpassen">Die Liste anpassen</h1>
 <h2 id="tags">Tags</h2>
-<p>Tags ordnen Profile ein. Ein Tag bewirkt allein nichts, solange Sie nicht auf der Einstellungsseite unter <strong>Tags</strong> Regeln dafür anlegen. Die Erweiterung leitet Tags nie aus einem Rollen- oder Kontonamen ab.</p>
+<p>Tags ordnen Profile ein. Ein Tag bewirkt allein nichts, solange Sie nicht auf der Einstellungsseite unter <strong>Tags</strong> eine Regel dafür anlegen. Die Erweiterung leitet Tags nie aus einem Rollen- oder Kontonamen ab.</p>
 <h3 id="tags-schreiben">Tags schreiben</h3>
 <ul>
 <li>In der INI stehen sie in <code>sws_tags</code>, durch Kommas getrennt. Ein Tag besteht aus 1 bis 32 Kleinbuchstaben, Ziffern, <code>.</code>, <code>_</code> und <code>-</code> und beginnt mit einem Buchstaben oder einer Ziffer. Ein ungültiger Tag wird mit einer Warnung verworfen; höchstens 16 werden behalten.</li>
@@ -31,25 +31,25 @@
 <h3 id="tag-regeln">Tag-Regeln</h3>
 <p>Der Abschnitt <strong>Tags</strong> enthält bis zu 32 Regeln, eine pro Tag, und listet die Tags auf, die Ihre Profile derzeit tragen, damit Sie für einen davon eine Regel anlegen können. Eine Regel hat:</p>
 <ul>
-<li><strong>Anzeige in der Liste</strong>: <strong>Immer auflisten</strong> (Standard) oder <strong>Nur bei Suche auflisten</strong>. Ein Profil mit einem Tag, das nur bei der Suche gelistet wird, bleibt aus dem Popup heraus, bis Sie suchen oder den Tag auswählen.</li>
+<li><strong>Anzeige in der Liste</strong>: <strong>Immer auflisten</strong> (Standard) oder <strong>Nur bei Suche auflisten</strong>. Ein Profil mit einem Tag, das nur bei der Suche gelistet wird, erscheint nicht im Pop-up, bis Sie suchen oder den Tag auswählen.</li>
 <li><strong>Farbe</strong>: für ein Profil mit diesem Tag, das keine eigene <code>color</code> hat.</li>
-<li><strong>Sortiergewicht (sws_priority)</strong>: wird als <code>sws_priority</code> (−1000000 bis 1000000) verwendet, wenn das Popup nach <strong>Nach sws_priority</strong> sortiert ist.</li>
+<li><strong>Sortiergewicht (sws_priority)</strong>: wird als <code>sws_priority</code> (−1000000 bis 1000000) verwendet, wenn das Pop-up mit <strong>Nach sws_priority</strong> sortiert wird.</li>
 </ul>
 <p>Regeln werden von oben nach unten gelesen; treffen mehrere zu, gewinnt die obere. Die eigenen Werte <code>color</code> und <code>sws_priority</code> eines Profils haben Vorrang vor jeder Regel.</p>
-<p>Im Popup erhält jeder Tag mit einer Regel eine Schaltfläche. Ein Klick darauf listet nur die Profile mit diesem Tag; ein weiterer Klick hebt den Filter auf.</p>
+<p>Im Pop-up erhält jeder Tag mit einer Regel eine Schaltfläche. Ein Klick darauf listet nur die Profile mit diesem Tag; ein weiterer Klick hebt den Filter auf.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/popup-tag.png" alt="Nach Tag filtern" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/popup-tag.png" alt="Nach Tag filtern" loading="lazy"></span></p>
 <h2 id="the-script">Das Skript</h2>
-<p>Jede Quelle durchläuft ein einziges JavaScript-Skript, das sie in Profile umwandelt und deren Namen, Farben, Tags und Filterung festlegt. Ein Standardskript ist installiert, und Sie müssen es nie anfassen. Wenn Sie etwas ändern wollen, bearbeiten Sie es unter <strong>Skript</strong> und klicken auf <strong>Ohne Speichern testen</strong>, um das Ergebnis zuerst an Ihrer echten Konfiguration in der Vorschau zu sehen.</p>
+<p>Jede Quelle durchläuft ein einziges JavaScript-Skript, das sie in Profile umwandelt und deren Namen, Farben, Tags und Filterung festlegt. Ein Standardskript ist installiert, und Sie müssen es nie anfassen. Wenn Sie etwas ändern möchten, bearbeiten Sie es unter <strong>Skript</strong> und klicken auf <strong>Ohne Speichern testen</strong>, um das Ergebnis zuerst an Ihrer echten Konfiguration in der Vorschau zu sehen.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/script.png" alt="Das Skript und sein Testlauf" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/script.png" alt="Das Skript und sein Testlauf" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>Die Typen stehen in <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> und werden neben dem Editor angezeigt. Legen Sie diese Datei neben Ihr Skript, dann prüft Ihr Editor es für Sie.</p>
-<h3 id="das-popup-gestalten">Das Popup gestalten</h3>
+<h3 id="das-pop-up-gestalten">Das Pop-up gestalten</h3>
 <p>Neben <code>pipeline</code> kann ein Skript zwei optionale Funktionen deklarieren:</p>
 <ul>
-<li><code>controls(context)</code> gibt bis zu 6 Schalter und Auswahlfelder zurück, die im linken Bereich des Popups erscheinen. Ihre Zustände bleiben nur in diesem Browser gespeichert.</li>
-<li><code>visibleProfiles(profiles, context)</code> gibt die zu listenden Profile in der gewünschten Reihenfolge zurück. Der Kontext enthält die Zustände der Controls, das Konto des aktiven Tabs, die offenen Sitzungen und die Profilnamen, die jetzt geöffnet werden können.</li>
+<li><code>controls(context)</code> gibt bis zu 6 Schalter und Auswahlfelder zurück, die im linken Bereich des Pop-ups erscheinen. Ihre Zustände bleiben nur in diesem Browser gespeichert.</li>
+<li><code>visibleProfiles(profiles, context)</code> gibt die zu listenden Profile in der gewünschten Reihenfolge zurück. Der Kontext enthält die Zustände der Bedienelemente, das Konto des aktiven Tabs, die offenen Sitzungen und die Profilnamen, die jetzt geöffnet werden können.</li>
 </ul>
-<p>Jeder Aufruf hat ein Limit von 500 ms. Wirft eine Funktion einen Fehler, gibt einen ungültigen Wert zurück oder ist zu langsam, greift das Popup für dieses Öffnen auf seine Standardliste zurück.</p>
+<p>Jeder Aufruf hat ein Limit von 500 ms. Löst eine Funktion einen Fehler aus, gibt einen ungültigen Wert zurück oder ist zu langsam, zeigt das Pop-up für dieses Öffnen seine Standardliste.</p>
 <pre><code class="language-js">function controls(context) {
   return [
     { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
@@ -66,10 +66,10 @@ const pipeline = [
   arw.tag(&quot;archive&quot;, /^legacy-/),
 ];
 </code></pre>
-<p>Danach wendet das Popup weiterhin die Suche, die Tag-Schaltflächen, die nur bei der Suche gelisteten Tags und den Kontobereich der aktiven Seite an.</p>
-<h2 id="die-effektive-konfiguration">Die effektive Konfiguration</h2>
-<p><strong>Wirksame Konfiguration</strong> auf der Einstellungsseite zeigt jedes tatsächlich verwendete Profil, nach allen Quellen und dem Skript: Konto, Rolle, Farbe, Tags, Herkunft, wie oft Sie es verwendet haben und ob es jetzt geöffnet werden kann. Ein Profil, das dort nicht erscheint, wird nirgends verwendet.</p>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/effective.png" alt="Die effektive Konfiguration" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/effective.png" alt="Die effektive Konfiguration" loading="lazy"></span></p>
+<p>Danach wendet das Pop-up weiterhin die Suche, die Tag-Schaltflächen, die nur bei der Suche gelisteten Tags und den Kontobereich der aktiven Seite an.</p>
+<h2 id="die-wirksame-konfiguration">Die wirksame Konfiguration</h2>
+<p><strong>Wirksame Konfiguration</strong> auf der Einstellungsseite zeigt jedes tatsächlich verwendete Profil, nachdem alle Quellen das Skript durchlaufen haben: Konto, Rolle, Farbe, Tags, Herkunft, wie oft Sie es verwendet haben und ob es jetzt geöffnet werden kann. Ein Profil, das dort nicht erscheint, wird nirgends verwendet.</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/effective.png" alt="Die wirksame Konfiguration" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/effective.png" alt="Die wirksame Konfiguration" loading="lazy"></span></p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Quellcode</a> · <a href="privacy.html">Datenschutz</a></p>

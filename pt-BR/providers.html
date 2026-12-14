@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html" aria-current="page">Providers</a><a href="customize.html">Personalizando a lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
+  <nav class="primary"><a href="./">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html" aria-current="page">Providers</a><a href="customize.html">Moldando a lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../providers.html" data-lang="en">English</option><option value="../de/providers.html" data-lang="de">Deutsch</option><option value="../es/providers.html" data-lang="es">Español</option><option value="../fr/providers.html" data-lang="fr">Français</option><option value="../ja/providers.html" data-lang="ja">日本語</option><option value="../ko/providers.html" data-lang="ko">한국어</option><option value="../pt-BR/providers.html" data-lang="pt-BR" selected>Português (Brasil)</option><option value="../zh-CN/providers.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/providers.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -21,7 +21,7 @@
 </header>
 <main class="page-providers">
 <h1 id="providers">Providers</h1>
-<p>Um provider é uma fonte de perfis. Adicione um em <strong>Providers</strong> na página de configurações. Todo provider ativado é combinado com a configuração manual e passa pelo <a href="customize.html">script</a> para produzir a configuração efetiva.</p>
+<p>Um provider é uma fonte de profiles. Adicione um em <strong>Providers</strong> na página de configurações. Todo provider ativado é combinado com a configuração manual e passa pelo <a href="customize.html">script</a> para produzir a configuração efetiva.</p>
 <table>
 <thead>
 <tr>
@@ -33,8 +33,8 @@
 <tbody>
 <tr>
 <td><a href="#iam-identity-center">IAM Identity Center</a></td>
-<td>As contas e roles atribuídas a você, um objeto do S3, ou ambos</td>
-<td>Aproveita a sessão do portal de acesso, ou OIDC</td>
+<td>As contas e funções atribuídas a você, um objeto do S3 ou ambos</td>
+<td>Usa a sessão do portal de acesso, ou OIDC</td>
 </tr>
 <tr>
 <td><a href="#servico-local-nativo">Serviço local nativo</a></td>
@@ -49,47 +49,47 @@
 </tbody>
 </table>
 <p>Para saber o que colocar em um objeto do S3 ou atrás de um serviço local, veja <a href="#what-to-publish">O que colocar no S3 ou no serviço local</a>.</p>
-<p>A extensão só pede ao Chrome um host quando você salva ou conecta um provider que precisa dele. Os hosts e o uso de cada um estão listados no <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</p>
+<p>A extensão só pede um host ao Chrome quando você salva ou conecta um provider que precisa dele. Os hosts e para que cada um serve estão listados no <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</p>
 <h2 id="iam-identity-center">IAM Identity Center</h2>
 <h3 id="configuracao">Configuração</h3>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/provider-idc.png" alt="Adicionar um provedor do IAM Identity Center" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/provider-idc.png" alt="Adicionar um provedor do IAM Identity Center" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/provider-idc.png" alt="Adicionar um provider do IAM Identity Center" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/provider-idc.png" alt="Adicionar um provider do IAM Identity Center" loading="lazy"></span></p>
 <p>Escolha <strong>IAM Identity Center</strong> como <strong>Tipo</strong> e preencha:</p>
 <ul>
-<li><strong>Nome</strong>: o nome mostrado na lista. Renomear um provider mantém sua autorização e os dados já buscados.</li>
-<li><strong>sso-session</strong>: escolhido entre as seções <code>[sso-session …]</code> da configuração manual. Fornece a URL de início (<code>sso_start_url</code>) e a região (<code>sso_region</code>). Para alterá-las, altere a configuração manual.</li>
+<li><strong>Nome</strong>: o nome mostrado na lista. Renomear um provider mantém a autorização e os dados já buscados.</li>
+<li><strong>sso-session</strong>: uma das seções <code>[sso-session …]</code> da configuração manual. Ela fornece a URL de início (<code>sso_start_url</code>) e a região (<code>sso_region</code>). Para alterá-las, mude a configuração manual.</li>
 <li><strong>Método de conexão</strong>: <strong>Sessão do portal</strong> (o padrão) ou <strong>OIDC</strong>. Veja abaixo.</li>
 <li><strong>Fontes de dados</strong>: <strong>API do Identity Center (contas e funções)</strong>, <strong>Objeto S3</strong>, ou ambos. Com ambos, o script recebe duas fontes deste provider.</li>
 <li><strong>URI do S3</strong>: apenas com <strong>Objeto S3</strong>. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> ou <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
 <li><strong>Região do bucket</strong>: apenas com <strong>Objeto S3</strong>. Se você salvar com a região errada, a extensão informa onde está o bucket e não salva.</li>
-<li><strong>Profile a ser lido como</strong>: apenas com <strong>Objeto S3</strong>. Um <code>[profile …]</code> da configuração manual; o objeto é lido como esse perfil, então uma role alcançada por uma cadeia também funciona.</li>
+<li><strong>Profile a ser lido como</strong>: apenas com <strong>Objeto S3</strong>. Um <code>[profile …]</code> da configuração manual. O objeto é lido como esse profile, então uma função alcançada por uma cadeia também funciona.</li>
 </ul>
 <p>Nos detalhes do provider, a URL de início é um link para o portal de acesso da AWS.</p>
 <h3 id="sessao-do-portal-padrao">Sessão do portal (padrão)</h3>
-<p>A extensão usa a sessão existente do portal de acesso da AWS no navegador, sem registrar um cliente OIDC nem armazenar tokens ou credenciais. As credenciais de role são buscadas de novo a cada uso.</p>
+<p>A extensão usa a sessão do portal de acesso da AWS que já existe no navegador. Não registra um cliente OIDC nem armazena tokens ou credenciais. As credenciais de função são buscadas de novo a cada uso.</p>
 <ul>
-<li>A URL de início deve estar no formato app.aws: <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. Você a encontra em <code>sso_start_url</code> no <code>~/.aws/config</code> ou no console do IAM Identity Center. Com uma URL de início <code>awsapps.com</code>, use OIDC.</li>
+<li>A URL de início deve estar no formato app.aws: <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. Você a encontra em <code>sso_start_url</code> no <code>~/.aws/config</code> ou no console do IAM Identity Center. Se a URL de início for <code>awsapps.com</code>, use OIDC.</li>
 <li><strong>Connect</strong> pede uma vez a permissão para o host do portal.</li>
-<li>Quando uma ação que você inicia (Connect, clicar em uma role ou <strong>Fetch</strong>) não encontra sessão do portal, o portal de acesso abre em uma janela pequena. Ao fazer login, a janela fecha sozinha e a operação continua.</li>
-<li>As atualizações por temporizador nunca abrem essa janela.</li>
-<li>A página de configurações mostra quanto tempo resta da sessão do portal, e o popup também mostra quando a sessão está prestes a expirar.</li>
-<li>Se a API do próprio portal deixar de responder como esperado, a página de configurações oferece uma troca temporária para OIDC. Trocar, em qualquer direção, é sempre decisão sua.</li>
+<li>Quando uma ação que você inicia (<strong>Connect</strong>, clicar em uma função ou <strong>Fetch</strong>) não encontra sessão do portal, o portal de acesso abre em uma janela pequena. Depois que você faz login, a janela fecha sozinha e a operação continua.</li>
+<li>As atualizações automáticas por temporizador nunca abrem essa janela.</li>
+<li>A página de configurações mostra quanto tempo resta da sessão do portal, e o pop-up avisa quando ela está perto de expirar.</li>
+<li>Se a API do próprio portal deixar de responder como esperado, a página de configurações oferece uma troca temporária para OIDC. A troca, em qualquer direção, é sempre decisão sua.</li>
 </ul>
-<p>Com um provedor de identidade SAML externo, o portal app.aws envia ao IdP a ACS URL <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>. Se o aplicativo SAML do IdP tiver apenas <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code>, a AWS rejeita o login depois que o IdP autentica você. Adicione a ACS URL no lado do IdP, ou use uma URL de início <code>awsapps.com</code> com OIDC.</p>
+<p>Com um provedor de identidade (IdP) SAML externo, o portal app.aws envia ao IdP a ACS URL <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>. Se o aplicativo SAML do IdP tiver apenas <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code>, a AWS rejeita o login depois que o IdP autentica você. Adicione a ACS URL no IdP ou use uma URL de início <code>awsapps.com</code> com OIDC.</p>
 <h3 id="oidc">OIDC</h3>
 <ol>
-<li>Clique em <strong>Connect</strong> na página de configurações. Na primeira vez, o Chrome pede os hosts do S3 e do IAM Identity Center e <code>http://127.0.0.1/*</code>, que captura o redirecionamento do login. Aceite.</li>
+<li>Clique em <strong>Connect</strong> na página de configurações. Na primeira vez, o Chrome pede os hosts do S3 e do IAM Identity Center e <code>http://127.0.0.1/*</code>, que recebe o redirecionamento do login. Aceite.</li>
 <li>O login da AWS abre em uma janela pequena. Faça login e permita o acesso, ou feche a janela para cancelar.</li>
-<li>A página de configurações informa o resultado. Clique em <strong>Fetch</strong>.</li>
+<li>A página de configurações mostra o resultado. Clique em <strong>Fetch</strong>.</li>
 </ol>
-<p>A extensão guarda apenas o registro do cliente e um token de acesso que dura cerca de uma hora, ambos na memória da sessão, e nunca guarda um refresh token. Quando o token expira, a próxima ação que você iniciar abre a janela de aprovação. Se o seu login no IAM Identity Center ou no IdP ainda estiver ativo, a janela fecha sozinha e a ação continua. As atualizações por temporizador nunca abrem essa janela.</p>
+<p>A extensão guarda apenas o registro do cliente e um token de acesso que dura cerca de uma hora, ambos na memória da sessão. Nunca guarda um refresh token. Quando o token expira, a próxima ação que você iniciar abre a janela de aprovação. Se o seu login no IAM Identity Center ou no IdP ainda estiver ativo, a janela fecha sozinha e a ação continua. As atualizações por temporizador nunca abrem essa janela.</p>
 <h3 id="solucao-de-problemas">Solução de problemas</h3>
-<p><strong>Diagnósticos</strong> na página de configurações mostra o endpoint, o status e o tempo de cada requisição, e por que uma configuração buscada foi rejeitada. Para testar a cadeia fora da extensão, use <code>scripts/probe-identity-center.ts</code> no <a href="https://github.com/yacchi/session-workspace">código-fonte</a>.</p>
+<p><strong>Diagnósticos</strong> na página de configurações mostra o endpoint, o status e o tempo de cada requisição, além do motivo de uma configuração buscada ter sido rejeitada. Para testar a cadeia fora da extensão, use <code>scripts/probe-identity-center.ts</code> no <a href="https://github.com/yacchi/session-workspace">código-fonte</a>.</p>
 <h2 id="servico-local-nativo">Serviço local nativo</h2>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/provider-local.png" alt="Adicionar um provedor de serviço local nativo" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/provider-local.png" alt="Adicionar um provedor de serviço local nativo" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/provider-local.png" alt="Adicionar um provider de serviço local nativo" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/provider-local.png" alt="Adicionar um provider de serviço local nativo" loading="lazy"></span></p>
 <p>Use quando suas próprias ferramentas (por exemplo, <code>aws sso login</code> e um pequeno serviço local) cuidam da configuração.</p>
 <ol>
 <li>Em <strong>Providers</strong>, escolha <strong>Serviço local nativo</strong> e informe a URL dele.</li>
-<li>Clique em <strong>Salvar Provider</strong>, depois em <strong>Connect</strong> (o Chrome pede <code>http://127.0.0.1/*</code>) e por fim em <strong>Fetch</strong>.</li>
+<li>Clique em <strong>Salvar Provider</strong>, depois em <strong>Connect</strong> (o Chrome pede <code>http://127.0.0.1/*</code>) e, por fim, em <strong>Fetch</strong>.</li>
 </ol>
 <p>O endpoint deve ser:</p>
 <ul>
@@ -98,24 +98,24 @@
 <li>UTF-8, com Content-Type <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code> ou <code>application/json</code></li>
 <li>opcionalmente com um cabeçalho de revisão <code>x-arw-revision: &lt;token&gt;</code></li>
 </ul>
-<p>Ele pode retornar um INI pronto ou quaisquer dados que o seu script transforme em perfis.</p>
+<p>Ele pode devolver um INI pronto ou qualquer dado que o seu script transforme em profiles.</p>
 <h2 id="what-to-publish">O que colocar no S3 ou no serviço local</h2>
 <h3 id="o-mesmo-ini-de-awsconfig">O mesmo INI de <code>~/.aws/config</code></h3>
-<p>O mais simples é publicar um INI no formato do arquivo de configuração compartilhado da AWS (<code>~/.aws/config</code>), o mesmo formato que você pode colar na configuração manual. Não precisa de script.</p>
+<p>O mais simples é publicar um INI no formato do arquivo de configuração compartilhado da AWS (<code>~/.aws/config</code>), o mesmo que você pode colar na configuração manual. Não precisa de script.</p>
 <pre><code class="language-ini">[profile prod-readonly]
 role_arn = arn:aws:iam::111122223333:role/ReadOnly
 source_profile = corp-identity
 color = d13212
 sws_tags = prod
 </code></pre>
-<p>Um perfil pode indicar um <code>source_profile</code> definido em outra fonte, como a configuração manual: todas as fontes passam juntas pelo script.</p>
+<p>Um profile pode indicar um <code>source_profile</code> definido em outra fonte, como a configuração manual, porque todas as fontes passam juntas pelo script.</p>
 <ul>
 <li>UTF-8, até 4 MiB.</li>
-<li>O S3 aceita como Content-Type do objeto <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code>, <code>application/json</code> ou <code>application/octet-stream</code> (o que o S3 define quando você envia sem tipo). Por exemplo: <code>aws s3 cp aws-config.ini s3://example-bucket/aws-config.ini</code>.</li>
+<li>No S3, o Content-Type do objeto pode ser <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code>, <code>application/json</code> ou <code>application/octet-stream</code> (o que o S3 define quando você envia sem tipo). Por exemplo: <code>aws s3 cp aws-config.ini s3://example-bucket/aws-config.ini</code>.</li>
 <li>Um serviço local deve responder com <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code> ou <code>application/json</code>. <code>application/octet-stream</code> não é aceito nele.</li>
 </ul>
 <h3 id="qualquer-outro-formato-lido-pelo-seu-script">Qualquer outro formato, lido pelo seu script</h3>
-<p>O que a extensão não conseguir ler como INI é entregue ao seu <a href="customize.html#the-script">script</a>: declare <code>parseSource(source)</code> e devolva os perfis. <code>source.text</code> contém o conteúdo, e <code>source.kind</code> e <code>source.identity</code> indicam a origem (<code>s3</code> com seu bucket e chave, ou <code>loopback</code> com seu endpoint).</p>
+<p>O que a extensão não conseguir ler como INI vai para o seu <a href="customize.html#the-script">script</a>: declare <code>parseSource(source)</code> e devolva os profiles. <code>source.text</code> traz o conteúdo, e <code>source.kind</code> e <code>source.identity</code> indicam a origem (<code>s3</code> com seu bucket e chave, ou <code>loopback</code> com seu endpoint).</p>
 <p>Para um JSON como este:</p>
 <pre><code class="language-json">{ &quot;roles&quot;: [
   { &quot;name&quot;: &quot;prod-admin&quot;, &quot;arn&quot;: &quot;arn:aws:iam::111122223333:role/Administrator&quot; }
@@ -130,26 +130,26 @@ sws_tags = prod
   }));
 }
 </code></pre>
-<p>Devolva <code>null</code> para tudo que não for seu. Clique em <strong>Testar sem salvar</strong> para conferir o resultado antes de salvar.</p>
+<p>Devolva <code>null</code> para tudo o que não for seu. Clique em <strong>Testar sem salvar</strong> para conferir o resultado antes de salvar.</p>
 <h3 id="um-servico-local-minimo">Um serviço local mínimo</h3>
-<p>Qualquer programa que sirva o arquivo por HTTP em 127.0.0.1 funciona. Por exemplo, com Python:</p>
+<p>Serve qualquer programa que entregue o arquivo por HTTP em 127.0.0.1. Por exemplo, com Python:</p>
 <pre><code class="language-sh">mkdir -p ~/aws-profiles &amp;&amp; cp aws-config.ini ~/aws-profiles/config.txt
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 </code></pre>
-<p>Depois use <code>http://127.0.0.1:8080/config.txt</code> como URL. Dê ao arquivo a extensão <code>.txt</code>: o Python serve <code>.txt</code> como <code>text/plain</code>, mas <code>.ini</code> como <code>application/octet-stream</code>, que um serviço local pode não usar.</p>
+<p>Depois use <code>http://127.0.0.1:8080/config.txt</code> como URL. Use a extensão <code>.txt</code>: o Python serve <code>.txt</code> como <code>text/plain</code>, mas <code>.ini</code> como <code>application/octet-stream</code>, que um serviço local não aceita.</p>
 <h2 id="projetos-da-aws-builder-id">Projetos da AWS (Builder ID)</h2>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/provider-projects.png" alt="Adicionar um provedor de projetos da AWS" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/provider-projects.png" alt="Adicionar um provedor de projetos da AWS" loading="lazy"></span></p>
-<p>Transforma os projetos do seu login com Builder ID em perfis, sem escrever um INI.</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/provider-projects.png" alt="Adicionar um provider de projetos da AWS" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/provider-projects.png" alt="Adicionar um provider de projetos da AWS" loading="lazy"></span></p>
+<p>Transforma os projetos do seu login com Builder ID em profiles, sem que você escreva um INI.</p>
 <ol>
 <li>Em <strong>Providers</strong>, escolha <strong>Projetos AWS (Builder ID)</strong>.</li>
 <li>
 <p>Clique em <strong>Salvar Provider</strong>. Os projetos são buscados uma vez logo em seguida.</p>
 </li>
 <li>
-<p>Ele não guarda token. Lê <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> com o login da AWS no navegador.</p>
+<p>Ele não guarda token. Lê <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> com o login da AWS que já existe no navegador.</p>
 </li>
-<li>Cada projeto vira um perfil com <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> e <code>sws_source = projects</code>. Outros perfis se encadeiam a um deles com <code>source_profile</code>.</li>
-<li>Quando você não está conectado, o provider mostra um link <strong>Fazer login</strong> para <code>https://settings.aws.com/projects</code>, e a linha de status do popup indica que você está desconectado. Os projetos buscados mais recentemente permanecem até a próxima busca bem-sucedida.</li>
+<li>Cada projeto vira um profile com <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> e <code>sws_source = projects</code>. Outros profiles podem se encadear a um deles com <code>source_profile</code>.</li>
+<li>Quando você não está conectado, o provider mostra um link <strong>Fazer login</strong> para <code>https://settings.aws.com/projects</code>, e a linha de status do pop-up indica que você está desconectado. Os últimos projetos buscados permanecem até a próxima busca bem-sucedida.</li>
 </ol>
 </main>
 <footer>

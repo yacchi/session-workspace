@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Façonner la liste · Session Workspace for AWS</title>
+<title>Adapter la liste · Session Workspace for AWS</title>
 <link rel="icon" href="../assets/img/icon.svg">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="fr",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="customize.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
 <link rel="stylesheet" href="../assets/site.css?v=acb79cd2b1">
@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Prise en main</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Personnaliser la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html">Confidentialité</a></nav>
+  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Prise en main</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Adapter la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="privacy.html">Confidentialité</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../customize.html" data-lang="en">English</option><option value="../de/customize.html" data-lang="de">Deutsch</option><option value="../es/customize.html" data-lang="es">Español</option><option value="../fr/customize.html" data-lang="fr" selected>Français</option><option value="../ja/customize.html" data-lang="ja">日本語</option><option value="../ko/customize.html" data-lang="ko">한국어</option><option value="../pt-BR/customize.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/customize.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/customize.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Auto</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -20,36 +20,36 @@
   </div>
 </header>
 <main class="page-customize">
-<h1 id="faconner-la-liste">Façonner la liste</h1>
-<h2 id="tags">Tags</h2>
-<p>Les tags classent les profils, et un tag ne fait rien tant que vous n'avez pas configuré de règles sous <strong>Étiquettes</strong> dans la page de paramètres. L'extension ne déduit jamais de tags à partir du nom d'un rôle ou d'un compte.</p>
-<h3 id="ecrire-des-tags">Écrire des tags</h3>
+<h1 id="adapter-la-liste">Adapter la liste</h1>
+<h2 id="etiquettes">Étiquettes</h2>
+<p>Les étiquettes classent les profiles. Une étiquette ne fait rien tant que vous n'avez pas configuré de règles sous <strong>Étiquettes</strong> dans la page des paramètres. L'extension ne déduit jamais d'étiquettes du nom d'un rôle ou d'un compte.</p>
+<h3 id="ecrire-des-etiquettes">Écrire des étiquettes</h3>
 <ul>
-<li>Dans l'INI, placez-les dans <code>sws_tags</code>, séparés par des virgules. Un tag comprend de 1 à 32 lettres minuscules, chiffres, <code>.</code>, <code>_</code> et <code>-</code>, et commence par une lettre ou un chiffre. Un tag invalide est ignoré avec un avertissement ; 16 tags au maximum sont conservés.</li>
-<li>Dans le script, <code>arw.tag(tag, match)</code> applique <code>tag</code> à chaque profil sélectionné par <code>match</code>. <code>match</code> peut être un nom de profil, une RegExp testée sur le nom, ou une fonction qui reçoit le profil. Les tags posés par d'autres lignes sont conservés.</li>
+<li>Dans l'INI, placez-les dans <code>sws_tags</code>, séparées par des virgules. Une étiquette compte de 1 à 32 lettres minuscules, chiffres, <code>.</code>, <code>_</code> et <code>-</code>, et commence par une lettre ou un chiffre. Une étiquette invalide est ignorée avec un avertissement ; 16 étiquettes au maximum sont conservées.</li>
+<li>Dans le script, <code>arw.tag(tag, match)</code> applique <code>tag</code> à chaque profile sélectionné par <code>match</code>. <code>match</code> peut être un nom de profile, une RegExp testée sur le nom, ou une fonction qui reçoit le profile. Les étiquettes posées par d'autres lignes sont conservées.</li>
 </ul>
-<h3 id="regles-de-tags">Règles de tags</h3>
-<p>La section <strong>Étiquettes</strong> contient jusqu'à 32 règles, une par tag, et liste les tags présents actuellement sur vos profils pour que vous puissiez ajouter une règle à l'un d'eux. Une règle comporte :</p>
+<h3 id="regles-detiquettes">Règles d'étiquettes</h3>
+<p>La section <strong>Étiquettes</strong> contient jusqu'à 32 règles, une par étiquette. Elle liste aussi les étiquettes présentes sur vos profiles, pour que vous puissiez ajouter une règle à l'une d'elles. Une règle comporte :</p>
 <ul>
-<li><strong>Affichage</strong> : <strong>Toujours lister</strong> (valeur par défaut) ou <strong>Lister seulement lors d'une recherche</strong>. Un profil dont le tag n'est listé que lors d'une recherche reste absent du popup tant que vous ne cherchez pas ou ne choisissez pas ce tag.</li>
-<li><strong>Couleur</strong> : pour un profil portant le tag et n'ayant pas de <code>color</code> propre.</li>
-<li><strong>Poids de tri (sws_priority)</strong> : utilisé comme <code>sws_priority</code> (de −1000000 à 1000000) quand le popup est trié <strong>Par sws_priority</strong>.</li>
+<li><strong>Affichage</strong> : <strong>Toujours lister</strong> (valeur par défaut) ou <strong>Lister seulement lors d'une recherche</strong>. Un profile dont l'étiquette n'est listée que lors d'une recherche reste absent de la fenêtre contextuelle tant que vous ne cherchez pas ou ne choisissez pas cette étiquette.</li>
+<li><strong>Couleur</strong> : pour un profile qui porte l'étiquette et n'a pas de <code>color</code> propre.</li>
+<li><strong>Poids de tri (sws_priority)</strong> : utilisé comme <code>sws_priority</code> (de −1000000 à 1000000) quand la fenêtre contextuelle est triée <strong>Par sws_priority</strong>.</li>
 </ul>
-<p>Les règles sont lues de haut en bas ; quand plusieurs s'appliquent, la plus haute l'emporte. Les <code>color</code> et <code>sws_priority</code> propres à un profil l'emportent sur toutes les règles.</p>
-<p>Dans le popup, chaque tag qui a une règle reçoit un bouton. Un clic ne liste que les profils portant ce tag ; un second clic supprime le filtre.</p>
+<p>Les règles sont lues de haut en bas. Quand plusieurs s'appliquent, la plus haute l'emporte. Les <code>color</code> et <code>sws_priority</code> propres à un profile l'emportent sur toutes les règles.</p>
+<p>Dans la fenêtre contextuelle, chaque étiquette qui a une règle reçoit un bouton. Un clic ne liste que les profiles qui portent cette étiquette ; un second clic retire le filtre.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/popup-tag.png" alt="Filtrer par tag" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/popup-tag.png" alt="Filtrer par tag" loading="lazy"></span></p>
 <h2 id="the-script">Le script</h2>
-<p>Chaque source passe par un unique script JavaScript qui la transforme en profils et décide de leurs noms, couleurs, tags et du filtrage. Un script par défaut est installé, et vous n'avez jamais besoin d'y toucher. Pour changer quelque chose, modifiez-le sous <strong>Script</strong> et cliquez sur <strong>Essayer sans enregistrer</strong> pour prévisualiser d'abord le résultat sur votre vraie configuration.</p>
+<p>Chaque source passe par un unique script JavaScript. Il la transforme en profiles et décide de leurs noms, couleurs, étiquettes et du filtrage. Un script par défaut est installé, et vous n'avez jamais besoin d'y toucher. Pour changer quelque chose, modifiez-le sous <strong>Script</strong>, puis cliquez sur <strong>Essayer sans enregistrer</strong> pour voir d'abord le résultat sur votre vraie configuration.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/script.png" alt="Le script et son essai" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/script.png" alt="Le script et son essai" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/script-result.png" alt="" loading="lazy"></span></p>
-<p>Les types se trouvent dans <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> et sont affichés à côté de l'éditeur. Gardez ce fichier à côté de votre script et votre éditeur le vérifie pour vous.</p>
-<h3 id="faconner-le-popup">Façonner le popup</h3>
+<p>Les types se trouvent dans <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> et sont affichés à côté de l'éditeur. Gardez ce fichier à côté de votre script, et votre éditeur le vérifie pour vous.</p>
+<h3 id="faconner-la-fenetre-contextuelle">Façonner la fenêtre contextuelle</h3>
 <p>Outre <code>pipeline</code>, un script peut déclarer deux fonctions facultatives :</p>
 <ul>
-<li><code>controls(context)</code> renvoie jusqu'à 6 interrupteurs et listes de choix affichés dans le volet gauche du popup. Leur état n'est conservé que dans ce navigateur.</li>
-<li><code>visibleProfiles(profiles, context)</code> renvoie les profils à lister, dans l'ordre. Le contexte inclut l'état des contrôles, le compte de l'onglet actif, les sessions ouvertes et les noms de profils qui peuvent être ouverts maintenant.</li>
+<li><code>controls(context)</code> renvoie jusqu'à 6 interrupteurs et listes de choix, affichés dans le volet gauche de la fenêtre contextuelle. Leur état n'est conservé que dans ce navigateur.</li>
+<li><code>visibleProfiles(profiles, context)</code> renvoie les profiles à lister, dans l'ordre. Le contexte contient l'état des contrôles, le compte de l'onglet actif, les sessions ouvertes et les noms des profiles qui peuvent être ouverts maintenant.</li>
 </ul>
-<p>Chaque appel est limité à 500 ms. Si une fonction lève une erreur, renvoie une valeur invalide ou est trop lente, le popup revient à sa liste par défaut pour cette ouverture.</p>
+<p>Chaque appel est limité à 500 ms. Si une fonction lève une erreur, renvoie une valeur invalide ou est trop lente, la fenêtre contextuelle revient à sa liste par défaut pour cette ouverture.</p>
 <pre><code class="language-js">function controls(context) {
   return [
     { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
@@ -66,9 +66,9 @@ const pipeline = [
   arw.tag(&quot;archive&quot;, /^legacy-/),
 ];
 </code></pre>
-<p>Ensuite, le popup applique encore la recherche, les boutons de tags, les tags listés uniquement lors d'une recherche, et la restriction au compte de la page active.</p>
+<p>Ensuite, la fenêtre contextuelle applique encore la recherche, les boutons d'étiquettes, les étiquettes listées seulement lors d'une recherche, et la restriction au compte de la page active.</p>
 <h2 id="la-configuration-effective">La configuration effective</h2>
-<p><strong>Configuration effective</strong> dans la page de paramètres affiche tous les profils réellement utilisés, après toutes les sources et le script : compte, rôle, couleur, tags, origine, fréquence d'utilisation, et s'ils peuvent être ouverts maintenant. Un profil qui n'y figure pas n'est utilisé nulle part.</p>
+<p><strong>Configuration effective</strong> dans la page des paramètres affiche tous les profiles réellement utilisés, après toutes les sources et le script : compte, rôle, couleur, étiquettes, origine, fréquence d'utilisation, et s'ils peuvent être ouverts maintenant. Un profile qui n'y figure pas n'est utilisé nulle part.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/effective.png" alt="La configuration effective" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/effective.png" alt="La configuration effective" loading="lazy"></span></p>
 </main>
 <footer>

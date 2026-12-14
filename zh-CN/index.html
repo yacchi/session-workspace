@@ -20,33 +20,33 @@
   </div>
 </header>
 <main class="page-index">
-<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">一个 Chrome 扩展，用于在 AWS Console 中切换 AWS 角色，并让多个 Console 会话并排保持打开，每个会话各在自己的标签页分组里。</p>
+<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">一个 Chrome 扩展程序，用于在 AWS Console 中切换 AWS 角色，并让多个 Console 会话并排保持打开，每个会话各在自己的标签页分组里。</p>
 
-<p class="note" markdown="0"><strong>仅适用于 AWS Console 的多会话。</strong>本扩展通过 AWS 多会话登录，把每个角色作为独立会话打开，因此需要在 AWS Console 中启用多会话。未启用时无法切换任何角色，本扩展也就没有用处。请参阅<a href="getting-started.html#multi-session">开始使用</a>。</p>
+<p class="note" markdown="0"><strong>仅适用于 AWS Console 的多会话。</strong>本扩展程序通过 AWS 多会话登录，把每个角色作为独立会话打开，因此必须在 AWS Console 中启用多会话。未启用时无法切换任何角色，本扩展程序也就没有用处。见<a href="getting-started.html#multi-session">开始使用</a>。</p>
 
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">添加到 Chrome</a> <a class="button secondary" href="getting-started.html">开始使用</a></p>
 
-<p><span class="demo"><iframe src="../demo/popup.html?lang=zh-CN&amp;theme=system" title="显示可用 AWS 角色的扩展弹出窗口" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">这是装入示例配置文件、可以实际操作的弹出窗口。搜索和标签按钮可用；点击配置文件不会打开 AWS。</span></span></p>
+<p><span class="demo"><iframe src="../demo/popup.html?lang=zh-CN&amp;theme=system" title="显示可用 AWS 角色的扩展弹出窗口" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">这是装入示例 Profile、可以实际操作的弹出窗口。搜索和标签按钮可用；点击 Profile 不会打开 AWS。</span></span></p>
 <h2 id="_1">概览</h2>
 <ul>
-<li>可从 IAM Identity Center、S3 对象、<code>127.0.0.1</code> 上的本地服务、Builder ID 的 AWS projects，或粘贴的配置加载 profile。AWS 共享 config 文件（<code>~/.aws/config</code>）和 AESR 配置都可以原样粘贴。</li>
-<li>通过 AWS 多会话登录，将每个 profile 作为独立的 AWS Console 会话打开，因此生产环境和开发环境可以同时保持打开。</li>
+<li>可从 IAM Identity Center、S3 对象、<code>127.0.0.1</code> 上的本地服务、Builder ID 的 AWS projects，或粘贴的配置中加载 Profile。AWS 共享 config 文件（<code>~/.aws/config</code>）和 AESR 配置都可以原样粘贴。</li>
+<li>通过 AWS 多会话登录，将每个 Profile 作为独立的 AWS Console 会话打开，因此生产环境和开发环境可以同时保持打开。</li>
 <li>自动沿着 <code>source_profile</code> 的角色链切换，会话过期后，点击 <strong>以此角色恢复</strong> 即可重新打开。</li>
-<li>通过标签、搜索和一小段脚本，控制哪些 profile 显示在弹出窗口中，以及它们的名称和颜色。</li>
-<li>也可以让 AI 代理起草配置和脚本；在你采用之前不会有任何改动。</li>
+<li>通过标签、搜索和一小段脚本，控制哪些 Profile 显示在弹出窗口中，以及它们的名称和颜色。</li>
+<li>还可以让 AI 代理起草配置和脚本；你采用之前不会有任何改动。</li>
 </ul>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/popup-tag.png" alt="按标签筛选并搜索" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/popup-tag.png" alt="按标签筛选并搜索" loading="lazy"></span></p>
 <h2 id="_2">文档</h2>
 <ul>
-<li><a href="getting-started.html">开始使用</a>：安装扩展并打开第一个角色</li>
-<li><a href="providers.html">Provider</a>：从 IAM Identity Center、S3、本地服务或 AWS projects 加载 profile</li>
+<li><a href="getting-started.html">开始使用</a>：安装扩展程序并打开第一个角色</li>
+<li><a href="providers.html">Provider</a>：从 IAM Identity Center、S3、本地服务或 AWS projects 加载 Profile</li>
 <li><a href="customize.html">自定义列表</a>：标签、脚本和弹出窗口的控件</li>
 <li><a href="ai.html">用 AI 代理进行配置</a></li>
 <li><a href="aesr.html">从 AESR 迁移</a></li>
 <li><a href="privacy.html">隐私</a></li>
 </ul>
 <h2 id="_3">隐私</h2>
-<p>本扩展没有自己的服务器，不会向作者、分析服务或广告服务发送数据。它只会连接 AWS、你配置的 S3 存储桶或本地服务，以及 127.0.0.1。角色凭证和长期有效的密钥不会被保存。详情见<a href="privacy.html">隐私政策</a>，源代码在 <a href="https://github.com/yacchi/session-workspace">GitHub</a> 上。</p>
+<p>本扩展程序没有自己的服务器，不会向作者、分析服务或广告服务发送数据。它只连接 AWS、你配置的 S3 存储桶或本地服务，以及 127.0.0.1。角色凭证和长期有效的密钥不会被保存。详情见<a href="privacy.html">隐私政策</a>，源代码在 <a href="https://github.com/yacchi/session-workspace">GitHub</a>。</p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">源代码</a> · <a href="privacy.html">隐私</a></p>

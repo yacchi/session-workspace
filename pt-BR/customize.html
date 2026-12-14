@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Personalizando a lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
+  <nav class="primary"><a href="./">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Moldando a lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../customize.html" data-lang="en">English</option><option value="../de/customize.html" data-lang="de">Deutsch</option><option value="../es/customize.html" data-lang="es">Español</option><option value="../fr/customize.html" data-lang="fr">Français</option><option value="../ja/customize.html" data-lang="ja">日本語</option><option value="../ko/customize.html" data-lang="ko">한국어</option><option value="../pt-BR/customize.html" data-lang="pt-BR" selected>Português (Brasil)</option><option value="../zh-CN/customize.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/customize.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -22,34 +22,34 @@
 <main class="page-customize">
 <h1 id="moldando-a-lista">Moldando a lista</h1>
 <h2 id="tags">Tags</h2>
-<p>As tags classificam os perfis, e uma tag não faz nada sozinha até você configurar regras em <strong>Tags</strong> na página de configurações. A extensão nunca deduz tags a partir do nome de uma role ou de uma conta.</p>
+<p>As tags classificam os profiles, mas uma tag não faz nada sozinha até você configurar regras em <strong>Tags</strong> na página de configurações. A extensão nunca deduz tags a partir do nome de uma função ou de uma conta.</p>
 <h3 id="escrevendo-tags">Escrevendo tags</h3>
 <ul>
-<li>No INI, coloque-as em <code>sws_tags</code>, separadas por vírgula. Uma tag tem de 1 a 32 letras minúsculas, dígitos, <code>.</code>, <code>_</code> e <code>-</code>, começando por letra ou dígito. Uma tag inválida é descartada com um aviso; no máximo 16 são mantidas.</li>
-<li>No script, <code>arw.tag(tag, match)</code> aplica <code>tag</code> a todo perfil que <code>match</code> selecionar. <code>match</code> pode ser um nome de perfil, uma RegExp testada contra o nome ou uma função que recebe o perfil. As tags definidas por outras linhas são mantidas.</li>
+<li>No INI, coloque-as em <code>sws_tags</code>, separadas por vírgula. Uma tag tem de 1 a 32 caracteres: letras minúsculas, dígitos, <code>.</code>, <code>_</code> e <code>-</code>, começando por letra ou dígito. Uma tag inválida é descartada com um aviso, e no máximo 16 são mantidas.</li>
+<li>No script, <code>arw.tag(tag, match)</code> aplica <code>tag</code> a todo profile que <code>match</code> selecionar. <code>match</code> pode ser um nome de profile, uma RegExp testada contra o nome ou uma função que recebe o profile. As tags definidas por outras linhas são mantidas.</li>
 </ul>
 <h3 id="regras-de-tags">Regras de tags</h3>
-<p>A seção <strong>Tags</strong> comporta até 32 regras, uma por tag, e lista as tags que existem hoje nos seus perfis para você adicionar uma regra a elas. Uma regra tem:</p>
+<p>A seção <strong>Tags</strong> aceita até 32 regras, uma por tag, e lista as tags que existem hoje nos seus profiles para você adicionar uma regra a elas. Cada regra tem:</p>
 <ul>
-<li><strong>Listagem</strong>: <strong>Sempre listar</strong> (o padrão) ou <strong>Listar somente ao pesquisar</strong>. Um perfil com uma tag listada só na busca fica fora do popup até você pesquisar ou escolher a tag.</li>
-<li><strong>Cor</strong>: para um perfil com a tag que não tenha <code>color</code> própria.</li>
-<li><strong>Peso de ordenação (sws_priority)</strong>: usado como <code>sws_priority</code> (−1000000 a 1000000) quando o popup é ordenado <strong>Por sws_priority</strong>.</li>
+<li><strong>Listagem</strong>: <strong>Sempre listar</strong> (o padrão) ou <strong>Listar somente ao pesquisar</strong>. Um profile com uma tag listada só na busca fica fora do pop-up até você pesquisar ou escolher a tag.</li>
+<li><strong>Cor</strong>: vale para um profile com a tag que não tenha <code>color</code> própria.</li>
+<li><strong>Peso de ordenação (sws_priority)</strong>: usado como <code>sws_priority</code> (−1000000 a 1000000) quando o pop-up é ordenado <strong>Por sws_priority</strong>.</li>
 </ul>
-<p>As regras são lidas de cima para baixo; quando várias se aplicam, a de cima vence. O <code>color</code> e o <code>sws_priority</code> do próprio perfil vencem qualquer regra.</p>
-<p>No popup, cada tag com regra ganha um botão. Clicar nele lista apenas os perfis com essa tag; clicar de novo limpa o filtro.</p>
+<p>As regras são lidas de cima para baixo; quando várias se aplicam, a de cima vence. O <code>color</code> e o <code>sws_priority</code> do próprio profile vencem qualquer regra.</p>
+<p>No pop-up, cada tag com regra ganha um botão. Clicar nele lista apenas os profiles com essa tag, e clicar de novo limpa o filtro.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/popup-tag.png" alt="Filtro por tag" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/popup-tag.png" alt="Filtro por tag" loading="lazy"></span></p>
 <h2 id="the-script">O script</h2>
-<p>Toda fonte passa por um único script JavaScript que a transforma em perfis e decide nomes, cores, tags e filtragem. Um script padrão já vem instalado, e você nunca precisa mexer nele. Para mudar algo, edite-o em <strong>Script</strong> e clique em <strong>Testar sem salvar</strong> para ver antes o resultado na sua configuração real.</p>
+<p>Toda fonte passa por um único script JavaScript, que a transforma em profiles e decide nomes, cores, tags e filtragem. Um script padrão já vem instalado e você não precisa mexer nele. Para mudar algo, edite-o em <strong>Script</strong> e clique em <strong>Testar sem salvar</strong> para ver o resultado na sua configuração real antes de salvar.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/script.png" alt="O script e sua execução de teste" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/script.png" alt="O script e sua execução de teste" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/script-result.png" alt="" loading="lazy"></span></p>
-<p>Os tipos estão em <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> e aparecem ao lado do editor. Deixe esse arquivo junto do seu script e o seu editor o verifica para você.</p>
-<h3 id="moldando-o-popup">Moldando o popup</h3>
-<p>Além de <code>pipeline</code>, um script pode declarar duas funções opcionais:</p>
+<p>Os tipos estão em <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> e aparecem ao lado do editor. Se você deixar esse arquivo junto do seu script, o seu editor passa a verificá-lo.</p>
+<h3 id="moldando-o-pop-up">Moldando o pop-up</h3>
+<p>Além de <code>pipeline</code>, o script pode declarar duas funções opcionais:</p>
 <ul>
-<li><code>controls(context)</code> retorna até 6 alternadores e seletores exibidos no painel esquerdo do popup. O estado deles fica apenas neste navegador.</li>
-<li><code>visibleProfiles(profiles, context)</code> retorna os perfis a listar, em ordem. O contexto inclui o estado dos controles, a conta da aba ativa, as sessões abertas e os nomes de perfil que podem ser abertos agora.</li>
+<li><code>controls(context)</code> retorna até 6 alternadores e seletores exibidos no painel esquerdo do pop-up. O estado deles fica só neste navegador.</li>
+<li><code>visibleProfiles(profiles, context)</code> retorna os profiles a listar, em ordem. O contexto inclui o estado dos controles, a conta da guia ativa, as sessões abertas e os nomes de profile que podem ser abertos agora.</li>
 </ul>
-<p>Cada chamada tem limite de 500 ms. Se uma função lançar um erro, retornar um valor inválido ou for lenta demais, o popup volta à lista padrão naquela abertura.</p>
+<p>Cada chamada tem limite de 500 ms. Se uma função lançar um erro, retornar um valor inválido ou demorar demais, o pop-up usa a lista padrão naquela abertura.</p>
 <pre><code class="language-js">function controls(context) {
   return [
     { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
@@ -66,9 +66,9 @@ const pipeline = [
   arw.tag(&quot;archive&quot;, /^legacy-/),
 ];
 </code></pre>
-<p>Depois disso, o popup ainda aplica a busca, os botões de tag, as tags listadas só na busca e o escopo de conta da página ativa.</p>
+<p>Depois disso, o pop-up ainda aplica a busca, os botões de tag, as tags listadas só na busca e o escopo de conta da página ativa.</p>
 <h2 id="a-configuracao-efetiva">A configuração efetiva</h2>
-<p><strong>Configuração efetiva</strong> na página de configurações mostra todos os perfis realmente em uso, depois de todas as fontes e do script: conta, role, cor, tags, de onde veio, com que frequência você o usou e se pode ser aberto agora. Um perfil que não aparece ali não é usado em lugar nenhum.</p>
+<p><strong>Configuração efetiva</strong> na página de configurações mostra todos os profiles realmente em uso, depois de todas as fontes e do script: conta, função, cor, tags, de onde veio, quantas vezes você o usou e se pode ser aberto agora. Um profile que não aparece ali não é usado em lugar nenhum.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/effective.png" alt="A configuração efetiva" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/effective.png" alt="A configuração efetiva" loading="lazy"></span></p>
 </main>
 <footer>

@@ -22,7 +22,7 @@
 <main class="page-index">
 <h1>Session Workspace for AWS</h1><p class="lead" markdown="0">Una extensión de Chrome para cambiar de rol de AWS en la AWS Console y mantener varias sesiones de la Console abiertas a la vez, cada una en su propio grupo de pestañas.</p>
 
-<p class="note" markdown="0"><strong>Solo para la multisesión de la AWS Console.</strong> La extensión abre cada rol como su propia sesión mediante el inicio de sesión multisesión de AWS, así que la multisesión debe estar activada en la AWS Console. Si está desactivada, no se puede cambiar de rol y la extensión no tiene nada que ofrecer. Consulta <a href="getting-started.html#multi-session">Primeros pasos</a>.</p>
+<p class="note" markdown="0"><strong>Solo para la multisesión de la AWS Console.</strong> La extensión abre cada rol como su propia sesión mediante la multisesión de AWS, así que la multisesión debe estar activada en la AWS Console. Si está desactivada, no se puede cambiar de rol y la extensión no tiene nada que ofrecer. Consulta <a href="getting-started.html#multi-session">Primeros pasos</a>.</p>
 
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a> <a class="button secondary" href="getting-started.html">Primeros pasos</a></p>
 
@@ -30,7 +30,7 @@
 <h2 id="resumen">Resumen</h2>
 <ul>
 <li>Carga perfiles desde IAM Identity Center, un objeto de S3, un servicio local en <code>127.0.0.1</code>, proyectos de AWS con Builder ID o una configuración pegada. Puedes pegar tal cual tu archivo de configuración compartido de AWS (<code>~/.aws/config</code>) o una configuración de AESR.</li>
-<li>Abre cada perfil como su propia sesión de la AWS Console mediante el inicio de sesión múltiple de AWS, de modo que puedes tener producción y desarrollo abiertos al mismo tiempo.</li>
+<li>Abre cada perfil como su propia sesión de la AWS Console mediante la multisesión de AWS, así que puedes tener producción y desarrollo abiertos al mismo tiempo.</li>
 <li>Sigue automáticamente las cadenas de roles de <code>source_profile</code> y reabre las sesiones caducadas cuando pulsas <strong>Reanudar este rol</strong>.</li>
 <li>Usa etiquetas, búsqueda y un script corto para controlar qué perfiles aparecen en el popup, con sus nombres y colores.</li>
 <li>Opcionalmente deja que un agente de IA redacte tu configuración y tu script; no cambia nada hasta que lo adoptas.</li>

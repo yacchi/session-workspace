@@ -21,7 +21,7 @@
 </header>
 <main class="page-providers">
 <h1 id="providers">Providers</h1>
-<p>Un provider es una fuente de perfiles. Añade uno en <strong>Providers</strong> en la página de ajustes. Todos los providers habilitados se combinan con la configuración manual y pasan por el <a href="customize.html">script</a> para producir la configuración efectiva.</p>
+<p>Un provider es una fuente de perfiles. Añade uno en <strong>Providers</strong> en la página de configuración. Todos los providers habilitados se combinan con la configuración manual y pasan por el <a href="customize.html">script</a> para producir la configuración efectiva.</p>
 <table>
 <thead>
 <tr>
@@ -37,12 +37,12 @@
 <td>Aprovecha la sesión del portal de acceso, o OIDC</td>
 </tr>
 <tr>
-<td><a href="#native-local-service">Native local service</a></td>
+<td><a href="#native-local-service">Servicio local nativo</a></td>
 <td>Un endpoint en 127.0.0.1</td>
 <td>No</td>
 </tr>
 <tr>
-<td><a href="#aws-projects-builder-id">AWS projects (Builder ID)</a></td>
+<td><a href="#aws-projects-builder-id">Proyectos de AWS (Builder ID)</a></td>
 <td>Los proyectos en los que este navegador tiene la sesión iniciada</td>
 <td>Sin token</td>
 </tr>
@@ -52,40 +52,40 @@
 <p>La extensión solo pide a Chrome un host cuando guardas o conectas un provider que lo necesita. Los hosts y para qué se usa cada uno figuran en el <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</p>
 <h2 id="iam-identity-center">IAM Identity Center</h2>
 <h3 id="configuracion">Configuración</h3>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/provider-idc.png" alt="Añadir un proveedor de IAM Identity Center" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/provider-idc.png" alt="Añadir un proveedor de IAM Identity Center" loading="lazy"></span></p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/provider-idc.png" alt="Añadir un provider de IAM Identity Center" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/provider-idc.png" alt="Añadir un provider de IAM Identity Center" loading="lazy"></span></p>
 <p>Elige <strong>IAM Identity Center</strong> como <strong>Tipo</strong> y rellena:</p>
 <ul>
 <li><strong>Nombre</strong>: el nombre que se muestra en la lista. Renombrar un provider conserva su autorización y los datos obtenidos.</li>
 <li><strong>sso-session</strong>: se elige entre las secciones <code>[sso-session …]</code> de la configuración manual. Aporta la URL de inicio (<code>sso_start_url</code>) y la región (<code>sso_region</code>). Para cambiarlas, cambia la configuración manual.</li>
-<li><strong>Método de conexión</strong>: <strong>Sesión del portal</strong> (el valor por defecto) u <strong>OIDC</strong>. Consulta más abajo.</li>
+<li><strong>Método de conexión</strong>: <strong>Sesión del portal</strong> (predeterminado) u <strong>OIDC</strong>. Consulta más abajo.</li>
 <li><strong>Orígenes de datos</strong>: <strong>API de Identity Center (cuentas y roles)</strong>, <strong>Objeto de S3</strong>, o ambos. Con ambos, el script recibe dos fuentes de este provider.</li>
 <li><strong>URI de S3</strong>: solo con <strong>Objeto de S3</strong>. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> o <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
 <li><strong>Región del bucket</strong>: solo con <strong>Objeto de S3</strong>. Si guardas con una región equivocada, la extensión te indica dónde está el bucket y no guarda.</li>
 <li><strong>Profile desde el que leer</strong>: solo con <strong>Objeto de S3</strong>. Un <code>[profile …]</code> de la configuración manual; el objeto se lee como ese perfil, así que también funciona un rol alcanzado a través de una cadena.</li>
 </ul>
 <p>En los detalles del provider, la URL de inicio es un enlace al portal de acceso de AWS.</p>
-<h3 id="portal-session-por-defecto">Portal session (por defecto)</h3>
+<h3 id="portal-session">Sesión del portal (predeterminado)</h3>
 <p>La extensión usa la sesión existente del navegador en el portal de acceso de AWS, sin registrar un cliente OIDC y sin almacenar tokens ni credenciales. Las credenciales de rol se obtienen de nuevo en cada uso.</p>
 <ul>
 <li>La URL de inicio debe tener la forma app.aws: <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. La encuentras en <code>sso_start_url</code> en <code>~/.aws/config</code> o en la consola de IAM Identity Center. Con una URL de inicio <code>awsapps.com</code>, usa OIDC.</li>
 <li><strong>Connect</strong> pide una sola vez permiso para el host del portal.</li>
-<li>Cuando una acción que inicias (Connect, hacer clic en un rol o <strong>Fetch</strong>) no encuentra una sesión del portal, el portal de acceso se abre en una ventana pequeña. Cuando inicias sesión, la ventana se cierra sola y la operación continúa.</li>
+<li>Cuando una acción que inicias (<strong>Connect</strong>, hacer clic en un rol o <strong>Fetch</strong>) no encuentra una sesión del portal, el portal de acceso se abre en una ventana pequeña. Cuando inicias sesión, la ventana se cierra sola y la operación continúa.</li>
 <li>Las actualizaciones programadas nunca abren esa ventana.</li>
-<li>La página de ajustes muestra cuánto le queda a la sesión del portal, y el popup también lo muestra cuando la sesión está a punto de caducar.</li>
-<li>Si la API propia del portal deja de responder como se espera, la página de ajustes ofrece un cambio temporal a OIDC. El cambio en cualquier sentido siempre depende de ti.</li>
+<li>La página de configuración muestra cuánto le queda a la sesión del portal, y el popup también lo muestra cuando la sesión está a punto de caducar.</li>
+<li>Si la API propia del portal deja de responder como se espera, la página de configuración ofrece un cambio temporal a OIDC. Cambiar en cualquier sentido es siempre decisión tuya.</li>
 </ul>
 <p>Con un proveedor de identidad SAML externo, el portal app.aws envía al IdP la URL ACS <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>. Si la aplicación SAML del IdP solo tiene <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code>, AWS rechaza el inicio de sesión después de que el IdP te haya autenticado. Añade la URL ACS en el lado del IdP, o usa una URL de inicio <code>awsapps.com</code> con OIDC.</p>
 <h3 id="oidc">OIDC</h3>
 <ol>
-<li>Pulsa <strong>Connect</strong> en la página de ajustes. La primera vez, Chrome pide los hosts de S3 y de IAM Identity Center y <code>http://127.0.0.1/*</code>, que recoge la redirección del inicio de sesión. Acéptalo.</li>
+<li>Pulsa <strong>Connect</strong> en la página de configuración. La primera vez, Chrome pide los hosts de S3 y de IAM Identity Center y <code>http://127.0.0.1/*</code>, que recoge la redirección del inicio de sesión. Acéptalo.</li>
 <li>El inicio de sesión de AWS se abre en una ventana pequeña. Inicia sesión y permite el acceso, o cierra la ventana para cancelar.</li>
-<li>La página de ajustes informa del resultado. Pulsa <strong>Fetch</strong>.</li>
+<li>La página de configuración informa del resultado. Pulsa <strong>Fetch</strong>.</li>
 </ol>
 <p>La extensión conserva únicamente el registro del cliente y un token de acceso que dura aproximadamente una hora, ambos en la memoria de la sesión, y nunca conserva un refresh token. Cuando el token caduca, la siguiente acción que inicies abre la ventana de aprobación. Si tu inicio de sesión de IAM Identity Center o del IdP sigue activo, la ventana se cierra sola y la acción continúa. Las actualizaciones programadas nunca abren esta ventana.</p>
 <h3 id="solucion-de-problemas">Solución de problemas</h3>
-<p><strong>Diagnósticos</strong> en la página de ajustes muestra el endpoint, el estado y la duración de cada petición, y por qué se rechazó una configuración obtenida. Para probar la cadena fuera de la extensión, usa <code>scripts/probe-identity-center.ts</code> en el <a href="https://github.com/yacchi/session-workspace">código fuente</a>.</p>
-<h2 id="native-local-service">Native local service</h2>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/provider-local.png" alt="Añadir un proveedor de servicio local nativo" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/provider-local.png" alt="Añadir un proveedor de servicio local nativo" loading="lazy"></span></p>
+<p><strong>Diagnósticos</strong> en la página de configuración muestra el endpoint, el estado y la duración de cada petición, y por qué se rechazó una configuración obtenida. Para probar la cadena fuera de la extensión, usa <code>scripts/probe-identity-center.ts</code> en el <a href="https://github.com/yacchi/session-workspace">código fuente</a>.</p>
+<h2 id="native-local-service">Servicio local nativo</h2>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/provider-local.png" alt="Añadir un provider de servicio local nativo" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/provider-local.png" alt="Añadir un provider de servicio local nativo" loading="lazy"></span></p>
 <p>Úsalo cuando tus propias herramientas (por ejemplo <code>aws sso login</code> y un pequeño servicio local) son las que gestionan la configuración.</p>
 <ol>
 <li>En <strong>Providers</strong>, elige <strong>Servicio local nativo</strong> e introduce su URL.</li>
@@ -137,8 +137,8 @@ sws_tags = prod
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 </code></pre>
 <p>Después usa <code>http://127.0.0.1:8080/config.txt</code> como URL. Nombra el archivo <code>.txt</code>: Python sirve <code>.txt</code> como <code>text/plain</code>, pero <code>.ini</code> como <code>application/octet-stream</code>, que un servicio local puede no usar.</p>
-<h2 id="aws-projects-builder-id">AWS projects (Builder ID)</h2>
-<p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/provider-projects.png" alt="Añadir un proveedor de proyectos de AWS" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/provider-projects.png" alt="Añadir un proveedor de proyectos de AWS" loading="lazy"></span></p>
+<h2 id="aws-projects-builder-id">Proyectos de AWS (Builder ID)</h2>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/provider-projects.png" alt="Añadir un provider de proyectos de AWS" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/provider-projects.png" alt="Añadir un provider de proyectos de AWS" loading="lazy"></span></p>
 <p>Convierte los proyectos de tu inicio de sesión con Builder ID en perfiles, sin escribir un INI.</p>
 <ol>
 <li>En <strong>Providers</strong>, elige <strong>Proyectos de AWS (Builder ID)</strong>.</li>

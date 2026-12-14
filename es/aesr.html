@@ -24,14 +24,14 @@
 <p>Session Workspace lee tal cual tu configuración de AWS Extend Switch Roles (AESR). Usa el mismo formato INI que el archivo de configuración compartido de AWS (<code>~/.aws/config</code>), que Session Workspace también lee.</p>
 <ol>
 <li>En las opciones de AESR, copia toda tu configuración.</li>
-<li><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Instala Session Workspace</a> y abre su página de ajustes.</li>
+<li><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Instala Session Workspace</a> y abre su página de configuración.</li>
 <li>Abre <strong>Configuración manual</strong>, pega la configuración y pulsa <strong>Activar configuración</strong>.</li>
 <li>Abre <strong>Configuración efectiva</strong> para comprobar que están todos los perfiles y que se pueden abrir.</li>
 </ol>
 <p>Las claves estándar de AESR conservan su significado: <code>aws_account_id</code>, <code>role_name</code>, <code>role_arn</code>, <code>source_profile</code>, <code>target_role_name</code>, <code>color</code>, <code>region</code>, <code>image</code> y <code>role_name_display</code>.</p>
 <h2 id="que-cambia">Qué cambia</h2>
 <ul>
-<li>Cada perfil se abre como su propia sesión de la Console mediante el inicio de sesión múltiple de AWS, de modo que varias cuentas permanecen abiertas a la vez. Las pestañas de cada sesión van en un grupo de pestañas.</li>
+<li>Cada perfil se abre como su propia sesión de la Console mediante la multisesión de AWS, así que varias cuentas siguen abiertas a la vez. Las pestañas de cada sesión van en un grupo de pestañas.</li>
 <li>Además del INI pegado, los perfiles pueden venir de <a href="providers.html">IAM Identity Center, S3, un servicio local o proyectos de AWS</a>.</li>
 <li>Las etiquetas y un script dan forma al popup. Consulta <a href="customize.html">Dar forma a la lista</a>.</li>
 <li>La sincronización es opcional: los ajustes se quedan en este dispositivo salvo que actives la sincronización de Chrome en <strong>Sincronización de la configuración</strong>.</li>

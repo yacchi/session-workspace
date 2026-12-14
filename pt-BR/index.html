@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./" aria-current="page">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html">Personalizando a lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
+  <nav class="primary"><a href="./" aria-current="page">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html">Moldando a lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Do AESR</a><a href="privacy.html">Privacidade</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../" data-lang="en">English</option><option value="../de/" data-lang="de">Deutsch</option><option value="../es/" data-lang="es">Español</option><option value="../fr/" data-lang="fr">Français</option><option value="../ja/" data-lang="ja">日本語</option><option value="../ko/" data-lang="ko">한국어</option><option value="../pt-BR/" data-lang="pt-BR" selected>Português (Brasil)</option><option value="../zh-CN/" data-lang="zh-CN">简体中文</option><option value="../zh-TW/" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -20,33 +20,33 @@
   </div>
 </header>
 <main class="page-index">
-<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">Uma extensão do Chrome para trocar de role da AWS no AWS Console e manter várias sessões do Console abertas lado a lado, cada uma em seu próprio grupo de abas.</p>
+<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">Uma extensão do Chrome para trocar de função da AWS no AWS Console e manter várias sessões do Console abertas lado a lado, cada uma em seu próprio grupo de guias.</p>
 
-<p class="note" markdown="0"><strong>Somente para a multissessão do AWS Console.</strong> A extensão abre cada role como uma sessão própria por meio do login multissessão da AWS, então a multissessão precisa estar ativada no AWS Console. Com ela desativada, nenhuma role pode ser trocada e a extensão não tem nada a oferecer. Veja <a href="getting-started.html#multi-session">Primeiros passos</a>.</p>
+<p class="note" markdown="0"><strong>Somente para a multissessão do AWS Console.</strong> A extensão abre cada função como uma sessão própria, pelo login multissessão da AWS, então a multissessão precisa estar ativada no AWS Console. Com ela desativada, nenhuma função pode ser trocada e a extensão não tem o que oferecer. Veja <a href="getting-started.html#multi-session">Primeiros passos</a>.</p>
 
-<p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a> <a class="button secondary" href="getting-started.html">Primeiros passos</a></p>
+<p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Adicionar ao Chrome</a> <a class="button secondary" href="getting-started.html">Primeiros passos</a></p>
 
-<p><span class="demo"><iframe src="../demo/popup.html?lang=pt-BR&amp;theme=system" title="Popup da extensão mostrando as roles da AWS disponíveis" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Uma cópia funcional do popup com perfis de exemplo. A busca e os botões de tag funcionam; clicar em um perfil não abre a AWS.</span></span></p>
+<p><span class="demo"><iframe src="../demo/popup.html?lang=pt-BR&amp;theme=system" title="Pop-up da extensão mostrando as funções da AWS disponíveis" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Uma cópia funcional do popup com perfis de exemplo. A busca e os botões de tag funcionam; clicar em um perfil não abre a AWS.</span></span></p>
 <h2 id="visao-geral">Visão geral</h2>
 <ul>
-<li>Carrega perfis do IAM Identity Center, de um objeto do S3, de um serviço local em <code>127.0.0.1</code>, de projetos da AWS com Builder ID ou de uma configuração colada. Você pode colar como está o arquivo de configuração compartilhado da AWS (<code>~/.aws/config</code>) ou uma configuração do AESR.</li>
-<li>Abre cada perfil como uma sessão própria do AWS Console por meio do login com várias sessões da AWS, para você manter produção e desenvolvimento abertos ao mesmo tempo.</li>
-<li>Segue automaticamente as cadeias de roles de <code>source_profile</code> e reabre as sessões expiradas quando você clica em <strong>Retomar esta função</strong>.</li>
-<li>Usa tags, busca e um script curto para controlar quais perfis aparecem no popup, com seus nomes e cores.</li>
-<li>Opcionalmente, deixa um agente de IA redigir sua configuração e seu script; nada muda até você adotar.</li>
+<li>Carrega profiles do IAM Identity Center, de um objeto do S3, de um serviço local em <code>127.0.0.1</code>, de projetos da AWS com Builder ID ou de uma configuração colada. Você pode colar sem alterações o arquivo de configuração compartilhado da AWS (<code>~/.aws/config</code>) ou uma configuração do AESR.</li>
+<li>Abre cada profile como uma sessão própria do AWS Console, pelo login multissessão da AWS, para você manter produção e desenvolvimento abertos ao mesmo tempo.</li>
+<li>Segue automaticamente as cadeias de funções de <code>source_profile</code> e reabre as sessões expiradas quando você clica em <strong>Retomar esta função</strong>.</li>
+<li>Usa tags, busca e um script curto para controlar quais profiles aparecem no pop-up, com seus nomes e cores.</li>
+<li>Opcionalmente, deixa um agente de IA escrever sua configuração e seu script. Nada muda até você adotar.</li>
 </ul>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/popup-tag.png" alt="Filtro por tag e busca" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/popup-tag.png" alt="Filtro por tag e busca" loading="lazy"></span></p>
 <h2 id="documentacao">Documentação</h2>
 <ul>
-<li><a href="getting-started.html">Primeiros passos</a>: instalar a extensão e abrir sua primeira role</li>
-<li><a href="providers.html">Providers</a>: carregar perfis do IAM Identity Center, do S3, de um serviço local ou de projetos da AWS</li>
-<li><a href="customize.html">Personalizando a lista</a>: tags, o script e os controles do popup</li>
+<li><a href="getting-started.html">Primeiros passos</a>: instalar a extensão e abrir sua primeira função</li>
+<li><a href="providers.html">Providers</a>: carregar profiles do IAM Identity Center, do S3, de um serviço local ou de projetos da AWS</li>
+<li><a href="customize.html">Moldando a lista</a>: tags, o script e os controles do pop-up</li>
 <li><a href="ai.html">Configurando com um agente de IA</a></li>
 <li><a href="aesr.html">Migrando do AESR</a></li>
 <li><a href="privacy.html">Privacidade</a></li>
 </ul>
 <h2 id="privacidade">Privacidade</h2>
-<p>A extensão não tem servidor próprio e não envia dados ao autor nem a serviços de análise ou publicidade. Ela se conecta apenas à AWS, ao bucket do S3 ou ao serviço local que você configurar e a 127.0.0.1. Credenciais de role e segredos de longa duração não são armazenados. Os detalhes estão na <a href="privacy.html">política de privacidade</a>, e o código-fonte está no <a href="https://github.com/yacchi/session-workspace">GitHub</a>.</p>
+<p>A extensão não tem servidor próprio e não envia dados ao autor nem a serviços de análise ou publicidade. Ela se conecta apenas à AWS, ao bucket do S3 ou ao serviço local que você configurar e a 127.0.0.1. Credenciais de função e segredos de longa duração não são armazenados. Os detalhes estão na <a href="privacy.html">política de privacidade</a>, e o código-fonte está no <a href="https://github.com/yacchi/session-workspace">GitHub</a>.</p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Código-fonte</a> · <a href="privacy.html">Privacidade</a></p>

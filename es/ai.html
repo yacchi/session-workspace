@@ -21,27 +21,27 @@
 </header>
 <main class="page-ai">
 <h1 id="configurar-con-un-agente-de-ia">Configurar con un agente de IA</h1>
-<p>Desde la página de ajustes puedes compartir tu configuración con una IA de dos maneras:</p>
+<p>Desde la página de configuración puedes compartir tu configuración con una IA de dos maneras:</p>
 <ul>
 <li><strong>Copiar mensaje</strong> copia un mensaje con los tipos, el script actual y la forma de tus datos de entrada. Pégalo en un chat como claude.ai y copia tú mismo la respuesta de vuelta.</li>
 <li><strong>Pedírselo a un agente de AI</strong> copia una petición para un agente de programación como Claude Code. La petición incluye un pequeño programa puente que el agente ejecuta con Node.js en tu equipo. Con él, el agente puede leer tu configuración, comprobar y previsualizar un borrador, enviar un cambio y volver a obtener los providers.</li>
 </ul>
-<p>Los cambios que envía la IA aparecen en la página de ajustes y no surten efecto hasta que los adoptes.</p>
-<h2 id="que-se-envia">Qué se envía</h2>
+<p>Los cambios que envía la IA aparecen en la página de configuración y no surten efecto hasta que los adoptes.</p>
+<h2 id="what-is-sent">Qué se envía</h2>
 <p><strong>Incluir los valores reales de la entrada</strong> decide qué llega a la IA:</p>
 <ul>
 <li><strong>Desactivado</strong>: los tipos y el número de fuentes, la forma de la configuración manual y de la efectiva, nombres de clave conocidos, el script actual tal como está escrito y tus ajustes, salvo las reglas de etiquetas, que solo se envían como recuento. No se envían nombres ni valores de perfiles.</li>
 <li><strong>Activado</strong>: también se envían los valores reales, incluidos IDs de cuenta, nombres de rol, URL de inicio y nombres de perfil.</li>
 </ul>
 <p>Todo lo que se envía se transmite al servicio de la IA.</p>
-<h2 id="let-the-ai-adopt">Let the AI adopt</h2>
-<p>Está desactivado por defecto y solo vale para la conexión actual; nunca se guarda. Mientras está activado, la IA puede adoptar sus propios cambios en la configuración manual, los ajustes, el script y, de un provider existente, su nombre, su estado de habilitación y su identidad de obtención.</p>
-<p>La IA nunca añade ni elimina un provider, cambia de dónde lee uno, ni toca el inicio de sesión, la sincronización o la sesión múltiple. Eso lo cambias tú en la página de ajustes.</p>
+<h2 id="let-the-ai-adopt">Dejar que la AI adopte</h2>
+<p>Viene desactivado y solo vale para la conexión actual; nunca se guarda. Mientras está activado, la IA puede adoptar sus propios cambios en la configuración manual, los ajustes, el script y, de un provider existente, su nombre, su estado de habilitación y su identidad de obtención.</p>
+<p>La IA nunca añade ni elimina un provider, cambia de dónde lee uno, ni toca el inicio de sesión, la sincronización o la sesión múltiple. Eso lo cambias tú en la página de configuración.</p>
 <h2 id="el-puente-local">El puente local</h2>
 <ul>
 <li>Escucha solo en 127.0.0.1 y rechaza cualquier otra cabecera Host.</li>
-<li>La petición copiada y el <code>arw-bridge.mjs</code> guardado contienen un secreto, y todo lo que lo tenga se trata como el agente. Trátalos como una contraseña.</li>
-<li>La página de ajustes envía ese secreto solo después de que el puente demuestre que tiene un segundo secreto de la misma petición.</li>
+<li>La petición copiada y el <code>arw-bridge.mjs</code> guardado contienen un secreto, y quien lo tenga puede actuar como el agente. Trátalos como una contraseña.</li>
+<li>La página de configuración envía ese secreto solo después de que el puente demuestre que tiene un segundo secreto de la misma petición.</li>
 </ul>
 </main>
 <footer>
