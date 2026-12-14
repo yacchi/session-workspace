@@ -115,6 +115,35 @@ describe("a slot held again after AWS let it go", () => {
     expect(named.record.matchedProfileName).toBe("example-profile");
   });
 
+  it("keeps what the new session confirmed when a listing gap precedes the first id", () => {
+    const registry = new AwsSessionRegistry();
+    const key = slot("named-after-gap");
+    registry.observe({ key, identity, observedAt: 1_000, sessionId: "s-old" });
+    registry.markEnded(key, 2_000);
+    registry.observe({ key, identity, observedAt: 3_000 });
+    registry.confirmTransition(
+      {
+        kind: "activation",
+        expected: { identitySlotKey: key, activationEpoch: 1 },
+      },
+      evidence("op-3", 3_100),
+      { requestedAt: 2_900, observedAt: 3_100 },
+    );
+    registry.markEnded(key, 3_500);
+
+    const named = registry.observe({
+      key,
+      identity,
+      observedAt: 4_000,
+      sessionId: "s-new",
+    });
+
+    expect(named.record.sessionId).toBe("s-new");
+    expect(named.record.status).toBe("active");
+    expect(named.record.matchConfidence).toBe("confirmed");
+    expect(named.record.matchedProfileName).toBe("example-profile");
+  });
+
   it("is not fenced when AWS names it what it named before", () => {
     const registry = new AwsSessionRegistry();
     const key = slot("named");

@@ -623,7 +623,7 @@ export const judgeContinuity = (
       : null;
   if (observed.replaced) return { kind: "known-new", consumed: crossed };
   if (crossed === null) return { kind: "known-same", consumed: null };
-  return held.sessionId !== null && observed.sessionId !== null
+  return observed.sessionId !== null
     ? { kind: "known-same", consumed: crossed }
     : { kind: "continuity-unknown", consumed: crossed };
 };
