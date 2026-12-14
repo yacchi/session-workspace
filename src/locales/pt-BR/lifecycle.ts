@@ -14,7 +14,7 @@ export const lifecycleCopyPtBR: LifecycleCopy = {
   expired: "Expirada",
   inactive: "Inativa",
   manual:
-    "Use a Source configurada para concluir manualmente o Switch Role da AWS; depois volte à guia original e recarregue-a.",
+    "Use a fonte configurada para concluir manualmente o Alternar função da AWS; depois volte à guia original e recarregue-a.",
   different:
     "A AWS recuperou a função em outra posição de sessão. Confirme novamente para abrir a página preservada nessa posição verificada.",
   acting: {

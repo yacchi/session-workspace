@@ -18,7 +18,7 @@ export const hostAccessCopyKo: HostAccessCopy = {
       "Console에서의 역할 전환, 세션 목록 읽기, Console 탭에서 동작하는 기능",
     signin: "Console 로그인(federation)과 로그인 페이지",
     sessionChooser: "멀티 세션의 세션 선택 페이지",
-    switchRole: "Switch Role 페이지",
+    switchRole: "역할 전환 페이지",
     s3Object: "설정 파일 가져오기(S3)",
     s3RegionProbe:
       "이전 버전에서 버킷의 리전을 찾는 데 사용했으며, 지금은 사용하지 않음",

@@ -1,16 +1,16 @@
 import type { ConfigurationCopy } from "../en/configuration";
 
 export const configurationCopyPtBR: ConfigurationCopy = {
-  renewBeforeMinutesLabel: "Minutos antes do vencimento para renovar",
+  renewBeforeMinutesLabel: "Minutos antes da expiração para renovar",
   renewBeforeMinutesHelp:
     "A AWS decide por quanto tempo uma sessão dura. Aqui você define com quanto tempo de antecedência do fim ela é renovada.",
   renewalNoticeSecondsLabel: "Segundos de exibição",
   renewalNoticeSecondsHelp: "Zero mantém o aviso até ser dispensado.",
-  autoRefreshLabel: "Intervalo do Fetch automático",
+  autoRefreshLabel: "Intervalo da busca automática",
   autoRefreshHelp:
-    "Quão desatualizada a configuração pode ficar, para todos os Providers.",
+    "Quão desatualizada a configuração pode ficar, para todos os providers.",
   autoRefreshDetail:
-    "A busca em si acontece quando a extensão está prestes a ser usada — uma guia do AWS Console sendo aberta, o pop-up sendo aberto, a página de configurações sendo aberta — e somente para um Provider atrasado. Nada é buscado enquanto ninguém a usa.",
+    "A busca em si acontece quando a extensão está prestes a ser usada — uma guia do AWS Console sendo aberta, o pop-up sendo aberto, a página de configurações sendo aberta — e somente para um provider atrasado. Nada é buscado enquanto ninguém a usa.",
   autoRefreshNames: {
     "0": "Desativado",
     "15": "15 minutos",
@@ -19,24 +19,24 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     "1440": "24 horas",
   },
   effectiveIntro:
-    "Os Profiles realmente em uso: cada Provider ativado e a configuração manual, passados pelo script. Um Profile que não aparece aqui não é usado em lugar nenhum.",
+    "Os perfis realmente em uso: cada provider ativado e a configuração manual, passados pelo script. Um perfil que não aparece aqui não é usado em lugar nenhum.",
   effectiveRefresh: "Atualizar",
   effectiveEmpty:
-    "Nenhuma configuração está ativa ainda. Faça o Fetch de um Provider ou ative a configuração manual.",
+    "Nenhuma configuração está ativa ainda. Busque dados de um provider ou ative a configuração manual.",
   effectiveRevision: (revision: string) =>
     `Revisão da configuração ${revision}`,
   effectiveSummary: (usable: string, total: string) =>
-    `Alternáveis: ${usable} de ${total} Profiles`,
+    `${usable} de ${total} perfis alternáveis`,
   effectiveNotSwitchable:
-    "Nenhum Profile alternável e utilizável: não é possível trocar de função com esta configuração.",
-  effectiveFilter: "Filtrar Profiles",
+    "Nenhum perfil alternável utilizável: não é possível alternar para nenhum perfil com esta configuração.",
+  effectiveFilter: "Filtrar perfis",
   effectiveColumnsSummary: "Colunas exibidas",
   effectiveFilterHelp:
-    "Compara com o nome do Profile, a conta, a função, a origem e as tags. Separe as palavras com espaços para exigir todas elas.",
-  effectiveFilterEmpty: "Nenhum Profile corresponde ao filtro.",
+    "Compara com o nome do perfil, a conta, a função, a origem e as tags. Separe as palavras com espaços para exigir todas elas.",
+  effectiveFilterEmpty: "Nenhum perfil corresponde ao filtro.",
   effectiveNoProfiles:
-    "O script não deixou nenhum Profile. Verifique o que foi buscado ou a filtragem feita pelo script.",
-  columnProfile: "Profile",
+    "O script não deixou nenhum perfil. Verifique o que foi buscado ou a filtragem feita pelo script.",
+  columnProfile: "Perfil",
   columnDisplay: "Nome de exibição",
   columnAccountRole: "Conta / função",
   columnAccountName: "Nome da conta",
@@ -45,23 +45,23 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   columnOrigin: "Origem",
   columnRenew: "Renovação automática",
   columnUses: "Usos",
-  columnUsesHelp: "Número de trocas feitas pelo pop-up neste dispositivo",
+  columnUsesHelp: "Número de alternâncias feitas pelo pop-up neste dispositivo",
   columnUsable: "Utilizável",
   effectiveOriginManual: "Configuração manual",
   effectiveOriginDerived: "Gerado pelo script",
-  effectiveOriginMultiple: (names: string) => `Vários Providers: ${names}`,
+  effectiveOriginMultiple: (names: string) => `Vários providers: ${names}`,
   effectiveOriginUnknown: (id: string) => `Provider desconhecido (${id})`,
   effectiveRenewOn: "Ativada",
   effectiveRenewOff: "Desativada",
   effectiveUsable: "Utilizável",
   effectiveUnusable: "Não utilizável",
-  effectiveBase: "Profile base (não é alvo de troca)",
+  effectiveBase: "Perfil base (não é alvo de alternância)",
   effectiveSortBy: (column: string) => `Ordenar por ${column}`,
   effectiveResizeColumn: (column: string) => `Largura da coluna ${column}`,
   effectiveResetWidths: "Restaurar a largura automática das colunas",
   effectiveShowAll: (shown: string, total: string) =>
     `Exibindo ${shown}. Mostrar todos os ${total}`,
-  effectiveNoColor: "Nenhuma color definida",
+  effectiveNoColor: "Nenhuma cor definida",
   effectiveColorOwn: "próprio",
   effectiveFromTag: (tag: string) => `da tag ${tag}`,
   effectivePriority: (value: string, tag: string | null) =>
@@ -71,12 +71,12 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   effectiveNoAccountName: "Sem nome de conta",
   effectiveNoDisplayName: "Sem nome de exibição",
   effectiveSourceProfile: (name: string) => `source_profile: ${name}`,
-  effectiveDiagnosticsTitle: "Diagnósticos não ligados a um Profile",
+  effectiveDiagnosticsTitle: "Diagnósticos não ligados a um perfil",
   effectiveFailed: "Não foi possível ler a configuração efetiva.",
   scriptSavedWithProvider:
-    "JavaScript que transforma o que foi buscado — e o que você digitou — em Profiles de troca de função, e também define a operação do pop-up e a lista que ele mostra. A conversão fica com o pipeline: todo o conteúdo passa por ele, então as cores, os filtros e os nomes de exibição são todos definidos ali. Os controls e o visibleProfiles opcionais escolhem os controles do pop-up e os Profiles que ele lista. O script pertence à definição do Provider e é compartilhado por todos os Providers, nunca mantido por Provider. Um padrão é instalado para você.",
+    "JavaScript que transforma o que foi buscado — e o que você digitou — em perfis de alternância de função, e também define o comportamento do pop-up e a lista que ele mostra. A conversão fica com o pipeline: todo o conteúdo passa por ele, então as cores, os filtros e os nomes de exibição são todos definidos ali. Os itens opcionais controls e visibleProfiles escolhem os controles do pop-up e os perfis que ele lista. O script pertence à definição do provider e é compartilhado por todos os providers, nunca mantido por provider. Um script padrão já vem instalado.",
   manualHelp:
-    "Cole um INI e ative-o. Um INI em formato AESR pode ser colado como está. Isto não é um dos Providers: fica ao lado deles e está sempre disponível. Tudo o que você colar aqui passa pelo script junto com cada Provider ativado e participa da configuração efetiva.",
+    "Cole um INI e ative-o. Um INI em formato AESR pode ser colado como está. Isto não é um dos providers: fica ao lado deles e está sempre disponível. Tudo o que você colar aqui passa pelo script junto com cada provider ativado e participa da configuração efetiva.",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "Ativar configuração",
@@ -85,13 +85,13 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   manualActivated: "Configuração ativada.",
   manualRejected: "A configuração foi rejeitada.",
   manualNoUsableProfile:
-    "Não há Profile para ativar. Uma seção [sso-session] sozinha não pode ser ativada; adicione uma seção [profile …] que a use.",
+    "Não há perfil para ativar. Uma seção [sso-session] sozinha não pode ser ativada; adicione uma seção [profile …] que a use.",
   manualFailed: "Falha ao ativar a configuração.",
   fieldInvalid: (label: string) => `O valor de ${label} é inválido.`,
   originsRevoked:
-    "Você está conectado, mas esta conexão não tem permissão para acessar a AWS. Clique em Connect para permitir novamente.",
+    "Você está conectado, mas esta conexão não tem permissão para acessar a AWS. Clique em Conectar para permitir novamente.",
   notConnectedYet:
-    "Ainda não conectado. Clicar em Connect pede permissão para acessar a AWS e para o login.",
+    "Ainda não conectado. Clicar em Conectar pede permissão para acessar a AWS e para o login.",
   diagnosticsTitle: "Diagnósticos",
   diagnosticsClear: "Limpar diagnósticos",
   diagnosticsRefresh: "Atualizar diagnósticos",
@@ -106,7 +106,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   storageIntro:
     "Escolha se a configuração fica somente neste navegador ou acompanha você nas suas outras máquinas pelo Chrome sync. A escolha pertence a este perfil do Chrome e nunca é sincronizada.",
   storageSynced:
-    "Sincronizado: definições dos Providers, configurações de exibição, a configuração manual (INI) e o script.",
+    "Sincronizado: definições dos providers, configurações de exibição, a configuração manual (INI) e o script.",
   storageNotSynced:
     "Nunca sincronizado: o estado de autorização (o token de acesso, o segredo do cliente OIDC, as credenciais temporárias da AWS), os diagnósticos, o registro de sessões, as transições pendentes, o estado da renovação automática, a posição da janela de aprovação, a seção das configurações aberta por último nesta página e a configuração buscada do S3 (ela é buscada de novo a partir da sua definição).",
   storageMode: "Local de armazenamento",
@@ -131,7 +131,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   storageItemNames: {
     "configuration.manualIni": "Configuração manual (INI)",
     "configuration.script": "Script",
-    "configuration.provider.settings": "Definições dos Providers",
+    "configuration.provider.settings": "Definições dos providers",
     "settings.ui": "Configurações de exibição",
   },
   storageStateNames: {
@@ -152,7 +152,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   storageRemoteChanged:
     "A configuração foi alterada em outra máquina; esta página foi atualizada.",
   storageLocalTitle: "Mantido somente nesta máquina",
-  storageLocalSource: "Dados de Source buscados",
+  storageLocalSource: "Dados de fonte buscados",
   storageLocalCache: "Configuração gerada pelo script (cache)",
   storageLastRun: (when: string) => `Última execução do script: ${when}`,
   storageNeverRun: "O script ainda não foi executado.",
@@ -164,7 +164,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   scriptUnsaved:
     "Alterações não salvas. Nada aqui é executado até você salvar.",
   scriptSaveNeedsTrial:
-    "Execute primeiro “Testar sem salvar”. Um script só é instalado depois de mostrar que funciona com as suas Sources reais.",
+    "Execute primeiro “Testar sem salvar”. Um script só é instalado depois de mostrar que funciona com as suas fontes reais.",
   scriptRestoreDefault: "Restaurar o padrão",
   scriptRestoreDefaultHelp:
     "Descarta suas edições e restaura o script que a extensão traz.",
@@ -172,32 +172,32 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   scriptIsDefault: "Este ainda é o script padrão.",
   scriptTypesTitle: "Referência de tipos",
   scriptTypesHelp:
-    "As Sources que o seu script recebe e os Profiles que ele devolve. Este é o arquivo que a extensão traz, sem alterações, então uma cópia dele ao lado do seu script dá ao seu editor os mesmos tipos.",
+    "As fontes que o seu script recebe e os perfis que ele devolve. Este é o arquivo que a extensão traz, sem alterações, então uma cópia dele ao lado do seu script dá ao seu editor os mesmos tipos.",
   scriptTypesFile: (path: string) => `Incluído como ${path}`,
-  assistantEntry: "Escrever com AI",
+  assistantEntry: "Escrever com IA",
   assistantTarget: (name: string) => `Pedido sobre: ${name}`,
   aiMessageHelp:
-    "Ao clicar em “Perguntar a um agente de AI”, é copiado um pedido para você colar no agente, e esta página responde às perguntas do agente. O agente lê as configurações atuais e pergunta a você o que deseja, com exemplos concretos; responda a ele aqui. O agente pode verificar e testar as configurações manuais e os scripts propostos com a sua entrada real, mostrar o que propõe e buscar os Providers de novo. Somente enquanto “Deixar a AI adotar” estiver ativado ele também pode adotar as próprias propostas; caso contrário, uma proposta nunca é salva nem ativada até que você mesmo a adote. “Copiar mensagem” monta uma mensagem com os tipos, o script atual e o formato da entrada anexados, para uma AI como o Claude Code ou o claude.ai.",
+    "Ao clicar em “Perguntar a um agente de IA”, é copiado um pedido para você colar no agente, e esta página responde às perguntas do agente. O agente lê as configurações atuais e pergunta a você o que deseja, com exemplos concretos; responda a ele lá. O agente pode verificar e testar as configurações manuais e os scripts propostos com a sua entrada real, mostrar o que propõe e buscar os providers de novo. Somente enquanto “Deixar a IA adotar” estiver ativado ele também pode adotar as próprias propostas; caso contrário, uma proposta nunca é salva nem ativada até que você mesmo a adote. “Copiar mensagem” monta uma mensagem com os tipos, o script atual e o formato da entrada anexados, para uma IA como o Claude Code ou o claude.ai.",
   aiMessageIncludeValues: "Incluir os valores reais da entrada",
   aiMessageValuesOff:
-    "São incluídos somente os tipos e as quantidades das Sources, e o formato e as quantidades da configuração manual e da configuração efetiva. Os nomes de chaves entram apenas para chaves conhecidas (as chaves de configuração da AWS e as chaves desta extensão); as demais chaves são contadas sem o nome. Nomes e valores de Profiles, os detalhes de uma falha de prévia e o texto dos diagnósticos não entram. Os resultados das prévias e o contexto que o agente recebe seguem a mesma regra. O script atual entra como foi escrito. A mensagem copiada e o que o agente recebe vão para o serviço externo em que você colar esses dados.",
+    "São incluídos somente os tipos e as quantidades das fontes, e o formato e as quantidades da configuração manual e da configuração efetiva. Os nomes de chaves entram apenas para chaves conhecidas (as chaves de configuração da AWS e as chaves desta extensão); as demais chaves são contadas sem o nome. Nomes e valores de perfis, os detalhes de uma falha de prévia e o texto dos diagnósticos não entram. Os resultados das prévias e o contexto que o agente recebe seguem a mesma regra. O script atual entra como foi escrito. A mensagem copiada e o que o agente recebe vão para o serviço externo em que você colar esses dados.",
   aiMessageValuesOn:
-    "IDs de conta, nomes de função, start URLs, nomes de Profiles e o texto da configuração manual, com seus valores reais, entram na mensagem e nos resultados que o agente recebe. A mensagem copiada e esses resultados vão para o serviço externo em que você colar esses dados.",
+    "Valores reais, como IDs de conta, nomes de função, URLs de início e nomes de perfis, além do texto da configuração manual, entram na mensagem e nos resultados que o agente recebe. A mensagem copiada e esses resultados vão para o serviço externo em que você colar esses dados.",
   aiMessageCopy: "Copiar mensagem",
   aiMessageCopied: "Mensagem copiada.",
   aiMessageCopyFailed: "Não foi possível copiar a mensagem.",
-  aiAgentButton: "Perguntar a um agente de AI",
+  aiAgentButton: "Perguntar a um agente de IA",
   aiAgentStop: "Parar",
   aiAgentWaiting:
-    "Aguardando: o pedido foi copiado. Cole-o em um agente de AI. (Falhas de conexão no console antes de a AI iniciar a bridge (serve) são normais.)",
+    "Aguardando: o pedido foi copiado. Cole-o em um agente de IA. (Falhas de conexão no console antes de a IA iniciar a bridge (serve) são normais.)",
   aiAgentConnected: (kind: string) => `Conectado. Último pedido: ${kind}.`,
   aiAgentIdle:
-    "A conexão com a bridge (serve) foi perdida. Peça à AI que verifique se o serve está em execução e que o inicie de novo, se tiver parado.",
+    "A conexão com a bridge (serve) foi perdida. Peça à IA que verifique se o serve está em execução e que o inicie de novo, se tiver parado.",
   aiAgentKinds: {
     context: "leitura do contexto",
     inspect: "uma inspeção da entrada",
     preview: "uma execução de prévia",
-    refresh: "uma nova busca de Provider",
+    refresh: "uma nova busca de provider",
     apply: "uma adoção",
   },
   aiAgentStopped: "Parado.",
@@ -209,12 +209,12 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   aiAgentReloaded:
     "A página foi recarregada, então agora ela não está escutando. Clique em “Retomar escuta” para continuar com o mesmo pedido; não há um novo pedido para colar.",
   aiAgentRefused:
-    "O programa que respondeu na porta recusou esta página ou não pôde comprovar que é a bridge deste pedido. Pode ser a bridge de um pedido antigo ou outro programa. Entregue à AI o novo pedido ou confirme que o pedido que ela está usando é o mais recente.",
+    "O programa que respondeu na porta recusou esta página ou não pôde comprovar que é a bridge deste pedido. Pode ser a bridge de um pedido antigo ou outro programa. Entregue à IA o novo pedido ou confirme que o pedido que ela está usando é o mais recente.",
   aiAgentCopyFailed:
     "Não foi possível copiar o pedido, então nenhum agente está escutando.",
-  aiAgentPendingTitle: "Uma proposta da AI (ainda não adotada)",
+  aiAgentPendingTitle: "Uma proposta da IA (ainda não adotada)",
   aiAgentPendingNote:
-    "Adotar ativa a configuração manual, salva as configurações e os Providers e salva o script, pelas mesmas verificações de quando você os salva. Adotar um Provider pode pedir permissão para acessar a Source dele. Adotar tudo faz primeiro a configuração manual, depois as configurações, os Providers e o script.",
+    "Adotar ativa a configuração manual, salva as configurações e os providers e salva o script, passando pelas mesmas verificações de quando você os salva. Adotar um provider pode pedir permissão para acessar a fonte dele. Adotar tudo faz primeiro a configuração manual, depois as configurações, os providers e o script.",
   aiProposalItems: {
     manualIni: "Configuração manual",
     settings: "Configurações",
@@ -226,9 +226,9 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   aiPlanDiff: (item: string) =>
     `${item}: diferenças em relação aos valores atuais (+ adicionado, ~ alterado, - removido)`,
   aiSettingsNone: "Nenhuma configuração mudaria.",
-  aiProvidersNone: "Nenhum Provider é adicionado, removido ou alterado.",
+  aiProvidersNone: "Nenhum provider é adicionado, removido ou alterado.",
   aiProvidersEffect:
-    "A configuração efetiva não muda até que os Providers sejam buscados de novo depois da adoção. Adotar não busca nada.",
+    "A configuração efetiva não muda até que os providers sejam buscados de novo depois da adoção. Adotar não busca nada.",
   aiPlanFailed: (code: string) => `Não passou nas verificações: ${code}`,
   aiPlanUnavailable:
     "Não foi possível calcular a diferença em relação aos valores atuais.",
@@ -238,13 +238,13 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     before: { profileCount: number; usableCount: number },
     after: { profileCount: number; usableCount: number },
   ) =>
-    `Profiles ${before.profileCount} → ${after.profileCount} (utilizáveis ${before.usableCount} → ${after.usableCount})`,
-  aiEffectiveNone: "Nenhum Profile é adicionado, removido ou alterado.",
+    `Perfis ${before.profileCount} → ${after.profileCount} (utilizáveis ${before.usableCount} → ${after.usableCount})`,
+  aiEffectiveNone: "Nenhum perfil é adicionado, removido ou alterado.",
   aiEffectiveUnavailable: "Não foi possível calcular a mudança.",
   aiAdoptItem: {
     manualIni: "Adotar a configuração manual",
     settings: "Adotar as configurações",
-    providers: "Adotar os Providers",
+    providers: "Adotar os providers",
     script: "Adotar o script",
   },
   aiAdoptAll: "Adotar ambos",
@@ -256,22 +256,22 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     `A adoção de ${item} foi ignorada, porque a configuração manual não pôde ser adotada.`,
   aiAgentDiscard: "Descartar",
   aiSignInRequest: (name: string) =>
-    `A AI está aguardando você fazer login em “${name}” para buscar de novo.`,
+    `A IA está aguardando você fazer login em “${name}” para buscar de novo.`,
   aiSignInButton: "Fazer login",
-  aiDelegateLabel: "Deixar a AI adotar",
+  aiDelegateLabel: "Deixar a IA adotar",
   aiDelegateNote:
-    "Enquanto isto estiver ativado, a AI pode adotar propostas sem me perguntar. Um Provider que precise de uma permissão que eu não concedi fica pendente. Adicionar um Provider, excluir um e alterar de onde um Provider lê (o tipo, as Sources, a localização no S3, a implantação do IAM Identity Center ou o endpoint) nunca são adotados pela AI; ficam pendentes até que eu os adote. Ele é desativado quando a conexão termina ou cai, e não é salvo.",
-  aiAgentActed: (message: string) => `Feito pela AI: ${message}`,
+    "Enquanto isto estiver ativado, a IA pode adotar propostas sem me perguntar. Um provider que precise de uma permissão que eu não concedi fica pendente. Adicionar um provider, excluir um e alterar de onde um provider lê (o tipo, as fontes, a localização no S3, a implantação do IAM Identity Center ou o endpoint) nunca são adotados pela IA; ficam pendentes até que eu os adote. Esta opção é desativada quando a conexão termina ou cai, e não é salva.",
+  aiAgentActed: (message: string) => `Feito pela IA: ${message}`,
   aiAdoptHeld: (item: string) =>
-    `Como ${item} precisa de um acesso que você ainda não concedeu, a adoção ficou pendente. Clique em “Adotar os Providers” para continuar.`,
+    `${item}: é necessário um acesso que você ainda não concedeu, então a adoção ficou pendente. Clique em “Adotar os providers” para continuar.`,
   aiAdoptNeedsConfirmation: (item: string) =>
-    `${item}: adicionar, excluir ou alterar de onde um Provider lê exige a sua própria adoção, então a adoção ficou pendente. Clique em “Adotar os Providers” para continuar.`,
+    `${item}: adicionar, excluir ou alterar de onde um provider lê exige a sua própria adoção, então a adoção ficou pendente. Clique em “Adotar os providers” para continuar.`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
-    `A AI buscou os Providers de novo (${succeeded} de ${total} tiveram sucesso).`,
+    `A IA buscou os providers de novo (${succeeded} de ${total} tiveram sucesso).`,
   previewRun: "Testar sem salvar",
-  previewResultsTitle: "Resultado da execução de teste",
+  previewResultsTitle: "Execução de teste",
   previewNoProfiles:
-    "Esta execução não gerou nenhum Profile. Verifique a filtragem do script ou o que as Sources realmente contêm.",
+    "Esta execução não gerou nenhum perfil. Verifique a filtragem do script ou o que as fontes realmente contêm.",
   previewRunning: "Executando a prévia…",
   previewNotSaved:
     "Isto é uma prévia. O script não foi instalado, e a configuração ativa, o cache e o estado da busca não foram alterados.",
@@ -280,7 +280,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   previewReason: (code: string, reason: string) => `${code} — ${reason}`,
   previewDetail: (detail: string) => `Informado pelo sandbox: ${detail}`,
   previewNoDetail: "O sandbox não informou nada além do código.",
-  previewSources: (names: string) => `Sources usadas: ${names}`,
+  previewSources: (names: string) => `Fontes usadas: ${names}`,
   scriptFailureNames: {
     EXPLICIT_ACTION_REQUIRED: "É necessária uma ação explícita do usuário.",
     SCRIPT_SYNTAX_INVALID:
@@ -293,31 +293,30 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     SCRIPT_NONDETERMINISTIC:
       "A mesma entrada produziu dois resultados diferentes; um script precisa ser reproduzível.",
     SCRIPT_TIMEOUT:
-      "A execução ultrapassou o limite de dois segundos e foi interrompida. Procure um laço infinito ou um trabalho pesado.",
+      "A execução ultrapassou o limite de dois segundos e foi interrompida. Procure um loop infinito ou processamento pesado.",
     SCRIPT_SANDBOX_UNAVAILABLE:
       "O sandbox não pôde ser preparado, então a execução nunca começou.",
     SCRIPT_HOST_UNAVAILABLE:
       "Não foi possível preparar uma página para executar o script, então a execução nunca começou.",
-    SCRIPT_MESSAGE_INVALID:
-      "A troca de mensagens com o sandbox não era válida.",
+    SCRIPT_MESSAGE_INVALID: "A comunicação com o sandbox não era válida.",
     SCRIPT_CONTRACT_MISMATCH:
-      "O primeiro argumento é a coleção de Sources; leia sources[i].text.",
+      "O primeiro argumento é a coleção de fontes; leia sources[i].text.",
     SCRIPT_SAMPLE_FAILED: "A execução com a entrada de exemplo falhou.",
     SCRIPT_RESULT_INVALID:
       "O script lançou uma exceção, ou o resultado não pôde ser lido como uma configuração.",
     CONFIGURATION_CHANGED: "A configuração ativa mudou durante a execução.",
     CONFIRMATION_REQUIRED: "É necessária uma confirmação.",
     SCRIPT_SOURCE_MISSING:
-      "Esta máquina ainda não tem dados buscados. Faça o Fetch de um Provider primeiro.",
+      "Esta máquina ainda não tem dados buscados. Busque dados de um provider primeiro.",
   } as Record<string, string>,
-  save: "Salvar Provider",
-  connect: "Connect",
+  save: "Salvar provider",
+  connect: "Conectar",
   reconnect: "Reconectar",
-  fetch: "Fetch",
-  disconnect: "Disconnect",
+  fetch: "Buscar / atualizar",
+  disconnect: "Desconectar",
   retryStatus: "Tentar novamente",
   script: "Script",
-  preview: "Prévia da amostra sanitizada",
+  preview: "Pré-visualizar amostra sanitizada",
   confirm: "Confirmar e salvar",
   loading: "Processando…",
   success: "Concluído.",
@@ -326,10 +325,10 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   failure: "A operação falhou.",
   portalFailures: {
     PORTAL_SIGN_IN_TIMEOUT:
-      "Não foi possível confirmar o login no AWS access portal. Faça login e clique de novo.",
+      "Não foi possível confirmar o login no portal de acesso da AWS. Faça login e clique de novo.",
     PORTAL_WINDOW_REFUSED:
-      "Não foi possível abrir a janela do AWS access portal.",
+      "Não foi possível abrir a janela do portal de acesso da AWS.",
     PORTAL_API_BROKEN:
-      "A API do AWS access portal devolveu uma resposta diferente da esperada (possivelmente uma mudança no lado da AWS). Você pode alternar temporariamente para o método OIDC na página de configurações.",
+      "A API do portal de acesso da AWS devolveu uma resposta diferente da esperada (possivelmente uma mudança no lado da AWS). Você pode alternar temporariamente para o método OIDC na página de configurações.",
   },
 };

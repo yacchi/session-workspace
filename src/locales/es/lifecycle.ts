@@ -14,7 +14,7 @@ export const lifecycleCopyEs: LifecycleCopy = {
   expired: "Caducado",
   inactive: "Inactivo",
   manual:
-    "Completa manualmente AWS Switch Role con la Source configurada; luego vuelve a la pestaña original y recárgala.",
+    "Completa manualmente el cambio de rol de AWS con la Source configurada; luego vuelve a la pestaña original y recárgala.",
   different:
     "AWS recuperó el rol en una ranura de sesión distinta. Confírmalo de nuevo para abrir la página conservada en esa ranura verificada.",
   acting: {
@@ -43,7 +43,7 @@ export const lifecycleCopyEs: LifecycleCopy = {
   actingRetry: "Puedes volver a ejecutarlo.",
   actingNoRetry: "Esa acción ya no está disponible.",
   issueDeclineReason: {
-    ISSUE_SIGN_IN_REQUIRED: "Hay que volver a conectar Identity Center.",
+    ISSUE_SIGN_IN_REQUIRED: "Hay que volver a conectar con Identity Center.",
     ISSUE_NOT_ISSUABLE: "Este rol no se puede abrir mediante emisión.",
     ISSUE_SESSION_LIMIT: "AWS ya tiene tantas sesiones como permite.",
     ISSUE_UNREACHABLE: "AWS o Identity Center no respondieron.",

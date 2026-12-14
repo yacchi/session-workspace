@@ -3,7 +3,7 @@ import type { ApprovalNoticeCopy } from "../../application/approval-notice-view"
 export const approvalNoticeCopyKo: ApprovalNoticeCopy = {
   heading: "계속하려면 AWS에 로그인하세요",
   pressed: "누른 작업",
-  profile: "Profile",
+  profile: "프로필",
   role: "역할",
   account: "계정",
   reasons: {

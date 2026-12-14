@@ -14,7 +14,7 @@ export const lifecycleCopyKo: LifecycleCopy = {
   expired: "만료됨",
   inactive: "비활성",
   manual:
-    "설정된 Source에서 AWS Switch Role을 수동으로 완료한 후 원래 탭으로 돌아가 새로 고치세요.",
+    "설정된 소스에서 AWS 역할 전환을 수동으로 완료한 후 원래 탭으로 돌아가 새로 고치세요.",
   different:
     "AWS가 다른 세션 슬롯에서 역할을 복구했습니다. 다시 확인하면 보존된 페이지를 그 검증된 슬롯에서 엽니다.",
   acting: {
@@ -27,12 +27,12 @@ export const lifecycleCopyKo: LifecycleCopy = {
       failed: "로그아웃할 수 없습니다.",
     },
     resume: {
-      pending: "세션을 되돌리는 중…",
+      pending: "세션을 복구하는 중…",
       "awaiting-sign-in":
-        "세션을 되돌리려면 Identity Center 로그인이 필요합니다. 열린 창에서 승인하면 계속됩니다.",
-      completed: "세션을 되돌렸습니다.",
+        "세션을 복구하려면 Identity Center 로그인이 필요합니다. 열린 창에서 승인하면 계속됩니다.",
+      completed: "세션을 복구했습니다.",
       "handed-off": "AWS에 넘겼습니다. 열린 페이지에서 계속하세요.",
-      failed: "세션을 되돌릴 수 없습니다.",
+      failed: "세션을 복구할 수 없습니다.",
     },
   } satisfies Record<
     "signOut" | "resume",
@@ -46,7 +46,7 @@ export const lifecycleCopyKo: LifecycleCopy = {
     ISSUE_SESSION_LIMIT: "AWS가 허용하는 세션 수에 이미 도달했습니다.",
     ISSUE_UNREACHABLE: "AWS 또는 Identity Center가 응답하지 않았습니다.",
   } satisfies Record<Exclude<IssueDeclineCode, "ISSUE_DECLINED">, string>,
-  issueDeclineSettingsHint: "자세한 내용은 설정 페이지를 여세요.",
+  issueDeclineSettingsHint: "자세한 내용은 설정 페이지에서 확인하세요.",
   signOut: "역할 로그아웃",
   reactivate: "역할 다시 활성화",
   returnToWorking: "작업 중인 역할로 돌아가기",

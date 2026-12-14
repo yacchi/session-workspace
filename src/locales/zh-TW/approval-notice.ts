@@ -2,8 +2,8 @@ import type { ApprovalNoticeCopy } from "../../application/approval-notice-view"
 
 export const approvalNoticeCopyZhTW: ApprovalNoticeCopy = {
   heading: "需要登入 AWS 才能繼續",
-  pressed: "您按下的操作",
-  profile: "Profile",
+  pressed: "您點選的項目",
+  profile: "設定檔",
   role: "角色",
   account: "帳戶",
   reasons: {

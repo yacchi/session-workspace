@@ -20,5 +20,5 @@ export const resumePromptCopyDe: ResumePromptCopy = {
   usePopup:
     "Konnte nicht fortgesetzt werden. Verwenden Sie stattdessen das Popup der Erweiterung.",
   stale:
-    "Die Erweiterung wurde aktualisiert. Setzen Sie über das Popup der Erweiterung fort.",
+    "Die Erweiterung wurde aktualisiert. Setzen Sie die Sitzung über das Popup der Erweiterung fort.",
 };

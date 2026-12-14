@@ -14,12 +14,11 @@ export const hostAccessCopyZhTW: HostAccessCopy = {
   none: "無",
   unreadable: "無法讀取已授予的存取權限。",
   purpose: {
-    console:
-      "在 Console 切換角色、讀取工作階段清單，以及在 Console 分頁上運作的功能",
-    signin: "登入 Console（federation）與登入頁面",
-    sessionChooser: "多重工作階段的工作階段選擇頁面",
-    switchRole: "Switch Role 頁面",
-    s3Object: "取得設定檔（S3）",
+    console: "在主控台切換角色、讀取工作階段清單，以及在主控台分頁上運作的功能",
+    signin: "登入主控台（聯合身分）與登入頁面",
+    sessionChooser: "多工作階段的工作階段選擇頁面",
+    switchRole: "切換角色頁面",
+    s3Object: "取得設定的檔案（S3）",
     s3RegionProbe: "舊版用來查詢儲存貯體所在的區域；現已不再使用",
     sts: "角色鏈的 AssumeRole（STS）",
     stsGlobal: "無法連線到區域 STS 時的備援（全域 STS）",

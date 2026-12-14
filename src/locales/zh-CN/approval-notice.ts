@@ -3,7 +3,7 @@ import type { ApprovalNoticeCopy } from "../../application/approval-notice-view"
 export const approvalNoticeCopyZhCN: ApprovalNoticeCopy = {
   heading: "登录 AWS 以继续",
   pressed: "您执行的操作",
-  profile: "Profile",
+  profile: "配置文件",
   role: "角色",
   account: "账号",
   reasons: {

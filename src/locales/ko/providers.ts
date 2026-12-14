@@ -2,7 +2,7 @@ import type { ProvidersCopy } from "../en/providers";
 
 export const providersCopyKo: ProvidersCopy = {
   select: "동작 대상 Provider",
-  selectHelp: "Connect, Fetch, Disconnect가 적용되는 Provider입니다.",
+  selectHelp: "연결, 가져오기, 연결 해제가 적용되는 Provider입니다.",
   kindNames: {
     s3: "IAM Identity Center",
     loopback: "네이티브 로컬 서비스",
@@ -27,7 +27,7 @@ export const providersCopyKo: ProvidersCopy = {
     "not-connected": "연결되지 않음",
   },
   providersIntro:
-    "설정된 Provider입니다. 사용 중인 Provider는 각각 스크립트에 데이터 소스를 하나씩 제공합니다. 수동 설정은 메뉴에 별도 항목으로 있습니다.",
+    "설정된 Provider입니다. 활성화된 Provider는 각각 스크립트에 데이터 소스를 하나씩 제공합니다. 수동 설정은 메뉴에 별도 항목으로 있습니다.",
   providersEmpty: "아직 설정된 Provider가 없습니다.",
   providersUnreadable:
     "Provider 목록을 읽을 수 없습니다. 아무것도 삭제되지 않았습니다.",
@@ -42,12 +42,13 @@ export const providersCopyKo: ProvidersCopy = {
   rowRunning: "진행 중",
   rowSignIn: "로그인",
   listStatusScope: "Provider 목록:",
-  refreshAll: "모두 Fetch",
+  refreshAll: "모두 가져오기",
   refreshAllHelp:
-    "사용 중인 모든 Provider에서 Fetch하고 스크립트를 다시 실행합니다. 각 Provider의 결과는 해당 행에 표시됩니다.",
-  refreshRunning: "새로 고치는 중…",
+    "활성화된 모든 Provider에서 가져오고 스크립트를 다시 실행합니다. 각 Provider의 결과는 해당 행에 표시됩니다.",
+  refreshRunning: "가져오는 중…",
   refreshSkipped: "건너뜀: 사용 안 함.",
-  refreshNone: "새로 고칠 사용 중인 Provider가 없습니다. 먼저 하나를 켜세요.",
+  refreshNone:
+    "가져올 수 있는 활성화된 Provider가 없습니다. 먼저 하나를 켜세요.",
   refreshSummary: (result: {
     ok: number;
     failed: number;
@@ -55,14 +56,14 @@ export const providersCopyKo: ProvidersCopy = {
   }): string => {
     const attempted = result.ok + result.failed;
     const parts = [
-      `사용 중인 Provider ${attempted}개 중 ${result.ok}개를 새로 고쳤습니다.`,
+      `활성화된 Provider ${attempted}개 중 ${result.ok}개에서 가져왔습니다.`,
     ];
     if (result.failed > 0)
       parts.push(
         `${result.failed}개는 실패했습니다. 각 실패는 해당 행에 표시됩니다.`,
       );
     if (result.skipped > 0)
-      parts.push(`사용 안 함인 Provider ${result.skipped}개는 건너뛰었습니다.`);
+      parts.push(`비활성화된 Provider ${result.skipped}개는 건너뛰었습니다.`);
     return parts.join(" ");
   },
   detailsEdit: "설정 편집",
@@ -73,7 +74,7 @@ export const providersCopyKo: ProvidersCopy = {
   discardKeep: "계속 편집",
   discardConfirm: "변경 사항 버리기",
   providerTooLarge:
-    "Provider 목록이 동기화할 수 있는 크기를 넘습니다. 이름, S3 키 또는 start URL을 줄이거나 Provider를 제거하세요.",
+    "Provider 목록이 동기화할 수 있는 크기를 넘습니다. 이름, S3 키 또는 시작 URL을 줄이거나 Provider를 제거하세요.",
   columnName: "이름",
   columnKind: "종류",
   columnTarget: "대상",
@@ -96,14 +97,14 @@ export const providersCopyKo: ProvidersCopy = {
   providerKindHelp:
     "S3는 IAM Identity Center를 통해 인증합니다. 네이티브 로컬 서비스는 127.0.0.1의 HTTP 엔드포인트입니다.",
   projectKindHelp:
-    "이 브라우저에 로그인된 AWS 프로젝트(Builder ID)를 읽습니다. 토큰은 보관하지 않습니다. 브라우저당 하나만 있을 수 있으며 이름은 항상 ‘AWS 프로젝트’입니다. 저장하면 바로 한 번 Fetch합니다.",
+    "이 브라우저에 로그인된 AWS 프로젝트(Builder ID)를 읽습니다. 토큰은 보관하지 않습니다. 브라우저당 하나만 있을 수 있으며 이름은 항상 ‘AWS 프로젝트’입니다. 저장하면 바로 한 번 가져옵니다.",
   providerEnabled: "사용",
   providerEnabledHelp:
-    "사용 안 함인 Provider도 정의는 유지되지만 Fetch되지 않으며 스크립트에도 전달되지 않습니다.",
+    "비활성화된 Provider도 정의는 유지되지만 가져오지 않으며 스크립트에도 전달되지 않습니다.",
   cancel: "취소",
   stateDisabled: "사용 안 함",
   stateSignedOut: "로그인되지 않음",
-  stateNotFetched: "아직 Fetch하지 않음",
+  stateNotFetched: "아직 가져오지 않음",
   uri: "S3 URI(s3://bucket/key)",
   uriHelp:
     "정확한 설정 객체입니다. s3://<버킷>/<키> 또는 https://<버킷>.s3.<리전>.amazonaws.com/<키> 형식으로 씁니다. 저장하면 버킷의 리전별 호스트에 대한 권한만 요청합니다.",
@@ -114,7 +115,7 @@ export const providersCopyKo: ProvidersCopy = {
     `버킷은 ${region}에 있습니다. 리전을 수정한 뒤 다시 저장하세요.`,
   bucketRegionUnverified:
     "버킷의 리전을 확인할 수 없습니다. 버킷 이름과 리전을 확인한 뒤 다시 저장하세요.",
-  startUrl: "IAM Identity Center start URL",
+  startUrl: "IAM Identity Center 시작 URL",
   startUrlHelp: "예: https://example.awsapps.com/start",
   oidcRegion: "OIDC 리전",
   oidcRegionHelp:
@@ -135,13 +136,13 @@ export const providersCopyKo: ProvidersCopy = {
     "수동 설정의 [sso-session …] 섹션에서 고릅니다. 이미 추가한 항목은 표시되지 않습니다.",
   identityCenterMethod: "연결 방식",
   identityCenterMethodHelp:
-    "포털 세션은 브라우저에 이미 있는 AWS 액세스 포털 세션을 빌려 쓰며, 확장 프로그램은 토큰을 보관하지 않습니다. OIDC도 브라우저의 IAM Identity Center 로그인을 빌려 씁니다. 다만 클라이언트 등록 정보와 1시간짜리 액세스 토큰만 보관하며, refresh token은 보관하지 않습니다. 토큰이 만료되면 다음 작업 때 승인 창이 다시 열리고, 로그인이 유지되는 동안에는 저절로 닫힙니다. 포털 API가 동작하지 않으면 OIDC로 일시적으로 전환할 수 있습니다.",
+    "포털 세션은 브라우저에 이미 있는 AWS 액세스 포털 세션을 빌려 쓰며, 확장 프로그램은 토큰을 보관하지 않습니다. OIDC도 브라우저의 IAM Identity Center 로그인을 빌려 씁니다. 다만 클라이언트 등록 정보와 1시간짜리 액세스 토큰만 보관하며, 리프레시 토큰은 보관하지 않습니다. 토큰이 만료되면 다음 작업 때 승인 창이 다시 열리고, 로그인이 유지되는 동안에는 저절로 닫힙니다. 포털 API가 동작하지 않으면 OIDC로 일시적으로 전환할 수 있습니다.",
   identityCenterMethodPortal: "포털 세션(기본값)",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
-    "이 start URL은 awsapps.com 형식이므로 OIDC만 사용할 수 있습니다. 포털 세션을 사용하려면 수동 설정의 sso_start_url을 app.aws 형식(https://ssoins-….portal.<리전>.app.aws)으로 설정하세요. 이 URL은 ~/.aws/config의 sso_start_url 또는 IAM Identity Center 콘솔 설정에서 확인할 수 있습니다.",
+    "이 시작 URL은 awsapps.com 형식이므로 OIDC만 사용할 수 있습니다. 포털 세션을 사용하려면 수동 설정의 sso_start_url을 app.aws 형식(https://ssoins-….portal.<리전>.app.aws)으로 설정하세요. 이 URL은 ~/.aws/config의 sso_start_url 또는 IAM Identity Center 콘솔 설정에서 확인할 수 있습니다.",
   identityCenterPortalUnavailable:
-    "포털 세션은 app.aws 형식의 start URL(https://ssoins-….portal.<리전>.app.aws)에서만 동작합니다.",
+    "포털 세션은 app.aws 형식의 시작 URL(https://ssoins-….portal.<리전>.app.aws)에서만 동작합니다.",
   portalAwaitingSignIn:
     "AWS 액세스 포털을 별도 창에서 열었습니다. 로그인하면 창이 저절로 닫히고 작업이 이어집니다.",
   portalSessionRemaining: "포털 세션 남은 시간",
@@ -149,24 +150,24 @@ export const providersCopyKo: ProvidersCopy = {
     "AWS 액세스 포털 API가 예상과 다른 응답을 반환했습니다. AWS 쪽 변경 후 동작하지 않게 되었을 수 있습니다. OIDC 방식으로 일시적으로 전환할 수 있습니다.",
   portalSwitchToOidc: "OIDC로 일시 전환",
   portalSwitchedToOidc:
-    "OIDC 방식으로 전환했습니다. Connect로 로그인하세요. 포털 세션으로 되돌리려면 세부 정보 편집에서 ‘연결 방식’을 다시 선택하세요.",
+    "OIDC 방식으로 전환했습니다. ‘연결’로 로그인하세요. 포털 세션으로 되돌리려면 세부 정보 편집에서 ‘연결 방식’을 다시 선택하세요.",
   identityCenterNoSession:
     "추가할 수 있는 sso-session이 없습니다. 수동 설정에 작성한 뒤 먼저 활성화하세요.",
   fetchAssignmentLegacy: (accountId: string, roleName: string) =>
-    `이전 설정에 직접 지정된 값: 계정 ${accountId}, 역할 ${roleName}. profile을 선택하면 대체됩니다.`,
+    `이전 설정에 직접 지정된 값: 계정 ${accountId}, 역할 ${roleName}. 프로필을 선택하면 대체됩니다.`,
   providersRefreshed: (updated: string) =>
     `수동 설정에 맞춰 Provider ${updated}개를 업데이트했습니다.`,
   providersOrphaned: (orphaned: string) =>
     `Provider ${orphaned}개가 수동 설정에 더 이상 없는 sso-session을 가리킵니다. 아무것도 삭제하지 않았습니다. 세션을 다시 추가하거나 Provider를 제거하세요.`,
-  fetchProfile: "읽을 profile",
+  fetchProfile: "읽기에 사용할 프로필",
   fetchProfileHelp:
-    "수동 설정의 [profile …] 이름입니다. 권한 세트가 아닌 역할은 그 profile이 이미 설명하는 체인을 통해 접근합니다. S3를 읽을 때는 필수입니다. 이전 버전에서 계정과 역할이 설정된 Provider는 이 값이 비어 있는 동안 그 설정을 계속 사용합니다.",
+    "수동 설정의 [profile …] 이름입니다. 권한 세트가 아닌 역할은 그 프로필에 정의된 체인을 통해 접근합니다. S3를 읽을 때는 필수입니다. 이전 버전에서 계정과 역할이 설정된 Provider는 이 값이 비어 있는 동안 그 설정을 계속 사용합니다.",
   roleNameHelp:
     "IAM Identity Center 권한 세트 이름입니다. 객체를 읽을 수 있는 접근 권한이 필요합니다.",
   signedInAs: "로그인한 사용자",
   sessionRemaining: "세션 남은 시간",
-  lastFetch: "마지막 Fetch",
-  lastFetchNever: "아직 Fetch하지 않았습니다.",
+  lastFetch: "마지막으로 가져온 시각",
+  lastFetchNever: "아직 가져온 적이 없습니다.",
   lastFetchOk: (when: string) => `${when}에 성공했습니다.`,
   lastFetchFailed: (when: string, code: string) =>
     `${when}에 실패했습니다(${code}).`,
@@ -190,7 +191,7 @@ export const providersCopyKo: ProvidersCopy = {
   tagRulesTitle: "규칙",
   tagRulesEmpty:
     "아직 규칙이 없습니다. 아래 목록에서 태그를 고르거나 태그 이름을 입력해 추가하세요.",
-  tagRuleListed: "표시",
+  tagRuleListed: "목록 표시",
   tagListingNames: {
     always: "항상 표시",
     search: "검색할 때만 표시",
@@ -222,13 +223,13 @@ export const providersCopyKo: ProvidersCopy = {
     "실제 적용되는 설정의 프로필이 가진 태그와 각 태그를 가진 프로필 수입니다. 규칙이 없는 태그에도 규칙을 추가할 수 있습니다.",
   tagsInConfigEmpty:
     "설정에 태그가 아직 없습니다. 프로필의 sws_tags에 작성하면 여기에 표시됩니다.",
-  tagCount: (count: number) => `profile ${count}개`,
+  tagCount: (count: number) => `프로필 ${count}개`,
   tagHasRule: "규칙 있음",
   tagAddRuleFor: (tag: string) => `${tag} 규칙 추가`,
   optionsMenu: "설정 섹션",
   optionsProposalMark: "제안 대기 중",
   sectionAppearance: "일반",
-  appearanceTitle: "표시",
+  appearanceTitle: "화면",
   appearanceIntro: "이 설정 페이지와 팝업의 모양입니다.",
   sectionSession: "세션",
   sessionIntro: "역할을 전환할 때 세션을 만드는 방법과 유지하는 방법입니다.",
@@ -272,7 +273,7 @@ export const providersCopyKo: ProvidersCopy = {
     sessionChooserNames: "AWS 세션 선택 화면에 프로필 이름 표시",
     signedOutDialogGuard:
       "만료된 세션 대화 상자를 닫아도 탭이 다른 세션으로 옮겨가지 않도록 함",
-    resumePrompt: "만료된 페이지에 다시 시작 버튼 표시",
+    resumePrompt: "만료된 페이지에 재개 버튼 표시",
   },
   consoleEnhancementHelp: {
     headerTint: "프로필에 색상이 있으면 Console 헤더를 그 색상으로 물들입니다.",
@@ -289,7 +290,7 @@ export const providersCopyKo: ProvidersCopy = {
     signedOutDialogGuard:
       "세션이 만료되면 AWS가 대화 상자를 띄웁니다. 이 대화 상자를 바깥을 클릭하거나 Escape를 눌러 닫으면 확인 없이 탭이 다른 활성 세션으로 옮겨갑니다. 이 기능을 켜면 그런 닫기 동작은 아무 일도 하지 않습니다. 대화 상자의 로그인 버튼은 대신 페이지를 다시 불러오므로, 세션 선택은 AWS의 세션 선택 화면이 결정합니다.",
     resumePrompt:
-      "세션이 만료된 페이지에 다시 시작 버튼을 표시합니다. 이 기능을 끄더라도 만료 사실은 기록되므로 확장 프로그램의 팝업에서 세션을 계속 사용할 수 있습니다.",
+      "세션이 만료된 페이지에 재개 버튼을 표시합니다. 이 기능을 끄더라도 만료 사실은 기록되므로 확장 프로그램의 팝업에서 세션을 재개할 수 있습니다.",
   },
   consoleEnhancementDetail: {
     renewalNotice:
@@ -297,14 +298,14 @@ export const providersCopyKo: ProvidersCopy = {
     japaneseMenuFit:
       "AWS 자체의 마크업을 고치는 기능이므로 기본값은 꺼짐입니다. 이 목록의 다른 항목은 모두 이 확장 프로그램이 페이지에 추가한 것만 건드립니다. 넘침은 확장 프로그램이 설치되지 않은 상태에서 측정했습니다. 이 기능은 크기를 정하지 않고 제한만 풀기 때문에, AWS가 레이아웃을 고치는 날에는 충돌하지 않고 의미가 없어집니다.",
     tabGrouping:
-      "이 기능이 건드리는 대상은 페이지가 아니라 브라우저이므로 기본값은 꺼짐입니다. 탭 표시줄은 사용자가 직접 정리하고 열린 다른 모든 탭과 공유하는 공간이어서, 요청하지 않은 사람의 탭 배열을 바꾸는 것은 이 확장 프로그램의 다른 어떤 기능보다 큰 간섭입니다. 이름은 항상 계정 단위로 정해지며, 이것이 열린 계정 수를 넘는 그룹이 생기지 않게 하는 이유입니다. 같은 계정의 두 프로필이 이름에 대해 다른 값을 가지면 어느 쪽도 선택하지 않으며 그 계정은 묶이지 않습니다. 사용자가 만든 그룹 안의 탭은 그대로 둡니다. 이 기능이 이름을 붙인 그룹의 탭은 세션이 다른 계정으로 옮겨갈 때 다시 분류합니다. 반쯤만 분류되면 탭 표시줄이 그 탭에 대해 사실이 아닌 말을 하기 시작하기 때문입니다. 다른 창으로 끌어 놓은 탭은 이동 중에 Chrome이 그룹에서 빼 버리므로 다시 넣습니다.",
+      "이 기능이 건드리는 대상은 페이지가 아니라 브라우저이므로 기본값은 꺼짐입니다. 탭 표시줄은 사용자가 직접 정리하고 열린 다른 모든 탭과 공유하는 공간이어서, 요청하지 않은 사람의 탭 배열을 바꾸는 것은 이 확장 프로그램의 다른 어떤 기능보다 큰 간섭입니다. 이름은 항상 계정 단위로 정해지며, 이것이 열린 계정 수를 넘는 그룹이 생기지 않게 하는 이유입니다. 같은 계정의 두 프로필이 이름에 대해 다른 값을 가지면 어느 쪽도 선택하지 않으며 그 계정은 묶이지 않습니다. 사용자가 만든 그룹 안의 탭은 그대로 둡니다. 이 기능이 이름을 붙인 그룹의 탭은 세션이 다른 계정으로 옮겨갈 때 다시 분류합니다. 반쯤만 분류된 채로 두면 탭 표시줄이 그 탭에 대해 사실과 다른 내용을 보여 주기 때문입니다. 다른 창으로 끌어 놓은 탭은 이동 중에 Chrome이 그룹에서 빼 버리므로 다시 넣습니다.",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "열린 세션 중 같은 계정의 세션에서 전환",
   sameAccountSwitchingHelp:
     "source_profile이 열려 있지 않고 대상과 같은 계정에 열린 세션이 정확히 하나 있으면, 전환 요청은 그 세션에서 보냅니다. 그래서 한 계정 안에서 ReadOnly에서 Admin으로 전환하는 것이 설명대로 동작합니다.",
   sameAccountSwitchingDetail:
     "~/.aws/config는 role_arn이 source_profile을 통해 도달한다고 정하고, 기본적으로 전환 요청은 그 세션에서 보냅니다. 이는 아무 권한도 주지 않습니다. 요청은 Console 자체의 역할 전환 페이지가 보내는 것과 같고, 같은 신뢰 정책이 허용 여부를 결정합니다. 바뀌는 것은 사용자의 세션 중 어느 것이 요청을 보내느냐뿐입니다.",
-  sameAccountEntryLegend: "같은 계정의 이미 화면에 있는 역할을 고르는 경우",
+  sameAccountEntryLegend: "이미 화면에 있는 계정의 역할을 고르는 경우",
   sameAccountEntryHelp:
     "지금 보고 있는 탭과 같은 계정의 역할을 고르면 어떻게 할지 정합니다. 다른 계정을 고르면 항상 이전처럼 세션을 추가합니다.",
   sameAccountEntryNames: {

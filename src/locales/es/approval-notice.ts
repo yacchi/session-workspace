@@ -3,7 +3,7 @@ import type { ApprovalNoticeCopy } from "../../application/approval-notice-view"
 export const approvalNoticeCopyEs: ApprovalNoticeCopy = {
   heading: "Inicia sesión en AWS para continuar",
   pressed: "Lo que pulsaste",
-  profile: "Profile",
+  profile: "Perfil",
   role: "Rol",
   account: "Cuenta",
   reasons: {

@@ -14,7 +14,7 @@ export const lifecycleCopyFr: LifecycleCopy = {
   expired: "Expiré",
   inactive: "Inactif",
   manual:
-    "Effectuez manuellement le Switch Role AWS depuis la Source configurée, puis revenez à l'onglet d'origine et rechargez-le.",
+    "Effectuez manuellement le changement de rôle AWS depuis la source configurée, puis revenez à l'onglet d'origine et rechargez-le.",
   different:
     "AWS a rétabli le rôle dans un autre emplacement de session. Confirmez de nouveau pour ouvrir la page conservée dans cet emplacement vérifié.",
   acting: {

@@ -11,9 +11,9 @@ export const lifecycleCopyZhCN: LifecycleCopy = {
   success: "已加载生命周期操作。",
   active: "有效",
   expired: "已过期",
-  inactive: "无效",
+  inactive: "未激活",
   manual:
-    "请使用已配置的 Source 手动完成 AWS Switch Role，然后返回原来的标签页并重新加载。",
+    "请使用已配置的 Source 手动完成 AWS 切换角色，然后返回原来的标签页并重新加载。",
   different:
     "AWS 在另一个会话槽位中恢复了该角色。请再次确认，以便在已验证的该槽位中打开保留的页面。",
   acting: {

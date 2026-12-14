@@ -3,14 +3,14 @@ import type { ConfigurationCopy } from "../en/configuration";
 export const configurationCopyFr: ConfigurationCopy = {
   renewBeforeMinutesLabel: "Minutes avant l'expiration pour renouveler",
   renewBeforeMinutesHelp:
-    "AWS décide de la durée d'une session. Ce réglage détermine à quel moment avant sa fin la renouveler.",
+    "AWS décide de la durée d'une session. Ce paramètre détermine à quel moment avant sa fin la renouveler.",
   renewalNoticeSecondsLabel: "Secondes d'affichage",
   renewalNoticeSecondsHelp: "0 : reste affiché jusqu'à ce que vous le fermiez.",
-  autoRefreshLabel: "Intervalle de Fetch automatique",
+  autoRefreshLabel: "Intervalle de récupération automatique",
   autoRefreshHelp:
     "Âge maximal toléré de la configuration, commun à tous les Providers.",
   autoRefreshDetail:
-    "Le Fetch a lieu lorsque l'extension est sur le point d'être utilisée — l'ouverture d'un onglet AWS Console, de la popup ou de la page des paramètres — et seulement pour un Provider en retard. Rien n'est récupéré tant que personne ne l'utilise.",
+    "La récupération a lieu lorsque l'extension est sur le point d'être utilisée — l'ouverture d'un onglet Console AWS, du pop-up ou de la page des paramètres — et seulement pour un Provider en retard. Rien n'est récupéré tant que personne ne l'utilise.",
   autoRefreshNames: {
     "0": "Désactivé",
     "15": "15 minutes",
@@ -19,24 +19,24 @@ export const configurationCopyFr: ConfigurationCopy = {
     "1440": "24 heures",
   },
   effectiveIntro:
-    "Les Profiles réellement utilisés : chaque Provider activé et la configuration manuelle, passés par le script. Un Profile absent de cette liste n'est utilisé nulle part.",
-  effectiveRefresh: "Mettre à jour",
+    "Les profils réellement utilisés : chaque Provider activé et la configuration manuelle, passés par le script. Un profil absent de cette liste n'est utilisé nulle part.",
+  effectiveRefresh: "Actualiser",
   effectiveEmpty:
-    "Aucune configuration n'est encore active. Faites un Fetch depuis un Provider, ou activez la configuration manuelle.",
+    "Aucune configuration n'est encore active. Récupérez la configuration depuis un Provider, ou activez la configuration manuelle.",
   effectiveRevision: (revision: string) =>
     `Révision de la configuration ${revision}`,
   effectiveSummary: (usable: string, total: string) =>
-    `Profiles commutables : ${usable} sur ${total}`,
+    `Profils permettant un changement de rôle : ${usable} sur ${total}`,
   effectiveNotSwitchable:
-    "Aucun Profile commutable utilisable : rien ne peut être commuté avec cette configuration.",
-  effectiveFilter: "Filtrer les Profiles",
+    "Aucun profil utilisable pour changer de rôle : rien n'est accessible avec cette configuration.",
+  effectiveFilter: "Filtrer les profils",
   effectiveColumnsSummary: "Colonnes affichées",
   effectiveFilterHelp:
-    "Correspond au nom du Profile, au compte, au rôle, à l'origine et aux étiquettes. Séparez les mots par des espaces pour les exiger tous.",
-  effectiveFilterEmpty: "Aucun Profile ne correspond au filtre.",
+    "Correspond au nom du profil, au compte, au rôle, à l'origine et aux étiquettes. Séparez les mots par des espaces pour les exiger tous.",
+  effectiveFilterEmpty: "Aucun profil ne correspond au filtre.",
   effectiveNoProfiles:
-    "Le script n'a laissé aucun Profile. Vérifiez ce qui a été récupéré, ou le filtrage effectué par le script.",
-  columnProfile: "Profile",
+    "Le script n'a laissé aucun profil. Vérifiez ce qui a été récupéré, ou le filtrage effectué par le script.",
+  columnProfile: "Profil",
   columnDisplay: "Nom d'affichage",
   columnAccountRole: "Compte / rôle",
   columnAccountName: "Nom du compte",
@@ -46,7 +46,7 @@ export const configurationCopyFr: ConfigurationCopy = {
   columnRenew: "Renouvellement automatique",
   columnUses: "Utilisations",
   columnUsesHelp:
-    "Nombre de commutations effectuées depuis la popup sur cet appareil",
+    "Nombre de changements de rôle effectués depuis le pop-up sur cet appareil",
   columnUsable: "Utilisable",
   effectiveOriginManual: "Configuration manuelle",
   effectiveOriginDerived: "Produit par le script",
@@ -56,14 +56,14 @@ export const configurationCopyFr: ConfigurationCopy = {
   effectiveRenewOff: "Désactivé",
   effectiveUsable: "Utilisable",
   effectiveUnusable: "Non utilisable",
-  effectiveBase: "Profile de base (pas une cible de commutation)",
+  effectiveBase: "Profil de base (pas une cible de changement de rôle)",
   effectiveSortBy: (column: string) => `Trier par ${column}`,
   effectiveResizeColumn: (column: string) => `Largeur de la colonne ${column}`,
   effectiveResetWidths: "Rétablir la largeur automatique des colonnes",
   effectiveShowAll: (shown: string, total: string) =>
     `Affichage de ${shown}. Afficher les ${total}`,
-  effectiveNoColor: "Aucune color définie",
-  effectiveColorOwn: "propre au Profile",
+  effectiveNoColor: "Aucune couleur définie",
+  effectiveColorOwn: "propre au profil",
   effectiveFromTag: (tag: string) => `depuis l'étiquette ${tag}`,
   effectivePriority: (value: string, tag: string | null) =>
     tag === null
@@ -72,10 +72,10 @@ export const configurationCopyFr: ConfigurationCopy = {
   effectiveNoAccountName: "Aucun nom de compte",
   effectiveNoDisplayName: "Aucun nom d'affichage",
   effectiveSourceProfile: (name: string) => `source_profile: ${name}`,
-  effectiveDiagnosticsTitle: "Diagnostics non liés à un Profile",
+  effectiveDiagnosticsTitle: "Diagnostics non liés à un profil",
   effectiveFailed: "La configuration effective n'a pas pu être lue.",
   scriptSavedWithProvider:
-    "JavaScript qui transforme ce qui est récupéré — et ce que vous avez saisi vous-même — en Profiles de changement de rôle, et qui définit aussi les commandes de la popup et la liste de ses Profiles. Le pipeline fait la conversion : chaque source y passe, donc la couleur, le filtrage et les noms d'affichage sont tous décidés ici. Les options controls et visibleProfiles choisissent les commandes de la popup et les Profiles qu'elle liste. Il fait partie de la définition du Provider et est partagé par tous les Providers, jamais attaché à un Provider en particulier. Un script par défaut est installé pour vous.",
+    "JavaScript qui transforme ce qui est récupéré — et ce que vous avez saisi vous-même — en profils de changement de rôle, et qui définit aussi les commandes du pop-up et la liste de ses profils. Le pipeline fait la conversion : chaque source y passe, donc la couleur, le filtrage et les noms d'affichage sont tous décidés ici. Les options controls et visibleProfiles choisissent les commandes du pop-up et les profils qu'il liste. Il fait partie de la définition du Provider et est partagé par tous les Providers, jamais attaché à un Provider en particulier. Un script par défaut est installé pour vous.",
   manualHelp:
     "Collez un INI puis activez-le. Un INI au format AESR peut être collé tel quel. Ce n'est pas l'un des Providers : il existe à côté d'eux et reste toujours disponible. Ce que vous collez ici passe par le script avec tous les Providers activés et fait partie de la configuration effective.",
   manualPlaceholder:
@@ -86,13 +86,13 @@ export const configurationCopyFr: ConfigurationCopy = {
   manualActivated: "Configuration activée.",
   manualRejected: "La configuration a été refusée.",
   manualNoUsableProfile:
-    "Aucun Profile ne peut être activé. Une section [sso-session] seule ne peut pas être activée ; ajoutez une section [profile …] qui utilise cette section.",
+    "Aucun profil ne peut être activé. Une section [sso-session] seule ne peut pas être activée ; ajoutez une section [profile …] qui utilise cette section.",
   manualFailed: "L'activation de la configuration a échoué.",
   fieldInvalid: (label: string) => `La valeur de ${label} n'est pas valide.`,
   originsRevoked:
-    "Connecté, mais cette connexion n'est pas autorisée à atteindre AWS. Appuyez sur Connect pour l'autoriser à nouveau.",
+    "Connecté, mais cette connexion n'est pas autorisée à atteindre AWS. Cliquez sur « Connecter » pour l'autoriser à nouveau.",
   notConnectedYet:
-    "Pas encore connecté. Appuyer sur Connect demande l'autorisation d'atteindre AWS, puis la connexion.",
+    "Pas encore connecté. Cliquer sur « Connecter » demande l'autorisation d'atteindre AWS, puis la connexion.",
   diagnosticsTitle: "Diagnostics",
   diagnosticsClear: "Effacer les diagnostics",
   diagnosticsRefresh: "Actualiser les diagnostics",
@@ -116,7 +116,7 @@ export const configurationCopyFr: ConfigurationCopy = {
     sync: "Chrome sync",
   },
   storageModeHelp:
-    "Avec Chrome sync, les paramètres ci-dessus suivent chaque appareil connecté au même Chrome.",
+    "Avec Chrome sync, les paramètres ci-dessus suivent chaque appareil connecté au même profil Chrome.",
   storageApply: "Changer l'emplacement de stockage",
   storageSwitchedToSync:
     "Passé à Chrome sync. La configuration actuelle a été envoyée vers la synchronisation.",
@@ -175,27 +175,27 @@ export const configurationCopyFr: ConfigurationCopy = {
   scriptIsDefault: "Ceci est toujours le script par défaut.",
   scriptTypesTitle: "Référence des types",
   scriptTypesHelp:
-    "Les sources que reçoit votre script et les Profiles qu'il renvoie. C'est le fichier fourni tel quel avec l'extension ; une copie à côté de votre script donne à votre éditeur les mêmes types.",
+    "Les sources que reçoit votre script et les profils qu'il renvoie. C'est le fichier fourni tel quel avec l'extension ; une copie à côté de votre script donne à votre éditeur les mêmes types.",
   scriptTypesFile: (path: string) => `Emplacement : ${path}`,
-  assistantEntry: "Rédiger avec l'AI",
+  assistantEntry: "Rédiger avec l'IA",
   assistantTarget: (name: string) => `Demande concernant : ${name}`,
   aiMessageHelp:
-    "En appuyant sur « Demander à un agent AI », vous copiez une demande à coller dans l'agent ; cette page répond ensuite à l'agent. L'agent lit les paramètres actuels et vous demande, avec des exemples concrets, ce que vous voulez ; répondez-lui là-bas. L'agent peut vérifier et prévisualiser des configurations manuelles et des scripts proposés sur vos vraies entrées, montrer ce qu'il propose, et récupérer à nouveau les Providers. Ce n'est que lorsque « Laisser l'AI adopter » est activé qu'il peut aussi adopter ses propres propositions ; sinon, une proposition n'est jamais enregistrée ni activée tant que vous ne l'adoptez pas vous-même. « Copier le message » construit un message avec les types, le script actuel et la forme de l'entrée, pour une AI comme Claude Code ou claude.ai.",
-  aiMessageIncludeValues: "Inclure les valeurs réelles saisies",
+    "En appuyant sur « Demander à un agent IA », vous copiez une demande à coller dans l'agent ; cette page répond ensuite à l'agent. L'agent lit les paramètres actuels et vous demande, avec des exemples concrets, ce que vous voulez ; répondez-lui là-bas. L'agent peut vérifier et prévisualiser des configurations manuelles et des scripts proposés sur vos vraies entrées, montrer ce qu'il propose, et récupérer à nouveau les Providers. Ce n'est que lorsque « Laisser l'IA adopter » est activé qu'il peut aussi adopter ses propres propositions ; sinon, une proposition n'est jamais enregistrée ni activée tant que vous ne l'adoptez pas vous-même. « Copier le message » construit un message avec les types, le script actuel et la forme de l'entrée, pour une IA comme Claude Code ou claude.ai.",
+  aiMessageIncludeValues: "Inclure les valeurs réelles des données d'entrée",
   aiMessageValuesOff:
-    "Sont incluses seulement les sortes et le nombre des sources, ainsi que la forme et le nombre de la configuration manuelle et de la configuration effective. Les noms de clés ne sont inclus que pour les clés connues (clés de configuration AWS et clés propres à cette extension) ; les autres clés sont comptées sans leur nom. Les noms de Profiles, les valeurs, le détail des échecs de prévisualisation et le texte des diagnostics ne sont pas inclus. Les résultats de prévisualisation et le contexte reçus par l'agent suivent la même règle. Le script actuel est inclus tel qu'il est écrit. Le message copié et ce que reçoit l'agent sont transmis au service externe dans lequel vous les collez.",
+    "Seuls les types et le nombre des sources, ainsi que la structure et le nombre d'éléments de la configuration manuelle et de la configuration effective, sont inclus. Les noms de clés ne sont inclus que pour les clés connues (clés de configuration AWS et clés propres à cette extension) ; les autres clés sont comptées sans leur nom. Les noms de profils, les valeurs, le détail des échecs de prévisualisation et le texte des diagnostics ne sont pas inclus. Les résultats de prévisualisation et le contexte reçus par l'agent suivent la même règle. Le script actuel est inclus tel qu'il est écrit. Le message copié et ce que reçoit l'agent sont transmis au service externe dans lequel vous les collez.",
   aiMessageValuesOn:
-    "Les valeurs réelles, comme les identifiants de compte, les noms de rôle, les URL de démarrage et les noms de Profiles, ainsi que le texte de la configuration manuelle, sont inclus dans le message et dans les résultats reçus par l'agent. Le message copié et ces résultats sont transmis au service externe dans lequel vous les collez.",
+    "Les valeurs réelles, comme les identifiants de compte, les noms de rôle, les URL de démarrage et les noms de profils, ainsi que le texte de la configuration manuelle, sont inclus dans le message et dans les résultats reçus par l'agent. Le message copié et ces résultats sont transmis au service externe dans lequel vous les collez.",
   aiMessageCopy: "Copier le message",
   aiMessageCopied: "Message copié.",
   aiMessageCopyFailed: "Impossible de copier le message.",
-  aiAgentButton: "Demander à un agent AI",
+  aiAgentButton: "Demander à un agent IA",
   aiAgentStop: "Arrêter",
   aiAgentWaiting:
-    "En attente : la demande a été copiée. Collez-la dans un agent AI. (Les échecs de connexion affichés dans la console avant que l'AI ne lance la passerelle (serve) sont normaux.)",
+    "En attente : la demande a été copiée. Collez-la dans un agent IA. (Les échecs de connexion affichés dans la console avant que l'IA ne lance la passerelle (serve) sont normaux.)",
   aiAgentConnected: (kind: string) => `Connecté. Dernière demande : ${kind}.`,
   aiAgentIdle:
-    "La connexion à la passerelle (serve) est perdue. Demandez à l'AI de vérifier que serve tourne et de le relancer s'il s'est arrêté.",
+    "La connexion à la passerelle (serve) est perdue. Demandez à l'IA de vérifier que serve tourne et de le relancer s'il s'est arrêté.",
   aiAgentKinds: {
     context: "lecture du contexte",
     inspect: "une inspection de l'entrée",
@@ -205,19 +205,19 @@ export const configurationCopyFr: ConfigurationCopy = {
   },
   aiAgentStopped: "Arrêté.",
   aiAgentExpired: (minutes: number) =>
-    `Arrêté après ${minutes} minutes sans activité. Appuyez sur « Reprendre l'écoute » pour continuer.`,
+    `Arrêté après ${minutes} minutes sans activité. Cliquez sur « Reprendre l'écoute » pour continuer.`,
   aiAgentReplaced: "Remplacé par une nouvelle demande.",
   aiAgentResume: "Reprendre l'écoute",
   aiAgentResumed: "Écoute reprise.",
   aiAgentReloaded:
-    "La page a été rechargée, elle n'écoute donc plus. Appuyez sur « Reprendre l'écoute » pour continuer avec la même demande ; il n'y a pas de nouvelle demande à coller.",
+    "La page a été rechargée, elle n'écoute donc plus. Cliquez sur « Reprendre l'écoute » pour continuer avec la même demande ; il n'y a pas de nouvelle demande à coller.",
   aiAgentRefused:
-    "Le programme qui répond sur ce port a refusé cette page, ou n'a pas pu prouver qu'il est la passerelle de cette demande. Il peut s'agir de la passerelle d'une ancienne demande, ou d'un autre programme. Donnez à l'AI la nouvelle demande, ou vérifiez que celle qu'elle utilise est la plus récente.",
+    "Le programme qui répond sur ce port a refusé cette page, ou n'a pas pu prouver qu'il est la passerelle de cette demande. Il peut s'agir de la passerelle d'une ancienne demande, ou d'un autre programme. Donnez à l'IA la nouvelle demande, ou vérifiez que celle qu'elle utilise est la plus récente.",
   aiAgentCopyFailed:
     "La demande n'a pas pu être copiée ; aucun agent n'est en attente.",
-  aiAgentPendingTitle: "Une proposition de l'AI (pas encore adoptée)",
+  aiAgentPendingTitle: "Une proposition de l'IA (pas encore adoptée)",
   aiAgentPendingNote:
-    "Adopter active la configuration manuelle, enregistre les paramètres et les Providers, et enregistre le script, en passant par les mêmes vérifications que si vous les enregistriez vous-même. Adopter un Provider peut demander l'autorisation d'accéder à sa source. « Tout adopter » traite d'abord la configuration manuelle, puis les paramètres, les Providers et le script.",
+    "Adopter active la configuration manuelle, enregistre les paramètres et les Providers, et enregistre le script, en passant par les mêmes vérifications que si vous les enregistriez vous-même. Adopter un Provider peut demander l'autorisation d'accéder à sa source. « Adopter les deux » traite d'abord la configuration manuelle, puis les paramètres, les Providers et le script.",
   aiProposalItems: {
     manualIni: "Configuration manuelle",
     settings: "Paramètres",
@@ -231,7 +231,7 @@ export const configurationCopyFr: ConfigurationCopy = {
   aiSettingsNone: "Aucun paramètre ne changerait.",
   aiProvidersNone: "Aucun Provider n'est ajouté, supprimé ou modifié.",
   aiProvidersEffect:
-    "La configuration effective ne change pas tant que les Providers ne sont pas récupérés à nouveau après l'adoption. L'adoption ne lance pas de Fetch.",
+    "La configuration effective ne change pas tant que les Providers ne sont pas récupérés à nouveau après l'adoption. L'adoption ne lance aucune récupération.",
   aiPlanFailed: (code: string) => `N'a pas passé les vérifications : ${code}`,
   aiPlanUnavailable:
     "La différence avec les valeurs actuelles n'a pas pu être calculée.",
@@ -241,8 +241,8 @@ export const configurationCopyFr: ConfigurationCopy = {
     before: { profileCount: number; usableCount: number },
     after: { profileCount: number; usableCount: number },
   ) =>
-    `Profiles ${before.profileCount} → ${after.profileCount} (utilisables ${before.usableCount} → ${after.usableCount})`,
-  aiEffectiveNone: "Aucun Profile n'est ajouté, supprimé ou modifié.",
+    `Profils ${before.profileCount} → ${after.profileCount} (utilisables ${before.usableCount} → ${after.usableCount})`,
+  aiEffectiveNone: "Aucun profil n'est ajouté, supprimé ou modifié.",
   aiEffectiveUnavailable: "Le changement n'a pas pu être calculé.",
   aiAdoptItem: {
     manualIni: "Adopter la configuration manuelle",
@@ -254,31 +254,31 @@ export const configurationCopyFr: ConfigurationCopy = {
   aiAdopting: "Adoption en cours…",
   aiAdopted: (item: string) => `${item} : adoption effectuée.`,
   aiAdoptFailed: (item: string, reason: string) =>
-    `Adoption échouée pour ${item} : ${reason}`,
+    `Échec de l'adoption pour ${item} : ${reason}`,
   aiAdoptSkipped: (item: string) =>
     `Adoption ignorée pour ${item}, car la configuration manuelle n'a pas pu être adoptée.`,
   aiAgentDiscard: "Abandonner",
   aiSignInRequest: (name: string) =>
-    `L'AI attend que vous vous connectiez à « ${name} » pour le récupérer à nouveau.`,
+    `L'IA attend que vous vous connectiez à « ${name} » pour le récupérer à nouveau.`,
   aiSignInButton: "Se connecter",
-  aiDelegateLabel: "Laisser l'AI adopter",
+  aiDelegateLabel: "Laisser l'IA adopter",
   aiDelegateNote:
-    "Pendant que cette option est activée, l'AI peut adopter des propositions sans me demander. Un Provider qui exige une autorisation que je n'ai pas accordée reste en attente. L'ajout d'un Provider, la suppression d'un Provider et le changement de l'emplacement de lecture d'un Provider (son type, ses Sources, son emplacement S3, son déploiement IAM Identity Center ou son point de terminaison) ne sont jamais adoptés par l'AI ; ils restent en attente jusqu'à ce que je les adopte. Elle se désactive quand la connexion se termine ou se coupe, et n'est pas enregistrée.",
-  aiAgentActed: (message: string) => `Fait par l'AI : ${message}`,
+    "Pendant que cette option est activée, l'IA peut adopter des propositions sans me le demander. Un Provider qui exige une autorisation que je n'ai pas accordée reste en attente. L'ajout d'un Provider, la suppression d'un Provider et le changement de l'emplacement de lecture d'un Provider (son type, ses sources, son emplacement S3, son déploiement IAM Identity Center ou son point de terminaison) ne sont jamais adoptés par l'IA ; ils restent en attente jusqu'à ce que je les adopte. Cette option se désactive quand la connexion se termine ou se coupe, et n'est pas enregistrée.",
+  aiAgentActed: (message: string) => `Fait par l'IA : ${message}`,
   aiAdoptHeld: (item: string) =>
-    `${item} : cet élément reste en attente, car l'accès requis n'a pas encore été accordé. Appuyez sur « Adopter les Providers » pour continuer.`,
+    `${item} : cet élément reste en attente, car l'accès requis n'a pas encore été accordé. Cliquez sur « Adopter les Providers » pour continuer.`,
   aiAdoptNeedsConfirmation: (item: string) =>
-    `${item} : ajouter, supprimer ou changer l'emplacement de lecture d'un Provider nécessite votre propre adoption ; cet élément reste donc en attente. Appuyez sur « Adopter les Providers » pour continuer.`,
+    `${item} : ajouter, supprimer ou changer l'emplacement de lecture d'un Provider nécessite votre propre adoption ; cet élément reste donc en attente. Cliquez sur « Adopter les Providers » pour continuer.`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
-    `L'AI a récupéré les Providers à nouveau (réussis : ${succeeded} sur ${total}).`,
+    `L'IA a récupéré les Providers à nouveau (réussis : ${succeeded} sur ${total}).`,
   previewRun: "Essayer sans enregistrer",
   previewResultsTitle: "Résultat de l'essai",
   previewNoProfiles:
-    "Cette exécution n'a produit aucun Profile. Vérifiez le filtrage du script, ou ce que contiennent réellement les sources.",
+    "Cette exécution n'a produit aucun profil. Vérifiez le filtrage du script, ou ce que contiennent réellement les sources.",
   previewRunning: "Exécution de l'aperçu…",
   previewNotSaved:
     "Ceci est un aperçu. Le script n'a pas été installé, et la configuration active, le cache et l'état de récupération sont restés intacts.",
-  previewSucceeded: "Essai exécuté. Rien n'a été enregistré.",
+  previewSucceeded: "Aperçu exécuté. Rien n'a été enregistré.",
   previewFailed: "L'aperçu a échoué. Rien n'a été enregistré.",
   previewReason: (code: string, reason: string) => `${code} — ${reason}`,
   previewDetail: (detail: string) => `Signalé par le bac à sable : ${detail}`,
@@ -311,13 +311,13 @@ export const configurationCopyFr: ConfigurationCopy = {
       "La configuration active a changé pendant l'exécution.",
     CONFIRMATION_REQUIRED: "Une confirmation est requise.",
     SCRIPT_SOURCE_MISSING:
-      "Cet appareil ne contient encore aucune donnée récupérée. Faites d'abord un Fetch depuis un Provider.",
+      "Cet appareil ne contient encore aucune donnée récupérée. Récupérez d'abord les données depuis un Provider.",
   } as Record<string, string>,
   save: "Enregistrer le Provider",
-  connect: "Connect",
-  reconnect: "Se reconnecter",
-  fetch: "Fetch",
-  disconnect: "Disconnect",
+  connect: "Connecter",
+  reconnect: "Reconnecter",
+  fetch: "Récupérer",
+  disconnect: "Déconnecter",
   retryStatus: "Réessayer",
   script: "Script",
   preview: "Prévisualiser un échantillon nettoyé",
@@ -329,9 +329,10 @@ export const configurationCopyFr: ConfigurationCopy = {
   failure: "L'opération a échoué.",
   portalFailures: {
     PORTAL_SIGN_IN_TIMEOUT:
-      "Impossible de confirmer la connexion à AWS access portal. Connectez-vous, puis appuyez à nouveau.",
-    PORTAL_WINDOW_REFUSED: "Impossible d'ouvrir la fenêtre AWS access portal.",
+      "Impossible de confirmer la connexion au portail d'accès AWS. Connectez-vous, puis cliquez à nouveau.",
+    PORTAL_WINDOW_REFUSED:
+      "Impossible d'ouvrir la fenêtre du portail d'accès AWS.",
     PORTAL_API_BROKEN:
-      "L'API AWS access portal a renvoyé une réponse autre que celle attendue (cela peut venir d'un changement côté AWS). Vous pouvez passer temporairement à la méthode OIDC sur la page des paramètres.",
+      "L'API du portail d'accès AWS a renvoyé une réponse autre que celle attendue (cela peut venir d'un changement côté AWS). Vous pouvez passer temporairement à la méthode OIDC sur la page des paramètres.",
   },
 };

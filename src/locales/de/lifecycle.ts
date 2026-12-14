@@ -14,7 +14,7 @@ export const lifecycleCopyDe: LifecycleCopy = {
   expired: "Abgelaufen",
   inactive: "Inaktiv",
   manual:
-    "Schließen Sie AWS Switch Role mit der konfigurierten Source manuell ab, kehren Sie dann zum ursprünglichen Tab zurück und laden Sie ihn neu.",
+    "Schließen Sie AWS Switch Role mit der konfigurierten Quelle manuell ab, kehren Sie dann zum ursprünglichen Tab zurück und laden Sie ihn neu.",
   different:
     "AWS hat die Rolle in einem anderen Sitzungsslot wiederhergestellt. Bestätigen Sie erneut, um die erhaltene Seite in diesem verifizierten Slot zu öffnen.",
   acting: {
@@ -53,7 +53,7 @@ export const lifecycleCopyDe: LifecycleCopy = {
   issueDeclineSettingsHint: "Öffnen Sie die Einstellungsseite für Details.",
   signOut: "Rolle abmelden",
   reactivate: "Rolle reaktivieren",
-  returnToWorking: "Zur arbeitenden Rolle zurückkehren",
+  returnToWorking: "Zur Arbeitsrolle zurückkehren",
   showManual: "Schritte für die manuelle Wiederherstellung anzeigen",
   confirmDifferent: "Seite in verifizierter Sitzung öffnen",
   stateLine: (state: string) => `Status: ${state}`,

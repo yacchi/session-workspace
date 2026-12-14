@@ -11,12 +11,12 @@ export const popupCopyDe: PopupCopy = {
   statusAuthPortal:
     "Anmeldung erforderlich – ein Klick auf eine Rolle meldet an",
   statusNotConnected:
-    "Nicht verbunden – drücken Sie auf der Einstellungsseite auf Connect",
+    "Nicht verbunden – klicken Sie auf der Einstellungsseite auf „Verbinden“",
   statusFetchFailed: "Abruf der Einstellungen fehlgeschlagen",
   statusProjectSignedOut: "Nicht bei Projekten angemeldet",
   statusUnreadable: "Status nicht verfügbar",
   searchProfiles: "Verwendbare Profile suchen",
-  searchPlaceholder: "Profile, Rolle oder Konto",
+  searchPlaceholder: "Profil, Rolle oder Konto",
   profileOrderLabel: "Sortierung",
   profileOrderNames: {
     name: "Nach Name",
@@ -26,17 +26,17 @@ export const popupCopyDe: PopupCopy = {
   tagFilterLabel: "Nach Tag filtern",
   initialSelection: "Anfangsauswahl",
   sessionDetails: "Sitzungsdetails",
-  sessionWorkspace: "Sitzungsarbeitsbereich",
+  sessionWorkspace: "Session Workspace",
   refreshSessions: "Sitzungsbeobachtungen aktualisieren",
   nativeMultiSession: "Native Multi-Session-Steuerung öffnen",
   lifecycleTitle: "Sitzungslebenszyklus",
   noActiveConfiguration: "Keine aktive Konfiguration",
   pasteConfiguration:
-    "Keine aktive Konfiguration. Fügen Sie auf der Einstellungsseite eine INI-Datei ein oder rufen Sie sie über Fetch von einem Provider ab.",
+    "Keine aktive Konfiguration. Fügen Sie auf der Einstellungsseite eine INI-Datei ein oder rufen Sie sie von einem Provider ab.",
   noMatchingProfiles: "Keine passenden verwendbaren Profile.",
   hiddenUntilSearch: (count: number) =>
     count === 1
-      ? "1 Profile wird bei der Suche angezeigt."
+      ? "1 Profil wird bei der Suche angezeigt."
       : `${count} Profile werden bei der Suche angezeigt.`,
   currentAccountGroup: (account: string) => `Dieses Konto (${account})`,
   otherAccountsGroup: "Andere Konten",
@@ -54,32 +54,32 @@ export const popupCopyDe: PopupCopy = {
   nativeFallback: (code: string) =>
     `Natives/manuelles Ausweichverfahren erforderlich: ${code}.`,
   manualSwitchRole:
-    "Öffnen Sie AWS Switch Role manuell und prüfen Sie Source, Konto und IAM-Rolle.",
+    "Öffnen Sie AWS Switch Role manuell und prüfen Sie Quelle, Konto und IAM-Rolle.",
   switchSubmitted: "Der Rollenwechsel wurde in der AWS Console abgesendet.",
   switchSubmittedInNewTab:
-    "Es war kein AWS Console-Tab geöffnet, daher wurde einer geöffnet und der Wechsel dort abgesendet.",
+    "Es war kein AWS-Console-Tab geöffnet, daher wurde einer geöffnet und der Wechsel dort abgesendet.",
   noConsoleTab:
     "Es konnte keine AWS-Console-Seite geöffnet werden. Öffnen Sie die Console und versuchen Sie es erneut.",
   noSourceSession:
-    "Die Sitzung, von der aus dieser Wechsel erfolgt, ist nicht geöffnet. Eine Multi-Session-Console beantwortet einen Wechsel nur aus dieser Sitzung. Öffnen Sie deren Tab und versuchen Sie es erneut.",
+    "Die Sitzung, von der aus dieser Wechsel erfolgt, ist nicht geöffnet. Eine Multi-Session-Console bearbeitet einen Wechsel nur aus dieser Sitzung. Öffnen Sie deren Tab und versuchen Sie es erneut.",
   identityCenterUnavailable:
     "Identity Center konnte diese Sitzung nicht ausstellen. Prüfen Sie die Verbindung zu Identity Center und versuchen Sie es dann erneut.",
   noConnection:
     "Die sso-session dieses Profils hat keine Verbindung (Provider). Fügen Sie auf der Einstellungsseite unter Provider eine hinzu.",
   projectListUnreadable:
-    "Die Liste Ihrer AWS-Projekte konnte nicht gelesen werden. Melden Sie sich bei AWS an und drücken Sie dann erneut darauf.",
+    "Die Liste Ihrer AWS-Projekte konnte nicht gelesen werden. Melden Sie sich bei AWS an und klicken Sie dann erneut darauf.",
   identityCenterAuthorizationStarted: (name: string) =>
     `Identity Center verlangt eine Anmeldung, daher wurde ein Genehmigungsfenster geöffnet. Genehmigen Sie es dort, danach wird ${name} geöffnet.`,
   sessionLimitReached:
     "AWS hat das Limit gleichzeitiger Sitzungen erreicht (fünf, einschließlich der Sitzung, mit der Sie angemeldet sind). Melden Sie eine davon ab und wechseln Sie dann.",
   switchUnauthorized:
-    "AWS hat geantwortet, dass die Sitzung, von der dieser Wechsel erfolgte, diese Rolle möglicherweise nicht annehmen darf. Prüfen Sie source_profile des Profils oder öffnen Sie eine Sitzung, die sie annehmen kann.",
+    "AWS hat geantwortet, dass die Sitzung, von der aus dieser Wechsel erfolgte, diese Rolle nicht annehmen darf. Prüfen Sie source_profile des Profils oder öffnen Sie eine Sitzung, die sie annehmen kann.",
   endpointUnanswered:
-    "AWS hat auf diesen Wechsel nie geantwortet. Das ist keine Ablehnung – solche kommen umgehend und mit Worten –, prüfen Sie also die Verbindung und versuchen Sie es erneut.",
+    "AWS hat auf diesen Wechsel nie geantwortet. Das ist keine Ablehnung – solche kommen umgehend und mit einer Meldung –, prüfen Sie also die Verbindung und versuchen Sie es erneut.",
   multiSessionRequiredNotice:
     "In dieser AWS Console ist Multi-Session deaktiviert. Diese Erweiterung setzt sie voraus, daher kann keine Rolle gewechselt werden, bis sie aktiviert ist.",
   multiSessionRequired:
-    "In dieser AWS Console ist Multi-Session deaktiviert. Diese Erweiterung setzt sie voraus, daher wurde der Wechsel nicht durchgeführt. Öffnen Sie die AWS-Steuerung über „Sitzungsdetails“ auf der Einstellungsseite und aktivieren Sie sie dort.",
+    "In dieser AWS Console ist Multi-Session deaktiviert. Diese Erweiterung setzt sie voraus, daher wurde der Wechsel nicht durchgeführt. Öffnen Sie die AWS-Steuerung über „Sitzungsdetails“ auf der Einstellungsseite und aktivieren Sie Multi-Session dort.",
   nativeFormFailure:
     "Der Rollenwechsel konnte nicht abgesendet werden. Verwenden Sie den nativen AWS-Ablauf.",
   observationsLoaded: "Sitzungsbeobachtungen geladen.",
@@ -87,7 +87,7 @@ export const popupCopyDe: PopupCopy = {
   unknown: "unbekannt",
   unmatchedIdentity: "Nicht zugeordnete oder mehrdeutige AWS-Identität",
   sessionHere: "Der Tab, auf dem Sie sich befinden",
-  shareConsoleUrl: "Teilen-URL kopieren",
+  shareConsoleUrl: "URL zum Teilen kopieren",
   shareConsoleUrlCopied:
     "Die URL wurde ohne ihren Slot kopiert. AWS führt jeden, der sie öffnet, in die eigene Sitzung.",
   shareConsoleUrlFailure: (url: string) =>
@@ -115,7 +115,7 @@ export const popupCopyDe: PopupCopy = {
   configurationLoading: "Konfiguration wird geladen…",
   configurationLoaded: "Konfiguration geladen.",
   configurationUnreadable:
-    "Die gespeicherte Konfiguration konnte nicht gelesen werden. Öffnen Sie dieses Fenster in einem Moment erneut – es wurde nichts gelöscht.",
+    "Die gespeicherte Konfiguration konnte nicht gelesen werden. Öffnen Sie dieses Fenster in Kürze erneut – es wurde nichts gelöscht.",
   configurationUnable: "Konfiguration kann nicht geladen werden.",
   activeRevision: (revision: number, mode: string) =>
     `Aktive Revision ${revision} · Modus ${mode}`,
@@ -123,7 +123,7 @@ export const popupCopyDe: PopupCopy = {
   sameAccountDialogTitle:
     "Eine andere Rolle des Kontos, in dem Sie sich befinden",
   sameAccountDialogMessage:
-    "Die Sitzung schließen, die Sie gerade ansehen, und dorthin wechseln? Ihre offenen Seiten werden in die neue Sitzung übernommen, und die Anzahl der Sitzungen wächst nicht. Hinzufügen öffnet sie wie bisher zusätzlich.",
+    "Die Sitzung schließen, die Sie gerade ansehen, und dorthin wechseln? Ihre offenen Seiten werden in die neue Sitzung übernommen, und die Anzahl der Sitzungen wächst nicht. „Zusätzlich öffnen“ öffnet sie wie bisher daneben.",
   sameAccountDialogRemember: "Diese Auswahl merken",
   sameAccountDialogRememberHelp:
     "Sie können sie später auf der Einstellungsseite ändern.",

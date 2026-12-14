@@ -16,9 +16,9 @@ export const hostAccessCopyFr: HostAccessCopy = {
   purpose: {
     console:
       "Changement de rôle dans la Console, lecture de la liste des sessions et fonctions des onglets de la Console",
-    signin: "Connexion à la Console (federation) et pages de connexion",
+    signin: "Connexion à la Console (fédération) et pages de connexion",
     sessionChooser: "Le sélecteur de sessions en multisession",
-    switchRole: "La page Switch Role",
+    switchRole: "La page de changement de rôle",
     s3Object: "Récupération du fichier de configuration (S3)",
     s3RegionProbe:
       "Utilisé par d'anciennes versions pour trouver la région d'un compartiment, plus utilisé aujourd'hui",

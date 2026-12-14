@@ -3,7 +3,7 @@ import type { HostAccessCopy } from "../en/host-access";
 export const hostAccessCopyEs: HostAccessCopy = {
   title: "Acceso concedido",
   intro:
-    "Los hosts a los que Chrome deja acceder a esta extensión. Los hosts concedidos más tarde indican los Provider que los usan; puedes quitar un host que ningún Provider use.",
+    "Los hosts a los que Chrome deja acceder a esta extensión. Los hosts concedidos más tarde indican los Providers que los usan; puedes quitar un host que ningún Provider use.",
   installTime: "Concedido al instalar",
   optional: "Concedido más tarde",
   hostHeader: "Host",
@@ -15,11 +15,11 @@ export const hostAccessCopyEs: HostAccessCopy = {
   unreadable: "No se pudo leer el acceso concedido.",
   purpose: {
     console:
-      "Cambio de rol en la Console, lectura de la lista de sesiones y funciones en las pestañas de la Console",
+      "Cambio de rol en la Consola, lectura de la lista de sesiones y funciones en las pestañas de la Consola",
     signin:
-      "Inicio de sesión en la Console (federation) y las páginas de inicio de sesión",
+      "Inicio de sesión en la Consola (federation) y las páginas de inicio de sesión",
     sessionChooser: "El selector de sesiones de la multisesión",
-    switchRole: "La página «Switch Role»",
+    switchRole: "La página de cambio de rol",
     s3Object: "Obtención del archivo de configuración (S3)",
     s3RegionProbe:
       "Usado por versiones anteriores para averiguar la región de un bucket; ya no se usa",
@@ -27,7 +27,7 @@ export const hostAccessCopyEs: HostAccessCopy = {
     stsGlobal:
       "Alternativa cuando el STS regional no es accesible (STS global)",
     portal:
-      "Tomar prestadas credenciales de rol de la sesión del portal de acceso",
+      "Tomar prestadas credenciales de rol de la sesión del portal de acceso de AWS",
     oidc: "Inicio de sesión con el método OIDC",
     ssoPortal: "Cuentas, roles y credenciales con el método OIDC",
     loopback:

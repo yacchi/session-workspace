@@ -26,7 +26,7 @@ export const hostAccessCopyDe: HostAccessCopy = {
     stsGlobal:
       "Ausweichweg, wenn das regionale STS nicht erreichbar ist (globales STS)",
     portal:
-      "Ausleihen von Rollen-Anmeldeinformationen aus der Sitzung des Zugriffsportals",
+      "Ausleihen von Rollen-Anmeldeinformationen aus der Sitzung des AWS-Zugriffsportals",
     oidc: "Anmeldung mit der OIDC-Methode",
     ssoPortal: "Konten, Rollen und Anmeldeinformationen mit der OIDC-Methode",
     loopback:

@@ -2,20 +2,20 @@ import type { PopupCopy } from "../en/popup";
 
 export const popupCopyPtBR: PopupCopy = {
   openSettings: "Abrir a página de configurações",
-  statusConnectedFor: (span: string) => `Conectado (restam ${span})`,
+  statusConnectedFor: (span: string) => `Conectado (expira em ${span})`,
   statusPortalBroken:
-    "A API do portal não está disponível (troque nas configurações)",
+    "A API do portal não está disponível (altere nas configurações)",
   statusConnecting: "Conectando…",
   statusAuth:
-    "Autorização expirada — pressione uma função para aprovar novamente",
-  statusAuthPortal: "Login necessário — pressione uma função para fazer login",
+    "Autorização expirada — clique em uma função para aprovar novamente",
+  statusAuthPortal: "Login necessário — clique em uma função para fazer login",
   statusNotConnected:
-    "Não conectado — pressione Connect na página de configurações",
-  statusFetchFailed: "Falha ao obter as configurações",
+    "Não conectado — clique em Conectar na página de configurações",
+  statusFetchFailed: "Falha ao buscar as configurações",
   statusProjectSignedOut: "Sem login nos projetos",
   statusUnreadable: "Status indisponível",
-  searchProfiles: "Pesquisar Profiles utilizáveis",
-  searchPlaceholder: "Profile, função ou conta",
+  searchProfiles: "Pesquisar perfis utilizáveis",
+  searchPlaceholder: "Perfil, função ou conta",
   profileOrderLabel: "Ordem",
   profileOrderNames: {
     name: "Por nome",
@@ -25,61 +25,61 @@ export const popupCopyPtBR: PopupCopy = {
   tagFilterLabel: "Filtrar por tag",
   initialSelection: "Seleção inicial",
   sessionDetails: "Detalhes da sessão",
-  sessionWorkspace: "Espaço de trabalho de sessões",
+  sessionWorkspace: "Session Workspace",
   refreshSessions: "Atualizar observações das sessões",
   nativeMultiSession: "Abrir os controles nativos de multissessão",
   lifecycleTitle: "Ciclo de vida da sessão",
   noActiveConfiguration: "Nenhuma configuração ativa",
   pasteConfiguration:
-    "Nenhuma configuração ativa. Cole um arquivo INI na página de configurações ou use Fetch em um Provider.",
-  noMatchingProfiles: "Nenhum Profile utilizável corresponde à pesquisa.",
+    "Nenhuma configuração ativa. Cole um arquivo INI na página de configurações ou busque a configuração em um provider.",
+  noMatchingProfiles: "Nenhum perfil utilizável corresponde à pesquisa.",
   hiddenUntilSearch: (count: number) =>
     count === 1
-      ? "1 Profile aparece quando você pesquisa."
-      : `${count} Profiles aparecem quando você pesquisa.`,
+      ? "1 perfil aparece quando você pesquisa."
+      : `${count} perfis aparecem quando você pesquisa.`,
   currentAccountGroup: (account: string) => `Esta conta (${account})`,
   otherAccountsGroup: "Outras contas",
-  switchProfile: (name: string) => `Trocar de função para ${name}`,
+  switchProfile: (name: string) => `Alternar para a função ${name}`,
   enterSession: (name: string) => `Ir para a sessão ${name}`,
   switchAlreadyStarting: (name: string) =>
-    `A troca para ${name} já está começando. Aguarde a conclusão.`,
-  sessionRemaining: (span: string) => `Restam ${span}`,
+    `A alternância para ${name} já está começando. Aguarde a conclusão.`,
+  sessionRemaining: (span: string) => `Expira em ${span}`,
   sessionParentClosed: "A sessão de onde isto foi aberto não está aberta",
   sessionInferredProfile: "inferido",
   sessionInferredProfileHelp:
-    "Este Profile é o único na configuração em vigor que corresponde a esta identidade. Não foi confirmado por uma troca registrada.",
+    "Este perfil é o único na configuração em vigor que corresponde a esta identidade. Não foi confirmado por uma alternância registrada.",
   runningSessionsGroup: "Sessões abertas",
   nativeFallback: (code: string) =>
-    `Necessário recorrer ao nativo/manual: ${code}.`,
+    `É necessário recorrer à alternativa nativa/manual: ${code}.`,
   manualSwitchRole:
-    "Abra o Switch Role da AWS manualmente e verifique a Source, a conta e a função do IAM.",
-  switchSubmitted: "A troca de função foi enviada no AWS Console.",
+    "Abra o Alternar função da AWS manualmente e verifique a fonte, a conta e a função do IAM.",
+  switchSubmitted: "A alternância de função foi enviada no AWS Console.",
   switchSubmittedInNewTab:
-    "Nenhuma guia do AWS Console estava aberta, então uma foi aberta e a troca foi enviada nela.",
+    "Nenhuma guia do AWS Console estava aberta, então uma foi aberta e a alternância foi enviada nela.",
   noConsoleTab:
     "Não foi possível abrir nenhuma página do AWS Console. Abra o Console e tente novamente.",
   noSourceSession:
-    "A sessão de onde esta troca é feita não está aberta. Um Console com multissessão só aceita a troca a partir dessa sessão; abra a guia dela e tente novamente.",
+    "A sessão a partir da qual esta alternância é feita não está aberta. Um Console com multissessão só aceita a alternância a partir dessa sessão; abra a guia dela e tente novamente.",
   identityCenterUnavailable:
     "O Identity Center não pôde emitir esta sessão. Verifique a conexão com o Identity Center e tente novamente.",
   noConnection:
-    "O sso-session deste Profile não tem conexão (Provider). Adicione uma em Providers, na página de configurações.",
+    "O sso-session deste perfil não tem conexão (provider). Adicione uma em providers, na página de configurações.",
   projectListUnreadable:
-    "Não foi possível ler a lista dos seus projetos da AWS. Faça login na AWS e pressione novamente.",
+    "Não foi possível ler a lista dos seus projetos da AWS. Faça login na AWS e clique novamente.",
   identityCenterAuthorizationStarted: (name: string) =>
     `O Identity Center precisa que você faça login, então uma janela de aprovação foi aberta. Aprove-a lá e ${name} será aberto depois.`,
   sessionLimitReached:
-    "A AWS atingiu o limite de sessões simultâneas (cinco, contando a que você usou para entrar). Encerre uma e troque novamente.",
+    "A AWS atingiu o limite de sessões simultâneas (cinco, contando a que você usou para entrar). Encerre uma e alterne novamente.",
   switchUnauthorized:
-    "A AWS respondeu que a sessão de onde esta troca foi feita pode não assumir essa função. Verifique o source_profile do Profile ou abra uma sessão que possa assumi-la.",
+    "A AWS respondeu que a sessão a partir da qual esta alternância foi feita não pode assumir essa função. Verifique o source_profile do perfil ou abra uma sessão que possa assumi-la.",
   endpointUnanswered:
-    "A AWS nunca respondeu a esta troca. Isso não é uma recusa — elas chegam rapidamente e com mensagem —, então verifique a conexão e tente novamente.",
+    "A AWS nunca respondeu a esta alternância. Isso não é uma recusa — as recusas chegam rapidamente e com mensagem —, então verifique a conexão e tente novamente.",
   multiSessionRequiredNotice:
-    "Este AWS Console está com a multissessão desativada. Esta extensão exige a multissessão, então nenhuma função pode ser trocada até que ela seja ativada.",
+    "Este AWS Console está com a multissessão desativada. Esta extensão exige a multissessão, então nenhuma função pode ser alternada até que ela seja ativada.",
   multiSessionRequired:
-    "Este AWS Console está com a multissessão desativada. Esta extensão exige a multissessão, então a troca não foi feita. Abra os controles da AWS em “Detalhes da sessão” na página de configurações e ative-a.",
+    "Este AWS Console está com a multissessão desativada. Esta extensão exige a multissessão, então a alternância não foi feita. Abra os controles da AWS em “Detalhes da sessão” na página de configurações e ative-a.",
   nativeFormFailure:
-    "Não foi possível enviar a troca de função. Use o fluxo nativo da AWS.",
+    "Não foi possível enviar a alternância de função. Use o fluxo nativo da AWS.",
   observationsLoaded: "Observações das sessões carregadas.",
   noObservedSessions: "Nenhuma sessão foi observada.",
   unknown: "desconhecido",
@@ -95,7 +95,7 @@ export const popupCopyPtBR: PopupCopy = {
   returnToBasisHelp:
     "Sai da função e volta à identidade de onde ela foi assumida.",
   returnToBasisFailure:
-    "Não foi possível voltar à base. Use a troca de volta do próprio AWS Console.",
+    "Não foi possível voltar à base. Use o retorno do próprio AWS Console.",
   sessionMatchConfidence: {
     confirmed: "Confirmado",
     "unique-inferred": "Inferido de forma única",
@@ -104,7 +104,7 @@ export const popupCopyPtBR: PopupCopy = {
   sessionFailure:
     "Falha nas observações das sessões; use o menu nativo da AWS.",
   sessionFallback:
-    "O fallback manual está disponível em uma guia compatível do AWS Console.",
+    "A alternativa manual está disponível em uma guia compatível do AWS Console.",
   nativeEnableGuidance:
     "Use o controle nativo da AWS para ativar a multissessão e depois atualize.",
   nativeEnableFallback:
@@ -120,8 +120,8 @@ export const popupCopyPtBR: PopupCopy = {
   noActiveRevision: "Nenhuma revisão ativa",
   sameAccountDialogTitle: "Outra função da conta em que você está",
   sameAccountDialogMessage:
-    "Fechar a sessão que você está vendo e ir para lá? Suas páginas abertas são levadas para a nova sessão e a contagem de sessões não aumenta. Adicionar abre ao lado, como antes.",
-  sameAccountDialogRemember: "Lembrar desta escolha",
+    "Fechar a sessão que você está vendo e ir para lá? Suas páginas abertas são levadas para a nova sessão e a contagem de sessões não aumenta. Adicionar abre a sessão ao lado, como antes.",
+  sameAccountDialogRemember: "Lembrar esta escolha",
   sameAccountDialogRememberHelp:
     "Você pode alterar depois na página de configurações.",
   sameAccountDialogAdd: "Abrir ao lado",

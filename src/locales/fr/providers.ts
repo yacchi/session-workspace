@@ -2,7 +2,8 @@ import type { ProvidersCopy } from "../en/providers";
 
 export const providersCopyFr: ProvidersCopy = {
   select: "Provider concerné",
-  selectHelp: "Le Provider sur lequel agissent Connect, Fetch et Disconnect.",
+  selectHelp:
+    "Le Provider sur lequel agissent Connecter, Récupérer et Déconnecter.",
   kindNames: {
     s3: "IAM Identity Center",
     loopback: "Service local natif",
@@ -17,7 +18,7 @@ export const providersCopyFr: ProvidersCopy = {
   },
   sourceKindHelp: {
     "identity-center":
-      "Lit les comptes et les rôles attribués dans IAM Identity Center, par lequel cette connexion s'autorise. Elle n'a aucun réglage propre.",
+      "Lit les comptes et les rôles attribués dans l'instance IAM Identity Center par laquelle cette connexion s'autorise. Cette source n'a aucun paramètre propre.",
     s3: "Lit un objet de configuration depuis S3. L'adresse lue est définie ci-dessous.",
   },
   authStateNames: {
@@ -55,7 +56,7 @@ export const providersCopyFr: ProvidersCopy = {
   }): string => {
     const attempted = result.ok + result.failed;
     const parts = [
-      `Actualisation réussie : ${result.ok} sur ${attempted} ${attempted < 2 ? "Provider activé" : "Providers activés"}.`,
+      `${result.ok} sur ${attempted} ${attempted < 2 ? "Provider activé actualisé" : "Providers activés actualisés"}.`,
     ];
     if (result.failed > 0)
       parts.push(
@@ -67,7 +68,7 @@ export const providersCopyFr: ProvidersCopy = {
       );
     return parts.join(" ");
   },
-  detailsEdit: "Modifier les réglages",
+  detailsEdit: "Modifier les paramètres",
   detailsClose: "Fermer",
   discardTitle: "Abandonner les modifications",
   discardMessage:
@@ -90,7 +91,7 @@ export const providersCopyFr: ProvidersCopy = {
   providerSourcesNone: "Aucune",
   editorAddTitle: "Ajouter un Provider",
   detailsTitle: "Détails du Provider",
-  detailsSettingsTitle: "Réglages",
+  detailsSettingsTitle: "Paramètres",
   providerName: "Nom",
   providerNameHelp:
     "Le nom affiché dans la liste. Renommer un Provider ne lui fait jamais perdre son autorisation ni ses données récupérées.",
@@ -116,7 +117,7 @@ export const providersCopyFr: ProvidersCopy = {
     `Le compartiment se trouve dans ${region}. Corrigez la région, puis enregistrez à nouveau.`,
   bucketRegionUnverified:
     "La région du compartiment n'a pas pu être confirmée. Vérifiez le nom du compartiment et la région, puis enregistrez à nouveau.",
-  startUrl: "IAM Identity Center start URL",
+  startUrl: "URL de démarrage IAM Identity Center",
   startUrlHelp: "Par exemple https://example.awsapps.com/start",
   oidcRegion: "Région OIDC",
   oidcRegionHelp:
@@ -137,7 +138,7 @@ export const providersCopyFr: ProvidersCopy = {
     "Choisie parmi les sections [sso-session …] de la configuration manuelle. Celles qui ont déjà été ajoutées n'apparaissent pas.",
   identityCenterMethod: "Méthode de connexion",
   identityCenterMethodHelp:
-    "La session du portail réutilise la session AWS access portal déjà ouverte dans votre navigateur ; l'extension ne détient aucun jeton. OIDC réutilise aussi la connexion IAM Identity Center du navigateur. Il ne conserve que l'enregistrement client et un jeton d'accès valable une heure, sans jeton d'actualisation. Quand le jeton a expiré, votre action suivante rouvre la fenêtre d'autorisation, qui se ferme d'elle-même tant que cette connexion dure. Quand l'API du portail cesse de fonctionner, vous pouvez passer temporairement à OIDC.",
+    "La session du portail réutilise la session du portail d'accès AWS déjà ouverte dans votre navigateur ; l'extension ne détient aucun jeton. OIDC réutilise aussi la connexion IAM Identity Center du navigateur. Il ne conserve que l'enregistrement client et un jeton d'accès valable une heure, sans jeton d'actualisation. Quand le jeton a expiré, votre action suivante rouvre la fenêtre d'autorisation, qui se ferme d'elle-même tant que cette connexion dure. Quand l'API du portail cesse de fonctionner, vous pouvez passer temporairement à OIDC.",
   identityCenterMethodPortal: "Session du portail (par défaut)",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
@@ -145,24 +146,24 @@ export const providersCopyFr: ProvidersCopy = {
   identityCenterPortalUnavailable:
     "La session du portail fonctionne avec une URL de démarrage de la forme app.aws (https://ssoins-….portal.<région>.app.aws).",
   portalAwaitingSignIn:
-    "L'AWS access portal a été ouvert dans une fenêtre séparée. Une fois connecté, la fenêtre se ferme d'elle-même et l'opération reprend.",
+    "Le portail d'accès AWS a été ouvert dans une fenêtre séparée. Une fois connecté, la fenêtre se ferme d'elle-même et l'opération reprend.",
   portalSessionRemaining: "Durée restante de la session du portail",
   portalBroken:
-    "L'API de l'AWS access portal a renvoyé une réponse inattendue. Elle a peut-être cessé de fonctionner après une modification côté AWS. Vous pouvez passer temporairement à la méthode OIDC.",
+    "L'API du portail d'accès AWS a renvoyé une réponse inattendue. Elle a peut-être cessé de fonctionner après une modification côté AWS. Vous pouvez passer temporairement à la méthode OIDC.",
   portalSwitchToOidc: "Passer temporairement à OIDC",
   portalSwitchedToOidc:
-    "Passage à la méthode OIDC effectué. Connectez-vous avec Connect. Pour revenir à la session du portail, choisissez à nouveau « Méthode de connexion » dans l'édition des détails.",
+    "Passage à la méthode OIDC effectué. Connectez-vous avec « Connecter ». Pour revenir à la session du portail, choisissez à nouveau « Méthode de connexion » dans l'édition des détails.",
   identityCenterNoSession:
     "Il ne reste aucune sso-session à ajouter. Écrivez-en une dans la configuration manuelle et activez-la d'abord.",
   fetchAssignmentLegacy: (accountId: string, roleName: string) =>
-    `Un réglage plus ancien désigne directement le compte ${accountId} et le rôle ${roleName}. Le choix d'un profil le remplace.`,
+    `Un paramètre plus ancien désigne directement le compte ${accountId} et le rôle ${roleName}. Le choix d'un profil le remplace.`,
   providersRefreshed: (updated: string) =>
     `${updated} Provider(s) mis à jour depuis la configuration manuelle.`,
   providersOrphaned: (orphaned: string) =>
     `${orphaned} Provider(s) désignent une sso-session que la configuration manuelle n'a plus. Rien n'a été supprimé : rétablissez la session, ou retirez le Provider.`,
-  fetchProfile: "Profile à lire en tant que",
+  fetchProfile: "Profil sous lequel lire",
   fetchProfileHelp:
-    "Le nom d'un [profile …] de la configuration manuelle. Un rôle qui n'est pas un ensemble d'autorisations reste accessible par la chaîne que ce profile décrit déjà. Obligatoire pour lire S3. Un Provider dont le compte et le rôle ont été définis par une version antérieure continue à les utiliser tant que ce champ est vide.",
+    "Le nom d'un [profile …] de la configuration manuelle. Un rôle qui n'est pas un ensemble d'autorisations reste accessible par la chaîne que ce profil décrit déjà. Obligatoire pour lire S3. Un Provider dont le compte et le rôle ont été définis par une version antérieure continue à les utiliser tant que ce champ est vide.",
   roleNameHelp:
     "Nom de l'ensemble d'autorisations IAM Identity Center ; il doit avoir un accès en lecture à l'objet.",
   signedInAs: "Connecté en tant que",
@@ -173,12 +174,12 @@ export const providersCopyFr: ProvidersCopy = {
   lastFetchFailed: (when: string, code: string) => `Échec ${when} (${code}).`,
   lastFetchLastSuccess: (when: string) => `Dernière réussite ${when}.`,
   lastFetchLocal:
-    "Enregistré sur ce navigateur uniquement ; il n'est pas synchronisé.",
+    "Enregistrée sur ce navigateur uniquement ; elle n'est pas synchronisée.",
   loopback: "URL du service local",
   loopbackHelp: "Par exemple http://127.0.0.1:8765/config",
-  optionsTitle: "Réglages de Session Workspace",
+  optionsTitle: "Paramètres de Session Workspace",
   optionsIntro:
-    "Gérez ici le Provider de configuration, la configuration manuelle et le journal de diagnostic. La fenêtre contextuelle n'affiche que l'état de connexion et les actions.",
+    "Gérez ici le Provider de configuration, la configuration manuelle et le journal de diagnostic. Le pop-up n'affiche que l'état de connexion et les actions.",
   sectionProvider: "Providers",
   sectionIdentityCenter: "IAM Identity Center",
   sectionManual: "Configuration manuelle",
@@ -188,7 +189,7 @@ export const providersCopyFr: ProvidersCopy = {
   sectionEffective: "Configuration effective",
   sectionTags: "Étiquettes",
   tagsIntro:
-    "Réglages des étiquettes. Les règles se lisent de haut en bas : parmi les règles qui correspondent aux étiquettes d'un profile, celle placée plus haut dans la liste définit sa couleur et son poids de tri. La couleur et le sws_priority propres à un profile l'emportent sur toutes les règles.",
+    "Paramètres des étiquettes. Les règles se lisent de haut en bas : parmi les règles qui correspondent aux étiquettes d'un profil, celle placée plus haut dans la liste définit sa couleur et son poids de tri. La couleur et le sws_priority propres à un profil l'emportent sur toutes les règles.",
   tagRulesTitle: "Règles",
   tagRulesEmpty:
     "Aucune règle pour l'instant. Choisissez une étiquette dans la liste ci-dessous, ou saisissez un nom d'étiquette pour en ajouter une.",
@@ -198,7 +199,7 @@ export const providersCopyFr: ProvidersCopy = {
     search: "Lister seulement lors d'une recherche",
   },
   tagRuleListedSearchHint:
-    "Les profiles portant cette étiquette restent hors de la liste de la fenêtre contextuelle jusqu'à une recherche, ou jusqu'à ce que vous choisissiez l'étiquette dans la fenêtre.",
+    "Les profils portant cette étiquette restent hors de la liste du pop-up jusqu'à une recherche, ou jusqu'à ce que vous choisissiez l'étiquette dans le pop-up.",
   tagRuleColor: "Couleur",
   tagRuleNoColor: "Aucune couleur",
   tagRulePriority: "Poids de tri (sws_priority)",
@@ -222,26 +223,25 @@ export const providersCopyFr: ProvidersCopy = {
     `Il ne peut y avoir que ${limit} règles au maximum.`,
   tagsInConfigTitle: "Étiquettes de la configuration",
   tagsInConfigHelp:
-    "Les étiquettes portées par les profiles de la configuration effective, avec le nombre de profiles qui les portent. Une étiquette sans règle peut encore en recevoir une.",
+    "Les étiquettes portées par les profils de la configuration effective, avec le nombre de profils qui les portent. Une étiquette sans règle peut encore en recevoir une.",
   tagsInConfigEmpty:
-    "Aucune étiquette dans la configuration pour l'instant. Écrivez-les dans le sws_tags d'un profile et elles apparaîtront ici.",
+    "Aucune étiquette dans la configuration pour l'instant. Écrivez-les dans le sws_tags d'un profil et elles apparaîtront ici.",
   tagCount: (count: number) =>
-    count < 2 ? `${count} profile` : `${count} profiles`,
+    count < 2 ? `${count} profil` : `${count} profils`,
   tagHasRule: "A une règle",
   tagAddRuleFor: (tag: string) => `Ajouter une règle pour ${tag}`,
-  optionsMenu: "Sections des réglages",
+  optionsMenu: "Sections des paramètres",
   optionsProposalMark: "Proposition en attente",
   sectionAppearance: "Général",
   appearanceTitle: "Affichage",
-  appearanceIntro:
-    "Apparence de cette page de réglages et de la fenêtre contextuelle.",
+  appearanceIntro: "Apparence de cette page des paramètres et du pop-up.",
   sectionSession: "Sessions",
   sessionIntro:
     "Comment une session est créée et conservée lors d'un changement de rôle.",
   sectionConsole: "Console AWS",
   stateReportTitle: "Partager l'état de cette extension",
   stateReportIntro:
-    "Collez-le lorsque vous signalez un problème. Il contient tel quel vos noms de profiles, vos numéros de compte et vos noms de rôle. Il ne contient ni identifiants ni jetons.",
+    "Collez-le lorsque vous signalez un problème. Il contient tel quel vos noms de profils, vos numéros de compte et vos noms de rôle. Il ne contient ni identifiants ni jetons.",
   stateReportCopy: "Copier",
   stateReportRefresh: "Relire",
   stateReportSave: "Enregistrer dans un fichier",
@@ -251,7 +251,7 @@ export const providersCopyFr: ProvidersCopy = {
     `Enregistré dans vos téléchargements sous ${name}. Le nom est dans le presse-papiers.`,
   stateReportCopied: "Copié.",
   stateReportCopyFailed:
-    "Le presse-papiers n'a pas pu être écrit. Copiez le contenu à la main depuis la zone ci-dessous.",
+    "Impossible d'écrire dans le presse-papiers. Copiez le contenu à la main depuis la zone ci-dessous.",
   stateReportFailed: "L'état n'a pas pu être lu.",
   themeLabel: "Apparence",
   themeNames: {
@@ -263,13 +263,13 @@ export const providersCopyFr: ProvidersCopy = {
   localeSystem: "Langue du navigateur",
   lifecycleAutomationLabel: "Automatisation des sessions",
   lifecycleAutomationHelp:
-    "Reporter seule la session d'un rôle changé et la renouveler avant son expiration. Désactivé, le renouvellement et le report d'une session n'ont lieu que sur demande.",
+    "Reporter automatiquement la session d'un rôle changé et la renouveler avant son expiration. Si cette option est désactivée, le renouvellement et le report d'une session n'ont lieu que sur demande.",
   detailsSummary: "Détails",
   consoleEnhancementsLabel: "Modifications apportées à la Console AWS",
   consoleEnhancementsHelp:
     "Ce que cette extension modifie dans les pages de la Console AWS elles-mêmes. Chaque modification peut être désactivée séparément.",
   consoleEnhancementNames: {
-    headerTint: "Teinter l'en-tête à la couleur du profile",
+    headerTint: "Teinter l'en-tête à la couleur du profil",
     quietSignOut: "Se déconnecter sans quitter l'onglet que vous lisez",
     renewalNotice: "Signaler qu'une session a été renouvelée en arrière-plan",
     japaneseMenuFit:
@@ -277,7 +277,7 @@ export const providersCopyFr: ProvidersCopy = {
     tabGrouping:
       "Regrouper les onglets de la Console dans les groupes d'onglets de Chrome",
     sessionChooserNames:
-      "Afficher le nom du profile dans le sélecteur de sessions d'AWS",
+      "Afficher le nom du profil dans le sélecteur de sessions d'AWS",
     signedOutDialogGuard:
       "Ne pas faire basculer l'onglet vers une autre session quand la boîte de dialogue de session expirée est fermée",
     resumePrompt:
@@ -285,7 +285,7 @@ export const providersCopyFr: ProvidersCopy = {
   },
   consoleEnhancementHelp: {
     headerTint:
-      "Lorsque le profile a une couleur, teinte l'en-tête de la Console avec elle.",
+      "Lorsque le profil a une couleur, teinte l'en-tête de la Console avec elle.",
     quietSignOut:
       "AWS termine chaque déconnexion sur son sélecteur de sessions. Activé, cela se passe dans un onglet en arrière-plan et la page que vous lisiez reste en place.",
     renewalNotice:
@@ -295,26 +295,26 @@ export const providersCopyFr: ProvidersCopy = {
     tabGrouping:
       "Quand plusieurs sessions sont ouvertes, la barre d'onglets n'indique pas quel onglet correspond à quel compte. Cette option les regroupe par compte, nommés par `aws_account_name` ou, à défaut, par l'alias de compte d'AWS. Un compte sans l'un ni l'autre n'est pas regroupé. Désactivé par défaut.",
     sessionChooserNames:
-      "Le sélecteur d'AWS liste les sessions par numéro de compte, par groupes de quatre, puis par rôle. Le nom sous lequel vous les gardez est celui du profile : il est ajouté en haut de chaque carte. Rien de ce qu'AWS y a mis n'est modifié.",
+      "Le sélecteur d'AWS liste les sessions par numéro de compte, par groupes de quatre, puis par rôle. Le nom sous lequel vous les gardez est celui du profil : il est ajouté en haut de chaque carte. Rien de ce qu'AWS y a mis n'est modifié.",
     signedOutDialogGuard:
       "Quand une session expire, AWS affiche une boîte de dialogue ; la fermer en cliquant à l'extérieur ou avec Échap fait basculer l'onglet vers une autre session active sans rien demander. Activé, ces fermetures ne font rien. Le bouton de connexion de la boîte de dialogue recharge la page à la place, et c'est le sélecteur de sessions d'AWS qui décide.",
     resumePrompt:
-      "Affiche un bouton de reprise sur une page dont la session a expiré. Désactivé, l'expiration est tout de même enregistrée, de sorte que la fenêtre contextuelle de l'extension peut toujours reprendre la session.",
+      "Affiche un bouton de reprise sur une page dont la session a expiré. Désactivé, l'expiration est tout de même enregistrée, de sorte que le pop-up de l'extension peut toujours reprendre la session.",
   },
   consoleEnhancementDetail: {
     renewalNotice:
       "Être invisible est la raison d'en parler : en silence, vous apprendriez que les Consoles AWS n'expirent jamais, et vous le découvririez autrement sur le premier navigateur sans cette extension.",
     japaneseMenuFit:
-      "Désactivé par défaut, car ce qu'elle corrige fait partie du balisage d'AWS lui-même — tout le reste de cette liste ne touche que ce que cette extension a ajouté à la page. Le débordement a été mesuré sans aucune extension installée. Elle ne fixe aucune taille, elle relâche seulement une contrainte : le jour où AWS corrigera la mise en page, cette option ne gênera plus au lieu de se battre avec elle.",
+      "Désactivée par défaut, car ce qu'elle corrige fait partie du balisage d'AWS lui-même — tout le reste de cette liste ne touche que ce que cette extension a ajouté à la page. Le débordement a été mesuré sans aucune extension installée. Elle ne fixe aucune taille, elle relâche seulement une contrainte : le jour où AWS corrigera la mise en page, cette option ne gênera plus au lieu de se battre avec elle.",
     tabGrouping:
-      "Désactivé par défaut, car elle agit sur le navigateur plutôt que sur une page. La barre d'onglets appartient à la personne qui la lit, elle l'a organisée elle-même et elle est partagée avec tous les autres onglets ouverts ; la réorganiser pour quelqu'un qui ne l'a pas demandé est une liberté plus grande que tout le reste ici. Le nom est toujours décidé par compte, ce qui empêche le nombre de groupes de dépasser le nombre de comptes ouverts. Quand deux profiles d'un même compte ne s'accordent pas sur le nom, aucun n'est retenu et le compte n'est pas regroupé. Un onglet placé dans un groupe créé par la personne reste où il est. Un onglet dans un groupe nommé par cette fonctionnalité est reclassé quand sa session passe à un autre compte — laissé à moitié classé, la barre d'onglets commencerait à dire quelque chose de faux sur cet onglet. Un onglet déplacé vers une autre fenêtre est remis en place, car Chrome l'a retiré de son groupe en chemin.",
+      "Désactivée par défaut, car elle agit sur le navigateur plutôt que sur une page. La barre d'onglets appartient à la personne qui la lit, elle l'a organisée elle-même et elle est partagée avec tous les autres onglets ouverts ; la réorganiser pour quelqu'un qui ne l'a pas demandé est une liberté plus grande que tout le reste ici. Le nom est toujours décidé par compte, ce qui empêche le nombre de groupes de dépasser le nombre de comptes ouverts. Quand deux profils d'un même compte ne s'accordent pas sur le nom, aucun n'est retenu et le compte n'est pas regroupé. Un onglet placé dans un groupe créé par la personne reste où il est. Un onglet dans un groupe nommé par cette fonctionnalité est reclassé quand sa session passe à un autre compte — s'il restait à moitié classé, la barre d'onglets commencerait à dire quelque chose de faux sur lui. Un onglet déplacé vers une autre fenêtre est remis en place, car Chrome l'a retiré de son groupe en chemin.",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel:
     "Basculer depuis une session ouverte dans le même compte",
   sameAccountSwitchingHelp:
-    "Quand le source_profile déclaré n'est pas ouvert et qu'exactement une session ouverte se trouve déjà dans le compte de la cible, le changement est envoyé depuis celle-là. Ainsi, passer de ReadOnly à Admin dans un même compte fonctionne comme il est écrit.",
+    "Quand le source_profile déclaré n'est pas ouvert et qu'exactement une session ouverte se trouve déjà dans le compte de la cible, le changement est envoyé depuis celle-là. Ainsi, passer de ReadOnly à Admin dans un même compte fonctionne comme on s'y attend.",
   sameAccountSwitchingDetail:
-    "~/.aws/config indique qu'un role_arn est atteint depuis son source_profile, et par défaut c'est de là que le changement est envoyé. Cela n'accorde rien : la requête est celle que ferait la page de changement de rôle de la Console elle-même, et c'est la même politique de confiance qui décide. Seul change celle de vos sessions qui envoie la requête.",
+    "~/.aws/config indique qu'un role_arn est atteint depuis son source_profile, et par défaut c'est de là que le changement est envoyé. Cela n'accorde rien : la requête est celle que ferait la page de changement de rôle de la Console elle-même, et c'est la même politique de confiance qui décide. Seule la session qui envoie la requête change.",
   sameAccountEntryLegend: "Choisir un rôle du compte déjà affiché à l'écran",
   sameAccountEntryHelp:
     "Ce qui se passe quand le rôle choisi appartient au même compte que l'onglet devant vous. Choisir un autre compte ajoute toujours une session, comme auparavant.",
@@ -327,10 +327,10 @@ export const providersCopyFr: ProvidersCopy = {
     ask: "Choisissez entre ajouter et remplacer au moment où cela compte. Valeur par défaut.",
     add: "Ce que fait prism de lui-même. Chaque rôle reçoit son propre emplacement : le nom d'hôte change et vous gardez une session de plus.",
     replace:
-      "Ferme la session que vous regardez, bascule, et reporte la page ouverte vers l'hôte de la nouvelle session. Le chemin est conservé et le nombre de sessions n'augmente pas.",
+      "Ferme la session que vous regardez, bascule, et transfère la page ouverte vers l'hôte de la nouvelle session. Le chemin est conservé et le nombre de sessions n'augmente pas.",
   },
   sameAccountEntryDetail: {
-    ask: "Remplacer ferme une session, ce qui ne devrait jamais se faire sans prévenir — et, désactivé, personne ne le trouverait jamais.",
+    ask: "Remplacer ferme une session, ce qui ne devrait jamais se faire sans prévenir — et, si elle était désactivée, personne ne la trouverait jamais.",
     replace:
       "Le changement reste fait depuis la base, si bien qu'aucun rôle n'a à faire confiance à un autre — ce qui rend la chose gérable quand il y a des centaines de comptes.",
   } as Record<string, string | undefined>,

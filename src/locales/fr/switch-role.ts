@@ -9,5 +9,5 @@ export const switchRoleCopyFr: SwitchRoleCopy = {
     `L'autorisation est effectuée par AWS. ${expected} Vérifiez le formulaire natif et envoyez-le dans AWS.`,
   manualFallback: (code: string, where: string, expected: string) =>
     `ARW n'a pas pu remplir le formulaire natif en toute sécurité (${code}). ${where}${expected} Terminez l'opération manuellement dans AWS.`,
-  configuredSource: "Source configurée",
+  configuredSource: "source configurée",
 };
