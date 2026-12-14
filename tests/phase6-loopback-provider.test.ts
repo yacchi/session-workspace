@@ -520,7 +520,6 @@ describe("Phase 6 Unit L exact GET and candidate", () => {
   });
 
   it.each([
-    ["basic", false, endpoint, "CORS_REJECTED"],
     ["opaque", false, endpoint, "CORS_REJECTED"],
     ["opaqueredirect", false, endpoint, "REDIRECT_REJECTED"],
     ["cors", true, endpoint, "REDIRECT_REJECTED"],
@@ -577,6 +576,13 @@ describe("Phase 6 Unit L bounded response body", () => {
   //
   // Asserted narrowly: the value here holds four megabytes of text, and a
   // deep-equality diff of that is a test run that never finishes.
+  it("accepts a basic response, which is what an extension with the loopback host permission receives", async () => {
+    const result = await provider(async () =>
+      response({ type: "basic" }),
+    ).fetchCandidate(null);
+    expect(result.kind).toBe("candidate");
+  });
+
   it("accepts a payload exactly at the 4 MiB transport boundary", async () => {
     const boundary = "x".repeat(MAX_LOOPBACK_SOURCE_BYTES);
     const result = await provider(async () =>

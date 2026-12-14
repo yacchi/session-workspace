@@ -199,7 +199,7 @@ export class LoopbackConfigurationProvider implements ConfigurationProvider {
     });
     if (response.redirected || response.type === "opaqueredirect")
       return { kind: "failed", code: "REDIRECT_REJECTED" };
-    if (response.type !== "cors")
+    if (response.type !== "cors" && response.type !== "basic")
       return { kind: "failed", code: "CORS_REJECTED" };
     let finalUrl: string;
     try {
