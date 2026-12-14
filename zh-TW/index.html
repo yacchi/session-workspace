@@ -22,31 +22,31 @@
 <main class="page-index">
 <h1>Session Workspace for AWS</h1><p class="lead" markdown="0">這是一個 Chrome 擴充功能，用來在 AWS Console 中切換 AWS 角色，並讓多個 Console 工作階段並排開啟，每個工作階段各在自己的分頁群組裡。</p>
 
-<p class="note" markdown="0"><strong>僅適用於 AWS Console 的多重工作階段。</strong>本擴充功能透過 AWS 多重工作階段登入，將每個角色當成獨立的工作階段開啟，因此需要在 AWS Console 中啟用多重工作階段。未啟用時無法切換任何角色，本擴充功能也就沒有用處。請參閱<a href="getting-started.html#multi-session">開始使用</a>。</p>
+<p class="note" markdown="0"><strong>僅適用於 AWS Console 的多工作階段。</strong>本擴充功能透過 AWS 多工作階段登入，將每個角色當成獨立的工作階段開啟，因此需要在 AWS Console 中啟用多工作階段。未啟用時無法切換任何角色，本擴充功能也就沒有用處。請參閱<a href="getting-started.html#multi-session">開始使用</a>。</p>
 
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">加到 Chrome</a> <a class="button secondary" href="getting-started.html">開始使用</a></p>
 
 <p><span class="demo"><iframe src="../demo/popup.html?lang=zh-TW&amp;theme=system" title="顯示可用 AWS 角色的擴充功能彈出式視窗" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">這是放入範例設定檔、可以實際操作的彈出式視窗。搜尋和標籤按鈕可以使用；點選設定檔不會開啟 AWS。</span></span></p>
-<h2 id="_1">概覽</h2>
+<h2 id="_1">概觀</h2>
 <ul>
-<li>可從 IAM Identity Center、S3 物件、<code>127.0.0.1</code> 上的本機服務、Builder ID 的 AWS 專案，或貼上的設定載入 profile。AWS 共用 config 檔（<code>~/.aws/config</code>）和 AESR 設定都可以原樣貼上。</li>
-<li>透過 AWS 多工作階段登入，將每個 profile 當成獨立的 AWS Console 工作階段開啟，因此正式環境與開發環境可以同時開著。</li>
+<li>可從 IAM Identity Center、S3 物件、<code>127.0.0.1</code> 上的本機服務、Builder ID 的 AWS 專案，或貼上的設定載入設定檔。AWS 共用 config 檔（<code>~/.aws/config</code>）和 AESR 設定都可以原樣貼上。</li>
+<li>透過 AWS 多工作階段登入，將每個設定檔當成獨立的 AWS Console 工作階段開啟，因此正式環境與開發環境可以同時開著。</li>
 <li>自動沿著 <code>source_profile</code> 的角色鏈切換，工作階段過期後，按下<strong>以此角色恢復</strong>即可重新開啟。</li>
-<li>透過標籤、搜尋和一小段指令碼，控制哪些 profile 會顯示在彈出式視窗中，以及它們的名稱和顏色。</li>
-<li>也可以讓 AI 代理程式起草設定與指令碼；在你採用之前不會有任何變更。</li>
+<li>透過標籤、搜尋和一小段指令碼，控制哪些設定檔會顯示在彈出式視窗中，以及它們的名稱和顏色。</li>
+<li>也可以讓 AI 代理程式起草設定與指令碼；在您採用之前不會有任何變更。</li>
 </ul>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/popup-tag.png" alt="依標籤篩選並搜尋" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/popup-tag.png" alt="依標籤篩選並搜尋" loading="lazy"></span></p>
 <h2 id="_2">文件</h2>
 <ul>
 <li><a href="getting-started.html">開始使用</a>：安裝擴充功能並開啟第一個角色</li>
-<li><a href="providers.html">Provider</a>：從 IAM Identity Center、S3、本機服務或 AWS 專案載入 profile</li>
+<li><a href="providers.html">Provider</a>：從 IAM Identity Center、S3、本機服務或 AWS 專案載入設定檔</li>
 <li><a href="customize.html">自訂清單</a>：標籤、指令碼與彈出式視窗的控制項</li>
 <li><a href="ai.html">用 AI 代理程式設定</a></li>
 <li><a href="aesr.html">從 AESR 轉移</a></li>
 <li><a href="privacy.html">隱私權</a></li>
 </ul>
 <h2 id="_3">隱私權</h2>
-<p>本擴充功能沒有自己的伺服器，不會把資料傳給作者、分析服務或廣告服務。它只會連線到 AWS、你設定的 S3 儲存貯體或本機服務，以及 127.0.0.1。角色憑證與長期有效的金鑰不會被儲存。詳情請見<a href="privacy.html">隱私權政策</a>，原始碼在 <a href="https://github.com/yacchi/session-workspace">GitHub</a>。</p>
+<p>本擴充功能沒有自己的伺服器，不會把資料傳給作者、分析服務或廣告服務。它只會連線到 AWS、您設定的 S3 儲存貯體或本機服務，以及 127.0.0.1。角色憑證與長期有效的金鑰不會被儲存。詳情請見<a href="privacy.html">隱私權政策</a>，原始碼在 <a href="https://github.com/yacchi/session-workspace">GitHub</a>。</p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a></p>

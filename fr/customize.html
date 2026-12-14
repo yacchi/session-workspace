@@ -22,34 +22,34 @@
 <main class="page-customize">
 <h1 id="adapter-la-liste">Adapter la liste</h1>
 <h2 id="etiquettes">Étiquettes</h2>
-<p>Les étiquettes classent les profiles. Une étiquette ne fait rien tant que vous n'avez pas configuré de règles sous <strong>Étiquettes</strong> dans la page des paramètres. L'extension ne déduit jamais d'étiquettes du nom d'un rôle ou d'un compte.</p>
+<p>Les étiquettes classent les profils. Une étiquette ne fait rien tant que vous n'avez pas configuré de règles sous <strong>Étiquettes</strong> dans la page des paramètres. L'extension ne déduit jamais d'étiquettes du nom d'un rôle ou d'un compte.</p>
 <h3 id="ecrire-des-etiquettes">Écrire des étiquettes</h3>
 <ul>
 <li>Dans l'INI, placez-les dans <code>sws_tags</code>, séparées par des virgules. Une étiquette compte de 1 à 32 lettres minuscules, chiffres, <code>.</code>, <code>_</code> et <code>-</code>, et commence par une lettre ou un chiffre. Une étiquette invalide est ignorée avec un avertissement ; 16 étiquettes au maximum sont conservées.</li>
-<li>Dans le script, <code>arw.tag(tag, match)</code> applique <code>tag</code> à chaque profile sélectionné par <code>match</code>. <code>match</code> peut être un nom de profile, une RegExp testée sur le nom, ou une fonction qui reçoit le profile. Les étiquettes posées par d'autres lignes sont conservées.</li>
+<li>Dans le script, <code>arw.tag(tag, match)</code> applique <code>tag</code> à chaque profil sélectionné par <code>match</code>. <code>match</code> peut être un nom de profil, une RegExp testée sur le nom, ou une fonction qui reçoit le profil. Les étiquettes posées par d'autres lignes sont conservées.</li>
 </ul>
 <h3 id="regles-detiquettes">Règles d'étiquettes</h3>
-<p>La section <strong>Étiquettes</strong> contient jusqu'à 32 règles, une par étiquette. Elle liste aussi les étiquettes présentes sur vos profiles, pour que vous puissiez ajouter une règle à l'une d'elles. Une règle comporte :</p>
+<p>La section <strong>Étiquettes</strong> contient jusqu'à 32 règles, une par étiquette. Elle liste aussi les étiquettes présentes sur vos profils, pour que vous puissiez ajouter une règle à l'une d'elles. Une règle comporte :</p>
 <ul>
-<li><strong>Affichage</strong> : <strong>Toujours lister</strong> (valeur par défaut) ou <strong>Lister seulement lors d'une recherche</strong>. Un profile dont l'étiquette n'est listée que lors d'une recherche reste absent de la fenêtre contextuelle tant que vous ne cherchez pas ou ne choisissez pas cette étiquette.</li>
-<li><strong>Couleur</strong> : pour un profile qui porte l'étiquette et n'a pas de <code>color</code> propre.</li>
-<li><strong>Poids de tri (sws_priority)</strong> : utilisé comme <code>sws_priority</code> (de −1000000 à 1000000) quand la fenêtre contextuelle est triée <strong>Par sws_priority</strong>.</li>
+<li><strong>Affichage</strong> : <strong>Toujours lister</strong> (valeur par défaut) ou <strong>Lister seulement lors d'une recherche</strong>. Un profil dont l'étiquette n'est listée que lors d'une recherche reste absent du pop-up tant que vous ne cherchez pas ou ne choisissez pas cette étiquette.</li>
+<li><strong>Couleur</strong> : pour un profil qui porte l'étiquette et n'a pas de <code>color</code> propre.</li>
+<li><strong>Poids de tri (sws_priority)</strong> : utilisé comme <code>sws_priority</code> (de −1000000 à 1000000) quand le pop-up est trié <strong>Par sws_priority</strong>.</li>
 </ul>
-<p>Les règles sont lues de haut en bas. Quand plusieurs s'appliquent, la plus haute l'emporte. Les <code>color</code> et <code>sws_priority</code> propres à un profile l'emportent sur toutes les règles.</p>
-<p>Dans la fenêtre contextuelle, chaque étiquette qui a une règle reçoit un bouton. Un clic ne liste que les profiles qui portent cette étiquette ; un second clic retire le filtre.</p>
+<p>Les règles sont lues de haut en bas. Quand plusieurs s'appliquent, la plus haute l'emporte. Les <code>color</code> et <code>sws_priority</code> propres à un profil l'emportent sur toutes les règles.</p>
+<p>Dans le pop-up, chaque étiquette qui a une règle reçoit un bouton. Un clic ne liste que les profils qui portent cette étiquette ; un second clic retire le filtre.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/popup-tag.png" alt="Filtrer par tag" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/popup-tag.png" alt="Filtrer par tag" loading="lazy"></span></p>
 <h2 id="the-script">Le script</h2>
-<p>Chaque source passe par un unique script JavaScript. Il la transforme en profiles et décide de leurs noms, couleurs, étiquettes et du filtrage. Un script par défaut est installé, et vous n'avez jamais besoin d'y toucher. Pour changer quelque chose, modifiez-le sous <strong>Script</strong>, puis cliquez sur <strong>Essayer sans enregistrer</strong> pour voir d'abord le résultat sur votre vraie configuration.</p>
+<p>Chaque source passe par un unique script JavaScript. Il la transforme en profils et décide de leurs noms, couleurs, étiquettes et du filtrage. Un script par défaut est installé, et vous n'avez jamais besoin d'y toucher. Pour changer quelque chose, modifiez-le sous <strong>Script</strong>, puis cliquez sur <strong>Essayer sans enregistrer</strong> pour voir d'abord le résultat sur votre vraie configuration.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/script.png" alt="Le script et son essai" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/script.png" alt="Le script et son essai" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>Les types se trouvent dans <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> et sont affichés à côté de l'éditeur. Gardez ce fichier à côté de votre script, et votre éditeur le vérifie pour vous.</p>
-<h3 id="faconner-la-fenetre-contextuelle">Façonner la fenêtre contextuelle</h3>
+<h3 id="faconner-le-pop-up">Façonner le pop-up</h3>
 <p>Outre <code>pipeline</code>, un script peut déclarer deux fonctions facultatives :</p>
 <ul>
-<li><code>controls(context)</code> renvoie jusqu'à 6 interrupteurs et listes de choix, affichés dans le volet gauche de la fenêtre contextuelle. Leur état n'est conservé que dans ce navigateur.</li>
-<li><code>visibleProfiles(profiles, context)</code> renvoie les profiles à lister, dans l'ordre. Le contexte contient l'état des contrôles, le compte de l'onglet actif, les sessions ouvertes et les noms des profiles qui peuvent être ouverts maintenant.</li>
+<li><code>controls(context)</code> renvoie jusqu'à 6 interrupteurs et listes de choix, affichés dans le volet gauche du pop-up. Leur état n'est conservé que dans ce navigateur.</li>
+<li><code>visibleProfiles(profiles, context)</code> renvoie les profils à lister, dans l'ordre. Le contexte contient l'état des contrôles, le compte de l'onglet actif, les sessions ouvertes et les noms des profils qui peuvent être ouverts maintenant.</li>
 </ul>
-<p>Chaque appel est limité à 500 ms. Si une fonction lève une erreur, renvoie une valeur invalide ou est trop lente, la fenêtre contextuelle revient à sa liste par défaut pour cette ouverture.</p>
+<p>Chaque appel est limité à 500 ms. Si une fonction lève une erreur, renvoie une valeur invalide ou est trop lente, le pop-up revient à sa liste par défaut pour cette ouverture.</p>
 <pre><code class="language-js">function controls(context) {
   return [
     { kind: &quot;toggle&quot;, id: &quot;showArchive&quot;, label: &quot;Show archived profiles&quot; },
@@ -66,9 +66,9 @@ const pipeline = [
   arw.tag(&quot;archive&quot;, /^legacy-/),
 ];
 </code></pre>
-<p>Ensuite, la fenêtre contextuelle applique encore la recherche, les boutons d'étiquettes, les étiquettes listées seulement lors d'une recherche, et la restriction au compte de la page active.</p>
+<p>Ensuite, le pop-up applique encore la recherche, les boutons d'étiquettes, les étiquettes listées seulement lors d'une recherche, et la restriction au compte de la page active.</p>
 <h2 id="la-configuration-effective">La configuration effective</h2>
-<p><strong>Configuration effective</strong> dans la page des paramètres affiche tous les profiles réellement utilisés, après toutes les sources et le script : compte, rôle, couleur, étiquettes, origine, fréquence d'utilisation, et s'ils peuvent être ouverts maintenant. Un profile qui n'y figure pas n'est utilisé nulle part.</p>
+<p><strong>Configuration effective</strong> dans la page des paramètres affiche tous les profils réellement utilisés, après toutes les sources et le script : compte, rôle, couleur, étiquettes, origine, fréquence d'utilisation, et s'ils peuvent être ouverts maintenant. Un profil qui n'y figure pas n'est utilisé nulle part.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/effective.png" alt="La configuration effective" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/effective.png" alt="La configuration effective" loading="lazy"></span></p>
 </main>
 <footer>

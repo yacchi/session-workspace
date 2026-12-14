@@ -34,7 +34,7 @@
 <tr>
 <td><a href="#iam-identity-center">IAM Identity Center</a></td>
 <td>Las cuentas y roles que tienes asignados, un objeto de S3, o ambos</td>
-<td>Aprovecha la sesión del portal de acceso, o OIDC</td>
+<td>Aprovecha la sesión del portal de acceso, u OIDC</td>
 </tr>
 <tr>
 <td><a href="#native-local-service">Servicio local nativo</a></td>
@@ -81,7 +81,7 @@
 <li>El inicio de sesión de AWS se abre en una ventana pequeña. Inicia sesión y permite el acceso, o cierra la ventana para cancelar.</li>
 <li>La página de configuración informa del resultado. Pulsa <strong>Fetch</strong>.</li>
 </ol>
-<p>La extensión conserva únicamente el registro del cliente y un token de acceso que dura aproximadamente una hora, ambos en la memoria de la sesión, y nunca conserva un refresh token. Cuando el token caduca, la siguiente acción que inicies abre la ventana de aprobación. Si tu inicio de sesión de IAM Identity Center o del IdP sigue activo, la ventana se cierra sola y la acción continúa. Las actualizaciones programadas nunca abren esta ventana.</p>
+<p>La extensión conserva únicamente el registro del cliente y un token de acceso que dura aproximadamente una hora, ambos en la memoria de la sesión, y nunca conserva un token de actualización. Cuando el token caduca, la siguiente acción que inicies abre la ventana de aprobación. Si tu inicio de sesión de IAM Identity Center o del IdP sigue activo, la ventana se cierra sola y la acción continúa. Las actualizaciones programadas nunca abren esta ventana.</p>
 <h3 id="solucion-de-problemas">Solución de problemas</h3>
 <p><strong>Diagnósticos</strong> en la página de configuración muestra el endpoint, el estado y la duración de cada petición, y por qué se rechazó una configuración obtenida. Para probar la cadena fuera de la extensión, usa <code>scripts/probe-identity-center.ts</code> en el <a href="https://github.com/yacchi/session-workspace">código fuente</a>.</p>
 <h2 id="native-local-service">Servicio local nativo</h2>
@@ -111,7 +111,7 @@ sws_tags = prod
 <p>Un perfil puede indicar un <code>source_profile</code> definido en otra fuente, como la configuración manual: todas las fuentes pasan juntas por el script.</p>
 <ul>
 <li>UTF-8, hasta 4 MiB.</li>
-<li>S3 acepta como Content-Type del objeto <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code>, <code>application/json</code> u <code>application/octet-stream</code> (lo que S3 asigna al subir sin tipo). Por ejemplo: <code>aws s3 cp aws-config.ini s3://example-bucket/aws-config.ini</code>.</li>
+<li>S3 acepta como Content-Type del objeto <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code>, <code>application/json</code> o <code>application/octet-stream</code> (lo que S3 asigna al subir sin tipo). Por ejemplo: <code>aws s3 cp aws-config.ini s3://example-bucket/aws-config.ini</code>.</li>
 <li>Un servicio local debe responder con <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code> o <code>application/json</code>. Allí no se acepta <code>application/octet-stream</code>.</li>
 </ul>
 <h3 id="cualquier-otro-formato-leido-por-tu-script">Cualquier otro formato, leído por tu script</h3>
@@ -136,7 +136,7 @@ sws_tags = prod
 <pre><code class="language-sh">mkdir -p ~/aws-profiles &amp;&amp; cp aws-config.ini ~/aws-profiles/config.txt
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 </code></pre>
-<p>Después usa <code>http://127.0.0.1:8080/config.txt</code> como URL. Nombra el archivo <code>.txt</code>: Python sirve <code>.txt</code> como <code>text/plain</code>, pero <code>.ini</code> como <code>application/octet-stream</code>, que un servicio local puede no usar.</p>
+<p>Después usa <code>http://127.0.0.1:8080/config.txt</code> como URL. Nombra el archivo <code>.txt</code>: Python sirve <code>.txt</code> como <code>text/plain</code>, pero <code>.ini</code> como <code>application/octet-stream</code>, que un servicio local no puede usar.</p>
 <h2 id="aws-projects-builder-id">Proyectos de AWS (Builder ID)</h2>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/provider-projects.png" alt="Añadir un provider de proyectos de AWS" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/provider-projects.png" alt="Añadir un provider de proyectos de AWS" loading="lazy"></span></p>
 <p>Convierte los proyectos de tu inicio de sesión con Builder ID en perfiles, sin escribir un INI.</p>

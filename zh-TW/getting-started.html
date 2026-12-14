@@ -24,11 +24,11 @@
 <h2 id="1">1. 安裝</h2>
 <p>從 <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a> 加入擴充功能。需要 Chrome 127 或更新版本。</p>
 <p>若想自行建置，請參閱<a href="https://github.com/yacchi/session-workspace">原始碼</a>：執行 <code>pnpm install</code>、<code>pnpm build</code>，然後在開啟<strong>開發人員模式</strong>的 <code>chrome://extensions</code> 中載入 <code>dist/</code>。</p>
-<h2 id="multi-session">2. 啟用多重工作階段</h2>
-<p>本擴充功能僅在 AWS Console 啟用多重工作階段時可用。登入 AWS Console，開啟右上角的帳戶選單，啟用多重工作階段。啟用不會讓任何人登出。之後 Console 可在同一個瀏覽器中最多保持五個工作階段。</p>
-<p>如果多重工作階段處於關閉狀態，彈出式視窗會提示這一點，且不會切換任何角色。</p>
-<h2 id="3-profile">3. 加入第一批 profile</h2>
-<p>最快的方式是貼上你現有的設定：</p>
+<h2 id="multi-session">2. 啟用多工作階段</h2>
+<p>本擴充功能僅在 AWS Console 啟用多工作階段時可用。登入 AWS Console，開啟右上角的帳戶選單，啟用多工作階段。啟用不會讓任何人登出。之後 Console 可在同一個瀏覽器中最多保持五個工作階段。</p>
+<p>如果多工作階段處於關閉狀態，彈出式視窗會提示這一點，且不會切換任何角色。</p>
+<h2 id="3">3. 加入第一批設定檔</h2>
+<p>最快的方式是貼上您現有的設定：</p>
 <ol>
 <li>開啟設定頁：在擴充功能圖示上按右鍵並選擇<strong>選項</strong>，或點選彈出式視窗中的齒輪圖示。</li>
 <li>開啟<strong>手動設定</strong>，貼上設定，然後按下<strong>啟用設定</strong>。</li>
@@ -42,10 +42,10 @@ source_profile = base
 color = 1d8102
 sws_tags = dev
 </code></pre>
-<p>可以原樣貼上 AWS 共用 config 檔（<code>~/.aws/config</code>）：帶有 <code>role_arn</code> 和 <code>source_profile</code> 的 <code>[profile …]</code> 區段、使用 <code>[sso-session …]</code>、<code>sso_account_id</code> 和 <code>sso_role_name</code> 的 AWS CLI 單一登入 profile，以及由 <code>aws login</code> 寫入的 profile，都能讀取。單一登入 profile 需要先連接 <a href="providers.html#iam-identity-center">IAM Identity Center Provider</a> 才能開啟。AESR 設定同樣可以原樣使用。本擴充功能不使用存取金鑰，因此請勿貼上 <code>~/.aws/credentials</code> 檔。</p>
-<p>若要改從 IAM Identity Center、S3 或其他來源讀取 profile，請加入 <a href="providers.html">Provider</a>。</p>
+<p>可以原樣貼上 AWS 共用 config 檔（<code>~/.aws/config</code>）：帶有 <code>role_arn</code> 和 <code>source_profile</code> 的 <code>[profile …]</code> 區段、使用 <code>[sso-session …]</code>、<code>sso_account_id</code> 和 <code>sso_role_name</code> 的 AWS CLI 單一登入設定檔，以及由 <code>aws login</code> 寫入的設定檔，都能讀取。單一登入設定檔需要先連線 <a href="providers.html#iam-identity-center">IAM Identity Center Provider</a> 才能開啟。AESR 設定同樣可以原樣使用。本擴充功能不使用存取金鑰，因此請勿貼上 <code>~/.aws/credentials</code> 檔。</p>
+<p>若要改從 IAM Identity Center、S3 或其他來源讀取設定檔，請加入 <a href="providers.html">Provider</a>。</p>
 <h2 id="4">4. 開啟角色</h2>
-<p>從工具列開啟彈出式視窗，點選某個 profile。它會在自己的分頁中以 AWS Console 工作階段開啟。可以依 profile、角色或帳戶搜尋；排序方式可以是依名稱、依使用頻率，或依 <code>sws_priority</code>。</p>
+<p>從工具列開啟彈出式視窗，點選某個設定檔。它會在自己的分頁中以 AWS Console 工作階段開啟。可以依設定檔、角色或帳戶搜尋；排序方式可以是依名稱、依使用頻率，或依 <code>sws_priority</code>。</p>
 <p><span class="demo"><iframe src="../demo/popup.html?lang=zh-TW&amp;theme=system" title="彈出式視窗" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">這是放入範例設定檔、可以實際操作的彈出式視窗。搜尋和標籤按鈕可以使用；點選設定檔不會開啟 AWS。</span></span></p>
 <h2 id="_2">設定頁</h2>
 <table>
@@ -66,15 +66,15 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Provider</td>
-<td>取得 profile 的來源</td>
+<td>取得設定檔的來源</td>
 </tr>
 <tr>
 <td>手動設定</td>
-<td>你貼上或撰寫的設定（<code>~/.aws/config</code> 或 AESR 格式）</td>
+<td>您貼上或撰寫的設定（<code>~/.aws/config</code> 或 AESR 格式）</td>
 </tr>
 <tr>
 <td>指令碼</td>
-<td>將所有來源轉成 profile 並調整彈出式視窗的 JavaScript</td>
+<td>將所有來源轉成設定檔並調整彈出式視窗的 JavaScript</td>
 </tr>
 <tr>
 <td>使用 AI 設定</td>
@@ -82,11 +82,11 @@ sws_tags = dev
 </tr>
 <tr>
 <td>實際使用的設定</td>
-<td>彙整所有來源並經指令碼處理後，實際在用的全部 profile</td>
+<td>彙整所有來源並經指令碼處理後，實際使用的全部設定檔</td>
 </tr>
 <tr>
 <td>標籤</td>
-<td>針對 profile 標籤的規則</td>
+<td>針對設定檔標籤的規則</td>
 </tr>
 <tr>
 <td>設定同步</td>

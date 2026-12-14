@@ -21,7 +21,7 @@
 </header>
 <main class="page-providers">
 <h1 id="providers">Providers</h1>
-<p>Um provider é uma fonte de profiles. Adicione um em <strong>Providers</strong> na página de configurações. Todo provider ativado é combinado com a configuração manual e passa pelo <a href="customize.html">script</a> para produzir a configuração efetiva.</p>
+<p>Um provider é uma fonte de perfis. Adicione um em <strong>Providers</strong> na página de configurações. Todo provider ativado é combinado com a configuração manual e passa pelo <a href="customize.html">script</a> para produzir a configuração efetiva.</p>
 <table>
 <thead>
 <tr>
@@ -61,7 +61,7 @@
 <li><strong>Fontes de dados</strong>: <strong>API do Identity Center (contas e funções)</strong>, <strong>Objeto S3</strong>, ou ambos. Com ambos, o script recebe duas fontes deste provider.</li>
 <li><strong>URI do S3</strong>: apenas com <strong>Objeto S3</strong>. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> ou <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
 <li><strong>Região do bucket</strong>: apenas com <strong>Objeto S3</strong>. Se você salvar com a região errada, a extensão informa onde está o bucket e não salva.</li>
-<li><strong>Profile a ser lido como</strong>: apenas com <strong>Objeto S3</strong>. Um <code>[profile …]</code> da configuração manual. O objeto é lido como esse profile, então uma função alcançada por uma cadeia também funciona.</li>
+<li><strong>Profile a ser lido como</strong>: apenas com <strong>Objeto S3</strong>. Um <code>[profile …]</code> da configuração manual. O objeto é lido como esse perfil, então uma função alcançada por uma cadeia também funciona.</li>
 </ul>
 <p>Nos detalhes do provider, a URL de início é um link para o portal de acesso da AWS.</p>
 <h3 id="sessao-do-portal-padrao">Sessão do portal (padrão)</h3>
@@ -98,7 +98,7 @@
 <li>UTF-8, com Content-Type <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code> ou <code>application/json</code></li>
 <li>opcionalmente com um cabeçalho de revisão <code>x-arw-revision: &lt;token&gt;</code></li>
 </ul>
-<p>Ele pode devolver um INI pronto ou qualquer dado que o seu script transforme em profiles.</p>
+<p>Ele pode devolver um INI pronto ou qualquer dado que o seu script transforme em perfis.</p>
 <h2 id="what-to-publish">O que colocar no S3 ou no serviço local</h2>
 <h3 id="o-mesmo-ini-de-awsconfig">O mesmo INI de <code>~/.aws/config</code></h3>
 <p>O mais simples é publicar um INI no formato do arquivo de configuração compartilhado da AWS (<code>~/.aws/config</code>), o mesmo que você pode colar na configuração manual. Não precisa de script.</p>
@@ -108,14 +108,14 @@ source_profile = corp-identity
 color = d13212
 sws_tags = prod
 </code></pre>
-<p>Um profile pode indicar um <code>source_profile</code> definido em outra fonte, como a configuração manual, porque todas as fontes passam juntas pelo script.</p>
+<p>Um perfil pode indicar um <code>source_profile</code> definido em outra fonte, como a configuração manual, porque todas as fontes passam juntas pelo script.</p>
 <ul>
 <li>UTF-8, até 4 MiB.</li>
 <li>No S3, o Content-Type do objeto pode ser <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code>, <code>application/json</code> ou <code>application/octet-stream</code> (o que o S3 define quando você envia sem tipo). Por exemplo: <code>aws s3 cp aws-config.ini s3://example-bucket/aws-config.ini</code>.</li>
 <li>Um serviço local deve responder com <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code> ou <code>application/json</code>. <code>application/octet-stream</code> não é aceito nele.</li>
 </ul>
 <h3 id="qualquer-outro-formato-lido-pelo-seu-script">Qualquer outro formato, lido pelo seu script</h3>
-<p>O que a extensão não conseguir ler como INI vai para o seu <a href="customize.html#the-script">script</a>: declare <code>parseSource(source)</code> e devolva os profiles. <code>source.text</code> traz o conteúdo, e <code>source.kind</code> e <code>source.identity</code> indicam a origem (<code>s3</code> com seu bucket e chave, ou <code>loopback</code> com seu endpoint).</p>
+<p>O que a extensão não conseguir ler como INI vai para o seu <a href="customize.html#the-script">script</a>: declare <code>parseSource(source)</code> e devolva os perfis. <code>source.text</code> traz o conteúdo, e <code>source.kind</code> e <code>source.identity</code> indicam a origem (<code>s3</code> com seu bucket e chave, ou <code>loopback</code> com seu endpoint).</p>
 <p>Para um JSON como este:</p>
 <pre><code class="language-json">{ &quot;roles&quot;: [
   { &quot;name&quot;: &quot;prod-admin&quot;, &quot;arn&quot;: &quot;arn:aws:iam::111122223333:role/Administrator&quot; }
@@ -139,7 +139,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 <p>Depois use <code>http://127.0.0.1:8080/config.txt</code> como URL. Use a extensão <code>.txt</code>: o Python serve <code>.txt</code> como <code>text/plain</code>, mas <code>.ini</code> como <code>application/octet-stream</code>, que um serviço local não aceita.</p>
 <h2 id="projetos-da-aws-builder-id">Projetos da AWS (Builder ID)</h2>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/provider-projects.png" alt="Adicionar um provider de projetos da AWS" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/provider-projects.png" alt="Adicionar um provider de projetos da AWS" loading="lazy"></span></p>
-<p>Transforma os projetos do seu login com Builder ID em profiles, sem que você escreva um INI.</p>
+<p>Transforma os projetos do seu login com Builder ID em perfis, sem que você escreva um INI.</p>
 <ol>
 <li>Em <strong>Providers</strong>, escolha <strong>Projetos AWS (Builder ID)</strong>.</li>
 <li>
@@ -148,7 +148,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 <li>
 <p>Ele não guarda token. Lê <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> com o login da AWS que já existe no navegador.</p>
 </li>
-<li>Cada projeto vira um profile com <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> e <code>sws_source = projects</code>. Outros profiles podem se encadear a um deles com <code>source_profile</code>.</li>
+<li>Cada projeto vira um perfil com <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> e <code>sws_source = projects</code>. Outros perfis podem se encadear a um deles com <code>source_profile</code>.</li>
 <li>Quando você não está conectado, o provider mostra um link <strong>Fazer login</strong> para <code>https://settings.aws.com/projects</code>, e a linha de status do pop-up indica que você está desconectado. Os últimos projetos buscados permanecem até a próxima busca bem-sucedida.</li>
 </ol>
 </main>

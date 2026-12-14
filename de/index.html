@@ -20,19 +20,19 @@
   </div>
 </header>
 <main class="page-index">
-<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">Eine Chrome-Erweiterung, mit der Sie in der AWS Console die Rolle wechseln und mehrere Console-Sitzungen nebeneinander geöffnet halten, jede in einer eigenen Tab-Gruppe.</p>
+<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">Eine Chrome-Erweiterung, mit der Sie in der AWS Console die Rolle wechseln und mehrere Console-Sitzungen nebeneinander geöffnet halten, jede in einer eigenen Tabgruppe.</p>
 
 <p class="note" markdown="0"><strong>Nur für die Multi-Session-Funktion der AWS Console.</strong> Die Erweiterung öffnet jede Rolle über die Multi-Session-Anmeldung von AWS als eigene Sitzung, daher muss Multi-Session in der AWS Console aktiviert sein. Ist sie deaktiviert, kann keine Rolle gewechselt werden und die Erweiterung ist nutzlos. Siehe <a href="getting-started.html#multi-session">Erste Schritte</a>.</p>
 
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Zu Chrome hinzufügen</a> <a class="button secondary" href="getting-started.html">Erste Schritte</a></p>
 
-<p><span class="demo"><iframe src="../demo/popup.html?lang=de&amp;theme=system" title="Pop-up der Erweiterung mit verfügbaren AWS-Rollen" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Ein bedienbares Popup mit Beispielprofilen. Suche und Tag-Schaltflächen funktionieren; ein Klick auf ein Profil öffnet AWS nicht.</span></span></p>
+<p><span class="demo"><iframe src="../demo/popup.html?lang=de&amp;theme=system" title="Popup der Erweiterung mit verfügbaren AWS-Rollen" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Ein bedienbares Popup mit Beispielprofilen. Suche und Tag-Schaltflächen funktionieren; ein Klick auf ein Profil öffnet AWS nicht.</span></span></p>
 <h2 id="uberblick">Überblick</h2>
 <ul>
 <li>Lädt Profile aus IAM Identity Center, einem S3-Objekt, einem lokalen Dienst auf <code>127.0.0.1</code>, AWS-Projekten (Builder ID) oder einer eingefügten Konfiguration. Sie können Ihre gemeinsame AWS-Konfigurationsdatei (<code>~/.aws/config</code>) oder eine AESR-Konfiguration unverändert einfügen.</li>
 <li>Öffnet jedes Profil über die Multi-Session-Anmeldung von AWS als eigene AWS-Console-Sitzung, sodass Produktion und Entwicklung gleichzeitig geöffnet bleiben können.</li>
 <li>Folgt <code>source_profile</code>-Rollenketten automatisch und öffnet abgelaufene Sitzungen erneut, wenn Sie auf <strong>Diese Rolle fortsetzen</strong> klicken.</li>
-<li>Steuert mit Tags, Suche und einem kurzen Skript, welche Profile im Pop-up erscheinen, wie sie heißen und welche Farbe sie haben.</li>
+<li>Steuert mit Tags, Suche und einem kurzen Skript, welche Profile im Popup erscheinen, wie sie heißen und welche Farbe sie haben.</li>
 <li>Lässt optional einen KI-Agenten Ihre Konfiguration und Ihr Skript entwerfen; nichts ändert sich, bevor Sie es übernehmen.</li>
 </ul>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/popup-tag.png" alt="Nach Tag filtern und suchen" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/popup-tag.png" alt="Nach Tag filtern und suchen" loading="lazy"></span></p>
@@ -40,13 +40,13 @@
 <ul>
 <li><a href="getting-started.html">Erste Schritte</a>: die Erweiterung installieren und die erste Rolle öffnen</li>
 <li><a href="providers.html">Provider</a>: Profile aus IAM Identity Center, S3, einem lokalen Dienst oder AWS-Projekten laden</li>
-<li><a href="customize.html">Die Liste anpassen</a>: Tags, das Skript und die Bedienelemente im Pop-up</li>
+<li><a href="customize.html">Die Liste anpassen</a>: Tags, das Skript und die Bedienelemente im Popup</li>
 <li><a href="ai.html">Konfigurieren mit einem KI-Agenten</a></li>
 <li><a href="aesr.html">Umstieg von AESR</a></li>
 <li><a href="privacy.html">Datenschutz</a></li>
 </ul>
 <h2 id="datenschutz">Datenschutz</h2>
-<p>Die Erweiterung hat keinen eigenen Server und sendet keine Daten an den Autor, an Analyse- oder Werbedienste. Sie verbindet sich nur mit AWS, dem von Ihnen konfigurierten S3-Bucket oder lokalen Dienst und mit 127.0.0.1. Rollen-Anmeldedaten und langlebige Geheimnisse werden nicht gespeichert. Einzelheiten stehen in der <a href="privacy.html">Datenschutzerklärung</a>; der Quellcode liegt auf <a href="https://github.com/yacchi/session-workspace">GitHub</a>.</p>
+<p>Die Erweiterung hat keinen eigenen Server und sendet keine Daten an den Autor, an Analyse- oder Werbedienste. Sie verbindet sich nur mit AWS, dem von Ihnen konfigurierten S3-Bucket oder lokalen Dienst und mit 127.0.0.1. Rollen-Anmeldeinformationen und langlebige Geheimnisse werden nicht gespeichert. Einzelheiten stehen in der <a href="privacy.html">Datenschutzerklärung</a>; der Quellcode liegt auf <a href="https://github.com/yacchi/session-workspace">GitHub</a>.</p>
 </main>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Quellcode</a> · <a href="privacy.html">Datenschutz</a></p>

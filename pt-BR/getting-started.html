@@ -27,7 +27,7 @@
 <h2 id="multi-session">2. Ative a multissessão</h2>
 <p>A extensão só funciona com a multissessão do AWS Console. Entre no AWS Console, abra o menu da conta no canto superior direito e ative a multissessão. Isso não desconecta ninguém. A partir daí, o Console mantém até cinco sessões no mesmo navegador.</p>
 <p>Se a multissessão estiver desativada, o pop-up avisa e nenhuma função é trocada.</p>
-<h2 id="3-adicione-seus-primeiros-profiles">3. Adicione seus primeiros profiles</h2>
+<h2 id="3-adicione-seus-primeiros-perfis">3. Adicione seus primeiros perfis</h2>
 <p>O jeito mais rápido é colar a configuração que você já tem:</p>
 <ol>
 <li>Abra a página de configurações: clique com o botão direito no ícone da extensão e escolha <strong>Opções</strong>, ou clique no ícone de engrenagem no pop-up.</li>
@@ -42,10 +42,10 @@ source_profile = base
 color = 1d8102
 sws_tags = dev
 </code></pre>
-<p>Você pode colar o arquivo de configuração compartilhado da AWS (<code>~/.aws/config</code>) sem alterações. A extensão lê as seções <code>[profile …]</code> com <code>role_arn</code> e <code>source_profile</code>, os profiles de login único da AWS CLI com <code>[sso-session …]</code>, <code>sso_account_id</code> e <code>sso_role_name</code>, e os profiles escritos por <code>aws login</code>. Os profiles de login único abrem assim que você conecta um <a href="providers.html#iam-identity-center">provider do IAM Identity Center</a>. Uma configuração do AESR também funciona sem alterações. A extensão não usa chaves de acesso, então não cole o arquivo <code>~/.aws/credentials</code>.</p>
-<p>Para ler profiles do IAM Identity Center, do S3 ou de outra fonte, adicione um <a href="providers.html">provider</a>.</p>
+<p>Você pode colar o arquivo de configuração compartilhado da AWS (<code>~/.aws/config</code>) sem alterações. A extensão lê as seções <code>[profile …]</code> com <code>role_arn</code> e <code>source_profile</code>, os perfis de login único da AWS CLI com <code>[sso-session …]</code>, <code>sso_account_id</code> e <code>sso_role_name</code>, e os perfis escritos por <code>aws login</code>. Os perfis de login único abrem assim que você conecta um <a href="providers.html#iam-identity-center">provider do IAM Identity Center</a>. Uma configuração do AESR também funciona sem alterações. A extensão não usa chaves de acesso, então não cole o arquivo <code>~/.aws/credentials</code>.</p>
+<p>Para ler perfis do IAM Identity Center, do S3 ou de outra fonte, adicione um <a href="providers.html">provider</a>.</p>
 <h2 id="4-abra-uma-funcao">4. Abra uma função</h2>
-<p>Abra o pop-up pela barra de ferramentas e clique em um profile. Ele abre como uma sessão do AWS Console em uma guia própria. Pesquise por profile, função ou conta. A ordem pode ser por nome, por frequência de uso ou por <code>sws_priority</code>.</p>
+<p>Abra o pop-up pela barra de ferramentas e clique em um perfil. Ele abre como uma sessão do AWS Console em uma guia própria. Pesquise por perfil, função ou conta. A ordem pode ser por nome, por frequência de uso ou por <code>sws_priority</code>.</p>
 <p><span class="demo"><iframe src="../demo/popup.html?lang=pt-BR&amp;theme=system" title="O pop-up" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Uma cópia funcional do popup com perfis de exemplo. A busca e os botões de tag funcionam; clicar em um perfil não abre a AWS.</span></span></p>
 <h2 id="a-pagina-de-configuracoes">A página de configurações</h2>
 <table>
@@ -66,7 +66,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Providers</td>
-<td>De onde os profiles são buscados</td>
+<td>De onde os perfis são buscados</td>
 </tr>
 <tr>
 <td>Configuração manual</td>
@@ -74,7 +74,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Script</td>
-<td>O JavaScript que transforma todas as fontes em profiles e molda o pop-up</td>
+<td>O JavaScript que transforma todas as fontes em perfis e molda o pop-up</td>
 </tr>
 <tr>
 <td>Configurar com IA</td>
@@ -82,11 +82,11 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Configuração efetiva</td>
-<td>Todos os profiles realmente em uso, depois de todas as fontes e do script</td>
+<td>Todos os perfis realmente em uso, depois de todas as fontes e do script</td>
 </tr>
 <tr>
 <td>Tags</td>
-<td>Regras para as tags dos seus profiles</td>
+<td>Regras para as tags dos seus perfis</td>
 </tr>
 <tr>
 <td>Sincronização da configuração</td>

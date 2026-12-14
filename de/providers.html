@@ -34,7 +34,7 @@
 <tr>
 <td><a href="#iam-identity-center">IAM Identity Center</a></td>
 <td>Die Ihnen zugewiesenen Konten und Rollen, ein S3-Objekt oder beides</td>
-<td>Übernimmt die Sitzung des AWS access portal, oder OIDC</td>
+<td>Übernimmt die Sitzung des AWS-Zugriffsportals, oder OIDC</td>
 </tr>
 <tr>
 <td><a href="#native-local-service">Nativer lokaler Dienst</a></td>
@@ -61,17 +61,17 @@
 <li><strong>Datenquellen</strong>: <strong>Identity Center API (Konten und Rollen)</strong>, <strong>S3-Objekt</strong> oder beides. Bei beidem erhält das Skript von diesem Provider zwei Quellen.</li>
 <li><strong>S3-URI (s3://bucket/key)</strong>: nur bei <strong>S3-Objekt</strong>. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> oder <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
 <li><strong>Bucket-Region</strong>: nur bei <strong>S3-Objekt</strong>. Wenn Sie mit der falschen Region speichern, teilt die Erweiterung mit, wo der Bucket liegt, und speichert nicht.</li>
-<li><strong>Profile, unter dem gelesen wird</strong>: nur bei <strong>S3-Objekt</strong>. Ein <code>[profile …]</code> der manuellen Konfiguration; das Objekt wird als dieses Profil gelesen, sodass auch eine Rolle funktioniert, die über eine Kette erreicht wird.</li>
+<li><strong>Profil, unter dem gelesen wird</strong>: nur bei <strong>S3-Objekt</strong>. Ein <code>[profile …]</code> der manuellen Konfiguration; das Objekt wird als dieses Profil gelesen, sodass auch eine Rolle funktioniert, die über eine Kette erreicht wird.</li>
 </ul>
-<p>In den Details des Providers ist die Start-URL ein Link zum AWS access portal.</p>
+<p>In den Details des Providers ist die Start-URL ein Link zum AWS-Zugriffsportal.</p>
 <h3 id="portal-sitzung-standard">Portal-Sitzung (Standard)</h3>
-<p>Die Erweiterung nutzt die bestehende Sitzung des AWS access portal im Browser, ohne einen OIDC-Client zu registrieren oder Token oder Anmeldedaten zu speichern. Rollen-Anmeldedaten werden bei jeder Verwendung neu abgerufen.</p>
+<p>Die Erweiterung nutzt die bestehende Sitzung des AWS-Zugriffsportals im Browser, ohne einen OIDC-Client zu registrieren oder Token oder Anmeldeinformationen zu speichern. Rollen-Anmeldeinformationen werden bei jeder Verwendung neu abgerufen.</p>
 <ul>
 <li>Die Start-URL muss die app.aws-Form haben: <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. Sie finden sie in <code>sso_start_url</code> in <code>~/.aws/config</code> oder in der IAM-Identity-Center-Console. Bei einer Start-URL mit <code>awsapps.com</code> verwenden Sie OIDC.</li>
 <li><strong>Connect</strong> fragt einmalig nach der Berechtigung für den Portal-Host.</li>
-<li>Wenn eine Aktion, die Sie starten (Connect, ein Klick auf eine Rolle oder <strong>Fetch</strong>), keine Portal-Sitzung findet, öffnet sich das AWS access portal in einem kleinen Fenster. Sobald Sie sich anmelden, schließt sich das Fenster automatisch und der Vorgang wird fortgesetzt.</li>
+<li>Wenn eine Aktion, die Sie starten (Connect, ein Klick auf eine Rolle oder <strong>Fetch</strong>), keine Portal-Sitzung findet, öffnet sich das AWS-Zugriffsportal in einem kleinen Fenster. Sobald Sie sich anmelden, schließt sich das Fenster automatisch und der Vorgang wird fortgesetzt.</li>
 <li>Aktualisierungen per Timer öffnen dieses Fenster nie.</li>
-<li>Die Einstellungsseite zeigt, wie lange die Portal-Sitzung noch gültig ist. Das Pop-up zeigt es ebenfalls, wenn die Sitzung bald abläuft.</li>
+<li>Die Einstellungsseite zeigt, wie lange die Portal-Sitzung noch gültig ist. Das Popup zeigt es ebenfalls, wenn die Sitzung bald abläuft.</li>
 <li>Wenn die API des Portals nicht mehr wie erwartet antwortet, bietet die Einstellungsseite einen vorübergehenden Wechsel zu OIDC an. Ein Wechsel in beide Richtungen liegt immer bei Ihnen.</li>
 </ul>
 <p>Bei einem externen SAML-Identitätsanbieter sendet das app.aws-Portal dem IdP die ACS-URL <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>. Wenn die SAML-Anwendung des IdP nur <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code> kennt, weist AWS die Anmeldung ab, nachdem der IdP Sie authentifiziert hat. Tragen Sie die ACS-URL im IdP ein oder verwenden Sie eine Start-URL mit <code>awsapps.com</code> zusammen mit OIDC.</p>
@@ -130,7 +130,7 @@ sws_tags = prod
   }));
 }
 </code></pre>
-<p>Geben Sie für alles, was nicht von Ihnen stammt, <code>null</code> zurück. Klicken Sie auf <strong>Ohne Speichern testen</strong>, um das Ergebnis vor dem Speichern zu prüfen.</p>
+<p>Geben Sie für alles, was Ihre Funktion nicht behandelt, <code>null</code> zurück. Klicken Sie auf <strong>Ohne Speichern testen</strong>, um das Ergebnis vor dem Speichern zu prüfen.</p>
 <h3 id="ein-minimaler-lokaler-dienst">Ein minimaler lokaler Dienst</h3>
 <p>Jedes Programm, das die Datei per HTTP auf 127.0.0.1 ausliefert, funktioniert. Zum Beispiel mit Python:</p>
 <pre><code class="language-sh">mkdir -p ~/aws-profiles &amp;&amp; cp aws-config.ini ~/aws-profiles/config.txt
@@ -149,7 +149,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 <p>Dieser Provider hält kein Token. Er liest <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> mit der AWS-Anmeldung des Browsers.</p>
 </li>
 <li>Jedes Projekt wird zu einem Profil mit <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> und <code>sws_source = projects</code>. Andere Profile können über <code>source_profile</code> auf eines davon verweisen.</li>
-<li>Wenn Sie nicht angemeldet sind, zeigt der Provider einen <strong>Anmelden</strong>-Link zu <code>https://settings.aws.com/projects</code>, und die Statuszeile des Pop-ups weist darauf hin, dass Sie abgemeldet sind. Die zuletzt abgerufenen Projekte bleiben bis zum nächsten erfolgreichen Abruf erhalten.</li>
+<li>Wenn Sie nicht angemeldet sind, zeigt der Provider einen <strong>Anmelden</strong>-Link zu <code>https://settings.aws.com/projects</code>, und die Statuszeile des Popups weist darauf hin, dass Sie abgemeldet sind. Die zuletzt abgerufenen Projekte bleiben bis zum nächsten erfolgreichen Abruf erhalten.</li>
 </ol>
 </main>
 <footer>

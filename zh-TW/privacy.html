@@ -21,19 +21,19 @@
 </header>
 <main class="page-privacy">
 <h1 id="_1">隱私權政策</h1>
-<p>Session Workspace for AWS 不營運自己的伺服器，不為作者蒐集資料，也不把資料傳給分析服務或廣告服務。它不執行遠端程式碼：它執行的每一段指令碼，要麼隨擴充功能一起打包，要麼由你在設定頁撰寫，要麼由你執行的 AI 代理程式提出並經你在設定頁採用。指令碼在一個無法連線到任何地方的沙盒頁面中執行。</p>
+<p>Session Workspace for AWS 不營運自己的伺服器，不為作者蒐集資料，也不把資料傳給分析服務或廣告服務。它不執行遠端程式碼：它執行的每一段指令碼，只會來自擴充功能內建、您在設定頁撰寫，或由您執行的 AI 代理程式提議並經您在設定頁採用。指令碼在一個無法連線到任何地方的沙箱頁面中執行。</p>
 <h2 id="_2">它會處理什麼</h2>
 <p>以下所有內容都只用於提供擴充功能的功能。</p>
 <ul>
 <li>為了切換角色、列出工作階段與登入，擴充功能使用瀏覽器中的 AWS Console 與 AWS 存取入口網站工作階段。它不讀取 cookie。使用 OIDC 方式時，它會保留一個有效期限約一小時的存取權杖，且只存放在工作階段記憶體中。它不保留角色憑證，也不保留長期有效的金鑰。</li>
 <li>它的內容指令碼會讀取 AWS Console 與登入頁面上顯示的帳戶、角色與工作階段清單。<code>tabs</code> 權限用於尋找 AWS Console 分頁，並在其中開啟工作階段。</li>
-<li>profile、Provider、指令碼、標籤與設定由 Chrome 儲存在這台裝置上。如果你開啟同步，手動設定、指令碼、Provider 設定與 UI 設定會儲存在 Chrome 同步中，它屬於你的 Google 帳戶。登入狀態、工作階段與診斷資訊永遠不會被同步。</li>
-<li>資料只會傳送到 AWS、你設定的 S3 儲存貯體或本機服務，以及你機器上的 127.0.0.1。具體的主機列在 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> 中。</li>
-<li>只有在你使用<strong>複製訊息</strong>並自己貼上，或者用你選擇的代理程式執行<strong>請 AI 代理程式協助</strong>時，資料才會到達 AI 服務。請參閱<a href="ai.html#what-is-sent">會傳送什麼</a>。</li>
+<li>設定檔、Provider、指令碼、標籤與設定由 Chrome 儲存在這台裝置上。如果您開啟同步，手動設定、指令碼、Provider 設定與 UI 設定會儲存在 Chrome 同步中，它屬於您的 Google 帳戶。登入狀態、工作階段與診斷資訊永遠不會被同步。</li>
+<li>資料只會傳送到 AWS、您設定的 S3 儲存貯體或本機服務，以及您機器上的 127.0.0.1。具體的主機列在 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> 中。</li>
+<li>只有在您使用<strong>複製訊息</strong>並自己貼上，或者用您選擇的代理程式執行<strong>請 AI 代理程式協助</strong>時，資料才會到達 AI 服務。請參閱<a href="ai.html#what-is-sent">會傳送什麼</a>。</li>
 </ul>
 <p>對於從 Chrome API 取得的資訊，其使用與傳輸遵守 <a href="https://developer.chrome.com/docs/webstore/program-policies/">Chrome Web Store User Data Policy</a>，包括 Limited Use 的要求。資料不會被出售，不會用於廣告或信用評估，也不會被人員閱讀。</p>
-<h2 id="_3">刪除你的資料</h2>
-<p>解除安裝擴充功能即可。你選擇同步的資料，也可以透過在 Google 帳戶中清除 Chrome 同步資料來刪除。</p>
+<h2 id="_3">刪除您的資料</h2>
+<p>解除安裝擴充功能即可。您選擇同步的資料，也可以透過在 Google 帳戶中清除 Chrome 同步資料來刪除。</p>
 <h2 id="_4">聯絡方式</h2>
 <p>如有疑問，請使用 <a href="https://github.com/yacchi/session-workspace/issues">GitHub Issues</a>。資安問題請透過<a href="https://github.com/yacchi/session-workspace/security/advisories/new">私密漏洞通報</a>提交。</p>
 </main>

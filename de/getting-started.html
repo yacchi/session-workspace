@@ -26,11 +26,11 @@
 <p>Wenn Sie sie selbst bauen möchten, finden Sie den <a href="https://github.com/yacchi/session-workspace">Quellcode</a>: <code>pnpm install</code>, <code>pnpm build</code>, dann <code>dist/</code> über <code>chrome://extensions</code> bei eingeschaltetem <strong>Entwicklermodus</strong> laden.</p>
 <h2 id="multi-session">2. Multi-Session aktivieren</h2>
 <p>Die Erweiterung funktioniert nur mit der Multi-Session-Unterstützung der AWS Console. Melden Sie sich bei der AWS Console an, öffnen Sie oben rechts das Kontomenü und aktivieren Sie Multi-Session. Dabei wird niemand abgemeldet. Die Console hält dann bis zu fünf Sitzungen in einem Browser.</p>
-<p>Ist Multi-Session deaktiviert, weist das Pop-up darauf hin, und es wird keine Rolle gewechselt.</p>
+<p>Ist Multi-Session deaktiviert, weist das Popup darauf hin, und es wird keine Rolle gewechselt.</p>
 <h2 id="3-die-ersten-profile-hinzufugen">3. Die ersten Profile hinzufügen</h2>
 <p>Am schnellsten gelingt der Einstieg, indem Sie die Konfiguration einfügen, die Sie bereits haben:</p>
 <ol>
-<li>Öffnen Sie die Einstellungsseite: Klicken Sie mit der rechten Maustaste auf das Symbol der Erweiterung und wählen Sie <strong>Optionen</strong>, oder klicken Sie im Pop-up auf das Zahnradsymbol.</li>
+<li>Öffnen Sie die Einstellungsseite: Klicken Sie mit der rechten Maustaste auf das Symbol der Erweiterung und wählen Sie <strong>Optionen</strong>, oder klicken Sie im Popup auf das Zahnradsymbol.</li>
 <li>Öffnen Sie <strong>Manuelle Konfiguration</strong>, fügen Sie sie ein und klicken Sie auf <strong>Konfiguration aktivieren</strong>.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
@@ -45,8 +45,8 @@ sws_tags = dev
 <p>Ihre gemeinsame AWS-Konfigurationsdatei (<code>~/.aws/config</code>) lässt sich unverändert einfügen: Abschnitte <code>[profile …]</code> mit <code>role_arn</code> und <code>source_profile</code>, AWS-CLI-Profile für Single Sign-on mit <code>[sso-session …]</code>, <code>sso_account_id</code> und <code>sso_role_name</code> sowie von <code>aws login</code> geschriebene Profile werden alle gelesen. Profile mit Single Sign-on lassen sich öffnen, sobald Sie einen <a href="providers.html#iam-identity-center">IAM-Identity-Center-Provider</a> verbunden haben. Auch eine AESR-Konfiguration funktioniert unverändert. Die Erweiterung verwendet keine Zugriffsschlüssel, fügen Sie deshalb nicht die Datei <code>~/.aws/credentials</code> ein.</p>
 <p>Um Profile stattdessen aus IAM Identity Center, S3 oder einer anderen Quelle zu lesen, fügen Sie einen <a href="providers.html">Provider</a> hinzu.</p>
 <h2 id="4-eine-rolle-offnen">4. Eine Rolle öffnen</h2>
-<p>Öffnen Sie das Pop-up über die Symbolleiste und klicken Sie auf ein Profil. Es wird als AWS-Console-Sitzung in einem eigenen Tab geöffnet. Sie können nach Profil, Rolle oder Konto suchen. Sortieren lässt sich nach Name, nach Nutzungshäufigkeit oder nach <code>sws_priority</code>.</p>
-<p><span class="demo"><iframe src="../demo/popup.html?lang=de&amp;theme=system" title="Das Pop-up" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Ein bedienbares Popup mit Beispielprofilen. Suche und Tag-Schaltflächen funktionieren; ein Klick auf ein Profil öffnet AWS nicht.</span></span></p>
+<p>Öffnen Sie das Popup über die Symbolleiste und klicken Sie auf ein Profil. Es wird als AWS-Console-Sitzung in einem eigenen Tab geöffnet. Sie können nach Profil, Rolle oder Konto suchen. Sortieren lässt sich nach Name, nach Nutzungshäufigkeit oder nach <code>sws_priority</code>.</p>
+<p><span class="demo"><iframe src="../demo/popup.html?lang=de&amp;theme=system" title="Das Popup" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Ein bedienbares Popup mit Beispielprofilen. Suche und Tag-Schaltflächen funktionieren; ein Klick auf ein Profil öffnet AWS nicht.</span></span></p>
 <h2 id="die-einstellungsseite">Die Einstellungsseite</h2>
 <table>
 <thead>
@@ -74,7 +74,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Skript</td>
-<td>Das JavaScript, das jede Quelle in Profile umwandelt und das Pop-up gestaltet</td>
+<td>Das JavaScript, das jede Quelle in Profile umwandelt und das Popup gestaltet</td>
 </tr>
 <tr>
 <td>Mit KI einrichten</td>

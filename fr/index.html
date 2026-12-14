@@ -20,27 +20,27 @@
   </div>
 </header>
 <main class="page-index">
-<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">Une extension Chrome pour changer de rôle AWS dans l'AWS Console et garder plusieurs sessions de la Console ouvertes côte à côte, chacune dans son propre groupe d'onglets.</p>
+<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">Une extension Chrome pour changer de rôle AWS dans la Console AWS et garder plusieurs sessions de la Console ouvertes côte à côte, chacune dans son propre groupe d'onglets.</p>
 
-<p class="note" markdown="0"><strong>Réservé à la multisession de l'AWS Console.</strong> L'extension ouvre chaque rôle comme sa propre session grâce à la connexion multisession d'AWS : la multisession doit donc être activée dans l'AWS Console. Si elle est désactivée, aucun rôle ne peut être changé et l'extension ne sert à rien. Voir <a href="getting-started.html#multi-session">Prise en main</a>.</p>
+<p class="note" markdown="0"><strong>Réservé à la multisession de la Console AWS.</strong> L'extension ouvre chaque rôle comme sa propre session grâce à la connexion multisession d'AWS : la multisession doit donc être activée dans la Console AWS. Si elle est désactivée, aucun rôle ne peut être changé et l'extension ne sert à rien. Voir <a href="getting-started.html#multi-session">Prise en main</a>.</p>
 
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a> <a class="button secondary" href="getting-started.html">Prise en main</a></p>
 
-<p><span class="demo"><iframe src="../demo/popup.html?lang=fr&amp;theme=system" title="Fenêtre contextuelle de l&#x27;extension affichant les rôles AWS disponibles" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Une copie fonctionnelle de la fenêtre contextuelle, avec des profiles d&#x27;exemple. La recherche et les boutons d&#x27;étiquettes fonctionnent ; cliquer sur un profile n&#x27;ouvre pas AWS.</span></span></p>
+<p><span class="demo"><iframe src="../demo/popup.html?lang=fr&amp;theme=system" title="Pop-up de l&#x27;extension affichant les rôles AWS disponibles" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Une copie fonctionnelle de la fenêtre contextuelle, avec des profiles d&#x27;exemple. La recherche et les boutons d&#x27;étiquettes fonctionnent ; cliquer sur un profile n&#x27;ouvre pas AWS.</span></span></p>
 <h2 id="apercu">Aperçu</h2>
 <ul>
-<li>Charge les profiles depuis IAM Identity Center, un objet S3, un service local sur <code>127.0.0.1</code>, des projets AWS (Builder ID) ou une configuration collée. Vous pouvez coller tel quel votre fichier de configuration partagé d'AWS (<code>~/.aws/config</code>) ou une configuration AESR.</li>
-<li>Ouvre chaque profile comme sa propre session de l'AWS Console grâce à la connexion multisession d'AWS. Production et développement restent ainsi ouverts en même temps.</li>
+<li>Charge les profils depuis IAM Identity Center, un objet S3, un service local sur <code>127.0.0.1</code>, des projets AWS (Builder ID) ou une configuration collée. Vous pouvez coller tel quel votre fichier de configuration partagé d'AWS (<code>~/.aws/config</code>) ou une configuration AESR.</li>
+<li>Ouvre chaque profil comme sa propre session de la Console AWS grâce à la connexion multisession d'AWS. Production et développement restent ainsi ouverts en même temps.</li>
 <li>Suit automatiquement les chaînes de rôles <code>source_profile</code>, et rouvre les sessions expirées quand vous cliquez sur <strong>Reprendre ce rôle</strong>.</li>
-<li>Utilise des étiquettes, la recherche et un court script pour choisir les profiles affichés dans la fenêtre contextuelle, ainsi que leurs noms et leurs couleurs.</li>
+<li>Utilise des étiquettes, la recherche et un court script pour choisir les profils affichés dans le pop-up, ainsi que leurs noms et leurs couleurs.</li>
 <li>Permet, si vous le voulez, à un agent IA de rédiger votre configuration et votre script. Rien ne change tant que vous ne l'avez pas adopté.</li>
 </ul>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/popup-tag.png" alt="Filtrer par tag et rechercher" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/popup-tag.png" alt="Filtrer par tag et rechercher" loading="lazy"></span></p>
 <h2 id="documentation">Documentation</h2>
 <ul>
 <li><a href="getting-started.html">Prise en main</a> : installer l'extension et ouvrir votre premier rôle</li>
-<li><a href="providers.html">Providers</a> : charger des profiles depuis IAM Identity Center, S3, un service local ou des projets AWS</li>
-<li><a href="customize.html">Adapter la liste</a> : étiquettes, script et contrôles de la fenêtre contextuelle</li>
+<li><a href="providers.html">Providers</a> : charger des profils depuis IAM Identity Center, S3, un service local ou des projets AWS</li>
+<li><a href="customize.html">Adapter la liste</a> : étiquettes, script et contrôles du pop-up</li>
 <li><a href="ai.html">Configurer avec un agent IA</a></li>
 <li><a href="aesr.html">Migrer depuis AESR</a></li>
 <li><a href="privacy.html">Confidentialité</a></li>

@@ -35,12 +35,12 @@
 </ul>
 <p>Alles, was gesendet wird, geht an den Dienst der KI.</p>
 <h2 id="ki-ubernehmen-lassen">KI übernehmen lassen</h2>
-<p>Standardmäßig ist das aus, und es gilt nur für die aktuelle Verbindung. Die Einstellung wird nie gespeichert. Solange sie an ist, kann die KI ihre eigenen Änderungen an der manuellen Konfiguration, den Einstellungen und dem Skript selbst übernehmen. Das Gleiche gilt für Name, Aktivierungsstatus und das Profil, unter dem gelesen wird, bei einem bestehenden Provider.</p>
+<p>Standardmäßig ist das aus, und es gilt nur für die aktuelle Verbindung. Die Einstellung wird nie gespeichert. Solange sie an ist, kann die KI ihre eigenen Änderungen an der manuellen Konfiguration, den Einstellungen und dem Skript selbst übernehmen. Das Gleiche gilt bei einem bestehenden Provider für den Namen, den Aktivierungsstatus und das Profil, unter dem gelesen wird.</p>
 <p>Die KI fügt nie einen Provider hinzu oder löscht einen, ändert nicht, woher einer liest, und berührt weder Anmeldung noch Synchronisierung noch Multi-Session. Das erledigen Sie selbst auf der Einstellungsseite.</p>
 <h2 id="die-lokale-bridge">Die lokale Bridge</h2>
 <ul>
 <li>Sie lauscht nur auf 127.0.0.1 und weist jeden anderen Host-Header ab.</li>
-<li>Die kopierte Anfrage und die gespeicherte Datei <code>arw-bridge.mjs</code> enthalten ein Geheimnis. Wer es kennt, wird als der Agent behandelt. Behandeln Sie es wie ein Passwort.</li>
+<li>Die kopierte Anfrage und die gespeicherte Datei <code>arw-bridge.mjs</code> enthalten ein Geheimnis. Wer es kennt, wird als der Agent behandelt. Behandeln Sie beide wie ein Passwort.</li>
 <li>Die Einstellungsseite sendet dieses Geheimnis erst, nachdem die Bridge nachgewiesen hat, dass sie ein zweites Geheimnis aus derselben Anfrage kennt.</li>
 </ul>
 </main>

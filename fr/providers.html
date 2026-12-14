@@ -21,7 +21,7 @@
 </header>
 <main class="page-providers">
 <h1 id="providers">Providers</h1>
-<p>Un provider est une source de profiles. Ajoutez-en un sous <strong>Providers</strong> dans la page des paramètres. Chaque provider activé est combiné à la configuration manuelle, puis passé dans le <a href="customize.html">script</a> pour produire la configuration effective.</p>
+<p>Un provider est une source de profils. Ajoutez-en un sous <strong>Providers</strong> dans la page des paramètres. Chaque provider activé est combiné à la configuration manuelle, puis passé dans le <a href="customize.html">script</a> pour produire la configuration effective.</p>
 <table>
 <thead>
 <tr>
@@ -61,7 +61,7 @@
 <li><strong>Sources de données</strong> : <strong>API Identity Center (comptes et rôles)</strong>, <strong>Objet S3</strong>, ou les deux. Avec les deux, le script reçoit deux sources de ce provider.</li>
 <li><strong>URI S3 (s3://bucket/key)</strong> : avec <strong>Objet S3</strong> uniquement. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> ou <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
 <li><strong>Région du compartiment</strong> : avec <strong>Objet S3</strong> uniquement. Si vous enregistrez avec une mauvaise région, l'extension vous indique où se trouve le compartiment et n'enregistre rien.</li>
-<li><strong>Profile à lire en tant que</strong> : avec <strong>Objet S3</strong> uniquement. Un <code>[profile …]</code> de la configuration manuelle. L'objet est lu sous ce profile, ce qui marche aussi pour un rôle atteint par une chaîne.</li>
+<li><strong>Profile à lire en tant que</strong> : avec <strong>Objet S3</strong> uniquement. Un <code>[profile …]</code> de la configuration manuelle. L'objet est lu sous ce profil, ce qui marche aussi pour un rôle atteint par une chaîne.</li>
 </ul>
 <p>Dans les détails du provider, l'URL de démarrage est un lien vers le portail d'accès AWS.</p>
 <h3 id="session-du-portail-par-defaut">Session du portail (par défaut)</h3>
@@ -70,8 +70,8 @@
 <li>L'URL de démarrage doit être de la forme app.aws : <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. Vous la trouvez dans <code>sso_start_url</code>, dans <code>~/.aws/config</code>, ou dans la console IAM Identity Center. Avec une URL de démarrage <code>awsapps.com</code>, utilisez OIDC.</li>
 <li><strong>Connect</strong> demande une seule fois l'autorisation d'accéder à l'hôte du portail.</li>
 <li>Si une action que vous lancez (<strong>Connect</strong>, un clic sur un rôle ou <strong>Fetch</strong>) ne trouve aucune session du portail, le portail d'accès s'ouvre dans une petite fenêtre. Une fois connecté, la fenêtre se ferme toute seule et l'opération se poursuit.</li>
-<li>Les actualisations sur minuteur n'ouvrent jamais cette fenêtre.</li>
-<li>La page des paramètres indique le temps restant de la session du portail, et la fenêtre contextuelle l'indique aussi quand la session est sur le point d'expirer.</li>
+<li>Les actualisations planifiées n'ouvrent jamais cette fenêtre.</li>
+<li>La page des paramètres indique le temps restant de la session du portail, et le pop-up l'indique aussi quand la session est sur le point d'expirer.</li>
 <li>Si l'API propre au portail cesse de répondre comme prévu, la page des paramètres propose un passage temporaire à OIDC. Le passage, dans un sens comme dans l'autre, dépend toujours de vous.</li>
 </ul>
 <p>Avec un fournisseur d'identité SAML externe, le portail app.aws envoie à l'IdP l'URL ACS <code>https://&lt;region&gt;.sso.signin.aws/platform/saml/acs/…</code>. Si l'application SAML de l'IdP n'a que <code>https://&lt;region&gt;.signin.aws.amazon.com/platform/saml/acs/…</code>, AWS rejette la connexion une fois que l'IdP vous a authentifié. Ajoutez l'URL ACS côté IdP, ou utilisez une URL de démarrage <code>awsapps.com</code> avec OIDC.</p>
@@ -81,7 +81,7 @@
 <li>La connexion AWS s'ouvre dans une petite fenêtre. Connectez-vous et autorisez l'accès, ou fermez la fenêtre pour annuler.</li>
 <li>La page des paramètres indique le résultat. Cliquez sur <strong>Fetch</strong>.</li>
 </ol>
-<p>L'extension ne garde que l'enregistrement du client et un jeton d'accès valable environ une heure, tous deux dans la mémoire de session. Elle ne garde jamais de jeton d'actualisation. Quand le jeton a expiré, la prochaine action que vous lancez ouvre la fenêtre d'approbation. Si votre connexion à IAM Identity Center ou à l'IdP est toujours active, la fenêtre se ferme toute seule et l'action se poursuit. Les actualisations sur minuteur n'ouvrent jamais cette fenêtre.</p>
+<p>L'extension ne garde que l'enregistrement du client et un jeton d'accès valable environ une heure, tous deux dans la mémoire de session. Elle ne garde jamais de jeton d'actualisation. Quand le jeton a expiré, la prochaine action que vous lancez ouvre la fenêtre d'approbation. Si votre connexion à IAM Identity Center ou à l'IdP est toujours active, la fenêtre se ferme toute seule et l'action se poursuit. Les actualisations planifiées n'ouvrent jamais cette fenêtre.</p>
 <h3 id="depannage">Dépannage</h3>
 <p><strong>Diagnostics</strong> dans la page des paramètres affiche, pour chaque requête, le point de terminaison, le statut et la durée, ainsi que la raison pour laquelle une configuration récupérée a été rejetée. Pour tester la chaîne en dehors de l'extension, utilisez <code>scripts/probe-identity-center.ts</code> dans le <a href="https://github.com/yacchi/session-workspace">code source</a>.</p>
 <h2 id="native-local-service">Service local natif</h2>
@@ -98,7 +98,7 @@
 <li>UTF-8, avec un Content-Type <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code> ou <code>application/json</code></li>
 <li>en option, un en-tête de révision <code>x-arw-revision: &lt;token&gt;</code></li>
 </ul>
-<p>Il peut renvoyer un INI prêt à l'emploi, ou toute donnée que votre script transforme en profiles.</p>
+<p>Il peut renvoyer un INI prêt à l'emploi, ou toute donnée que votre script transforme en profils.</p>
 <h2 id="what-to-publish">Que mettre dans S3 ou le service local</h2>
 <h3 id="le-meme-ini-que-awsconfig">Le même INI que <code>~/.aws/config</code></h3>
 <p>Le plus simple est de publier un INI au format du fichier de configuration partagé d'AWS (<code>~/.aws/config</code>), le même que vous pouvez coller dans la configuration manuelle. Aucun script n'est nécessaire.</p>
@@ -108,14 +108,14 @@ source_profile = corp-identity
 color = d13212
 sws_tags = prod
 </code></pre>
-<p>Un profile peut désigner un <code>source_profile</code> défini dans une autre source, comme la configuration manuelle : toutes les sources passent ensemble par le script.</p>
+<p>Un profil peut désigner un <code>source_profile</code> défini dans une autre source, comme la configuration manuelle : toutes les sources passent ensemble par le script.</p>
 <ul>
 <li>UTF-8, jusqu'à 4 MiB.</li>
 <li>Pour l'objet S3, le Content-Type accepté est <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code>, <code>application/json</code> ou <code>application/octet-stream</code> (celui que S3 attribue quand vous téléversez sans type). Par exemple : <code>aws s3 cp aws-config.ini s3://example-bucket/aws-config.ini</code>.</li>
 <li>Un service local doit répondre avec <code>text/plain</code>, <code>text/ini</code>, <code>text/x-ini</code>, <code>application/x-ini</code> ou <code>application/json</code>. <code>application/octet-stream</code> y est refusé.</li>
 </ul>
 <h3 id="tout-autre-format-lu-par-votre-script">Tout autre format, lu par votre script</h3>
-<p>Tout ce que l'extension ne peut pas lire comme un INI est transmis à votre <a href="customize.html#the-script">script</a> : déclarez <code>parseSource(source)</code> et renvoyez les profiles. <code>source.text</code> contient le contenu, et <code>source.kind</code> et <code>source.identity</code> indiquent la provenance (<code>s3</code> avec son compartiment et sa clé, ou <code>loopback</code> avec son point de terminaison).</p>
+<p>Tout ce que l'extension ne peut pas lire comme un INI est transmis à votre <a href="customize.html#the-script">script</a> : déclarez <code>parseSource(source)</code> et renvoyez les profils. <code>source.text</code> contient le contenu, et <code>source.kind</code> et <code>source.identity</code> indiquent la provenance (<code>s3</code> avec son compartiment et sa clé, ou <code>loopback</code> avec son point de terminaison).</p>
 <p>Pour un JSON comme celui-ci :</p>
 <pre><code class="language-json">{ &quot;roles&quot;: [
   { &quot;name&quot;: &quot;prod-admin&quot;, &quot;arn&quot;: &quot;arn:aws:iam::111122223333:role/Administrator&quot; }
@@ -139,7 +139,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 <p>Utilisez ensuite <code>http://127.0.0.1:8080/config.txt</code> comme URL. Donnez au fichier l'extension <code>.txt</code> : Python sert <code>.txt</code> en <code>text/plain</code>, mais <code>.ini</code> en <code>application/octet-stream</code>, que le service local n'accepte pas.</p>
 <h2 id="aws-projects-builder-id">Projets AWS (Builder ID)</h2>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/provider-projects.png" alt="Ajout d&#x27;un provider de projets AWS" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/provider-projects.png" alt="Ajout d&#x27;un provider de projets AWS" loading="lazy"></span></p>
-<p>Transforme les projets de votre connexion Builder ID en profiles, sans écrire d'INI.</p>
+<p>Transforme les projets de votre connexion Builder ID en profils, sans écrire d'INI.</p>
 <ol>
 <li>Dans <strong>Providers</strong>, choisissez <strong>Projets AWS (Builder ID)</strong>.</li>
 <li>
@@ -148,8 +148,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 <li>
 <p>Il ne détient aucun jeton. Il lit <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> avec la connexion AWS du navigateur.</p>
 </li>
-<li>Chaque projet devient un profile avec <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> et <code>sws_source = projects</code>. D'autres profiles peuvent s'y enchaîner avec <code>source_profile</code>.</li>
-<li>Si vous n'êtes pas connecté, le provider affiche un lien <strong>Se connecter</strong> vers <code>https://settings.aws.com/projects</code>, et la ligne d'état de la fenêtre contextuelle indique que vous êtes déconnecté. Les derniers projets récupérés restent jusqu'à la prochaine récupération réussie.</li>
+<li>Chaque projet devient un profil avec <code>aws_account_id</code>, <code>role_name</code>, <code>aws_account_name</code> et <code>sws_source = projects</code>. D'autres profils peuvent s'y enchaîner avec <code>source_profile</code>.</li>
+<li>Si vous n'êtes pas connecté, le provider affiche un lien <strong>Se connecter</strong> vers <code>https://settings.aws.com/projects</code>, et la ligne d'état du pop-up indique que vous êtes déconnecté. Les derniers projets récupérés restent jusqu'à la prochaine récupération réussie.</li>
 </ol>
 </main>
 <footer>
