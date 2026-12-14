@@ -28,10 +28,10 @@
 <p>本擴充功能僅在 AWS Console 啟用多重工作階段時可用。登入 AWS Console，開啟右上角的帳戶選單，啟用多重工作階段。啟用不會讓任何人登出。之後 Console 可在同一個瀏覽器中最多保持五個工作階段。</p>
 <p>如果多重工作階段處於關閉狀態，快顯視窗會提示這一點，且不會切換任何角色。</p>
 <h2 id="3-profile">3. 加入第一批 profile</h2>
-<p>最快的方式是貼上一份 INI：</p>
+<p>最快的方式是貼上你現有的設定：</p>
 <ol>
 <li>開啟設定頁：在擴充功能圖示上按右鍵並選擇 <strong>選項</strong>，或點選快顯視窗中的齒輪圖示。</li>
-<li>開啟 <strong>手動設定</strong>，貼上 AWS config 風格的 INI，然後按下 <strong>啟用設定</strong>。</li>
+<li>開啟 <strong>手動設定</strong>，貼上設定，然後按下 <strong>啟用設定</strong>。</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -42,7 +42,8 @@ source_profile = base
 color = 1d8102
 sws_tags = dev
 </code></pre>
-<p>也可以直接貼上 AESR 格式的 INI。若要改從 IAM Identity Center、S3 或其他來源讀取 profile，請加入 <a href="providers.html">Provider</a>。</p>
+<p>可以原樣貼上 AWS 共用 config 檔（<code>~/.aws/config</code>）：帶有 <code>role_arn</code> 和 <code>source_profile</code> 的 <code>[profile …]</code> 區段、使用 <code>[sso-session …]</code>、<code>sso_account_id</code> 和 <code>sso_role_name</code> 的 AWS CLI 單一登入 profile，以及由 <code>aws login</code> 寫入的 profile，都能讀取。單一登入 profile 需要先連接 <a href="providers.html#iam-identity-center">IAM Identity Center Provider</a> 才能開啟。AESR 設定同樣可以原樣使用。本擴充功能不使用存取金鑰，因此請勿貼上 <code>~/.aws/credentials</code> 檔。</p>
+<p>若要改從 IAM Identity Center、S3 或其他來源讀取 profile，請加入 <a href="providers.html">Provider</a>。</p>
 <h2 id="4">4. 開啟角色</h2>
 <p>從工具列開啟快顯視窗，點選某個 profile。它會在自己的分頁中以 AWS Console 工作階段開啟。可以依 profile、角色或帳號搜尋；排序方式可以是依名稱、依使用頻率，或依 <code>sws_priority</code>。</p>
 <p><span class="demo"><iframe src="../demo/popup.html?lang=zh-TW&amp;theme=system" title="快顯視窗" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">這是放入範例設定檔、可以實際操作的快顯視窗。搜尋和標籤按鈕可以使用；點選設定檔不會開啟 AWS。</span></span></p>
@@ -69,7 +70,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Manual configuration</td>
-<td>你貼上或撰寫的 INI</td>
+<td>你貼上或撰寫的設定（<code>~/.aws/config</code> 或 AESR 格式）</td>
 </tr>
 <tr>
 <td>Script</td>

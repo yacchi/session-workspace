@@ -28,10 +28,10 @@
 <p>Die Erweiterung funktioniert nur mit der Multi-Session-Unterstützung der AWS Console. Melden Sie sich an der AWS Console an, öffnen Sie oben rechts das Kontomenü und aktivieren Sie Multi-Session. Dabei wird niemand abgemeldet. Die Console hält dann bis zu fünf Sitzungen in einem Browser.</p>
 <p>Ist Multi-Session deaktiviert, weist das Popup darauf hin, und es wird keine Rolle gewechselt.</p>
 <h2 id="3-die-ersten-profile-hinzufugen">3. Die ersten Profile hinzufügen</h2>
-<p>Am schnellsten gelingt der Einstieg, indem Sie eine INI einfügen:</p>
+<p>Am schnellsten gelingt der Einstieg, indem Sie die Konfiguration einfügen, die Sie bereits haben:</p>
 <ol>
 <li>Öffnen Sie die Einstellungsseite: Klicken Sie mit der rechten Maustaste auf das Symbol der Erweiterung und wählen Sie <strong>Optionen</strong>, oder klicken Sie im Popup auf das Zahnradsymbol.</li>
-<li>Öffnen Sie <strong>Manuelle Konfiguration</strong>, fügen Sie eine INI im Stil einer AWS-Konfigurationsdatei ein und klicken Sie auf <strong>Konfiguration aktivieren</strong>.</li>
+<li>Öffnen Sie <strong>Manuelle Konfiguration</strong>, fügen Sie sie ein und klicken Sie auf <strong>Konfiguration aktivieren</strong>.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -42,7 +42,8 @@ source_profile = base
 color = 1d8102
 sws_tags = dev
 </code></pre>
-<p>Auch eine INI im AESR-Format lässt sich einfügen. Um Profile stattdessen aus IAM Identity Center, S3 oder einer anderen Quelle zu lesen, fügen Sie einen <a href="providers.html">Provider</a> hinzu.</p>
+<p>Ihre gemeinsame AWS-Konfigurationsdatei (<code>~/.aws/config</code>) lässt sich unverändert einfügen: Abschnitte <code>[profile …]</code> mit <code>role_arn</code> und <code>source_profile</code>, AWS-CLI-Profile für Single Sign-on mit <code>[sso-session …]</code>, <code>sso_account_id</code> und <code>sso_role_name</code> sowie von <code>aws login</code> geschriebene Profile werden alle gelesen. Single-Sign-on-Profile lassen sich öffnen, sobald Sie einen <a href="providers.html#iam-identity-center">IAM-Identity-Center-Provider</a> verbunden haben. Auch eine AESR-Konfiguration funktioniert unverändert. Die Erweiterung verwendet keine Zugriffsschlüssel, fügen Sie deshalb nicht die Datei <code>~/.aws/credentials</code> ein.</p>
+<p>Um Profile stattdessen aus IAM Identity Center, S3 oder einer anderen Quelle zu lesen, fügen Sie einen <a href="providers.html">Provider</a> hinzu.</p>
 <h2 id="4-eine-rolle-offnen">4. Eine Rolle öffnen</h2>
 <p>Öffnen Sie das Popup über die Symbolleiste und klicken Sie auf ein Profil. Es wird als AWS-Console-Sitzung in einem eigenen Tab geöffnet. Sie können nach Profil, Rolle oder Konto suchen; sortiert wird wahlweise nach Name, nach Nutzungshäufigkeit eines Profils oder nach <code>sws_priority</code>.</p>
 <p><span class="demo"><iframe src="../demo/popup.html?lang=de&amp;theme=system" title="Das Popup" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Ein bedienbares Popup mit Beispielprofilen. Suche und Tag-Schaltflächen funktionieren; ein Klick auf ein Profil öffnet AWS nicht.</span></span></p>
@@ -69,7 +70,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Manual configuration</td>
-<td>Die INI, die Sie einfügen oder schreiben</td>
+<td>Die Konfiguration, die Sie einfügen oder schreiben (<code>~/.aws/config</code> oder AESR-Format)</td>
 </tr>
 <tr>
 <td>Script</td>

@@ -28,10 +28,10 @@
 <p>La extensión solo funciona con la multisesión de la AWS Console. Inicia sesión en la AWS Console, abre el menú de la cuenta en la esquina superior derecha y activa la multisesión. Activarla no cierra la sesión de nadie. A partir de entonces la Console mantiene hasta cinco sesiones en un mismo navegador.</p>
 <p>Si la multisesión está desactivada, el popup lo indica y no se cambia ningún rol.</p>
 <h2 id="3-anadir-tus-primeros-perfiles">3. Añadir tus primeros perfiles</h2>
-<p>Lo más rápido es pegar un INI:</p>
+<p>Lo más rápido es pegar la configuración que ya tienes:</p>
 <ol>
 <li>Abre la página de ajustes: haz clic derecho en el icono de la extensión y elige <strong>Opciones</strong>, o pulsa el icono de engranaje del popup.</li>
-<li>Abre <strong>Configuración manual</strong>, pega un INI al estilo del config de AWS y pulsa <strong>Activar configuración</strong>.</li>
+<li>Abre <strong>Configuración manual</strong>, pégala y pulsa <strong>Activar configuración</strong>.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -42,7 +42,8 @@ source_profile = base
 color = 1d8102
 sws_tags = dev
 </code></pre>
-<p>También puedes pegar un INI en formato AESR. Para leer perfiles desde IAM Identity Center, S3 u otra fuente, añade un <a href="providers.html">provider</a>.</p>
+<p>Puedes pegar tal cual tu archivo de configuración compartido de AWS (<code>~/.aws/config</code>): se leen las secciones <code>[profile …]</code> con <code>role_arn</code> y <code>source_profile</code>, los perfiles de inicio de sesión único de la AWS CLI con <code>[sso-session …]</code>, <code>sso_account_id</code> y <code>sso_role_name</code>, y los perfiles escritos por <code>aws login</code>. Los perfiles de inicio de sesión único se abren en cuanto conectas un <a href="providers.html#iam-identity-center">provider de IAM Identity Center</a>. Una configuración de AESR también funciona tal cual. La extensión no usa claves de acceso, así que no pegues el archivo <code>~/.aws/credentials</code>.</p>
+<p>Para leer perfiles desde IAM Identity Center, S3 u otra fuente, añade un <a href="providers.html">provider</a>.</p>
 <h2 id="4-abrir-un-rol">4. Abrir un rol</h2>
 <p>Abre el popup desde la barra de herramientas y haz clic en un perfil. Se abre como una sesión de AWS Console en su propia pestaña. Puedes buscar por perfil, rol o cuenta; el orden puede ser por nombre, por la frecuencia con que usas un perfil o por <code>sws_priority</code>.</p>
 <p><span class="demo"><iframe src="../demo/popup.html?lang=es&amp;theme=system" title="El popup" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Una copia funcional del popup con perfiles de ejemplo. La búsqueda y los botones de etiquetas funcionan; al hacer clic en un perfil no se abre AWS.</span></span></p>
@@ -69,7 +70,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Manual configuration</td>
-<td>El INI que pegas o escribes</td>
+<td>La configuración que pegas o escribes (<code>~/.aws/config</code> o formato AESR)</td>
 </tr>
 <tr>
 <td>Script</td>

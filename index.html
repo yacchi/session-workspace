@@ -29,7 +29,7 @@
 <p><span class="demo"><iframe src="demo/popup.html?lang=en&amp;theme=system" title="Extension popup showing available AWS roles" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">A working copy of the popup with sample profiles. Search and the tag buttons work; clicking a profile does not open AWS.</span></span></p>
 <h2 id="overview">Overview</h2>
 <ul>
-<li>Loads profiles from IAM Identity Center, an S3 object, a local service on <code>127.0.0.1</code>, Builder ID AWS projects, or a pasted INI file (AESR-format INI files work without modification).</li>
+<li>Loads profiles from IAM Identity Center, an S3 object, a local service on <code>127.0.0.1</code>, Builder ID AWS projects, or configuration you paste. You can paste your AWS shared config file (<code>~/.aws/config</code>) or an AESR configuration without changes.</li>
 <li>Opens each profile as its own AWS Console session via AWS multi-session sign-in, so you can keep production and development open at the same time.</li>
 <li>Follows <code>source_profile</code> role chains automatically, and reopens expired sessions when you click <strong>Resume</strong>.</li>
 <li>Uses tags, search, and a short script to control which profiles appear in the popup along with their names and colors.</li>

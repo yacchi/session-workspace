@@ -28,10 +28,10 @@
 <p>이 확장 프로그램은 AWS Console의 멀티 세션을 켜야만 동작합니다. AWS Console에 로그인하고 오른쪽 위의 계정 메뉴를 열어 멀티 세션을 켜세요. 켜도 로그아웃되는 사람은 없습니다. 이후 Console은 한 브라우저에서 최대 다섯 개의 세션을 유지합니다.</p>
 <p>멀티 세션이 꺼져 있으면 팝업에 그 사실이 표시되고, 역할은 전환되지 않습니다.</p>
 <h2 id="3-profile">3. 첫 profile 추가</h2>
-<p>가장 빠른 방법은 INI를 붙여넣는 것입니다.</p>
+<p>가장 빠른 방법은 이미 가지고 있는 구성을 붙여넣는 것입니다.</p>
 <ol>
 <li>설정 페이지를 엽니다. 확장 프로그램 아이콘을 마우스 오른쪽 버튼으로 클릭해 <strong>옵션</strong>을 선택하거나, 팝업의 톱니바퀴 아이콘을 클릭합니다.</li>
-<li><strong>수동 설정</strong>을 열고 AWS config 형식의 INI를 붙여넣은 다음 <strong>구성 활성화</strong>를 클릭합니다.</li>
+<li><strong>수동 설정</strong>을 열고 구성을 붙여넣은 다음 <strong>구성 활성화</strong>를 클릭합니다.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -42,7 +42,8 @@ source_profile = base
 color = 1d8102
 sws_tags = dev
 </code></pre>
-<p>AESR 형식의 INI도 그대로 붙여넣을 수 있습니다. 대신 IAM Identity Center, S3 또는 다른 소스에서 profile을 읽으려면 <a href="providers.html">Provider</a>를 추가하세요.</p>
+<p>AWS 공유 config 파일(<code>~/.aws/config</code>)은 그대로 붙여넣을 수 있습니다. <code>role_arn</code>과 <code>source_profile</code>을 쓴 <code>[profile …]</code> 섹션, <code>[sso-session …]</code>과 <code>sso_account_id</code>, <code>sso_role_name</code>을 쓰는 AWS CLI 싱글 사인온 profile, <code>aws login</code>이 쓴 profile을 모두 읽습니다. 싱글 사인온 profile은 <a href="providers.html#iam-identity-center">IAM Identity Center Provider</a>를 연결해야 열 수 있습니다. AESR 구성도 그대로 사용할 수 있습니다. 이 확장 프로그램은 액세스 키를 사용하지 않으므로 <code>~/.aws/credentials</code> 파일은 붙여넣지 마세요.</p>
+<p>IAM Identity Center, S3 또는 다른 소스에서 profile을 읽으려면 <a href="providers.html">Provider</a>를 추가하세요.</p>
 <h2 id="4">4. 역할 열기</h2>
 <p>도구 모음에서 팝업을 열고 profile을 클릭합니다. 해당 profile이 자신의 탭에서 AWS Console 세션으로 열립니다. profile, 역할, 계정으로 검색할 수 있으며, 정렬은 이름순, 사용 빈도순, <code>sws_priority</code>순 중에서 고를 수 있습니다.</p>
 <p><span class="demo"><iframe src="../demo/popup.html?lang=ko&amp;theme=system" title="팝업" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">예시 프로필이 들어 있는, 직접 조작해 볼 수 있는 팝업입니다. 검색과 태그 버튼이 동작하며, 프로필을 클릭해도 AWS는 열리지 않습니다.</span></span></p>
@@ -69,7 +70,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Manual configuration</td>
-<td>붙여넣거나 직접 작성한 INI</td>
+<td>붙여넣거나 직접 작성한 구성(<code>~/.aws/config</code> 또는 AESR 형식)</td>
 </tr>
 <tr>
 <td>Script</td>

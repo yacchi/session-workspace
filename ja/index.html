@@ -29,7 +29,7 @@
 <p><span class="demo"><iframe src="../demo/popup.html?lang=ja&amp;theme=system" title="利用可能なロール一覧を表示するポップアップ" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">サンプルのプロファイルを入れた、実際に操作できるポップアップです。検索とタグのボタンは動きます。プロファイルをクリックしても AWS は開きません。</span></span></p>
 <h2 id="_1">概要</h2>
 <ul>
-<li>IAM Identity Center、S3 オブジェクト、127.0.0.1 上のローカルサービス、Builder ID の AWS プロジェクト、または貼り付けた INI からプロファイルを取り込めます。AESR 形式の INI もそのまま利用できます。</li>
+<li>IAM Identity Center、S3 オブジェクト、127.0.0.1 上のローカルサービス、Builder ID の AWS プロジェクト、または貼り付けた設定からプロファイルを取り込めます。AWS の共有 config ファイル（<code>~/.aws/config</code>）も、AESR の設定も、そのまま貼り付けられます。</li>
 <li>AWS マルチセッションサインインを使ってプロファイルごとに独立した AWS Console セッションを開くため、本番環境と開発環境を同時に開いたまま作業できます。</li>
 <li><code>source_profile</code> によるロールチェーンを自動でたどります。期限が切れたセッションは、<strong>再開</strong>をクリックすると開き直せます。</li>
 <li>タグや検索、短いスクリプトを使って、ポップアップに表示する項目や名前・色を調整できます。</li>

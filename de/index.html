@@ -29,7 +29,7 @@
 <p><span class="demo"><iframe src="../demo/popup.html?lang=de&amp;theme=system" title="Popup der Erweiterung mit verfügbaren AWS-Rollen" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Ein bedienbares Popup mit Beispielprofilen. Suche und Tag-Schaltflächen funktionieren; ein Klick auf ein Profil öffnet AWS nicht.</span></span></p>
 <h2 id="uberblick">Überblick</h2>
 <ul>
-<li>Lädt Profile aus IAM Identity Center, einem S3-Objekt, einem lokalen Dienst auf <code>127.0.0.1</code>, AWS projects mit Builder ID oder einer eingefügten INI-Datei (INI-Dateien im AESR-Format funktionieren unverändert).</li>
+<li>Lädt Profile aus IAM Identity Center, einem S3-Objekt, einem lokalen Dienst auf <code>127.0.0.1</code>, AWS projects mit Builder ID oder einer eingefügten Konfiguration. Sie können Ihre gemeinsame AWS-Konfigurationsdatei (<code>~/.aws/config</code>) oder eine AESR-Konfiguration unverändert einfügen.</li>
 <li>Öffnet jedes Profil über die Multi-Session-Anmeldung von AWS als eigene AWS-Console-Sitzung, sodass Produktion und Entwicklung gleichzeitig geöffnet bleiben können.</li>
 <li>Folgt <code>source_profile</code>-Rollenketten automatisch und öffnet abgelaufene Sitzungen erneut, wenn Sie auf <strong>Diese Rolle fortsetzen</strong> klicken.</li>
 <li>Steuert mit Tags, Suche und einem kurzen Skript, welche Profile im Popup erscheinen und wie sie heißen und gefärbt sind.</li>

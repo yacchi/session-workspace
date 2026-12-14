@@ -28,10 +28,10 @@
 <p>The extension works only with AWS Console multi-session support. Sign in to the AWS Console, open the account menu at the top right, and turn on multi-session support. Turning it on signs no one out. The Console then keeps up to five sessions in one browser.</p>
 <p>If multi-session is off, the popup says so and no role is switched.</p>
 <h2 id="3-add-your-first-profiles">3. Add your first profiles</h2>
-<p>The quickest start is to paste an INI:</p>
+<p>The quickest start is to paste the configuration you already have:</p>
 <ol>
 <li>Open the settings page: right-click the extension's icon and choose <strong>Options</strong>, or click the gear icon in the popup.</li>
-<li>Open <strong>Manual configuration</strong>, paste an AWS config-style INI and click <strong>Activate configuration</strong>.</li>
+<li>Open <strong>Manual configuration</strong>, paste it and click <strong>Activate configuration</strong>.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -42,7 +42,8 @@ source_profile = base
 color = 1d8102
 sws_tags = dev
 </code></pre>
-<p>An AESR-format INI can be pasted as-is. To read profiles from IAM Identity Center, S3 or another source instead, add a <a href="providers.html">provider</a>.</p>
+<p>You can paste your AWS shared config file (<code>~/.aws/config</code>) as it is: <code>[profile …]</code> sections with <code>role_arn</code> and <code>source_profile</code>, AWS CLI single sign-on profiles with <code>[sso-session …]</code>, <code>sso_account_id</code> and <code>sso_role_name</code>, and profiles written by <code>aws login</code> are all read. Single sign-on profiles open once you connect an <a href="providers.html#iam-identity-center">IAM Identity Center provider</a>. An AESR configuration works as it is too. The extension does not use access keys, so do not paste the <code>~/.aws/credentials</code> file.</p>
+<p>To read profiles from IAM Identity Center, S3 or another source instead, add a <a href="providers.html">provider</a>.</p>
 <h2 id="4-open-a-role">4. Open a role</h2>
 <p>Open the popup from the toolbar and click a profile. It opens as an AWS Console session in its own tab. Search by profile, role or account; the order can be by name, by how often you use a profile, or by <code>sws_priority</code>.</p>
 <p><span class="demo"><iframe src="demo/popup.html?lang=en&amp;theme=system" title="The popup" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">A working copy of the popup with sample profiles. Search and the tag buttons work; clicking a profile does not open AWS.</span></span></p>
@@ -69,7 +70,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Manual configuration</td>
-<td>The INI you paste or write</td>
+<td>The configuration you paste or write (<code>~/.aws/config</code> or AESR format)</td>
 </tr>
 <tr>
 <td>Script</td>

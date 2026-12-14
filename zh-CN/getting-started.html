@@ -28,10 +28,10 @@
 <p>本扩展仅在 AWS Console 启用多会话时可用。登录 AWS Console，打开右上角的账户菜单，启用多会话。启用不会让任何人退出登录。之后 Console 可在同一浏览器中最多保持五个会话。</p>
 <p>如果多会话处于关闭状态，弹出窗口会提示这一点，且不会切换任何角色。</p>
 <h2 id="3-profile">3. 添加第一批 profile</h2>
-<p>最快的方式是粘贴一份 INI：</p>
+<p>最快的方式是粘贴你现有的配置：</p>
 <ol>
 <li>打开设置页：右键点击扩展图标并选择 <strong>选项</strong>，或点击弹出窗口中的齿轮图标。</li>
-<li>打开 <strong>手动配置</strong>，粘贴 AWS config 风格的 INI，然后点击 <strong>启用配置</strong>。</li>
+<li>打开 <strong>手动配置</strong>，粘贴配置，然后点击 <strong>启用配置</strong>。</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -42,7 +42,8 @@ source_profile = base
 color = 1d8102
 sws_tags = dev
 </code></pre>
-<p>也可以直接粘贴 AESR 格式的 INI。若要改为从 IAM Identity Center、S3 或其他来源读取 profile，请添加 <a href="providers.html">Provider</a>。</p>
+<p>可以原样粘贴 AWS 共享 config 文件（<code>~/.aws/config</code>）：带有 <code>role_arn</code> 和 <code>source_profile</code> 的 <code>[profile …]</code> 段、使用 <code>[sso-session …]</code>、<code>sso_account_id</code> 和 <code>sso_role_name</code> 的 AWS CLI 单点登录 profile，以及由 <code>aws login</code> 写入的 profile，都能读取。单点登录 profile 需要先连接 <a href="providers.html#iam-identity-center">IAM Identity Center Provider</a> 才能打开。AESR 配置同样可以原样使用。本扩展不使用访问密钥，因此请勿粘贴 <code>~/.aws/credentials</code> 文件。</p>
+<p>若要改为从 IAM Identity Center、S3 或其他来源读取 profile，请添加 <a href="providers.html">Provider</a>。</p>
 <h2 id="4">4. 打开角色</h2>
 <p>从工具栏打开弹出窗口，点击某个 profile。它会在自己的标签页中作为 AWS Console 会话打开。可以按 profile、角色或账号搜索；排序方式可以是按名称、按使用频率，或按 <code>sws_priority</code>。</p>
 <p><span class="demo"><iframe src="../demo/popup.html?lang=zh-CN&amp;theme=system" title="弹出窗口" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">这是装入示例配置文件、可以实际操作的弹出窗口。搜索和标签按钮可用；点击配置文件不会打开 AWS。</span></span></p>
@@ -69,7 +70,7 @@ sws_tags = dev
 </tr>
 <tr>
 <td>Manual configuration</td>
-<td>你粘贴或编写的 INI</td>
+<td>你粘贴或编写的配置（<code>~/.aws/config</code> 或 AESR 格式）</td>
 </tr>
 <tr>
 <td>Script</td>
