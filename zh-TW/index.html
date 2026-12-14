@@ -22,6 +22,8 @@
 <main class="page-index">
 <h1>Session Workspace for AWS</h1><p class="lead" markdown="0">這是一個 Chrome 擴充功能，用來在 AWS Console 中切換 AWS 角色，並讓多個 Console 工作階段並排開啟，每個工作階段各在自己的分頁群組裡。</p>
 
+<p class="note" markdown="0"><strong>僅適用於 AWS Console 的多重工作階段。</strong>本擴充功能透過 AWS 多重工作階段登入，將每個角色當成獨立的工作階段開啟，因此需要在 AWS Console 中啟用多重工作階段。未啟用時無法切換任何角色，本擴充功能也就沒有用處。請參閱<a href="getting-started.html#multi-session">開始使用</a>。</p>
+
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">加到 Chrome</a> <a class="button secondary" href="getting-started.html">開始使用</a></p>
 
 <p><span class="demo"><iframe src="../demo/popup.html?lang=zh-TW&amp;theme=system" title="顯示可用 AWS 角色的擴充功能快顯視窗" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">這是放入範例設定檔、可以實際操作的快顯視窗。搜尋和標籤按鈕可以使用；點選設定檔不會開啟 AWS。</span></span></p>

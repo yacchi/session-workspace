@@ -24,7 +24,10 @@
 <h2 id="1">1. インストール</h2>
 <p><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome ウェブストア</a>から拡張機能を追加します。Chrome 127 以降が必要です。</p>
 <p>自分でビルドする場合は、<a href="https://github.com/yacchi/session-workspace">ソースコード</a>を参照してください。<code>pnpm install</code>、<code>pnpm build</code> のあと、<code>chrome://extensions</code> で<strong>デベロッパー モード</strong>をオンにして <code>dist/</code> を読み込みます。</p>
-<h2 id="2">2. 最初のプロファイルを追加する</h2>
+<h2 id="multi-session">2. マルチセッションを有効にする</h2>
+<p>この拡張機能は、AWS Console のマルチセッションでだけ動きます。AWS Console にサインインし、右上のアカウントメニューからマルチセッションを有効にしてください。有効にしても、誰もサインアウトされません。有効にすると、1 つのブラウザで最大 5 つのセッションを開いておけます。</p>
+<p>マルチセッションが無効のときは、ポップアップにそのことが表示され、ロールは切り替わりません。</p>
+<h2 id="3">3. 最初のプロファイルを追加する</h2>
 <p>いちばん手早いのは、INI を貼り付ける方法です。</p>
 <ol>
 <li>設定ページを開きます。拡張機能のアイコンを右クリックして<strong>オプション</strong>を選ぶか、ポップアップの歯車アイコンをクリックします。</li>
@@ -40,7 +43,7 @@ color = 1d8102
 sws_tags = dev
 </code></pre>
 <p>AESR 形式の INI はそのまま貼り付けられます。IAM Identity Center や S3 などからプロファイルを読み込むには、<a href="providers.html">Provider</a> を追加します。</p>
-<h2 id="3">3. ロールを開く</h2>
+<h2 id="4">4. ロールを開く</h2>
 <p>ツールバーからポップアップを開き、プロファイルをクリックすると、専用のタブに AWS Console のセッションとして開きます。プロファイル名・ロール・アカウントで検索でき、並び順は名前順・利用頻度順・<code>sws_priority</code> 順から選べます。</p>
 <p><span class="demo"><iframe src="../demo/popup.html?lang=ja&amp;theme=system" title="ポップアップ" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">サンプルのプロファイルを入れた、実際に操作できるポップアップです。検索とタグのボタンは動きます。プロファイルをクリックしても AWS は開きません。</span></span></p>
 <h2 id="_2">設定ページ</h2>

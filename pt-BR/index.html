@@ -22,6 +22,8 @@
 <main class="page-index">
 <h1>Session Workspace for AWS</h1><p class="lead" markdown="0">Uma extensão do Chrome para trocar de role da AWS no AWS Console e manter várias sessões do Console abertas lado a lado, cada uma em seu próprio grupo de abas.</p>
 
+<p class="note" markdown="0"><strong>Somente para a multissessão do AWS Console.</strong> A extensão abre cada role como uma sessão própria por meio do login multissessão da AWS, então a multissessão precisa estar ativada no AWS Console. Com ela desativada, nenhuma role pode ser trocada e a extensão não tem nada a oferecer. Veja <a href="getting-started.html#multi-session">Primeiros passos</a>.</p>
+
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a> <a class="button secondary" href="getting-started.html">Primeiros passos</a></p>
 
 <p><span class="demo"><iframe src="../demo/popup.html?lang=pt-BR&amp;theme=system" title="Popup da extensão mostrando as roles da AWS disponíveis" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">Uma cópia funcional do popup com perfis de exemplo. A busca e os botões de tag funcionam; clicar em um perfil não abre a AWS.</span></span></p>

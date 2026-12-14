@@ -24,7 +24,10 @@
 <h2 id="1">1. 설치</h2>
 <p><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a>에서 확장 프로그램을 추가합니다. Chrome 127 이상이 필요합니다.</p>
 <p>직접 빌드하려면 <a href="https://github.com/yacchi/session-workspace">소스 코드</a>를 참고하세요. <code>pnpm install</code>, <code>pnpm build</code>를 실행한 뒤, <strong>개발자 모드</strong>를 켠 <code>chrome://extensions</code>에서 <code>dist/</code>를 불러옵니다.</p>
-<h2 id="2-profile">2. 첫 profile 추가</h2>
+<h2 id="multi-session">2. 멀티 세션 켜기</h2>
+<p>이 확장 프로그램은 AWS Console의 멀티 세션을 켜야만 동작합니다. AWS Console에 로그인하고 오른쪽 위의 계정 메뉴를 열어 멀티 세션을 켜세요. 켜도 로그아웃되는 사람은 없습니다. 이후 Console은 한 브라우저에서 최대 다섯 개의 세션을 유지합니다.</p>
+<p>멀티 세션이 꺼져 있으면 팝업에 그 사실이 표시되고, 역할은 전환되지 않습니다.</p>
+<h2 id="3-profile">3. 첫 profile 추가</h2>
 <p>가장 빠른 방법은 INI를 붙여넣는 것입니다.</p>
 <ol>
 <li>설정 페이지를 엽니다. 확장 프로그램 아이콘을 마우스 오른쪽 버튼으로 클릭해 <strong>옵션</strong>을 선택하거나, 팝업의 톱니바퀴 아이콘을 클릭합니다.</li>
@@ -40,7 +43,7 @@ color = 1d8102
 sws_tags = dev
 </code></pre>
 <p>AESR 형식의 INI도 그대로 붙여넣을 수 있습니다. 대신 IAM Identity Center, S3 또는 다른 소스에서 profile을 읽으려면 <a href="providers.html">Provider</a>를 추가하세요.</p>
-<h2 id="3">3. 역할 열기</h2>
+<h2 id="4">4. 역할 열기</h2>
 <p>도구 모음에서 팝업을 열고 profile을 클릭합니다. 해당 profile이 자신의 탭에서 AWS Console 세션으로 열립니다. profile, 역할, 계정으로 검색할 수 있으며, 정렬은 이름순, 사용 빈도순, <code>sws_priority</code>순 중에서 고를 수 있습니다.</p>
 <p><span class="demo"><iframe src="../demo/popup.html?lang=ko&amp;theme=system" title="팝업" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">예시 프로필이 들어 있는, 직접 조작해 볼 수 있는 팝업입니다. 검색과 태그 버튼이 동작하며, 프로필을 클릭해도 AWS는 열리지 않습니다.</span></span></p>
 <h2 id="_2">설정 페이지</h2>

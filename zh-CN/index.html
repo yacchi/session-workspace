@@ -22,6 +22,8 @@
 <main class="page-index">
 <h1>Session Workspace for AWS</h1><p class="lead" markdown="0">一个 Chrome 扩展，用于在 AWS Console 中切换 AWS 角色，并让多个 Console 会话并排保持打开，每个会话各在自己的标签页分组里。</p>
 
+<p class="note" markdown="0"><strong>仅适用于 AWS Console 的多会话。</strong>本扩展通过 AWS 多会话登录，把每个角色作为独立会话打开，因此需要在 AWS Console 中启用多会话。未启用时无法切换任何角色，本扩展也就没有用处。请参阅<a href="getting-started.html#multi-session">开始使用</a>。</p>
+
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">添加到 Chrome</a> <a class="button secondary" href="getting-started.html">开始使用</a></p>
 
 <p><span class="demo"><iframe src="../demo/popup.html?lang=zh-CN&amp;theme=system" title="显示可用 AWS 角色的扩展弹出窗口" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">这是装入示例配置文件、可以实际操作的弹出窗口。搜索和标签按钮可用；点击配置文件不会打开 AWS。</span></span></p>

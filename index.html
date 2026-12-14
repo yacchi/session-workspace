@@ -22,6 +22,8 @@
 <main class="page-index">
 <h1>Session Workspace for AWS</h1><p class="lead" markdown="0">A Chrome extension for switching AWS roles in the AWS Console and keeping multiple Console sessions open side by side, each in its own tab group.</p>
 
+<p class="note" markdown="0"><strong>For AWS Console multi-session only.</strong> The extension opens each role as its own session through AWS multi-session sign-in, so multi-session support must be turned on in the AWS Console. With it turned off, no role can be switched and the extension has nothing to offer. See <a href="getting-started.html#multi-session">Getting started</a>.</p>
+
 <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a> <a class="button secondary" href="getting-started.html">Get started</a></p>
 
 <p><span class="demo"><iframe src="demo/popup.html?lang=en&amp;theme=system" title="Extension popup showing available AWS roles" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">A working copy of the popup with sample profiles. Search and the tag buttons work; clicking a profile does not open AWS.</span></span></p>

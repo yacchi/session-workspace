@@ -24,7 +24,10 @@
 <h2 id="1">1. 安裝</h2>
 <p>從 <a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome Web Store</a> 加入擴充功能。需要 Chrome 127 或更新版本。</p>
 <p>若想自行建置，請參閱<a href="https://github.com/yacchi/session-workspace">原始碼</a>：執行 <code>pnpm install</code>、<code>pnpm build</code>，然後在開啟 <strong>開發人員模式</strong> 的 <code>chrome://extensions</code> 中載入 <code>dist/</code>。</p>
-<h2 id="2-profile">2. 加入第一批 profile</h2>
+<h2 id="multi-session">2. 啟用多重工作階段</h2>
+<p>本擴充功能僅在 AWS Console 啟用多重工作階段時可用。登入 AWS Console，開啟右上角的帳戶選單，啟用多重工作階段。啟用不會讓任何人登出。之後 Console 可在同一個瀏覽器中最多保持五個工作階段。</p>
+<p>如果多重工作階段處於關閉狀態，快顯視窗會提示這一點，且不會切換任何角色。</p>
+<h2 id="3-profile">3. 加入第一批 profile</h2>
 <p>最快的方式是貼上一份 INI：</p>
 <ol>
 <li>開啟設定頁：在擴充功能圖示上按右鍵並選擇 <strong>選項</strong>，或點選快顯視窗中的齒輪圖示。</li>
@@ -40,7 +43,7 @@ color = 1d8102
 sws_tags = dev
 </code></pre>
 <p>也可以直接貼上 AESR 格式的 INI。若要改從 IAM Identity Center、S3 或其他來源讀取 profile，請加入 <a href="providers.html">Provider</a>。</p>
-<h2 id="3">3. 開啟角色</h2>
+<h2 id="4">4. 開啟角色</h2>
 <p>從工具列開啟快顯視窗，點選某個 profile。它會在自己的分頁中以 AWS Console 工作階段開啟。可以依 profile、角色或帳號搜尋；排序方式可以是依名稱、依使用頻率，或依 <code>sws_priority</code>。</p>
 <p><span class="demo"><iframe src="../demo/popup.html?lang=zh-TW&amp;theme=system" title="快顯視窗" width="800" height="600" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="demo-note">這是放入範例設定檔、可以實際操作的快顯視窗。搜尋和標籤按鈕可以使用；點選設定檔不會開啟 AWS。</span></span></p>
 <h2 id="_2">設定頁</h2>
