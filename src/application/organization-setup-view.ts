@@ -22,15 +22,6 @@ import {
   type SetupPorts,
 } from "./organization-setup-flow";
 
-const originOf = (value: string): string | null => {
-  try {
-    const origin = new URL(value).origin;
-    return origin === "null" ? null : origin;
-  } catch {
-    return null;
-  }
-};
-
 const buttonOf = (id: string, label: string): HTMLButtonElement => {
   const node = document.createElement("button");
   node.id = `organization-setup-${id}`;
@@ -55,11 +46,10 @@ const detailValue = (
 export const createOrganizationSetupView = (options: {
   locale: Locale;
   fragment: string;
-  referrer: string;
   ports: SetupPorts;
   now?: () => number;
 }): { readonly element: HTMLElement; start(): Promise<void> } => {
-  const { locale, fragment, referrer, ports } = options;
+  const { locale, fragment, ports } = options;
   const now = options.now ?? Date.now;
   const copy = organizationCopy(locale);
 
@@ -94,7 +84,6 @@ export const createOrganizationSetupView = (options: {
   const details = document.createElement("dl");
   details.id = "organization-setup-details";
   details.hidden = true;
-  const openedFrom = detailValue(details, copy.setup.openedFrom, "opened-from");
   const startUrl = detailValue(details, copy.setup.startUrl, "start-url");
   const region = detailValue(details, copy.setup.region, "region");
   const account = detailValue(details, copy.setup.account, "account");
@@ -312,8 +301,6 @@ export const createOrganizationSetupView = (options: {
     location = parsed.location;
     intro.hidden = false;
     details.hidden = false;
-    const parentOrigin = originOf(referrer);
-    openedFrom.textContent = parentOrigin ?? copy.setup.unknown;
     startUrl.textContent = location.startUrl;
     region.textContent = location.region;
     account.textContent = location.accountId;

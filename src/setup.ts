@@ -109,7 +109,6 @@ const main = async (): Promise<void> => {
   const view = createOrganizationSetupView({
     locale,
     fragment: location.hash,
-    referrer: document.referrer,
     ports,
   });
   document.querySelector("main")?.append(view.element);

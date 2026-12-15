@@ -60,8 +60,8 @@ export const organizationCopyZhCN: OrganizationCopy = {
     existing: "此 start URL 的 Provider 已存在，将被使用。",
     approve: "批准并登录",
     cancel: "取消",
-    invalid: "此设置链接无效。",
-    newer: "此设置链接需要此扩展程序的较新版本。",
+    invalid: "此设置代码无效。",
+    newer: "此设置代码需要此扩展程序的较新版本。",
     permissionDenied: "权限已被拒绝。未添加任何内容。",
     full: "Provider 列表已满。请删除一个 Provider 后重新打开链接。",
     disabled:

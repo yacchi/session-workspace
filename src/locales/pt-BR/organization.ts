@@ -75,9 +75,9 @@ export const organizationCopyPtBR: OrganizationCopy = {
       "Já existe um provider para esta URL de início, e ele será usado.",
     approve: "Aprovar e fazer login",
     cancel: "Cancelar",
-    invalid: "Este link de configuração não é válido.",
+    invalid: "Este código de configuração não é válido.",
     newer:
-      "Este link de configuração exige uma versão mais recente desta extensão.",
+      "Este código de configuração exige uma versão mais recente desta extensão.",
     permissionDenied: "A permissão foi recusada. Nada foi adicionado.",
     full: "A lista de providers está cheia. Remova um provider e abra o link novamente.",
     disabled:

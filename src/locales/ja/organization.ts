@@ -69,8 +69,8 @@ export const organizationCopyJa: OrganizationCopy = {
     existing: "この開始 URL の Provider は既にあるため、それを使います。",
     approve: "承認してサインイン",
     cancel: "キャンセル",
-    invalid: "このセットアップリンクは有効ではありません。",
-    newer: "このセットアップリンクには、この拡張機能の新しい版が必要です。",
+    invalid: "この初期設定のコードは有効ではありません。",
+    newer: "この初期設定のコードには、この拡張機能の新しい版が必要です。",
     permissionDenied: "許可が拒否されました。何も追加していません。",
     full: "Provider の一覧がいっぱいです。Provider を削除してから、リンクをもう一度開いてください。",
     disabled:

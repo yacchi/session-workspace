@@ -71,9 +71,9 @@ export const organizationCopyEs: OrganizationCopy = {
     existing: "Ya existe un Provider para esta URL de inicio y se usará.",
     approve: "Aprobar e iniciar sesión",
     cancel: "Cancelar",
-    invalid: "Este enlace de configuración no es válido.",
+    invalid: "Este código de configuración no es válido.",
     newer:
-      "Este enlace de configuración necesita una versión más reciente de esta extensión.",
+      "Este código de configuración necesita una versión más reciente de esta extensión.",
     permissionDenied: "Se rechazó el permiso. No se añadió nada.",
     full: "La lista de Providers está llena. Quita un Provider y vuelve a abrir el enlace.",
     disabled:

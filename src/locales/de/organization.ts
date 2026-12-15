@@ -75,9 +75,9 @@ export const organizationCopyDe: OrganizationCopy = {
       "Für diese Start-URL gibt es bereits einen Provider. Er wird verwendet.",
     approve: "Zustimmen und anmelden",
     cancel: "Abbrechen",
-    invalid: "Dieser Einrichtungslink ist nicht gültig.",
+    invalid: "Dieser Einrichtungscode ist nicht gültig.",
     newer:
-      "Dieser Einrichtungslink erfordert eine neuere Version dieser Erweiterung.",
+      "Dieser Einrichtungscode erfordert eine neuere Version dieser Erweiterung.",
     permissionDenied:
       "Die Berechtigung wurde abgelehnt. Es wurde nichts hinzugefügt.",
     full: "Die Provider-Liste ist voll. Entfernen Sie einen Provider und öffnen Sie den Link erneut.",

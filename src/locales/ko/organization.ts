@@ -69,8 +69,8 @@ export const organizationCopyKo: OrganizationCopy = {
     existing: "이 시작 URL의 Provider가 이미 있으며, 그대로 사용됩니다.",
     approve: "승인하고 로그인",
     cancel: "취소",
-    invalid: "이 설정 링크는 유효하지 않습니다.",
-    newer: "이 설정 링크는 이 확장 프로그램의 최신 버전이 필요합니다.",
+    invalid: "이 설정 코드는 유효하지 않습니다.",
+    newer: "이 설정 코드는 이 확장 프로그램의 최신 버전이 필요합니다.",
     permissionDenied: "권한이 거부되었습니다. 아무것도 추가되지 않았습니다.",
     full: "Provider 목록이 가득 찼습니다. Provider를 제거한 뒤 링크를 다시 여세요.",
     disabled:

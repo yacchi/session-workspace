@@ -72,9 +72,9 @@ export const organizationCopyFr: OrganizationCopy = {
       "Un Provider pour cette URL de démarrage existe déjà et sera utilisé.",
     approve: "Approuver et se connecter",
     cancel: "Annuler",
-    invalid: "Ce lien de configuration n'est pas valide.",
+    invalid: "Ce code de configuration n'est pas valide.",
     newer:
-      "Ce lien de configuration nécessite une version plus récente de cette extension.",
+      "Ce code de configuration nécessite une version plus récente de cette extension.",
     permissionDenied: "L'autorisation a été refusée. Rien n'a été ajouté.",
     full: "La liste des Providers est pleine. Retirez un Provider, puis ouvrez à nouveau le lien.",
     disabled:

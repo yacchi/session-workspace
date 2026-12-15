@@ -68,8 +68,8 @@ export const organizationCopyEn = {
     existing: "A provider for this start URL already exists and will be used.",
     approve: "Approve and sign in",
     cancel: "Cancel",
-    invalid: "This setup link is not valid.",
-    newer: "This setup link needs a newer version of this extension.",
+    invalid: "This setup code is not valid.",
+    newer: "This setup code needs a newer version of this extension.",
     permissionDenied: "The permission was declined. Nothing was added.",
     full: "The provider list is full. Remove a provider and open the link again.",
     disabled:

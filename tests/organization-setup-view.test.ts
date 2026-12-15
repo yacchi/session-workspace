@@ -48,7 +48,6 @@ const LOCATION: OrganizationLocation = {
 };
 const FRAGMENT =
   "#v=1&sso_start_url=https%3A%2F%2Fexample.awsapps.com%2Fstart&sso_region=us-east-1&sso_account_id=111122223333&sso_role_name=ConfigReader";
-const REFERRER = "https://yacchi.github.io/session-workspace/setup";
 
 const newSettings = (): ProviderIntegrationSettings => {
   const plan = planOrganizationSetup(
@@ -100,11 +99,10 @@ const makePorts = (
 
 type Ports = ReturnType<typeof makePorts>;
 
-const mount = (ports: Ports, fragment = FRAGMENT, referrer = REFERRER) =>
+const mount = (ports: Ports, fragment = FRAGMENT) =>
   createOrganizationSetupView({
     locale: "en",
     fragment,
-    referrer,
     ports: ports as unknown as SetupPorts,
     now: () => 5_000,
   });
@@ -187,7 +185,7 @@ describe("organization setup view", () => {
     }
   });
 
-  it("shows the link details, with the referrer origin or Unknown", async () => {
+  it("shows the link details", async () => {
     const view = mount(makePorts());
     await view.start();
     expect(el(view, "organization-setup-start-url").textContent).toBe(
@@ -202,14 +200,6 @@ describe("organization setup view", () => {
     );
     expect(el(view, "organization-setup-bucket").textContent).toBe(
       "session-workspace-111122223333-us-east-1-an",
-    );
-    expect(el(view, "organization-setup-opened-from").textContent).toBe(
-      "https://yacchi.github.io",
-    );
-    const unknown = mount(makePorts(), FRAGMENT, "not a url");
-    await unknown.start();
-    expect(el(unknown, "organization-setup-opened-from").textContent).toBe(
-      copy.setup.unknown,
     );
   });
 
