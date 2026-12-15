@@ -328,6 +328,15 @@ describe("organization setup view", () => {
       scriptSha256: await sha256Hex("x"),
     });
     expect(el(view, "organization-setup-review").hidden).toBe(false);
+    const textsOf = (node: FakeElement): (string | null)[] => [
+      node.textContent,
+      ...node.children.flatMap(textsOf),
+    ];
+    expect(
+      textsOf(view.element as unknown as FakeElement).filter(
+        (text) => text === copy.reviewIntro,
+      ),
+    ).toEqual([]);
     expect(buttonLabels(view)).toEqual([copy.apply]);
     el(view, "organization-setup-apply").dispatch("click");
     await flush();

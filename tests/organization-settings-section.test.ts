@@ -188,7 +188,9 @@ describe("the options page's Organization section", () => {
       copy.validUntil(dateText(NOW + DAY, { dateStyle: "medium" })),
     );
     expect(visible(byId(root, "organization-apply"))).toBe(true);
-    expect(visible(byId(root, "organization-review-intro"))).toBe(true);
+    expect(
+      nodesIn(root).filter((node) => node.textContent === copy.reviewIntro),
+    ).toHaveLength(1);
     expect(visible(reviewOf(root))).toBe(true);
     const code = nodesIn(reviewOf(root)).find(
       (node) => node.tagName === "code",

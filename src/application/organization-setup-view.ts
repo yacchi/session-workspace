@@ -115,9 +115,7 @@ export const createOrganizationSetupView = (options: {
   const reviewBox = document.createElement("div");
   reviewBox.id = "organization-setup-review";
   reviewBox.hidden = true;
-  const reviewIntro = document.createElement("p");
-  reviewIntro.textContent = copy.reviewIntro;
-  reviewBox.append(reviewIntro, review.element);
+  reviewBox.append(review.element);
 
   const actions = document.createElement("div");
   actions.id = "organization-setup-actions";

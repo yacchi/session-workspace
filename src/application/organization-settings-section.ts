@@ -85,7 +85,6 @@ export const createOrganizationSettingsSection = (options: {
   const refresh = button("organization-refresh");
   const forget = button("organization-forget");
   const forgetHelp = element("p", "organization-forget-help");
-  const reviewIntro = element("p", "organization-review-intro");
   const apply = button("organization-apply");
   const openScript = button("organization-open-script");
   const error = element("p", "organization-error");
@@ -99,7 +98,6 @@ export const createOrganizationSettingsSection = (options: {
     refresh,
     forget,
     forgetHelp,
-    reviewIntro,
     review.element,
     apply,
     openScript,
@@ -182,7 +180,6 @@ export const createOrganizationSettingsSection = (options: {
       current.scriptSha256 !== null &&
       current.scriptSha256 !== current.installedScriptSha256;
 
-    setText(reviewIntro, awaiting ? copy.reviewIntro : null);
     apply.hidden = !awaiting;
     apply.textContent = copy.apply;
     openScript.hidden = !offer;
