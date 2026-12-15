@@ -9,6 +9,7 @@ import {
   type GrantedOrigin,
   type HostPermissionLedger,
 } from "./host-permission-ledger";
+import { organizationCopy } from "./organization-copy";
 import { providerCopy, providerEntryDisplayName } from "./provider-ui";
 import type { Locale } from "../domain/locale";
 import {
@@ -28,6 +29,7 @@ export interface HostAccessSection {
   readonly element: HTMLElement;
   setLocale(locale: Locale): void;
   setSettings(settings: ProviderIntegrationSettings | null): void;
+  setOrganizationOrigin(origin: string | null): void;
   refresh(): Promise<void>;
 }
 
@@ -105,6 +107,7 @@ export const createHostAccessSection = (options: {
     access: GrantedHostAccess;
     settings: ProviderIntegrationSettings | null;
   } | null = null;
+  let organizationOrigin: string | null = null;
   let unreadable = false;
   let latest = 0;
 
@@ -179,14 +182,19 @@ export const createHostAccessSection = (options: {
     known: ProviderIntegrationSettings,
     text: HostAccessCopy,
   ): string => {
-    if (granted.providerIds.length === 0) return text.unused;
+    const organization =
+      granted.organization === true ? [organizationCopy(locale).title] : [];
+    if (granted.providerIds.length === 0 && organization.length === 0) {
+      return text.unused;
+    }
     const copy = providerCopy(locale);
-    return granted.providerIds
-      .flatMap((id) => {
+    return [
+      ...organization,
+      ...granted.providerIds.flatMap((id) => {
         const entry = known.providers.find((candidate) => candidate.id === id);
         return entry ? [providerEntryDisplayName(copy, entry)] : [];
-      })
-      .join(", ");
+      }),
+    ].join(", ");
   };
 
   const removeButton = (origin: string, text: HostAccessCopy): HTMLElement => {
@@ -222,7 +230,10 @@ export const createHostAccessSection = (options: {
   ): HTMLElement => {
     const row = document.createElement("tr");
     row.className = "host-access-origin";
-    const removable = known !== null && granted.providerIds.length === 0;
+    const removable =
+      known !== null &&
+      granted.providerIds.length === 0 &&
+      granted.organization !== true;
     row.append(
       cell("host-access-host", originCode(granted.origin)),
       cell("host-access-purpose", purposeText(granted.origin, text)),
@@ -281,6 +292,7 @@ export const createHostAccessSection = (options: {
         granted,
         patterns,
         settings ?? defaultProviderIntegrationSettings(),
+        organizationOrigin,
       );
       if (mine !== latest) return;
       shown = { access, settings };
@@ -305,6 +317,11 @@ export const createHostAccessSection = (options: {
     },
     setSettings: (next) => {
       settings = next;
+      void refresh();
+    },
+    setOrganizationOrigin: (next) => {
+      if (next === organizationOrigin) return;
+      organizationOrigin = next;
       void refresh();
     },
     refresh,

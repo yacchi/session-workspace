@@ -4,6 +4,7 @@ import { resolveUiLocale } from "./domain/ui-settings";
 import { browserUiLanguage } from "./infrastructure/browser-language";
 import { attachScriptHighlight } from "./application/script-editor-highlight";
 import { createScriptTypesPanel } from "./application/script-types-panel";
+import { organizationBucketOrigin } from "./domain/organization-location";
 import { organizationCopy } from "./application/organization-copy";
 import { createOrganizationSettingsSection } from "./application/organization-settings-section";
 import { sendOrganizationRequest } from "./shared/organization-messages";
@@ -1775,6 +1776,11 @@ const adoptOrganizationRecord = async (
   if (turn !== organizationTurn) return;
   organizationRecord = record;
   organizationScriptSha256 = hash;
+  hostAccess.setOrganizationOrigin(
+    record.setup === null
+      ? null
+      : organizationBucketOrigin(record.setup.location),
+  );
   renderOrganization();
 };
 const loadOrganizationRecord = async (): Promise<void> => {

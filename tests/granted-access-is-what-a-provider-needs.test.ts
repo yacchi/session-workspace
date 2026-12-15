@@ -205,6 +205,27 @@ describe("originPatternCovers", () => {
   });
 });
 
+describe("describeGrantedHostAccess and the organization bucket", () => {
+  const ORIGIN = "https://example-bucket.s3.us-east-1.amazonaws.com/*";
+  const describeWith = (organizationOrigin: string | null) =>
+    describeGrantedHostAccess(
+      [ORIGIN],
+      MANIFEST_PATTERNS,
+      settingsOf(alpha()),
+      organizationOrigin,
+    ).optional;
+
+  it("marks the origin of the organization's bucket as used by the organization", () => {
+    expect(describeWith(ORIGIN)).toEqual([
+      { origin: ORIGIN, providerIds: [], organization: true },
+    ]);
+  });
+
+  it("leaves the origin unused without an organization setup", () => {
+    expect(describeWith(null)).toEqual([{ origin: ORIGIN, providerIds: [] }]);
+  });
+});
+
 describe("describeGrantedHostAccess", () => {
   it("splits install-time grants from optional ones and names the providers that use each", () => {
     const granted = [

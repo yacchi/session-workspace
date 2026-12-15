@@ -115,6 +115,7 @@ export const originPatternCovers = (
 export interface GrantedOrigin {
   origin: string;
   providerIds: string[];
+  organization?: true;
 }
 
 export interface GrantedHostAccess {
@@ -133,6 +134,7 @@ export const describeGrantedHostAccess = (
   granted: readonly string[],
   optionalPatterns: readonly string[],
   settings: ProviderIntegrationSettings,
+  organizationOrigin: string | null = null,
 ): GrantedHostAccess => {
   const installTime: string[] = [];
   const optional: GrantedOrigin[] = [];
@@ -149,6 +151,10 @@ export const describeGrantedHostAccess = (
             ),
           )
           .map((entry) => entry.id),
+        ...(organizationOrigin !== null &&
+        originPatternCovers(origin, organizationOrigin)
+          ? { organization: true as const }
+          : {}),
       });
     } else {
       installTime.push(origin);
