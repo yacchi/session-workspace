@@ -13,10 +13,15 @@ export const describeIniS3Problems = (
 ): string =>
   problems
     .map((problem) =>
-      copy.iniS3Problem(
-        problem.sessionName,
-        copy.iniS3ProblemNames[problem.problem],
-      ),
+      problem.problem === "key-variable-invalid"
+        ? copy.iniS3Problem(
+            problem.sessionName,
+            copy.iniS3KeyVariableInvalid(problem.token),
+          )
+        : copy.iniS3Problem(
+            problem.sessionName,
+            copy.iniS3ProblemNames[problem.problem],
+          ),
     )
     .join(" ");
 

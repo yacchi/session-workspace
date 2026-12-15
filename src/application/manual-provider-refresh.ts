@@ -1,0 +1,58 @@
+import type { ParsedIni } from "../domain/ini";
+import type {
+  ProviderEntry,
+  ProviderIntegrationSettings,
+} from "../domain/provider-integration";
+import { refreshDerivedProviders } from "../domain/derived-identity-center-providers";
+import { describeIniS3Problems } from "./ini-copy-view";
+import type { ProviderCopy } from "./provider-ui";
+
+export interface ManualProviderRefreshPorts {
+  settings: () => ProviderIntegrationSettings | null;
+  copy: () => ProviderCopy;
+  setStatus: (text: string, alert?: boolean) => void;
+  save: (
+    providers: ProviderEntry[],
+  ) => Promise<ProviderIntegrationSettings | null>;
+  adopt: (settings: ProviderIntegrationSettings) => void;
+}
+
+export const createManualProviderRefresh = (
+  ports: ManualProviderRefreshPorts,
+): ((parsed: ParsedIni | null) => Promise<void>) => {
+  let warned = false;
+  return async (parsed) => {
+    const current = ports.settings();
+    const refreshed =
+      current === null || parsed === null
+        ? null
+        : refreshDerivedProviders(current, parsed);
+    const text = ports.copy();
+    const warning =
+      refreshed === null
+        ? ""
+        : [
+            refreshed.orphaned.length > 0
+              ? text.providersOrphaned(String(refreshed.orphaned.length))
+              : "",
+            describeIniS3Problems(text, refreshed.problems),
+          ]
+            .filter((part) => part !== "")
+            .join(" ");
+    if (warning !== "") {
+      ports.setStatus(warning, true);
+      warned = true;
+    } else if (warned) {
+      ports.setStatus("");
+      warned = false;
+    }
+    if (refreshed === null || refreshed.updated.length === 0) return;
+    const saved = await ports.save(refreshed.settings.providers);
+    if (saved === null) return;
+    ports.adopt(saved);
+    if (warning === "")
+      ports.setStatus(
+        text.providersRefreshed(String(refreshed.updated.length)),
+      );
+  };
+};

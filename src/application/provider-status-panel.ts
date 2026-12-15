@@ -16,6 +16,7 @@ import {
   ChromeOptionalHostPermissionGateway,
   type OptionalHostPermissionGateway,
 } from "./s3-host-permission";
+import type { ConnectAttempt } from "./pending-provider-connect";
 import {
   connectPermissionOrigins,
   ensureConnectPermissions,
@@ -77,7 +78,7 @@ export interface ProviderStatusPanel {
   selectProvider(providerId: string): void;
   refreshAuth(): Promise<void>;
   connect(): Promise<void>;
-  connectGranted(): Promise<void>;
+  connectGranted(): Promise<ConnectAttempt>;
   disconnect(): Promise<void>;
   refreshProvider(providerId: string): Promise<ProviderOperationOutcome>;
   settle(): Promise<void>;
@@ -222,6 +223,11 @@ export const createProviderDiagnosticsSection = (options: {
 const MAX_SIGN_IN_WAIT_MS =
   IDENTITY_CENTER_AUTHORIZATION_TTL_MS + 4 * IDENTITY_CENTER_TIMEOUT_MS;
 
+export const CONNECT_RESPONSE_DEADLINE_MS =
+  MAX_SIGN_IN_WAIT_MS + IDENTITY_CENTER_TIMEOUT_MS;
+
+const EXPIRED = Symbol("expired");
+
 export const createProviderStatusPanel = (
   options: ProviderStatusPanelOptions,
 ): ProviderStatusPanel => {
@@ -353,7 +359,9 @@ export const createProviderStatusPanel = (
   const renderAuth = (auth: ProviderAuthSummary | null | undefined): void => {
     renderConnectLabel(auth);
   };
-  const refreshAuth = async (): Promise<void> => {
+  const refreshAuth = async (
+    passed: () => boolean = () => false,
+  ): Promise<void> => {
     try {
       const response = await sendProviderMessageWithRetry({
         protocolVersion: 1,
@@ -361,12 +369,14 @@ export const createProviderStatusPanel = (
         type: "GET_PROVIDER_STATUS",
         payload: {},
       });
+      if (passed()) return;
       rememberSettings(response?.settings ?? null);
       latestAuths = response?.auths ?? [];
       options.onRefreshes?.(response?.refreshes ?? []);
       renderAuth(authOfSelection(response?.auth ?? null));
       options.onAuths?.(latestAuths);
     } catch (error) {
+      if (passed()) return;
       renderAuth(null);
       setStatus(
         failureText(
@@ -396,20 +406,34 @@ export const createProviderStatusPanel = (
     setStatus(result.text, result.alert);
     if (result.alert) connectProvider.focus();
   };
+  const attemptOf = (
+    response: NonNullable<Awaited<ReturnType<typeof sendProviderMessage>>>,
+  ): ConnectAttempt => ({
+    ok: response.ok && response.status?.phase === "success",
+    ...describeProviderTerminal(copy(), response),
+  });
+  const unavailableAttempt = (): ConnectAttempt => ({
+    ok: false,
+    text: failureText(copy(), "TEMPORARILY_UNAVAILABLE"),
+    alert: true,
+  });
   const waitCompletion = async (
     timeoutMs: number,
     intervalMs: number,
+    passed: () => boolean = () => false,
   ): Promise<void> => {
     const started = Date.now();
     let budgetMs = timeoutMs;
-    while (Date.now() - started < budgetMs) {
+    while (!passed() && Date.now() - started < budgetMs) {
       await new Promise((resolve) => setTimeout(resolve, intervalMs));
+      if (passed()) return;
       const response = await sendProviderMessage({
         protocolVersion: 1,
         requestId: crypto.randomUUID(),
         type: "GET_PROVIDER_STATUS",
         payload: {},
       });
+      if (passed()) return;
       if (!response) return;
       latestAuths = response.auths ?? [];
       options.onRefreshes?.(response.refreshes ?? []);
@@ -435,6 +459,7 @@ export const createProviderStatusPanel = (
         setStatus(phase.text, phase.alert);
       }
     }
+    if (passed()) return;
     setStatus(failureText(copy(), "TIMEOUT"), true);
   };
   const action = async (
@@ -442,9 +467,10 @@ export const createProviderStatusPanel = (
       | "CONNECT_CONFIGURATION_PROVIDER"
       | "FETCH_CONFIGURATION_PROVIDER"
       | "DISCONNECT_CONFIGURATION_PROVIDER",
-  ): Promise<void> => {
+  ): Promise<ConnectAttempt> => {
     setBusy(true);
     setStatus(copy().loading);
+    let attempt: ConnectAttempt;
     try {
       const response = await sendProviderMessage({
         protocolVersion: 1,
@@ -454,14 +480,17 @@ export const createProviderStatusPanel = (
       });
       if (!response) throw new Error("Provider response missing.");
       terminal(response);
+      attempt = attemptOf(response);
     } catch {
       setStatus(failureText(copy(), "TEMPORARILY_UNAVAILABLE"), true);
       connectProvider.focus();
+      attempt = unavailableAttempt();
     } finally {
       setBusy(false);
       await refreshAuth();
       await options.onOperationSettled?.();
     }
+    return attempt;
   };
   const refreshProvider = async (
     providerId: string,
@@ -492,35 +521,63 @@ export const createProviderStatusPanel = (
     await refreshAuth();
     await options.onOperationSettled?.();
   };
-  const signInToIdentityCenter = async (): Promise<void> => {
-    if (signInRunning) return;
+  const signInToIdentityCenter = async (): Promise<ConnectAttempt> => {
+    if (signInRunning) return { ok: false, text: "", alert: false };
     signInRunning = true;
     setBusy(true);
     setStatus(copy().loading);
     const providerId = selectedProviderId() ?? "";
+    let fired = false;
+    let expire = (): void => {};
+    const expired = new Promise<typeof EXPIRED>(
+      (resolve) => (expire = () => resolve(EXPIRED)),
+    );
+    const timer = setTimeout(() => {
+      fired = true;
+      expire();
+    }, CONNECT_RESPONSE_DEADLINE_MS);
+    const passed = (): boolean => fired;
+    const within = <T>(p: Promise<T>): Promise<T | typeof EXPIRED> =>
+      Promise.race([p, expired]);
     const pending = sendProviderMessage({
       protocolVersion: 1,
       requestId: crypto.randomUUID(),
       type: "CONNECT_CONFIGURATION_PROVIDER",
       payload: { providerId },
     }).catch(() => null);
+    let attempt = unavailableAttempt();
     try {
-      await waitCompletion(MAX_SIGN_IN_WAIT_MS, 1_000);
-      const response = await pending;
-      if (response) {
+      await within(waitCompletion(MAX_SIGN_IN_WAIT_MS, 1_000, passed));
+      const response = await within(pending);
+      if (response === EXPIRED) {
+        setStatus(failureText(copy(), "TIMEOUT"), true);
+        connectProvider.focus();
+        options.onSignInFailed?.(providerId, "TIMEOUT");
+        attempt = {
+          ok: false,
+          text: failureText(copy(), "TIMEOUT"),
+          alert: true,
+        };
+      } else if (response) {
         terminal(response);
         if (!response.ok)
           options.onSignInFailed?.(
             providerId,
             terminalCode(response) ?? "UNSPECIFIED_FAILURE",
           );
+        attempt = attemptOf(response);
       }
     } finally {
       signInRunning = false;
       setBusy(false);
-      await refreshAuth();
-      await options.onOperationSettled?.();
+      try {
+        if (!passed() && (await within(refreshAuth(passed))) !== EXPIRED)
+          await within(Promise.resolve(options.onOperationSettled?.()));
+      } finally {
+        clearTimeout(timer);
+      }
     }
+    return attempt;
   };
   const resumeSignIn = async (): Promise<void> => {
     if (signInRunning) return;
@@ -548,7 +605,7 @@ export const createProviderStatusPanel = (
     connectProvider.focus();
     return false;
   };
-  const connectSelected = (): Promise<void> =>
+  const connectSelected = (): Promise<ConnectAttempt> =>
     selectedEntry()?.kind === "s3"
       ? signInToIdentityCenter()
       : action("CONNECT_CONFIGURATION_PROVIDER");
@@ -560,12 +617,13 @@ export const createProviderStatusPanel = (
     if (!(await grantConnectPermissions())) return;
     await connectSelected();
   };
-  const connectGranted = async (): Promise<void> => {
+  const connectGranted = async (): Promise<ConnectAttempt> => {
     if (selectedProviderId() === null) {
-      setStatus(failureText(copy(), "PROVIDER_NOT_SELECTED"), true);
-      return;
+      const text = failureText(copy(), "PROVIDER_NOT_SELECTED");
+      setStatus(text, true);
+      return { ok: false, text, alert: true };
     }
-    await connectSelected();
+    return connectSelected();
   };
   connectProvider.addEventListener("click", () => {
     void (async () => {
@@ -645,7 +703,9 @@ export const createProviderStatusPanel = (
     refreshAuth,
     connect,
     connectGranted,
-    disconnect: () => action("DISCONNECT_CONFIGURATION_PROVIDER"),
+    disconnect: async () => {
+      await action("DISCONNECT_CONFIGURATION_PROVIDER");
+    },
     refreshProvider,
     settle,
     load,

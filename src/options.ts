@@ -176,11 +176,8 @@ import {
   locateIniProfile,
 } from "./domain/ini-location";
 import { parseIni, type ParsedIni } from "./domain/ini";
-import {
-  copyAllAsIni,
-  describeIniS3Problems,
-} from "./application/ini-copy-view";
-import { refreshDerivedProviders } from "./domain/derived-identity-center-providers";
+import { copyAllAsIni } from "./application/ini-copy-view";
+import { createManualProviderRefresh } from "./application/manual-provider-refresh";
 import type { WorkflowGraph } from "./domain/configuration";
 import { ChromeStorageConfigurationRepository } from "./infrastructure/storage-repository";
 import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
@@ -363,9 +360,7 @@ const providerList = createProviderListSection({
   onConnect: () => {
     void panel.connect();
   },
-  onConnectGranted: () => {
-    void panel.connectGranted();
-  },
+  onConnectGranted: () => panel.connectGranted(),
   onDisconnect: () => {
     void panel.disconnect();
   },
@@ -1659,6 +1654,14 @@ const loadActiveConfiguration = async (): Promise<void> => {
   }
 };
 
+const refreshManualProviders = createManualProviderRefresh({
+  settings: () => latestSettings,
+  copy,
+  setStatus: (text, alert) => providerList.setStatus(text, alert),
+  save: saveProviders,
+  adopt: adoptSettings,
+});
+
 const refreshProvidersFromManualConfiguration = async (
   rawIni: string,
 ): Promise<void> => {
@@ -1670,29 +1673,7 @@ const refreshProvidersFromManualConfiguration = async (
   }
   providerList.setManualConfiguration(parsed);
   settingsImport.setManualConfiguration(parsed);
-  const current = latestSettings;
-  if (current === null || parsed === null) {
-    return;
-  }
-  const refreshed = refreshDerivedProviders(current, parsed);
-  const text = copy();
-  const warning = [
-    refreshed.orphaned.length > 0
-      ? text.providersOrphaned(String(refreshed.orphaned.length))
-      : "",
-    describeIniS3Problems(text, refreshed.problems),
-  ]
-    .filter((part) => part !== "")
-    .join(" ");
-  if (warning !== "") providerList.setStatus(warning, true);
-  if (refreshed.updated.length === 0) return;
-  const saved = await saveProviders(refreshed.settings.providers);
-  if (saved === null) return;
-  adoptSettings(saved);
-  if (warning === "")
-    providerList.setStatus(
-      text.providersRefreshed(String(refreshed.updated.length)),
-    );
+  await refreshManualProviders(parsed);
 };
 
 const MAX_REASON_DIAGNOSTICS = 3;

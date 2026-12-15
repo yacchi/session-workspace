@@ -127,7 +127,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   ) =>
     `手動設定中的 [sso-session ${sessionName}]。連線至 ${startUrl}（${region}）。請在該處變更。`,
   identityCenterSessionHelp:
-    "從手動設定中的 [sso-session …] 區段選擇。已新增的不會出現。",
+    "從手動設定中的 [sso-session …] 區段選擇。IAM Identity Center 已新增的 sso-session 不會出現。",
   identityCenterMethod: "連線方式",
   identityCenterMethodHelp:
     "入口網站工作階段會借用瀏覽器已有的 AWS 存取入口網站工作階段；擴充功能不保存任何權杖。OIDC 也會借用瀏覽器的 IAM Identity Center 登入。它只保留用戶端註冊與一小時的存取權杖，不保存重新整理權杖。權杖失效後，您的下一個操作會再次開啟核准視窗，該視窗會在此次登入仍有效期間自動關閉。當入口網站的 API 停止運作時，可以暫時切換為 OIDC。",
@@ -214,6 +214,8 @@ export const providersCopyZhTW: ProvidersCopy = {
     "profile-missing": "缺少 sws_s3_profile。",
     "profile-unresolved": "sws_s3_profile 指定的設定檔無法連到任何權限集。",
   },
+  iniS3KeyVariableInvalid: (token: string) =>
+    `sws_s3_url 中的 ${token} 不是可用的變數（{sso_user_name}、{sso_email}、{sso_attr:<鍵>}）。`,
   iniS3Declared: (session: string) =>
     `由手動設定中的 [sso-session ${session}] 設定。請在該處變更。`,
   pendingState: "等待連線",

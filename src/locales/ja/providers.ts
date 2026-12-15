@@ -130,7 +130,7 @@ export const providersCopyJa: ProvidersCopy = {
   ) =>
     `手動設定の [sso-session ${sessionName}] です。${startUrl}（${region}）に接続します。この値は手動設定側で変えてください。`,
   identityCenterSessionHelp:
-    "手動設定にある [sso-session …] から選びます。既に追加済みのものは出ません。",
+    "手動設定にある [sso-session …] から選びます。IAM Identity Center が追加済みの sso-session は出ません。",
   identityCenterMethod: "接続の方式",
   identityCenterMethodHelp:
     "ポータルのセッションは、ブラウザでサインインしている AWS access portal のセッションを借ります。拡張機能はトークンを持ちません。OIDC もブラウザの IAM Identity Center のサインインを借ります。保持するのはクライアント登録と 1 時間のアクセストークンだけで、refresh token は持ちません。トークンが切れたあとの次の操作で承認ウィンドウが再び開き、そのサインインが続いている間は自動で閉じます。ポータルの API が使えなくなったときは、一時的に OIDC に切り替えて使えます。",
@@ -225,6 +225,8 @@ export const providersCopyJa: ProvidersCopy = {
     "profile-unresolved":
       "sws_s3_profile が、許可セットに届く profile を指していません。",
   },
+  iniS3KeyVariableInvalid: (token: string) =>
+    `sws_s3_url の ${token} は、使える変数（{sso_user_name}・{sso_email}・{sso_attr:<キー>}）ではありません。`,
   iniS3Declared: (session: string) =>
     `手動設定の [sso-session ${session}] で設定されています。変更するには手動設定で行ってください。`,
   pendingState: "接続待ち",

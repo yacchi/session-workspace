@@ -35,6 +35,24 @@ const isKnownInner = (inner: string): boolean =>
   (inner.startsWith(ATTRIBUTE_PREFIX) &&
     isAccessAttributeKey(inner.slice(ATTRIBUTE_PREFIX.length)));
 
+export const invalidS3KeyVariable = (key: string): string | null => {
+  let i = 0;
+  while (i < key.length) {
+    if (key[i] === "}") return "}";
+    if (key[i] === "{") {
+      let j = i + 1;
+      while (j < key.length && key[j] !== "{" && key[j] !== "}") j += 1;
+      if (j === key.length) return key.slice(i);
+      if (key[j] === "{") return key.slice(i, j);
+      if (!isKnownInner(key.slice(i + 1, j))) return key.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
+    i += 1;
+  }
+  return null;
+};
+
 const variableValue = (
   inner: string,
   identity: S3KeyIdentity,
@@ -64,14 +82,9 @@ export const resolveS3KeyTemplate = (
   | { ok: true; key: string }
   | { ok: false; code: S3KeyVariableFailureCode } => {
   if (!s3KeyHasVariables(key)) return { ok: true, key };
-  const tokens = [...key.matchAll(TOKEN_PATTERN)];
-  const remainder = key.replace(TOKEN_PATTERN, "");
-  if (
-    remainder.includes("{") ||
-    remainder.includes("}") ||
-    tokens.some((token) => !isKnownInner(token[1]))
-  )
+  if (invalidS3KeyVariable(key) !== null)
     return { ok: false, code: "S3_KEY_VARIABLE_UNKNOWN" };
+  const tokens = [...key.matchAll(TOKEN_PATTERN)];
   if (identity === null) return { ok: false, code: "S3_KEY_VARIABLE_MISSING" };
   const values = tokens.map((token) => variableValue(token[1], identity));
   if (

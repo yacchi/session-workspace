@@ -9,6 +9,7 @@ import {
   withIdentityCenterMethod,
 } from "./identity-center-authorization";
 import type { IniSection, ParsedIni } from "./ini";
+import { invalidS3KeyVariable } from "./s3-key-template";
 import {
   isCommercialAwsRegion,
   parseS3Location,
@@ -25,17 +26,38 @@ export interface DerivedS3Source {
 export type DerivedS3SourceProblem =
   | "key-unknown"
   | "url-invalid"
+  | "key-variable-invalid"
   | "region-invalid"
   | "profile-missing"
   | "profile-unresolved";
+export type DerivedS3Invalid =
+  | { kind: "invalid"; problem: "key-variable-invalid"; token: string }
+  | {
+      kind: "invalid";
+      problem: Exclude<DerivedS3SourceProblem, "key-variable-invalid">;
+    };
 export type DerivedS3Declaration =
   | { kind: "none" }
   | { kind: "declared"; source: DerivedS3Source }
-  | { kind: "invalid"; problem: DerivedS3SourceProblem };
-export interface DerivedS3Problem {
-  sessionName: string;
-  problem: DerivedS3SourceProblem;
-}
+  | DerivedS3Invalid;
+export type DerivedS3Problem =
+  | { sessionName: string; problem: "key-variable-invalid"; token: string }
+  | {
+      sessionName: string;
+      problem: Exclude<DerivedS3SourceProblem, "key-variable-invalid">;
+    };
+
+export const derivedS3Problem = (
+  sessionName: string,
+  declaration: DerivedS3Invalid,
+): DerivedS3Problem =>
+  declaration.problem === "key-variable-invalid"
+    ? {
+        sessionName,
+        problem: declaration.problem,
+        token: declaration.token,
+      }
+    : { sessionName, problem: declaration.problem };
 
 export interface DerivedIdentityCenterConnection {
   deployment: AwsCredentialDeployment;
@@ -61,7 +83,9 @@ const s3DeclarationOf = (
   if (keys.length === 0) {
     return { kind: "none" };
   }
-  const invalid = (problem: DerivedS3SourceProblem): DerivedS3Declaration => ({
+  const invalid = (
+    problem: Exclude<DerivedS3SourceProblem, "key-variable-invalid">,
+  ): DerivedS3Invalid => ({
     kind: "invalid",
     problem,
   });
@@ -73,6 +97,10 @@ const s3DeclarationOf = (
   );
   if (location === null) {
     return invalid("url-invalid");
+  }
+  const token = invalidS3KeyVariable(location.key);
+  if (token !== null) {
+    return { kind: "invalid", problem: "key-variable-invalid", token };
   }
   const given = section.values[S3_SOURCE_INI_KEYS.region];
   if (given !== undefined && !isCommercialAwsRegion(given)) {

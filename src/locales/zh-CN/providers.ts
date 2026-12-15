@@ -126,7 +126,7 @@ export const providersCopyZhCN: ProvidersCopy = {
   ) =>
     `手动配置中的 [sso-session ${sessionName}]。连接到 ${startUrl}（${region}）。请在手动配置中修改。`,
   identityCenterSessionHelp:
-    "从手动配置的 [sso-session …] 中选择。已添加的不会出现在此处。",
+    "从手动配置的 [sso-session …] 中选择。IAM Identity Center 已添加的 sso-session 不会出现在此处。",
   identityCenterMethod: "连接方式",
   identityCenterMethodHelp:
     "门户会话借用浏览器中已有的 AWS access portal 会话；扩展程序不保存令牌。OIDC 同样借用浏览器中 IAM Identity Center 的登录状态。它只保留客户端注册信息和一小时的访问令牌，不保留刷新令牌。令牌过期后，下一次操作会再次打开批准窗口，在该登录状态有效期间会自动关闭。当门户的 API 无法使用时，可以临时切换为 OIDC。",
@@ -218,6 +218,8 @@ export const providersCopyZhCN: ProvidersCopy = {
     "profile-missing": "缺少 sws_s3_profile。",
     "profile-unresolved": "sws_s3_profile 所指的配置文件无法到达任何权限集。",
   },
+  iniS3KeyVariableInvalid: (token: string) =>
+    `sws_s3_url 中的 ${token} 不是可用的变量（{sso_user_name}、{sso_email}、{sso_attr:<键>}）。`,
   iniS3Declared: (session: string) =>
     `由手动配置中的 [sso-session ${session}] 设定。请在那里修改。`,
   pendingState: "等待连接",

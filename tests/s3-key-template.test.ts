@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { sanitizeProviderFailureCode } from "../src/domain/configuration-provider";
 import {
+  invalidS3KeyVariable,
   resolveS3KeyTemplate,
   s3KeyHasVariables,
   S3_KEY_VARIABLE_FAILURE_CODES,
@@ -105,6 +106,26 @@ describe("resolveS3KeyTemplate", () => {
         email: "a/b",
       }),
     ).toEqual({ ok: false, code: "S3_KEY_VARIABLE_MISSING" });
+  });
+});
+
+describe("invalidS3KeyVariable", () => {
+  it.each([
+    ["config/shared.json", null],
+    ["users/{sso_user_name}/{sso_attr:Zzz}.ini", null],
+    ["users/{bogus}/a.ini", "{bogus}"],
+    ["users/{sso_attr:}/a.ini", "{sso_attr:}"],
+    ["users/{}/a.ini", "{}"],
+    ["users/{sso_user_name/roles.ini", "{sso_user_name/roles.ini"],
+    ["a{b{sso_email}", "{b"],
+    ["users/sso_user_name}/a.ini", "}"],
+    ["{sso_email}/{bogus}/{other}", "{bogus}"],
+    ["{{sso_email}}", "{"],
+    ["a}b", "}"],
+    ["{sso_email}", null],
+    ["{sso_attr:team}", null],
+  ])("returns the first offending token of %s as %s", (key, expected) => {
+    expect(invalidS3KeyVariable(key)).toBe(expected);
   });
 });
 

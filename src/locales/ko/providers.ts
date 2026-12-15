@@ -133,7 +133,7 @@ export const providersCopyKo: ProvidersCopy = {
   ) =>
     `수동 설정의 [sso-session ${sessionName}]입니다. ${startUrl}(${region})에 연결합니다. 수동 설정에서 바꾸세요.`,
   identityCenterSessionHelp:
-    "수동 설정의 [sso-session …] 섹션에서 고릅니다. 이미 추가한 항목은 표시되지 않습니다.",
+    "수동 설정의 [sso-session …] 섹션에서 고릅니다. IAM Identity Center가 이미 추가된 sso-session은 표시되지 않습니다.",
   identityCenterMethod: "연결 방식",
   identityCenterMethodHelp:
     "포털 세션은 브라우저에 이미 있는 AWS 액세스 포털 세션을 빌려 쓰며, 확장 프로그램은 토큰을 보관하지 않습니다. OIDC도 브라우저의 IAM Identity Center 로그인을 빌려 씁니다. 다만 클라이언트 등록 정보와 1시간짜리 액세스 토큰만 보관하며, 리프레시 토큰은 보관하지 않습니다. 토큰이 만료되면 다음 작업 때 승인 창이 다시 열리고, 로그인이 유지되는 동안에는 저절로 닫힙니다. 포털 API가 동작하지 않으면 OIDC로 일시적으로 전환할 수 있습니다.",
@@ -227,6 +227,8 @@ export const providersCopyKo: ProvidersCopy = {
     "profile-unresolved":
       "sws_s3_profile이 권한 세트에 닿는 프로필을 가리키지 않습니다.",
   },
+  iniS3KeyVariableInvalid: (token: string) =>
+    `sws_s3_url의 ${token}은(는) 사용할 수 있는 변수({sso_user_name}, {sso_email}, {sso_attr:<키>})가 아닙니다.`,
   iniS3Declared: (session: string) =>
     `수동 설정의 [sso-session ${session}]에서 지정했습니다. 변경은 거기서 하세요.`,
   pendingState: "연결 대기 중",

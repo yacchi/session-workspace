@@ -135,7 +135,7 @@ export const providersCopyFr: ProvidersCopy = {
   ) =>
     `[sso-session ${sessionName}] de la configuration manuelle. Se connecte à ${startUrl} (${region}). Modifiez-la dans la configuration manuelle.`,
   identityCenterSessionHelp:
-    "Choisie parmi les sections [sso-session …] de la configuration manuelle. Celles qui ont déjà été ajoutées n'apparaissent pas.",
+    "Choisie parmi les sections [sso-session …] de la configuration manuelle. Les sessions dont l'IAM Identity Center a déjà été ajouté n'apparaissent pas.",
   identityCenterMethod: "Méthode de connexion",
   identityCenterMethodHelp:
     "La session du portail réutilise la session du portail d'accès AWS déjà ouverte dans votre navigateur ; l'extension ne détient aucun jeton. OIDC réutilise aussi la connexion IAM Identity Center du navigateur. Il ne conserve que l'enregistrement client et un jeton d'accès valable une heure, sans jeton d'actualisation. Quand le jeton a expiré, votre action suivante rouvre la fenêtre d'autorisation, qui se ferme d'elle-même tant que cette connexion dure. Quand l'API du portail cesse de fonctionner, vous pouvez passer temporairement à OIDC.",
@@ -231,6 +231,8 @@ export const providersCopyFr: ProvidersCopy = {
     "profile-unresolved":
       "sws_s3_profile ne désigne aucun profil qui mène à un ensemble d'autorisations.",
   },
+  iniS3KeyVariableInvalid: (token: string) =>
+    `sws_s3_url contient ${token}, qui n'est pas l'une des variables {sso_user_name}, {sso_email} et {sso_attr:<clé>}.`,
   iniS3Declared: (session: string) =>
     `Défini par [sso-session ${session}] dans la configuration manuelle. Modifiez-le là-bas.`,
   pendingState: "En attente de connexion",

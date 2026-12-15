@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createProviderListSection } from "../src/application/provider-list-section";
 import { failureText, providerCopy } from "../src/application/provider-ui";
 import type { HostPermissionLedger } from "../src/application/host-permission-ledger";
+import type { ConnectAttempt } from "../src/application/pending-provider-connect";
 import type { OptionalHostPermissionGateway } from "../src/application/s3-host-permission";
 import { parseIni } from "../src/domain/ini";
 import {
@@ -103,7 +104,14 @@ interface Harness {
   setGrant(value: boolean): void;
 }
 
-const harness = (): Harness => {
+const harness = (
+  options: { attempt?: ConnectAttempt; withoutConnect?: boolean } = {},
+): Harness => {
+  const attempt: ConnectAttempt = options.attempt ?? {
+    ok: true,
+    text: "",
+    alert: false,
+  };
   const requested: string[][] = [];
   const saves: ProviderEntry[][] = [];
   const selected: string[] = [];
@@ -127,9 +135,14 @@ const harness = (): Harness => {
     onSelect: (id) => {
       selected.push(id);
     },
-    onConnectGranted: (id) => {
-      connected.push(id);
-    },
+    ...(options.withoutConnect
+      ? {}
+      : {
+          onConnectGranted: async (id: string): Promise<ConnectAttempt> => {
+            connected.push(id);
+            return attempt;
+          },
+        }),
   });
   return {
     element: asFake(list.element),
@@ -255,5 +268,111 @@ describe("a pasted sso-session is listed until it is connected", () => {
     expect(status.getAttribute("role")).toBe("alert");
     const [text] = withClass(status, "provider-list-status-text");
     expect(text?.textContent).toBe(providerCopy("en").providerTooLarge);
+  });
+
+  it("rolls a cancelled sign-in back and shows its text in the list status", async () => {
+    const view = harness({
+      attempt: { ok: false, text: providerCopy("en").cancelled, alert: false },
+    });
+    view.list.setSettings(emptySettings());
+    view.list.setManualConfiguration(manualWithPendingSession);
+
+    connectButtonOf(pendingRows(view.element)[0]!).dispatch("click");
+    await flush();
+
+    expect(view.saves).toHaveLength(2);
+    expect(view.saves[1]).toEqual([]);
+    expect(view.connected).toHaveLength(1);
+    expect(storedRow(view.element, view.saves[0]![0]!.id)).toHaveLength(0);
+    expect(pendingRows(view.element)).toHaveLength(1);
+    const status = byId(view.element, "provider-list-status");
+    expect(status.hidden).toBe(false);
+    expect(status.getAttribute("role")).toBe("status");
+    const [text] = withClass(status, "provider-list-status-text");
+    expect(text?.textContent).toBe(providerCopy("en").cancelled);
+  });
+
+  it("rolls a timed-out sign-in back and shows its failure as an alert", async () => {
+    const view = harness({
+      attempt: {
+        ok: false,
+        text: failureText(providerCopy("en"), "TIMEOUT"),
+        alert: true,
+      },
+    });
+    view.list.setSettings(emptySettings());
+    view.list.setManualConfiguration(manualWithPendingSession);
+
+    connectButtonOf(pendingRows(view.element)[0]!).dispatch("click");
+    await flush();
+
+    expect(view.saves).toHaveLength(2);
+    expect(view.saves[1]).toEqual([]);
+    expect(storedRow(view.element, view.saves[0]![0]!.id)).toHaveLength(0);
+    expect(pendingRows(view.element)).toHaveLength(1);
+    const status = byId(view.element, "provider-list-status");
+    expect(status.getAttribute("role")).toBe("alert");
+    const [text] = withClass(status, "provider-list-status-text");
+    expect(text?.textContent).toBe(failureText(providerCopy("en"), "TIMEOUT"));
+  });
+
+  it("drops the rolled-back pending row when the manual configuration is removed", async () => {
+    const view = harness({
+      attempt: { ok: false, text: providerCopy("en").cancelled, alert: false },
+    });
+    view.list.setSettings(emptySettings());
+    view.list.setManualConfiguration(manualWithPendingSession);
+
+    connectButtonOf(pendingRows(view.element)[0]!).dispatch("click");
+    await flush();
+    view.list.setManualConfiguration(null);
+
+    expect(pendingRows(view.element)).toHaveLength(0);
+    expect(storedRow(view.element, view.saves[0]![0]!.id)).toHaveLength(0);
+  });
+
+  it("keeps a connected provider saved when the manual configuration is removed", async () => {
+    const view = harness();
+    view.list.setSettings(emptySettings());
+    view.list.setManualConfiguration(manualWithPendingSession);
+
+    connectButtonOf(pendingRows(view.element)[0]!).dispatch("click");
+    await flush();
+    expect(view.saves).toHaveLength(1);
+    expect(storedRow(view.element, view.saves[0]![0]!.id)).toHaveLength(1);
+    expect(pendingRows(view.element)).toHaveLength(0);
+
+    view.list.setManualConfiguration(null);
+
+    expect(storedRow(view.element, view.saves[0]![0]!.id)).toHaveLength(1);
+  });
+
+  it("rolls back when no connect handler is given", async () => {
+    const view = harness({ withoutConnect: true });
+    view.list.setSettings(emptySettings());
+    view.list.setManualConfiguration(manualWithPendingSession);
+
+    connectButtonOf(pendingRows(view.element)[0]!).dispatch("click");
+    await flush();
+
+    expect(view.saves).toHaveLength(2);
+    expect(view.saves[1]).toEqual([]);
+    expect(pendingRows(view.element)).toHaveLength(1);
+    expect(storedRow(view.element, view.saves[0]![0]!.id)).toHaveLength(0);
+  });
+
+  it("rolls back without overwriting the list status when the attempt has no text", async () => {
+    const view = harness({ attempt: { ok: false, text: "", alert: false } });
+    view.list.setSettings(emptySettings());
+    view.list.setManualConfiguration(manualWithPendingSession);
+    view.list.setStatus("before");
+
+    connectButtonOf(pendingRows(view.element)[0]!).dispatch("click");
+    await flush();
+
+    expect(view.saves[1]).toEqual([]);
+    const status = byId(view.element, "provider-list-status");
+    const [text] = withClass(status, "provider-list-status-text");
+    expect(text?.textContent).toBe("before");
   });
 });

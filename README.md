@@ -29,7 +29,7 @@ Use this mode when your AWS access portal is managed by IAM Identity Center and 
 In the extension's provider settings, choose **IAM Identity Center** as the **Kind**, then fill in:
 
 - **Name**: the name shown in the list. Renaming a provider never costs it its authorization or its fetched data.
-- **sso-session**: chosen from the `[sso-session …]` sections of the manual configuration; ones already added do not appear. It supplies the start URL (`sso_start_url`) and the region (`sso_region`). To change them, change the manual configuration.
+- **sso-session**: chosen from the `[sso-session …]` sections of the manual configuration; sessions whose IAM Identity Center is already added are not listed. It supplies the start URL (`sso_start_url`) and the region (`sso_region`). To change them, change the manual configuration.
 - **Connection method**: choose **Portal session (default)** or **OIDC**. See the two sections below.
 - **Data sources**: choose **Identity Center API (accounts and roles)**, **S3 object**, or both. Choose at least one. With both, the script receives two sources from this provider.
 - **S3 URI (s3://bucket/key)**: used only with **S3 object**. The object containing the role-profile configuration, as `s3://<bucket>/<key>` or `https://<bucket>.s3.<region>.amazonaws.com/<key>`.
@@ -46,11 +46,11 @@ An `[sso-session …]` in the manual configuration may carry three keys, so you 
 - `sws_s3_region`: the bucket region. The region in the `https://` URL is used first, then `sws_s3_region`, then the session's `sso_region`.
 - `sws_s3_profile`: the name of a `[profile …]` the object is read as. Required; same meaning as **Profile to read as**.
 
-Any other key starting with `sws_s3_`, an unusable URL, a region that is not a commercial AWS region, a missing profile, or a profile that cannot be resolved makes the session show a problem instead of a provider.
+Any other key starting with `sws_s3_`, an unusable URL, an unknown variable or an unclosed `{` in the S3 key, a region that is not a commercial AWS region, a missing profile, or a profile that cannot be resolved makes the session show a problem instead of a provider.
 
-Such a session is listed under Providers as **Waiting to connect**. Nothing is saved, requested or fetched for it until you press **Connect** on that row. Connect asks for the IAM Identity Center hosts and the S3 object's host in one dialog, then saves the provider and signs in. Nothing is sent before the dialog is answered. If you decline, nothing is saved.
+Such a session is listed under Providers as **Waiting to connect**. Nothing is saved, requested or fetched for it until you press **Connect** on that row. Connect asks for the IAM Identity Center hosts and the S3 object's host in one dialog, then saves the provider and signs in. If the sign-in is cancelled, fails or gets no answer in time, the provider is not kept and the row waits to connect again. Nothing is sent before the dialog is answered. If you decline, nothing is saved.
 
-The waiting row is not stored: it goes away when its `[sso-session …]` section is removed from the manual configuration. After Connect the provider follows the manual configuration like any provider added from an sso-session.
+The waiting row is not stored: it goes away when its `[sso-session …]` section is removed from the manual configuration. Once connected, the provider follows the manual configuration like any provider added from an sso-session.
 
 ```ini
 [sso-session example]

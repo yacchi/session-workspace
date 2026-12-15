@@ -3,6 +3,7 @@ import {
   withIdentityCenterMethod,
 } from "./identity-center-authorization";
 import {
+  derivedS3Problem,
   distinctIdentityCenterConnections,
   identityCenterConnectionsOfIni,
   sameIdentityCenterConnection,
@@ -183,10 +184,7 @@ export const refreshDerivedProviders = (
   const problems: DerivedS3Problem[] = [];
   for (const connection of connections) {
     if (connection.s3.kind === "invalid") {
-      problems.push({
-        sessionName: connection.sessionName,
-        problem: connection.s3.problem,
-      });
+      problems.push(derivedS3Problem(connection.sessionName, connection.s3));
     }
   }
 

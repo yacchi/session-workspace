@@ -40,6 +40,7 @@ import {
   type SignedInUser,
 } from "../domain/identity-center-authorization";
 import {
+  derivedS3Problem,
   identityCenterConnectionsOfIni,
   resolveFetchIdentityProfile,
   type DerivedIdentityCenterConnection,
@@ -51,7 +52,10 @@ import {
   derivedProviderName,
   pendingIniProviders,
 } from "../domain/derived-identity-center-providers";
-import { connectPendingProvider } from "./pending-provider-connect";
+import {
+  connectPendingProvider,
+  type ConnectAttempt,
+} from "./pending-provider-connect";
 import {
   ChromeOptionalHostPermissionGateway,
   type OptionalHostPermissionGateway,
@@ -136,7 +140,7 @@ export interface ProviderListSectionOptions {
   onRefreshSettled?: () => Promise<void> | void;
   hostPermissions?: HostPermissionLedger;
   permissions?: OptionalHostPermissionGateway;
-  onConnectGranted?: (providerId: string) => void;
+  onConnectGranted?: (providerId: string) => Promise<ConnectAttempt>;
   writeClipboard?: ClipboardWrite;
 }
 
@@ -949,6 +953,7 @@ export const createProviderListSection = (
       statusProviderId = null;
       void connectPendingProvider(connection, {
         settings: current,
+        latest: settingsValue,
         gateway: permissions,
         save: publish,
         giveBack: (origins) =>
@@ -956,13 +961,21 @@ export const createProviderListSection = (
         connect: (id) => {
           statusProviderId = id;
           options.onSelect?.(id);
-          options.onConnectGranted?.(id);
+          return (
+            options.onConnectGranted?.(id) ??
+            Promise.resolve({ ok: false, text: "", alert: false })
+          );
         },
       }).then((outcome) => {
         if (outcome.kind === "denied")
           setStatus(failureText(copy(), "PERMISSION_DENIED"), true);
         else if (outcome.kind === "full")
           setStatus(copy().providerTooLarge, true);
+        else if (outcome.kind === "not-connected") {
+          statusProviderId = null;
+          if (outcome.attempt.text !== "")
+            setStatus(outcome.attempt.text, outcome.attempt.alert);
+        }
       });
     });
     const primary = document.createElement("div");
@@ -1393,7 +1406,7 @@ export const createProviderListSection = (
       iniS3Note.hidden = false;
     } else if (declaredSession !== null && declaration.kind === "invalid") {
       iniS3Note.textContent = describeIniS3Problems(copy(), [
-        { sessionName: declaredSession, problem: declaration.problem },
+        derivedS3Problem(declaredSession, declaration),
       ]);
       iniS3Note.hidden = false;
     }

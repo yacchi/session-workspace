@@ -136,7 +136,7 @@ export const providersCopyDe: ProvidersCopy = {
   ) =>
     `[sso-session ${sessionName}] der manuellen Konfiguration. Verbindet mit ${startUrl} (${region}). Ändern Sie sie dort.`,
   identityCenterSessionHelp:
-    "Auswahl aus den [sso-session …]-Abschnitten der manuellen Konfiguration. Bereits hinzugefügte erscheinen nicht.",
+    "Auswahl aus den [sso-session …]-Abschnitten der manuellen Konfiguration. Sitzungen, deren IAM Identity Center bereits hinzugefügt ist, werden nicht aufgeführt.",
   identityCenterMethod: "Verbindungsmethode",
   identityCenterMethodHelp:
     "Die Portal-Sitzung übernimmt die Sitzung des AWS-Zugriffsportals, die Ihr Browser bereits hat; die Erweiterung hält kein Token. OIDC übernimmt ebenfalls die Anmeldung des Browsers bei IAM Identity Center. Es behält nur die Client-Registrierung und ein einstündiges Zugriffstoken, kein Refresh-Token. Ist das Token abgelaufen, öffnet Ihre nächste Aktion das Genehmigungsfenster erneut; es schließt sich von selbst, solange diese Anmeldung besteht. Wenn die API des Portals nicht mehr funktioniert, können Sie vorübergehend auf OIDC wechseln.",
@@ -232,6 +232,8 @@ export const providersCopyDe: ProvidersCopy = {
     "profile-unresolved":
       "sws_s3_profile nennt kein Profil, das zu einem Berechtigungssatz führt.",
   },
+  iniS3KeyVariableInvalid: (token: string) =>
+    `sws_s3_url enthält ${token}; das ist keine der Variablen {sso_user_name}, {sso_email} und {sso_attr:<Schlüssel>}.`,
   iniS3Declared: (session: string) =>
     `Gesetzt durch [sso-session ${session}] in der manuellen Konfiguration. Ändern Sie es dort.`,
   pendingState: "Wartet auf Verbindung",
