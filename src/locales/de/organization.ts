@@ -63,9 +63,7 @@ export const organizationCopyDe: OrganizationCopy = {
   setup: {
     title: "Organisation einrichten",
     intro:
-      "Dieser Link fügt einen IAM-Identity-Center-Provider hinzu und liest nach Ihrer Anmeldung die Einstellungen Ihrer Organisation. Nichts ändert sich, bis Sie zustimmen.",
-    openedFrom: "Geöffnet von",
-    unknown: "Unbekannt",
+      "Dieser Einrichtungscode fügt einen IAM-Identity-Center-Provider hinzu und liest nach Ihrer Anmeldung die Einstellungen Ihrer Organisation. Nichts ändert sich, bis Sie zustimmen.",
     startUrl: "Start-URL",
     region: "Region",
     account: "Einstellungskonto",
@@ -80,9 +78,9 @@ export const organizationCopyDe: OrganizationCopy = {
       "Dieser Einrichtungscode erfordert eine neuere Version dieser Erweiterung.",
     permissionDenied:
       "Die Berechtigung wurde abgelehnt. Es wurde nichts hinzugefügt.",
-    full: "Die Provider-Liste ist voll. Entfernen Sie einen Provider und öffnen Sie den Link erneut.",
+    full: "Die Provider-Liste ist voll. Entfernen Sie einen Provider und fügen Sie den Einrichtungscode erneut ein.",
     disabled:
-      "Der Provider für diese Start-URL ist deaktiviert. Aktivieren Sie ihn in den Einstellungen und öffnen Sie den Link erneut.",
+      "Der Provider für diese Start-URL ist deaktiviert. Aktivieren Sie ihn in den Einstellungen und fügen Sie den Einrichtungscode erneut ein.",
     failed: "Der Provider konnte nicht hinzugefügt werden.",
     signingIn: "Melden Sie sich im geöffneten Fenster an.",
     signInAgain: "Erneut anmelden",

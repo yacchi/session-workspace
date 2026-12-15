@@ -58,9 +58,7 @@ export const organizationCopyJa: OrganizationCopy = {
   setup: {
     title: "組織のセットアップ",
     intro:
-      "このリンクは IAM Identity Center の Provider を追加し、サインインした後に組織の設定を読み取ります。承認するまで何も変わりません。",
-    openedFrom: "開いた元",
-    unknown: "不明",
+      "この初期設定のコードは IAM Identity Center の Provider を追加し、サインインした後に組織の設定を読み取ります。承認するまで何も変わりません。",
     startUrl: "開始 URL",
     region: "リージョン",
     account: "設定用のアカウント",
@@ -72,9 +70,9 @@ export const organizationCopyJa: OrganizationCopy = {
     invalid: "この初期設定のコードは有効ではありません。",
     newer: "この初期設定のコードには、この拡張機能の新しい版が必要です。",
     permissionDenied: "許可が拒否されました。何も追加していません。",
-    full: "Provider の一覧がいっぱいです。Provider を削除してから、リンクをもう一度開いてください。",
+    full: "Provider の一覧がいっぱいです。Provider を削除してから、初期設定のコードをもう一度貼り付けてください。",
     disabled:
-      "この開始 URL の Provider はオフになっています。設定でオンにしてから、リンクをもう一度開いてください。",
+      "この開始 URL の Provider はオフになっています。設定でオンにしてから、初期設定のコードをもう一度貼り付けてください。",
     failed: "Provider を追加できませんでした。",
     signingIn: "開いたウィンドウでサインインしてください。",
     signInAgain: "もう一度サインイン",

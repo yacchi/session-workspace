@@ -48,9 +48,7 @@ export const organizationCopyZhTW: OrganizationCopy = {
   setup: {
     title: "設定您的組織",
     intro:
-      "此連結會新增一個 IAM Identity Center Provider，並在您登入後讀取組織的設定。在您核准前不會變更任何內容。",
-    openedFrom: "開啟來源",
-    unknown: "未知",
+      "此設定代碼會新增一個 IAM Identity Center Provider，並在您登入後讀取組織的設定。在您核准前不會變更任何內容。",
     startUrl: "起始 URL",
     region: "區域",
     account: "設定帳戶",
@@ -62,8 +60,9 @@ export const organizationCopyZhTW: OrganizationCopy = {
     invalid: "此設定代碼無效。",
     newer: "此設定代碼需要此擴充功能的較新版本。",
     permissionDenied: "權限已被拒絕。未新增任何內容。",
-    full: "Provider 清單已滿。請移除一個 Provider 後重新開啟連結。",
-    disabled: "此起始 URL 的 Provider 已關閉。請在設定中開啟後重新開啟連結。",
+    full: "Provider 清單已滿。請移除一個 Provider 後重新貼上設定代碼。",
+    disabled:
+      "此起始 URL 的 Provider 已關閉。請在設定中開啟後重新貼上設定代碼。",
     failed: "無法新增 Provider。",
     signingIn: "請在開啟的視窗中登入。",
     signInAgain: "重新登入",

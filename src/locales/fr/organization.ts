@@ -60,9 +60,7 @@ export const organizationCopyFr: OrganizationCopy = {
   setup: {
     title: "Configurer votre organisation",
     intro:
-      "Ce lien ajoute un Provider IAM Identity Center et, après votre connexion, lit les paramètres de votre organisation. Rien ne change tant que vous n'avez pas approuvé.",
-    openedFrom: "Ouvert depuis",
-    unknown: "Inconnu",
+      "Ce code de configuration ajoute un Provider IAM Identity Center et, après votre connexion, lit les paramètres de votre organisation. Rien ne change tant que vous n'avez pas approuvé.",
     startUrl: "URL de démarrage",
     region: "Région",
     account: "Compte des paramètres",
@@ -76,9 +74,9 @@ export const organizationCopyFr: OrganizationCopy = {
     newer:
       "Ce code de configuration nécessite une version plus récente de cette extension.",
     permissionDenied: "L'autorisation a été refusée. Rien n'a été ajouté.",
-    full: "La liste des Providers est pleine. Retirez un Provider, puis ouvrez à nouveau le lien.",
+    full: "La liste des Providers est pleine. Retirez un Provider, puis collez à nouveau le code de configuration.",
     disabled:
-      "Le Provider de cette URL de démarrage est désactivé. Activez-le dans les paramètres, puis ouvrez à nouveau le lien.",
+      "Le Provider de cette URL de démarrage est désactivé. Activez-le dans les paramètres, puis collez à nouveau le code de configuration.",
     failed: "Le Provider n'a pas pu être ajouté.",
     signingIn: "Connectez-vous dans la fenêtre ouverte.",
     signInAgain: "Se reconnecter",

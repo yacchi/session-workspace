@@ -57,9 +57,7 @@ export const organizationCopyEn = {
   setup: {
     title: "Set up your organization",
     intro:
-      "This link adds an IAM Identity Center provider and, after you sign in, reads your organization's settings. Nothing changes until you approve.",
-    openedFrom: "Opened from",
-    unknown: "Unknown",
+      "This setup code adds an IAM Identity Center provider and, after you sign in, reads your organization's settings. Nothing changes until you approve.",
     startUrl: "Start URL",
     region: "Region",
     account: "Settings account",
@@ -71,9 +69,9 @@ export const organizationCopyEn = {
     invalid: "This setup code is not valid.",
     newer: "This setup code needs a newer version of this extension.",
     permissionDenied: "The permission was declined. Nothing was added.",
-    full: "The provider list is full. Remove a provider and open the link again.",
+    full: "The provider list is full. Remove a provider and paste the setup code again.",
     disabled:
-      "The provider for this start URL is turned off. Turn it on in the settings and open the link again.",
+      "The provider for this start URL is turned off. Turn it on in the settings and paste the setup code again.",
     failed: "The provider could not be added.",
     signingIn: "Sign in in the window that opened.",
     signInAgain: "Sign in again",

@@ -58,9 +58,7 @@ export const organizationCopyKo: OrganizationCopy = {
   setup: {
     title: "조직 설정하기",
     intro:
-      "이 링크는 IAM Identity Center Provider를 추가하고, 로그인 후 조직의 설정을 읽습니다. 승인하기 전까지는 아무것도 바뀌지 않습니다.",
-    openedFrom: "연 위치",
-    unknown: "알 수 없음",
+      "이 설정 코드는 IAM Identity Center Provider를 추가하고, 로그인 후 조직의 설정을 읽습니다. 승인하기 전까지는 아무것도 바뀌지 않습니다.",
     startUrl: "시작 URL",
     region: "리전",
     account: "설정 계정",
@@ -72,9 +70,9 @@ export const organizationCopyKo: OrganizationCopy = {
     invalid: "이 설정 코드는 유효하지 않습니다.",
     newer: "이 설정 코드는 이 확장 프로그램의 최신 버전이 필요합니다.",
     permissionDenied: "권한이 거부되었습니다. 아무것도 추가되지 않았습니다.",
-    full: "Provider 목록이 가득 찼습니다. Provider를 제거한 뒤 링크를 다시 여세요.",
+    full: "Provider 목록이 가득 찼습니다. Provider를 제거한 뒤 설정 코드를 다시 붙여 넣으세요.",
     disabled:
-      "이 시작 URL의 Provider가 꺼져 있습니다. 설정에서 켠 뒤 링크를 다시 여세요.",
+      "이 시작 URL의 Provider가 꺼져 있습니다. 설정에서 켠 뒤 설정 코드를 다시 붙여 넣으세요.",
     failed: "Provider를 추가할 수 없습니다.",
     signingIn: "열린 창에서 로그인하세요.",
     signInAgain: "다시 로그인",

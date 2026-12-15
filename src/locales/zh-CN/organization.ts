@@ -49,9 +49,7 @@ export const organizationCopyZhCN: OrganizationCopy = {
   setup: {
     title: "设置您的组织",
     intro:
-      "此链接会添加一个 IAM Identity Center Provider，并在您登录后读取组织的设置。在您批准之前不会更改任何内容。",
-    openedFrom: "打开来源",
-    unknown: "未知",
+      "此设置代码会添加一个 IAM Identity Center Provider，并在您登录后读取组织的设置。在您批准之前不会更改任何内容。",
     startUrl: "start URL",
     region: "区域",
     account: "设置账户",
@@ -63,9 +61,9 @@ export const organizationCopyZhCN: OrganizationCopy = {
     invalid: "此设置代码无效。",
     newer: "此设置代码需要此扩展程序的较新版本。",
     permissionDenied: "权限已被拒绝。未添加任何内容。",
-    full: "Provider 列表已满。请删除一个 Provider 后重新打开链接。",
+    full: "Provider 列表已满。请删除一个 Provider 后重新粘贴设置代码。",
     disabled:
-      "此 start URL 的 Provider 已关闭。请在设置中将其开启后重新打开链接。",
+      "此 start URL 的 Provider 已关闭。请在设置中将其开启后重新粘贴设置代码。",
     failed: "无法添加 Provider。",
     signingIn: "请在打开的窗口中登录。",
     signInAgain: "重新登录",

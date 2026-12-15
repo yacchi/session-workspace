@@ -60,9 +60,7 @@ export const organizationCopyEs: OrganizationCopy = {
   setup: {
     title: "Configura tu organización",
     intro:
-      "Este enlace añade un Provider de IAM Identity Center y, tras iniciar sesión, lee los ajustes de tu organización. No cambia nada hasta que lo apruebes.",
-    openedFrom: "Abierto desde",
-    unknown: "Desconocido",
+      "Este código de configuración añade un Provider de IAM Identity Center y, tras iniciar sesión, lee los ajustes de tu organización. No cambia nada hasta que lo apruebes.",
     startUrl: "URL de inicio",
     region: "Región",
     account: "Cuenta de ajustes",
@@ -75,9 +73,9 @@ export const organizationCopyEs: OrganizationCopy = {
     newer:
       "Este código de configuración necesita una versión más reciente de esta extensión.",
     permissionDenied: "Se rechazó el permiso. No se añadió nada.",
-    full: "La lista de Providers está llena. Quita un Provider y vuelve a abrir el enlace.",
+    full: "La lista de Providers está llena. Quita un Provider y pega de nuevo el código de configuración.",
     disabled:
-      "El Provider de esta URL de inicio está desactivado. Actívalo en los ajustes y vuelve a abrir el enlace.",
+      "El Provider de esta URL de inicio está desactivado. Actívalo en los ajustes y pega de nuevo el código de configuración.",
     failed: "No se pudo añadir el Provider.",
     signingIn: "Inicia sesión en la ventana que se ha abierto.",
     signInAgain: "Volver a iniciar sesión",
