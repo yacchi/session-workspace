@@ -38,6 +38,54 @@ In the extension's provider settings, choose **IAM Identity Center** as the **Ki
 
 In the provider's details the start URL is a link; it opens the AWS access portal in a new tab.
 
+### Declaring the S3 source in the manual configuration
+
+An `[sso-session …]` in the manual configuration may carry three keys, so you can share a provider as text:
+
+- `sws_s3_url`: `s3://<bucket>/<key>` or `https://<bucket>.s3.<region>.amazonaws.com/<key>`.
+- `sws_s3_region`: the bucket region. The region in the `https://` URL is used first, then `sws_s3_region`, then the session's `sso_region`.
+- `sws_s3_profile`: the name of a `[profile …]` the object is read as. Required; same meaning as **Profile to read as**.
+
+Any other key starting with `sws_s3_`, an unusable URL, a region that is not a commercial AWS region, a missing profile, or a profile that cannot be resolved makes the session show a problem instead of a provider.
+
+Such a session is listed under Providers as **Waiting to connect**. Nothing is saved, requested or fetched for it until you press **Connect** on that row. Connect asks for the IAM Identity Center hosts and the S3 object's host in one dialog, then saves the provider and signs in. Nothing is sent before the dialog is answered. If you decline, nothing is saved.
+
+The waiting row is not stored: it goes away when its `[sso-session …]` section is removed from the manual configuration. After Connect the provider follows the manual configuration like any provider added from an sso-session.
+
+```ini
+[sso-session example]
+sso_start_url = https://example.awsapps.com/start
+sso_region = us-east-1
+sws_s3_url = s3://example-config-bucket/users/{sso_attr:localpart}/roles.ini
+sws_s3_region = us-east-1
+sws_s3_profile = default
+```
+
+#### Variables in the S3 key
+
+The S3 key may contain `{sso_user_name}`, `{sso_email}` and `{sso_attr:<key>}`. They are filled when the object is fetched, from the signed-in user, with both connection methods: the OIDC method reads the user from `GET /user` with its bearer token, and the portal session method reads it from `GET <portal origin>/api/portal/user` with the portal cookie.
+
+- A value that is missing fails the fetch with `S3_KEY_VARIABLE_MISSING`.
+- An unrecognised `{…}` fails it with `S3_KEY_VARIABLE_UNKNOWN`.
+- A value that contains `/`, braces, `*`, `?` or a control character, or is `.` or `..`, or a key that is invalid after filling, fails it with `S3_KEY_VARIABLE_INVALID`.
+
+In all three cases the key is not used partly filled, nothing is fetched, and the provider row shows "The operation failed. (<code>)". The provider's details list the variables with their current values.
+
+#### Copying providers as INI
+
+**Copy as INI** in a provider's details writes that provider as an `[sso-session …]` with the keys above. **Copy all as INI** in the manual configuration writes providers, tag rules and settings together (see [Tags](#tags)). Pasting applies nothing by itself.
+
+INI cannot carry:
+
+- providers that are not IAM Identity Center (local service, AWS projects);
+- a profile, when the provider reads as an account and role directly (the pasted session then reports a missing profile);
+- a connection method other than the default for the start URL;
+- the Identity Center API source when it is off;
+- a name that had to change to be a valid section name;
+- ids and the on/off state.
+
+Each omission is reported beside the copied text. Paste the text into the extension's manual configuration, not `~/.aws/config`: some tools and SDKs read `[sws-…]` sections there as profiles or warn about them.
+
 ### Portal session (default)
 
 The portal session method borrows the browser's AWS access portal session.
@@ -156,6 +204,56 @@ The **Tags** section of the settings page holds one rule per tag, at most 32. It
 - **Sort weight (sws_priority)**: a whole number from -1000000 to 1000000, used as the `sws_priority` of a profile with the tag that has none of its own. It orders the popup only when its order is **By sws_priority**.
 
 Rules are read from the top down, and **Up** and **Down** move them. When several of a profile's tags have a rule with a color or a sort weight, the rule higher in the list wins. A profile's own `color` and `sws_priority` win over every rule.
+
+### Sharing tag rules and settings as INI
+
+Tag rules and shareable settings are written as INI sections of the extension's manual configuration. `[sws-tag <tag>]` holds a tag rule and `[sws-settings]` holds the settings. The INI reader takes both as sections, never as profiles.
+
+- **Copy as INI** in the settings page's **Tags** section writes the tag rules.
+- **Copy all as INI** in the manual configuration writes the providers, the tag rules and the settings together. Only the items that differ from the defaults are written; when no setting differs, the `[sws-settings]` section is left out.
+
+Keys of a `[sws-tag <tag>]` section:
+
+- `listed`: `always` or `search`. Without it the rule lists the tag always.
+- `color`: `#rrggbb` in lowercase, optional.
+- `priority`: a whole number from -1000000 to 1000000, optional.
+
+The section name is the tag, lowercased.
+
+Keys of the `[sws-settings]` section:
+
+- `lifecycle_automation_enabled`: `true` or `false`.
+- `locale`: `system` or a supported locale code: `en`, `ja`, `de`, `es`, `fr`, `pt-BR`, `ko`, `zh-CN` or `zh-TW`.
+- `theme`: `system`, `light` or `dark`.
+- `auto_refresh_interval_minutes`: `0`, `15`, `60`, `360` or `1440`. `0` turns the refresh off.
+- `renewal_notice_seconds`: a whole number from 0 to 60.
+- `same_account_switching`: `true` or `false`.
+- `same_account_entry`: `ask`, `add` or `replace`.
+- `renew_before_minutes`: a whole number from 1 to 60.
+- `console_header_tint`, `console_quiet_sign_out`, `console_renewal_notice`, `console_japanese_menu_fit`, `console_tab_grouping`, `console_session_chooser_names`, `console_signed_out_dialog_guard` and `console_resume_prompt`: each `true` or `false`.
+
+The sort order of the profile list and the effective columns are not shared.
+
+Pasting the manual configuration applies nothing. The manual configuration lists how its tag rules and settings differ from the current ones, and writes them only when you press **Import**. An item that the organization fixes is not overwritten; it is listed as skipped. A tag rule that would go past the 32-rule limit is skipped too. A section or key that cannot be read is listed as a problem, and the other items still import.
+
+This text belongs in the manual configuration of this extension. In `~/.aws/config`, some tools and SDKs take the `[sws-…]` sections for profiles, or warn or fail on them. Among them are AWS Extend Switch Roles and the AWS SDK for Java.
+
+```ini
+[sws-tag production]
+listed = search
+color = #cc3333
+priority = 100
+
+[sws-tag sandbox]
+listed = always
+
+[sws-settings]
+theme = dark
+auto_refresh_interval_minutes = 60
+renew_before_minutes = 15
+same_account_entry = replace
+console_header_tint = true
+```
 
 ### In the popup
 
@@ -278,14 +376,14 @@ The sandbox page that runs scripts has `connect-src 'none'` and cannot connect a
 
 The manifest declares these broadly, but the extension asks Chrome for only the origins it needs, when you save or connect a provider. If you decline, that provider cannot be used. Chrome may list several hosts in one dialog, so the number of dialogs differs from the number of hosts granted (for example, Connect with the portal session method shows the portal and the two STS hosts in one dialog). The AI bridge does not use this permission: the bridge answers only the extension page through CORS, and the connection stays within the CSP entry `http://127.0.0.1:*`.
 
-| Declared                    | Origins actually requested                                                                | When                                                                              |
-| --------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `https://*.amazonaws.com/*` | `https://<bucket>.s3.<region>.amazonaws.com/*`                                            | When you save an S3 location, for the region you choose                           |
-|                             | `https://sts.<region>.amazonaws.com/*` and `https://sts.amazonaws.com/*`                  | When you connect an IAM Identity Center provider (AssumeRole for role chains)     |
-|                             | `https://oidc.<region>.amazonaws.com/*` and `https://portal.sso.<region>.amazonaws.com/*` | When you connect with the OIDC method                                             |
-| `https://*.app.aws/*`       | `https://<instance>.portal.<region>.app.aws/*`                                            | When you connect with the portal session method                                   |
-| `http://127.0.0.1/*`        | `http://127.0.0.1/*`                                                                      | Catching the OIDC sign-in redirect, and the native local service                  |
-|                             | `https://session-workspace-<account>-<region>-an.s3.<region>.amazonaws.com/*`             | When you approve a setup code (the bucket of the organization's settings account) |
+| Declared                    | Origins actually requested                                                                | When                                                                                            |
+| --------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `https://*.amazonaws.com/*` | `https://<bucket>.s3.<region>.amazonaws.com/*`                                            | When you save an S3 location, for the region you choose, or press Connect on a waiting provider |
+|                             | `https://sts.<region>.amazonaws.com/*` and `https://sts.amazonaws.com/*`                  | When you connect an IAM Identity Center provider (AssumeRole for role chains)                   |
+|                             | `https://oidc.<region>.amazonaws.com/*` and `https://portal.sso.<region>.amazonaws.com/*` | When you connect with the OIDC method                                                           |
+| `https://*.app.aws/*`       | `https://<instance>.portal.<region>.app.aws/*`                                            | When you connect with the portal session method                                                 |
+| `http://127.0.0.1/*`        | `http://127.0.0.1/*`                                                                      | Catching the OIDC sign-in redirect, and the native local service                                |
+|                             | `https://session-workspace-<account>-<region>-an.s3.<region>.amazonaws.com/*`             | When you approve a setup code (the bucket of the organization's settings account)               |
 
 ### Seeing and narrowing what is granted
 

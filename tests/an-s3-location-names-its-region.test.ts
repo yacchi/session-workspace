@@ -2,9 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   checkS3BucketRegion,
   grantS3Location,
-  parseS3Location,
   providerCopy,
 } from "../src/application/provider-ui";
+import {
+  formatS3Uri,
+  parseS3Location,
+  parseS3Uri,
+} from "../src/domain/s3-configuration";
 
 const bucket = "sanitized-config-bucket";
 const key = "config/providers.json";
@@ -249,4 +253,35 @@ describe("an S3 location names its region", () => {
       );
     },
   );
+});
+
+describe("an S3 location round-trips through its URI", () => {
+  const roundTripKeys = [
+    "config/providers.json",
+    "users/{sso_user_name}/roles.ini",
+    "{sso_attr:team}/{sso_email}.ini",
+    "a b.ini",
+    "100%/x#1.ini",
+    "%41.ini",
+    "trailing ",
+    "日本語/ロール:1.ini",
+  ];
+
+  it.each(roundTripKeys)("formats and parses the key %s", (roundTripKey) => {
+    const target = { bucket, key: roundTripKey };
+    expect(parseS3Uri(formatS3Uri(target))).toEqual(target);
+    expect(parseS3Location(formatS3Uri(target))).toEqual({
+      ...target,
+      region: null,
+    });
+  });
+
+  it("percent-encodes only %, # and space in the key", () => {
+    expect(formatS3Uri({ bucket, key: "a b#c%d.ini" })).toBe(
+      `s3://${bucket}/a%20b%23c%25d.ini`,
+    );
+    expect(
+      formatS3Uri({ bucket, key: "users/{sso_user_name}/roles.ini" }),
+    ).toBe(`s3://${bucket}/users/{sso_user_name}/roles.ini`);
+  });
 });

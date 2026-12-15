@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  isAccessAttributeKey,
   parseSignedInUser,
   ssoPortalEndpoint,
+  validateSignedInUser,
 } from "../src/domain/identity-center-authorization";
 import { FetchIdentityCenterProtocolTransport } from "../src/infrastructure/identity-center-transport";
 
@@ -67,6 +69,7 @@ describe("reading who is signed in from the portal", () => {
       email: "user@example.com",
       name: "Example User",
       identityStoreUserId: "11111111-2222-3333-4444-555555555555",
+      subject: "subject-1",
     });
     const [url, init] = calls[0]!;
     expect(url).toBe(`${ssoPortalEndpoint(region)}/user`);
@@ -87,13 +90,19 @@ describe("reading who is signed in from the portal", () => {
       email: "user@example.com",
       name: "example",
       identityStoreUserId: null,
+      subject: "user@example.com",
     });
   });
 
   it("does not present a subject that is not an email as an email", () => {
     expect(
       parseSignedInUser({ subject: "subject-1", name: "Example User" }),
-    ).toEqual({ email: null, name: "Example User", identityStoreUserId: null });
+    ).toEqual({
+      email: null,
+      name: "Example User",
+      identityStoreUserId: null,
+      subject: "subject-1",
+    });
   });
 
   it.each([
@@ -137,5 +146,126 @@ describe("reading who is signed in from the portal", () => {
       transport.getSignedInUser({ region: "not a region", accessToken }),
     ).resolves.toBeNull();
     expect(calls.calls).toHaveLength(1);
+  });
+});
+
+describe("signed-in user access attributes", () => {
+  it("keeps only the attributes with a valid key and a non-empty value", () => {
+    expect(
+      parseSignedInUser({
+        name: "A",
+        awsAccessAttributes: { localpart: "user", dept: "", "bad key": "x" },
+      }),
+    ).toMatchObject({ awsAccessAttributes: { localpart: "user" } });
+  });
+
+  it("omits awsAccessAttributes when every value is empty", () => {
+    expect(
+      "awsAccessAttributes" in
+        parseSignedInUser({
+          name: "A",
+          awsAccessAttributes: { a: "" },
+        })!,
+    ).toBe(false);
+  });
+
+  it("never stores reserved property names from the response", () => {
+    const user = parseSignedInUser(
+      JSON.parse(
+        '{"name":"A","awsAccessAttributes":{"__proto__":"x","prototype":"y","constructor":"z","ok":"1"}}',
+      ),
+    );
+    expect(user?.awsAccessAttributes).toEqual({ ok: "1" });
+    expect(Object.getPrototypeOf(user?.awsAccessAttributes)).toBe(
+      Object.prototype,
+    );
+  });
+
+  it("keeps the first 32 attributes instead of rejecting the user", () => {
+    const attributes = Object.fromEntries(
+      Array.from({ length: 40 }, (_, index) => [`k${index}`, `v${index}`]),
+    );
+    const user = parseSignedInUser({
+      name: "A",
+      awsAccessAttributes: attributes,
+    });
+    expect(Object.keys(user?.awsAccessAttributes ?? {})).toEqual(
+      Array.from({ length: 32 }, (_, index) => `k${index}`),
+    );
+  });
+
+  it.each([
+    ["an array", ["x"]],
+    ["a string", "x"],
+  ])("omits awsAccessAttributes when it is %s", (_label, value) => {
+    const user = parseSignedInUser({ name: "A", awsAccessAttributes: value });
+    expect("awsAccessAttributes" in user!).toBe(false);
+  });
+
+  it("omits subject when it is empty", () => {
+    expect("subject" in parseSignedInUser({ name: "A", subject: "" })!).toBe(
+      false,
+    );
+  });
+
+  it("validates a record from an older build without the new keys", () => {
+    expect(
+      validateSignedInUser({
+        email: "user@example.com",
+        name: "A",
+        identityStoreUserId: null,
+      }),
+    ).toBe(true);
+  });
+
+  it("validates the new keys when they are well formed", () => {
+    expect(
+      validateSignedInUser({
+        email: "user@example.com",
+        name: "A",
+        identityStoreUserId: null,
+        subject: "subject-1",
+        awsAccessAttributes: { localpart: "user" },
+      }),
+    ).toBe(true);
+  });
+
+  it.each([
+    ["empty attributes", { awsAccessAttributes: {} }],
+    [
+      "too many attributes",
+      {
+        awsAccessAttributes: Object.fromEntries(
+          Array.from({ length: 33 }, (_, index) => [`k${index}`, "v"]),
+        ),
+      },
+    ],
+    ["invalid key", { awsAccessAttributes: { "bad key": "x" } }],
+    ["untrimmed value", { awsAccessAttributes: { a: " x " } }],
+    ["empty subject", { subject: "" }],
+    ["non-string subject", { subject: 1 }],
+    ["unknown key", { extra: "x" }],
+  ])("rejects a record with %s", (_label, extra) => {
+    expect(
+      validateSignedInUser({
+        email: "user@example.com",
+        name: "A",
+        identityStoreUserId: null,
+        ...extra,
+      }),
+    ).toBe(false);
+  });
+
+  it.each([
+    ["localpart", true],
+    ["a:b", true],
+    ["a".repeat(128), true],
+    ["", false],
+    ["a".repeat(129), false],
+    ["a b", false],
+    ["__proto__", false],
+    ["constructor", false],
+  ])("isAccessAttributeKey(%s) is %s", (key, expected) => {
+    expect(isAccessAttributeKey(key)).toBe(expected);
   });
 });

@@ -167,6 +167,87 @@ export const providersCopyFr: ProvidersCopy = {
   roleNameHelp:
     "Nom de l'ensemble d'autorisations IAM Identity Center ; il doit avoir un accès en lecture à l'objet.",
   signedInAs: "Connecté en tant que",
+  keyVariables: "Variables de la clé S3",
+  keyVariablesHelp:
+    "Écrivez-en une dans la clé de l'adresse S3, par exemple users/{sso_user_name}/roles.ini. Chaque récupération la remplit avec la valeur de cette connexion.",
+  copyAsIni: "Copier en INI",
+  copyAllAsIni: "Tout copier en INI",
+  iniCopied:
+    "Copié en INI. Collez-le dans la configuration manuelle et activez-la. Rien ne prend effet tant que vous n'appuyez pas sur Connecter ou Importer là-bas.",
+  iniCopyFailed: "Impossible d'écrire dans le presse-papiers.",
+  iniNothingToCopy: "Rien ici ne peut être écrit en INI.",
+  iniPasteCaution:
+    "Ce texte est destiné à la configuration manuelle de cette extension. Dans ~/.aws/config, certains outils et SDK, comme AWS Extend Switch Roles et l'AWS SDK for Java, prennent ses sections [sws-…] pour des profils, ou émettent un avertissement, voire échouent, à leur lecture.",
+  iniOmissions: {
+    "not-identity-center": ({
+      provider,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider} : seuls les Providers IAM Identity Center peuvent être écrits en INI, il a donc été omis.`,
+    "s3-profile-missing": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider} : son objet S3 est lu comme un compte et un rôle et non comme un profil, donc sws_s3_profile n'est pas écrit. Ajoutez-le à [sso-session ${session}] avant de coller.`,
+    "method-not-default": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider} : la méthode de connexion n'est pas écrite ; un Provider ajouté depuis [sso-session ${session}] démarre avec la méthode par défaut.`,
+    "identity-center-source-off": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider} : un Provider ajouté depuis [sso-session ${session}] lit aussi l'API IAM Identity Center.`,
+    "name-not-kept": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider} : écrit comme [sso-session ${session}], donc un Provider ajouté depuis celui-ci s'appellera ${session}.`,
+  },
+  iniS3Problem: (session: string, problem: string) =>
+    `[sso-session ${session}] : ${problem} Son Provider ne lit pas S3 tant que ce n'est pas corrigé.`,
+  iniS3ProblemNames: {
+    "key-unknown":
+      "Il contient une clé sws_s3_ que l'extension ne connaît pas.",
+    "url-invalid": "sws_s3_url n'est pas une adresse S3 (s3://bucket/key).",
+    "region-invalid":
+      "La région S3 n'est pas une Région que l'extension peut lire.",
+    "profile-missing": "sws_s3_profile est absent.",
+    "profile-unresolved":
+      "sws_s3_profile ne désigne aucun profil qui mène à un ensemble d'autorisations.",
+  },
+  iniS3Declared: (session: string) =>
+    `Défini par [sso-session ${session}] dans la configuration manuelle. Modifiez-le là-bas.`,
+  pendingState: "En attente de connexion",
+  pendingFromManual: (session: string) =>
+    `Depuis [sso-session ${session}] dans la configuration manuelle.`,
+  pendingHelp:
+    "Connecter demande l'accès à son IAM Identity Center et à son bucket S3, puis vous connecte. Rien n'est enregistré ni récupéré avant que vous l'ayez autorisé.",
+  settingsImportTitle:
+    "Règles de tags et paramètres de la configuration manuelle",
+  settingsImportIntro:
+    "La configuration manuelle contient des règles de tags ou des paramètres qui diffèrent des vôtres. Rien ne change tant que vous ne les importez pas.",
+  settingsImportChange: (label: string, before: string, after: string) =>
+    `${label} : ${before} → ${after}`,
+  settingsImportNone: "Non défini",
+  settingsImportAction: "Importer",
+  settingsImportProblem: (where: string) =>
+    `${where} n'est pas importé : l'extension ne connaît pas ce nom ou cette valeur.`,
   sessionRemaining: "Durée restante de la session",
   lastFetch: "Dernière récupération",
   lastFetchNever: "Jamais récupéré.",

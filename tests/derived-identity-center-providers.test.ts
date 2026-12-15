@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   addableConnections,
+  applyDeclaredS3Source,
   derivedProviderEntry,
   derivedProviderName,
   refreshDerivedProviders,
 } from "../src/domain/derived-identity-center-providers";
+import { identityCenterConnectionsOfIni } from "../src/domain/identity-center-from-config";
 import { parseIni } from "../src/domain/ini";
 import {
   PROVIDER_INTEGRATION_SCHEMA_VERSION,
@@ -131,10 +133,8 @@ describe("what a pasted configuration offers", () => {
     expect(validateProviderIntegrationSettings(settings)).toBe(true);
   });
 
-  it("leaves the new entry switched off", () => {
-    // Choosing a connection is not permission to sign in on the reader's
-    // behalf: that costs a sign-in, and it is theirs to spend.
-    expect(added(EMPTY, CONFIG).providers[0].enabled).toBe(false);
+  it("switches the new entry on, because Connect is what saves it", () => {
+    expect(added(EMPTY, CONFIG).providers[0].enabled).toBe(true);
   });
 
   it("reads only the Identity Center source, because the session names no object", () => {
@@ -477,5 +477,252 @@ describe("the sign-in method of a session", () => {
     expect(addableConnections(stored, parseIni(renamed, "tolerant"))).toEqual(
       [],
     );
+  });
+});
+
+const S3_URL = "s3://example-config-bucket/users/{sso_user_name}/roles.ini";
+
+const declaring = (base: string, url: string, profile = "prod"): string =>
+  base.replace(
+    "[sso-session corp]",
+    `[sso-session corp]\nsws_s3_url = ${url}\nsws_s3_profile = ${profile}`,
+  );
+
+const DECLARED = declaring(CONFIG, S3_URL);
+
+const connectionOf = (ini: string, sessionName = "corp") => {
+  const found = identityCenterConnectionsOfIni(parseIni(ini, "tolerant")).find(
+    (connection) => connection.sessionName === sessionName,
+  );
+  if (found === undefined) {
+    throw new Error(`no session ${sessionName}`);
+  }
+  return found;
+};
+
+const typedS3Fields = (
+  entry: Extract<ProviderEntry, { kind: "s3" }>,
+): Extract<ProviderEntry, { kind: "s3" }> => ({
+  ...entry,
+  sources: ["identity-center", "s3"] as SelectableProviderSourceKind[],
+  region: "us-east-1",
+  bucket: "bucket",
+  key: "config.ini",
+});
+
+describe("the S3 source an INI declares", () => {
+  it("gives a new entry the declared source and switches it on", () => {
+    const entry = derivedProviderEntry(connectionOf(DECLARED), [], fixedRandom);
+
+    expect(entry).toMatchObject({
+      name: "corp",
+      enabled: true,
+      sources: ["identity-center", "s3"],
+      region: "ap-northeast-1",
+      bucket: "example-config-bucket",
+      key: "users/{sso_user_name}/roles.ini",
+      fetchIdentity: { kind: "profile", profileName: "prod" },
+      derivedFrom: "corp",
+    });
+    expect(validateProviderIntegrationSettings(settingsOf([entry]))).toBe(true);
+  });
+
+  it("leaves an entry alone when the declaration is absent or broken", () => {
+    const entry = derivedProviderEntry(connectionOf(CONFIG), [], fixedRandom);
+
+    expect(applyDeclaredS3Source(entry, { kind: "none" })).toBe(entry);
+    expect(
+      applyDeclaredS3Source(entry, { kind: "invalid", problem: "url-invalid" }),
+    ).toBe(entry);
+  });
+
+  it("keeps the canonical source order and never repeats s3", () => {
+    const declared = connectionOf(DECLARED).s3;
+    const entry = derivedProviderEntry(connectionOf(CONFIG), [], fixedRandom);
+
+    expect(
+      applyDeclaredS3Source({ ...entry, sources: ["s3"] }, declared).sources,
+    ).toEqual(["s3"]);
+    expect(
+      applyDeclaredS3Source(
+        { ...entry, sources: ["identity-center"] },
+        declared,
+      ).sources,
+    ).toEqual(["identity-center", "s3"]);
+  });
+
+  it("fills in the S3 source of a stored entry that did not have one", () => {
+    const stored = settingsOf([
+      derivedProviderEntry(connectionOf(CONFIG), [], fixedRandom),
+    ]);
+
+    const synced = refreshDerivedProviders(
+      stored,
+      parseIni(DECLARED, "tolerant"),
+    );
+    const [entry] = synced.settings.providers;
+    if (entry.kind !== "s3") {
+      throw new Error("expected an s3 entry");
+    }
+
+    expect(synced.updated).toEqual([entry.id]);
+    expect(entry).toMatchObject({
+      id: stored.providers[0].id,
+      name: "corp",
+      enabled: true,
+      derivedFrom: "corp",
+      awsDeployment: s3Of(stored).awsDeployment,
+      region: "ap-northeast-1",
+      bucket: "example-config-bucket",
+      key: "users/{sso_user_name}/roles.ini",
+      sources: ["identity-center", "s3"],
+      fetchIdentity: { kind: "profile", profileName: "prod" },
+    });
+  });
+
+  it("leaves a stored entry that already matches the declaration untouched", () => {
+    const stored = settingsOf([
+      derivedProviderEntry(connectionOf(DECLARED), [], fixedRandom),
+    ]);
+
+    const synced = refreshDerivedProviders(
+      stored,
+      parseIni(DECLARED, "tolerant"),
+    );
+
+    expect(synced.settings).toEqual(stored);
+    expect(synced.updated).toEqual([]);
+    expect(synced.orphaned).toEqual([]);
+    expect(synced.problems).toEqual([]);
+  });
+
+  it("follows a changed key in the declaration", () => {
+    const stored = settingsOf([
+      derivedProviderEntry(connectionOf(DECLARED), [], fixedRandom),
+    ]);
+
+    const synced = refreshDerivedProviders(
+      stored,
+      parseIni(
+        declaring(CONFIG, "s3://example-config-bucket/next.ini"),
+        "tolerant",
+      ),
+    );
+    const [entry] = synced.settings.providers;
+
+    expect(entry).toMatchObject({ key: "next.ini" });
+    expect(synced.updated).toEqual([stored.providers[0].id]);
+  });
+
+  it("keeps the S3 fields the user typed when the declared URL is broken, and reports it", () => {
+    const typed = settingsOf([
+      typedS3Fields(
+        derivedProviderEntry(connectionOf(CONFIG), [], fixedRandom),
+      ),
+    ]);
+
+    const synced = refreshDerivedProviders(
+      typed,
+      parseIni(declaring(CONFIG, "not-a-url"), "tolerant"),
+    );
+
+    expect(synced.settings).toEqual(typed);
+    expect(synced.updated).toEqual([]);
+    expect(synced.problems).toEqual([
+      { sessionName: "corp", problem: "url-invalid" },
+    ]);
+  });
+
+  it("keeps the S3 fields the user typed when the session declares no source", () => {
+    const typed = settingsOf([
+      typedS3Fields(
+        derivedProviderEntry(connectionOf(CONFIG), [], fixedRandom),
+      ),
+    ]);
+
+    const synced = refreshDerivedProviders(typed, parseIni(CONFIG, "tolerant"));
+
+    expect(synced.settings).toEqual(typed);
+    expect(synced.updated).toEqual([]);
+    expect(synced.problems).toEqual([]);
+  });
+
+  it("changes the S3 source and nothing else the reader chose", () => {
+    const stored = settingsOf([
+      {
+        ...derivedProviderEntry(
+          connectionOf(declaring(PORTAL_CONFIG, S3_URL)),
+          [],
+          fixedRandom,
+        ),
+        name: "Production",
+        enabled: false,
+      },
+    ]);
+
+    const synced = refreshDerivedProviders(
+      stored,
+      parseIni(
+        declaring(PORTAL_CONFIG, "s3://example-config-bucket/next.ini"),
+        "tolerant",
+      ),
+    );
+    const [entry] = synced.settings.providers;
+    if (entry.kind !== "s3") {
+      throw new Error("expected an s3 entry");
+    }
+
+    expect(entry).toMatchObject({
+      id: stored.providers[0].id,
+      name: "Production",
+      enabled: false,
+      derivedFrom: "corp",
+      key: "next.ini",
+    });
+    expect(entry.awsDeployment).toStrictEqual({
+      kind: "identity-center",
+      startUrl: PORTAL_URL,
+      oidcRegion: "ap-northeast-1",
+      method: "portal-session",
+    });
+    expect(synced.updated).toEqual([entry.id]);
+  });
+
+  it("finds an entry under the session it derives from, even when a twin session was collapsed", () => {
+    const twins = `${DECLARED}\n\n[sso-session corp-again]\nsso_region = ap-northeast-1\nsso_start_url = https://example.awsapps.com/start\nsws_s3_url = s3://example-config-bucket/again.ini\nsws_s3_profile = prod\n`;
+    const stored = settingsOf([
+      derivedProviderEntry(connectionOf(twins, "corp-again"), [], fixedRandom),
+    ]);
+
+    const synced = refreshDerivedProviders(
+      stored,
+      parseIni(twins.replace("again.ini", "renamed.ini"), "tolerant"),
+    );
+
+    expect(synced.orphaned).toEqual([]);
+    expect(synced.updated).toEqual([stored.providers[0].id]);
+    expect(synced.settings.providers[0]).toMatchObject({
+      derivedFrom: "corp-again",
+      key: "renamed.ini",
+    });
+  });
+
+  it("reports every invalid declaration in INI order, even with no entry derived from it", () => {
+    const broken = `${declaring(CONFIG, "not-a-url")}\n\n[sso-session corp-again]\nsso_region = ap-northeast-1\nsso_start_url = https://example.awsapps.com/start\nsws_s3_url = s3://example-config-bucket/again.ini\n`;
+
+    const synced = refreshDerivedProviders(EMPTY, parseIni(broken, "tolerant"));
+
+    expect(synced.settings.providers).toEqual([]);
+    expect(synced.problems).toEqual([
+      { sessionName: "corp", problem: "url-invalid" },
+      { sessionName: "corp-again", problem: "profile-missing" },
+    ]);
+  });
+
+  it("reports no problem for a valid declaration or when there is no configuration", () => {
+    expect(
+      refreshDerivedProviders(EMPTY, parseIni(DECLARED, "tolerant")).problems,
+    ).toEqual([]);
+    expect(refreshDerivedProviders(EMPTY, null).problems).toEqual([]);
   });
 });

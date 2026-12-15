@@ -5,17 +5,98 @@ import {
   validateIdentityCenterRegion,
   validateIdentityCenterRoleName,
   validateIdentityCenterStartUrl,
+  validateProviderFetchIdentity,
   withIdentityCenterMethod,
 } from "./identity-center-authorization";
-import type { ParsedIni } from "./ini";
+import type { IniSection, ParsedIni } from "./ini";
+import {
+  isCommercialAwsRegion,
+  parseS3Location,
+  S3_SOURCE_INI_KEY_PREFIX,
+  S3_SOURCE_INI_KEYS,
+} from "./s3-configuration";
+
+export interface DerivedS3Source {
+  region: string;
+  bucket: string;
+  key: string;
+  profileName: string;
+}
+export type DerivedS3SourceProblem =
+  | "key-unknown"
+  | "url-invalid"
+  | "region-invalid"
+  | "profile-missing"
+  | "profile-unresolved";
+export type DerivedS3Declaration =
+  | { kind: "none" }
+  | { kind: "declared"; source: DerivedS3Source }
+  | { kind: "invalid"; problem: DerivedS3SourceProblem };
+export interface DerivedS3Problem {
+  sessionName: string;
+  problem: DerivedS3SourceProblem;
+}
 
 export interface DerivedIdentityCenterConnection {
   deployment: AwsCredentialDeployment;
   sessionName: string;
+  s3: DerivedS3Declaration;
 }
 
 const text = (values: Readonly<Record<string, string>>, key: string): string =>
   values[key] ?? "";
+
+const KNOWN_S3_SOURCE_KEYS: ReadonlySet<string> = new Set(
+  Object.values(S3_SOURCE_INI_KEYS),
+);
+
+const s3DeclarationOf = (
+  parsed: ParsedIni,
+  section: IniSection,
+): DerivedS3Declaration => {
+  const keys = [
+    ...Object.keys(section.values),
+    ...Object.keys(section.subsections),
+  ].filter((key) => key.startsWith(S3_SOURCE_INI_KEY_PREFIX));
+  if (keys.length === 0) {
+    return { kind: "none" };
+  }
+  const invalid = (problem: DerivedS3SourceProblem): DerivedS3Declaration => ({
+    kind: "invalid",
+    problem,
+  });
+  if (keys.some((key) => !KNOWN_S3_SOURCE_KEYS.has(key))) {
+    return invalid("key-unknown");
+  }
+  const location = parseS3Location(
+    text(section.values, S3_SOURCE_INI_KEYS.url),
+  );
+  if (location === null) {
+    return invalid("url-invalid");
+  }
+  const given = section.values[S3_SOURCE_INI_KEYS.region];
+  if (given !== undefined && !isCommercialAwsRegion(given)) {
+    return invalid("region-invalid");
+  }
+  const region = location.region ?? given ?? text(section.values, "sso_region");
+  if (!isCommercialAwsRegion(region)) {
+    return invalid("region-invalid");
+  }
+  const profileName = text(section.values, S3_SOURCE_INI_KEYS.profile);
+  if (profileName === "") {
+    return invalid("profile-missing");
+  }
+  if (
+    !validateProviderFetchIdentity({ kind: "profile", profileName }) ||
+    resolveFetchIdentityProfile(parsed, profileName) === null
+  ) {
+    return invalid("profile-unresolved");
+  }
+  return {
+    kind: "declared",
+    source: { region, bucket: location.bucket, key: location.key, profileName },
+  };
+};
 
 export const identityCenterConnectionsOfIni = (
   parsed: ParsedIni,
@@ -42,6 +123,7 @@ export const identityCenterConnectionsOfIni = (
         defaultIdentityCenterMethod(deployment.startUrl),
       ),
       sessionName: section.name,
+      s3: s3DeclarationOf(parsed, section),
     });
   }
   return found;

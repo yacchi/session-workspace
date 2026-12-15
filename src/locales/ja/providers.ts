@@ -162,6 +162,85 @@ export const providersCopyJa: ProvidersCopy = {
   roleNameHelp:
     "IAM Identity Center の許可セット名（S3 の読み取り権限が必要です）。",
   signedInAs: "サインイン中",
+  keyVariables: "S3 キーの変数",
+  keyVariablesHelp:
+    "S3 の住所のキーに書けます（例: users/{sso_user_name}/roles.ini）。取得のたびに、この接続の値で埋められます。",
+  copyAsIni: "Copy as INI",
+  copyAllAsIni: "Copy all as INI",
+  iniCopied:
+    "INI としてコピーしました。手動設定に貼り付けて有効化してください。手動設定で Connect または Import を押すまで、何も反映されません。",
+  iniCopyFailed: "クリップボードに書き込めませんでした。",
+  iniNothingToCopy: "ここには INI として書けるものがありません。",
+  iniPasteCaution:
+    "このテキストは、この拡張機能の手動設定に貼り付けるためのものです。~/.aws/config では、AWS Extend Switch Roles や AWS SDK for Java などの一部のツールや SDK が [sws-…] セクションを Profile として扱ったり、警告やエラーにしたりします。",
+  iniOmissions: {
+    "not-identity-center": ({
+      provider,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: INI として書けるのは IAM Identity Center の Provider だけなので、除外しました。`,
+    "s3-profile-missing": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: その S3 オブジェクトは profile ではなくアカウントとロールとして読まれるため、sws_s3_profile は書きません。貼り付ける前に [sso-session ${session}] へ追加してください。`,
+    "method-not-default": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: 接続の方式は書きません。[sso-session ${session}] から追加された Provider は、既定の方式で始まります。`,
+    "identity-center-source-off": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: [sso-session ${session}] から追加された Provider は、IAM Identity Center API も読みます。`,
+    "name-not-kept": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: [sso-session ${session}] として書くため、そこから追加された Provider の名前は ${session} になります。`,
+  },
+  iniS3Problem: (session: string, problem: string) =>
+    `[sso-session ${session}]: ${problem} これを直すまで、その Provider は S3 を読みません。`,
+  iniS3ProblemNames: {
+    "key-unknown": "拡張機能が知らない sws_s3_ のキーがあります。",
+    "url-invalid": "sws_s3_url が S3 の住所（s3://bucket/key）ではありません。",
+    "region-invalid":
+      "S3 のリージョンが、拡張機能で読めるリージョンではありません。",
+    "profile-missing": "sws_s3_profile がありません。",
+    "profile-unresolved":
+      "sws_s3_profile が、許可セットに届く profile を指していません。",
+  },
+  iniS3Declared: (session: string) =>
+    `手動設定の [sso-session ${session}] で設定されています。変更するには手動設定で行ってください。`,
+  pendingState: "接続待ち",
+  pendingFromManual: (session: string) =>
+    `手動設定の [sso-session ${session}] から。`,
+  pendingHelp:
+    "Connect を押すと、IAM Identity Center と S3 バケットへのアクセスを求めたあと、サインインします。許可するまで、何も保存・取得されません。",
+  settingsImportTitle: "手動設定のタグ規則と設定",
+  settingsImportIntro:
+    "手動設定に、あなたの設定と異なるタグ規則または設定があります。Import するまで、何も変わりません。",
+  settingsImportChange: (label: string, before: string, after: string) =>
+    `${label}: ${before} から ${after} へ`,
+  settingsImportNone: "未設定",
+  settingsImportAction: "Import",
+  settingsImportProblem: (where: string) =>
+    `${where} は取り込みません。拡張機能がこの名前または値を知らないためです。`,
   sessionRemaining: "セッションの残り",
   lastFetch: "最後の Fetch",
   lastFetchNever: "まだ Fetch していません。",

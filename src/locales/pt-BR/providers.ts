@@ -166,6 +166,85 @@ export const providersCopyPtBR: ProvidersCopy = {
   roleNameHelp:
     "Nome do conjunto de permissões do IAM Identity Center; ele precisa de acesso de leitura ao objeto.",
   signedInAs: "Conectado como",
+  keyVariables: "Variáveis da chave S3",
+  keyVariablesHelp:
+    "Escreva uma na chave do endereço S3, por exemplo users/{sso_user_name}/roles.ini. Cada busca a preenche com o valor desta conexão.",
+  copyAsIni: "Copiar como INI",
+  copyAllAsIni: "Copiar tudo como INI",
+  iniCopied:
+    "Copiado como INI. Cole na configuração manual e ative-a. Nada tem efeito até você pressionar Conectar ou Importar ali.",
+  iniCopyFailed: "Não foi possível gravar na área de transferência.",
+  iniNothingToCopy: "Nada aqui pode ser escrito como INI.",
+  iniPasteCaution:
+    "Este texto é para a configuração manual desta extensão. Em ~/.aws/config, algumas ferramentas e SDKs, como o AWS Extend Switch Roles e o AWS SDK for Java, leem as seções [sws-…] como perfis, emitem aviso ou falham com elas.",
+  iniOmissions: {
+    "not-identity-center": ({
+      provider,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: apenas providers do IAM Identity Center podem ser escritos como INI, então este foi deixado de fora.`,
+    "s3-profile-missing": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: o objeto S3 é lido como conta e função, não como perfil, então sws_s3_profile não é escrito. Adicione-o a [sso-session ${session}] antes de colar.`,
+    "method-not-default": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: o método de conexão não é escrito; um provider adicionado a partir de [sso-session ${session}] começa com o método padrão.`,
+    "identity-center-source-off": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: um provider adicionado a partir de [sso-session ${session}] também lê a API do Identity Center.`,
+    "name-not-kept": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: escrito como [sso-session ${session}], então um provider adicionado a partir dele se chama ${session}.`,
+  },
+  iniS3Problem: (session: string, problem: string) =>
+    `[sso-session ${session}]: ${problem} O provider não lê o S3 até que isso seja corrigido.`,
+  iniS3ProblemNames: {
+    "key-unknown": "Tem uma chave sws_s3_ que a extensão não conhece.",
+    "url-invalid": "sws_s3_url não é um endereço S3 (s3://bucket/key).",
+    "region-invalid":
+      "A região do S3 não é uma Região que a extensão consegue ler.",
+    "profile-missing": "sws_s3_profile está ausente.",
+    "profile-unresolved":
+      "sws_s3_profile não indica nenhum perfil que chegue a um conjunto de permissões.",
+  },
+  iniS3Declared: (session: string) =>
+    `Definido por [sso-session ${session}] na configuração manual. Altere-o ali.`,
+  pendingState: "Aguardando conexão",
+  pendingFromManual: (session: string) =>
+    `De [sso-session ${session}] na configuração manual.`,
+  pendingHelp:
+    "Conectar pede acesso ao seu IAM Identity Center e ao bucket S3, e depois faz o login. Nada é salvo nem buscado antes de você permitir.",
+  settingsImportTitle: "Regras de tags e configurações na configuração manual",
+  settingsImportIntro:
+    "A configuração manual tem regras de tags ou configurações diferentes das suas. Nada muda até você importá-las.",
+  settingsImportChange: (label: string, before: string, after: string) =>
+    `${label}: ${before} → ${after}`,
+  settingsImportNone: "Não definido",
+  settingsImportAction: "Importar",
+  settingsImportProblem: (where: string) =>
+    `${where} não é importado: a extensão não conhece este nome ou valor.`,
   sessionRemaining: "Tempo restante da sessão",
   lastFetch: "Última busca",
   lastFetchNever: "Nunca buscado.",

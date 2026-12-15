@@ -40,6 +40,7 @@ describe("reading an Identity Center connection out of a pasted .aws/config", ()
           oidcRegion: "us-east-1",
         },
         sessionName: "my-sso",
+        s3: { kind: "none" },
       },
     ]);
   });
@@ -97,6 +98,7 @@ describe("reading an Identity Center connection out of a pasted .aws/config", ()
           oidcRegion: "us-east-1",
         },
         sessionName: "lonely",
+        s3: { kind: "none" },
       },
     ]);
   });
@@ -206,6 +208,186 @@ describe("reading an Identity Center connection out of a pasted .aws/config", ()
 
     expect(found).toHaveLength(1);
     expect(found[0].sessionName).toBe("dev");
+  });
+});
+
+describe("an S3 source declared in an [sso-session]", () => {
+  const U =
+    "sws_s3_url = s3://example-config-bucket/users/{sso_attr:localpart}/roles.ini";
+  const P = "sws_s3_profile = reader";
+
+  const corp = (
+    extra: string[],
+    region = "us-east-1",
+    more: string[] = [],
+  ): string =>
+    [
+      "[sso-session corp]",
+      "sso_start_url = https://example.awsapps.com/start",
+      `sso_region = ${region}`,
+      ...extra,
+      "",
+      "[profile reader]",
+      "sso_session = corp",
+      "sso_account_id = 210987654321",
+      "sso_role_name = ExampleReader",
+      ...more,
+    ].join("\n");
+
+  const s3Of = (extra: string[], region?: string, more?: string[]) =>
+    connectionsOf(corp(extra, region, more))[0]?.s3;
+
+  it("is none when the session declares no S3 key", () => {
+    expect(s3Of([])).toEqual({ kind: "none" });
+  });
+
+  it("reads the bucket and key, with the region of the session and the profile", () => {
+    expect(s3Of([U, P])).toEqual({
+      kind: "declared",
+      source: {
+        region: "us-east-1",
+        bucket: "example-config-bucket",
+        key: "users/{sso_attr:localpart}/roles.ini",
+        profileName: "reader",
+      },
+    });
+  });
+
+  it("prefers sws_s3_region over the session's region", () => {
+    expect(s3Of([U, P, "sws_s3_region = eu-west-1"])).toEqual({
+      kind: "declared",
+      source: {
+        region: "eu-west-1",
+        bucket: "example-config-bucket",
+        key: "users/{sso_attr:localpart}/roles.ini",
+        profileName: "reader",
+      },
+    });
+  });
+
+  it("takes the region of an https URL over sws_s3_region", () => {
+    expect(
+      s3Of([
+        "sws_s3_url = https://example-config-bucket.s3.ap-northeast-1.amazonaws.com/roles.ini",
+        "sws_s3_region = eu-west-1",
+        P,
+      ]),
+    ).toEqual({
+      kind: "declared",
+      source: {
+        region: "ap-northeast-1",
+        bucket: "example-config-bucket",
+        key: "roles.ini",
+        profileName: "reader",
+      },
+    });
+  });
+
+  it("matches the key names regardless of case", () => {
+    expect(
+      s3Of([
+        "SWS_S3_URL = s3://example-config-bucket/roles.ini",
+        "SWS_S3_PROFILE = reader",
+      ]),
+    ).toEqual({
+      kind: "declared",
+      source: {
+        region: "us-east-1",
+        bucket: "example-config-bucket",
+        key: "roles.ini",
+        profileName: "reader",
+      },
+    });
+  });
+
+  it("accepts a profile that reaches its credentials through source_profile", () => {
+    expect(
+      s3Of([U, "sws_s3_profile = hop"], "us-east-1", [
+        "",
+        "[profile hop]",
+        "source_profile = reader",
+        "role_arn = arn:aws:iam::210987654321:role/ExampleReader",
+      ]),
+    ).toEqual({
+      kind: "declared",
+      source: {
+        region: "us-east-1",
+        bucket: "example-config-bucket",
+        key: "users/{sso_attr:localpart}/roles.ini",
+        profileName: "hop",
+      },
+    });
+  });
+
+  it.each([
+    [
+      "an unknown sws_s3_ key",
+      [U, P, "sws_s3_bucket = x"],
+      undefined,
+      "key-unknown",
+    ],
+    [
+      "an unknown key, ahead of a bad URL",
+      ["sws_s3_bucket = x", "sws_s3_url = nope"],
+      undefined,
+      "key-unknown",
+    ],
+    ["no URL", [P], undefined, "url-invalid"],
+    ["an empty URL", ["sws_s3_url =", P], undefined, "url-invalid"],
+    [
+      "a URL that is not S3",
+      ["sws_s3_url = https://example.com/roles.ini", P],
+      undefined,
+      "url-invalid",
+    ],
+    [
+      "a non-commercial sws_s3_region",
+      [U, P, "sws_s3_region = us-gov-west-1"],
+      undefined,
+      "region-invalid",
+    ],
+    [
+      "an invalid sws_s3_region",
+      [U, P, "sws_s3_region = Not-A-Region"],
+      undefined,
+      "region-invalid",
+    ],
+    [
+      "an empty sws_s3_region",
+      [U, P, "sws_s3_region ="],
+      undefined,
+      "region-invalid",
+    ],
+    [
+      "a non-commercial session region",
+      [U, P],
+      "us-gov-west-1",
+      "region-invalid",
+    ],
+    ["no profile", [U], undefined, "profile-missing"],
+    ["an empty profile", [U, "sws_s3_profile ="], undefined, "profile-missing"],
+    [
+      "a profile that does not exist",
+      [U, "sws_s3_profile = nobody"],
+      undefined,
+      "profile-unresolved",
+    ],
+  ] as const)("is invalid with %s", (_label, extra, region, problem) => {
+    expect(s3Of([...extra], region)).toEqual({ kind: "invalid", problem });
+  });
+
+  it("is invalid when the profile holds a region but no way to sign in", () => {
+    expect(
+      s3Of([U, "sws_s3_profile = half"], "us-east-1", [
+        "",
+        "[profile half]",
+        "region = us-east-1",
+      ]),
+    ).toEqual({ kind: "invalid", problem: "profile-unresolved" });
+  });
+
+  it("is not reported at all when the session itself is skipped", () => {
+    expect(connectionsOf(corp([U, P], "Us-East-1!"))).toEqual([]);
   });
 });
 

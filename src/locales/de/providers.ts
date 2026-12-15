@@ -168,6 +168,87 @@ export const providersCopyDe: ProvidersCopy = {
   roleNameHelp:
     "Name des IAM-Identity-Center-Berechtigungssatzes; er braucht Leserechte für das Objekt.",
   signedInAs: "Angemeldet als",
+  keyVariables: "Variablen für den S3-Schlüssel",
+  keyVariablesHelp:
+    "Schreiben Sie eine in den Schlüssel der S3-Adresse, zum Beispiel users/{sso_user_name}/roles.ini. Jeder Abruf füllt sie mit dem Wert dieser Verbindung aus.",
+  copyAsIni: "Als INI kopieren",
+  copyAllAsIni: "Alle als INI kopieren",
+  iniCopied:
+    "Als INI kopiert. Fügen Sie es in die manuelle Konfiguration ein und aktivieren Sie es. Erst wenn Sie dort „Verbinden“ oder „Importieren“ drücken, wirkt sich etwas aus.",
+  iniCopyFailed: "In die Zwischenablage konnte nicht geschrieben werden.",
+  iniNothingToCopy: "Hier ist nichts, das sich als INI schreiben lässt.",
+  iniPasteCaution:
+    "Dieser Text ist für die manuelle Konfiguration dieser Erweiterung bestimmt. In ~/.aws/config nehmen manche Tools und SDKs, etwa AWS Extend Switch Roles und das AWS SDK for Java, dessen [sws-…]-Abschnitte als Profile oder warnen oder scheitern daran.",
+  iniOmissions: {
+    "not-identity-center": ({
+      provider,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: Nur Provider mit IAM Identity Center können als INI geschrieben werden, daher wurde er ausgelassen.`,
+    "s3-profile-missing": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: Sein S3-Objekt wird als Konto und Rolle statt als Profil gelesen, daher wird sws_s3_profile nicht geschrieben. Ergänzen Sie es vor dem Einfügen in [sso-session ${session}].`,
+    "method-not-default": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: Die Verbindungsmethode wird nicht geschrieben; ein aus [sso-session ${session}] hinzugefügter Provider beginnt mit der Standardmethode.`,
+    "identity-center-source-off": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: Ein aus [sso-session ${session}] hinzugefügter Provider liest außerdem die Identity-Center-API.`,
+    "name-not-kept": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: Wird als [sso-session ${session}] geschrieben, daher heißt ein daraus hinzugefügter Provider ${session}.`,
+  },
+  iniS3Problem: (session: string, problem: string) =>
+    `[sso-session ${session}]: ${problem} Ihr Provider liest S3 erst, wenn dies behoben ist.`,
+  iniS3ProblemNames: {
+    "key-unknown":
+      "Er hat einen sws_s3_-Schlüssel, den die Erweiterung nicht kennt.",
+    "url-invalid": "sws_s3_url ist keine S3-Adresse (s3://bucket/key).",
+    "region-invalid":
+      "Die S3-Region ist keine Region, aus der die Erweiterung lesen kann.",
+    "profile-missing": "sws_s3_profile fehlt.",
+    "profile-unresolved":
+      "sws_s3_profile nennt kein Profil, das zu einem Berechtigungssatz führt.",
+  },
+  iniS3Declared: (session: string) =>
+    `Gesetzt durch [sso-session ${session}] in der manuellen Konfiguration. Ändern Sie es dort.`,
+  pendingState: "Wartet auf Verbindung",
+  pendingFromManual: (session: string) =>
+    `Aus [sso-session ${session}] in der manuellen Konfiguration.`,
+  pendingHelp:
+    "„Verbinden“ fragt nach Zugriff auf das IAM Identity Center und den S3-Bucket und meldet dann an. Vorher wird nichts gespeichert oder abgerufen, bevor Sie zustimmen.",
+  settingsImportTitle:
+    "Tag-Regeln und Einstellungen in der manuellen Konfiguration",
+  settingsImportIntro:
+    "Die manuelle Konfiguration enthält Tag-Regeln oder Einstellungen, die von Ihren abweichen. Nichts ändert sich, bis Sie sie importieren.",
+  settingsImportChange: (label: string, before: string, after: string) =>
+    `${label}: ${before} → ${after}`,
+  settingsImportNone: "Nicht gesetzt",
+  settingsImportAction: "Importieren",
+  settingsImportProblem: (where: string) =>
+    `${where} wird nicht importiert: Die Erweiterung kennt diesen Namen oder diesen Wert nicht.`,
   sessionRemaining: "Verbleibende Dauer der Sitzung",
   lastFetch: "Letzter Abruf",
   lastFetchNever: "Noch nie abgerufen.",

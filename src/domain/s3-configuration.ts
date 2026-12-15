@@ -140,3 +140,84 @@ export const requiredProviderPermissionOrigins = (
 ): string[] => [
   ...(settings.bucket.length > 0 ? [exactS3PermissionOrigin(settings)] : []),
 ];
+
+export const parseS3Uri = (
+  value: string,
+): { bucket: string; key: string } | null => {
+  if (!value.startsWith("s3://")) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return null;
+  }
+  if (
+    parsed.protocol !== "s3:" ||
+    !parsed.hostname ||
+    parsed.username ||
+    parsed.password ||
+    parsed.port ||
+    parsed.search ||
+    parsed.hash ||
+    parsed.pathname === "/" ||
+    !isDnsCompatibleS3Bucket(parsed.hostname)
+  )
+    return null;
+  let key: string;
+  try {
+    key = decodeURIComponent(parsed.pathname.slice(1));
+  } catch {
+    return null;
+  }
+  return isExactS3Key(key) ? { bucket: parsed.hostname, key } : null;
+};
+
+export const parseS3Location = (
+  value: string,
+): { bucket: string; key: string; region: string | null } | null => {
+  if (value.startsWith("s3://")) {
+    const parsed = parseS3Uri(value);
+    return parsed ? { ...parsed, region: null } : null;
+  }
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.port ||
+    url.search ||
+    url.hash ||
+    url.pathname === "/"
+  )
+    return null;
+  const match = /^(.+)\.s3\.([^.]+)\.amazonaws\.com$/.exec(url.hostname);
+  if (!match) return null;
+  const [, bucket, region] = match;
+  if (!isDnsCompatibleS3Bucket(bucket) || !isCommercialAwsRegion(region))
+    return null;
+  let key: string;
+  try {
+    key = decodeURIComponent(url.pathname.slice(1));
+  } catch {
+    return null;
+  }
+  return isExactS3Key(key) ? { bucket, key, region } : null;
+};
+
+export const formatS3Uri = (target: { bucket: string; key: string }): string =>
+  `s3://${target.bucket}/${target.key
+    .replace(/%/g, "%25")
+    .replace(/#/g, "%23")
+    .replace(/ /g, "%20")}`;
+
+export const S3_SOURCE_INI_KEYS = {
+  url: "sws_s3_url",
+  region: "sws_s3_region",
+  profile: "sws_s3_profile",
+} as const;
+export const S3_SOURCE_INI_KEY_PREFIX = "sws_s3_";

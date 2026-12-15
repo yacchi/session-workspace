@@ -1,3 +1,5 @@
+import { S3_SOURCE_INI_KEYS } from "../domain/s3-configuration";
+
 export const KNOWN_KEY_NAMES: ReadonlySet<string> = new Set([
   "region",
   "output",
@@ -39,6 +41,7 @@ export const KNOWN_KEY_NAMES: ReadonlySet<string> = new Set([
   "sws_source",
   "sws_priority",
   "sws_tags",
+  ...Object.values(S3_SOURCE_INI_KEYS),
 ]);
 
 export const splitKeyNames = (

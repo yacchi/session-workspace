@@ -77,6 +77,7 @@ export interface ProviderStatusPanel {
   selectProvider(providerId: string): void;
   refreshAuth(): Promise<void>;
   connect(): Promise<void>;
+  connectGranted(): Promise<void>;
   disconnect(): Promise<void>;
   refreshProvider(providerId: string): Promise<ProviderOperationOutcome>;
   settle(): Promise<void>;
@@ -547,15 +548,24 @@ export const createProviderStatusPanel = (
     connectProvider.focus();
     return false;
   };
+  const connectSelected = (): Promise<void> =>
+    selectedEntry()?.kind === "s3"
+      ? signInToIdentityCenter()
+      : action("CONNECT_CONFIGURATION_PROVIDER");
   const connect = async (): Promise<void> => {
     if (selectedProviderId() === null) {
       setStatus(failureText(copy(), "PROVIDER_NOT_SELECTED"), true);
       return;
     }
     if (!(await grantConnectPermissions())) return;
-    await (selectedEntry()?.kind === "s3"
-      ? signInToIdentityCenter()
-      : action("CONNECT_CONFIGURATION_PROVIDER"));
+    await connectSelected();
+  };
+  const connectGranted = async (): Promise<void> => {
+    if (selectedProviderId() === null) {
+      setStatus(failureText(copy(), "PROVIDER_NOT_SELECTED"), true);
+      return;
+    }
+    await connectSelected();
   };
   connectProvider.addEventListener("click", () => {
     void (async () => {
@@ -634,6 +644,7 @@ export const createProviderStatusPanel = (
     selectProvider,
     refreshAuth,
     connect,
+    connectGranted,
     disconnect: () => action("DISCONNECT_CONFIGURATION_PROVIDER"),
     refreshProvider,
     settle,

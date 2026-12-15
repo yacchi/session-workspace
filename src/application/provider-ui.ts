@@ -36,8 +36,6 @@ import {
   exactS3ObjectUrl,
   exactS3PermissionOrigin,
   isCommercialAwsRegion,
-  isDnsCompatibleS3Bucket,
-  isExactS3Key,
 } from "../domain/s3-configuration";
 import type {
   SyncBudgetItem,
@@ -373,74 +371,6 @@ export const identityCenterDeploymentFromValues = (
   };
 };
 
-export const parseS3Uri = (
-  value: string,
-): { bucket: string; key: string } | null => {
-  if (!value.startsWith("s3://")) return null;
-  let parsed: URL;
-  try {
-    parsed = new URL(value);
-  } catch {
-    return null;
-  }
-  if (
-    parsed.protocol !== "s3:" ||
-    !parsed.hostname ||
-    parsed.username ||
-    parsed.password ||
-    parsed.port ||
-    parsed.search ||
-    parsed.hash ||
-    parsed.pathname === "/" ||
-    !isDnsCompatibleS3Bucket(parsed.hostname)
-  )
-    return null;
-  let key: string;
-  try {
-    key = decodeURIComponent(parsed.pathname.slice(1));
-  } catch {
-    return null;
-  }
-  return isExactS3Key(key) ? { bucket: parsed.hostname, key } : null;
-};
-
-export const parseS3Location = (
-  value: string,
-): { bucket: string; key: string; region: string | null } | null => {
-  if (value.startsWith("s3://")) {
-    const parsed = parseS3Uri(value);
-    return parsed ? { ...parsed, region: null } : null;
-  }
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    return null;
-  }
-  if (
-    url.protocol !== "https:" ||
-    url.username ||
-    url.password ||
-    url.port ||
-    url.search ||
-    url.hash ||
-    url.pathname === "/"
-  )
-    return null;
-  const match = /^(.+)\.s3\.([^.]+)\.amazonaws\.com$/.exec(url.hostname);
-  if (!match) return null;
-  const [, bucket, region] = match;
-  if (!isDnsCompatibleS3Bucket(bucket) || !isCommercialAwsRegion(region))
-    return null;
-  let key: string;
-  try {
-    key = decodeURIComponent(url.pathname.slice(1));
-  } catch {
-    return null;
-  }
-  return isExactS3Key(key) ? { bucket, key, region } : null;
-};
-
 export type S3BucketRegionCheck =
   | { kind: "here" }
   | { kind: "elsewhere"; region: string }
@@ -526,10 +456,6 @@ export const hasExactS3ObjectHostPermissions = async (
       ...new Set(targets.map((target) => exactS3PermissionOrigin(target))),
     ],
   });
-
-export const s3UriOfEntry = (
-  entry: Extract<ProviderEntry, { kind: "s3" }> | null | undefined,
-): string => (entry ? `s3://${entry.bucket}/${entry.key}` : "");
 
 export const providerKindLabel = (
   copy: ProviderCopy,

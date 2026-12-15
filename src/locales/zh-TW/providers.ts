@@ -158,6 +158,78 @@ export const providersCopyZhTW: ProvidersCopy = {
     "手動設定中 [profile …] 的名稱。不是權限集的角色，會透過該設定檔已描述的角色鏈連線。讀取 S3 時必填。由舊版設定指定帳戶與角色的 Provider，在此欄位為空時會繼續使用它們。",
   roleNameHelp: "IAM Identity Center 權限集名稱；需要有讀取該物件的權限。",
   signedInAs: "登入身分",
+  keyVariables: "S3 金鑰的變數",
+  keyVariablesHelp:
+    "請寫在 S3 位址的金鑰中，例如 users/{sso_user_name}/roles.ini。每次取得時，都會填入此連線的值。",
+  copyAsIni: "以 INI 複製",
+  copyAllAsIni: "全部以 INI 複製",
+  iniCopied:
+    "已以 INI 複製。請貼到手動設定並套用。在該處按下「連線」或「匯入」之前，不會生效。",
+  iniCopyFailed: "無法寫入剪貼簿。",
+  iniNothingToCopy: "此處沒有可以寫成 INI 的內容。",
+  iniPasteCaution:
+    "此文字供本擴充功能的手動設定使用。在 ~/.aws/config 中，部分工具與 SDK（例如 AWS Extend Switch Roles 與 AWS SDK for Java）會將其 [sws-…] 區段當成設定檔，或對其發出警告或失敗。",
+  iniOmissions: {
+    "not-identity-center": ({ provider }: { provider: string }) =>
+      `${provider}：只有 IAM Identity Center 的 Provider 可以寫成 INI，因此已略過。`,
+    "s3-profile-missing": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}：其 S3 物件會被讀為帳戶與角色，而非設定檔，因此未寫入 sws_s3_profile。請在貼上之前將它加入 [sso-session ${session}]。`,
+    "method-not-default": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}：未寫入連線方式；從 [sso-session ${session}] 新增的 Provider 會以預設方式開始。`,
+    "identity-center-source-off": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}：從 [sso-session ${session}] 新增的 Provider 也會讀取 Identity Center API。`,
+    "name-not-kept": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}：將寫成 [sso-session ${session}]，因此從它新增的 Provider 會命名為 ${session}。`,
+  },
+  iniS3Problem: (session: string, problem: string) =>
+    `[sso-session ${session}]：${problem} 修正之前，其 Provider 不會讀取 S3。`,
+  iniS3ProblemNames: {
+    "key-unknown": "含有擴充功能無法識別的 sws_s3_ 金鑰。",
+    "url-invalid": "sws_s3_url 不是 S3 位址（s3://bucket/key）。",
+    "region-invalid": "S3 區域不是擴充功能可以讀取的 Region。",
+    "profile-missing": "缺少 sws_s3_profile。",
+    "profile-unresolved": "sws_s3_profile 指定的設定檔無法連到任何權限集。",
+  },
+  iniS3Declared: (session: string) =>
+    `由手動設定中的 [sso-session ${session}] 設定。請在該處變更。`,
+  pendingState: "等待連線",
+  pendingFromManual: (session: string) =>
+    `來自手動設定中的 [sso-session ${session}]。`,
+  pendingHelp:
+    "按下「連線」會要求存取其 IAM Identity Center 與 S3 儲存貯體，然後登入。在您允許之前，不會儲存或取得任何內容。",
+  settingsImportTitle: "手動設定中的標籤規則與設定",
+  settingsImportIntro:
+    "手動設定中的標籤規則或設定與您的不同。在您匯入之前，不會有任何變更。",
+  settingsImportChange: (label: string, before: string, after: string) =>
+    `${label}：${before} → ${after}`,
+  settingsImportNone: "未設定",
+  settingsImportAction: "匯入",
+  settingsImportProblem: (where: string) =>
+    `${where} 未匯入：擴充功能無法識別此名稱或值。`,
   sessionRemaining: "工作階段剩餘時間",
   lastFetch: "上次取得",
   lastFetchNever: "從未取得。",

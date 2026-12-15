@@ -62,6 +62,7 @@ import {
 } from "./domain/provider-integration";
 import {
   ChromeStorageUiSettingsRepository,
+  UI_SETTINGS_STORAGE_KEY,
   watchTagRules,
 } from "./infrastructure/ui-settings-repository";
 import {
@@ -71,6 +72,7 @@ import {
 import { createAppearanceSettingsSection } from "./application/appearance-settings-section";
 import { createConsoleSettingsSection } from "./application/console-settings-section";
 import { createSessionSettingsSection } from "./application/session-settings-section";
+import { createSettingsImportSection } from "./application/settings-import-section";
 import {
   chromeSessionDetailsWindowApi,
   createSessionDetailsOpener,
@@ -174,6 +176,10 @@ import {
   locateIniProfile,
 } from "./domain/ini-location";
 import { parseIni, type ParsedIni } from "./domain/ini";
+import {
+  copyAllAsIni,
+  describeIniS3Problems,
+} from "./application/ini-copy-view";
 import { refreshDerivedProviders } from "./domain/derived-identity-center-providers";
 import type { WorkflowGraph } from "./domain/configuration";
 import { ChromeStorageConfigurationRepository } from "./infrastructure/storage-repository";
@@ -356,6 +362,9 @@ const providerList = createProviderListSection({
   },
   onConnect: () => {
     void panel.connect();
+  },
+  onConnectGranted: () => {
+    void panel.connectGranted();
   },
   onDisconnect: () => {
     void panel.disconnect();
@@ -735,8 +744,42 @@ const activateConfiguration = document.createElement("button");
 activateConfiguration.id = "config-activate";
 activateConfiguration.type = "button";
 manualActions.append(activateConfiguration);
+const copyAllIniButton = document.createElement("button");
+copyAllIniButton.id = "config-copy-ini";
+copyAllIniButton.type = "button";
+copyAllIniButton.setAttribute("aria-describedby", "config-copy-ini-caution");
+manualActions.append(copyAllIniButton);
 manual.append(manualActions);
+const copyIniCaution = document.createElement("p");
+copyIniCaution.id = "config-copy-ini-caution";
+copyIniCaution.className = "field-help";
+manual.append(copyIniCaution);
 shell.panelOf("manual").append(manual);
+copyAllIniButton.addEventListener("click", () => {
+  void (async () => {
+    let outcome: { text: string; alert: boolean };
+    try {
+      const { settings } = await uiSettings.read();
+      let manualIni: ParsedIni | null;
+      try {
+        manualIni = parseIni(iniEditor.value, "tolerant");
+      } catch {
+        manualIni = null;
+      }
+      outcome = await copyAllAsIni({
+        entries: latestSettings?.providers ?? [],
+        manual: manualIni,
+        settings,
+        copy: copy(),
+        write: (text) => navigator.clipboard.writeText(text),
+      });
+    } catch {
+      outcome = { text: copy().failure, alert: true };
+    }
+    manualStatus.textContent = outcome.text;
+    manualStatus.setAttribute("role", outcome.alert ? "alert" : "status");
+  })();
+});
 iniEditor.addEventListener("input", () => {
   aiMessagePanel.refreshProposal();
 });
@@ -1367,6 +1410,8 @@ const applyLocale = (): void => {
   manualHelp.textContent = text.manualHelp;
   iniEditor.placeholder = text.manualPlaceholder;
   activateConfiguration.textContent = text.manualActivate;
+  copyAllIniButton.textContent = text.copyAllAsIni;
+  copyIniCaution.textContent = text.iniPasteCaution;
   scriptTitle.textContent = text.sectionScript;
   assistantEntry.textContent = text.assistantEntry;
   scriptNoticeText.textContent = text.scriptSavedWithProvider;
@@ -1390,6 +1435,7 @@ const applyLocale = (): void => {
   tags.setLocale(locale);
   panel.setLocale(locale);
   providerList.setLocale(locale);
+  settingsImport.setLocale(locale);
   organizationSection.setLocale(locale);
   hostAccess.setLocale(locale);
   diagnostics.setLocale(locale);
@@ -1599,13 +1645,14 @@ const loadActiveConfiguration = async (): Promise<void> => {
     if (!result.ok) throw new Error("Active configuration unavailable.");
     iniEditor.value =
       (await manualIniStore.read()) ?? result.active?.rawIni ?? "";
+    let parsed: ParsedIni | null;
     try {
-      providerList.setManualConfiguration(
-        parseIni(iniEditor.value, "tolerant"),
-      );
+      parsed = parseIni(iniEditor.value, "tolerant");
     } catch {
-      providerList.setManualConfiguration(null);
+      parsed = null;
     }
+    providerList.setManualConfiguration(parsed);
+    settingsImport.setManualConfiguration(parsed);
   } catch {
     manualStatus.textContent = copy().failure;
     manualStatus.setAttribute("role", "alert");
@@ -1615,37 +1662,37 @@ const loadActiveConfiguration = async (): Promise<void> => {
 const refreshProvidersFromManualConfiguration = async (
   rawIni: string,
 ): Promise<void> => {
-  const current = latestSettings;
-  if (current === null) {
-    return;
-  }
-  let parsed: ParsedIni;
+  let parsed: ParsedIni | null;
   try {
     parsed = parseIni(rawIni, "tolerant");
   } catch {
-    return;
+    parsed = null;
   }
   providerList.setManualConfiguration(parsed);
+  settingsImport.setManualConfiguration(parsed);
+  const current = latestSettings;
+  if (current === null || parsed === null) {
+    return;
+  }
   const refreshed = refreshDerivedProviders(current, parsed);
-  if (refreshed.orphaned.length > 0) {
-    providerList.setStatus(
-      copy().providersOrphaned(String(refreshed.orphaned.length)),
-      true,
-    );
-  }
-  if (refreshed.updated.length === 0) {
-    return;
-  }
+  const text = copy();
+  const warning = [
+    refreshed.orphaned.length > 0
+      ? text.providersOrphaned(String(refreshed.orphaned.length))
+      : "",
+    describeIniS3Problems(text, refreshed.problems),
+  ]
+    .filter((part) => part !== "")
+    .join(" ");
+  if (warning !== "") providerList.setStatus(warning, true);
+  if (refreshed.updated.length === 0) return;
   const saved = await saveProviders(refreshed.settings.providers);
-  if (saved === null) {
-    return;
-  }
+  if (saved === null) return;
   adoptSettings(saved);
-  if (refreshed.orphaned.length === 0) {
+  if (warning === "")
     providerList.setStatus(
-      copy().providersRefreshed(String(refreshed.updated.length)),
+      text.providersRefreshed(String(refreshed.updated.length)),
     );
-  }
 };
 
 const MAX_REASON_DIAGNOSTICS = 3;
@@ -1722,6 +1769,23 @@ const persistUiSettings = async (patch: Partial<UiSettings>): Promise<void> => {
   if (await persistUiSettingsPatch(uiSettings, patch))
     void announce({ type: "saved", item: "settings" });
 };
+const settingsImport = createSettingsImportSection({
+  locale,
+  readSettings: async () => (await uiSettings.read()).settings,
+  write: async (patch) => {
+    const saved = await persistUiSettingsPatch(uiSettings, patch);
+    if (saved) void announce({ type: "saved", item: "settings" });
+    return saved;
+  },
+  onImported: async () => {
+    reflectUiSettings((await uiSettings.read()).settings);
+  },
+});
+manual.append(settingsImport.element);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !(UI_SETTINGS_STORAGE_KEY in changes)) return;
+  void settingsImport.refresh();
+});
 
 observeThemePreference((preference) => {
   if (preference === theme.preference()) return;
@@ -1767,6 +1831,7 @@ const renderOrganization = (): void => {
   consoleSettings.setAdministered(marks);
   tags.setAdministered(marks);
   providerList.setAdministered(marks);
+  settingsImport.setAdministered(marks);
   if (organizationTimer !== null) clearTimeout(organizationTimer);
   organizationTimer = null;
   const delay = organizationExpiryDelay(organizationRecord, now);

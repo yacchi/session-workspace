@@ -16,6 +16,7 @@ import {
   type TagListing,
   type TagRule,
 } from "../domain/ui-settings";
+import { copyTagRulesAsIni, type ClipboardWrite } from "./ini-copy-view";
 import { markFromOrganization, organizationCopy } from "./organization-copy";
 import { providerCopy } from "./provider-ui";
 
@@ -80,12 +81,15 @@ export const createTagsSettingsSection = (options: {
   rules: readonly TagRule[];
   loadTags: () => Promise<readonly TagCount[]>;
   onRulesChange: (rules: readonly TagRule[]) => void;
+  writeClipboard?: ClipboardWrite;
 }): TagsSettingsSection => {
   let locale = options.locale;
   let rules: readonly TagRule[] = options.rules;
   let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
   let tags: readonly TagCount[] = [];
   const copy = () => providerCopy(locale);
+  const write: ClipboardWrite =
+    options.writeClipboard ?? ((text) => navigator.clipboard.writeText(text));
 
   const section = document.createElement("section");
   section.id = "options-tags";
@@ -131,7 +135,30 @@ export const createTagsSettingsSection = (options: {
   addActions.append(addButton);
   addLabel.append(addCaption, addInput);
   addField.append(addLabel, addHelp, addError, addActions);
-  rulesBlock.append(rulesTitle, rulesList, rulesEmpty, addField);
+
+  const copyButton = document.createElement("button");
+  copyButton.id = "options-tag-copy-ini";
+  copyButton.type = "button";
+  const copyCaution = document.createElement("p");
+  copyCaution.id = "options-tag-copy-ini-caution";
+  copyCaution.className = "field-help";
+  const copyStatus = document.createElement("p");
+  copyStatus.id = "options-tag-copy-ini-status";
+  copyStatus.setAttribute("role", "status");
+  copyStatus.setAttribute("aria-live", "polite");
+  copyButton.setAttribute("aria-describedby", copyCaution.id);
+  const copyActions = document.createElement("div");
+  copyActions.className = "options-actions";
+  copyActions.append(copyButton);
+  rulesBlock.append(
+    rulesTitle,
+    rulesList,
+    rulesEmpty,
+    addField,
+    copyActions,
+    copyCaution,
+    copyStatus,
+  );
 
   const configBlock = document.createElement("div");
   const configTitle = document.createElement("h3");
@@ -433,6 +460,8 @@ export const createTagsSettingsSection = (options: {
     addCaption.textContent = text.tagAddLabel;
     addHelp.textContent = text.tagAddHelp;
     addButton.textContent = text.tagAddButton;
+    copyButton.textContent = text.copyAsIni;
+    copyCaution.textContent = text.iniPasteCaution;
     configTitle.textContent = text.tagsInConfigTitle;
     configHelp.textContent = text.tagsInConfigHelp;
     configEmpty.textContent = text.tagsInConfigEmpty;
@@ -446,6 +475,17 @@ export const createTagsSettingsSection = (options: {
     if (event.key !== "Enter") return;
     event.preventDefault();
     if (addRule(addInput.value.trim().toLowerCase())) addInput.value = "";
+  });
+
+  copyButton.addEventListener("click", async () => {
+    copyStatus.textContent = "";
+    const outcome = await copyTagRulesAsIni({
+      rules,
+      copy: copy(),
+      write,
+    });
+    copyStatus.textContent = outcome.text;
+    copyStatus.setAttribute("role", outcome.alert ? "alert" : "status");
   });
 
   applyLocale();

@@ -92,6 +92,7 @@ import {
   identityCenterMethodOf,
   sameAwsCredentialDeployment,
   type IdentityCenterCallback,
+  type SignedInUser,
 } from "../domain/identity-center-authorization";
 import type {
   AssignmentsGateway,
@@ -530,6 +531,7 @@ interface IdentityCenterConnection {
   authorization: S3AuthorizationGateway;
   roles: RoleCredentialsGateway;
   assignments: AssignmentsGateway;
+  signedInUser: () => Promise<SignedInUser | null>;
 }
 
 type ReadyCoordinator =
@@ -1715,7 +1717,12 @@ export class ProviderRuntimeController {
       );
       this.identityCenters.delete(entry.id);
       this.portalSessions.set(entry.id, portal);
-      return { authorization: portal, roles: portal, assignments: portal };
+      return {
+        authorization: portal,
+        roles: portal,
+        assignments: portal,
+        signedInUser: () => portal.signedInUser(),
+      };
     }
     const transport = new FetchIdentityCenterProtocolTransport();
     const identityCenter = new IdentityCenterAuthorizationProvider(
@@ -1740,6 +1747,8 @@ export class ProviderRuntimeController {
       authorization: identityCenter,
       roles: oidcRoleCredentials(identityCenter, transport),
       assignments: oidcAssignments(identityCenter, transport),
+      signedInUser: async () =>
+        (await this.authRuntime.for(entry.id).readSignedIn?.()) ?? null,
     };
   }
 
@@ -1795,6 +1804,7 @@ export class ProviderRuntimeController {
               )
               .catch(() => undefined);
           },
+          connection.signedInUser,
         );
         const sources: ProviderSourceFetcher[] = [];
         if (entry.sources.includes("identity-center"))

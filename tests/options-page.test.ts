@@ -9,10 +9,9 @@ import {
   describeProviderPhase,
   describeProviderTerminal,
   identityCenterDeploymentFromValues,
-  parseS3Uri,
   providerCopy,
-  s3UriOfEntry,
 } from "../src/application/provider-ui";
+import { formatS3Uri, parseS3Uri } from "../src/domain/s3-configuration";
 import {
   defaultProviderIntegrationSettings,
   validateProviderIntegrationSettings,
@@ -305,7 +304,7 @@ describe("Shared provider UI helpers", () => {
       providers: [entry],
     };
     expect(validateProviderIntegrationSettings(settings)).toBe(true);
-    expect(s3UriOfEntry(entry)).toBe("s3://config-bucket/team/roles.ini");
+    expect(formatS3Uri(entry)).toBe("s3://config-bucket/team/roles.ini");
   });
 
   it("trims a loopback endpoint and keeps the entry free of S3 fields", () => {

@@ -28,6 +28,12 @@ import type { TrustedProviderExtensionAction } from "../src/shared/provider-mess
 
 const NOW = 1_800_000_000_000;
 const PORTAL = "https://ssoins-example000000000.portal.us-east-1.app.aws";
+
+const flush = async (): Promise<void> => {
+  for (let index = 0; index < 100; index += 1) {
+    await Promise.resolve();
+  }
+};
 const PORTAL_B = "https://ssoins-example000000001.portal.us-east-1.app.aws";
 const SESSION_END = NOW + 8 * 3_600_000;
 const TARGET: PressedTarget = {
@@ -290,6 +296,15 @@ const harness = async (
         }),
       );
     }
+    if (url.endsWith("/api/portal/user")) {
+      return Promise.resolve(
+        json({
+          email: "user@example.com",
+          name: "Example User",
+          identityStoreUserId: "example-user-id",
+        }),
+      );
+    }
     return Promise.reject(new Error("network disabled in tests"));
   });
   Object.defineProperty(globalThis, "fetch", {
@@ -513,7 +528,11 @@ describe("Provider controller wiring per Identity Center method", () => {
       issuedAt: NOW,
       expiresAt: SESSION_END,
     });
-    expect(harnessed.urls()).toEqual([PORTAL + "/api/portal/token/whoAmI"]);
+    await flush();
+    expect(harnessed.urls()).toEqual([
+      PORTAL + "/api/portal/token/whoAmI",
+      PORTAL + "/api/portal/user",
+    ]);
     expect(harnessed.windowCreate).not.toHaveBeenCalled();
     expect(harnessed.windowRemove).not.toHaveBeenCalled();
     expect(harnessed.updateDynamicRules).not.toHaveBeenCalled();
@@ -602,6 +621,7 @@ describe("Provider controller wiring per Identity Center method", () => {
       after: [
         PORTAL +
           "/api/portal/instance/appinstances?max_result=1&resource_type=AWS_ACCOUNT",
+        PORTAL + "/api/portal/user",
       ],
     },
     {
@@ -629,6 +649,7 @@ describe("Provider controller wiring per Identity Center method", () => {
       after: [
         PORTAL +
           "/api/portal/federation/credentials?account_id=210987654321&role_name=ExampleRole",
+        PORTAL + "/api/portal/user",
       ],
     },
   ] as Array<{
@@ -645,6 +666,7 @@ describe("Provider controller wiring per Identity Center method", () => {
       await expect(
         harnessed.controller.connect(connectAction("portal-config")),
       ).resolves.toMatchObject(result);
+      await flush();
       expect(harnessed.urls().slice(1)).toEqual(after);
     },
   );
@@ -673,6 +695,7 @@ describe("Provider controller wiring per Identity Center method", () => {
       expiresAt: NOW + 3_600_000,
     });
     await harnessed.controller.refreshProvider("portal-config");
+    await flush();
 
     const calls = getJson.mock.calls.map(([request], index) => ({
       origin: originOf(request),
@@ -685,8 +708,10 @@ describe("Provider controller wiring per Identity Center method", () => {
     expect(firstPaths).toContain("/api/portal/token/whoAmI");
     expect(firstPaths).toContain("/api/portal/federation/credentials");
     expect(firstPaths).toContain("/api/portal/instance/appinstances");
+    expect(firstPaths).toContain("/api/portal/user");
     expect(new Set(first.map((call) => call.context)).size).toBe(1);
     expect(second.length).toBeGreaterThan(0);
+    expect(second.map((call) => call.path)).toContain("/api/portal/user");
     expect(new Set(second.map((call) => call.context)).size).toBe(1);
     expect(first[0]?.context).not.toBe(second[0]?.context);
     expect(harnessed.windowCreate).not.toHaveBeenCalled();

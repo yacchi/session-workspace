@@ -1,6 +1,7 @@
 import { CONSOLE_ENHANCEMENTS } from "../domain/console-enhancements";
 import { providerEntryTarget } from "../domain/provider-integration";
 import {
+  ORGANIZATION_SETTING_KEYS,
   organizationProviderEntry,
   type OrganizationDocument,
   type OrganizationProvider,
@@ -8,9 +9,15 @@ import {
   type OrganizationStrength,
   type OrganizationTagRule,
 } from "../domain/organization-document";
-import { LOCALE_NAMES, type Locale } from "../domain/locale";
+import type { Locale } from "../domain/locale";
 import { organizationCopy } from "./organization-copy";
-import { autoRefreshIntervalLabel, providerCopy } from "./provider-ui";
+import { providerCopy } from "./provider-ui";
+import {
+  consoleEnhancementLabel,
+  onOffText,
+  settingLabel,
+  settingValueText,
+} from "./setting-item-text";
 
 export interface OrganizationReviewView {
   readonly element: HTMLElement;
@@ -70,86 +77,35 @@ const reviewRow = (
   return row;
 };
 
-const onOff = (locale: Locale, on: boolean): string => {
-  const copy = providerCopy(locale);
-  return on ? copy.effectiveRenewOn : copy.effectiveRenewOff;
-};
-
 const settingRows = (
   locale: Locale,
   settings: OrganizationSettings,
 ): HTMLElement[] => {
-  const copy = providerCopy(locale);
   const rows: HTMLElement[] = [];
-  const add = (
-    label: string,
-    value: string,
-    entry: { strength: OrganizationStrength } | undefined,
-  ) => {
-    if (entry) rows.push(reviewRow(locale, label, value, entry.strength));
-  };
-
-  const lifecycle = settings.lifecycleAutomationEnabled;
-  add(
-    copy.lifecycleAutomationLabel,
-    lifecycle ? onOff(locale, lifecycle.value) : "",
-    lifecycle,
-  );
-
-  const language = settings.locale;
-  add(
-    copy.localeLabel,
-    language?.value === "system"
-      ? copy.localeSystem
-      : language
-        ? LOCALE_NAMES[language.value]
-        : "",
-    language,
-  );
-
-  const theme = settings.theme;
-  add(copy.themeLabel, theme ? copy.themeNames[theme.value] : "", theme);
-
-  const refresh = settings.autoRefreshIntervalMinutes;
-  add(
-    copy.autoRefreshLabel,
-    refresh ? autoRefreshIntervalLabel(copy, refresh.value) : "",
-    refresh,
-  );
-
-  const notice = settings.renewalNoticeSeconds;
-  add(
-    copy.renewalNoticeSecondsLabel,
-    notice ? String(notice.value) : "",
-    notice,
-  );
-
-  const sameAccount = settings.sameAccountSwitching;
-  add(
-    copy.sameAccountSwitchingLabel,
-    sameAccount ? onOff(locale, sameAccount.value) : "",
-    sameAccount,
-  );
-
-  const entry = settings.sameAccountEntry;
-  add(
-    copy.sameAccountEntryLegend,
-    entry ? copy.sameAccountEntryNames[entry.value] : "",
-    entry,
-  );
-
-  const renew = settings.renewBeforeMinutes;
-  add(copy.renewBeforeMinutesLabel, renew ? String(renew.value) : "", renew);
-
+  for (const key of ORGANIZATION_SETTING_KEYS) {
+    const entry = settings[key];
+    if (entry)
+      rows.push(
+        reviewRow(
+          locale,
+          settingLabel(locale, key),
+          settingValueText(locale, key, entry.value),
+          entry.strength,
+        ),
+      );
+  }
   for (const name of CONSOLE_ENHANCEMENTS) {
     const enhancement = settings.consoleEnhancements?.[name];
-    add(
-      copy.consoleEnhancementNames[name],
-      enhancement ? onOff(locale, enhancement.value) : "",
-      enhancement,
-    );
+    if (enhancement)
+      rows.push(
+        reviewRow(
+          locale,
+          consoleEnhancementLabel(locale, name),
+          onOffText(locale, enhancement.value),
+          enhancement.strength,
+        ),
+      );
   }
-
   return rows;
 };
 

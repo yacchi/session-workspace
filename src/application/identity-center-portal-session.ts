@@ -13,9 +13,11 @@ import {
 import {
   identityCenterMethodOf,
   parsePortalStartUrl,
+  parseSignedInUser,
   validateAwsCredentialDeployment,
   type AwsCredentialDeployment,
   type IdentityCenterTransportResult,
+  type SignedInUser,
 } from "../domain/identity-center-authorization";
 import type { ResolvedFetchIdentity } from "../domain/identity-center-from-config";
 import type {
@@ -24,9 +26,10 @@ import type {
   RoleCredentialsAccess,
   RoleCredentialsGateway,
 } from "../domain/identity-center-access";
-import type {
-  IdentityCenterPortalTransport,
-  PortalAssignmentsListing,
+import {
+  PORTAL_USER_PATH,
+  type IdentityCenterPortalTransport,
+  type PortalAssignmentsListing,
 } from "../domain/identity-center-portal";
 import type { PortalShortcutSession } from "../domain/portal-shortcut";
 import type { ProviderAuthRuntimeRepository } from "../infrastructure/provider-auth-runtime-repository";
@@ -52,7 +55,7 @@ export interface PortalSessionPorts {
   browser: Pick<IdentityCenterApprovalBrowser, "openApproval">;
   authRuntime: Pick<
     ProviderAuthRuntimeRepository,
-    "read" | "clear" | "writeLastFailure"
+    "read" | "clear" | "writeLastFailure" | "readSignedIn" | "writeSignedIn"
   >;
   diagnostics: ProviderDiagnosticsSink;
   fetchIdentity: () => Promise<ResolvedFetchIdentity | null>;
@@ -236,6 +239,19 @@ export class IdentityCenterPortalSessionProvider
     };
   }
 
+  async signedInUser(): Promise<SignedInUser | null> {
+    try {
+      const stored = (await this.ports.authRuntime.readSignedIn?.()) ?? null;
+      if (stored !== null) return stored;
+      const epoch = this.epoch;
+      const gate = await this.gate();
+      if (!gate.ok) return null;
+      return await this.readUser(epoch, gate.origin);
+    } catch {
+      return null;
+    }
+  }
+
   async shortcutSession(): Promise<PortalShortcutSession> {
     try {
       const gate = await this.gate();
@@ -351,6 +367,7 @@ export class IdentityCenterPortalSessionProvider
       }
     }
     this.statusValue = this.idleStatus("success");
+    void this.readUser(epoch, origin);
     const authRuntime: ProviderAuthRuntime = {
       schemaVersion: 1,
       providerId: this.providerId,
@@ -442,6 +459,35 @@ export class IdentityCenterPortalSessionProvider
       return { ok: false, code: "AUTHORIZATION_EXPIRED" };
     }
     return { ok: true, origin };
+  }
+
+  private async readUser(
+    epoch: number,
+    origin: string,
+  ): Promise<SignedInUser | null> {
+    let user: SignedInUser | null = null;
+    try {
+      const result = await this.ports.transport.getJson(
+        { origin, path: PORTAL_USER_PATH, query: new URLSearchParams() },
+        parseSignedInUser,
+      );
+      if (epoch !== this.epoch) return null;
+      if (result.ok) {
+        user = result.value;
+      } else {
+        await this.record("warn", "PORTAL_USER_UNAVAILABLE", {
+          endpoint: "portal:user",
+          code: result.code,
+        });
+      }
+    } catch {
+      user = null;
+    }
+    if (epoch !== this.epoch) return null;
+    await quietly(
+      () => this.ports.authRuntime.writeSignedIn?.(user) ?? Promise.resolve(),
+    );
+    return user;
   }
 
   private async observe<T>(

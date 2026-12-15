@@ -1,4 +1,5 @@
 import { hasExactKeys } from "../domain/exact-keys";
+import { RESERVED_PROPERTY_NAMES } from "./ini";
 import {
   validateProviderAuthRuntime,
   type ProviderAuthRuntime,
@@ -349,6 +350,8 @@ export interface SignedInUser {
   email: string | null;
   name: string | null;
   identityStoreUserId: string | null;
+  subject?: string;
+  awsAccessAttributes?: Readonly<Record<string, string>>;
 }
 
 export interface GetSignedInUserRequest {
@@ -374,19 +377,57 @@ const emailText = (value: unknown): string | null => {
   return text !== null && /^[^\s@]+@[^\s@]+$/.test(text) ? text : null;
 };
 
+export const MAX_ACCESS_ATTRIBUTES = 32;
+const ACCESS_ATTRIBUTE_KEY_PATTERN = /^[A-Za-z0-9_.:+=@-]{1,128}$/;
+export const isAccessAttributeKey = (value: string): boolean =>
+  ACCESS_ATTRIBUTE_KEY_PATTERN.test(value) &&
+  !RESERVED_PROPERTY_NAMES.has(value);
+
 export const validateSignedInUserResponse = (
   value: unknown,
 ): value is Record<string, unknown> => plain(value);
+
+const accessAttributesOf = (value: unknown): Record<string, string> | null => {
+  if (!plain(value)) return null;
+  const kept = Object.entries(value)
+    .flatMap(([key, attribute]) => {
+      const text = displayText(attribute);
+      return isAccessAttributeKey(key) && text !== null
+        ? [[key, text] as const]
+        : [];
+    })
+    .slice(0, MAX_ACCESS_ATTRIBUTES);
+  return kept.length > 0 ? Object.fromEntries(kept) : null;
+};
+
+const validAccessAttributes = (value: unknown): boolean => {
+  if (!plain(value)) return false;
+  const entries = Object.entries(value);
+  return (
+    entries.length >= 1 &&
+    entries.length <= MAX_ACCESS_ATTRIBUTES &&
+    entries.every(
+      ([key, attribute]) =>
+        isAccessAttributeKey(key) &&
+        typeof attribute === "string" &&
+        displayText(attribute) === attribute,
+    )
+  );
+};
 
 export const parseSignedInUser = (value: unknown): SignedInUser | null => {
   if (!plain(value)) return null;
   const email = displayText(value.email) ?? emailText(value.subject);
   const name = displayText(value.name) ?? displayText(value.preferredUsername);
   if (email === null && name === null) return null;
+  const subject = displayText(value.subject);
+  const awsAccessAttributes = accessAttributesOf(value.awsAccessAttributes);
   return {
     email,
     name,
     identityStoreUserId: displayText(value.identityStoreUserId),
+    ...(subject !== null ? { subject } : {}),
+    ...(awsAccessAttributes !== null ? { awsAccessAttributes } : {}),
   };
 };
 
@@ -394,12 +435,17 @@ export const validateSignedInUser = (value: unknown): value is SignedInUser =>
   plain(value) &&
   hasExactKeys(value, {
     required: ["email", "name", "identityStoreUserId"],
-    optional: [],
+    optional: ["subject", "awsAccessAttributes"],
   }) &&
   [value.email, value.name, value.identityStoreUserId].every(
     (field) => field === null || displayText(field) === field,
   ) &&
-  (value.email !== null || value.name !== null);
+  (value.email !== null || value.name !== null) &&
+  (value.subject === undefined ||
+    (typeof value.subject === "string" &&
+      displayText(value.subject) === value.subject)) &&
+  (value.awsAccessAttributes === undefined ||
+    validAccessAttributes(value.awsAccessAttributes));
 
 export interface IdentityCenterProtocolTransport {
   registerClient(

@@ -24,6 +24,11 @@ import {
   hasExactS3ProviderPermissions,
   type OptionalHostPermissionGateway,
 } from "./s3-host-permission";
+import {
+  resolveS3KeyTemplate,
+  s3KeyHasVariables,
+} from "../domain/s3-key-template";
+import type { SignedInUser } from "../domain/identity-center-authorization";
 
 export interface S3AuthorizationGateway {
   connect(): Promise<ProviderConnectResult>;
@@ -131,6 +136,8 @@ export class S3ConfigurationProvider implements ConfigurationProvider {
     private readonly cryptoGateway: SigV4CryptoGateway = new WebCryptoSigV4Gateway(),
     private readonly timeoutMs = DEFAULT_S3_TIMEOUT_MS,
     private readonly onAuthRejected?: (reason: string) => void,
+    private readonly keyIdentity: () => Promise<SignedInUser | null> = async () =>
+      null,
   ) {
     this.providerId = settings.providerId;
   }
@@ -168,6 +175,18 @@ export class S3ConfigurationProvider implements ConfigurationProvider {
     if (authRuntime.providerId !== this.providerId)
       return authFailed("provider-mismatch");
     if (authRuntime.expiresAt <= now) return authFailed("runtime-expired");
+    let key = this.settings.key;
+    if (s3KeyHasVariables(key)) {
+      let identity: SignedInUser | null;
+      try {
+        identity = await this.keyIdentity();
+      } catch {
+        identity = null;
+      }
+      const resolved = resolveS3KeyTemplate(key, identity);
+      if (!resolved.ok) return { kind: "failed", code: resolved.code };
+      key = resolved.key;
+    }
     const obtained = await this.authorization.credentials();
     if (obtained.kind === "cancelled") return { kind: "cancelled" };
     if (obtained.kind === "retryable" || obtained.kind === "denied")
@@ -184,7 +203,7 @@ export class S3ConfigurationProvider implements ConfigurationProvider {
       credentials.sessionToken.trim() !== credentials.sessionToken
     )
       return { kind: "failed", code: "CREDENTIALS_INVALID" };
-    const target = exactS3ObjectUrl(this.settings);
+    const target = exactS3ObjectUrl({ ...this.settings, key });
     let signed;
     try {
       signed = await signS3Get(
@@ -210,7 +229,7 @@ export class S3ConfigurationProvider implements ConfigurationProvider {
     });
     try {
       return await Promise.race([
-        this.fetchSignedCandidate(signed, target, controller.signal, now),
+        this.fetchSignedCandidate(signed, target, key, controller.signal, now),
         timeoutResult,
       ]);
     } catch {
@@ -223,6 +242,7 @@ export class S3ConfigurationProvider implements ConfigurationProvider {
   private async fetchSignedCandidate(
     signed: SignedS3Get,
     target: URL,
+    key: string,
     signal: AbortSignal,
     now: number,
   ): Promise<ProviderFetchResult> {
@@ -304,7 +324,7 @@ export class S3ConfigurationProvider implements ConfigurationProvider {
       sourceIdentity: {
         kind: "s3",
         bucket: this.settings.bucket,
-        key: this.settings.key,
+        key,
         region: this.settings.region,
       },
     } as const;

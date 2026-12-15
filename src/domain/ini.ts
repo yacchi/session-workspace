@@ -11,8 +11,15 @@ export interface IniProfile {
   order: number;
   line: number;
 }
-export const NAMESPACED_SECTION_TYPES = ["sso-session", "services"] as const;
-export type IniSectionType = (typeof NAMESPACED_SECTION_TYPES)[number];
+export const NAMESPACED_SECTION_TYPES = [
+  "sso-session",
+  "services",
+  "sws-tag",
+] as const;
+export const NAMELESS_SECTION_TYPES = ["sws-settings"] as const;
+export type IniSectionType =
+  | (typeof NAMESPACED_SECTION_TYPES)[number]
+  | (typeof NAMELESS_SECTION_TYPES)[number];
 export interface IniSection {
   type: IniSectionType;
   name: string;
@@ -61,6 +68,7 @@ export const classifySection = (
   raw: string,
 ): { type: IniSectionType | null; name: string } => {
   const trimmed = raw.trim();
+  if (trimmed === "sws-settings") return { type: "sws-settings", name: "" };
   for (const type of NAMESPACED_SECTION_TYPES) {
     const prefix = new RegExp("^" + type + "\\s+");
     if (prefix.test(trimmed))
@@ -147,7 +155,14 @@ export function parseIni(
         closer > 0
           ? classifySection(trimmed.slice(1, closer))
           : { type: null, name: "" };
-      if (closer <= 0 || !name || RESERVED_PROPERTY_NAMES.has(name)) {
+      const nameless =
+        type !== null &&
+        (NAMELESS_SECTION_TYPES as readonly string[]).includes(type);
+      if (
+        closer <= 0 ||
+        (!name && !nameless) ||
+        RESERVED_PROPERTY_NAMES.has(name)
+      ) {
         recover(
           lineNumber,
           "Skipped a malformed section header and its contents.",
@@ -279,7 +294,7 @@ export const formatIni = (
     ),
     ...parsed.sections.map((section) =>
       formatIniSection(
-        section.type + " " + section.name,
+        section.name === "" ? section.type : section.type + " " + section.name,
         section.values,
         section.subsections,
       ),

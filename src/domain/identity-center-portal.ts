@@ -13,6 +13,7 @@ import {
 
 export const PORTAL_WHO_AM_I_PATH = "/api/portal/token/whoAmI";
 export const PORTAL_CREDENTIALS_PATH = "/api/portal/federation/credentials";
+export const PORTAL_USER_PATH = "/api/portal/user";
 export const PORTAL_SIGN_IN_POLL_MS = 3_000;
 export const PORTAL_LIST_PAGE_SIZE = 20;
 export const PORTAL_RESPONSE_MAX_BYTES = 256 * 1024;

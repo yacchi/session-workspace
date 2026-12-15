@@ -165,6 +165,84 @@ export const providersCopyKo: ProvidersCopy = {
   roleNameHelp:
     "IAM Identity Center 권한 세트 이름입니다. 객체를 읽을 수 있는 접근 권한이 필요합니다.",
   signedInAs: "로그인한 사용자",
+  keyVariables: "S3 키에 쓸 수 있는 변수",
+  keyVariablesHelp:
+    "S3 주소의 키에 변수를 하나 적습니다. 예: users/{sso_user_name}/roles.ini. 가져올 때마다 이 연결의 값으로 채워집니다.",
+  copyAsIni: "INI로 복사",
+  copyAllAsIni: "모두 INI로 복사",
+  iniCopied:
+    "INI로 복사했습니다. 수동 설정에 붙여넣어 활성화하세요. 거기서 연결 또는 가져오기를 누르기 전에는 아무것도 적용되지 않습니다.",
+  iniCopyFailed: "클립보드에 쓸 수 없습니다.",
+  iniNothingToCopy: "INI로 쓸 수 있는 내용이 없습니다.",
+  iniPasteCaution:
+    "이 텍스트는 이 확장 프로그램의 수동 설정용입니다. ~/.aws/config에서는 AWS Extend Switch Roles와 AWS SDK for Java 같은 일부 도구와 SDK가 [sws-…] 섹션을 프로필로 취급하거나 경고 또는 오류를 냅니다.",
+  iniOmissions: {
+    "not-identity-center": ({
+      provider,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: IAM Identity Center Provider만 INI로 쓸 수 있어 제외했습니다.`,
+    "s3-profile-missing": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: S3 객체를 프로필이 아니라 계정과 역할로 읽으므로 sws_s3_profile을 쓰지 않았습니다. 붙여넣기 전에 [sso-session ${session}]에 추가하세요.`,
+    "method-not-default": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: 연결 방식은 쓰지 않았습니다. [sso-session ${session}]에서 추가한 Provider는 기본 방식으로 시작합니다.`,
+    "identity-center-source-off": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: [sso-session ${session}]에서 추가한 Provider는 IAM Identity Center API도 읽습니다.`,
+    "name-not-kept": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: [sso-session ${session}](으)로 썼으므로 거기서 추가한 Provider의 이름은 ${session}이 됩니다.`,
+  },
+  iniS3Problem: (session: string, problem: string) =>
+    `[sso-session ${session}]: ${problem} 이 문제를 고치기 전에는 해당 Provider가 S3를 읽지 않습니다.`,
+  iniS3ProblemNames: {
+    "key-unknown": "확장 프로그램이 모르는 sws_s3_ 키가 있습니다.",
+    "url-invalid": "sws_s3_url이 S3 주소(s3://bucket/key)가 아닙니다.",
+    "region-invalid": "S3 리전이 확장 프로그램이 읽을 수 있는 리전이 아닙니다.",
+    "profile-missing": "sws_s3_profile이 없습니다.",
+    "profile-unresolved":
+      "sws_s3_profile이 권한 세트에 닿는 프로필을 가리키지 않습니다.",
+  },
+  iniS3Declared: (session: string) =>
+    `수동 설정의 [sso-session ${session}]에서 지정했습니다. 변경은 거기서 하세요.`,
+  pendingState: "연결 대기 중",
+  pendingFromManual: (session: string) =>
+    `수동 설정의 [sso-session ${session}]에서 가져왔습니다.`,
+  pendingHelp:
+    "연결하면 IAM Identity Center와 S3 버킷에 대한 접근 권한을 요청한 뒤 로그인합니다. 허용하기 전에는 아무것도 저장하거나 가져오지 않습니다.",
+  settingsImportTitle: "수동 설정의 태그 규칙과 설정",
+  settingsImportIntro:
+    "수동 설정에 현재와 다른 태그 규칙 또는 설정이 있습니다. 가져오기 전에는 아무것도 바뀌지 않습니다.",
+  settingsImportChange: (label: string, before: string, after: string) =>
+    `${label}: ${before} → ${after}`,
+  settingsImportNone: "설정 안 됨",
+  settingsImportAction: "가져오기",
+  settingsImportProblem: (where: string) =>
+    `${where}은(는) 가져오지 않습니다. 확장 프로그램이 이 이름이나 값을 모릅니다.`,
   sessionRemaining: "세션 남은 시간",
   lastFetch: "마지막으로 가져온 시각",
   lastFetchNever: "아직 가져온 적이 없습니다.",

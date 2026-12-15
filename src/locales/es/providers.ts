@@ -167,6 +167,86 @@ export const providersCopyEs: ProvidersCopy = {
   roleNameHelp:
     "Nombre del conjunto de permisos de IAM Identity Center; necesita permiso de lectura sobre el objeto.",
   signedInAs: "Sesión iniciada como",
+  keyVariables: "Variables para la clave de S3",
+  keyVariablesHelp:
+    "Escribe una en la clave de la dirección S3, por ejemplo users/{sso_user_name}/roles.ini. Cada obtención la rellena con el valor de esta conexión.",
+  copyAsIni: "Copiar como INI",
+  copyAllAsIni: "Copiar todo como INI",
+  iniCopied:
+    "Copiado como INI. Pégalo en la configuración manual y actívalo. Nada surte efecto hasta que pulses Conectar o Importar allí.",
+  iniCopyFailed: "No se pudo escribir en el portapapeles.",
+  iniNothingToCopy: "Nada de aquí se puede escribir como INI.",
+  iniPasteCaution:
+    "Este texto es para la configuración manual de esta extensión. En ~/.aws/config, algunas herramientas y SDK, como AWS Extend Switch Roles y el AWS SDK for Java, toman sus secciones [sws-…] como perfiles o avisan o fallan con ellas.",
+  iniOmissions: {
+    "not-identity-center": ({
+      provider,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: solo los Providers de IAM Identity Center se pueden escribir como INI, así que se omitió.`,
+    "s3-profile-missing": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: su objeto S3 se lee como cuenta y rol y no como perfil, así que no se escribe sws_s3_profile. Añádelo a [sso-session ${session}] antes de pegar.`,
+    "method-not-default": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: el método de conexión no se escribe; un Provider añadido desde [sso-session ${session}] empieza con el método predeterminado.`,
+    "identity-center-source-off": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: un Provider añadido desde [sso-session ${session}] también lee la API de Identity Center.`,
+    "name-not-kept": ({
+      provider,
+      session,
+    }: {
+      provider: string;
+      session: string;
+    }) =>
+      `${provider}: se escribe como [sso-session ${session}], así que un Provider añadido desde él se llama ${session}.`,
+  },
+  iniS3Problem: (session: string, problem: string) =>
+    `[sso-session ${session}]: ${problem} Su Provider no lee S3 hasta que se corrija.`,
+  iniS3ProblemNames: {
+    "key-unknown": "Tiene una clave sws_s3_ que la extensión no conoce.",
+    "url-invalid": "sws_s3_url no es una dirección S3 (s3://bucket/key).",
+    "region-invalid":
+      "La región de S3 no es una región desde la que la extensión pueda leer.",
+    "profile-missing": "Falta sws_s3_profile.",
+    "profile-unresolved":
+      "sws_s3_profile no nombra ningún perfil que llegue a un conjunto de permisos.",
+  },
+  iniS3Declared: (session: string) =>
+    `Definido por [sso-session ${session}] en la configuración manual. Cámbialo allí.`,
+  pendingState: "Esperando para conectar",
+  pendingFromManual: (session: string) =>
+    `Desde [sso-session ${session}] en la configuración manual.`,
+  pendingHelp:
+    "Conectar pide acceso a su IAM Identity Center y a su bucket de S3, y después inicia sesión. No se guarda ni se obtiene nada antes de que lo permitas.",
+  settingsImportTitle:
+    "Reglas de etiquetas y ajustes en la configuración manual",
+  settingsImportIntro:
+    "La configuración manual tiene reglas de etiquetas o ajustes distintos de los tuyos. No cambia nada hasta que los importes.",
+  settingsImportChange: (label: string, before: string, after: string) =>
+    `${label}: ${before} → ${after}`,
+  settingsImportNone: "Sin definir",
+  settingsImportAction: "Importar",
+  settingsImportProblem: (where: string) =>
+    `${where} no se importa: la extensión no conoce este nombre o este valor.`,
   sessionRemaining: "Tiempo restante de la sesión",
   lastFetch: "Última obtención",
   lastFetchNever: "Nunca se ha obtenido.",

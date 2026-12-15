@@ -13,11 +13,13 @@ import type {
   GetRoleCredentialsResponse,
   IdentityCenterTransportCode,
   IdentityCenterTransportResult,
+  SignedInUser,
 } from "../src/domain/identity-center-authorization";
 import type { ResolvedFetchIdentity } from "../src/domain/identity-center-from-config";
 import type {
   IdentityCenterPortalTransport,
   PortalAssignmentsListing,
+  PortalGetRequest,
   PortalWhoAmI,
 } from "../src/domain/identity-center-portal";
 import type { ProviderDiagnosticEvent } from "../src/domain/provider-diagnostics";
@@ -110,12 +112,38 @@ const settle = async (): Promise<void> => {
   }
 };
 
+const USER_BODY = {
+  email: "user@example.com",
+  name: "Example User",
+  identityStoreUserId: "example-user-id",
+};
+const USER: SignedInUser = {
+  email: "user@example.com",
+  name: "Example User",
+  identityStoreUserId: "example-user-id",
+};
+const USER_REQUEST = { origin: O, path: "/api/portal/user", query: "" };
+
+const body =
+  (value: unknown) =>
+  (_request: PortalGetRequest, parse: (value: unknown) => unknown) => {
+    const parsed = parse(value);
+    return Promise.resolve(
+      parsed === null ? no<unknown>("RESPONSE_INVALID") : ok(parsed),
+    );
+  };
+
 class FakeTransport implements IdentityCenterPortalTransport {
   whoAmICalls: unknown[] = [];
   credentialCalls: unknown[] = [];
+  getJsonCalls: Array<{ origin: string; path: string; query: string }> = [];
   whoAmIImpl: Impl<unknown, PortalWhoAmI> = refuse("whoAmI");
   credentialsImpl: Impl<unknown, GetRoleCredentialsResponse> =
     refuse("roleCredentials");
+  getJsonImpl: (
+    request: PortalGetRequest,
+    parse: (value: unknown) => unknown,
+  ) => Promise<Result<unknown>> = refuse("getJson");
 
   whoAmI(request: {
     origin: string;
@@ -135,8 +163,16 @@ class FakeTransport implements IdentityCenterPortalTransport {
     return this.credentialsImpl(request);
   }
 
-  getJson<T>(): Promise<Result<T>> {
-    throw new Error("unexpected getJson");
+  getJson<T>(
+    request: PortalGetRequest,
+    parse: (value: unknown) => T | null,
+  ): Promise<Result<T>> {
+    this.getJsonCalls.push({
+      origin: request.origin,
+      path: request.path,
+      query: request.query.toString(),
+    });
+    return this.getJsonImpl(request, parse) as Promise<Result<T>>;
   }
 }
 
@@ -180,6 +216,9 @@ class FakeAuthRuntime {
   reads = 0;
   clears = 0;
   failures: ProviderAuthLastFailure[] = [];
+  signedIn: SignedInUser | null = null;
+  signedInReads = 0;
+  signedInWrites: Array<SignedInUser | null> = [];
   readImpl: () => Promise<ProviderAuthRuntime | null> = refuse("read");
   clearImpl: () => Promise<void> = () => Promise.resolve();
 
@@ -195,6 +234,17 @@ class FakeAuthRuntime {
 
   writeLastFailure(value: ProviderAuthLastFailure): Promise<void> {
     this.failures.push(value);
+    return Promise.resolve();
+  }
+
+  readSignedIn(): Promise<SignedInUser | null> {
+    this.signedInReads += 1;
+    return Promise.resolve(this.signedIn);
+  }
+
+  writeSignedIn(value: SignedInUser | null): Promise<void> {
+    this.signedInWrites.push(value);
+    this.signedIn = value;
     return Promise.resolve();
   }
 }
@@ -987,5 +1037,234 @@ describe("IdentityCenterPortalSessionProvider access", () => {
       ok: false,
       code: "AUTH_UNREADABLE",
     });
+  });
+});
+
+describe("IdentityCenterPortalSessionProvider signed-in user", () => {
+  const live = () => {
+    const h = setup();
+    h.authRuntime.readImpl = () => Promise.resolve(LIVE_RECORD);
+    return h;
+  };
+
+  const connectAnswers: Array<{
+    name: string;
+    answer: FakeTransport["getJsonImpl"];
+  }> = [
+    { name: "a user", answer: body(USER_BODY) },
+    { name: "no user", answer: () => Promise.resolve(no("ACCESS_DENIED")) },
+    {
+      name: "a throw",
+      answer: () => {
+        throw new Error("boom");
+      },
+    },
+    {
+      name: "no answer",
+      answer: () => deferred<Result<unknown>>().promise,
+    },
+  ];
+
+  it("reads the user once after a successful connect", async () => {
+    const h = setup();
+    h.transport.whoAmIImpl = answers(ok({ expiresAt: 5_000_000 }));
+    h.transport.getJsonImpl = body(USER_BODY);
+
+    await expect(h.provider.connect()).resolves.toEqual({
+      kind: "connected",
+      authRuntime: record(NOW, 5_000_000),
+    });
+    await settle();
+    expect(h.transport.getJsonCalls).toEqual([USER_REQUEST]);
+    expect(h.authRuntime.signedInWrites).toEqual([USER]);
+    expect(h.diagnostics.events).toEqual([]);
+  });
+
+  it.each(connectAnswers)(
+    "connects the same whatever the user read answers: $name",
+    async ({ answer }) => {
+      const h = setup();
+      h.transport.whoAmIImpl = answers(ok({ expiresAt: 5_000_000 }));
+      h.transport.getJsonImpl = answer;
+
+      await expect(h.provider.connect()).resolves.toEqual({
+        kind: "connected",
+        authRuntime: record(NOW, 5_000_000),
+      });
+      expect(h.provider.status()).toEqual(status("success"));
+      await settle();
+      expect(h.authRuntime.failures).toEqual([]);
+      expect(
+        h.diagnostics.events.filter(
+          (event) => event.code !== "PORTAL_USER_UNAVAILABLE",
+        ),
+      ).toEqual([]);
+    },
+  );
+
+  it("reads nothing when the connect fails", async () => {
+    const h = setup();
+    h.transport.whoAmIImpl = answers(no("AUTHORIZATION_EXPIRED"));
+    h.browser.impl = () => Promise.resolve(false);
+    h.transport.getJsonImpl = body(USER_BODY);
+
+    await expect(h.provider.connect()).resolves.toEqual({
+      kind: "failed",
+      code: "PORTAL_WINDOW_REFUSED",
+    });
+    await settle();
+    expect(h.transport.getJsonCalls).toEqual([]);
+    expect(h.authRuntime.signedInWrites).toEqual([]);
+  });
+
+  for (const operation of ["cancel", "disconnect"] as const) {
+    it(`drops a user answer that arrives after ${operation}`, async () => {
+      const h = setup();
+      const answer = deferred<Result<unknown>>();
+      h.transport.whoAmIImpl = answers(ok({ expiresAt: 5_000_000 }));
+      h.transport.getJsonImpl = () => answer.promise;
+
+      await expect(h.provider.connect()).resolves.toMatchObject({
+        kind: "connected",
+      });
+      await settle();
+      await h.provider[operation]();
+      answer.resolve(ok(USER));
+      await settle();
+
+      expect(h.authRuntime.signedInWrites).toEqual([]);
+    });
+  }
+
+  it("drops a user answer that arrives after a newer connect", async () => {
+    const h = setup();
+    const older = deferred<Result<unknown>>();
+    const newer = deferred<Result<unknown>>();
+    let reads = 0;
+    h.transport.whoAmIImpl = answers(ok({ expiresAt: 5_000_000 }));
+    h.transport.getJsonImpl = () => {
+      reads += 1;
+      return (reads === 1 ? older : newer).promise;
+    };
+
+    await h.provider.connect();
+    await settle();
+    await h.provider.connect();
+    await settle();
+    older.resolve(ok({ ...USER, name: "Old User" }));
+    await settle();
+    expect(h.authRuntime.signedInWrites).toEqual([]);
+
+    newer.resolve(ok(USER));
+    await settle();
+    expect(h.authRuntime.signedInWrites).toEqual([USER]);
+  });
+
+  it("answers the stored user without a request", async () => {
+    const h = setup();
+    h.authRuntime.signedIn = USER;
+
+    await expect(h.provider.signedInUser()).resolves.toEqual(USER);
+    expect(h.transport.getJsonCalls).toEqual([]);
+    expect(h.authRuntime.signedInWrites).toEqual([]);
+  });
+
+  it("reads the user once when none is stored", async () => {
+    const h = live();
+    h.transport.getJsonImpl = body(USER_BODY);
+
+    await expect(h.provider.signedInUser()).resolves.toEqual(USER);
+    expect(h.transport.getJsonCalls).toEqual([USER_REQUEST]);
+    expect(h.authRuntime.signedInWrites).toEqual([USER]);
+
+    await expect(h.provider.signedInUser()).resolves.toEqual(USER);
+    expect(h.transport.getJsonCalls).toHaveLength(1);
+  });
+
+  const unusable: Array<{
+    name: string;
+    stored: ProviderAuthRuntime | null;
+    deployment: AwsCredentialDeployment;
+  }> = [
+    { name: "no record", stored: null, deployment: DEPLOYMENT },
+    {
+      name: "an ended record",
+      stored: { ...LIVE_RECORD, expiresAt: NOW },
+      deployment: DEPLOYMENT,
+    },
+    {
+      name: "no usable origin",
+      stored: LIVE_RECORD,
+      deployment: { ...DEPLOYMENT, startUrl: "https://example.com/start" },
+    },
+  ];
+
+  it.each(unusable)(
+    "answers no user without a request for $name",
+    async ({ stored, deployment }) => {
+      const h = setup({ deployment });
+      h.authRuntime.readImpl = () => Promise.resolve(stored);
+      h.transport.getJsonImpl = body(USER_BODY);
+
+      await expect(h.provider.signedInUser()).resolves.toBeNull();
+      expect(h.transport.getJsonCalls).toEqual([]);
+    },
+  );
+
+  it("stores null and records one warning when the read fails", async () => {
+    const h = live();
+    h.transport.getJsonImpl = () => Promise.resolve(no("ACCESS_DENIED"));
+
+    await expect(h.provider.signedInUser()).resolves.toBeNull();
+    expect(h.authRuntime.signedInWrites).toEqual([null]);
+    expect(h.diagnostics.events).toEqual([
+      {
+        at: NOW,
+        providerId: "portal-a",
+        area: "auth",
+        level: "warn",
+        code: "PORTAL_USER_UNAVAILABLE",
+        detail: "code=ACCESS_DENIED endpoint=portal:user",
+      },
+    ]);
+    expect(h.provider.status()).toEqual(status("idle"));
+  });
+
+  it("does not mark the portal broken when the read is refused", async () => {
+    const h = live();
+    h.transport.getJsonImpl = () => Promise.resolve(no("STATUS_REJECTED"));
+
+    for (let index = 0; index < 3; index += 1) {
+      await expect(h.provider.signedInUser()).resolves.toBeNull();
+    }
+    expect(h.diagnostics.events.map((event) => event.code)).toEqual([
+      "PORTAL_USER_UNAVAILABLE",
+      "PORTAL_USER_UNAVAILABLE",
+      "PORTAL_USER_UNAVAILABLE",
+    ]);
+    expect(h.provider.status()).toEqual(status("idle"));
+  });
+
+  it("stores null without a warning when the read throws", async () => {
+    const h = live();
+    h.transport.getJsonImpl = () => Promise.reject(new Error("boom"));
+
+    await expect(h.provider.signedInUser()).resolves.toBeNull();
+    expect(h.diagnostics.events).toEqual([]);
+    expect(h.authRuntime.signedInWrites).toEqual([null]);
+  });
+
+  it("drops a read that answers after disconnect", async () => {
+    const h = live();
+    const answer = deferred<Result<unknown>>();
+    h.transport.getJsonImpl = () => answer.promise;
+
+    const pending = h.provider.signedInUser();
+    await settle();
+    await h.provider.disconnect();
+    answer.resolve(ok(USER));
+    await pending;
+
+    expect(h.authRuntime.signedInWrites).toEqual([]);
   });
 });
