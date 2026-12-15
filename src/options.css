@@ -1118,3 +1118,11 @@ select[aria-invalid="true"] {
   text-align: right;
   white-space: nowrap;
 }
+
+input[type="color"],
+input[type="color"]:disabled {
+  height: 34px;
+  min-height: 34px;
+  width: 100%;
+  padding: 3px;
+}
