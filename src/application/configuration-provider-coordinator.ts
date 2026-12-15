@@ -379,6 +379,15 @@ export class ConfigurationProviderCoordinator {
           activation,
         };
       this.onActivated?.();
+      if (result.kind === "candidates" && result.failures.length > 0)
+        return {
+          ...this.failure(
+            provider.providerId,
+            "fetch",
+            sanitizeProviderFailureCode(result.failures[0].code),
+          ),
+          activation,
+        };
       return this.success(
         provider.providerId,
         "fetch",

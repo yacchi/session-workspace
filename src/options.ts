@@ -177,7 +177,10 @@ import {
 } from "./domain/ini-location";
 import { parseIni, type ParsedIni } from "./domain/ini";
 import { copyAllAsIni } from "./application/ini-copy-view";
-import { createManualProviderRefresh } from "./application/manual-provider-refresh";
+import {
+  createManualProviderRefresh,
+  manualConfigurationOf,
+} from "./application/manual-provider-refresh";
 import type { WorkflowGraph } from "./domain/configuration";
 import { ChromeStorageConfigurationRepository } from "./infrastructure/storage-repository";
 import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
@@ -1640,12 +1643,7 @@ const loadActiveConfiguration = async (): Promise<void> => {
     if (!result.ok) throw new Error("Active configuration unavailable.");
     iniEditor.value =
       (await manualIniStore.read()) ?? result.active?.rawIni ?? "";
-    let parsed: ParsedIni | null;
-    try {
-      parsed = parseIni(iniEditor.value, "tolerant");
-    } catch {
-      parsed = null;
-    }
+    const parsed = manualConfigurationOf(iniEditor.value);
     providerList.setManualConfiguration(parsed);
     settingsImport.setManualConfiguration(parsed);
   } catch {
@@ -1665,12 +1663,7 @@ const refreshManualProviders = createManualProviderRefresh({
 const refreshProvidersFromManualConfiguration = async (
   rawIni: string,
 ): Promise<void> => {
-  let parsed: ParsedIni | null;
-  try {
-    parsed = parseIni(rawIni, "tolerant");
-  } catch {
-    parsed = null;
-  }
+  const parsed = manualConfigurationOf(rawIni);
   providerList.setManualConfiguration(parsed);
   settingsImport.setManualConfiguration(parsed);
   await refreshManualProviders(parsed);

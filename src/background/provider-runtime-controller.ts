@@ -1589,7 +1589,8 @@ export class ProviderRuntimeController {
       ? "OPERATION_OK"
       : (result.status.failureCode ?? result.status.phase.toUpperCase());
     const activation = result.ok ? null : result.activation;
-    if (result.ok) await this.activationDiagnosticsRepository.clear();
+    if (result.ok || (activation !== null && activation.ok))
+      await this.activationDiagnosticsRepository.clear();
     else if (activation !== null && !activation.ok)
       await this.activationDiagnosticsRepository.write(
         capDiagnostics(activation.diagnostics),

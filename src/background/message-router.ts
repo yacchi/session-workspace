@@ -117,6 +117,7 @@ import {
   type SwitchRoleContentDiagnosticResponse,
   type ConsoleObservationResult,
   type ElevationResponse,
+  type Response as ConfigurationResponse,
   type SessionChooserDeadEndResponse,
   type SessionChooserOpenPopupResponse,
   type SessionDisplayLabelProjection,
@@ -3267,7 +3268,31 @@ export const registerMessageRouter = (
     const request = validateSessionWorkspaceRequest(message);
     if (!request) {
       const configurationRequest = validateRequest(message);
-      const execute = async () => {
+      const configurationSender = validateConfigurationSender(sender);
+      const execute = async (): Promise<ConfigurationResponse> => {
+        const manualIni = runtime.manualIni;
+        if (
+          configurationRequest?.type === "ACTIVATE_MANUAL_CONFIGURATION" &&
+          configurationSender !== null &&
+          manualIni &&
+          configurationRequest.payload.rawIni.trim() === ""
+        ) {
+          const requestId = configurationRequest.requestId;
+          const written = await manualIni.write("").then(
+            () => true,
+            () => false,
+          );
+          if (!written)
+            return {
+              protocolVersion: 1,
+              requestId,
+              ok: false,
+              diagnostics: [],
+              active: null,
+            };
+          await runtime.provider?.recompose().catch(() => undefined);
+          return { protocolVersion: 1, requestId, ok: true, active: null };
+        }
         const result = await routeRequest(
           service,
           message,
@@ -3285,7 +3310,6 @@ export const registerMessageRouter = (
         }
         return result;
       };
-      const configurationSender = validateConfigurationSender(sender);
       const response =
         configurationRequest?.type === "ACTIVATE_MANUAL_CONFIGURATION" &&
         configurationSender !== null

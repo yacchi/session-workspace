@@ -576,10 +576,17 @@ export const describeProviderLastFetch = (
       text: copy.lastFetchOk(when(summary.lastAttemptAt)),
       alert: false,
     };
-  const failed = copy.lastFetchFailed(
-    when(summary.lastAttemptAt),
-    summary.lastFailureCode ?? "PROVIDER_FAILED",
-  );
+  const code = summary.lastFailureCode ?? "PROVIDER_FAILED";
+  const at = when(summary.lastAttemptAt);
+  const failed = Object.hasOwn(copy.fetchFailureReasons, code)
+    ? copy.lastFetchFailedBecause(
+        at,
+        copy.fetchFailureReasons[
+          code as keyof ProviderCopy["fetchFailureReasons"]
+        ],
+        code,
+      )
+    : copy.lastFetchFailed(at, code);
   return {
     text:
       summary.lastSuccessAt === null

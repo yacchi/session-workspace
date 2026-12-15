@@ -249,6 +249,19 @@ export const providersCopyJa: ProvidersCopy = {
   lastFetchOk: (when: string) => `${when} に成功しました。`,
   lastFetchFailed: (when: string, code: string) =>
     `${when} に失敗しました (${code})。`,
+  lastFetchFailedBecause: (when: string, reason: string, code: string) =>
+    `${when} に失敗しました。${reason} (${code})。`,
+  fetchFailureReasons: {
+    STATUS_REJECTED:
+      "サーバーがエラーの状態を返しました。S3 なら、そのバケットとキーにオブジェクトがあるか確かめてください",
+    ACCESS_DENIED:
+      "アクセスが拒否されました。ロールがオブジェクトを読めるか（s3:GetObject）確かめてください。s3:ListBucket が無いと、オブジェクトが無いときも S3 はこう答えます",
+    CONTENT_TYPE_REJECTED:
+      "Content-Type がテキストとして読む種類（text/plain など）ではありません",
+    CONTENT_LENGTH_REJECTED:
+      "本文が大きすぎるか、圧縮されているか、宣言された長さと違います",
+    UTF8_REJECTED: "本文が UTF-8 のテキストではありません",
+  },
   lastFetchLastSuccess: (when: string) => `最後に成功したのは ${when} です。`,
   lastFetchLocal: "この記録はこのブラウザのものです（同期しません）。",
   loopback: "ローカルサービス URL",

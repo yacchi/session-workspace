@@ -237,6 +237,18 @@ export const providersCopyZhTW: ProvidersCopy = {
   lastFetchNever: "從未取得。",
   lastFetchOk: (when: string) => `${when} 成功。`,
   lastFetchFailed: (when: string, code: string) => `${when} 失敗（${code}）。`,
+  lastFetchFailedBecause: (when: string, reason: string, code: string) =>
+    `${when} 失敗：${reason}（${code}）。`,
+  fetchFailureReasons: {
+    STATUS_REJECTED:
+      "伺服器回傳了錯誤狀態；如果是 S3，請確認該儲存貯體與金鑰下存在物件",
+    ACCESS_DENIED:
+      "存取被拒絕；請確認該角色可以讀取物件（s3:GetObject）。沒有 s3:ListBucket 時，物件不存在 S3 也會這樣回答",
+    CONTENT_TYPE_REJECTED:
+      "Content-Type 不是可作為文字讀取的類型（例如 text/plain）",
+    CONTENT_LENGTH_REJECTED: "本文過大、已被壓縮，或與宣告的長度不符",
+    UTF8_REJECTED: "本文不是 UTF-8 文字",
+  },
   lastFetchLastSuccess: (when: string) => `上次成功於 ${when}。`,
   lastFetchLocal: "僅記錄於此瀏覽器，不會同步。",
   loopback: "本機服務 URL",

@@ -241,6 +241,18 @@ export const providersCopyZhCN: ProvidersCopy = {
   lastFetchNever: "尚未获取。",
   lastFetchOk: (when: string) => `${when} 成功。`,
   lastFetchFailed: (when: string, code: string) => `${when} 失败（${code}）。`,
+  lastFetchFailedBecause: (when: string, reason: string, code: string) =>
+    `${when} 失败：${reason}（${code}）。`,
+  fetchFailureReasons: {
+    STATUS_REJECTED:
+      "服务器返回了错误状态；如果是 S3，请确认该存储桶和键下存在对象",
+    ACCESS_DENIED:
+      "访问被拒绝；请确认该角色可以读取对象（s3:GetObject）。没有 s3:ListBucket 时，对象不存在 S3 也会这样回答",
+    CONTENT_TYPE_REJECTED:
+      "Content-Type 不是可作为文本读取的类型（例如 text/plain）",
+    CONTENT_LENGTH_REJECTED: "正文过大、已被压缩，或与声明的长度不符",
+    UTF8_REJECTED: "正文不是 UTF-8 文本",
+  },
   lastFetchLastSuccess: (when: string) => `上次成功时间：${when}。`,
   lastFetchLocal: "此记录仅保存在本浏览器中，不会同步。",
   loopback: "本地服务 URL",

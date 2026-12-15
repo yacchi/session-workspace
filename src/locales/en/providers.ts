@@ -226,6 +226,19 @@ export const providersCopyEn = {
   lastFetchNever: "Never fetched.",
   lastFetchOk: (when: string) => `Succeeded ${when}.`,
   lastFetchFailed: (when: string, code: string) => `Failed ${when} (${code}).`,
+  lastFetchFailedBecause: (when: string, reason: string, code: string) =>
+    `Failed ${when}: ${reason} (${code}).`,
+  fetchFailureReasons: {
+    STATUS_REJECTED:
+      "the server answered with an error status; for S3, check that an object exists at that bucket and key",
+    ACCESS_DENIED:
+      "access was denied; check that the role may read the object (s3:GetObject). Without s3:ListBucket, S3 also answers this way for a missing object",
+    CONTENT_TYPE_REJECTED:
+      "the Content-Type is not one that is read as text (for example text/plain)",
+    CONTENT_LENGTH_REJECTED:
+      "the body is too large, compressed, or not the length it declared",
+    UTF8_REJECTED: "the body is not UTF-8 text",
+  },
   lastFetchLastSuccess: (when: string) => `Last succeeded ${when}.`,
   lastFetchLocal: "Recorded on this browser only; it is not synced.",
   loopback: "Local service URL",

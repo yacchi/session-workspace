@@ -251,6 +251,19 @@ export const providersCopyKo: ProvidersCopy = {
   lastFetchOk: (when: string) => `${when}에 성공했습니다.`,
   lastFetchFailed: (when: string, code: string) =>
     `${when}에 실패했습니다(${code}).`,
+  lastFetchFailedBecause: (when: string, reason: string, code: string) =>
+    `${when}에 실패했습니다. ${reason}(${code}).`,
+  fetchFailureReasons: {
+    STATUS_REJECTED:
+      "서버가 오류 상태로 응답했습니다. S3라면 해당 버킷과 키에 객체가 있는지 확인하세요",
+    ACCESS_DENIED:
+      "접근이 거부되었습니다. 역할이 객체를 읽을 수 있는지(s3:GetObject) 확인하세요. s3:ListBucket이 없으면 객체가 없을 때도 S3는 이렇게 응답합니다",
+    CONTENT_TYPE_REJECTED:
+      "Content-Type이 텍스트로 읽는 형식(예: text/plain)이 아닙니다",
+    CONTENT_LENGTH_REJECTED:
+      "본문이 너무 크거나, 압축되어 있거나, 선언된 길이와 다릅니다",
+    UTF8_REJECTED: "본문이 UTF-8 텍스트가 아닙니다",
+  },
   lastFetchLastSuccess: (when: string) => `${when}에 마지막으로 성공했습니다.`,
   lastFetchLocal: "이 브라우저에만 기록되며 동기화되지 않습니다.",
   loopback: "로컬 서비스 URL",

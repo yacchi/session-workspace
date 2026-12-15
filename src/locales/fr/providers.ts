@@ -255,6 +255,19 @@ export const providersCopyFr: ProvidersCopy = {
   lastFetchNever: "Jamais récupéré.",
   lastFetchOk: (when: string) => `Récupération réussie ${when}.`,
   lastFetchFailed: (when: string, code: string) => `Échec ${when} (${code}).`,
+  lastFetchFailedBecause: (when: string, reason: string, code: string) =>
+    `Échec ${when} : ${reason} (${code}).`,
+  fetchFailureReasons: {
+    STATUS_REJECTED:
+      "le serveur a répondu avec un statut d'erreur ; pour S3, vérifiez qu'un objet existe pour ce bucket et cette clé",
+    ACCESS_DENIED:
+      "l'accès a été refusé ; vérifiez que le rôle peut lire l'objet (s3:GetObject). Sans s3:ListBucket, S3 répond aussi ainsi pour un objet absent",
+    CONTENT_TYPE_REJECTED:
+      "le Content-Type n'est pas de ceux qui sont lus comme du texte (par exemple text/plain)",
+    CONTENT_LENGTH_REJECTED:
+      "le corps est trop volumineux, compressé ou n'a pas la longueur annoncée",
+    UTF8_REJECTED: "le corps n'est pas du texte UTF-8",
+  },
   lastFetchLastSuccess: (when: string) => `Dernière réussite ${when}.`,
   lastFetchLocal:
     "Enregistrée sur ce navigateur uniquement ; elle n'est pas synchronisée.",

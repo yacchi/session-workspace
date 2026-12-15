@@ -48,6 +48,7 @@ const allowedContentTypes = new Set([
   "text/x-ini",
   "application/x-ini",
   "application/octet-stream",
+  "binary/octet-stream",
   "application/json",
 ]);
 

@@ -257,6 +257,19 @@ export const providersCopyDe: ProvidersCopy = {
   lastFetchOk: (when: string) => `Erfolgreich ${when}.`,
   lastFetchFailed: (when: string, code: string) =>
     `Fehlgeschlagen ${when} (${code}).`,
+  lastFetchFailedBecause: (when: string, reason: string, code: string) =>
+    `Fehlgeschlagen ${when}: ${reason} (${code}).`,
+  fetchFailureReasons: {
+    STATUS_REJECTED:
+      "der Server hat mit einem Fehlerstatus geantwortet; prüfen Sie bei S3, ob unter diesem Bucket und Schlüssel ein Objekt existiert",
+    ACCESS_DENIED:
+      "der Zugriff wurde verweigert; prüfen Sie, ob die Rolle das Objekt lesen darf (s3:GetObject). Ohne s3:ListBucket antwortet S3 auch bei einem fehlenden Objekt so",
+    CONTENT_TYPE_REJECTED:
+      "der Content-Type ist keiner, der als Text gelesen wird (zum Beispiel text/plain)",
+    CONTENT_LENGTH_REJECTED:
+      "der Inhalt ist zu groß, komprimiert oder nicht so lang wie angegeben",
+    UTF8_REJECTED: "der Inhalt ist kein UTF-8-Text",
+  },
   lastFetchLastSuccess: (when: string) => `Zuletzt erfolgreich ${when}.`,
   lastFetchLocal:
     "Diese Aufzeichnung gilt nur für diesen Browser; sie wird nicht synchronisiert.",

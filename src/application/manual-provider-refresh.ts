@@ -1,4 +1,4 @@
-import type { ParsedIni } from "../domain/ini";
+import { parseIni, type ParsedIni } from "../domain/ini";
 import type {
   ProviderEntry,
   ProviderIntegrationSettings,
@@ -16,6 +16,16 @@ export interface ManualProviderRefreshPorts {
   ) => Promise<ProviderIntegrationSettings | null>;
   adopt: (settings: ProviderIntegrationSettings) => void;
 }
+
+export const manualConfigurationOf = (rawIni: string): ParsedIni | null => {
+  if (rawIni.trim() === "")
+    return { profiles: [], sections: [], diagnostics: [] };
+  try {
+    return parseIni(rawIni, "tolerant");
+  } catch {
+    return null;
+  }
+};
 
 export const createManualProviderRefresh = (
   ports: ManualProviderRefreshPorts,
