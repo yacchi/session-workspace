@@ -6,7 +6,9 @@ export const organizationCopyKo: OrganizationCopy = {
   intro:
     "조직의 관리자가 배포하는 설정입니다. 이 기능이 실험적인 동안에는 무료입니다.",
   notSetUp:
-    "설정되지 않았습니다. 관리자가 설정 링크를 보내거나 브라우저 정책으로 설정할 수 있습니다.",
+    "설정되지 않았습니다. 관리자가 보낸 설정 코드를 붙여 넣거나 브라우저 정책으로 설정하세요.",
+  setupCodeLabel: "설정 코드",
+  setupCodeContinue: "계속",
   fromSetup: (accountId: string, startUrl: string) =>
     `계정 ${accountId}에서 ${startUrl} 경로로 읽음`,
   fromPolicy: "브라우저 정책에서 가져옴",

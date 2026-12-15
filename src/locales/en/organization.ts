@@ -4,7 +4,9 @@ export const organizationCopyEn = {
   intro:
     "Settings that your organization's administrator distributes. Free while the feature is experimental.",
   notSetUp:
-    "Not set up. Your administrator can send you a setup link, or set this through your browser's policy.",
+    "Not set up. Paste the setup code your administrator sent you, or set this through your browser's policy.",
+  setupCodeLabel: "Setup code",
+  setupCodeContinue: "Continue",
   fromSetup: (accountId: string, startUrl: string) =>
     `From account ${accountId}, read through ${startUrl}`,
   fromPolicy: "From your browser's policy",

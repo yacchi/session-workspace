@@ -86,22 +86,26 @@ const makeSend = () =>
 const mount = (
   send = makeSend(),
   onOpenScript = vi.fn<(source: string) => void>(),
+  onOpenSetup = vi.fn<(payload: string) => void>(),
 ): {
   section: OrganizationSettingsSection;
   root: FakeElement;
   send: ReturnType<typeof makeSend>;
   onOpenScript: ReturnType<typeof vi.fn<(source: string) => void>>;
+  onOpenSetup: ReturnType<typeof vi.fn<(payload: string) => void>>;
 } => {
   const section = createOrganizationSettingsSection({
     locale: "en",
     send,
     onOpenScript,
+    onOpenSetup,
   });
   return {
     section,
     root: section.element as unknown as FakeElement,
     send,
     onOpenScript,
+    onOpenSetup,
   };
 };
 
@@ -151,6 +155,44 @@ describe("the options page's Organization section", () => {
       copy.notSetUp,
     );
     expect(visible(byId(root, "organization-details"))).toBe(false);
+  });
+
+  it("opens the setup page with the pasted code and rejects a bad one inline", () => {
+    const { section, root, send, onOpenSetup } = mount();
+    section.show({
+      record: EMPTY_ORGANIZATION_RECORD,
+      now: NOW,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+    const field = byId(root, "organization-setup-code-input");
+    const error = byId(root, "organization-setup-code-error");
+    expect(visible(byId(root, "organization-setup-code"))).toBe(true);
+
+    field.value = "not a code";
+    byId(root, "organization-setup-code-continue").dispatch("click");
+    expect(onOpenSetup).not.toHaveBeenCalled();
+    expect(visible(error)).toBe(true);
+    expect(error.textContent).toBe(copy.setup.invalid);
+
+    const code =
+      "v=1&sso_start_url=https%3A%2F%2Fexample.awsapps.com%2Fstart&sso_region=us-east-1&sso_account_id=210987654321&sso_role_name=ConfigReader";
+    field.value = ` #${code} `;
+    byId(root, "organization-setup-code-continue").dispatch("click");
+    expect(onOpenSetup).toHaveBeenCalledExactlyOnceWith(code);
+    expect(visible(error)).toBe(false);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("hides the setup code field once an organization is set up", () => {
+    const { section, root } = mount();
+    section.show({
+      record: awaitingRecord,
+      now: NOW,
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+    expect(visible(byId(root, "organization-setup-code"))).toBe(false);
   });
 
   it("shows the setup source with no status while the setup is not read yet", () => {

@@ -6,7 +6,9 @@ export const organizationCopyDe: OrganizationCopy = {
   intro:
     "Einstellungen, die der Administrator Ihrer Organisation verteilt. Kostenlos, solange die Funktion experimentell ist.",
   notSetUp:
-    "Nicht eingerichtet. Ihr Administrator kann Ihnen einen Einrichtungslink senden oder dies über die Browser-Richtlinie festlegen.",
+    "Nicht eingerichtet. Fügen Sie den Einrichtungscode ein, den Ihr Administrator Ihnen gesendet hat, oder legen Sie dies über die Browser-Richtlinie fest.",
+  setupCodeLabel: "Einrichtungscode",
+  setupCodeContinue: "Weiter",
   fromSetup: (accountId: string, startUrl: string) =>
     `Aus Konto ${accountId}, gelesen über ${startUrl}`,
   fromPolicy: "Aus der Browser-Richtlinie",

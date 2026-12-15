@@ -4,7 +4,9 @@ export const organizationCopyZhTW: OrganizationCopy = {
   title: "組織",
   experimental: "實驗性",
   intro: "由組織管理員發布的設定。功能處於實驗性階段期間免費。",
-  notSetUp: "尚未設定。管理員可以傳送設定連結給您，或透過瀏覽器政策設定。",
+  notSetUp: "尚未設定。請貼上管理員傳給您的設定代碼，或透過瀏覽器政策設定。",
+  setupCodeLabel: "設定代碼",
+  setupCodeContinue: "繼續",
   fromSetup: (accountId: string, startUrl: string) =>
     `來自帳戶 ${accountId}，透過 ${startUrl} 讀取`,
   fromPolicy: "來自瀏覽器政策",

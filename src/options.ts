@@ -380,6 +380,11 @@ const organizationSection = createOrganizationSettingsSection({
     renderScriptSaveable();
     shell.select("script");
   },
+  onOpenSetup: (payload) => {
+    void chrome.tabs.create({
+      url: `${chrome.runtime.getURL("setup.html")}#${payload}`,
+    });
+  },
 });
 shell.panelOf("organization").append(organizationSection.element);
 

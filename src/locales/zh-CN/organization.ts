@@ -4,7 +4,10 @@ export const organizationCopyZhCN: OrganizationCopy = {
   title: "组织",
   experimental: "实验性",
   intro: "由组织管理员分发的设置。功能处于实验性阶段期间免费。",
-  notSetUp: "尚未设置。管理员可以向您发送设置链接，或通过浏览器策略进行设置。",
+  notSetUp:
+    "尚未设置。请粘贴管理员发给您的设置代码，或通过浏览器策略进行设置。",
+  setupCodeLabel: "设置代码",
+  setupCodeContinue: "继续",
   fromSetup: (accountId: string, startUrl: string) =>
     `来自账户 ${accountId}，通过 ${startUrl} 读取`,
   fromPolicy: "来自浏览器策略",

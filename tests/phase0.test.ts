@@ -53,10 +53,6 @@ describe("Extension baseline invariants with active Phase 1 surfaces", () => {
         resources: ["identity-center-callback.html"],
         matches: ["https://*.app.aws/*", "https://*.awsapps.com/*"],
       },
-      {
-        resources: ["setup.html"],
-        matches: ["https://yacchi.github.io/*"],
-      },
     ]);
     // THE SIGN-IN HOST IS A WILDCARD, and that was a decision rather than a
     // convenience. AWS serves its session chooser from the REGIONAL sign-in

@@ -9,6 +9,7 @@ import type {
   OrganizationResponse,
 } from "../shared/organization-messages";
 import type { OrganizationCopy } from "../locales/en/organization";
+import { parseSetupCode } from "../domain/setup-code";
 import { organizationCopy } from "./organization-copy";
 import {
   createOrganizationReviewView,
@@ -54,6 +55,7 @@ export const createOrganizationSettingsSection = (options: {
   locale: Locale;
   send: (request: OrganizationRequest) => Promise<OrganizationResponse | null>;
   onOpenScript: (source: string) => void;
+  onOpenSetup: (payload: string) => void;
 }): OrganizationSettingsSection => {
   let locale = options.locale;
   let input: SectionInput | null = null;
@@ -74,6 +76,22 @@ export const createOrganizationSettingsSection = (options: {
   const intro = element("p");
   intro.className = "options-intro";
   const notSetUp = element("p", "organization-not-set-up");
+  const setupForm = element("div", "organization-setup-code");
+  const setupCodeLabel = element("label", "organization-setup-code-label");
+  const setupCodeInput = element("input", "organization-setup-code-input");
+  setupCodeInput.type = "text";
+  setupCodeInput.autocomplete = "off";
+  setupCodeLabel.htmlFor = setupCodeInput.id;
+  const setupCodeContinue = button("organization-setup-code-continue");
+  const setupCodeError = element("p", "organization-setup-code-error");
+  setupCodeError.setAttribute("role", "alert");
+  setupForm.append(
+    setupCodeLabel,
+    setupCodeInput,
+    setupCodeContinue,
+    setupCodeError,
+  );
+  let setupCodeFailure: "SETUP_LINK_INVALID" | "SETUP_LINK_NEWER" | null = null;
 
   const details = element("div", "organization-details");
   const source = element("p", "organization-source");
@@ -104,7 +122,7 @@ export const createOrganizationSettingsSection = (options: {
     error,
   );
 
-  section.append(title, intro, notSetUp, details);
+  section.append(title, intro, notSetUp, setupForm, details);
 
   const setText = (node: HTMLElement, text: string | null): void => {
     node.hidden = text === null;
@@ -217,8 +235,20 @@ export const createOrganizationSettingsSection = (options: {
     error.hidden = !failed;
     error.textContent = failed ? copy.status.unreadable : "";
 
+    setupCodeLabel.textContent = copy.setupCodeLabel;
+    setupCodeContinue.textContent = copy.setupCodeContinue;
+    setText(
+      setupCodeError,
+      setupCodeFailure === null
+        ? null
+        : setupCodeFailure === "SETUP_LINK_NEWER"
+          ? copy.setup.newer
+          : copy.setup.invalid,
+    );
+
     if (input === null) {
       notSetUp.hidden = true;
+      setupForm.hidden = true;
       details.hidden = true;
       review.clear();
       return;
@@ -228,11 +258,13 @@ export const createOrganizationSettingsSection = (options: {
     if (record.source === null && record.setup === null) {
       notSetUp.hidden = false;
       notSetUp.textContent = copy.notSetUp;
+      setupForm.hidden = false;
       details.hidden = true;
       review.clear();
       return;
     }
     notSetUp.hidden = true;
+    setupForm.hidden = true;
     details.hidden = false;
     renderDetails(current, copy);
   };
@@ -279,6 +311,12 @@ export const createOrganizationSettingsSection = (options: {
       type: "ORGANIZATION_APPROVE",
       payload: { checkedAt: current.record.checkedAt },
     });
+  });
+  setupCodeContinue.addEventListener("click", () => {
+    const parsed = parseSetupCode(setupCodeInput.value);
+    setupCodeFailure = parsed.ok ? null : parsed.code;
+    render();
+    if (parsed.ok) options.onOpenSetup(parsed.payload);
   });
   openScript.addEventListener("click", () => {
     const script = input?.record.document?.script;

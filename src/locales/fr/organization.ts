@@ -6,7 +6,9 @@ export const organizationCopyFr: OrganizationCopy = {
   intro:
     "Paramètres que l'administrateur de votre organisation diffuse. Gratuit tant que la fonctionnalité est expérimentale.",
   notSetUp:
-    "Non configuré. Votre administrateur peut vous envoyer un lien de configuration ou définir ceci par la politique de votre navigateur.",
+    "Non configuré. Collez le code de configuration envoyé par votre administrateur ou définissez-le par la politique de votre navigateur.",
+  setupCodeLabel: "Code de configuration",
+  setupCodeContinue: "Continuer",
   fromSetup: (accountId: string, startUrl: string) =>
     `Depuis le compte ${accountId}, lu via ${startUrl}`,
   fromPolicy: "Depuis la politique de votre navigateur",

@@ -6,7 +6,9 @@ export const organizationCopyPtBR: OrganizationCopy = {
   intro:
     "Configurações que o administrador da sua organização distribui. Gratuito enquanto o recurso for experimental.",
   notSetUp:
-    "Não configurado. Seu administrador pode enviar um link de configuração ou definir isto pela política do seu navegador.",
+    "Não configurado. Cole o código de configuração que seu administrador enviou ou defina isto pela política do seu navegador.",
+  setupCodeLabel: "Código de configuração",
+  setupCodeContinue: "Continuar",
   fromSetup: (accountId: string, startUrl: string) =>
     `Da conta ${accountId}, lido por meio de ${startUrl}`,
   fromPolicy: "Da política do seu navegador",

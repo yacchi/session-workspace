@@ -5,7 +5,9 @@ export const organizationCopyJa: OrganizationCopy = {
   experimental: "実験的",
   intro: "組織の管理者が配布する設定です。この機能が実験的な間は無料です。",
   notSetUp:
-    "設定されていません。管理者から設定リンクを受け取るか、ブラウザーのポリシーで設定してもらってください。",
+    "設定されていません。管理者から受け取った初期設定のコードを貼り付けるか、ブラウザーのポリシーで設定してもらってください。",
+  setupCodeLabel: "初期設定のコード",
+  setupCodeContinue: "続ける",
   fromSetup: (accountId: string, startUrl: string) =>
     `アカウント ${accountId} から、${startUrl} を通して読み取ります`,
   fromPolicy: "ブラウザーのポリシーから",

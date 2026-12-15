@@ -6,7 +6,9 @@ export const organizationCopyEs: OrganizationCopy = {
   intro:
     "Ajustes que distribuye el administrador de tu organización. Gratis mientras la función sea experimental.",
   notSetUp:
-    "Sin configurar. Tu administrador puede enviarte un enlace de configuración o establecer esto mediante la política del navegador.",
+    "Sin configurar. Pega el código de configuración que te envió tu administrador o establécelo mediante la política del navegador.",
+  setupCodeLabel: "Código de configuración",
+  setupCodeContinue: "Continuar",
   fromSetup: (accountId: string, startUrl: string) =>
     `Desde la cuenta ${accountId}, leída a través de ${startUrl}`,
   fromPolicy: "Desde la política del navegador",

@@ -60,10 +60,6 @@
     {
       "resources": ["identity-center-callback.html"],
       "matches": ["https://*.app.aws/*", "https://*.awsapps.com/*"]
-    },
-    {
-      "resources": ["setup.html"],
-      "matches": ["https://yacchi.github.io/*"]
     }
   ],
   "content_scripts": [

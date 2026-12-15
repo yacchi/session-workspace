@@ -245,10 +245,10 @@ The AI never adopts adding a provider, deleting a provider or changing where a p
 
 Organization settings are free and experimental. An administrator can hand out one settings document in two ways.
 
-- **Setup link.** The administrator sends a link such as `https://yacchi.github.io/session-workspace/setup#v=1&sso_start_url=https%3A%2F%2Fexample.awsapps.com%2Fstart&sso_region=us-east-1&sso_account_id=111122223333&sso_role_name=ConfigReader`, which names the bucket `session-workspace-111122223333-us-east-1-an`. Opening it changes nothing. The setup page shows the start URL, the region, the settings account and role, and the bucket, and asks you to approve before it registers the IAM Identity Center provider and connects.
+- **Setup code.** The administrator sends a code such as `v=1&sso_start_url=https%3A%2F%2Fexample.awsapps.com%2Fstart&sso_region=us-east-1&sso_account_id=111122223333&sso_role_name=ConfigReader`, which names the bucket `session-workspace-111122223333-us-east-1-an`. You paste it into the Organization section of the settings page and choose Continue, which only opens the extension's setup page. Nothing is stored until you approve. The setup page shows the start URL, the region, the settings account and role, and the bucket, and asks you to approve before it registers the IAM Identity Center provider and connects.
 - **Browser policy.** The document is set through `chrome.storage.managed`, in the property `organizationDocument` as JSON text. It needs no certificate, because the policy itself is the administrator's authority.
 
-With a setup link:
+With a setup code:
 
 - After you sign in, the extension reads the organization's files only with the credentials of the account and role assigned to you, and only from the bucket owned by that account (the expected bucket owner is sent). If the role is not assigned to you, nothing is read.
 - A signed certificate must verify before the settings are shown.
@@ -285,9 +285,7 @@ The manifest declares these broadly, but the extension asks Chrome for only the 
 |                             | `https://oidc.<region>.amazonaws.com/*` and `https://portal.sso.<region>.amazonaws.com/*` | When you connect with the OIDC method                                             |
 | `https://*.app.aws/*`       | `https://<instance>.portal.<region>.app.aws/*`                                            | When you connect with the portal session method                                   |
 | `http://127.0.0.1/*`        | `http://127.0.0.1/*`                                                                      | Catching the OIDC sign-in redirect, and the native local service                  |
-|                             | `https://session-workspace-<account>-<region>-an.s3.<region>.amazonaws.com/*`             | When you approve a setup link (the bucket of the organization's settings account) |
-
-`setup.html` is web-accessible only to `https://yacchi.github.io`, which is where the setup link opens it from.
+|                             | `https://session-workspace-<account>-<region>-an.s3.<region>.amazonaws.com/*`             | When you approve a setup code (the bucket of the organization's settings account) |
 
 ### Seeing and narrowing what is granted
 
