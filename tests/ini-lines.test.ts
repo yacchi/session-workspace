@@ -299,7 +299,10 @@ describe("scanIniLines", () => {
         ]),
       ];
       return Object.fromEntries(
-        entries.map(([identity, keys]) => [identity, [...keys].sort()]),
+        entries.map(([identity, keys]) => [
+          identity,
+          [...new Set(keys)].sort(),
+        ]),
       );
     };
 
