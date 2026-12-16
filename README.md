@@ -35,7 +35,7 @@ In the extension's provider settings, choose **IAM Identity Center** as the **Ki
 - **S3 URL (s3://bucket/key)**: used only with **S3 object**. The object containing the role-profile configuration, as `s3://<bucket>/<key>` or `https://<bucket>.s3.<region>.amazonaws.com/<key>`.
 - **Bucket region**: used only with **S3 object**. The region the bucket is in. It starts as the sso-session's `sso_region`. With the `https://` form, the region in the URL is used. If you save with the wrong region, the extension tells you where the bucket is and does not save. A region that cannot be confirmed is not saved either.
 - **Profile to read as**: used only with **S3 object**. The name of a `[profile …]` in the manual configuration; the object is read as that profile. A role that is not a permission set is reachable through the chain that profile describes. With **S3 object** chosen it is required, unless an older setting already names an account and role directly; picking a profile replaces that setting.
-- **Tags**: tags given to every profile from this provider (comma-separated, same rules as in [Tags](#tags)). Not available for AWS projects. Locked when the provider's sso-session declares `sws_tags`.
+- **Tags**: tags given to every profile from this provider (comma-separated, same rules as in [Tags](#tags)). Not available for AWS projects. Locked when the provider's sso-session declares `sws_tags`, unless the provider can write back to that section (see [Declaring a provider in the manual configuration](#declaring-a-provider-in-the-manual-configuration)).
 
 In the provider's details the start URL is a link; it opens the AWS access portal in a new tab.
 
@@ -67,7 +67,7 @@ A session that declares any key from this section (`sws_sources`, `sws_tags` or 
 
 The waiting row is not stored: it goes away when its `[sso-session …]` section is removed from the manual configuration. Once connected, the provider follows the manual configuration like any provider added from an sso-session.
 
-A provider with a Tags value declared in the manual configuration shows its Tags field locked, with the declared tags. `sws_tags` present but empty removes the tags set in the editor; when `sws_tags` is absent, the tags set in the editor are kept.
+A provider linked to the `[sso-session …]` of the same name is not locked while the manual configuration is enabled and readable and that section can be rewritten. Saving it writes `sso_start_url`, `sso_region`, `sws_sources`, the `sws_s3_` keys and `sws_tags` back into that section and leaves every other line as it was. A change the section cannot hold is refused and nothing is saved. Otherwise, a provider with a Tags value declared in the manual configuration shows its Tags field locked, with the declared tags. `sws_tags` present but empty removes the tags set in the editor; when `sws_tags` is absent, the tags set in the editor are kept.
 
 ```ini
 [sso-session example]
@@ -102,7 +102,7 @@ In all three cases the key is not used partly filled, nothing is fetched, and th
 
 #### Copying providers as INI
 
-**Copy as INI** in a provider's details writes that provider as an `[sso-session …]` with the keys above. The copy writes `sws_sources = s3` only for a provider that reads S3 alone, and writes `sws_tags` when the provider has tags, joined with `,`. **Copy all as INI** in the manual configuration writes providers, tag rules and settings together (see [Tags](#tags)). Pasting applies nothing by itself.
+**Copy as INI** in a provider's details writes that provider as an `[sso-session …]` with the keys above. The copy writes `sws_sources = s3` only for a provider that reads S3 alone, and writes `sws_tags` when the provider has tags, joined with `,`. **Copy all as INI** in the manual configuration writes providers, tag rules and settings together (see [Tags](#tags)). Paste it into the manual configuration and activate it. Tag rules and settings apply when you activate it; a new provider waits until you press **Connect**.
 
 INI cannot carry:
 
@@ -263,7 +263,25 @@ Keys of the `[sws-settings]` section:
 
 The sort order of the profile list and the effective columns are not shared.
 
-Pasting the manual configuration applies nothing. The manual configuration lists how its tag rules and settings differ from the current ones, and writes them only when you press **Import**. A tag rule that would go past the 32-rule limit is skipped too. A section or key that cannot be read is listed as a problem, and the other items still import.
+#### Keeping tag rules and settings in sync
+
+A tag rule is linked to the `[sws-tag <tag>]` section of the same tag in the manual configuration; the tag name is compared without regard to case. A setting is linked when its key is written in `[sws-settings]`. A section or key whose value cannot be read is still linked.
+
+The settings page takes the values of linked tag rules and settings from the manual configuration, without asking:
+
+- when the manual configuration is activated;
+- when the settings page opens;
+- when the manual configuration is saved on another device while the settings page is open.
+
+When a rule or setting is first linked, the value in the manual configuration wins. A `[sws-tag …]` section for a tag that has no rule adds one at the end of the list, up to 32 rules; the page says how many were not added. The order of the tag rules is not synced.
+
+Changing a linked tag rule or setting on the settings page rewrites only its lines in that section of the manual configuration; every other line and comment stays as it was. Remembering the same-account choice in the popup does the same. Deleting a linked tag rule also removes its `[sws-tag …]` section. A change the section cannot hold is refused: nothing is saved, and the page says why. If the setting is saved but the manual configuration cannot be updated, the page says so.
+
+Nothing is ever added to the manual configuration: tag rules and settings it does not have stay on the settings page only. To add them, use **Copy as INI** or **Copy all as INI** and paste the text. Removing a section or key from the manual configuration keeps the tag rule or setting, no longer linked.
+
+A section or key that cannot be read is listed under the manual configuration, and the other sections and keys still apply. Each panel of the settings page says which of its items are linked.
+
+Without an enabled, readable manual configuration (nothing saved, blank, or not readable), nothing is synced.
 
 This text belongs in the manual configuration of this extension. In `~/.aws/config`, some tools and SDKs take the `[sws-…]` sections for profiles, or warn or fail on them. Among them are AWS Extend Switch Roles and the AWS SDK for Java.
 

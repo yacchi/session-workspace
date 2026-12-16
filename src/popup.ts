@@ -86,6 +86,8 @@ import {
 } from "./infrastructure/ui-settings-repository";
 import { applyTagRules } from "./domain/tag-rules";
 import { persistUiSettingsPatch } from "./application/ui-settings-writer";
+import { persistSettingsChange } from "./application/settings-change";
+import { ChromeStorageManualIniRepository } from "./infrastructure/manual-ini-repository";
 import {
   createThemeController,
   prefersDarkQuery,
@@ -581,7 +583,7 @@ async function runDirectSwitch(targetProfileName: string): Promise<void> {
       : await sameAccountDialog.ask();
   if (chosen === null) return;
   if (chosen.remember)
-    void persistUiSettingsPatch(uiSettingsStore, {
+    await persistSettingsChange(settingsWritePorts, {
       sameAccountEntry: chosen.move ? "replace" : "add",
     });
   void directSwitch.run(
@@ -640,6 +642,21 @@ const load = async (): Promise<void> => {
 };
 const syncStack = createSyncStack();
 const uiSettingsStore = new ChromeStorageUiSettingsRepository(syncStack.area);
+const manualIniStore = new ChromeStorageManualIniRepository(syncStack.area);
+const settingsWritePorts = {
+  store: uiSettingsStore,
+  appliedIni: () => manualIniStore.read(),
+  activate: (rawIni: string): Promise<boolean> =>
+    send({
+      protocolVersion: 1,
+      requestId: crypto.randomUUID(),
+      type: "ACTIVATE_MANUAL_CONFIGURATION",
+      payload: { rawIni },
+    }).then(
+      (answer) => answer.ok,
+      () => false,
+    ),
+};
 const scriptStore = new ChromeStorageScriptRepository(syncStack.area);
 const profileUsageStore = new ChromeStorageProfileUsageRepository();
 const viewHooks = createPopupViewHooks({

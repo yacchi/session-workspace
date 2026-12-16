@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { providerCopy } from "../src/application/provider-ui";
+import { settingLabel } from "../src/application/setting-item-text";
 import { AGENT_PORT_MIN } from "../src/application/script-agent-bridge";
 import type { OrganizationDocument } from "../src/domain/organization-document";
 import { ORGANIZATION_SETTINGS_OPEN } from "../src/domain/organization-gate";
@@ -37,6 +39,20 @@ const storageSeen = {
   >,
 };
 
+const messagesSeen = {
+  sent: [] as Array<Record<string, unknown>>,
+  localSets: [] as Array<Record<string, unknown>>,
+};
+
+const findById = (root: FakeElement, id: string): FakeElement | null => {
+  if (root.id === id) return root;
+  for (const child of root.children) {
+    const hit = findById(child as FakeElement, id);
+    if (hit) return hit;
+  }
+  return null;
+};
+
 const pick = (
   map: Record<string, unknown>,
   keys?: string | string[] | null,
@@ -58,19 +74,49 @@ const stub = (
   windows.created.length = 0;
   windows.focused.length = 0;
   storageSeen.listeners.length = 0;
+  messagesSeen.sent.length = 0;
+  messagesSeen.localSets.length = 0;
   Object.defineProperty(globalThis, "chrome", {
     configurable: true,
     value: {
       runtime: {
         id: "test-extension",
         getURL: (path: string) => `chrome-extension://test/${path}`,
-        sendMessage: async () => undefined,
+        sendMessage: async (
+          message: Record<string, unknown>,
+          callback?: (raw: unknown) => void,
+        ) => {
+          messagesSeen.sent.push(message);
+          if (typeof callback === "function") {
+            const configuration =
+              message.type === "GET_ACTIVE_CONFIGURATION" ||
+              message.type === "ACTIVATE_MANUAL_CONFIGURATION";
+            setTimeout(
+              () =>
+                callback(
+                  configuration
+                    ? {
+                        protocolVersion: 1,
+                        requestId: message.requestId,
+                        ok: true,
+                        active: null,
+                      }
+                    : undefined,
+                ),
+              0,
+            );
+          }
+          return undefined;
+        },
         onMessage: { addListener: () => undefined },
       },
       storage: {
         local: {
           get: async (keys?: string | string[] | null) => pick(local, keys),
-          set: async () => undefined,
+          set: async (items: Record<string, unknown>) => {
+            messagesSeen.localSets.push(items);
+            Object.assign(local, items);
+          },
           remove: async () => undefined,
           onChanged: { addListener: () => undefined },
         },
@@ -267,6 +313,73 @@ describe("what the options page builds", () => {
     expect((last as FakeElement | undefined)?.id).toBe(
       "options-session-details",
     );
+    expect(sessionPanel?.children.map((child) => child.id)).toContain(
+      "settings-ini-session",
+    );
+  }, 30_000);
+
+  it("pulls a saved settings section into the page when it opens", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(
+      main,
+      {},
+      {
+        "configuration.manualIni":
+          "[profile example]\nregion = us-east-1\n\n[sws-settings]\ntheme = dark\n",
+      },
+    );
+
+    await import("../src/options");
+
+    await vi.waitFor(() => {
+      expect(
+        messagesSeen.localSets.map((items) => items["settings.ui"]),
+      ).toContainEqual(expect.objectContaining({ theme: "dark" }));
+      const linked = findById(main, "settings-ini-appearance-linked");
+      expect(linked?.hidden).toBe(false);
+      expect(linked?.textContent).toBe(
+        providerCopy("en").iniSettingsLinked(settingLabel("en", "theme")),
+      );
+    });
+  }, 30_000);
+
+  it("writes an unchecked linked setting back to the manual configuration", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(
+      main,
+      {},
+      {
+        "configuration.manualIni":
+          "[profile example]\nregion = us-east-1\n\n[sws-settings]\nlifecycle_automation_enabled = true\n",
+      },
+    );
+
+    await import("../src/options");
+
+    const toggle = await vi.waitFor(() => {
+      const found = findById(main, "options-lifecycle-automation");
+      expect(found).not.toBeNull();
+      return found as FakeElement;
+    });
+    await vi.waitFor(() => {
+      expect(toggle.checked).toBe(true);
+    });
+    toggle.checked = false;
+    toggle.dispatch("change");
+
+    await vi.waitFor(() => {
+      expect(messagesSeen.sent).toContainEqual(
+        expect.objectContaining({
+          type: "ACTIVATE_MANUAL_CONFIGURATION",
+          payload: {
+            rawIni:
+              "[profile example]\nregion = us-east-1\n\n[sws-settings]\nlifecycle_automation_enabled = false\n",
+          },
+        }),
+      );
+    });
   }, 30_000);
 
   it("refreshes the effective table when the profile counts change while the page is open", async () => {

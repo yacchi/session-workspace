@@ -678,6 +678,89 @@ describe("the state report", () => {
     expect(resolved.providers).toBe(lines);
   });
 
+  it("collects the linked tags and keys without letting a failed read escape", async () => {
+    const { report } = await collect();
+    const input = {
+      local: area(local),
+      session: area(session),
+      product: report.product,
+      now: () => 1_000_000,
+      inspectStore: storeHolding(),
+    };
+    expect("iniLinks" in (await collectStateReport(input))).toBe(false);
+
+    const links = { tags: ["prod"], settings: ["theme"] };
+    const resolved = await collectStateReport({
+      ...input,
+      iniLinks: async () => links,
+    });
+    expect(resolved.iniLinks).toBe(links);
+
+    const unreadable = await collectStateReport({
+      ...input,
+      iniLinks: async () => null,
+    });
+    expect(unreadable.iniLinks).toBeNull();
+
+    const rejected = await collectStateReport({
+      ...input,
+      iniLinks: async () => {
+        throw new Error("unreachable");
+      },
+    });
+    expect(rejected.iniLinks).toBeNull();
+
+    const thrown = await collectStateReport({
+      ...input,
+      iniLinks: () => {
+        throw new Error("unreachable");
+      },
+    });
+    expect(thrown.iniLinks).toBeNull();
+  });
+
+  it("lists the linked tags and keys in the settings block", async () => {
+    const { report } = await collect();
+    const withLinks = renderStateReport({
+      ...report,
+      iniLinks: {
+        tags: ["prod", "dev"],
+        settings: ["theme", "console_header_tint"],
+      },
+    });
+    expect(withLinks).toContain(
+      "  linked tags prod,dev  settings theme,console_header_tint\n\nconfiguration",
+    );
+
+    const empty = renderStateReport({
+      ...report,
+      iniLinks: { tags: [], settings: [] },
+    });
+    expect(empty).toContain("  linked tags —  settings —");
+
+    const partial = renderStateReport({
+      ...report,
+      iniLinks: { tags: ["prod"], settings: [] },
+    });
+    expect(partial).toContain("  linked tags prod  settings —");
+
+    expect(renderStateReport({ ...report, iniLinks: null })).toContain(
+      "  linked —\n\nconfiguration",
+    );
+
+    const unreadableSettings = renderStateReport({
+      ...report,
+      settings: null,
+      iniLinks: null,
+    });
+    expect(unreadableSettings).toContain(
+      "settings\n  unreadable\n  linked —\n\nconfiguration",
+    );
+
+    const absent = renderStateReport(report);
+    expect(absent).not.toContain("  linked");
+  });
+
   it("does not render a provider secret", async () => {
     const { report } = await collect();
     const rendered = renderStateReport({

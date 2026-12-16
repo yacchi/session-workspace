@@ -78,6 +78,7 @@ export interface StateReport {
   } | null;
   providers: ReadonlyArray<ProviderReportLine> | null;
   organization?: OrganizationReport | null;
+  iniLinks?: { tags: readonly string[]; settings: readonly string[] } | null;
   tabs: {
     open: number;
     here: string | null;
@@ -229,6 +230,13 @@ export const renderStateReport = (report: StateReport): string => {
         }m\n  console ${settings.consoleEnhancements.join(",") || "—"}`
       : "  unreadable",
   );
+  if (report.iniLinks === null) out.push("  linked —");
+  else if (report.iniLinks !== undefined)
+    out.push(
+      `  linked tags ${report.iniLinks.tags.join(",") || "—"}  settings ${
+        report.iniLinks.settings.join(",") || "—"
+      }`,
+    );
   out.push("");
   const configuration = report.configuration;
   out.push("configuration");

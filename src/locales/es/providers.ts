@@ -175,7 +175,7 @@ export const providersCopyEs: ProvidersCopy = {
   copyAsIni: "Copiar como INI",
   copyAllAsIni: "Copiar todo como INI",
   iniCopied:
-    "Copiado como INI. Pégalo en la configuración manual y actívalo. Nada cambia hasta que pulses Conectar o Importar allí.",
+    "Copiado como INI. Pégalo en la configuración manual y actívalo. Las reglas de etiquetas y los ajustes se aplican al activarlo; un Provider nuevo espera hasta que pulses Conectar.",
   iniCopyFailed: "No se pudo escribir en el portapapeles.",
   iniNothingToCopy: "Nada de aquí se puede escribir como INI.",
   iniPasteCaution:
@@ -261,16 +261,20 @@ export const providersCopyEs: ProvidersCopy = {
     "Conectar pide acceso a su IAM Identity Center y a su bucket de S3, y después inicia sesión. No se guarda ni se obtiene nada hasta que lo permitas.",
   pendingHelpIdentityCenter:
     "Conectar pide acceso a su IAM Identity Center y después inicia sesión. No se guarda ni se obtiene nada hasta que lo permitas.",
-  settingsImportTitle:
-    "Reglas de etiquetas y ajustes en la configuración manual",
-  settingsImportIntro:
-    "La configuración manual tiene reglas de etiquetas o ajustes distintos de los tuyos. No cambia nada hasta que los importes.",
-  settingsImportChange: (label: string, before: string, after: string) =>
-    `${label}: ${before} → ${after}`,
-  settingsImportNone: "Sin definir",
-  settingsImportAction: "Importar",
-  settingsImportProblem: (where: string) =>
-    `${where} no se importa porque no se reconoce este nombre o este valor.`,
+  iniSettingsLinked: (items: string) =>
+    `Vinculado a [sws-settings] en la configuración manual: ${items}. Al cambiarlos aquí, también se actualiza la configuración manual.`,
+  iniTagRulesLinked: (tags: string) =>
+    `Vinculadas a secciones [sws-tag] de la configuración manual: ${tags}. Al cambiar o eliminar estas reglas aquí, también se actualiza la configuración manual.`,
+  iniSettingsWriteBackRefused: (section: string) =>
+    `Este cambio no se puede escribir en [${section}] de la configuración manual, así que no se guardó nada.`,
+  iniSettingsWriteBackFailed: (section: string) =>
+    `El cambio se guardó, pero no se pudo actualizar [${section}] en la configuración manual.`,
+  iniSettingsUpdated: (count: number) =>
+    `Se actualizaron ${count} regla(s) de etiquetas o ajuste(s) desde la configuración manual.`,
+  iniTagRulesFull: (count: number, max: number) =>
+    `No se añadieron ${count} regla(s) de etiquetas de la configuración manual porque ya hay ${max} reglas.`,
+  iniSettingsProblem: (where: string) =>
+    `${where} de la configuración manual no se usa porque no se reconoce este nombre o este valor.`,
   sessionRemaining: "Tiempo restante de la sesión",
   lastFetch: "Última obtención",
   lastFetchNever: "Nunca se ha obtenido.",

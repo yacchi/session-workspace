@@ -72,6 +72,7 @@ export const collectStateReport = async (input: {
   now: () => number;
   tabs?: () => Promise<StateReport["tabs"]>;
   providers?: () => Promise<StateReport["providers"]>;
+  iniLinks?: () => Promise<StateReport["iniLinks"]>;
   inspectStore: SessionStoreInspectionPort;
 }): Promise<StateReport> => {
   const empty: Record<string, unknown> = {};
@@ -91,6 +92,12 @@ export const collectStateReport = async (input: {
   const providers = await (input.providers?.() ?? Promise.resolve(null)).catch(
     () => null,
   );
+  const readIniLinks = input.iniLinks;
+  const iniLinks = readIniLinks
+    ? await Promise.resolve()
+        .then(() => readIniLinks())
+        .catch(() => null)
+    : undefined;
   const rawSettings = local[LOCAL_KEYS.settings];
   const active = local[LOCAL_KEYS.configuration] as
     | {
@@ -223,6 +230,7 @@ export const collectStateReport = async (input: {
         }
       : null,
     providers,
+    ...(input.iniLinks ? { iniLinks } : {}),
     ...(ORGANIZATION_SETTINGS_OPEN
       ? {
           organization: organizationReportOf(

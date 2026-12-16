@@ -177,7 +177,7 @@ export const providersCopyEn = {
   copyAsIni: "Copy as INI",
   copyAllAsIni: "Copy all as INI",
   iniCopied:
-    "Copied as INI. Paste it into the manual configuration and activate it. Nothing changes until you press Connect or Import there.",
+    "Copied as INI. Paste it into the manual configuration and activate it. Tag rules and settings apply when you activate it; a new provider waits until you press Connect.",
   iniCopyFailed: "Could not write to the clipboard.",
   iniNothingToCopy: "Nothing here can be written as INI.",
   iniPasteCaution:
@@ -239,15 +239,20 @@ export const providersCopyEn = {
     "Connect asks for access to its IAM Identity Center and S3 bucket, then signs in. Nothing is saved or fetched until you allow it.",
   pendingHelpIdentityCenter:
     "Connect asks for access to its IAM Identity Center, then signs in. Nothing is saved or fetched until you allow it.",
-  settingsImportTitle: "Tag rules and settings in the manual configuration",
-  settingsImportIntro:
-    "The manual configuration holds tag rules or settings that differ from yours. Nothing changes until you import them.",
-  settingsImportChange: (label: string, before: string, after: string) =>
-    `${label}: ${before} → ${after}`,
-  settingsImportNone: "Not set",
-  settingsImportAction: "Import",
-  settingsImportProblem: (where: string) =>
-    `${where} is not imported because this name or value is not recognized.`,
+  iniSettingsLinked: (items: string) =>
+    `Linked to [sws-settings] in the manual configuration: ${items}. Changing them here also updates the manual configuration.`,
+  iniTagRulesLinked: (tags: string) =>
+    `Linked to [sws-tag] sections in the manual configuration: ${tags}. Changing or deleting these rules here also updates the manual configuration.`,
+  iniSettingsWriteBackRefused: (section: string) =>
+    `This change cannot be written to [${section}] in the manual configuration, so nothing was saved.`,
+  iniSettingsWriteBackFailed: (section: string) =>
+    `The change was saved, but [${section}] in the manual configuration could not be updated.`,
+  iniSettingsUpdated: (count: number) =>
+    `Updated ${count} tag rule(s) or setting(s) from the manual configuration.`,
+  iniTagRulesFull: (count: number, max: number) =>
+    `${count} tag rule(s) in the manual configuration were not added because there are already ${max} rules.`,
+  iniSettingsProblem: (where: string) =>
+    `${where} in the manual configuration is not used because this name or value is not recognized.`,
   sessionRemaining: "Session remaining",
   lastFetch: "Last Fetch",
   lastFetchNever: "Never fetched.",

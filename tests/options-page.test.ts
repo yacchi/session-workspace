@@ -109,10 +109,8 @@ describe("Options page surface", () => {
     expect(options).toContain("options-manual-title");
 
     // Nothing of the moved form may survive in the popup: no editor, no
-    // activate action, no manual copy keys, and no INI-specific styling.
+    // manual copy keys, and no INI-specific styling.
     for (const id of movedFromPopupIds) expect(popup).not.toContain(`"${id}"`);
-    expect(popup).not.toContain("ACTIVATE_MANUAL_CONFIGURATION");
-    expect(popup).not.toMatch(/\bactivate\b/);
     expect(popup).not.toContain("manualConfiguration");
     expect(popup).not.toContain("iniPlaceholder");
     expect(read("src/application/popup-localization.ts")).not.toContain(

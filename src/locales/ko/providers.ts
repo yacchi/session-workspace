@@ -174,7 +174,7 @@ export const providersCopyKo: ProvidersCopy = {
   copyAsIni: "INI로 복사",
   copyAllAsIni: "모두 INI로 복사",
   iniCopied:
-    "INI로 복사했습니다. 수동 설정에 붙여넣어 활성화하세요. 거기서 연결 또는 가져오기를 누르기 전에는 아무것도 바뀌지 않습니다.",
+    "INI로 복사했습니다. 수동 설정에 붙여넣어 활성화하세요. 태그 규칙과 설정은 활성화할 때 반영되고, 새 Provider는 연결을 누를 때까지 기다립니다.",
   iniCopyFailed: "클립보드에 쓸 수 없습니다.",
   iniNothingToCopy: "INI로 쓸 수 있는 내용이 없습니다.",
   iniPasteCaution:
@@ -260,15 +260,20 @@ export const providersCopyKo: ProvidersCopy = {
     "연결하면 IAM Identity Center와 S3 버킷에 대한 접근 권한을 요청한 뒤 로그인합니다. 허용하기 전에는 아무것도 저장하거나 가져오지 않습니다.",
   pendingHelpIdentityCenter:
     "연결하면 IAM Identity Center에 대한 접근 권한을 요청한 뒤 로그인합니다. 허용하기 전에는 아무것도 저장하거나 가져오지 않습니다.",
-  settingsImportTitle: "수동 설정의 태그 규칙과 설정",
-  settingsImportIntro:
-    "수동 설정에 현재와 다른 태그 규칙 또는 설정이 있습니다. 가져오기 전에는 아무것도 바뀌지 않습니다.",
-  settingsImportChange: (label: string, before: string, after: string) =>
-    `${label}: ${before} → ${after}`,
-  settingsImportNone: "설정 안 됨",
-  settingsImportAction: "가져오기",
-  settingsImportProblem: (where: string) =>
-    `${where}은(는) 이름이나 값을 인식할 수 없어 가져오지 않습니다.`,
+  iniSettingsLinked: (items: string) =>
+    `수동 설정의 [sws-settings]과(와) 동기화됩니다: ${items}. 여기서 변경하면 수동 설정도 업데이트합니다.`,
+  iniTagRulesLinked: (tags: string) =>
+    `수동 설정의 [sws-tag] 섹션과 동기화됩니다: ${tags}. 여기서 이 규칙을 변경하거나 삭제하면 수동 설정도 업데이트합니다.`,
+  iniSettingsWriteBackRefused: (section: string) =>
+    `이 변경은 수동 설정의 [${section}]에 쓸 수 없어 저장하지 않았습니다.`,
+  iniSettingsWriteBackFailed: (section: string) =>
+    `변경은 저장했지만 수동 설정의 [${section}]을(를) 업데이트하지 못했습니다.`,
+  iniSettingsUpdated: (count: number) =>
+    `수동 설정에 맞춰 태그 규칙과 설정 ${count}개를 업데이트했습니다.`,
+  iniTagRulesFull: (count: number, max: number) =>
+    `태그 규칙이 이미 ${max}개 있어 수동 설정의 태그 규칙 ${count}개를 추가하지 않았습니다.`,
+  iniSettingsProblem: (where: string) =>
+    `수동 설정의 ${where}은(는) 이름이나 값을 인식할 수 없어 사용하지 않습니다.`,
   sessionRemaining: "세션 남은 시간",
   lastFetch: "마지막으로 가져온 시각",
   lastFetchNever: "아직 가져온 적이 없습니다.",

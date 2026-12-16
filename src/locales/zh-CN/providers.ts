@@ -169,7 +169,7 @@ export const providersCopyZhCN: ProvidersCopy = {
   copyAsIni: "复制为 INI",
   copyAllAsIni: "全部复制为 INI",
   iniCopied:
-    "已复制为 INI。请粘贴到手动配置中并启用。在那里点击“连接”或“导入”之前，不会有任何改变。",
+    "已复制为 INI。请粘贴到手动配置中并启用。标签规则和设置在启用时生效；新的 Provider 会等到您点击“连接”。",
   iniCopyFailed: "无法写入剪贴板。",
   iniNothingToCopy: "没有可写成 INI 的内容。",
   iniPasteCaution:
@@ -253,15 +253,20 @@ export const providersCopyZhCN: ProvidersCopy = {
     "连接时会请求访问其 IAM Identity Center 和 S3 存储桶，然后登录。在您允许之前，不会保存或获取任何内容。",
   pendingHelpIdentityCenter:
     "连接时会请求访问其 IAM Identity Center，然后登录。在您允许之前，不会保存或获取任何内容。",
-  settingsImportTitle: "手动配置中的标签规则和设置",
-  settingsImportIntro:
-    "手动配置中的标签规则或设置与当前不同。导入之前不会有任何改变。",
-  settingsImportChange: (label: string, before: string, after: string) =>
-    `${label}：${before} → ${after}`,
-  settingsImportNone: "未设置",
-  settingsImportAction: "导入",
-  settingsImportProblem: (where: string) =>
-    `${where} 未导入，因为无法识别此名称或值。`,
+  iniSettingsLinked: (items: string) =>
+    `已与手动配置中的 [sws-settings] 同步：${items}。在此处更改它们也会更新手动配置。`,
+  iniTagRulesLinked: (tags: string) =>
+    `已与手动配置中的 [sws-tag] 节同步：${tags}。在此处更改或删除这些规则也会更新手动配置。`,
+  iniSettingsWriteBackRefused: (section: string) =>
+    `此更改无法写入手动配置中的 [${section}]，因此未保存任何内容。`,
+  iniSettingsWriteBackFailed: (section: string) =>
+    `更改已保存，但无法更新手动配置中的 [${section}]。`,
+  iniSettingsUpdated: (count: number) =>
+    `已按手动配置更新 ${count} 项标签规则或设置。`,
+  iniTagRulesFull: (count: number, max: number) =>
+    `已有 ${max} 条规则，因此未添加手动配置中的 ${count} 条标签规则。`,
+  iniSettingsProblem: (where: string) =>
+    `手动配置中的 ${where} 未使用，因为无法识别此名称或值。`,
   sessionRemaining: "会话剩余时间",
   lastFetch: "上次获取",
   lastFetchNever: "尚未获取。",

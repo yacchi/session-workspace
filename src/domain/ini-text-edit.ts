@@ -1,4 +1,4 @@
-import { isEmittableIniName } from "./ini";
+import { isEmittableIniName, type IniSectionType } from "./ini";
 import { scanIniLines, type IniLine } from "./ini-lines";
 
 export type SsoSessionEditFailure =
@@ -18,14 +18,40 @@ export type SsoSessionEditResult =
   | { ok: true; text: string }
   | { ok: false; reason: SsoSessionEditFailure };
 
+export interface IniSectionTarget {
+  type: IniSectionType;
+  name: string;
+}
+
+export type IniSectionEditFailure =
+  | "section-missing"
+  | "section-repeated"
+  | "layout-unsupported";
+
+export interface IniSectionEdit {
+  set: Readonly<Record<string, string>>;
+  unset: readonly string[];
+}
+
+export type IniSectionEditResult =
+  | { ok: true; text: string }
+  | { ok: false; reason: IniSectionEditFailure };
+
 interface Row {
   text: string;
   after: string[];
   eol: string;
 }
 
-const isSession = (section: IniLine["section"], name: string): boolean =>
-  section !== null && section.type === "sso-session" && section.name === name;
+const inSection = (
+  section: IniLine["section"],
+  target: IniSectionTarget,
+): boolean =>
+  section !== null &&
+  section.type === target.type &&
+  (target.type === "sws-tag"
+    ? section.name.toLowerCase() === target.name.toLowerCase()
+    : section.name === target.name);
 
 const keyAsWritten = (text: string): string =>
   text.slice(0, text.search(/[=:]/)).trim();
@@ -35,37 +61,70 @@ const fail = (reason: SsoSessionEditFailure): SsoSessionEditResult => ({
   reason,
 });
 
-export const editSsoSession = (
-  raw: string,
-  sessionName: string,
-  edit: SsoSessionEdit,
-): SsoSessionEditResult => {
-  const lines = scanIniLines(raw);
+const sectionFail = (reason: IniSectionEditFailure): IniSectionEditResult => ({
+  ok: false,
+  reason,
+});
 
+const locate = (
+  lines: readonly IniLine[],
+  target: IniSectionTarget,
+): number | "section-missing" | "section-repeated" => {
   const headers = lines
     .map((line, index) => ({ line, index }))
     .filter(
-      ({ line }) =>
-        line.kind === "header" && isSession(line.section, sessionName),
+      ({ line }) => line.kind === "header" && inSection(line.section, target),
     );
-  if (headers.length === 0) return fail("session-missing");
-  if (headers.length > 1) return fail("session-repeated");
-  const h = headers[0].index;
+  if (headers.length === 0) return "section-missing";
+  if (headers.length > 1) return "section-repeated";
+  return headers[0].index;
+};
 
-  const rename = edit.rename === sessionName ? null : edit.rename;
-  if (rename !== null) {
-    if (!isEmittableIniName(rename)) return fail("name-unusable");
-    if (
-      lines.some(
-        (line) => line.kind === "header" && isSession(line.section, rename),
-      )
-    )
-      return fail("name-taken");
+const rowsOf = (raw: string, lines: readonly IniLine[]): Row[] => {
+  const bom = raw.startsWith("﻿") ? "﻿" : "";
+  const elements = raw.slice(bom.length).split("\n");
+  return lines.map((line, i) => ({
+    text: line.text,
+    after: [] as string[],
+    eol:
+      elements[i].slice(line.text.length) +
+      (i < elements.length - 1 ? "\n" : ""),
+  }));
+};
+
+const textOf = (raw: string, rows: Row[], removed: Set<number>): string => {
+  const bom = raw.startsWith("﻿") ? "﻿" : "";
+  const nl = raw.includes("\r\n") ? "\r\n" : "\n";
+  const last = rows.length - 1;
+  if (removed.has(last)) {
+    let keep = last;
+    while (keep >= 0 && removed.has(keep)) keep--;
+    if (keep >= 0) rows[keep].eol = "";
   }
 
-  const target = lines
+  return (
+    bom +
+    rows
+      .map((row, i) =>
+        removed.has(i)
+          ? ""
+          : row.text + row.after.map((line) => nl + line).join("") + row.eol,
+      )
+      .join("")
+  );
+};
+
+const editRows = (
+  lines: readonly IniLine[],
+  header: number,
+  target: IniSectionTarget,
+  edit: IniSectionEdit,
+  rows: Row[],
+  removed: Set<number>,
+): "layout-unsupported" | null => {
+  const body = lines
     .map((_, index) => index)
-    .filter((i) => i !== h && isSession(lines[i].section, sessionName));
+    .filter((i) => i !== header && inSection(lines[i].section, target));
   const blockEnd = (i: number): number => {
     let j = i;
     while (j + 1 < lines.length && lines[j + 1].owner === i) j++;
@@ -74,52 +133,44 @@ export const editSsoSession = (
 
   const unset = new Set(edit.unset);
   if (
-    target.some((i) => {
+    body.some((i) => {
       const { kind, key } = lines[i];
       return kind === "repeated-key" && key !== null && unset.has(key);
     })
   )
-    return fail("layout-unsupported");
+    return "layout-unsupported";
 
   const keyLine = new Map<string, number>();
-  for (const i of target) {
+  for (const i of body) {
     const { kind, key } = lines[i];
     if (kind === "key" && key !== null) keyLine.set(key, i);
   }
-  const removed = new Set<number>();
+  const unsetRows: number[] = [];
   for (const k of edit.unset) {
     const i = keyLine.get(k);
     if (i === undefined) continue;
-    for (let j = i; j <= blockEnd(i); j++) removed.add(j);
+    for (let j = i; j <= blockEnd(i); j++) unsetRows.push(j);
   }
   const added = Object.keys(edit.set).filter((k) => !keyLine.has(k));
   let anchorKey: number | null = null;
-  for (const i of target) {
+  for (const i of body) {
     const { kind, key } = lines[i];
     if (kind === "key" && key !== null && !unset.has(key)) anchorKey = i;
   }
 
   if (added.length > 0 && anchorKey === null) {
-    let first = h + 1;
-    while (first < lines.length && removed.has(first)) first++;
+    const gone = new Set(unsetRows);
+    let first = header + 1;
+    while (first < lines.length && gone.has(first)) first++;
     if (
       first < lines.length &&
       lines[first].kind !== "blank" &&
       /^\s/.test(lines[first].text)
     )
-      return fail("layout-unsupported");
+      return "layout-unsupported";
   }
 
-  const bom = raw.startsWith("﻿") ? "﻿" : "";
-  const elements = raw.slice(bom.length).split("\n");
-  const nl = raw.includes("\r\n") ? "\r\n" : "\n";
-  const rows: Row[] = lines.map((line, i) => ({
-    text: line.text,
-    after: [] as string[],
-    eol:
-      elements[i].slice(line.text.length) +
-      (i < elements.length - 1 ? "\n" : ""),
-  }));
+  for (const j of unsetRows) removed.add(j);
 
   for (const [k, v] of Object.entries(edit.set)) {
     const i = keyLine.get(k);
@@ -131,7 +182,7 @@ export const editSsoSession = (
   }
 
   if (added.length > 0) {
-    let anchor = h;
+    let anchor = header;
     if (anchorKey !== null) {
       const anchorName = lines[anchorKey].key;
       anchor =
@@ -141,6 +192,54 @@ export const editSsoSession = (
     }
     rows[anchor].after = added.map((k) => k + " = " + edit.set[k]);
   }
+
+  return null;
+};
+
+export const editIniSection = (
+  raw: string,
+  target: IniSectionTarget,
+  edit: IniSectionEdit,
+): IniSectionEditResult => {
+  const lines = scanIniLines(raw);
+  const header = locate(lines, target);
+  if (typeof header !== "number") return sectionFail(header);
+  const rows = rowsOf(raw, lines);
+  const removed = new Set<number>();
+  const failure = editRows(lines, header, target, edit, rows, removed);
+  if (failure !== null) return sectionFail(failure);
+  return { ok: true, text: textOf(raw, rows, removed) };
+};
+
+export const editSsoSession = (
+  raw: string,
+  sessionName: string,
+  edit: SsoSessionEdit,
+): SsoSessionEditResult => {
+  const lines = scanIniLines(raw);
+  const target: IniSectionTarget = { type: "sso-session", name: sessionName };
+
+  const h = locate(lines, target);
+  if (h === "section-missing") return fail("session-missing");
+  if (h === "section-repeated") return fail("session-repeated");
+
+  const rename = edit.rename === sessionName ? null : edit.rename;
+  if (rename !== null) {
+    if (!isEmittableIniName(rename)) return fail("name-unusable");
+    if (
+      lines.some(
+        (line) =>
+          line.kind === "header" &&
+          inSection(line.section, { type: "sso-session", name: rename }),
+      )
+    )
+      return fail("name-taken");
+  }
+
+  const rows = rowsOf(raw, lines);
+  const removed = new Set<number>();
+  const failure = editRows(lines, h, target, edit, rows, removed);
+  if (failure !== null) return fail(failure);
 
   if (rename !== null) {
     const t = lines[h].text;
@@ -163,23 +262,40 @@ export const editSsoSession = (
     });
   }
 
-  const last = lines.length - 1;
-  if (removed.has(last)) {
-    let keep = last;
-    while (removed.has(keep)) keep--;
-    rows[keep].eol = "";
+  return { ok: true, text: textOf(raw, rows, removed) };
+};
+
+const SECTION_LINE_KINDS = new Set<IniLine["kind"]>([
+  "key",
+  "continuation",
+  "repeated-key",
+  "skipped",
+]);
+
+export const removeIniSection = (
+  raw: string,
+  target: IniSectionTarget,
+): IniSectionEditResult => {
+  const lines = scanIniLines(raw);
+  const header = locate(lines, target);
+  if (typeof header !== "number") return sectionFail(header);
+
+  let end = header;
+  for (let i = header + 1; i < lines.length; i++) {
+    const { kind } = lines[i];
+    if (kind === "header" || kind === "bad-header") break;
+    if (SECTION_LINE_KINDS.has(kind)) end = i;
   }
 
-  return {
-    ok: true,
-    text:
-      bom +
-      rows
-        .map((row, i) =>
-          removed.has(i)
-            ? ""
-            : row.text + row.after.map((line) => nl + line).join("") + row.eol,
-        )
-        .join(""),
-  };
+  const removed = new Set<number>();
+  for (let i = header; i <= end; i++) removed.add(i);
+  const next = end + 1;
+  if (
+    next < lines.length - 1 &&
+    lines[next].text.trim() === "" &&
+    (header === 0 || lines[header - 1].text.trim() === "")
+  )
+    removed.add(next);
+
+  return { ok: true, text: textOf(raw, rowsOf(raw, lines), removed) };
 };

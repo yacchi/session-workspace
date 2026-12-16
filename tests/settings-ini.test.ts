@@ -96,6 +96,16 @@ describe("readSettingsIni settings section", () => {
       consoleEnhancements: { tabGrouping: true },
       tagRules: [],
       problems: [],
+      linked: {
+        tags: [],
+        settings: [
+          "lifecycleAutomationEnabled",
+          "locale",
+          "theme",
+          "autoRefreshIntervalMinutes",
+        ],
+        consoleEnhancements: ["tabGrouping"],
+      },
     });
   });
 
@@ -106,8 +116,64 @@ describe("readSettingsIni settings section", () => {
         consoleEnhancements: {},
         tagRules: [],
         problems: [{ section: "sws-settings", key: "theme" }],
+        linked: {
+          tags: [],
+          settings: ["locale", "theme"],
+          consoleEnhancements: [],
+        },
       },
     );
+  });
+
+  it("links a key whose value is invalid", () => {
+    expect(
+      read("[sws-settings]\ntheme = purple\nconsole_tab_grouping = yes\n")
+        .linked,
+    ).toStrictEqual({
+      tags: [],
+      settings: ["theme"],
+      consoleEnhancements: ["tabGrouping"],
+    });
+  });
+
+  it("links nothing for an unknown key or a subsection", () => {
+    expect(
+      read(
+        "[sws-settings]\nprofile_order = name\nconsole_tint = true\nconsole =\n    tint = true\n",
+      ).linked,
+    ).toStrictEqual({ tags: [], settings: [], consoleEnhancements: [] });
+  });
+
+  it("links nothing without a settings section", () => {
+    expect(read("").linked).toStrictEqual({
+      tags: [],
+      settings: [],
+      consoleEnhancements: [],
+    });
+  });
+
+  it("unions the keys of repeated settings sections", () => {
+    expect(
+      read(
+        "[sws-settings]\ntheme = dark\n\n[sws-settings]\nlocale = ja\nconsole_header_tint = false\n",
+      ).linked,
+    ).toStrictEqual({
+      tags: [],
+      settings: ["locale", "theme"],
+      consoleEnhancements: ["headerTint"],
+    });
+  });
+
+  it("lists linked keys in constant order, not INI order", () => {
+    expect(
+      read(
+        "[sws-settings]\nrenew_before_minutes = 5\nlocale = ja\nconsole_resume_prompt = true\nconsole_header_tint = false\n",
+      ).linked,
+    ).toStrictEqual({
+      tags: [],
+      settings: ["locale", "renewBeforeMinutes"],
+      consoleEnhancements: ["headerTint", "resumePrompt"],
+    });
   });
 
   it.each([
@@ -144,6 +210,7 @@ describe("readSettingsIni tag sections", () => {
       consoleEnhancements: {},
       tagRules: [{ tag: "prod", listed: "always", color: "#aabbcc" }],
       problems: [],
+      linked: { tags: ["prod"], settings: [], consoleEnhancements: [] },
     });
   });
 
@@ -157,6 +224,7 @@ describe("readSettingsIni tag sections", () => {
       consoleEnhancements: {},
       tagRules: [{ tag: "prod", listed: "search" }],
       problems: [{ section: "sws-tag Prod", key: null }],
+      linked: { tags: ["prod"], settings: [], consoleEnhancements: [] },
     });
   });
 
@@ -168,6 +236,7 @@ describe("readSettingsIni tag sections", () => {
       consoleEnhancements: {},
       tagRules: [],
       problems: [{ section: "sws-tag prod", key: "listed" }],
+      linked: { tags: ["prod"], settings: [], consoleEnhancements: [] },
     });
   });
 
@@ -182,6 +251,7 @@ describe("readSettingsIni tag sections", () => {
       consoleEnhancements: {},
       tagRules: [],
       problems: [{ section: "sws-tag prod", key }],
+      linked: { tags: ["prod"], settings: [], consoleEnhancements: [] },
     });
   });
 
@@ -189,6 +259,25 @@ describe("readSettingsIni tag sections", () => {
     expect(read("[sws-tag -bad]\nlisted = always\n").problems).toStrictEqual([
       { section: "sws-tag -bad", key: null },
     ]);
+  });
+
+  it("links a tag once by its lowercased name", () => {
+    expect(
+      read("[sws-tag Prod]\nlisted = always\n\n[sws-tag prod]\n").linked,
+    ).toStrictEqual({ tags: ["prod"], settings: [], consoleEnhancements: [] });
+  });
+
+  it("links a tag whose keys cannot be read", () => {
+    const result = read("[sws-tag prod]\nowner = me\n");
+    expect(result.tagRules).toStrictEqual([]);
+    expect(result.linked.tags).toStrictEqual(["prod"]);
+  });
+
+  it("links tags in section order and links no invalid tag name", () => {
+    expect(
+      read("[sws-tag b]\nlisted = search\n\n[sws-tag -bad]\n\n[sws-tag a]\n")
+        .linked.tags,
+    ).toStrictEqual(["b", "a"]);
   });
 
   it("keeps rules in INI order without a count limit", () => {
@@ -249,6 +338,11 @@ describe("settings ini round trip", () => {
       consoleEnhancements: {},
       tagRules: settings.tagRules,
       problems: [],
+      linked: {
+        tags: settings.tagRules.map((rule) => rule.tag),
+        settings: Object.keys(expectedSettings),
+        consoleEnhancements: [],
+      },
     });
   });
 
@@ -267,6 +361,7 @@ describe("settings ini round trip", () => {
         consoleEnhancements: { [name]: flipped },
         tagRules: [],
         problems: [],
+        linked: { tags: [], settings: [], consoleEnhancements: [name] },
       });
     },
   );
@@ -304,6 +399,20 @@ describe("settings ini round trip", () => {
       consoleEnhancements: flipped,
       tagRules,
       problems: [],
+      linked: {
+        tags: tagRules.map((rule) => rule.tag),
+        settings: [
+          "lifecycleAutomationEnabled",
+          "locale",
+          "theme",
+          "autoRefreshIntervalMinutes",
+          "renewalNoticeSeconds",
+          "sameAccountSwitching",
+          "sameAccountEntry",
+          "renewBeforeMinutes",
+        ],
+        consoleEnhancements: [...CONSOLE_ENHANCEMENTS],
+      },
     });
   });
 });

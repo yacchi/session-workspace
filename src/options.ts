@@ -64,7 +64,6 @@ import {
 } from "./domain/provider-integration";
 import {
   ChromeStorageUiSettingsRepository,
-  UI_SETTINGS_STORAGE_KEY,
   watchTagRules,
 } from "./infrastructure/ui-settings-repository";
 import {
@@ -74,7 +73,19 @@ import {
 import { createAppearanceSettingsSection } from "./application/appearance-settings-section";
 import { createConsoleSettingsSection } from "./application/console-settings-section";
 import { createSessionSettingsSection } from "./application/session-settings-section";
-import { createSettingsImportSection } from "./application/settings-import-section";
+import {
+  createSettingsIniNotes,
+  type SettingsIniChangeFailure,
+} from "./application/settings-ini-notes";
+import {
+  persistSettingsChange,
+  type SettingsChangeOutcome,
+  type SettingsWritePorts,
+} from "./application/settings-change";
+import {
+  pullSettingsIni,
+  reportLinksOf,
+} from "./application/manual-settings-refresh";
 import {
   chromeSessionDetailsWindowApi,
   createSessionDetailsOpener,
@@ -285,6 +296,7 @@ if (__ARW_DEV_SURFACE__) {
   })();
 }
 
+const settingsIniNotes = createSettingsIniNotes({ locale });
 const appearance = createAppearanceSettingsSection({
   locale,
   theme: theme.preference(),
@@ -320,6 +332,7 @@ const session = createSessionSettingsSection({
   },
 });
 shell.panelOf("session").append(session.element);
+shell.panelOf("session").append(settingsIniNotes.element("session"));
 const openSessionDetails = createSessionDetailsOpener(
   chromeSessionDetailsWindowApi,
   chrome.runtime.getURL(SESSION_DETAILS_PAGE),
@@ -349,6 +362,7 @@ const hostAccess = createHostAccessSection({
   ledger: new ChromeHostPermissionLedger(),
 });
 shell.panelOf("appearance").append(consoleSettings.element);
+shell.panelOf("appearance").append(settingsIniNotes.element("appearance"));
 shell.panelOf("appearance").append(hostAccess.element);
 void hostAccess.refresh();
 
@@ -362,15 +376,7 @@ const providerList = createProviderListSection({
     if (saved !== null) void announce({ type: "saved", item: "providers" });
     return saved;
   },
-  onManualWriteBack: async (text) => {
-    try {
-      const result = await activateManualConfiguration(text);
-      if (result.ok) void announce({ type: "saved", item: "manualIni" });
-      return result.ok;
-    } catch {
-      return false;
-    }
-  },
+  onManualWriteBack: (text) => writeManualBack(text),
   onSelect: (providerId) => {
     panel.selectProvider(providerId);
   },
@@ -393,6 +399,7 @@ const providerList = createProviderListSection({
   },
 });
 shell.panelOf("providers").append(providerList.element);
+shell.panelOf("providers").append(settingsIniNotes.element("providers"));
 const organizationSection = createOrganizationSettingsSection({
   locale,
   send: sendOrganizationRequest,
@@ -536,9 +543,16 @@ const aiMessagePanel = createScriptAiMessagePanel({
       const current = await uiSettings.read();
       const plan = planSettings(text, current.settings);
       if (!plan.ok) return { ok: false, reason: plan.code };
-      if (!(await persistUiSettingsPatch(uiSettings, plan.patch)))
+      const outcome = await persistSettingsChange(
+        settingsWritePorts,
+        plan.patch,
+      );
+      settingsIniNotes.showChange(plan.patch, changeFailureOf(outcome));
+      if (outcome.kind === "refused")
+        return { ok: false, reason: "SETTINGS_INI_REFUSED" };
+      if (outcome.kind === "not-saved")
         return { ok: false, reason: "SETTINGS_WRITE_FAILED" };
-      reflectUiSettings((await uiSettings.read()).settings);
+      reflectUiSettings(outcome.settings);
       return { ok: true };
     },
     providers: (text) => adoptProviders(text, false),
@@ -858,6 +872,11 @@ const stateReport = createStateReportSection({
       },
       now: Date.now,
       inspectStore: new ChromeStorageSessionRegistryReader(),
+      iniLinks: async () =>
+        reportLinksOf(
+          await manualIniStore.read(),
+          (await uiSettings.read()).settings.tagRules,
+        ),
       providers: async () => {
         try {
           const response = await sendProviderMessageWithRetry({
@@ -1047,7 +1066,11 @@ const effective = createEffectiveConfigurationSection({
   },
   columns: DEFAULT_UI_SETTINGS.effectiveColumns,
   onColumnsChange: (columns) => {
-    void persistUiSettings({ effectiveColumns: columns });
+    void persistUiSettingsPatch(uiSettings, { effectiveColumns: columns }).then(
+      (saved) => {
+        if (saved) void announce({ type: "saved", item: "settings" });
+      },
+    );
   },
 });
 shell.panelOf("effective").append(effective.element);
@@ -1076,6 +1099,7 @@ const tags = createTagsSettingsSection({
   },
 });
 shell.panelOf("tags").append(tags.element);
+shell.panelOf("tags").append(settingsIniNotes.element("tags"));
 
 const refreshEffective = async (): Promise<void> => {
   await Promise.allSettled([effective.refresh(), tags.refresh()]);
@@ -1450,7 +1474,7 @@ const applyLocale = (): void => {
   tags.setLocale(locale);
   panel.setLocale(locale);
   providerList.setLocale(locale);
-  settingsImport.setLocale(locale);
+  settingsIniNotes.setLocale(locale);
   organizationSection.setLocale(locale);
   hostAccess.setLocale(locale);
   diagnostics.setLocale(locale);
@@ -1663,8 +1687,8 @@ const loadActiveConfiguration = async (): Promise<void> => {
     const parsed = manualConfigurationOf(iniEditor.value);
     const applied = appliedManualTextOf(stored);
     providerList.setManualConfiguration(parsed, applied);
-    settingsImport.setManualConfiguration(parsed);
     if (applied !== null) await linkManualProviders(parsed);
+    await pullManualSettings(stored);
   } catch {
     manualStatus.textContent = copy().failure;
     manualStatus.setAttribute("role", "alert");
@@ -1686,8 +1710,8 @@ const refreshProvidersFromManualConfiguration = async (
 ): Promise<void> => {
   const parsed = manualConfigurationOf(rawIni);
   providerList.setManualConfiguration(parsed, appliedManualTextOf(rawIni));
-  settingsImport.setManualConfiguration(parsed);
   await refreshManualProviders(parsed);
+  await pullManualSettings(rawIni);
 };
 
 const MAX_REASON_DIAGNOSTICS = 3;
@@ -1755,8 +1779,8 @@ observeSyncChanges(syncStack.ledger, () => {
       iniEditor.value = rawIni;
       const parsed = manualConfigurationOf(rawIni);
       providerList.setManualConfiguration(parsed, appliedManualTextOf(rawIni));
-      settingsImport.setManualConfiguration(parsed);
     }
+    await pullManualSettings(rawIni);
     await panel.refreshAuth();
     await diagnostics.refresh();
     await refreshEffective();
@@ -1765,27 +1789,41 @@ observeSyncChanges(syncStack.ledger, () => {
 });
 
 const uiSettings = new ChromeStorageUiSettingsRepository(syncStack.area);
+const writeManualBack = async (text: string): Promise<boolean> => {
+  try {
+    const result = await activateManualConfiguration(text);
+    if (result.ok) void announce({ type: "saved", item: "manualIni" });
+    return result.ok;
+  } catch {
+    return false;
+  }
+};
+const settingsWritePorts: SettingsWritePorts = {
+  store: uiSettings,
+  appliedIni: () => manualIniStore.read(),
+  activate: (text) => writeManualBack(text),
+};
+const changeFailureOf = (
+  outcome: SettingsChangeOutcome,
+): SettingsIniChangeFailure | null =>
+  outcome.kind === "refused" || outcome.kind === "ini-failed"
+    ? { kind: outcome.kind, section: outcome.section }
+    : null;
 const persistUiSettings = async (patch: Partial<UiSettings>): Promise<void> => {
-  if (await persistUiSettingsPatch(uiSettings, patch))
+  const outcome = await persistSettingsChange(settingsWritePorts, patch);
+  settingsIniNotes.showChange(patch, changeFailureOf(outcome));
+  if (outcome.kind === "refused") {
+    reflectUiSettings(outcome.settings);
+    if (patch.tagRules !== undefined) {
+      tagRulesCache.set(outcome.settings.tagRules);
+      void effective.refresh();
+    }
+    return;
+  }
+  if (outcome.kind === "saved" || outcome.kind === "ini-failed")
     void announce({ type: "saved", item: "settings" });
 };
-const settingsImport = createSettingsImportSection({
-  locale,
-  readSettings: async () => (await uiSettings.read()).settings,
-  write: async (patch) => {
-    const saved = await persistUiSettingsPatch(uiSettings, patch);
-    if (saved) void announce({ type: "saved", item: "settings" });
-    return saved;
-  },
-  onImported: async () => {
-    reflectUiSettings((await uiSettings.read()).settings);
-  },
-});
-manual.append(settingsImport.element);
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local" || !(UI_SETTINGS_STORAGE_KEY in changes)) return;
-  void settingsImport.refresh();
-});
+manual.append(settingsIniNotes.element("manual"));
 
 observeThemePreference((preference) => {
   if (preference === theme.preference()) return;
@@ -1813,6 +1851,17 @@ const reflectUiSettings = (settings: UiSettings): void => {
 
 const organizationRepository = new ChromeStorageOrganizationRepository();
 let organizationRecord: OrganizationRecord = EMPTY_ORGANIZATION_RECORD;
+const pullManualSettings = async (rawIni: string | null): Promise<void> => {
+  const outcome = await pullSettingsIni(
+    {
+      store: uiSettings,
+      marks: () => organizationMarks(organizationRecord, Date.now()),
+    },
+    rawIni,
+  );
+  settingsIniNotes.showPull(outcome);
+  if (outcome.settings !== null) reflectUiSettings(outcome.settings);
+};
 let organizationScriptSha256: string | null = null;
 let installedScriptSha256: string | null = null;
 let organizationTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1831,7 +1880,6 @@ const renderOrganization = (): void => {
   consoleSettings.setAdministered(marks);
   tags.setAdministered(marks);
   providerList.setAdministered(marks);
-  settingsImport.setAdministered(marks);
   if (organizationTimer !== null) clearTimeout(organizationTimer);
   organizationTimer = null;
   const delay = organizationExpiryDelay(organizationRecord, now);

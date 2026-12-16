@@ -178,7 +178,7 @@ export const providersCopyDe: ProvidersCopy = {
   copyAsIni: "Als INI kopieren",
   copyAllAsIni: "Alle als INI kopieren",
   iniCopied:
-    "Als INI kopiert. Fügen Sie es in die manuelle Konfiguration ein und aktivieren Sie es. Erst wenn Sie dort „Verbinden“ oder „Importieren“ drücken, ändert sich etwas.",
+    "Als INI kopiert. Fügen Sie es in die manuelle Konfiguration ein und aktivieren Sie es. Tag-Regeln und Einstellungen werden beim Aktivieren übernommen; ein neuer Provider wartet, bis Sie „Verbinden“ drücken.",
   iniCopyFailed: "In die Zwischenablage konnte nicht geschrieben werden.",
   iniNothingToCopy: "Hier ist nichts, das sich als INI schreiben lässt.",
   iniPasteCaution:
@@ -266,16 +266,20 @@ export const providersCopyDe: ProvidersCopy = {
     "„Verbinden“ fragt nach Zugriff auf das IAM Identity Center und den S3-Bucket dieses Providers und meldet Sie dann an. Bis Sie zustimmen, wird nichts gespeichert oder abgerufen.",
   pendingHelpIdentityCenter:
     "„Verbinden“ fragt nach Zugriff auf das IAM Identity Center dieses Providers und meldet Sie dann an. Bis Sie zustimmen, wird nichts gespeichert oder abgerufen.",
-  settingsImportTitle:
-    "Tag-Regeln und Einstellungen in der manuellen Konfiguration",
-  settingsImportIntro:
-    "Die manuelle Konfiguration enthält Tag-Regeln oder Einstellungen, die von Ihren abweichen. Nichts ändert sich, bis Sie sie importieren.",
-  settingsImportChange: (label: string, before: string, after: string) =>
-    `${label}: ${before} → ${after}`,
-  settingsImportNone: "Nicht gesetzt",
-  settingsImportAction: "Importieren",
-  settingsImportProblem: (where: string) =>
-    `${where} wird nicht importiert, weil dieser Name oder Wert nicht erkannt wird.`,
+  iniSettingsLinked: (items: string) =>
+    `Verknüpft mit [sws-settings] in der manuellen Konfiguration: ${items}. Wenn Sie sie hier ändern, wird auch die manuelle Konfiguration aktualisiert.`,
+  iniTagRulesLinked: (tags: string) =>
+    `Verknüpft mit [sws-tag]-Abschnitten in der manuellen Konfiguration: ${tags}. Wenn Sie diese Regeln hier ändern oder löschen, wird auch die manuelle Konfiguration aktualisiert.`,
+  iniSettingsWriteBackRefused: (section: string) =>
+    `Diese Änderung kann nicht in [${section}] in der manuellen Konfiguration geschrieben werden, daher wurde nichts gespeichert.`,
+  iniSettingsWriteBackFailed: (section: string) =>
+    `Die Änderung wurde gespeichert, aber [${section}] in der manuellen Konfiguration konnte nicht aktualisiert werden.`,
+  iniSettingsUpdated: (count: number) =>
+    `${count} Tag-Regeln oder Einstellungen aus der manuellen Konfiguration aktualisiert.`,
+  iniTagRulesFull: (count: number, max: number) =>
+    `${count} Tag-Regeln aus der manuellen Konfiguration wurden nicht hinzugefügt, weil bereits ${max} Regeln vorhanden sind.`,
+  iniSettingsProblem: (where: string) =>
+    `${where} in der manuellen Konfiguration wird nicht verwendet, weil dieser Name oder Wert nicht erkannt wird.`,
   sessionRemaining: "Verbleibende Dauer der Sitzung",
   lastFetch: "Letzter Abruf",
   lastFetchNever: "Noch nie abgerufen.",

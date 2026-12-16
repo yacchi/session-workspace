@@ -58,11 +58,17 @@ export interface SettingsIniProblem {
   section: string;
   key: string | null;
 }
+export interface SettingsIniLinks {
+  tags: readonly string[];
+  settings: readonly OrganizationSettingKey[];
+  consoleEnhancements: readonly ConsoleEnhancement[];
+}
 export interface SettingsIniRead {
   settings: SharedSettings;
   consoleEnhancements: Partial<Record<ConsoleEnhancement, boolean>>;
   tagRules: TagRule[];
   problems: SettingsIniProblem[];
+  linked: SettingsIniLinks;
 }
 
 const SETTING_BY_INI_KEY = new Map<string, OrganizationSettingKey>(
@@ -189,11 +195,15 @@ export const readSettingsIni = (manual: ParsedIni): SettingsIniRead => {
   const tagRules: TagRule[] = [];
   const problems: SettingsIniProblem[] = [];
   const keptTags = new Set<string>();
+  const linkedTags: string[] = [];
+  const linkedSettings = new Set<OrganizationSettingKey>();
+  const linkedConsole = new Set<ConsoleEnhancement>();
   for (const section of manual.sections) {
     if (section.type === "sws-settings") {
       for (const [key, raw] of Object.entries(section.values)) {
         const settingKey = SETTING_BY_INI_KEY.get(key);
         if (settingKey !== undefined) {
+          linkedSettings.add(settingKey);
           const value = parseSettingValue(raw, DEFAULT_UI_SETTINGS[settingKey]);
           if (
             value !== undefined &&
@@ -204,6 +214,7 @@ export const readSettingsIni = (manual: ParsedIni): SettingsIniRead => {
           continue;
         }
         const consoleName = CONSOLE_BY_INI_KEY.get(key);
+        if (consoleName !== undefined) linkedConsole.add(consoleName);
         const value = consoleName === undefined ? undefined : parseBoolean(raw);
         if (consoleName !== undefined && value !== undefined)
           consoleEnhancements[consoleName] = value;
@@ -212,6 +223,8 @@ export const readSettingsIni = (manual: ParsedIni): SettingsIniRead => {
       for (const key of Object.keys(section.subsections))
         problems.push({ section: "sws-settings", key });
     } else if (section.type === "sws-tag") {
+      const tag = section.name.toLowerCase();
+      if (isProfileTag(tag) && !linkedTags.includes(tag)) linkedTags.push(tag);
       const read = readTagSection(section, keptTags);
       if (read.ok) {
         tagRules.push(read.rule);
@@ -225,5 +238,14 @@ export const readSettingsIni = (manual: ParsedIni): SettingsIniRead => {
     consoleEnhancements,
     tagRules,
     problems,
+    linked: {
+      tags: linkedTags,
+      settings: ORGANIZATION_SETTING_KEYS.filter((key) =>
+        linkedSettings.has(key),
+      ),
+      consoleEnhancements: CONSOLE_ENHANCEMENTS.filter((name) =>
+        linkedConsole.has(name),
+      ),
+    },
   };
 };

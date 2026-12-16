@@ -15,7 +15,7 @@ import {
   NO_ORGANIZATION_MARKS,
   type OrganizationMarks,
 } from "../src/domain/organization-record";
-import { planSettingsImport } from "../src/domain/settings-import";
+import { pullSettingsFromIni } from "../src/domain/settings-ini-pull";
 import {
   readSettingsIni,
   uiSettingsIni,
@@ -41,6 +41,7 @@ const readOf = (overrides: Partial<SettingsIniRead>): SettingsIniRead => ({
   consoleEnhancements: {},
   tagRules: [],
   problems: [],
+  linked: { tags: [], settings: [], consoleEnhancements: [] },
   ...overrides,
 });
 
@@ -63,90 +64,59 @@ const tagsOf = (count: number): TagRule[] =>
     listed: "always",
   }));
 
-describe("planSettingsImport", () => {
-  it("reports a changed setting and imports it into the patch", () => {
-    const plan = planSettingsImport(
+describe("pullSettingsFromIni", () => {
+  it("counts a changed setting and pulls it into the patch", () => {
+    const pull = pullSettingsFromIni(
       readOf({ settings: { theme: "dark", locale: "system" } }),
       DEFAULT_UI_SETTINGS,
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(plan.changes).toEqual([
-      {
-        kind: "setting",
-        key: "theme",
-        before: "system",
-        after: "dark",
-        skipped: null,
-      },
-    ]);
-    expect(plan.patch).toEqual({ theme: "dark" });
+    expect(pull).toEqual({ patch: { theme: "dark" }, updated: 1, full: 0 });
   });
 
   it("skips a setting the organization fixes and leaves the patch empty", () => {
-    const plan = planSettingsImport(
+    const pull = pullSettingsFromIni(
       readOf({ settings: { theme: "dark" } }),
       DEFAULT_UI_SETTINGS,
       marksOf({ settings: ["theme"] }),
     );
 
-    expect(plan.changes).toEqual([
-      {
-        kind: "setting",
-        key: "theme",
-        before: "system",
-        after: "dark",
-        skipped: "fixed",
-      },
-    ]);
-    expect(plan.patch).toEqual({});
+    expect(pull).toEqual({ patch: {}, updated: 0, full: 0 });
   });
 
-  it("imports a console enhancement as the complete object", () => {
-    const plan = planSettingsImport(
+  it("pulls a console enhancement as the complete object", () => {
+    const pull = pullSettingsFromIni(
       readOf({ consoleEnhancements: { tabGrouping: true, headerTint: true } }),
       DEFAULT_UI_SETTINGS,
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(plan.changes).toEqual([
-      {
-        kind: "console",
-        name: "tabGrouping",
-        before: DEFAULT_CONSOLE_ENHANCEMENTS.tabGrouping,
-        after: true,
-        skipped: null,
-      },
-    ]);
-    expect(plan.patch.consoleEnhancements).toEqual({
+    expect(pull.updated).toBe(1);
+    expect(pull.patch.consoleEnhancements).toEqual({
       ...DEFAULT_CONSOLE_ENHANCEMENTS,
       tabGrouping: true,
     });
-    expect(validateUiSettings({ ...DEFAULT_UI_SETTINGS, ...plan.patch })).toBe(
+    expect(validateUiSettings({ ...DEFAULT_UI_SETTINGS, ...pull.patch })).toBe(
       true,
     );
   });
 
   it("skips a fixed console enhancement without patching it", () => {
-    const plan = planSettingsImport(
+    const pull = pullSettingsFromIni(
       readOf({ consoleEnhancements: { tabGrouping: true } }),
       DEFAULT_UI_SETTINGS,
       marksOf({ consoleEnhancements: ["tabGrouping"] }),
     );
 
-    expect(plan.changes[0]).toMatchObject({
-      kind: "console",
-      name: "tabGrouping",
-      skipped: "fixed",
-    });
-    expect(plan.patch).toEqual({});
+    expect(pull).toEqual({ patch: {}, updated: 0, full: 0 });
   });
 
-  it("does not report items equal to the current ones, whatever the key order", () => {
+  it("does not count items equal to the current ones, whatever the key order", () => {
     const current = settingsOf({
       tagRules: [{ tag: "prod", listed: "always", color: "#ff0000" }],
     });
-    const plan = planSettingsImport(
+    const pull = pullSettingsFromIni(
       readOf({
         settings: { theme: DEFAULT_UI_SETTINGS.theme },
         consoleEnhancements: {
@@ -158,18 +128,17 @@ describe("planSettingsImport", () => {
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(plan.changes).toEqual([]);
-    expect(plan.patch).toEqual({});
+    expect(pull).toEqual({ patch: {}, updated: 0, full: 0 });
   });
 
-  it("replaces a changed tag rule in place and appends a new one", () => {
+  it("replaces a changed tag rule in place and appends a new one in INI order", () => {
     const current = settingsOf({
       tagRules: [
         { tag: "prod", listed: "always", color: "#ff0000" },
         { tag: "dev", listed: "search" },
       ],
     });
-    const plan = planSettingsImport(
+    const pull = pullSettingsFromIni(
       readOf({
         tagRules: [
           { tag: "stage", listed: "always" },
@@ -180,79 +149,60 @@ describe("planSettingsImport", () => {
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(plan.changes).toEqual([
-      {
-        kind: "tag",
-        tag: "stage",
-        before: null,
-        after: { tag: "stage", listed: "always" },
-        skipped: null,
-      },
-      {
-        kind: "tag",
-        tag: "prod",
-        before: { tag: "prod", listed: "always", color: "#ff0000" },
-        after: { tag: "prod", listed: "search" },
-        skipped: null,
-      },
-    ]);
-    expect(plan.patch.tagRules).toEqual([
+    expect(pull.updated).toBe(2);
+    expect(pull.patch.tagRules).toEqual([
       { tag: "prod", listed: "search" },
       { tag: "dev", listed: "search" },
       { tag: "stage", listed: "always" },
     ]);
   });
 
-  it("orders changes as settings, then console enhancements, then tag rules", () => {
-    const plan = planSettingsImport(
-      readOf({
-        settings: { theme: "dark" },
-        consoleEnhancements: { tabGrouping: true },
-        tagRules: [{ tag: "prod", listed: "always" }],
-      }),
-      DEFAULT_UI_SETTINGS,
+  it("does not pull the same tag rules again once they are applied", () => {
+    const read = readOf({
+      tagRules: [
+        { tag: "stage", listed: "always" },
+        { tag: "prod", listed: "search" },
+      ],
+    });
+    const current = settingsOf({
+      tagRules: [
+        { tag: "prod", listed: "always", color: "#ff0000" },
+        { tag: "dev", listed: "search" },
+      ],
+    });
+    const first = pullSettingsFromIni(read, current, NO_ORGANIZATION_MARKS);
+    const second = pullSettingsFromIni(
+      read,
+      { ...current, ...first.patch },
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(plan.changes.map((change) => change.kind)).toEqual([
-      "setting",
-      "console",
-      "tag",
-    ]);
+    expect(second).toEqual({ patch: {}, updated: 0, full: 0 });
   });
 
   it("skips a fixed tag rule and keeps it out of the patch", () => {
-    const plan = planSettingsImport(
+    const pull = pullSettingsFromIni(
       readOf({ tagRules: [{ tag: "prod", listed: "search" }] }),
       settingsOf({ tagRules: [{ tag: "prod", listed: "always" }] }),
       marksOf({ tagRules: [["prod", "fixed"]] }),
     );
 
-    expect(plan.changes).toEqual([
-      {
-        kind: "tag",
-        tag: "prod",
-        before: { tag: "prod", listed: "always" },
-        after: { tag: "prod", listed: "search" },
-        skipped: "fixed",
-      },
-    ]);
-    expect(plan.patch).toEqual({});
+    expect(pull).toEqual({ patch: {}, updated: 0, full: 0 });
   });
 
-  it("imports a recommended tag rule like any other", () => {
-    const plan = planSettingsImport(
+  it("pulls a recommended tag rule like any other", () => {
+    const pull = pullSettingsFromIni(
       readOf({ tagRules: [{ tag: "prod", listed: "search" }] }),
       DEFAULT_UI_SETTINGS,
       marksOf({ tagRules: [["prod", "recommended"]] }),
     );
 
-    expect(plan.changes[0]).toMatchObject({ tag: "prod", skipped: null });
-    expect(plan.patch.tagRules).toEqual([{ tag: "prod", listed: "search" }]);
+    expect(pull.updated).toBe(1);
+    expect(pull.patch.tagRules).toEqual([{ tag: "prod", listed: "search" }]);
   });
 
   it("keeps current tag rules the INI does not name, in their order", () => {
-    const plan = planSettingsImport(
+    const pull = pullSettingsFromIni(
       readOf({ tagRules: [{ tag: "dev", listed: "always" }] }),
       settingsOf({
         tagRules: [
@@ -264,60 +214,58 @@ describe("planSettingsImport", () => {
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(plan.patch.tagRules).toEqual([
+    expect(pull.patch.tagRules).toEqual([
       { tag: "prod", listed: "always" },
       { tag: "dev", listed: "always" },
       { tag: "qa", listed: "search" },
     ]);
+    expect(pull.updated).toBe(1);
   });
 
-  it("marks an append beyond the tag limit as full and leaves the list alone", () => {
-    const plan = planSettingsImport(
+  it("counts a tag beyond the limit as full and leaves the list alone", () => {
+    const pull = pullSettingsFromIni(
       readOf({ tagRules: [{ tag: "extra", listed: "always" }] }),
       settingsOf({ tagRules: tagsOf(MAX_TAG_RULES) }),
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(plan.changes).toEqual([
-      {
-        kind: "tag",
-        tag: "extra",
-        before: null,
-        after: { tag: "extra", listed: "always" },
-        skipped: "full",
-      },
-    ]);
-    expect(plan.patch).toEqual({});
+    expect(pull).toEqual({ patch: {}, updated: 0, full: 1 });
   });
 
   it("still replaces a named rule when the list is full", () => {
-    const plan = planSettingsImport(
+    const pull = pullSettingsFromIni(
       readOf({ tagRules: [{ tag: "t5", listed: "search" }] }),
       settingsOf({ tagRules: tagsOf(MAX_TAG_RULES) }),
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(plan.changes[0]).toMatchObject({ tag: "t5", skipped: null });
+    expect(pull.updated).toBe(1);
+    expect(pull.full).toBe(0);
     const expected = tagsOf(MAX_TAG_RULES);
     expected[5] = { tag: "t5", listed: "search" };
-    expect(plan.patch.tagRules).toEqual(expected);
+    expect(pull.patch.tagRules).toEqual(expected);
   });
 
-  it("passes read problems through unchanged", () => {
-    const problems = [{ section: "sws-tag bad", key: "listed" }];
-    const plan = planSettingsImport(
-      readOf({ problems }),
-      DEFAULT_UI_SETTINGS,
+  it("appends the last free slot and counts the rule past it as full", () => {
+    const pull = pullSettingsFromIni(
+      readOf({
+        tagRules: [
+          { tag: "a", listed: "always" },
+          { tag: "b", listed: "always" },
+        ],
+      }),
+      settingsOf({ tagRules: tagsOf(MAX_TAG_RULES - 1) }),
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(plan.problems).toBe(problems);
-    expect(plan.changes).toEqual([]);
-    expect(plan.patch).toEqual({});
+    expect(pull.updated).toBe(1);
+    expect(pull.full).toBe(1);
+    expect(pull.patch.tagRules).toHaveLength(MAX_TAG_RULES);
+    expect(pull.patch.tagRules?.at(-1)).toEqual({ tag: "a", listed: "always" });
   });
 
   it("has an empty patch when nothing is importable", () => {
-    const plan = planSettingsImport(
+    const pull = pullSettingsFromIni(
       readOf({
         settings: { theme: "dark" },
         tagRules: [{ tag: "prod", listed: "always" }],
@@ -329,12 +277,11 @@ describe("planSettingsImport", () => {
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(plan.changes).toEqual([]);
-    expect(plan.patch).toEqual({});
+    expect(pull).toEqual({ patch: {}, updated: 0, full: 0 });
   });
 });
 
-describe("planSettingsImport round trip", () => {
+describe("pullSettingsFromIni round trip", () => {
   const allSettings = settingsOf({
     lifecycleAutomationEnabled: false,
     locale: "ja",
@@ -363,20 +310,33 @@ describe("planSettingsImport round trip", () => {
     ["a full tag list", settingsOf({ tagRules: tagsOf(MAX_TAG_RULES) })],
   ];
 
-  it.each(cases)("imports %s back unchanged", (_, settings) => {
-    const plan = planSettingsImport(
-      readSettingsIni(parseIni(PROFILE + "\n" + uiSettingsIni(settings))),
+  it.each(cases)("pulls %s back unchanged", (_, settings) => {
+    const read = readSettingsIni(
+      parseIni(PROFILE + "\n" + uiSettingsIni(settings)),
+    );
+    const pull = pullSettingsFromIni(
+      read,
       DEFAULT_UI_SETTINGS,
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(plan.problems).toEqual([]);
-    expect(plan.changes.every((change) => change.skipped === null)).toBe(true);
+    expect(pull.full).toBe(0);
+    for (const key of Object.keys(pull.patch))
+      expect(
+        [
+          ...ORGANIZATION_SETTING_KEYS,
+          "consoleEnhancements",
+          "tagRules",
+        ].includes(key),
+      ).toBe(true);
 
-    const merged = { ...DEFAULT_UI_SETTINGS, ...plan.patch };
+    const merged = { ...DEFAULT_UI_SETTINGS, ...pull.patch };
     for (const key of ORGANIZATION_SETTING_KEYS)
       expect(merged[key]).toEqual(settings[key]);
     expect(merged.consoleEnhancements).toEqual(settings.consoleEnhancements);
     expect(merged.tagRules).toEqual(settings.tagRules);
+
+    const again = pullSettingsFromIni(read, merged, NO_ORGANIZATION_MARKS);
+    expect(again).toEqual({ patch: {}, updated: 0, full: 0 });
   });
 });

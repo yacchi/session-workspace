@@ -168,7 +168,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   copyAsIni: "以 INI 複製",
   copyAllAsIni: "全部以 INI 複製",
   iniCopied:
-    "已以 INI 複製。請貼到手動設定並啟用。在該處按下「連線」或「匯入」之前，不會有任何變更。",
+    "已以 INI 複製。請貼到手動設定並啟用。標籤規則與設定會在啟用時套用；新的 Provider 會等到您按下「連線」。",
   iniCopyFailed: "無法寫入剪貼簿。",
   iniNothingToCopy: "此處沒有可以寫成 INI 的內容。",
   iniPasteCaution:
@@ -247,15 +247,20 @@ export const providersCopyZhTW: ProvidersCopy = {
     "按下「連線」會要求存取其 IAM Identity Center 與 S3 儲存貯體，然後登入。在您允許之前，不會儲存或取得任何內容。",
   pendingHelpIdentityCenter:
     "按下「連線」會要求存取其 IAM Identity Center，然後登入。在您允許之前，不會儲存或取得任何內容。",
-  settingsImportTitle: "手動設定中的標籤規則與設定",
-  settingsImportIntro:
-    "手動設定中的標籤規則或設定與您的不同。在您匯入之前，不會有任何變更。",
-  settingsImportChange: (label: string, before: string, after: string) =>
-    `${label}：${before} → ${after}`,
-  settingsImportNone: "未設定",
-  settingsImportAction: "匯入",
-  settingsImportProblem: (where: string) =>
-    `${where} 未匯入，因為無法識別此名稱或值。`,
+  iniSettingsLinked: (items: string) =>
+    `已與手動設定中的 [sws-settings] 同步：${items}。在此處變更它們也會更新手動設定。`,
+  iniTagRulesLinked: (tags: string) =>
+    `已與手動設定中的 [sws-tag] 區段同步：${tags}。在此處變更或刪除這些規則也會更新手動設定。`,
+  iniSettingsWriteBackRefused: (section: string) =>
+    `此變更無法寫入手動設定中的 [${section}]，因此未儲存任何項目。`,
+  iniSettingsWriteBackFailed: (section: string) =>
+    `變更已儲存，但無法更新手動設定中的 [${section}]。`,
+  iniSettingsUpdated: (count: number) =>
+    `已依手動設定更新 ${count} 項標籤規則或設定。`,
+  iniTagRulesFull: (count: number, max: number) =>
+    `已有 ${max} 條規則，因此未新增手動設定中的 ${count} 條標籤規則。`,
+  iniSettingsProblem: (where: string) =>
+    `手動設定中的 ${where} 未使用，因為無法辨識此名稱或值。`,
   sessionRemaining: "工作階段剩餘時間",
   lastFetch: "上次取得",
   lastFetchNever: "從未取得。",

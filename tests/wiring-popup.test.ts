@@ -617,3 +617,195 @@ describe("tag colours while the popup is open", () => {
     expect(rowOf(main)).toBe(kept);
   }, 30_000);
 });
+
+describe("remembering the same-account choice", () => {
+  const tick = (): Promise<void> => new Promise((done) => setTimeout(done, 0));
+  const currentTab = {
+    id: 5,
+    url: "https://210987654321-aaaa.ap-northeast-1.console.aws.amazon.com/console/home?region=ap-northeast-1",
+  };
+  const manualIniWith = (settings: string): string =>
+    `[working]\naws_account_id = 210987654321\nrole_name = Role\n${settings}`;
+
+  type Sent = {
+    type?: string;
+    requestId?: string;
+    payload?: { rawIni?: string };
+  };
+  type Reply = (response: unknown) => void;
+
+  let mounted: FakeElement | null = null;
+  const everyNode = (): FakeElement[] => {
+    const all: FakeElement[] = [];
+    const walk = (node: FakeElement): void => {
+      all.push(node);
+      node.children.forEach(walk);
+    };
+    if (mounted) walk(mounted);
+    walk((globalThis.document as unknown as { body: FakeElement }).body);
+    return all;
+  };
+  const byId = (id: string): FakeElement | undefined =>
+    everyNode().find((node) => node.id === id);
+
+  const openPopup = async (
+    manualIni: string | null,
+    onActivate: (message: Sent, reply: Reply) => void,
+  ): Promise<Sent[]> => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    mounted = main;
+    stub(main);
+    const values: Record<string, unknown> = {
+      "configuration.manualIni": manualIni ?? undefined,
+    };
+    const chromeStub = globalThis.chrome as unknown as {
+      runtime: {
+        sendMessage: (message: Sent, reply?: Reply) => Promise<unknown>;
+      };
+      storage: {
+        local: { get: (key?: unknown) => Promise<Record<string, unknown>> };
+      };
+      tabs: { query: () => Promise<unknown[]> };
+    };
+    chromeStub.storage.local.get = async (key?: unknown) => {
+      const wanted = typeof key === "string" ? key : "";
+      if (wanted === "settings.ui")
+        return { "settings.ui": { ...DEFAULT_UI_SETTINGS } };
+      if (wanted === "configuration.manualIni" && values[wanted] !== undefined)
+        return { [wanted]: values[wanted] };
+      return {};
+    };
+    chromeStub.tabs.query = async () => [currentTab];
+    const sent: Sent[] = [];
+    chromeStub.runtime.sendMessage = (message, reply) => {
+      sent.push(message);
+      asked.push(String(message.type));
+      if (message.type === "ACTIVATE_MANUAL_CONFIGURATION") {
+        onActivate(message, reply!);
+        return Promise.resolve(undefined);
+      }
+      const graph = resolveConfiguration(parseIni(manualIniWith("")));
+      const answer =
+        message.type === "GET_ACTIVE_CONFIGURATION"
+          ? {
+              protocolVersion: 1,
+              requestId: message.requestId,
+              ok: true,
+              active: {
+                schemaVersion: 1,
+                rawIni: manualIniWith(""),
+                revision: 1,
+                graph,
+                diagnostics: graph.diagnostics,
+              },
+            }
+          : undefined;
+      reply?.(answer);
+      return Promise.resolve(answer);
+    };
+    await import("../src/popup");
+    for (let ticks = 0; ticks < 50 && !row(); ticks++) await tick();
+    return sent;
+  };
+
+  const row = (): FakeElement | undefined =>
+    everyNode().find((node) => node.dataset.profileName === "working");
+
+  const answerDialog = async (
+    button: "same-account-add" | "same-account-move",
+    remember: boolean,
+  ): Promise<void> => {
+    row()!.dispatch("click");
+    for (let ticks = 0; ticks < 100; ticks++) {
+      const dialog = byId("same-account-dialog");
+      if (dialog?.open) break;
+      await tick();
+    }
+    const dialog = byId("same-account-dialog")!;
+    dialog.close = () => {
+      dialog.open = false;
+    };
+    const checkbox = byId("same-account-remember")!;
+    checkbox.checked = remember;
+    byId(button)!.dispatch("click");
+  };
+
+  const rawIniSent = (sent: Sent[]): string | undefined =>
+    sent.find((message) => message.type === "ACTIVATE_MANUAL_CONFIGURATION")
+      ?.payload?.rawIni;
+
+  it("writes the choice back and holds the switch until the write-back answers", async () => {
+    let held: { reply: Reply; requestId?: string } | null = null;
+    const sent = await openPopup(
+      manualIniWith("[sws-settings]\nsame_account_entry = ask\n"),
+      (message, reply) => {
+        held = { reply, requestId: message.requestId };
+      },
+    );
+
+    await answerDialog("same-account-move", true);
+    await untilAsked("ACTIVATE_MANUAL_CONFIGURATION");
+
+    expect(asked).toContain("ACTIVATE_MANUAL_CONFIGURATION");
+    const rawIni = rawIniSent(sent)!;
+    expect(rawIni).toMatch(/^same_account_entry = replace$/m);
+    expect(rawIni).not.toContain("= ask");
+    for (let ticks = 0; ticks < 50; ticks++) await tick();
+    expect(asked).not.toContain("START_DIRECT_SWITCH");
+
+    const release = held as { reply: Reply; requestId?: string } | null;
+    release!.reply({
+      protocolVersion: 1,
+      requestId: release!.requestId,
+      ok: true,
+      active: null,
+    });
+    await untilAsked("START_DIRECT_SWITCH");
+
+    expect(asked).toContain("START_DIRECT_SWITCH");
+    expect(asked.indexOf("START_DIRECT_SWITCH")).toBeGreaterThan(
+      asked.indexOf("ACTIVATE_MANUAL_CONFIGURATION"),
+    );
+  }, 30_000);
+
+  it("still switches when the write-back cannot be sent", async () => {
+    const sent = await openPopup(
+      manualIniWith("[sws-settings]\nsame_account_entry = ask\n"),
+      (_message, reply) => reply(undefined),
+    );
+
+    await answerDialog("same-account-add", true);
+    await untilAsked("START_DIRECT_SWITCH");
+
+    expect(rawIniSent(sent)).toMatch(/^same_account_entry = add$/m);
+    expect(asked).toContain("START_DIRECT_SWITCH");
+  }, 30_000);
+
+  it.each([
+    {
+      name: "remember is left unchecked",
+      manualIni: manualIniWith("[sws-settings]\nsame_account_entry = ask\n"),
+      remember: false,
+    },
+    {
+      name: "the manual configuration repeats a section",
+      manualIni: manualIniWith(
+        "[sws-settings]\nsame_account_entry = ask\n[sws-settings]\nsame_account_entry = ask\n",
+      ),
+      remember: true,
+    },
+  ])(
+    "switches without a write-back when $name",
+    async ({ manualIni, remember }) => {
+      await openPopup(manualIni, (_message, reply) => reply(undefined));
+
+      await answerDialog("same-account-move", remember);
+      await untilAsked("START_DIRECT_SWITCH");
+
+      expect(asked).toContain("START_DIRECT_SWITCH");
+      expect(asked).not.toContain("ACTIVATE_MANUAL_CONFIGURATION");
+    },
+    30_000,
+  );
+});

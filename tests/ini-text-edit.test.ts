@@ -3,7 +3,10 @@ import fc from "fast-check";
 
 import { parseIni, type ParsedIni } from "../src/domain/ini";
 import {
+  editIniSection,
   editSsoSession,
+  removeIniSection,
+  type IniSectionTarget,
   type SsoSessionEdit,
 } from "../src/domain/ini-text-edit";
 
@@ -306,12 +309,10 @@ const bodyLineArb: fc.Arbitrary<string> = fc.oneof(
 const sectionArb = (
   headers: readonly string[],
   maxBody: number,
+  body: fc.Arbitrary<string> = bodyLineArb,
 ): fc.Arbitrary<string[]> =>
   fc
-    .tuple(
-      fc.constantFrom(...headers),
-      fc.array(bodyLineArb, { maxLength: maxBody }),
-    )
+    .tuple(fc.constantFrom(...headers), fc.array(body, { maxLength: maxBody }))
     .map(([header, body]) => [header, ...body]);
 
 const otherSectionArb = sectionArb(
@@ -436,6 +437,211 @@ describe("editSsoSession properties", () => {
         expect(withoutLines(parseIni(result.text, "tolerant")), raw).toEqual(
           expectedAfter(raw, change),
         );
+      }),
+      { numRuns: 2000 },
+    );
+  });
+});
+
+const tag = (name: string): IniSectionTarget => ({ type: "sws-tag", name });
+const settings: IniSectionTarget = { type: "sws-settings", name: "" };
+const noChange = { set: {}, unset: [] };
+
+describe("editIniSection", () => {
+  it("matches a tag section by name regardless of case", () => {
+    const raw =
+      "[profile a]\nregion = us-east-1\n[sws-tag Prod]\ncolor = red\npriority = 2\n";
+    const change = {
+      set: { color: "blue", listed: "required" },
+      unset: ["priority"],
+    };
+    const expected = ok(
+      "[profile a]\nregion = us-east-1\n[sws-tag Prod]\ncolor = blue\nlisted = required\n",
+    );
+    expect(editIniSection(raw, tag("prod"), change)).toStrictEqual(expected);
+    expect(editIniSection(raw, tag("PROD"), change)).toStrictEqual(expected);
+  });
+
+  it("matches an sso-session section by its exact name", () => {
+    expect(
+      editIniSection(
+        "[sso-session Corp]\nsso_region = us-east-1\n",
+        { type: "sso-session", name: "corp" },
+        { set: { sso_region: "us-west-2" }, unset: [] },
+      ),
+    ).toStrictEqual(failed("section-missing"));
+  });
+
+  it("finds [sws-settings] and never the bad header []", () => {
+    expect(
+      editIniSection(
+        "[]\ntheme = dark\n[sws-settings]\ntheme = dark\n",
+        settings,
+        { set: { theme: "light" }, unset: [] },
+      ),
+    ).toStrictEqual(ok("[]\ntheme = dark\n[sws-settings]\ntheme = light\n"));
+    const raw = "[profile a]\n[]\ntheme = dark\n";
+    expect(
+      editIniSection(raw, settings, { set: { theme: "light" }, unset: [] }),
+    ).toStrictEqual(failed("section-missing"));
+    expect(removeIniSection(raw, settings)).toStrictEqual(
+      failed("section-missing"),
+    );
+  });
+
+  it("refuses a tag written twice in different case", () => {
+    const raw = "[sws-tag Prod]\ncolor = red\n[profile a]\n[sws-tag prod]\n";
+    expect(editIniSection(raw, tag("prod"), noChange)).toStrictEqual(
+      failed("section-repeated"),
+    );
+    expect(removeIniSection(raw, tag("prod"))).toStrictEqual(
+      failed("section-repeated"),
+    );
+  });
+
+  it("returns the text unchanged for an empty edit and still checks the section", () => {
+    const raw = "[sws-tag prod]\r\ncolor = red";
+    expect(editIniSection(raw, tag("prod"), noChange)).toStrictEqual(ok(raw));
+    expect(editIniSection(raw, tag("dev"), noChange)).toStrictEqual(
+      failed("section-missing"),
+    );
+  });
+
+  it("keeps the ﻿ and CRLF line endings", () => {
+    expect(
+      editIniSection("﻿[sws-settings]\r\ntheme = dark\r\n", settings, {
+        set: { locale: "ja" },
+        unset: [],
+      }),
+    ).toStrictEqual(ok("﻿[sws-settings]\r\ntheme = dark\r\nlocale = ja\r\n"));
+  });
+});
+
+describe("removeIniSection", () => {
+  it.each([
+    [
+      "[profile a]\nregion = us-east-1\n\n[sws-tag prod]\ncolor = red\n\n[profile b]\nregion = us-west-2\n",
+      "[profile a]\nregion = us-east-1\n\n[profile b]\nregion = us-west-2\n",
+    ],
+    [
+      "[profile a]\nregion = us-east-1\n[sws-tag prod]\n# colors\ncolor = red\npriority = 1\n  more\ncolor = blue\nstray\n# about b\n\n[profile b]\n",
+      "[profile a]\nregion = us-east-1\n# about b\n\n[profile b]\n",
+    ],
+    [
+      "[profile a]\nregion = us-east-1\n[sws-tag prod]\ncolor = red",
+      "[profile a]\nregion = us-east-1",
+    ],
+    ["[profile a]\n   \n[sws-tag prod]\ncolor = red\n", "[profile a]\n   \n"],
+    [
+      "﻿[sws-tag prod]\r\ncolor = red\r\n\r\n[profile a]\r\nregion = us-east-1\r\n",
+      "﻿[profile a]\r\nregion = us-east-1\r\n",
+    ],
+    [
+      "[profile a]\nregion = us-east-1\n[sws-tag prod]\ncolor = red\n\n[profile b]\n",
+      "[profile a]\nregion = us-east-1\n\n[profile b]\n",
+    ],
+    [
+      "[profile a]\n   \n[sws-tag prod]\ncolor = red\n  \n[profile b]\n",
+      "[profile a]\n   \n[profile b]\n",
+    ],
+    [
+      "[profile a]\n[sws-tag prod]\n[profile b]\n",
+      "[profile a]\n[profile b]\n",
+    ],
+    ["[sws-tag prod]\ncolor = red\n", ""],
+    ["﻿[sws-tag prod]", "﻿"],
+    [
+      "[profile a]\n[sws-tag prod]\ncolor = red\n[bad\nstray\n",
+      "[profile a]\n[bad\nstray\n",
+    ],
+  ])("removes the section from %j", (raw, expected) => {
+    expect(removeIniSection(raw, tag("prod"))).toStrictEqual(ok(expected));
+  });
+
+  it("ignores sections of another type with the same name", () => {
+    expect(
+      removeIniSection(
+        "[profile prod]\n[sso-session prod]\n[sws-tag other]\n",
+        tag("prod"),
+      ),
+    ).toStrictEqual(failed("section-missing"));
+  });
+});
+
+const removalTextArb: fc.Arbitrary<string> = (() => {
+  const otherArb = sectionArb(
+    [
+      "[sws-tag other]",
+      "[sws-tag Prod]",
+      "[sso-session prod]",
+      "[profile prod]",
+      "[default]",
+      "[services s]",
+      "[]",
+      "[sws-settings]",
+    ],
+    6,
+  );
+  return fc
+    .tuple(
+      fc.array(otherArb, { maxLength: 3 }),
+      sectionArb(
+        ["[sws-tag prod]", "[sws-tag Prod]", "[ sws-tag  PROD ] # c"],
+        8,
+        bodyLineArb.filter((line) => line !== "  [profile p9]"),
+      ),
+      fc.array(otherArb, { maxLength: 3 }),
+      fc.constantFrom("\n", "\r\n"),
+      fc.boolean(),
+      fc.boolean(),
+    )
+    .map(([before, target, after, nl, finalNewline, bom]) => {
+      const lines = [
+        "[profile base]",
+        "sso_session = corp",
+        ...before.flat(),
+        ...target,
+        ...after.flat(),
+      ];
+      return (bom ? "﻿" : "") + lines.join(nl) + (finalNewline ? nl : "");
+    });
+})();
+
+describe("removeIniSection properties", () => {
+  it("removes only the tag section and keeps every other line as written", () => {
+    fc.assert(
+      fc.property(removalTextArb, (raw) => {
+        const result = removeIniSection(raw, tag("prod"));
+        if (!result.ok) {
+          expect(result, raw).toStrictEqual(failed("section-repeated"));
+          return;
+        }
+        const before = withoutLines(parseIni(raw, "tolerant"));
+        expect(withoutLines(parseIni(result.text, "tolerant")), raw).toEqual({
+          profiles: before.profiles,
+          sections: before.sections
+            .filter(
+              (section) =>
+                !(
+                  section.type === "sws-tag" &&
+                  section.name.toLowerCase() === "prod"
+                ),
+            )
+            .map((section, order) => ({ ...section, order })),
+        });
+        let p = 0;
+        while (
+          p < raw.length &&
+          p < result.text.length &&
+          raw[p] === result.text[p]
+        )
+          p++;
+        expect(raw.endsWith(result.text.slice(p)), raw).toBe(true);
+        if (raw.endsWith("\n"))
+          expect(result.text.endsWith("\n"), raw).toBe(true);
+        if (raw.includes("\r\n"))
+          expect(/(^|[^\r])\n/.test(result.text), raw).toBe(false);
+        expect(result.text.startsWith("﻿"), raw).toBe(raw.startsWith("﻿"));
       }),
       { numRuns: 2000 },
     );

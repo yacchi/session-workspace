@@ -173,7 +173,7 @@ export const providersCopyJa: ProvidersCopy = {
   copyAsIni: "Copy as INI",
   copyAllAsIni: "Copy all as INI",
   iniCopied:
-    "INI としてコピーしました。手動設定に貼り付けてください。手動設定で Connect か Import を押すまでは反映されません。",
+    "INI としてコピーしました。手動設定に貼り付けて有効化してください。タグ規則と設定は有効化したときに反映され、新しい Provider は Connect を押すまで待ちます。",
   iniCopyFailed: "クリップボードに書き込めませんでした。",
   iniNothingToCopy: "INI としてコピーできるものがありません。",
   iniPasteCaution:
@@ -261,15 +261,20 @@ export const providersCopyJa: ProvidersCopy = {
     "Connect を押すと、IAM Identity Center と S3 バケットへのアクセス許可を求めてからサインインします。許可するまでは何も保存・取得しません。",
   pendingHelpIdentityCenter:
     "Connect を押すと、IAM Identity Center へのアクセス許可を求めてからサインインします。許可するまでは何も保存・取得しません。",
-  settingsImportTitle: "手動設定のタグ規則と設定",
-  settingsImportIntro:
-    "手動設定に、いまの設定と異なるタグ規則や設定があります。「Import」を押すまで何も変わりません。",
-  settingsImportChange: (label: string, before: string, after: string) =>
-    `${label}: ${before} から ${after} へ`,
-  settingsImportNone: "未設定",
-  settingsImportAction: "Import",
-  settingsImportProblem: (where: string) =>
-    `${where} は対応していない名前か値なので、取り込みません。`,
+  iniSettingsLinked: (items: string) =>
+    `手動設定の [sws-settings] と同期しています: ${items}。ここで変えると手動設定も書き換えます。`,
+  iniTagRulesLinked: (tags: string) =>
+    `手動設定の [sws-tag] と同期しています: ${tags}。ここで規則を変えたり消したりすると、手動設定も書き換えます。`,
+  iniSettingsWriteBackRefused: (section: string) =>
+    `この変更は手動設定の [${section}] に書き込めないため、保存していません。`,
+  iniSettingsWriteBackFailed: (section: string) =>
+    `変更は保存しましたが、手動設定の [${section}] を更新できませんでした。`,
+  iniSettingsUpdated: (count: number) =>
+    `手動設定に合わせてタグ規則と設定を ${count} 件更新しました。`,
+  iniTagRulesFull: (count: number, max: number) =>
+    `タグ規則がすでに ${max} 件あるため、手動設定のタグ規則 ${count} 件を追加していません。`,
+  iniSettingsProblem: (where: string) =>
+    `手動設定の ${where} は対応していない名前か値なので、使っていません。`,
   sessionRemaining: "セッションの残り時間",
   lastFetch: "前回の Fetch",
   lastFetchNever: "まだ Fetch していません。",

@@ -176,7 +176,7 @@ export const providersCopyFr: ProvidersCopy = {
   copyAsIni: "Copier en INI",
   copyAllAsIni: "Tout copier en INI",
   iniCopied:
-    "Copié en INI. Collez-le dans la configuration manuelle et activez-le. Rien ne change tant que vous n'appuyez pas sur Connecter ou Importer là-bas.",
+    "Copié en INI. Collez-le dans la configuration manuelle et activez-le. Les règles de tags et les paramètres s'appliquent quand vous l'activez ; un nouveau Provider attend que vous appuyiez sur Connecter.",
   iniCopyFailed: "Impossible d'écrire dans le presse-papiers.",
   iniNothingToCopy: "Rien ici ne peut être écrit en INI.",
   iniPasteCaution:
@@ -264,16 +264,20 @@ export const providersCopyFr: ProvidersCopy = {
     "Connecter demande l'accès à son IAM Identity Center et à son compartiment S3, puis vous connecte. Rien n'est enregistré ni récupéré tant que vous n'avez pas donné votre accord.",
   pendingHelpIdentityCenter:
     "Connecter demande l'accès à son IAM Identity Center, puis vous connecte. Rien n'est enregistré ni récupéré tant que vous n'avez pas donné votre accord.",
-  settingsImportTitle:
-    "Règles de tags et paramètres de la configuration manuelle",
-  settingsImportIntro:
-    "La configuration manuelle contient des règles de tags ou des paramètres qui diffèrent des vôtres. Rien ne change tant que vous ne les importez pas.",
-  settingsImportChange: (label: string, before: string, after: string) =>
-    `${label} : ${before} → ${after}`,
-  settingsImportNone: "Non défini",
-  settingsImportAction: "Importer",
-  settingsImportProblem: (where: string) =>
-    `${where} n'est pas importé, car ce nom ou cette valeur n'est pas reconnu.`,
+  iniSettingsLinked: (items: string) =>
+    `Lié à [sws-settings] dans la configuration manuelle : ${items}. Les modifier ici met aussi à jour la configuration manuelle.`,
+  iniTagRulesLinked: (tags: string) =>
+    `Lié aux sections [sws-tag] de la configuration manuelle : ${tags}. Modifier ou supprimer ces règles ici met aussi à jour la configuration manuelle.`,
+  iniSettingsWriteBackRefused: (section: string) =>
+    `Cette modification ne peut pas être écrite dans [${section}] de la configuration manuelle, donc rien n'a été enregistré.`,
+  iniSettingsWriteBackFailed: (section: string) =>
+    `La modification a été enregistrée, mais impossible de mettre à jour [${section}] dans la configuration manuelle.`,
+  iniSettingsUpdated: (count: number) =>
+    `${count} règle(s) de tags ou paramètre(s) mis à jour depuis la configuration manuelle.`,
+  iniTagRulesFull: (count: number, max: number) =>
+    `${count} règle(s) de tags de la configuration manuelle n'ont pas été ajoutées, car il y a déjà ${max} règles.`,
+  iniSettingsProblem: (where: string) =>
+    `${where} de la configuration manuelle n'est pas utilisé, car ce nom ou cette valeur n'est pas reconnu.`,
   sessionRemaining: "Durée restante de la session",
   lastFetch: "Dernière récupération",
   lastFetchNever: "Jamais récupéré.",

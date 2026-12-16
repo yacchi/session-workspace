@@ -1,7 +1,7 @@
 import type { ConsoleEnhancement } from "../domain/console-enhancements";
 import { LOCALE_NAMES, type Locale } from "../domain/locale";
 import type { OrganizationSettingKey } from "../domain/organization-document";
-import type { TagRule, UiSettings } from "../domain/ui-settings";
+import type { UiSettings } from "../domain/ui-settings";
 import {
   autoRefreshIntervalLabel,
   providerCopy,
@@ -61,12 +61,3 @@ export const consoleEnhancementLabel = (
   locale: Locale,
   name: ConsoleEnhancement,
 ): string => providerCopy(locale).consoleEnhancementNames[name];
-
-export const tagRuleText = (locale: Locale, rule: TagRule): string => {
-  const copy = providerCopy(locale);
-  const parts = [copy.tagListingNames[rule.listed]];
-  if (rule.color !== undefined) parts.push(rule.color);
-  if (rule.priority !== undefined)
-    parts.push(`${copy.tagRulePriority}: ${rule.priority}`);
-  return parts.join(", ");
-};
