@@ -240,6 +240,20 @@ export const providersCopyJa: ProvidersCopy = {
     `[sso-session ${session}]: sws_tags のタグが ${max} 件を超えています。超えた分は無視されます。`,
   iniS3Declared: (session: string) =>
     `手動設定の [sso-session ${session}] で設定されています。変更は手動設定で行ってください。`,
+  iniWriteBack: (session: string) =>
+    `手動設定の [sso-session ${session}] と同期しています。保存すると手動設定も書き換えます。`,
+  iniWriteBackRefused: (session: string) =>
+    `この変更は手動設定の [sso-session ${session}] に書き込めないため、保存していません。`,
+  iniWriteBackFailed: (session: string) =>
+    `Provider は保存しましたが、手動設定の [sso-session ${session}] を更新できませんでした。`,
+  iniSessionNameTaken: (name: string) =>
+    `手動設定にはすでに [sso-session ${name}] があります。別の名前にしてください。`,
+  iniSessionNameUnusable:
+    "この名前は手動設定の [sso-session] には使えません。] # ; を含めないでください。",
+  iniNoticeOtherIdentityCenter: (session: string) =>
+    `手動設定の [sso-session ${session}] は別の IAM Identity Center を指しているため、この Provider とは同期しません。`,
+  iniNoticeNameDiffers: (session: string) =>
+    `手動設定の [sso-session ${session}] は同じ IAM Identity Center を指していますが、名前が違うため使っていません。`,
   pendingState: "接続待ち",
   pendingFromManual: (session: string) =>
     `手動設定の [sso-session ${session}] から追加。`,

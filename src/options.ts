@@ -58,6 +58,7 @@ import {
   PROVIDER_INTEGRATION_SCHEMA_VERSION,
   enabledProviderSources,
   providerEntryOf,
+  providerEntryTags,
   type ProviderEntry,
   type ProviderIntegrationSettings,
 } from "./domain/provider-integration";
@@ -179,8 +180,11 @@ import {
 import { parseIni, type ParsedIni } from "./domain/ini";
 import { copyAllAsIni } from "./application/ini-copy-view";
 import {
+  appliedManualTextOf,
+  createManualProviderLink,
   createManualProviderRefresh,
   manualConfigurationOf,
+  type ManualProviderRefreshPorts,
 } from "./application/manual-provider-refresh";
 import type { WorkflowGraph } from "./domain/configuration";
 import { ChromeStorageConfigurationRepository } from "./infrastructure/storage-repository";
@@ -357,6 +361,15 @@ const providerList = createProviderListSection({
     const saved = await saveProviders(providers);
     if (saved !== null) void announce({ type: "saved", item: "providers" });
     return saved;
+  },
+  onManualWriteBack: async (text) => {
+    try {
+      const result = await activateManualConfiguration(text);
+      if (result.ok) void announce({ type: "saved", item: "manualIni" });
+      return result.ok;
+    } catch {
+      return false;
+    }
   },
   onSelect: (providerId) => {
     panel.selectProvider(providerId);
@@ -881,6 +894,8 @@ const stateReport = createStateReportSection({
                     lastFailureCode: refresh.lastFailureCode,
                   }
                 : null,
+              derivedFrom: provider.kind === "s3" ? provider.derivedFrom : null,
+              tags: providerEntryTags(provider),
             };
           });
         } catch {
@@ -1643,30 +1658,34 @@ const loadActiveConfiguration = async (): Promise<void> => {
   try {
     const result = await sendConfiguration("GET_ACTIVE_CONFIGURATION", {});
     if (!result.ok) throw new Error("Active configuration unavailable.");
-    iniEditor.value =
-      (await manualIniStore.read()) ?? result.active?.rawIni ?? "";
+    const stored = await manualIniStore.read();
+    iniEditor.value = stored ?? result.active?.rawIni ?? "";
     const parsed = manualConfigurationOf(iniEditor.value);
-    providerList.setManualConfiguration(parsed);
+    const applied = appliedManualTextOf(stored);
+    providerList.setManualConfiguration(parsed, applied);
     settingsImport.setManualConfiguration(parsed);
+    if (applied !== null) await linkManualProviders(parsed);
   } catch {
     manualStatus.textContent = copy().failure;
     manualStatus.setAttribute("role", "alert");
   }
 };
 
-const refreshManualProviders = createManualProviderRefresh({
+const manualProviderPorts: ManualProviderRefreshPorts = {
   settings: () => latestSettings,
   copy,
   setStatus: (text, alert) => providerList.setStatus(text, alert),
   save: saveProviders,
   adopt: adoptSettings,
-});
+};
+const refreshManualProviders = createManualProviderRefresh(manualProviderPorts);
+const linkManualProviders = createManualProviderLink(manualProviderPorts);
 
 const refreshProvidersFromManualConfiguration = async (
   rawIni: string,
 ): Promise<void> => {
   const parsed = manualConfigurationOf(rawIni);
-  providerList.setManualConfiguration(parsed);
+  providerList.setManualConfiguration(parsed, appliedManualTextOf(rawIni));
   settingsImport.setManualConfiguration(parsed);
   await refreshManualProviders(parsed);
 };
@@ -1732,7 +1751,12 @@ activateConfiguration.addEventListener("click", () => {
 observeSyncChanges(syncStack.ledger, () => {
   void (async () => {
     const rawIni = await manualIniStore.read();
-    if (rawIni !== null) iniEditor.value = rawIni;
+    if (rawIni !== null) {
+      iniEditor.value = rawIni;
+      const parsed = manualConfigurationOf(rawIni);
+      providerList.setManualConfiguration(parsed, appliedManualTextOf(rawIni));
+      settingsImport.setManualConfiguration(parsed);
+    }
     await panel.refreshAuth();
     await diagnostics.refresh();
     await refreshEffective();

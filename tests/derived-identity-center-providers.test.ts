@@ -276,7 +276,7 @@ describe("what a later edit to the configuration does", () => {
 });
 
 describe("an entry somebody typed", () => {
-  it("is never touched, whatever the file says", () => {
+  it("is not touched by a session of another IAM Identity Center", () => {
     const before = settingsOf([handMade]);
     const after = refreshDerivedProviders(before, parseIni(CONFIG, "tolerant"));
 

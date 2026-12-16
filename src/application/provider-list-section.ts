@@ -52,8 +52,15 @@ import {
   addableConnections,
   applySessionDeclarations,
   derivedProviderName,
+  iniLinkNotices,
+  linkSameNamedProviders,
   pendingIniProviders,
+  type IniLinkNotice,
 } from "../domain/derived-identity-center-providers";
+import {
+  sessionWriteBackable,
+  writeProviderEditBack,
+} from "../domain/provider-session-write-back";
 import {
   connectPendingProvider,
   type ConnectAttempt,
@@ -148,6 +155,7 @@ export interface ProviderListSectionOptions {
   permissions?: OptionalHostPermissionGateway;
   onConnectGranted?: (providerId: string) => Promise<ConnectAttempt>;
   writeClipboard?: ClipboardWrite;
+  onManualWriteBack?: (text: string) => Promise<boolean>;
 }
 
 export interface ProviderListSection {
@@ -155,7 +163,10 @@ export interface ProviderListSection {
   setLocale(locale: Locale): void;
   setAutoRefreshInterval(minutes: AutoRefreshIntervalMinutes): void;
   setAdministered(marks: OrganizationMarks): void;
-  setManualConfiguration(parsed: ParsedIni | null): void;
+  setManualConfiguration(
+    parsed: ParsedIni | null,
+    appliedText?: string | null,
+  ): void;
   setSettings(settings: ProviderIntegrationSettings | null): void;
   setUnreadable(code: string | null): void;
   setAuths(auths: readonly ProviderAuthSummary[]): void;
@@ -194,6 +205,7 @@ export const createProviderListSection = (
   let busy = false;
   let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
   let manualConfiguration: ParsedIni | null = null;
+  let appliedText: string | null = null;
   const iniConnectionOf = (
     entry: ProviderEntry | null,
   ): DerivedIdentityCenterConnection | null =>
@@ -203,6 +215,16 @@ export const createProviderListSection = (
       ? (identityCenterConnectionsOfIni(manualConfiguration).find(
           (connection) => connection.sessionName === entry.derivedFrom,
         ) ?? null)
+      : null;
+  const writeBackOf = (
+    entry: ProviderEntry | null,
+  ): { raw: string; from: string } | null =>
+    options.onManualWriteBack !== undefined &&
+    appliedText !== null &&
+    entry?.kind === "s3" &&
+    entry.derivedFrom !== null &&
+    sessionWriteBackable(appliedText, entry.derivedFrom)
+      ? { raw: appliedText, from: entry.derivedFrom }
       : null;
   let iniS3Locked = false;
   let iniSourcesLocked = false;
@@ -1031,6 +1053,10 @@ export const createProviderListSection = (
     const shown = settingsValue();
     const pending =
       shown === null ? [] : pendingIniProviders(shown, manualConfiguration);
+    const notices =
+      shown === null
+        ? new Map<string, IniLinkNotice>()
+        : iniLinkNotices(shown, manualConfiguration);
     list.replaceChildren();
     rowStatuses.clear();
     lockedRowButtons.clear();
@@ -1209,7 +1235,25 @@ export const createProviderListSection = (
       line.hidden = true;
       rowStatuses.set(entry.id, line);
 
-      row.append(name, stateCell, primary, facts, line);
+      const notice = notices.get(entry.id);
+      let noticeEl: HTMLParagraphElement | null = null;
+      if (notice !== undefined) {
+        noticeEl = document.createElement("p");
+        noticeEl.className = "provider-ini-notice";
+        noticeEl.textContent =
+          notice.kind === "other-identity-center"
+            ? text.iniNoticeOtherIdentityCenter(notice.sessionName)
+            : text.iniNoticeNameDiffers(notice.sessionName);
+      }
+
+      row.append(
+        name,
+        stateCell,
+        primary,
+        facts,
+        ...(noticeEl ? [noticeEl] : []),
+        line,
+      );
       if (strength !== null)
         markFromOrganization(row, organizationCopy(locale).fromOrganization);
       list.append(row);
@@ -1425,8 +1469,9 @@ export const createProviderListSection = (
         ? ""
         : providerEntryTags(entry).join(", ");
     const connection = iniConnectionOf(entry);
+    const writeBack = writeBackOf(entry);
     const kinds =
-      connection !== null && sessionUsable(connection)
+      writeBack === null && connection !== null && sessionUsable(connection)
         ? sessionSourceKinds(connection)
         : null;
     iniS3Locked =
@@ -1438,7 +1483,7 @@ export const createProviderListSection = (
       connection !== null &&
       kinds !== null &&
       connection.sources.kind === "declared";
-    iniTagsLocked = connection?.tags.kind === "declared";
+    iniTagsLocked = writeBack === null && connection?.tags.kind === "declared";
     if (
       connection !== null &&
       iniS3Locked &&
@@ -1468,17 +1513,19 @@ export const createProviderListSection = (
       tagsNote.textContent = copy().iniS3Declared(connection.sessionName);
       tagsNote.hidden = false;
     }
-    const sessionNote =
+    const sessionNote = [
+      writeBack !== null
+        ? copy().iniWriteBack(writeBack.from)
+        : connection !== null &&
+            (iniS3Locked || iniSourcesLocked || iniTagsLocked)
+          ? copy().iniS3Declared(connection.sessionName)
+          : "",
       connection === null
         ? ""
-        : [
-            iniS3Locked || iniSourcesLocked || iniTagsLocked
-              ? copy().iniS3Declared(connection.sessionName)
-              : "",
-            describeIniSessionProblems(copy(), sessionProblems(connection)),
-          ]
-            .filter((part) => part !== "")
-            .join(" ");
+        : describeIniSessionProblems(copy(), sessionProblems(connection)),
+    ]
+      .filter((part) => part !== "")
+      .join(" ");
     iniS3Note.textContent = sessionNote;
     iniS3Note.hidden = sessionNote === "";
     applyDerivedFields(entry);
@@ -1645,6 +1692,21 @@ export const createProviderListSection = (
     } finally {
       setBusy(false);
     }
+  };
+
+  const writeManualBack = async (
+    text: string,
+    sessionName: string,
+  ): Promise<void> => {
+    setBusy(true);
+    const applied = await Promise.resolve()
+      .then(() => options.onManualWriteBack?.(text))
+      .then(
+        (result) => result === true,
+        () => false,
+      );
+    setBusy(false);
+    if (!applied) setStatus(copy().iniWriteBackFailed(sessionName), true);
   };
 
   const enableEntry = async (providerId: string): Promise<boolean> => {
@@ -1989,18 +2051,71 @@ export const createProviderListSection = (
       reportFieldError(nameInput);
       return;
     }
-    const connection =
-      providerId === null
-        ? chosenSessionConnection()
-        : iniConnectionOf(editingEntry());
-    const saved =
-      built.kind === "s3" && connection !== null
-        ? applySessionDeclarations(built, connection)
-        : built;
-    const next =
+    const writeBack = writeBackOf(current);
+    let saved: ProviderEntry = built;
+    let manualWrite: { text: string; session: string } | null = null;
+    const refuseName = (message: string): void => {
+      showFieldError(nameInput, message);
+      setStatus(message, true);
+      nameInput.focus();
+    };
+    if (writeBack !== null && current?.kind === "s3" && built.kind === "s3") {
+      if (
+        built.name !== current.name &&
+        entries().some(
+          (entry) =>
+            entry.id !== current.id &&
+            entry.kind === "s3" &&
+            entry.derivedFrom === built.name,
+        )
+      ) {
+        refuseName(text.iniSessionNameTaken(built.name));
+        return;
+      }
+      const result = writeProviderEditBack(writeBack.raw, current, built);
+      if (!result.ok) {
+        if (result.reason === "name-taken")
+          refuseName(text.iniSessionNameTaken(result.sessionName));
+        else if (result.reason === "name-unusable")
+          refuseName(text.iniSessionNameUnusable);
+        else setStatus(text.iniWriteBackRefused(result.sessionName), true);
+        return;
+      }
+      saved = result.entry;
+      manualWrite = {
+        text: result.text,
+        session: result.entry.derivedFrom ?? writeBack.from,
+      };
+    } else {
+      const connection =
+        providerId === null
+          ? chosenSessionConnection()
+          : iniConnectionOf(editingEntry());
+      saved =
+        built.kind === "s3" && connection !== null
+          ? applySessionDeclarations(built, connection)
+          : built;
+    }
+    let next =
       providerId === null
         ? [...entries(), saved]
         : entries().map((entry) => (entry.id === providerId ? saved : entry));
+    if (
+      writeBack === null &&
+      appliedText !== null &&
+      saved.kind === "s3" &&
+      saved.derivedFrom === null
+    ) {
+      const savedId = saved.id;
+      next = linkSameNamedProviders(
+        {
+          ...(settingsValue() ?? defaultProviderIntegrationSettings()),
+          providers: next,
+        },
+        manualConfiguration,
+      ).settings.providers;
+      saved = next.find((entry) => entry.id === savedId) ?? saved;
+    }
     if (
       !providerSettingsFitSyncBudget({
         ...(settingsValue() ?? defaultProviderIntegrationSettings()),
@@ -2044,6 +2159,8 @@ export const createProviderListSection = (
       options.onSelect?.(saved.id);
       if (providerId === null && saved.kind === "project")
         await fetchAdded(saved.id);
+      if (manualWrite !== null)
+        await writeManualBack(manualWrite.text, manualWrite.session);
     } else if (requested !== null)
       await returnHostPermissions(
         [exactS3PermissionOrigin(requested)],
@@ -2159,8 +2276,9 @@ export const createProviderListSection = (
   return {
     element: section,
     setLocale,
-    setManualConfiguration: (parsed) => {
+    setManualConfiguration: (parsed, text) => {
       manualConfiguration = parsed;
+      appliedText = text ?? null;
       fillProfileChoices();
       renderList();
     },

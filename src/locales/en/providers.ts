@@ -218,6 +218,20 @@ export const providersCopyEn = {
     `[sso-session ${session}]: sws_tags has more than ${max} tags. The rest are ignored.`,
   iniS3Declared: (session: string) =>
     `Set by [sso-session ${session}] in the manual configuration. Change it there.`,
+  iniWriteBack: (session: string) =>
+    `Linked to [sso-session ${session}] in the manual configuration. Saving also updates it there.`,
+  iniWriteBackRefused: (session: string) =>
+    `This change cannot be written to [sso-session ${session}] in the manual configuration, so nothing was saved.`,
+  iniWriteBackFailed: (session: string) =>
+    `The provider was saved, but [sso-session ${session}] in the manual configuration could not be updated.`,
+  iniSessionNameTaken: (name: string) =>
+    `The manual configuration already has [sso-session ${name}]. Choose another name.`,
+  iniSessionNameUnusable:
+    "This name cannot be used for an [sso-session] in the manual configuration. Do not use ], # or ;.",
+  iniNoticeOtherIdentityCenter: (session: string) =>
+    `The manual configuration has [sso-session ${session}] for a different IAM Identity Center, so it is not linked to this provider.`,
+  iniNoticeNameDiffers: (session: string) =>
+    `[sso-session ${session}] in the manual configuration is for this IAM Identity Center, but it is not used because its name is different.`,
   pendingState: "Waiting to connect",
   pendingFromManual: (session: string) =>
     `From [sso-session ${session}] in the manual configuration.`,

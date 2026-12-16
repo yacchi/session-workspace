@@ -226,6 +226,20 @@ export const providersCopyZhTW: ProvidersCopy = {
     `[sso-session ${session}]：sws_tags 中的標籤超過 ${max} 個，其餘已忽略。`,
   iniS3Declared: (session: string) =>
     `由手動設定中的 [sso-session ${session}] 設定。請在該處變更。`,
+  iniWriteBack: (session: string) =>
+    `已與手動設定中的 [sso-session ${session}] 同步。儲存時也會更新手動設定。`,
+  iniWriteBackRefused: (session: string) =>
+    `此變更無法寫入手動設定中的 [sso-session ${session}]，因此未儲存任何項目。`,
+  iniWriteBackFailed: (session: string) =>
+    `Provider 已儲存，但無法更新手動設定中的 [sso-session ${session}]。`,
+  iniSessionNameTaken: (name: string) =>
+    `手動設定中已有 [sso-session ${name}]。請使用其他名稱。`,
+  iniSessionNameUnusable:
+    "此名稱不能用於手動設定中的 [sso-session]。請勿使用 ]、# 或 ;。",
+  iniNoticeOtherIdentityCenter: (session: string) =>
+    `手動設定中的 [sso-session ${session}] 指向另一個 IAM Identity Center，因此不會與此 Provider 同步。`,
+  iniNoticeNameDiffers: (session: string) =>
+    `手動設定中的 [sso-session ${session}] 指向此 IAM Identity Center，但名稱不同，因此未使用。`,
   pendingState: "等待連線",
   pendingFromManual: (session: string) =>
     `來自手動設定中的 [sso-session ${session}]。`,

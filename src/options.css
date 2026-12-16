@@ -564,6 +564,14 @@ select[aria-invalid="true"] {
 .provider-row-status.failed {
   color: var(--arw-danger);
 }
+.provider-ini-notice {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  color: var(--arw-text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: normal;
+}
 .provider-list-status {
   margin: 8px 0 0;
   font-size: 13px;

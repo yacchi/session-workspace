@@ -155,6 +155,8 @@ export interface ProviderReportLine {
     lastSuccessAt: number | null;
     lastFailureCode: string | null;
   } | null;
+  derivedFrom: string | null;
+  tags: readonly string[];
 }
 
 const strengthCount = (
@@ -274,6 +276,11 @@ export const renderStateReport = (report: StateReport): string => {
             )}  last ok ${when(provider.fetch.lastSuccessAt, now)}  failure ${
               provider.fetch.lastFailureCode ?? "—"
             }`,
+      );
+      out.push(
+        `    derivedFrom ${provider.derivedFrom ?? "—"}  tags ${
+          provider.tags.length === 0 ? "—" : provider.tags.join(",")
+        }`,
       );
     }
   }

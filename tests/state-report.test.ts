@@ -583,6 +583,8 @@ describe("the state report", () => {
             lastSuccessAt: 980_000,
             lastFailureCode: "AUTHORIZATION_EXPIRED",
           },
+          derivedFrom: "corp",
+          tags: ["home", "work"],
         },
         {
           id: "p-2",
@@ -596,6 +598,8 @@ describe("the state report", () => {
           phase: null,
           failureCode: null,
           fetch: null,
+          derivedFrom: null,
+          tags: [],
         },
       ],
     });
@@ -617,6 +621,10 @@ describe("the state report", () => {
       "    auth —  origins —  expires —  phase —  failure —",
     );
     expect(rendered).toContain("    fetch —");
+    expect(rendered).toContain("    derivedFrom corp  tags home,work");
+    expect(rendered).toContain("    derivedFrom —  tags —");
+    expect(rendered).toContain("    fetch —\n    derivedFrom —  tags —");
+    expect(rendered).toContain("\n    derivedFrom corp  tags home,work");
   });
 
   it("distinguishes unanswered and empty providers", async () => {
@@ -659,6 +667,8 @@ describe("the state report", () => {
         phase: null,
         failureCode: null,
         fetch: null,
+        derivedFrom: null,
+        tags: [],
       },
     ] as const;
     const resolved = await collectStateReport({
@@ -685,6 +695,8 @@ describe("the state report", () => {
           phase: "success",
           failureCode: null,
           fetch: null,
+          derivedFrom: null,
+          tags: [],
         },
       ],
     });

@@ -232,6 +232,20 @@ export const providersCopyZhCN: ProvidersCopy = {
     `[sso-session ${session}]：sws_tags 中的标签超过 ${max} 个，其余的已忽略。`,
   iniS3Declared: (session: string) =>
     `由手动配置中的 [sso-session ${session}] 设定。请在那里修改。`,
+  iniWriteBack: (session: string) =>
+    `已与手动配置中的 [sso-session ${session}] 同步。保存时也会更新手动配置。`,
+  iniWriteBackRefused: (session: string) =>
+    `此更改无法写入手动配置中的 [sso-session ${session}]，因此未保存任何内容。`,
+  iniWriteBackFailed: (session: string) =>
+    `Provider 已保存，但无法更新手动配置中的 [sso-session ${session}]。`,
+  iniSessionNameTaken: (name: string) =>
+    `手动配置中已有 [sso-session ${name}]。请使用其他名称。`,
+  iniSessionNameUnusable:
+    "此名称不能用于手动配置中的 [sso-session]。请勿使用 ]、# 或 ;。",
+  iniNoticeOtherIdentityCenter: (session: string) =>
+    `手动配置中的 [sso-session ${session}] 指向另一个 IAM Identity Center，因此不会与此 Provider 同步。`,
+  iniNoticeNameDiffers: (session: string) =>
+    `手动配置中的 [sso-session ${session}] 指向此 IAM Identity Center，但名称不同，因此未使用。`,
   pendingState: "等待连接",
   pendingFromManual: (session: string) =>
     `来自手动配置中的 [sso-session ${session}]。`,

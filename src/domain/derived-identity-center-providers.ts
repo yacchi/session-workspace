@@ -155,6 +155,106 @@ export const derivedProviderEntry = (
     connection,
   );
 
+export type IniLinkNotice =
+  | { kind: "other-identity-center"; sessionName: string }
+  | { kind: "name-differs"; sessionName: string };
+
+export const linkSameNamedProviders = (
+  settings: ProviderIntegrationSettings,
+  manual: ParsedIni | null,
+): { settings: ProviderIntegrationSettings; linked: readonly string[] } => {
+  if (manual === null) {
+    return { settings, linked: [] };
+  }
+  const connections = identityCenterConnectionsOfIni(manual);
+  const held = new Set<string>();
+  for (const entry of settings.providers) {
+    if (entry.kind === "s3" && entry.derivedFrom !== null) {
+      held.add(entry.derivedFrom);
+    }
+  }
+  const providers: ProviderEntry[] = [];
+  const linked: string[] = [];
+  for (const entry of settings.providers) {
+    if (entry.kind !== "s3" || entry.derivedFrom !== null) {
+      providers.push(entry);
+      continue;
+    }
+    const connection = connections.find(
+      (candidate) =>
+        candidate.sessionName === entry.name &&
+        sameIdentityCenterConnection(entry.awsDeployment, candidate.deployment),
+    );
+    if (connection === undefined || held.has(connection.sessionName)) {
+      providers.push(entry);
+      continue;
+    }
+    held.add(connection.sessionName);
+    linked.push(entry.id);
+    providers.push(
+      applySessionDeclarations(
+        { ...entry, derivedFrom: connection.sessionName },
+        connection,
+      ),
+    );
+  }
+  return {
+    settings: linked.length === 0 ? settings : { ...settings, providers },
+    linked,
+  };
+};
+
+export const iniLinkNotices = (
+  settings: ProviderIntegrationSettings,
+  manual: ParsedIni | null,
+): ReadonlyMap<string, IniLinkNotice> => {
+  const notices = new Map<string, IniLinkNotice>();
+  if (manual === null) {
+    return notices;
+  }
+  const connections = identityCenterConnectionsOfIni(manual);
+  const taken = (name: string): boolean =>
+    settings.providers.some(
+      (entry) => entry.kind === "s3" && entry.derivedFrom === name,
+    );
+  for (const entry of settings.providers) {
+    if (entry.kind !== "s3" || entry.derivedFrom !== null) {
+      continue;
+    }
+    const named = connections.find(
+      (connection) => connection.sessionName === entry.name,
+    );
+    if (named !== undefined) {
+      if (sameIdentityCenterConnection(entry.awsDeployment, named.deployment)) {
+        continue;
+      }
+      if (!taken(named.sessionName)) {
+        notices.set(entry.id, {
+          kind: "other-identity-center",
+          sessionName: named.sessionName,
+        });
+        continue;
+      }
+    }
+    const elsewhere = connections.find(
+      (connection) =>
+        sameIdentityCenterConnection(
+          entry.awsDeployment,
+          connection.deployment,
+        ) &&
+        sessionDeclaresProvider(connection) &&
+        !taken(connection.sessionName),
+    );
+    if (elsewhere !== undefined) {
+      notices.set(entry.id, {
+        kind: "name-differs",
+        sessionName: elsewhere.sessionName,
+      });
+    }
+  }
+  return notices;
+};
+
 export interface DerivedProviderRefresh {
   settings: ProviderIntegrationSettings;
   updated: readonly string[];
@@ -166,6 +266,7 @@ export const refreshDerivedProviders = (
   settings: ProviderIntegrationSettings,
   manual: ParsedIni | null,
 ): DerivedProviderRefresh => {
+  const link = linkSameNamedProviders(settings, manual);
   const connections =
     manual === null ? [] : identityCenterConnectionsOfIni(manual);
   const byName = new Map<string, DerivedIdentityCenterConnection>();
@@ -178,7 +279,7 @@ export const refreshDerivedProviders = (
   const updated: string[] = [];
   const orphaned: string[] = [];
 
-  for (const entry of settings.providers) {
+  for (const entry of link.settings.providers) {
     if (entry.kind !== "s3" || entry.derivedFrom === null) {
       providers.push(entry);
       continue;
@@ -202,7 +303,10 @@ export const refreshDerivedProviders = (
           ),
         };
     const next = applySessionDeclarations(synced, connection);
-    if (JSON.stringify(next) !== JSON.stringify(entry)) {
+    if (
+      JSON.stringify(next) !== JSON.stringify(entry) ||
+      link.linked.includes(entry.id)
+    ) {
       updated.push(entry.id);
       providers.push(next);
     } else {
@@ -213,7 +317,7 @@ export const refreshDerivedProviders = (
   const problems = connections.flatMap(sessionProblems);
 
   return {
-    settings: { ...settings, providers },
+    settings: { ...link.settings, providers },
     updated,
     orphaned,
     problems,

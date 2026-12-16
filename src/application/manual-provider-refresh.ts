@@ -3,7 +3,10 @@ import type {
   ProviderEntry,
   ProviderIntegrationSettings,
 } from "../domain/provider-integration";
-import { refreshDerivedProviders } from "../domain/derived-identity-center-providers";
+import {
+  linkSameNamedProviders,
+  refreshDerivedProviders,
+} from "../domain/derived-identity-center-providers";
 import { describeIniSessionProblems } from "./ini-copy-view";
 import type { ProviderCopy } from "./provider-ui";
 
@@ -26,6 +29,9 @@ export const manualConfigurationOf = (rawIni: string): ParsedIni | null => {
     return null;
   }
 };
+
+export const appliedManualTextOf = (rawIni: string | null): string | null =>
+  rawIni === null || rawIni.trim() === "" ? null : rawIni;
 
 export const createManualProviderRefresh = (
   ports: ManualProviderRefreshPorts,
@@ -64,5 +70,20 @@ export const createManualProviderRefresh = (
       ports.setStatus(
         text.providersRefreshed(String(refreshed.updated.length)),
       );
+  };
+};
+
+export const createManualProviderLink = (
+  ports: ManualProviderRefreshPorts,
+): ((parsed: ParsedIni | null) => Promise<void>) => {
+  return async (parsed) => {
+    const current = ports.settings();
+    if (current === null || parsed === null) return;
+    const { settings, linked } = linkSameNamedProviders(current, parsed);
+    if (linked.length === 0) return;
+    const saved = await ports.save(settings.providers);
+    if (saved === null) return;
+    ports.adopt(saved);
+    ports.setStatus(ports.copy().providersRefreshed(String(linked.length)));
   };
 };

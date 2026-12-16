@@ -239,6 +239,20 @@ export const providersCopyKo: ProvidersCopy = {
     `[sso-session ${session}]: sws_tags에 태그가 ${max}개보다 많습니다. 나머지는 무시합니다.`,
   iniS3Declared: (session: string) =>
     `수동 설정의 [sso-session ${session}]에서 지정했습니다. 변경은 거기서 하세요.`,
+  iniWriteBack: (session: string) =>
+    `수동 설정의 [sso-session ${session}]과(와) 동기화됩니다. 저장하면 수동 설정도 업데이트합니다.`,
+  iniWriteBackRefused: (session: string) =>
+    `이 변경은 수동 설정의 [sso-session ${session}]에 쓸 수 없어 저장하지 않았습니다.`,
+  iniWriteBackFailed: (session: string) =>
+    `Provider는 저장했지만 수동 설정의 [sso-session ${session}]을(를) 업데이트하지 못했습니다.`,
+  iniSessionNameTaken: (name: string) =>
+    `수동 설정에 이미 [sso-session ${name}]이(가) 있습니다. 다른 이름을 선택하세요.`,
+  iniSessionNameUnusable:
+    "이 이름은 수동 설정의 [sso-session]에 사용할 수 없습니다. ], #, ; 문자를 넣지 마세요.",
+  iniNoticeOtherIdentityCenter: (session: string) =>
+    `수동 설정의 [sso-session ${session}]은(는) 다른 IAM Identity Center를 가리키므로 이 Provider와 동기화하지 않습니다.`,
+  iniNoticeNameDiffers: (session: string) =>
+    `수동 설정의 [sso-session ${session}]은(는) 이 IAM Identity Center를 가리키지만 이름이 달라 사용하지 않습니다.`,
   pendingState: "연결 대기 중",
   pendingFromManual: (session: string) =>
     `수동 설정의 [sso-session ${session}]에서 가져왔습니다.`,
