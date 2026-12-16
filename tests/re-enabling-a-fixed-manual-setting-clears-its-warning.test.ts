@@ -30,7 +30,7 @@ const A = ini(
 const B = ini("s3://example-config-bucket/shared/roles.ini");
 const BAD = ini("not-an-s3-address");
 const W =
-  "[sso-session corp]: sws_s3_url is not an S3 address (s3://bucket/key). Its provider does not read S3 until this is fixed.";
+  "[sso-session corp]: sws_s3_url is not an S3 URL (s3://bucket/key). Its provider does not read S3 until this is fixed.";
 
 const parse = (text: string) => parseIni(text, "tolerant");
 

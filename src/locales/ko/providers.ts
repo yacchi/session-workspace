@@ -167,10 +167,7 @@ export const providersCopyKo: ProvidersCopy = {
   signedInAs: "로그인한 사용자",
   keyVariables: "S3 키에 쓸 수 있는 변수",
   keyVariablesHelp:
-    "S3 주소의 키에 변수를 하나 적습니다. 예: users/{sso_user_name}/roles.ini. 가져올 때마다 이 연결의 값으로 채워집니다.",
-  resolvedKey: "읽는 S3 키",
-  resolvedKeyUnavailable:
-    "아직 채울 수 없습니다. 연결하거나 키의 변수를 확인하세요.",
+    "S3 URL의 키 부분에 쓸 수 있습니다(예: users/{sso_user_name}/roles.ini). 가져올 때마다 로그인한 사용자의 값으로 바뀝니다.",
   copyAsIni: "INI로 복사",
   copyAllAsIni: "모두 INI로 복사",
   iniCopied:
@@ -224,7 +221,7 @@ export const providersCopyKo: ProvidersCopy = {
     `[sso-session ${session}]: ${problem} 이 문제를 고치기 전에는 해당 Provider가 S3를 읽지 않습니다.`,
   iniS3ProblemNames: {
     "key-unknown": "확장 프로그램이 모르는 sws_s3_ 키가 있습니다.",
-    "url-invalid": "sws_s3_url이 S3 주소(s3://bucket/key)가 아닙니다.",
+    "url-invalid": "sws_s3_url이 S3 URL(s3://bucket/key) 형식이 아닙니다.",
     "region-invalid": "S3 리전이 확장 프로그램이 읽을 수 있는 리전이 아닙니다.",
     "profile-missing": "sws_s3_profile이 없습니다.",
     "profile-unresolved":

@@ -171,10 +171,7 @@ export const providersCopyEn = {
   signedInAs: "Signed in as",
   keyVariables: "Variables for the S3 key",
   keyVariablesHelp:
-    "Write one in the key of the S3 address, for example users/{sso_user_name}/roles.ini. Each fetch fills it with this connection's value.",
-  resolvedKey: "S3 key read",
-  resolvedKeyUnavailable:
-    "Not filled in yet. Connect, or check the variables in the key.",
+    "Use these in the key part of the S3 URL, for example users/{sso_user_name}/roles.ini. Each fetch replaces them with the values of the signed-in user.",
   copyAsIni: "Copy as INI",
   copyAllAsIni: "Copy all as INI",
   iniCopied:
@@ -199,7 +196,7 @@ export const providersCopyEn = {
     `[sso-session ${session}]: ${problem} Its provider does not read S3 until this is fixed.`,
   iniS3ProblemNames: {
     "key-unknown": "It has an sws_s3_ key the extension does not know.",
-    "url-invalid": "sws_s3_url is not an S3 address (s3://bucket/key).",
+    "url-invalid": "sws_s3_url is not an S3 URL (s3://bucket/key).",
     "region-invalid":
       "The S3 region is not a Region the extension can read from.",
     "profile-missing": "sws_s3_profile is missing.",

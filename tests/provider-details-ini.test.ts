@@ -196,44 +196,37 @@ describe("the S3 key variables of a connected S3 provider", () => {
   });
 });
 
-describe("the resolved S3 key in an S3 provider's details", () => {
+describe("the target of an S3 provider whose key has variables", () => {
   beforeEach(() => installFakeDocument());
   afterEach(() => removeFakeDocument());
 
   const withKey = (key: string): ProviderEntry => {
     const entry = s3Entry();
     if (entry.kind !== "s3") throw new Error("not an S3 entry");
-    return { ...entry, bucket: "example-bucket", key };
+    return { ...entry, sources: ["s3"], bucket: "example-bucket", key };
   };
-  const rowText = (element: ReturnType<typeof openDetails>): string | null => {
-    const row = findById(element, "provider-details-resolved-key");
-    return row === null ? null : textOf(row);
-  };
+  const targetText = (element: ReturnType<typeof openDetails>): string =>
+    allText(element).join("\n");
 
   it("shows the key with the signed-in values filled in", () => {
     const element = openDetails(withKey("users/{sso_user_name}/roles.ini"), [
       auth("s3-abcd", fullUser),
     ]);
-    expect(rowText(element)).toContain(
+    expect(targetText(element)).toContain(
       "s3://example-bucket/users/user01/roles.ini",
+    );
+    expect(targetText(element)).not.toContain(
+      "s3://example-bucket/users/{sso_user_name}",
     );
   });
 
-  it("says it cannot fill the key before a connection gives the values", () => {
+  it("keeps the written key while no connection gives the values", () => {
     const element = openDetails(withKey("users/{sso_user_name}/roles.ini"), [
       auth("s3-abcd", null),
     ]);
-    expect(rowText(element)).toContain(
-      providerCopy("en").resolvedKeyUnavailable,
+    expect(targetText(element)).toContain(
+      "s3://example-bucket/users/{sso_user_name}/roles.ini",
     );
-    expect(rowText(element)).not.toContain("s3://");
-  });
-
-  it("does not add the row when the key has no variables", () => {
-    const element = openDetails(withKey("roles.ini"), [
-      auth("s3-abcd", fullUser),
-    ]);
-    expect(rowText(element)).toBeNull();
   });
 });
 

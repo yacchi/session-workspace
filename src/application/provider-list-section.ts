@@ -2,7 +2,6 @@ import {
   MAX_PROVIDER_ENTRIES,
   SELECTABLE_PROVIDER_SOURCE_KINDS,
   defaultProviderIntegrationSettings,
-  providerEntryTarget,
   providerEntryTargets,
   providerSettingsFitSyncBudget,
   type ProviderEntry,
@@ -723,6 +722,16 @@ export const createProviderListSection = (
       ? (auth.signedIn ?? null)
       : null;
   };
+  const shownTargets = (entry: ProviderEntry): string[] => {
+    const targets = providerEntryTargets(entry);
+    if (entry.kind !== "s3" || !s3KeyHasVariables(entry.key)) return targets;
+    const resolved = resolveS3KeyTemplate(entry.key, signedInUserOf(entry.id));
+    if (!resolved.ok) return targets;
+    const template = `s3://${entry.bucket}/${entry.key}`;
+    return targets.map((target) =>
+      target === template ? `s3://${entry.bucket}/${resolved.key}` : target,
+    );
+  };
   const signedInOf = (providerId: string): string | null =>
     describeSignedIn(signedInUserOf(providerId), locale);
   const originsDenied = (providerId: string): boolean =>
@@ -802,7 +811,7 @@ export const createProviderListSection = (
     summaryRow(text.columnSources, providerSourcesLabel(text, entry));
     const target =
       entry.kind === "s3" && entry.sources.includes("identity-center")
-        ? providerEntryTargets(entry).flatMap((part, index) => {
+        ? shownTargets(entry).flatMap((part, index) => {
             const value =
               index === 0
                 ? (externalLink(part) ?? document.createTextNode(part))
@@ -811,7 +820,7 @@ export const createProviderListSection = (
               ? [value]
               : [document.createTextNode(" · "), value];
           })
-        : providerEntryTarget(entry);
+        : shownTargets(entry).join(" · ");
     summaryRow(text.columnTarget, target, "provider-details-target");
     if (entry.kind === "project")
       summaryRow(text.portal, linkOrText(PROJECT_PORTAL_URL));
@@ -841,22 +850,6 @@ export const createProviderListSection = (
           ]
         : providerRowStateLabel(text, rowState);
     summaryRow(text.columnAuth, stateValue);
-    if (
-      entry.kind === "s3" &&
-      entry.bucket.length > 0 &&
-      s3KeyHasVariables(entry.key)
-    ) {
-      const resolved = resolveS3KeyTemplate(
-        entry.key,
-        signedInUserOf(entry.id),
-      );
-      const resolvedKey = document.createElement(resolved.ok ? "code" : "span");
-      resolvedKey.id = "provider-details-resolved-key";
-      resolvedKey.textContent = resolved.ok
-        ? `s3://${entry.bucket}/${resolved.key}`
-        : text.resolvedKeyUnavailable;
-      summaryRow(text.resolvedKey, [resolvedKey]);
-    }
     if (entry.kind === "s3") {
       const variables = s3KeyVariablesOf(signedInUserOf(entry.id));
       if (variables.length > 0) {
@@ -1148,7 +1141,11 @@ export const createProviderListSection = (
       };
       fact(text.columnKind, providerKindLabel(text, entry.kind));
       fact(text.columnSources, providerSourcesLabel(text, entry));
-      fact(text.columnTarget, providerEntryTarget(entry), "provider-target");
+      fact(
+        text.columnTarget,
+        shownTargets(entry).join(" · "),
+        "provider-target",
+      );
       fact(
         text.lastFetch,
         describeProviderLastFetch(text, refreshOf(entry.id), locale).text,

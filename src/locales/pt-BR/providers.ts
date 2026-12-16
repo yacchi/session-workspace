@@ -168,10 +168,7 @@ export const providersCopyPtBR: ProvidersCopy = {
   signedInAs: "Conectado como",
   keyVariables: "Variáveis da chave S3",
   keyVariablesHelp:
-    "Escreva uma na chave do endereço S3, por exemplo users/{sso_user_name}/roles.ini. Cada busca a preenche com o valor desta conexão.",
-  resolvedKey: "Chave do S3 lida",
-  resolvedKeyUnavailable:
-    "Ainda não preenchida. Conecte-se ou confira as variáveis da chave.",
+    "Use na parte da chave da URL do S3, por exemplo users/{sso_user_name}/roles.ini. Cada busca as substitui pelos valores do usuário conectado.",
   copyAsIni: "Copiar como INI",
   copyAllAsIni: "Copiar tudo como INI",
   iniCopied:
@@ -225,7 +222,7 @@ export const providersCopyPtBR: ProvidersCopy = {
     `[sso-session ${session}]: ${problem} O provider não lê o S3 até que isso seja corrigido.`,
   iniS3ProblemNames: {
     "key-unknown": "Tem uma chave sws_s3_ que a extensão não conhece.",
-    "url-invalid": "sws_s3_url não é um endereço S3 (s3://bucket/key).",
+    "url-invalid": "sws_s3_url não é uma URL do S3 (s3://bucket/key).",
     "region-invalid":
       "A região do S3 não é uma Região que a extensão consegue ler.",
     "profile-missing": "sws_s3_profile está ausente.",

@@ -170,10 +170,7 @@ export const providersCopyDe: ProvidersCopy = {
   signedInAs: "Angemeldet als",
   keyVariables: "Variablen für den S3-Schlüssel",
   keyVariablesHelp:
-    "Schreiben Sie eine in den Schlüssel der S3-Adresse, zum Beispiel users/{sso_user_name}/roles.ini. Jeder Abruf füllt sie mit dem Wert dieser Verbindung aus.",
-  resolvedKey: "Gelesener S3-Schlüssel",
-  resolvedKeyUnavailable:
-    "Noch nicht ausgefüllt. Verbinden Sie sich oder prüfen Sie die Variablen im Schlüssel.",
+    "Im Schlüsselteil der S3-URL verwendbar, zum Beispiel users/{sso_user_name}/roles.ini. Bei jedem Abruf werden sie durch die Werte des angemeldeten Benutzers ersetzt.",
   copyAsIni: "Als INI kopieren",
   copyAllAsIni: "Alle als INI kopieren",
   iniCopied:
@@ -228,7 +225,7 @@ export const providersCopyDe: ProvidersCopy = {
   iniS3ProblemNames: {
     "key-unknown":
       "Er hat einen sws_s3_-Schlüssel, den die Erweiterung nicht kennt.",
-    "url-invalid": "sws_s3_url ist keine S3-Adresse (s3://bucket/key).",
+    "url-invalid": "sws_s3_url ist keine S3-URL (s3://bucket/key).",
     "region-invalid":
       "Die S3-Region ist keine Region, aus der die Erweiterung lesen kann.",
     "profile-missing": "sws_s3_profile fehlt.",

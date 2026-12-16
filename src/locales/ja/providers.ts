@@ -164,10 +164,7 @@ export const providersCopyJa: ProvidersCopy = {
   signedInAs: "サインイン中",
   keyVariables: "S3 キーの変数",
   keyVariablesHelp:
-    "S3 の住所のキーに書けます（例: users/{sso_user_name}/roles.ini）。取得のたびに、この接続の値で埋められます。",
-  resolvedKey: "読む S3 のキー",
-  resolvedKeyUnavailable:
-    "まだ埋められません。接続するか、キーの変数を確かめてください。",
+    "S3 の URL のキー部分に書けます（例: users/{sso_user_name}/roles.ini）。取得のたびに、サインイン中のユーザーの値に置き換えます。",
   copyAsIni: "Copy as INI",
   copyAllAsIni: "Copy all as INI",
   iniCopied:
@@ -221,7 +218,8 @@ export const providersCopyJa: ProvidersCopy = {
     `[sso-session ${session}]: ${problem} これを直すまで、その Provider は S3 を読みません。`,
   iniS3ProblemNames: {
     "key-unknown": "拡張機能が知らない sws_s3_ のキーがあります。",
-    "url-invalid": "sws_s3_url が S3 の住所（s3://bucket/key）ではありません。",
+    "url-invalid":
+      "sws_s3_url が S3 の URL（s3://bucket/key）の形になっていません。",
     "region-invalid":
       "S3 のリージョンが、拡張機能で読めるリージョンではありません。",
     "profile-missing": "sws_s3_profile がありません。",

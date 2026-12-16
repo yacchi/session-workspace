@@ -160,9 +160,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   signedInAs: "登入身分",
   keyVariables: "S3 金鑰的變數",
   keyVariablesHelp:
-    "請寫在 S3 位址的金鑰中，例如 users/{sso_user_name}/roles.ini。每次取得時，都會填入此連線的值。",
-  resolvedKey: "讀取的 S3 鍵",
-  resolvedKeyUnavailable: "尚無法填入。請先連線，或檢查鍵中的變數。",
+    "可寫在 S3 URL 的鍵部分，例如 users/{sso_user_name}/roles.ini。每次取得時會替換為目前登入使用者的值。",
   copyAsIni: "以 INI 複製",
   copyAllAsIni: "全部以 INI 複製",
   iniCopied:
@@ -211,7 +209,7 @@ export const providersCopyZhTW: ProvidersCopy = {
     `[sso-session ${session}]：${problem} 修正之前，其 Provider 不會讀取 S3。`,
   iniS3ProblemNames: {
     "key-unknown": "含有擴充功能無法識別的 sws_s3_ 金鑰。",
-    "url-invalid": "sws_s3_url 不是 S3 位址（s3://bucket/key）。",
+    "url-invalid": "sws_s3_url 不是 S3 URL（s3://bucket/key）格式。",
     "region-invalid": "S3 區域不是擴充功能可以讀取的 Region。",
     "profile-missing": "缺少 sws_s3_profile。",
     "profile-unresolved": "sws_s3_profile 指定的設定檔無法連到任何權限集。",
