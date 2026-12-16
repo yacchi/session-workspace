@@ -4,13 +4,12 @@ export const popupCopyPtBR: PopupCopy = {
   openSettings: "Abrir a página de configurações",
   statusConnectedFor: (span: string) => `Conectado (expira em ${span})`,
   statusPortalBroken:
-    "A API do portal não está disponível (altere nas configurações)",
+    "Portal de acesso da AWS indisponível (altere o método de conexão nas configurações)",
   statusConnecting: "Conectando…",
-  statusAuth:
-    "Autorização expirada — clique em uma função para aprovar novamente",
-  statusAuthPortal: "Login necessário — clique em uma função para fazer login",
+  statusAuth: "Login expirado (escolha uma função para fazer login de novo)",
+  statusAuthPortal: "Login necessário (escolha uma função para fazer login)",
   statusNotConnected:
-    "Não conectado — clique em Conectar na página de configurações",
+    "Não conectado (clique em “Conectar” na página de configurações)",
   statusFetchFailed: "Falha ao buscar as configurações",
   statusProjectSignedOut: "Sem login nos projetos",
   statusUnreadable: "Status indisponível",
@@ -25,9 +24,9 @@ export const popupCopyPtBR: PopupCopy = {
   tagFilterLabel: "Filtrar por tag",
   initialSelection: "Seleção inicial",
   sessionDetails: "Detalhes da sessão",
-  sessionWorkspace: "Session Workspace",
-  refreshSessions: "Atualizar observações das sessões",
-  nativeMultiSession: "Abrir os controles nativos de multissessão",
+  sessionWorkspace: "Sessões do AWS Console",
+  refreshSessions: "Atualizar sessões",
+  nativeMultiSession: "Abrir as configurações de multissessão da AWS",
   lifecycleTitle: "Ciclo de vida da sessão",
   noActiveConfiguration: "Nenhuma configuração ativa",
   pasteConfiguration:
@@ -44,83 +43,82 @@ export const popupCopyPtBR: PopupCopy = {
   switchAlreadyStarting: (name: string) =>
     `A alternância para ${name} já está começando. Aguarde a conclusão.`,
   sessionRemaining: (span: string) => `Expira em ${span}`,
-  sessionParentClosed: "A sessão de onde isto foi aberto não está aberta",
+  sessionParentClosed: "A sessão de onde você alternou não está aberta",
   sessionInferredProfile: "inferido",
   sessionInferredProfileHelp:
-    "Este perfil é o único na configuração em vigor que corresponde a esta identidade. Não foi confirmado por uma alternância registrada.",
+    "É o único perfil da configuração atual que corresponde a esta sessão. Não foi confirmado por uma alternância registrada.",
   runningSessionsGroup: "Sessões abertas",
   nativeFallback: (code: string) =>
-    `É necessário recorrer à alternativa nativa/manual: ${code}.`,
+    `Não foi possível alternar aqui. Use a página Alternar função do AWS Console (${code}).`,
   manualSwitchRole:
-    "Abra o Alternar função da AWS manualmente e verifique a fonte, a conta e a função do IAM.",
+    "Abra a página Alternar função do AWS Console e verifique a fonte, a conta e a função do IAM.",
   switchSubmitted: "A alternância de função foi enviada no AWS Console.",
   switchSubmittedInNewTab:
-    "Nenhuma guia do AWS Console estava aberta, então uma foi aberta e a alternância foi enviada nela.",
+    "Nenhuma guia do AWS Console estava aberta, então uma nova foi aberta para a alternância.",
   noConsoleTab:
-    "Não foi possível abrir nenhuma página do AWS Console. Abra o Console e tente novamente.",
+    "Não foi possível abrir o AWS Console. Abra-o e tente novamente.",
   noSourceSession:
-    "A sessão a partir da qual esta alternância é feita não está aberta. Um Console com multissessão só aceita a alternância a partir dessa sessão; abra a guia dela e tente novamente.",
+    "A sessão de onde você alterna não está aberta. Abra a guia dela e tente novamente.",
   identityCenterUnavailable:
-    "O Identity Center não pôde emitir esta sessão. Verifique a conexão com o Identity Center e tente novamente.",
+    "Não foi possível obter credenciais do IAM Identity Center. Verifique a conexão dele na página de configurações e tente novamente.",
   noConnection:
-    "O sso-session deste perfil não tem conexão (provider). Adicione uma em providers, na página de configurações.",
+    "O sso-session deste perfil não tem provider. Adicione um em Providers, na página de configurações.",
   projectListUnreadable:
-    "Não foi possível ler a lista dos seus projetos da AWS. Faça login na AWS e clique novamente.",
+    "Não foi possível ler seus projetos da AWS. Faça login na AWS e tente novamente.",
   identityCenterAuthorizationStarted: (name: string) =>
-    `O Identity Center precisa que você faça login, então uma janela de aprovação foi aberta. Aprove-a lá e ${name} será aberto depois.`,
+    `Uma janela de login do IAM Identity Center foi aberta. Aprove lá e ${name} será aberto.`,
   sessionLimitReached:
-    "A AWS atingiu o limite de sessões simultâneas (cinco, contando a que você usou para entrar). Encerre uma e alterne novamente.",
+    "A AWS permite cinco sessões ao mesmo tempo, contando a que você usou para fazer login. Saia de uma delas e depois alterne.",
   switchUnauthorized:
-    "A AWS respondeu que a sessão a partir da qual esta alternância foi feita não pode assumir essa função. Verifique o source_profile do perfil ou abra uma sessão que possa assumi-la.",
+    "A AWS informa que a sessão de onde você alterna não pode assumir esta função. Verifique o source_profile do perfil ou abra uma sessão que possa assumi-la.",
   endpointUnanswered:
-    "A AWS nunca respondeu a esta alternância. Isso não é uma recusa — as recusas chegam rapidamente e com mensagem —, então verifique a conexão e tente novamente.",
+    "A AWS não respondeu à alternância. Verifique sua conexão de rede e tente novamente.",
   multiSessionRequiredNotice:
-    "Este AWS Console está com a multissessão desativada. Esta extensão exige a multissessão, então nenhuma função pode ser alternada até que ela seja ativada.",
+    "A multissessão está desativada neste AWS Console. Ative-a para alternar funções.",
   multiSessionRequired:
-    "Este AWS Console está com a multissessão desativada. Esta extensão exige a multissessão, então a alternância não foi feita. Abra os controles da AWS em “Detalhes da sessão” na página de configurações e ative-a.",
+    "A multissessão está desativada neste AWS Console, então a função não foi alternada. Na página de configurações, abra “Detalhes da sessão” e ative a multissessão.",
   nativeFormFailure:
-    "Não foi possível enviar a alternância de função. Use o fluxo nativo da AWS.",
-  observationsLoaded: "Observações das sessões carregadas.",
-  noObservedSessions: "Nenhuma sessão foi observada.",
+    "Não foi possível enviar a alternância de função. Use a página Alternar função do AWS Console.",
+  observationsLoaded: "Sessões carregadas.",
+  noObservedSessions: "Nenhuma sessão aberta.",
   unknown: "desconhecido",
-  unmatchedIdentity: "Identidade da AWS sem correspondência ou ambígua",
+  unmatchedIdentity: "Nenhum perfil correspondente",
   sessionHere: "A guia em que você está",
   shareConsoleUrl: "Copiar URL de compartilhamento",
-  shareConsoleUrlCopied:
-    "URL copiada sem a posição. A AWS direciona quem a abrir para a própria sessão.",
+  shareConsoleUrlCopied: "URL copiada. Quem a abrir entra na própria sessão.",
   shareConsoleUrlFailure: (url: string) =>
-    `Não foi possível gravar na área de transferência. Copie esta URL manualmente: ${url}`,
+    `Não foi possível copiar para a área de transferência. Copie esta URL manualmente: ${url}`,
   deadEndChooseRole: "Escolha uma função à direita para abrir este link",
-  returnToBasis: "Voltar à base",
+  returnToBasis: "Sair da função",
   returnToBasisHelp:
-    "Sai da função e volta à identidade de onde ela foi assumida.",
+    "Sai desta função e volta ao usuário ou à função com que você fez login.",
   returnToBasisFailure:
-    "Não foi possível voltar à base. Use o retorno do próprio AWS Console.",
+    "Não foi possível sair da função. Volte pelo menu da conta do AWS Console.",
   sessionMatchConfidence: {
     confirmed: "Confirmado",
-    "unique-inferred": "Inferido de forma única",
+    "unique-inferred": "Inferido",
   },
-  sessionLoading: "Carregando observações das sessões…",
+  sessionLoading: "Carregando sessões…",
   sessionFailure:
-    "Falha nas observações das sessões; use o menu nativo da AWS.",
+    "Não foi possível carregar as sessões. Use o menu da conta do AWS Console.",
   sessionFallback:
-    "A alternativa manual está disponível em uma guia compatível do AWS Console.",
+    "Você pode alternar de função manualmente em uma guia do AWS Console.",
   nativeEnableGuidance:
-    "Use o controle nativo da AWS para ativar a multissessão e depois atualize.",
+    "Ative a multissessão no AWS Console e depois atualize.",
   nativeEnableFallback:
-    "Abra o menu nativo da conta na AWS e ative a multissessão manualmente.",
-  verifyingNative: "Verificando a tela nativa da AWS…",
+    "Abra o menu da conta do AWS Console e ative a multissessão lá.",
+  verifyingNative: "Verificando o AWS Console…",
   configurationLoading: "Carregando configuração…",
   configurationLoaded: "Configuração carregada.",
   configurationUnreadable:
-    "Não foi possível ler a configuração salva. Reabra esta janela em instantes — nada foi excluído.",
+    "Não foi possível ler a configuração salva. Reabra esta janela em instantes. Nada foi excluído.",
   configurationUnable: "Não é possível carregar a configuração.",
   activeRevision: (revision: number, mode: string) =>
     `Revisão ativa ${revision} · modo ${mode}`,
   noActiveRevision: "Nenhuma revisão ativa",
-  sameAccountDialogTitle: "Outra função da conta em que você está",
+  sameAccountDialogTitle: "Outra função desta conta",
   sameAccountDialogMessage:
-    "Fechar a sessão que você está vendo e ir para lá? Suas páginas abertas são levadas para a nova sessão e a contagem de sessões não aumenta. Adicionar abre a sessão ao lado, como antes.",
+    "Fechar esta sessão e abrir a função no lugar dela? Suas páginas abertas passam para a nova sessão e o número de sessões não muda. “Abrir ao lado” abre a função como mais uma sessão.",
   sameAccountDialogRemember: "Lembrar esta escolha",
   sameAccountDialogRememberHelp:
     "Você pode alterar depois na página de configurações.",

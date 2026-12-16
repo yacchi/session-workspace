@@ -4,16 +4,16 @@ export const resumePromptCopyPtBR: ResumePromptCopy = {
   offerLine: (profileName: string) => `A sessão ${profileName} expirou.`,
   offerAction: "Retomar esta função",
   sourceLapsed:
-    "A sessão anterior também expirou. Abra-a novamente pelo pop-up.",
+    "A sessão da qual você alternou também expirou. Abra-a novamente pelo pop-up da extensão.",
   sourceLapsedNamed: (sourceProfileName: string) =>
-    `A sessão anterior, ${sourceProfileName}, também expirou. Abra ${sourceProfileName} novamente pelo pop-up.`,
+    `A sessão da qual você alternou, ${sourceProfileName}, também expirou. Abra ${sourceProfileName} novamente pelo pop-up da extensão.`,
   pressed: "Retomando…",
   resumed: "Retomada. Esta página ainda mostra a sessão antiga.",
   reload: "Recarregar esta página",
   reloading: "Recarregando…",
-  underWay: "A retomada ainda está em andamento.",
+  underWay: "Ainda retomando. Aguarde.",
   awaitingSignIn:
-    "É necessário fazer login no Identity Center. Uma janela de aprovação foi aberta; aprove-a para retomar esta função.",
+    "É necessário fazer login no IAM Identity Center. Aprove na janela que foi aberta para retomar esta função.",
   failed: "Não foi possível retomar.",
   retry: "Tentar novamente",
   usePopup: "Não foi possível retomar. Use o pop-up da extensão em vez disso.",

@@ -374,7 +374,9 @@ describe("Phase 3 sign-in content and manifest boundary", () => {
     const withCopy = contentWithEnglishCopy(
       "src/content/signin/switch-role-content-script.ts",
     );
-    expect(withCopy).toContain("AWS performs authorization");
+    expect(withCopy).toContain(
+      "Check the details on the AWS page, then submit",
+    );
     expect(content).toContain("manual-fallback");
     expect(content).toContain('"submit"');
     expect(content).toContain("isSubmissionTarget");

@@ -5,5 +5,5 @@ export const sessionChooserCopyKo: SessionChooserCopy = {
   detail: (account: string) =>
     `Session Workspace에서 ${account}의 역할을 선택하세요`,
   button: "역할 선택",
-  failed: "도구 모음의 확장 프로그램 아이콘에서 역할을 선택하세요",
+  failed: "도구 모음의 Session Workspace 아이콘에서 역할을 선택하세요",
 };

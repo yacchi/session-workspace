@@ -191,7 +191,7 @@ describe("popup status line with the portal session", () => {
       ),
     );
     expect(status).toEqual({
-      text: "ポータルの API が使えません（設定ページで切替）",
+      text: "AWS アクセスポータルの API が使えません（設定ページで OIDC に切り替え）",
       problem: true,
     });
   });
@@ -205,7 +205,7 @@ describe("popup status line with the portal session", () => {
       ),
     );
     expect(status).toEqual({
-      text: "ポータルの API が使えません（設定ページで切替）",
+      text: "AWS アクセスポータルの API が使えません（設定ページで OIDC に切り替え）",
       problem: true,
     });
   });
@@ -220,7 +220,9 @@ describe("popup status line with the portal session", () => {
         ],
       ),
     );
-    expect(status.text).toBe("ポータルの API が使えません（設定ページで切替）");
+    expect(status.text).toBe(
+      "AWS アクセスポータルの API が使えません（設定ページで OIDC に切り替え）",
+    );
   });
 
   it("keeps the authorization-expired text for an OIDC entry with a portal failure code", () => {
@@ -231,7 +233,7 @@ describe("popup status line with the portal session", () => {
       ),
     );
     expect(status).toEqual({
-      text: "認可切れ（ロールを押すと承認します）",
+      text: "承認が期限切れ（ロールを押すと承認し直します）",
       problem: true,
     });
   });
@@ -242,7 +244,7 @@ describe("popup status line with the portal session", () => {
       "en",
     );
     expect(status).toEqual({
-      text: "Not connected — press Connect on the settings page",
+      text: 'Not connected (press "Connect" on the settings page)',
       problem: true,
     });
   });

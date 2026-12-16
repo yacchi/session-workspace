@@ -4,16 +4,16 @@ export const resumePromptCopyEs: ResumePromptCopy = {
   offerLine: (profileName: string) => `La sesión ${profileName} ha caducado.`,
   offerAction: "Reanudar este rol",
   sourceLapsed:
-    "La sesión anterior también ha caducado. Vuelve a abrirla desde la ventana emergente.",
+    "La sesión desde la que cambiaste también ha caducado. Vuelve a abrirla desde la ventana emergente de la extensión.",
   sourceLapsedNamed: (sourceProfileName: string) =>
-    `La sesión anterior, ${sourceProfileName}, también ha caducado. Vuelve a abrir ${sourceProfileName} desde la ventana emergente.`,
+    `La sesión desde la que cambiaste, ${sourceProfileName}, también ha caducado. Vuelve a abrir ${sourceProfileName} desde la ventana emergente de la extensión.`,
   pressed: "Reanudando…",
   resumed: "Reanudado. Esta página aún muestra la sesión antigua.",
   reload: "Recargar esta página",
   reloading: "Recargando…",
-  underWay: "La reanudación sigue en curso.",
+  underWay: "Todavía se está reanudando. Espera un momento.",
   awaitingSignIn:
-    "Hay que iniciar sesión en Identity Center. Se ha abierto una ventana de aprobación; apruébala para reanudar este rol.",
+    "Tienes que iniciar sesión en IAM Identity Center. Apruébalo en la ventana que se abrió para reanudar este rol.",
   failed: "No se pudo reanudar.",
   retry: "Volver a intentarlo",
   usePopup:

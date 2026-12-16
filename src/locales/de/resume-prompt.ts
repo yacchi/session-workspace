@@ -5,16 +5,16 @@ export const resumePromptCopyDe: ResumePromptCopy = {
     `Die Sitzung ${profileName} ist abgelaufen.`,
   offerAction: "Diese Rolle fortsetzen",
   sourceLapsed:
-    "Die vorherige Sitzung ist ebenfalls abgelaufen. Öffnen Sie sie über das Popup erneut.",
+    "Die Sitzung, von der Sie gewechselt haben, ist ebenfalls abgelaufen. Öffnen Sie sie über das Popup der Erweiterung erneut.",
   sourceLapsedNamed: (sourceProfileName: string) =>
-    `Die vorherige Sitzung ${sourceProfileName} ist ebenfalls abgelaufen. Öffnen Sie ${sourceProfileName} über das Popup erneut.`,
+    `Die Sitzung ${sourceProfileName}, von der Sie gewechselt haben, ist ebenfalls abgelaufen. Öffnen Sie ${sourceProfileName} über das Popup der Erweiterung erneut.`,
   pressed: "Wird fortgesetzt…",
   resumed: "Fortgesetzt. Diese Seite zeigt noch die alte Sitzung.",
   reload: "Diese Seite neu laden",
   reloading: "Wird neu geladen…",
-  underWay: "Das Fortsetzen läuft noch.",
+  underWay: "Wird noch fortgesetzt. Bitte warten Sie.",
   awaitingSignIn:
-    "Eine Anmeldung bei Identity Center ist erforderlich. Ein Genehmigungsfenster wurde geöffnet; genehmigen Sie es, um diese Rolle fortzusetzen.",
+    "Sie müssen sich bei IAM Identity Center anmelden. Genehmigen Sie die Anmeldung im geöffneten Fenster, um diese Rolle fortzusetzen.",
   failed: "Konnte nicht fortgesetzt werden.",
   retry: "Erneut versuchen",
   usePopup:

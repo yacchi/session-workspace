@@ -1,6 +1,6 @@
 export const identityCenterCallbackCopyEn = {
   completing: "Completing sign-in…",
   failure:
-    "Sign-in could not be completed here. It may have expired, or it was not started by this extension. Connect again from the options page.",
+    'Sign-in could not be completed. It has expired, or it was not started by this extension. On the settings page, press "Connect" again.',
 };
 export type IdentityCenterCallbackCopy = typeof identityCenterCallbackCopyEn;

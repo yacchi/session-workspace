@@ -366,7 +366,7 @@ describe("the band that opens a role not in the list", () => {
     expect(list.getAttribute("data-testid")).toBe("session-list");
     expect(band.getAttribute("lang")).toBe("ja");
     expect(band.attributes.has("class")).toBe(false);
-    expect(part(page, "title")?.textContent).toBe("この一覧に無いロールで開く");
+    expect(part(page, "title")?.textContent).toBe("この一覧にないロールで開く");
     expect(part(page, "detail")?.textContent).toBe(
       "Session Workspace から 2109-8765-4321 のロールを選べます",
     );
@@ -461,7 +461,7 @@ describe("the band that opens a role not in the list", () => {
 
     await vi.waitFor(() =>
       expect(part(page, "title")?.textContent).toBe(
-        "ツールバーの拡張機能のアイコンからロールを選んでください",
+        "ツールバーの Session Workspace のアイコンからロールを選んでください",
       ),
     );
     expect(part(page, "button")).toBeNull();
@@ -484,7 +484,7 @@ describe("the band that opens a role not in the list", () => {
 
     await vi.waitFor(() =>
       expect(part(page, "title")?.textContent).toBe(
-        "ツールバーの拡張機能のアイコンからロールを選んでください",
+        "ツールバーの Session Workspace のアイコンからロールを選んでください",
       ),
     );
     expect(part(page, "button")).toBeNull();
@@ -518,7 +518,7 @@ describe("the band that opens a role not in the list", () => {
     expect(part(page, "detail")).toBeNull();
     expect(part(page, "icon")).not.toBeNull();
     expect(part(page, "title")?.textContent).toBe(
-      "ツールバーの拡張機能のアイコンからロールを選んでください",
+      "ツールバーの Session Workspace のアイコンからロールを選んでください",
     );
   });
 });

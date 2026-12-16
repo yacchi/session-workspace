@@ -17,26 +17,26 @@ export const providersCopyJa: ProvidersCopy = {
   },
   sourceKindHelp: {
     "identity-center":
-      "この接続が認証している IAM Identity Center から、割り当て済みのアカウントとロールを読み取ります。この Source 固有の設定はありません。",
-    s3: "S3 上の設定オブジェクトを 1 件読み取ります。読み取る位置はこの下で指定します。",
+      "この Provider が接続する IAM Identity Center で割り当てられたアカウントとロールを読み込みます。設定項目はありません。",
+    s3: "S3 にある設定ファイルを 1 つ読み込みます。S3 の URL は下で指定します。",
   },
   authStateNames: {
     connected: "接続済み",
-    unreachable: "到達不可",
+    unreachable: "接続できません",
     expired: "期限切れ",
     "not-connected": "未接続",
   },
   providersIntro:
-    "設定を取得する Provider を一覧で管理します。有効な Provider はそれぞれ 1 件の Source としてスクリプトに渡されます。手動設定は Provider ではなく、メニューの独立した項目です。",
+    "設定を取得する Provider の一覧です。有効な Provider はそれぞれ 1 件の Source としてスクリプトに渡されます。手動設定はメニューの別の項目にあります。",
   providersEmpty: "Provider はまだありません。",
   providersUnreadable:
-    "Provider の一覧を読み込めませんでした。設定は消えていません。",
+    "Provider の一覧を読み込めませんでした。設定は削除されていません。",
   providersNone: "Provider が設定されていません。",
   providerAdd: "Provider を追加",
   providerRemove: "削除",
   providerRemoveTitle: "Provider の削除",
   providerRemoveConfirm: (name: string) =>
-    `Provider「${name}」を削除します。この Provider の認証状態と取得済みデータも削除されます。よろしいですか?`,
+    `Provider「${name}」を削除しますか？この Provider の認証状態と取得したデータも削除されます。`,
   rowDetails: "詳細",
   rowEnable: "有効にする",
   rowRunning: "実行中",
@@ -44,11 +44,10 @@ export const providersCopyJa: ProvidersCopy = {
   listStatusScope: "Provider 一覧:",
   refreshAll: "すべて Fetch",
   refreshAllHelp:
-    "有効な Provider すべてから取得し直し、スクリプトをもう一度実行します。Provider ごとの結果はそれぞれの行に表示します。",
+    "有効な Provider すべてから取得し直し、スクリプトを再実行します。結果は Provider ごとの行に表示されます。",
   refreshRunning: "Fetch しています…",
-  refreshSkipped: "無効のため対象外です。",
-  refreshNone:
-    "有効な Provider がありません。先にどれか 1 件を有効にしてください。",
+  refreshSkipped: "無効なのでスキップしました。",
+  refreshNone: "有効な Provider がありません。先に 1 つ有効にしてください。",
   refreshSummary: (result: {
     ok: number;
     failed: number;
@@ -59,19 +58,21 @@ export const providersCopyJa: ProvidersCopy = {
       `有効な Provider ${attempted} 件のうち ${result.ok} 件を取得しました。`,
     ];
     if (result.failed > 0)
-      parts.push(`${result.failed} 件が失敗しました（結果は各行に表示）。`);
+      parts.push(
+        `${result.failed} 件は失敗しました。詳しくは各行を見てください。`,
+      );
     if (result.skipped > 0)
-      parts.push(`無効な Provider ${result.skipped} 件は対象外です。`);
+      parts.push(`無効な Provider ${result.skipped} 件はスキップしました。`);
     return parts.join("");
   },
   detailsEdit: "設定を編集",
   detailsClose: "閉じる",
-  discardTitle: "編集の破棄",
-  discardMessage: "保存していない変更があります。破棄して詳細に戻りますか?",
+  discardTitle: "変更の破棄",
+  discardMessage: "保存していない変更があります。破棄して詳細に戻りますか？",
   discardKeep: "編集を続ける",
   discardConfirm: "変更を破棄",
   providerTooLarge:
-    "Provider の一覧が同期できる上限を超えます。名前・S3 キー・start URL を短くするか、不要な Provider を削除してください。",
+    "Provider の一覧が同期できるサイズを超えます。名前・S3 のキー・start URL を短くするか、使わない Provider を削除してください。",
   columnName: "名前",
   columnKind: "種別",
   columnTarget: "取得先",
@@ -80,45 +81,44 @@ export const providersCopyJa: ProvidersCopy = {
   columnSources: "データソース",
   providerSources: "データソース",
   providerSourcesHelp:
-    "この接続から取得するものを選びます。両方を選ぶと、スクリプトにはこの Provider から 2 件の Source が渡されます。",
-  providerSourcesRequired:
-    "データソースを 1 つ以上選んでください。1 つも選ばないと、この Provider は何も取得しません。",
+    "この Provider から読み込むものを選びます。両方を選ぶと、スクリプトには 2 件の Source が渡されます。",
+  providerSourcesRequired: "データソースを 1 つ以上選んでください。",
   providerSourcesNone: "なし",
   editorAddTitle: "Provider の追加",
   detailsTitle: "Provider の詳細",
   detailsSettingsTitle: "設定",
   providerName: "名前",
   providerNameHelp:
-    "一覧に表示される名前です。名前を変えても認証状態や取得済みデータは失われません。",
+    "一覧に表示する名前です。変更しても認証状態や取得したデータはそのまま残ります。",
   providerKind: "種別",
   providerKindHelp:
-    "S3 は IAM Identity Center で認証します。ローカルサービスは 127.0.0.1 の HTTP エンドポイントです。",
+    "S3 は IAM Identity Center でサインインして読み込みます。ローカルサービスは 127.0.0.1 で動く HTTP サービスから読み込みます。",
   projectKindHelp:
-    "このブラウザがサインインしている AWS のプロジェクト（Builder ID）の一覧を読みます。トークンは持ちません。ブラウザに 1 つだけ追加でき、名前は「AWS のプロジェクト」に決まっています。保存するとすぐに 1 回取得します。",
+    "このブラウザでサインインしている AWS のプロジェクト（Builder ID）の一覧を読み込みます。トークンは保存しません。追加できるのは 1 つだけで、名前は「AWS のプロジェクト」です。保存するとすぐに 1 回取得します。",
   providerEnabled: "有効にする",
   providerEnabledHelp:
-    "無効にすると設定は残したまま、Fetch もスクリプトへの受け渡しも行いません。",
+    "無効にすると、設定は残したまま Fetch もスクリプトへの受け渡しもしません。",
   cancel: "キャンセル",
   stateDisabled: "無効",
   stateSignedOut: "サインインしていません",
   stateNotFetched: "まだ取得していません",
-  uri: "S3 URI (s3://bucket/key)",
+  uri: "S3 の URL",
   uriHelp:
-    "設定ファイルの正確な位置を s3://<バケット>/<キー> か https://<バケット>.s3.<リージョン>.amazonaws.com/<キー> の形で指定します。保存すると、そのバケットのリージョン付きのホストへの権限だけを求めます。",
+    "設定ファイルの S3 の URL を s3://<バケット>/<キー> か https://<バケット>.s3.<リージョン>.amazonaws.com/<キー> の形で入力します。保存すると、そのバケットのホストへのアクセス許可だけを求めます。",
   s3Region: "バケットのリージョン",
   s3RegionHelp:
-    "バケットがあるリージョン。初期値は sso-session の sso_region です。https://<バケット>.s3.<リージョン>.amazonaws.com/<キー> の形で S3 の位置を入れたときは、その URL のリージョンを使います。",
+    "バケットがあるリージョンです。初期値は sso-session の sso_region です。https://<バケット>.s3.<リージョン>.amazonaws.com/<キー> の形の URL を入力したときは、その URL のリージョンを使います。",
   bucketRegionElsewhere: (region: string) =>
     `バケットは ${region} にあります。リージョンを直して保存してください。`,
   bucketRegionUnverified:
-    "バケットのリージョンを確かめられませんでした。バケット名とリージョンを確かめて、もう一度保存してください。",
+    "バケットのリージョンを確認できませんでした。バケット名とリージョンを確認して、もう一度保存してください。",
   startUrl: "IAM Identity Center start URL",
   startUrlHelp: "例: https://example.awsapps.com/start",
   oidcRegion: "OIDC リージョン",
   oidcRegionHelp:
-    "IAM Identity Center インスタンスのリージョン。例: ap-northeast-1",
+    "IAM Identity Center インスタンスのリージョンです。例: ap-northeast-1",
   accountId: "AWS アカウント ID (12 桁)",
-  accountIdHelp: "設定ファイルを読むロールが存在するアカウントです。",
+  accountIdHelp: "設定ファイルを読み込むロールがあるアカウントです。",
   roleName: "ロール名",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
@@ -128,51 +128,51 @@ export const providersCopyJa: ProvidersCopy = {
     startUrl: string,
     region: string,
   ) =>
-    `手動設定の [sso-session ${sessionName}] です。${startUrl}（${region}）に接続します。この値は手動設定側で変えてください。`,
+    `手動設定の [sso-session ${sessionName}] です。${startUrl}（${region}）に接続します。変更は手動設定で行ってください。`,
   identityCenterSessionHelp:
-    "手動設定にある [sso-session …] から選びます。IAM Identity Center が追加済みの sso-session は出ません。",
+    "手動設定の [sso-session …] から選びます。追加済みの IAM Identity Center の sso-session は表示されません。",
   identityCenterMethod: "接続の方式",
   identityCenterMethodHelp:
-    "ポータルのセッションは、ブラウザでサインインしている AWS access portal のセッションを借ります。拡張機能はトークンを持ちません。OIDC もブラウザの IAM Identity Center のサインインを借ります。保持するのはクライアント登録と 1 時間のアクセストークンだけで、refresh token は持ちません。トークンが切れたあとの次の操作で承認ウィンドウが再び開き、そのサインインが続いている間は自動で閉じます。ポータルの API が使えなくなったときは、一時的に OIDC に切り替えて使えます。",
+    "ポータルのセッションは、ブラウザでサインインしている AWS アクセスポータルのセッションを使います。拡張機能はトークンを保存しません。OIDC もブラウザの IAM Identity Center のサインインを使い、保存するのはクライアントの登録と 1 時間有効なアクセストークンだけです。トークンが期限切れになると、次の操作で承認のウィンドウが開き、サインインが続いていれば自動で閉じます。ポータルの API が使えないときは、一時的に OIDC に切り替えられます。",
   identityCenterMethodPortal: "ポータルのセッション（既定）",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
-    "この start URL は awsapps.com の形なので、使えるのは OIDC だけです。ポータルのセッションを使うには、手動設定の sso_start_url を app.aws の形（https://ssoins-….portal.<リージョン>.app.aws）にしてください。その URL は ~/.aws/config の sso_start_url か、IAM Identity Center のコンソールの設定で確かめられます。",
+    "この start URL は awsapps.com の形なので、OIDC しか使えません。ポータルのセッションを使うには、手動設定の sso_start_url を app.aws の形（https://ssoins-….portal.<リージョン>.app.aws）にしてください。この URL は ~/.aws/config の sso_start_url か、IAM Identity Center コンソールの設定で確認できます。",
   identityCenterPortalUnavailable:
-    "ポータルのセッションは、app.aws の形の start URL（https://ssoins-….portal.<リージョン>.app.aws）で使えます。",
+    "ポータルのセッションを使えるのは、start URL が app.aws の形（https://ssoins-….portal.<リージョン>.app.aws）のときだけです。",
   portalAwaitingSignIn:
-    "AWS access portal を別の窓で開きました。サインインが済むと窓は自動で閉じ、操作が続きます。",
-  portalSessionRemaining: "ポータルのセッションの残り",
+    "AWS アクセスポータルを別のウィンドウで開きました。サインインするとウィンドウは自動で閉じ、操作が続きます。",
+  portalSessionRemaining: "ポータルのセッションの残り時間",
   portalBroken:
-    "AWS access portal の API が想定と違う応答を返しました。AWS 側の変更で使えなくなった可能性があります。一時的に OIDC の方式へ切り替えられます。",
+    "AWS アクセスポータルの API が想定外の応答を返しました。一時的に OIDC に切り替えて使えます。",
   portalSwitchToOidc: "一時的に OIDC に切り替える",
   portalSwitchedToOidc:
-    "OIDC の方式に切り替えました。Connect でサインインしてください。ポータルのセッションへ戻すときは、詳細の編集で「接続の方式」を選び直してください。",
+    "OIDC に切り替えました。Connect でサインインしてください。ポータルのセッションに戻すには、「設定を編集」で「接続の方式」を選び直してください。",
   identityCenterNoSession:
-    "追加できる sso-session がありません。手動設定に [sso-session …] を書いてから有効化してください。",
+    "追加できる sso-session がありません。先に手動設定に [sso-session …] を書いて有効にしてください。",
   fetchAssignmentLegacy: (accountId: string, roleName: string) =>
-    `以前の設定で、アカウント ${accountId} のロール ${roleName} を直接指しています。profile を選ぶと置き換わります。`,
+    `以前の設定で、アカウント ${accountId} のロール ${roleName} を直接指定しています。Profile を選ぶと置き換わります。`,
   providersRefreshed: (updated: string) =>
     `手動設定に合わせて Provider を ${updated} 件更新しました。`,
   providersOrphaned: (orphaned: string) =>
-    `Provider ${orphaned} 件の出どころの sso-session が手動設定にありません。設定は消していないので、書き戻すか Provider を削除してください。`,
-  fetchProfile: "取得に使う profile",
+    `Provider ${orphaned} 件の sso-session が手動設定にありません。設定は削除していないので、sso-session を書き戻すか、Provider を削除してください。`,
+  fetchProfile: "取得に使う Profile",
   fetchProfileHelp:
-    "手動設定の [profile …] の名前。許可セットではないロールも、その profile が書いている連鎖をたどって使えます。S3 を読むときは必須です。以前の版でアカウントとロールを設定した Provider は、空のままならそれを使います。",
+    "手動設定の [profile …] の名前です。S3 を読み込むときは必須です。許可セットではないロールも、その Profile の source_profile をたどって使えます。以前の版でアカウントとロールを設定した Provider は、空欄のままならその設定を使います。",
   roleNameHelp:
-    "IAM Identity Center の許可セット名（S3 の読み取り権限が必要です）。",
+    "IAM Identity Center の許可セット名です。S3 の読み取り権限が必要です。",
   signedInAs: "サインイン中",
-  keyVariables: "S3 キーの変数",
+  keyVariables: "キーに使える変数",
   keyVariablesHelp:
-    "S3 の URL のキー部分に書けます（例: users/{sso_user_name}/roles.ini）。取得のたびに、サインイン中のユーザーの値に置き換えます。",
+    "S3 の URL のキーに書けます（例: users/{sso_user_name}/roles.ini）。取得のたびに、サインインしているユーザーの値に置き換えます。",
   copyAsIni: "Copy as INI",
   copyAllAsIni: "Copy all as INI",
   iniCopied:
-    "INI としてコピーしました。手動設定に貼り付けて有効化してください。手動設定で Connect または Import を押すまで、何も反映されません。",
+    "INI としてコピーしました。手動設定に貼り付けてください。手動設定で Connect か Import を押すまでは反映されません。",
   iniCopyFailed: "クリップボードに書き込めませんでした。",
-  iniNothingToCopy: "ここには INI として書けるものがありません。",
+  iniNothingToCopy: "INI としてコピーできるものがありません。",
   iniPasteCaution:
-    "このテキストは、この拡張機能の手動設定に貼り付けるためのものです。~/.aws/config では、AWS Extend Switch Roles や AWS SDK for Java などの一部のツールや SDK が [sws-…] セクションを Profile として扱ったり、警告やエラーにしたりします。",
+    "このテキストは Session Workspace の手動設定に貼り付けるためのものです。~/.aws/config に書くと、AWS Extend Switch Roles や AWS SDK for Java などが [sws-…] セクションを Profile として扱ったり、警告やエラーを出したりします。",
   iniOmissions: {
     "not-identity-center": ({
       provider,
@@ -180,7 +180,7 @@ export const providersCopyJa: ProvidersCopy = {
       provider: string;
       session: string;
     }) =>
-      `${provider}: INI として書けるのは IAM Identity Center の Provider だけなので、除外しました。`,
+      `${provider}: INI にできるのは IAM Identity Center の Provider だけなので、含めていません。`,
     "s3-profile-missing": ({
       provider,
       session,
@@ -188,7 +188,7 @@ export const providersCopyJa: ProvidersCopy = {
       provider: string;
       session: string;
     }) =>
-      `${provider}: その S3 オブジェクトは profile ではなくアカウントとロールとして読まれるため、sws_s3_profile は書きません。貼り付ける前に [sso-session ${session}] へ追加してください。`,
+      `${provider}: S3 の読み込みに Profile ではなくアカウントとロールを使っているため、sws_s3_profile を書いていません。貼り付ける前に [sso-session ${session}] に追加してください。`,
     "method-not-default": ({
       provider,
       session,
@@ -196,7 +196,7 @@ export const providersCopyJa: ProvidersCopy = {
       provider: string;
       session: string;
     }) =>
-      `${provider}: 接続の方式は書きません。[sso-session ${session}] から追加された Provider は、既定の方式で始まります。`,
+      `${provider}: 「接続の方式」は書いていません。[sso-session ${session}] から追加した Provider は既定の方式で始まります。`,
     "identity-center-source-off": ({
       provider,
       session,
@@ -204,7 +204,7 @@ export const providersCopyJa: ProvidersCopy = {
       provider: string;
       session: string;
     }) =>
-      `${provider}: [sso-session ${session}] から追加された Provider は、IAM Identity Center API も読みます。`,
+      `${provider}: [sso-session ${session}] から追加した Provider は、Identity Center API も読み込みます。`,
     "name-not-kept": ({
       provider,
       session,
@@ -212,40 +212,40 @@ export const providersCopyJa: ProvidersCopy = {
       provider: string;
       session: string;
     }) =>
-      `${provider}: [sso-session ${session}] として書くため、そこから追加された Provider の名前は ${session} になります。`,
+      `${provider}: [sso-session ${session}] として書くため、そこから追加した Provider の名前は ${session} になります。`,
   },
   iniS3Problem: (session: string, problem: string) =>
-    `[sso-session ${session}]: ${problem} これを直すまで、その Provider は S3 を読みません。`,
+    `[sso-session ${session}]: ${problem} 直すまで、この Provider は S3 を読み込みません。`,
   iniS3ProblemNames: {
-    "key-unknown": "拡張機能が知らない sws_s3_ のキーがあります。",
+    "key-unknown": "対応していない sws_s3_ のキーがあります。",
     "url-invalid":
-      "sws_s3_url が S3 の URL（s3://bucket/key）の形になっていません。",
+      "sws_s3_url が S3 の URL（s3://bucket/key）になっていません。",
     "region-invalid":
-      "S3 のリージョンが、拡張機能で読めるリージョンではありません。",
+      "S3 のリージョンに、対応していないリージョンが指定されています。",
     "profile-missing": "sws_s3_profile がありません。",
     "profile-unresolved":
-      "sws_s3_profile が、許可セットに届く profile を指していません。",
+      "sws_s3_profile が、許可セットにたどり着く Profile を指していません。",
   },
   iniS3KeyVariableInvalid: (token: string) =>
-    `sws_s3_url の ${token} は、使える変数（{sso_user_name}・{sso_email}・{sso_attr:<キー>}）ではありません。`,
+    `sws_s3_url の ${token} は使える変数ではありません。使えるのは {sso_user_name}・{sso_email}・{sso_attr:<キー>} です。`,
   iniS3Declared: (session: string) =>
-    `手動設定の [sso-session ${session}] で設定されています。変更するには手動設定で行ってください。`,
+    `手動設定の [sso-session ${session}] で設定されています。変更は手動設定で行ってください。`,
   pendingState: "接続待ち",
   pendingFromManual: (session: string) =>
-    `手動設定の [sso-session ${session}] から。`,
+    `手動設定の [sso-session ${session}] から追加。`,
   pendingHelp:
-    "Connect を押すと、IAM Identity Center と S3 バケットへのアクセスを求めたあと、サインインします。許可するまで、何も保存・取得されません。",
+    "Connect を押すと、IAM Identity Center と S3 バケットへのアクセス許可を求めてからサインインします。許可するまでは何も保存・取得しません。",
   settingsImportTitle: "手動設定のタグ規則と設定",
   settingsImportIntro:
-    "手動設定に、あなたの設定と異なるタグ規則または設定があります。Import するまで、何も変わりません。",
+    "手動設定に、いまの設定と異なるタグ規則や設定があります。「Import」を押すまで何も変わりません。",
   settingsImportChange: (label: string, before: string, after: string) =>
     `${label}: ${before} から ${after} へ`,
   settingsImportNone: "未設定",
   settingsImportAction: "Import",
   settingsImportProblem: (where: string) =>
-    `${where} は取り込みません。拡張機能がこの名前または値を知らないためです。`,
-  sessionRemaining: "セッションの残り",
-  lastFetch: "最後の Fetch",
+    `${where} は対応していない名前か値なので、取り込みません。`,
+  sessionRemaining: "セッションの残り時間",
+  lastFetch: "前回の Fetch",
   lastFetchNever: "まだ Fetch していません。",
   lastFetchOk: (when: string) => `${when} に成功しました。`,
   lastFetchFailed: (when: string, code: string) =>
@@ -254,18 +254,18 @@ export const providersCopyJa: ProvidersCopy = {
     `${when} に失敗しました。${reason} (${code})。`,
   fetchFailureReasons: {
     STATUS_REJECTED:
-      "サーバーがエラーの状態を返しました。S3 なら、そのバケットとキーにオブジェクトがあるか確かめてください",
+      "サーバーがエラーを返しました。S3 の場合は、そのバケットとキーにオブジェクトがあるか確認してください",
     ACCESS_DENIED:
-      "アクセスが拒否されました。ロールがオブジェクトを読めるか（s3:GetObject）確かめてください。s3:ListBucket が無いと、オブジェクトが無いときも S3 はこう答えます",
+      "アクセスが拒否されました。ロールに s3:GetObject の権限があるか確認してください。s3:ListBucket の権限がないと、オブジェクトがない場合も S3 はこのエラーを返します",
     CONTENT_TYPE_REJECTED:
-      "Content-Type がテキストとして読む種類（text/plain など）ではありません",
+      "Content-Type がテキスト（text/plain など）ではありません",
     CONTENT_LENGTH_REJECTED:
-      "本文が大きすぎるか、圧縮されているか、宣言された長さと違います",
-    UTF8_REJECTED: "本文が UTF-8 のテキストではありません",
+      "データが大きすぎるか、圧縮されているか、Content-Length と実際のサイズが違います",
+    UTF8_REJECTED: "データが UTF-8 のテキストではありません",
   },
   lastFetchLastSuccess: (when: string) => `最後に成功したのは ${when} です。`,
-  lastFetchLocal: "この記録はこのブラウザのものです（同期しません）。",
-  loopback: "ローカルサービス URL",
+  lastFetchLocal: "Fetch の記録はこのブラウザにだけ保存され、同期されません。",
+  loopback: "ローカルサービスの URL",
   loopbackHelp: "例: http://127.0.0.1:8765/config",
   optionsTitle: "Session Workspace の設定",
   optionsIntro:
@@ -279,66 +279,67 @@ export const providersCopyJa: ProvidersCopy = {
   sectionEffective: "実際に使われる設定",
   sectionTags: "タグ",
   tagsIntro:
-    "タグごとの設定です。規則は上から順に読まれ、profileが持つタグに当たる規則のうち一覧の上のものが、色と並び順の重み（sws_priority）を決めます。profile自身の color と sws_priority は、どの規則よりも優先されます。",
+    "タグごとに、Profile の色と並び順の重み（sws_priority）を決めます。Profile の複数のタグに規則があるときは、一覧で上にある規則が使われます。Profile 自身の color と sws_priority は、どの規則よりも優先されます。",
   tagRulesTitle: "規則",
   tagRulesEmpty:
-    "規則はまだありません。下の一覧からタグを選ぶか、タグ名を入れて追加します。",
-  tagRuleListed: "一覧への出し方",
+    "規則はまだありません。下の一覧からタグを選ぶか、タグ名を入力して追加してください。",
+  tagRuleListed: "一覧での表示",
   tagListingNames: {
     always: "いつも一覧に出す",
     search: "検索したときだけ出す",
   },
   tagRuleListedSearchHint:
-    "検索するか、ポップアップでこのタグを選ぶまで、このタグを持つprofileは一覧に出ません。",
+    "このタグが付いた Profile は、検索するか、ポップアップでこのタグを選ぶまで一覧に出ません。",
   tagRuleColor: "色",
   tagRuleNoColor: "色を付けない",
   tagRulePriority: "並び順の重み（sws_priority）",
   tagRulePriorityHelp: "空欄なら重みを付けません。",
   tagRulePriorityInvalid: (limit: number) =>
-    `整数で入力します（-${limit} から ${limit} まで）。`,
+    `-${limit} から ${limit} までの整数を入力してください。`,
   tagRuleMoveUp: "上へ",
-  tagRuleMoveUpFor: (tag: string) => `${tag} の規則を上へ移す`,
+  tagRuleMoveUpFor: (tag: string) => `${tag} の規則を上へ移動`,
   tagRuleMoveDown: "下へ",
-  tagRuleMoveDownFor: (tag: string) => `${tag} の規則を下へ移す`,
+  tagRuleMoveDownFor: (tag: string) => `${tag} の規則を下へ移動`,
   tagRuleDelete: "削除",
   tagRuleDeleteFor: (tag: string) => `${tag} の規則を削除`,
   tagAddLabel: "タグ名",
   tagAddHelp:
-    "小文字の英数字と . _ - で、32 文字まで。追加した規則は「いつも一覧に出す」から始まります。",
+    "小文字の英数字と . _ - が使えます（32 文字まで）。追加した規則は、最初は「いつも一覧に出す」になります。",
   tagAddButton: "規則を追加",
-  tagAddInvalid: "タグ名は小文字の英数字と . _ - で、32 文字までです。",
+  tagAddInvalid:
+    "タグ名には小文字の英数字と . _ - だけを使い、32 文字以内にしてください。",
   tagAddDuplicate: (tag: string) => `${tag} の規則はすでにあります。`,
   tagAddFull: (limit: number) => `規則は ${limit} 件までです。`,
-  tagsInConfigTitle: "構成に現れているタグ",
+  tagsInConfigTitle: "設定にあるタグ",
   tagsInConfigHelp:
-    "実際に使われる設定のprofileが持つタグと、そのタグを持つprofileの数です。規則のないタグにも規則を書けます。",
+    "「実際に使われる設定」の Profile に付いているタグと、そのタグが付いた Profile の数です。規則のないタグにも規則を追加できます。",
   tagsInConfigEmpty:
-    "構成にタグはまだありません。profileの sws_tags に書くと、ここに現れます。",
-  tagCount: (count: number) => `${count} 件のプロファイル`,
+    "タグはまだありません。Profile の sws_tags に書くと、ここに表示されます。",
+  tagCount: (count: number) => `Profile ${count} 件`,
   tagHasRule: "規則あり",
   tagAddRuleFor: (tag: string) => `${tag} に規則を追加`,
   optionsMenu: "設定の項目",
   optionsProposalMark: "提案があります",
   sectionAppearance: "一般",
   appearanceTitle: "表示設定",
-  appearanceIntro: "この設定ページとポップアップの見え方です。",
+  appearanceIntro: "この設定ページとポップアップの表示を設定します。",
   sectionSession: "セッション",
   sessionIntro:
-    "ロールを切り替えたとき、セッションをどう作り、どう保つかの設定です。",
+    "ロールを切り替えたときに、セッションをどう作り、どう維持するかを設定します。",
   sectionConsole: "AWS Console",
   stateReportTitle: "状態の共有",
   stateReportIntro:
-    "不具合を報告するときに、この内容をそのまま貼ってください。profile 名・アカウント番号・ロール名がそのまま入っています。認証情報とトークンは入りません。",
+    "不具合を報告するときは、この内容を貼り付けてください。Profile 名、アカウント番号、ロール名はそのまま含まれます。認証情報とトークンは含まれません。",
   stateReportCopy: "コピー",
-  stateReportRefresh: "取り直す",
+  stateReportRefresh: "再読み込み",
   stateReportSave: "ファイルに保存",
-  stateReportSaved: (name: string) => `ダウンロードに ${name} を保存しました。`,
+  stateReportSaved: (name: string) => `${name} としてダウンロードしました。`,
   stateReportSavedNameCopied: (name: string) =>
-    `ダウンロードに ${name} を保存しました。名前はクリップボードに入れています。`,
+    `${name} としてダウンロードしました。ファイル名はクリップボードにコピーしてあります。`,
   stateReportCopied: "コピーしました。",
   stateReportCopyFailed:
-    "クリップボードに書けませんでした。下の枠から手でコピーしてください。",
-  stateReportFailed: "状態を読めませんでした。",
+    "クリップボードにコピーできませんでした。下の欄から手動でコピーしてください。",
+  stateReportFailed: "状態を読み込めませんでした。",
   themeLabel: "配色",
   themeNames: {
     system: "ブラウザに合わせる",
@@ -349,73 +350,70 @@ export const providersCopyJa: ProvidersCopy = {
   localeSystem: "ブラウザに合わせる",
   lifecycleAutomationLabel: "セッションの自動処理",
   lifecycleAutomationHelp:
-    "切り替えたロールのセッションを自動で引き継ぎ、期限が近づいたら自動で更新します。オフにすると、更新も引き継ぎも操作したときだけ行います。",
+    "切り替えたロールのセッションを自動で引き継ぎ、期限が切れる前に更新します。オフにすると、どちらも自分で操作したときだけ行います。",
   detailsSummary: "詳しく",
   consoleEnhancementsLabel: "AWS Console に加える変更",
   consoleEnhancementsHelp:
-    "この拡張機能が AWS Console のページ自体に加える変更です。どれも個別に無効にできます。",
+    "この拡張機能が AWS Console のページに加える変更です。それぞれ個別にオフにできます。",
   consoleEnhancementNames: {
-    headerTint: "ヘッダーを Profile の色で着色する",
-    quietSignOut: "サインアウトで今見ているタブを奪わない",
-    renewalNotice: "裏で有効期限を更新したら、そのことを知らせる",
-    japaneseMenuFit:
-      "日本語表示でアカウントメニューが見切れるのを緩和する（AWS 側の問題の回避）",
-    tabGrouping: "Console のタブを Chrome のタブグループにまとめる",
-    sessionChooserNames: "AWS のセッション選択ページに Profile 名を出す",
+    headerTint: "ヘッダーに Profile の色を付ける",
+    quietSignOut: "サインアウトしても、見ているタブをそのままにする",
+    renewalNotice: "セッションを自動で更新したら知らせる",
+    japaneseMenuFit: "日本語表示でアカウントメニューが見切れないようにする",
+    tabGrouping: "AWS Console のタブをアカウントごとにまとめる",
+    sessionChooserNames: "AWS のセッション選択ページに Profile 名を表示する",
     signedOutDialogGuard:
-      "期限切れの画面を閉じても、別のセッションへ移らないようにする",
-    resumePrompt: "期限切れのページに再開ボタンを出す",
+      "期限切れのダイアログを閉じても、別のセッションに移らないようにする",
+    resumePrompt: "期限切れのページに再開ボタンを表示する",
   },
   consoleEnhancementHelp: {
     headerTint:
-      "切り替え先の Profile に色が設定されている場合、Console のヘッダーをその色で着色します。",
+      "切り替え先の Profile に色があれば、AWS Console のヘッダーをその色にします。",
     quietSignOut:
-      "AWS はサインアウトのたびにセッション選択ページへ遷移します。有効にすると裏のタブで処理し、読んでいたページはそのまま残します。",
+      "AWS はサインアウトするとセッション選択ページに移動します。オンにすると、この移動をバックグラウンドのタブで行い、見ていたページはそのまま残ります。",
     renewalNotice:
-      "更新そのものは目に見えません。画面上は何も変わらず、そのタブは既に新しいセッションの上にいます。",
+      "セッションを自動で更新しても、画面は何も変わりません。オンにすると、更新したことをページ上で知らせます。",
     japaneseMenuFit:
-      "日本語表示のとき AWS のアカウントメニューは自分の幅からはみ出し、端のボタンがスクロールしないと押せません。有効にすると、その要素が内容の幅まで広がることを許します。",
+      "日本語表示では AWS のアカウントメニューが幅に収まらず、端のボタンはスクロールしないと押せません。オンにすると、メニューを内容の幅まで広げます。",
     tabGrouping:
-      "セッションを複数開くと、タブの並びだけではどれがどのアカウントか分かりません。アカウント単位でタブをまとめます。名前は aws_account_name、無ければ AWS のアカウントエイリアス。どちらも無いアカウントはまとめません。既定で無効です。",
+      "AWS Console のタブを、アカウントごとにタブグループにまとめます。グループ名は aws_account_name、なければアカウントエイリアスです。名前が決まらないアカウントはまとめません。",
     sessionChooserNames:
-      "AWS のセッション選択ページは、セッションをアカウント番号（4 桁区切り）とロールで並べます。読み手が覚えているのは Profile の名前なので、それを各カードの先頭に足します。AWS が置いたものは何も変えません。",
+      "AWS のセッション選択ページは、セッションをアカウント番号とロール名で表示します。各カードの先頭に Profile 名を追加します。AWS の表示は変えません。",
     signedOutDialogGuard:
-      "セッションが期限切れになると AWS は画面を出し、その外側を押す・Esc を押すと、生きている別のセッションへ黙って移ります。有効にすると、それらの操作を無効にします。「もう一度サインインする」を押したときは同じページを読み直し、どのセッションに入るかは AWS のセッション選択に任せます。",
+      "セッションが期限切れになると AWS はダイアログを表示し、その外側をクリックするか Esc キーを押すと、確認なしで別のセッションに移ります。オンにすると、これらの操作を無効にします。「もう一度サインインする」を押したときは、同じページを読み込み直します。",
     resumePrompt:
-      "期限切れになったページの上に「再開」ボタンを出します。オフにしても期限切れは記録されるので、拡張機能のポップアップから再開できます。",
+      "セッションが期限切れになったページに「このロールで再開」ボタンを表示します。オフにしても、ポップアップから再開できます。",
   },
   consoleEnhancementDetail: {
     renewalNotice:
-      "見えないからこそ知らせます。黙っていると「AWS Console は期限切れにならないもの」と覚えてしまい、この拡張機能が無いブラウザで初めて違うと気づくことになります。",
-    japaneseMenuFit:
-      "既定で無効なのは、直す対象が AWS 自身のマークアップだからです。ここの他の設定はどれもこの拡張機能が置いたものだけを触ります。見切れは拡張機能を入れていない状態で実測しました。寸法は与えず制限を緩めるだけなので、AWS が直せば、この設定は効かなくなるのではなく関係なくなります。",
-    tabGrouping:
-      "既定で無効なのは、触る先がページではなくブラウザだからです。タブの並びは読み手自身の持ち物で、他のすべてのタブと共有されています。頼まれてもいないのにそれを並べ替えるのは、ここの他のどれよりも大きな越権です。名前は必ずアカウント単位で決まります —— そうするとグループの数がアカウントの数を超えられなくなり、乱立が起こりようがないためです。同じアカウントの Profile が違う名前を書いていたら、どちらも選ばずまとめません。読み手が作ったグループに入れてあるタブは動かしません。自分が名付けたグループに居るタブは、セッションが別のアカウントへ移ったら入れ直します —— 半端に古いままだと、タブ帯がそのタブについて嘘を言い始めるためです。",
+      "更新を知らせるのは、セッションに期限があることを忘れないようにするためです。",
+    japaneseMenuFit: "AWS のメニュー自体を変更するため、初期設定ではオフです。",
+    tabGrouping: "自分で作ったタブグループのタブは動かしません。",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel:
-    "同じアカウント内なら、開いているセッションから直接切り替える",
+    "同じアカウントなら、開いているセッションから切り替える",
   sameAccountSwitchingHelp:
-    "宣言された source_profile が開いていないとき、同じアカウントのセッションが一つだけ開いていれば、そこから切り替えます。ReadOnly から Admin へ、といった同一アカウント内の移動がそのまま通ります。",
+    "source_profile のセッションが開いていないとき、同じアカウントのセッションが 1 つだけ開いていれば、そこから切り替えます。",
   sameAccountSwitchingDetail:
-    "~/.aws/config は role_arn へ source_profile から辿ると書き、既定ではそのとおりに投げます。この設定で権限は増えません —— 送る要求は Console のロール切り替えページと同じもので、引き受けられるかどうかは AWS の信頼ポリシーが同じように判断します。変わるのは、あなた自身のどのセッションから投げるかだけです。",
+    "初期設定では、~/.aws/config のとおり source_profile のセッションから切り替えます。この設定で権限は増えません。送る要求は AWS のロールの切り替えページと同じで、切り替えられるかどうかはロールの信頼ポリシーで決まります。",
   sameAccountEntryLegend: "同じアカウントの別ロールを選んだとき",
   sameAccountEntryHelp:
-    "いま見ているタブのセッションと同じアカウントのロールを選んだときの動きです。別アカウントを選んだときは、いつもどおり新しいセッションが増えます。",
+    "見ているタブと同じアカウントのロールを選んだときの動作です。別のアカウントのロールを選んだときは、これまでどおりセッションが 1 つ増えます。",
   sameAccountEntryNames: {
     ask: "毎回確認する",
     add: "セッションを追加する（従来どおり）",
     replace: "セッションを入れ替える",
   },
   sameAccountEntryHelps: {
-    ask: "追加と入れ替えのどちらにするかを、その場で選びます。既定です。",
-    add: "Prism 本来の動きです。ロールごとに別のスロットが与えられるので、ホスト名が変わり、セッションが一つ増えます。",
+    ask: "追加するか入れ替えるかを、そのつど選びます。初期設定です。",
+    add: "AWS の通常の動作です。ロールごとに別のセッションとして開くので、セッションが 1 つ増えます。",
     replace:
-      "いま見ているセッションを閉じてから切り替え、開いていたページを新しいセッションのホストへ移します。パスはそのまま、セッション数も増えません。",
+      "見ているセッションを閉じてから切り替え、開いていたページを新しいセッションで開き直します。セッションの数は増えません。",
   },
   sameAccountEntryDetail: {
-    ask: "入れ替えはセッションを一つ閉じるので、知らないうちにそうなるべきではありません。かといって黙って無効にしておくと、この機能に誰も気づきません。",
+    ask: "入れ替えるとセッションが 1 つ閉じるので、初期設定では毎回確認します。",
     replace:
-      "切り替えは base から行うので、ロール同士に信頼設定は要りません。アカウントが数十・数百ある環境では、base からの許可だけで制御できることに意味があります。",
+      "入れ替えるときも切り替え元のセッションから切り替えるので、ロール同士の信頼設定は要りません。",
   } as Record<string, string | undefined>,
   spanMinutes: (minutes: number) => `${minutes}分`,
   spanHoursMinutes: (hours: number, minutes: number) =>

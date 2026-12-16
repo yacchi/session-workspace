@@ -278,8 +278,12 @@ describe("the settings page lists granted access", () => {
     );
     expect(purposeIn(install[1])).toBe("");
     const optional = byId(root, "host-access-optional").children;
-    expect(purposeIn(optional[0])).toBe("Fetching the configuration file (S3)");
-    expect(purposeIn(optional[1])).toBe("Fetching the configuration file (S3)");
+    expect(purposeIn(optional[0])).toBe(
+      "Fetching the configuration file from S3",
+    );
+    expect(purposeIn(optional[1])).toBe(
+      "Fetching the configuration file from S3",
+    );
 
     section.setLocale("ja");
 

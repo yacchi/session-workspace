@@ -3,7 +3,7 @@ import type { HostAccessCopy } from "../en/host-access";
 export const hostAccessCopyEs: HostAccessCopy = {
   title: "Acceso concedido",
   intro:
-    "Los hosts a los que Chrome deja acceder a esta extensión. Los hosts concedidos más tarde indican los Providers que los usan; puedes quitar un host que ningún Provider use.",
+    "Los hosts a los que Chrome permite acceder a esta extensión. Los hosts concedidos más tarde muestran los Providers que los usan. Puedes quitar un host que ningún Provider use.",
   installTime: "Concedido al instalar",
   optional: "Concedido más tarde",
   hostHeader: "Host",
@@ -20,17 +20,17 @@ export const hostAccessCopyEs: HostAccessCopy = {
       "Inicio de sesión en la Consola (federation) y las páginas de inicio de sesión",
     sessionChooser: "El selector de sesiones de la multisesión",
     switchRole: "La página de cambio de rol",
-    s3Object: "Obtención del archivo de configuración (S3)",
+    s3Object: "Obtención del archivo de configuración desde S3",
     s3RegionProbe:
-      "Usado por versiones anteriores para averiguar la región de un bucket; ya no se usa",
-    sts: "AssumeRole para cadenas de roles (STS)",
-    stsGlobal:
-      "Alternativa cuando el STS regional no es accesible (STS global)",
+      "Usado por versiones anteriores para averiguar la región de un bucket (ya no se usa)",
+    sts: "Asunción de roles en una cadena de roles (STS AssumeRole)",
+    stsGlobal: "STS global, usado cuando no se puede acceder al STS regional",
     portal:
-      "Tomar prestadas credenciales de rol de la sesión del portal de acceso de AWS",
+      "Obtención de credenciales de rol con la sesión del portal de acceso de AWS",
     oidc: "Inicio de sesión con el método OIDC",
-    ssoPortal: "Cuentas, roles y credenciales con el método OIDC",
+    ssoPortal:
+      "Listado de cuentas y roles, y obtención de credenciales, con el método OIDC",
     loopback:
-      "Captura de la redirección tras el inicio de sesión OIDC y el servicio local",
+      "Regreso del inicio de sesión OIDC y obtención de la configuración de un Provider de servicio local",
   },
 };

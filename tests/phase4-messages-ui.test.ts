@@ -390,7 +390,7 @@ describe("Phase 4 localized lifecycle rendering", () => {
     expect(text(refused.body)).toContain("再開できませんでした");
     // Whether it may be pressed again is said out loud, and the words of a
     // completion are nowhere near it.
-    expect(text(refused.body)).toContain("同じ操作はもう選べません");
+    expect(text(refused.body)).toContain("この操作はもう行えません");
     expect(text(refused.body)).not.toContain("再開しました");
   });
 
@@ -431,7 +431,9 @@ describe("Phase 4 localized lifecycle rendering", () => {
     expect(enButtons[0].focused).toBe(1);
     const ja = render("ja", success(view));
     expect(ja.body.textContent).not.toContain("Return to the working role");
-    expect(ja.body.querySelectorAll()[0].textContent).toContain("確認済み");
+    expect(ja.body.querySelectorAll()[0].textContent).toContain(
+      "別のセッションでページを開く",
+    );
   });
 
   // WHAT A PRESS SAYS IT IS ACTING ON. The row restates the plan's parent, and

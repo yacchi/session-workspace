@@ -39,7 +39,7 @@ describe("The way back to the basis", () => {
     control.render(true);
 
     expect(host.hidden).toBe(false);
-    expect(host.children[0]?.textContent).toBe("Back to the basis");
+    expect(host.children[0]?.textContent).toBe("Switch back");
   });
 
   // Absent, not disabled. A control that cannot do anything is a question the
@@ -65,7 +65,7 @@ describe("The way back to the basis", () => {
     for (let index = 0; index < 5; index++) await Promise.resolve();
 
     expect(asked).toEqual(["START_RETURN_TO_BASIS"]);
-    expect(textOf(host)).toContain("Could not go back to the basis");
+    expect(textOf(host)).toContain("Could not switch back");
     // Still pressable: the Console did not move, so trying again is sensible.
     expect(button.disabled).toBe(false);
   });

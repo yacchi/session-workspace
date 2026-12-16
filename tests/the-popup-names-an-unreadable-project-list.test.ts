@@ -4,8 +4,8 @@ import { startDirectSwitch } from "../src/application/direct-switch-controller";
 import { ELEVATION_PROTOCOL_VERSION } from "../src/shared/messages";
 
 const SENTENCES = {
-  ja: "AWS のプロジェクトの一覧を読めませんでした。AWS にサインインしてから押してください。",
-  en: "The list of your AWS projects could not be read. Sign in to AWS, then press it again.",
+  ja: "AWS のプロジェクトの一覧を読み込めませんでした。AWS にサインインしてから、もう一度押してください。",
+  en: "Could not read your AWS projects. Sign in to AWS and try again.",
 };
 
 describe("the popup names an unreadable project list", () => {

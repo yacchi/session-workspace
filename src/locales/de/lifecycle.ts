@@ -5,57 +5,54 @@ import type {
 import type { LifecycleCopy } from "../en/lifecycle";
 
 export const lifecycleCopyDe: LifecycleCopy = {
-  loading: "Aktionen des Sitzungslebenszyklus werden geladen…",
-  empty: "Keine verwalteten Aktionen des Rollenlebenszyklus verfügbar.",
+  loading: "Aktionen werden geladen…",
+  empty: "Für keine Rolle sind Aktionen verfügbar.",
   failure:
-    "Aktionen des Sitzungslebenszyklus konnten nicht sicher geladen werden. Verwenden Sie den nativen AWS-Ablauf.",
-  success: "Aktionen des Sitzungslebenszyklus geladen.",
+    "Die Aktionen konnten nicht geladen werden. Verwenden Sie stattdessen die AWS Console.",
+  success: "Aktionen geladen.",
   active: "Aktiv",
   expired: "Abgelaufen",
   inactive: "Inaktiv",
   manual:
-    "Schließen Sie AWS Switch Role mit der konfigurierten Quelle manuell ab, kehren Sie dann zum ursprünglichen Tab zurück und laden Sie ihn neu.",
+    "Führen Sie AWS Switch Role mit der konfigurierten Quelle manuell aus, kehren Sie dann zum ursprünglichen Tab zurück und laden Sie ihn neu.",
   different:
-    "AWS hat die Rolle in einem anderen Sitzungsslot wiederhergestellt. Bestätigen Sie erneut, um die erhaltene Seite in diesem verifizierten Slot zu öffnen.",
+    "AWS hat diese Rolle in einer anderen Sitzung erneut geöffnet. Um die ursprüngliche Seite in dieser Sitzung zu öffnen, klicken Sie auf „Seite in der anderen Sitzung öffnen“.",
   acting: {
     signOut: {
       pending: "Abmeldung läuft…",
       "awaiting-sign-in":
-        "Die Abmeldung braucht eine Anmeldung bei Identity Center. Genehmigen Sie sie im geöffneten Fenster, dann wird die Abmeldung fortgesetzt.",
+        "Zum Abmelden ist eine Anmeldung bei IAM Identity Center erforderlich. Genehmigen Sie sie im geöffneten Fenster, dann geht die Abmeldung weiter.",
       completed: "Abgemeldet.",
-      "handed-off":
-        "An AWS übergeben. Fahren Sie auf der geöffneten Seite fort.",
+      "handed-off": "Die AWS-Seite ist geöffnet. Fahren Sie dort fort.",
       failed: "Abmeldung fehlgeschlagen.",
     },
     resume: {
-      pending: "Sitzung wird wiederhergestellt…",
+      pending: "Wird fortgesetzt…",
       "awaiting-sign-in":
-        "Die Wiederherstellung der Sitzung braucht eine Anmeldung bei Identity Center. Genehmigen Sie sie im geöffneten Fenster, dann wird sie fortgesetzt.",
-      completed: "Die Sitzung ist wieder da.",
-      "handed-off":
-        "An AWS übergeben. Fahren Sie auf der geöffneten Seite fort.",
-      failed: "Sitzung konnte nicht wiederhergestellt werden.",
+        "Zum Fortsetzen ist eine Anmeldung bei IAM Identity Center erforderlich. Genehmigen Sie sie im geöffneten Fenster, dann geht es weiter.",
+      completed: "Fortgesetzt.",
+      "handed-off": "Die AWS-Seite ist geöffnet. Fahren Sie dort fort.",
+      failed: "Konnte nicht fortgesetzt werden.",
     },
   } satisfies Record<
     "signOut" | "resume",
     Record<LifecycleActionState, string>
   >,
-  actingRetry: "Sie können es erneut ausführen.",
-  actingNoRetry: "Diese Aktion wird nicht mehr angeboten.",
+  actingRetry: "Versuchen Sie es erneut.",
+  actingNoRetry: "Diese Aktion ist nicht mehr verfügbar.",
   issueDeclineReason: {
-    ISSUE_SIGN_IN_REQUIRED: "Identity Center muss erneut verbunden werden.",
-    ISSUE_NOT_ISSUABLE:
-      "Diese Rolle kann nicht durch Ausstellen geöffnet werden.",
+    ISSUE_SIGN_IN_REQUIRED: "Sie müssen sich bei IAM Identity Center anmelden.",
+    ISSUE_NOT_ISSUABLE: "Die Erweiterung kann diese Rolle nicht direkt öffnen.",
     ISSUE_SESSION_LIMIT:
-      "AWS hat bereits so viele Sitzungen, wie erlaubt sind.",
-    ISSUE_UNREACHABLE: "AWS oder Identity Center hat nicht geantwortet.",
+      "Sie haben die Höchstzahl gleichzeitiger Sitzungen erreicht, die AWS erlaubt.",
+    ISSUE_UNREACHABLE: "AWS oder IAM Identity Center hat nicht geantwortet.",
   } satisfies Record<Exclude<IssueDeclineCode, "ISSUE_DECLINED">, string>,
   issueDeclineSettingsHint: "Öffnen Sie die Einstellungsseite für Details.",
-  signOut: "Rolle abmelden",
-  reactivate: "Rolle reaktivieren",
+  signOut: "Von der Rolle abmelden",
+  reactivate: "Rolle erneut öffnen",
   returnToWorking: "Zur Arbeitsrolle zurückkehren",
-  showManual: "Schritte für die manuelle Wiederherstellung anzeigen",
-  confirmDifferent: "Seite in verifizierter Sitzung öffnen",
+  showManual: "Manuelle Schritte anzeigen",
+  confirmDifferent: "Seite in der anderen Sitzung öffnen",
   stateLine: (state: string) => `Status: ${state}`,
   actionsFor: (label: string) => `Aktionen für ${label}`,
 };

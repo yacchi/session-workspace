@@ -1,14 +1,14 @@
 export const organizationCopyEn = {
   title: "Organization",
-  experimental: "Experimental",
+  experimental: "Preview",
   intro:
-    "Settings that your organization's administrator distributes. Free while the feature is experimental.",
+    "Settings your organization's administrator distributes. Free during the preview.",
   notSetUp:
-    "Not set up. Paste the setup code your administrator sent you, or set this through your browser's policy.",
+    "Not set up. Paste the setup code your administrator sent you, or ask them to set it through your browser's policy.",
   setupCodeLabel: "Setup code",
   setupCodeContinue: "Continue",
   fromSetup: (accountId: string, startUrl: string) =>
-    `From account ${accountId}, read through ${startUrl}`,
+    `Reads from account ${accountId} after you sign in at ${startUrl}`,
   fromPolicy: "From your browser's policy",
   status: {
     "waiting-for-sign-in":
@@ -24,9 +24,9 @@ export const organizationCopyEn = {
       "Your organization's certificate has expired, so its settings are no longer applied.",
     "no-document": "Your organization has not published settings.",
     "document-invalid":
-      "Your organization's settings could not be understood. Nothing was applied.",
+      "Your organization's settings are not in a valid format. Nothing was applied.",
     "document-newer":
-      "Your organization's settings need a newer version of this extension.",
+      "To use your organization's settings, update this extension to a newer version.",
     "awaiting-review":
       "Your organization's settings are waiting for your review.",
     applied: "Applied.",
@@ -38,7 +38,7 @@ export const organizationCopyEn = {
   forget: "Stop using",
   forgetHelp: "The provider stays. Values already applied stay as your own.",
   reviewIntro:
-    "Applying sets these values. Fixed values cannot be changed while they apply. Recommended values are a starting point you can change.",
+    'Applying sets the values below. You cannot change "Fixed" values while they are applied. You can change "Recommended" values later.',
   apply: "Apply",
   fixed: "Fixed",
   recommended: "Recommended",
@@ -50,7 +50,8 @@ export const organizationCopyEn = {
     "Your organization offers this script. It runs only after you adopt it in the script editor.",
   scriptAdopted: "Your script is the one your organization offers.",
   openScript: "Open in the script editor",
-  skipped: (count: number) => `${count} items did not fit and were not added.`,
+  skipped: (count: number) =>
+    `${count} items were over the limit and were not added.`,
   administered: "Set by your administrator",
   fromOrganization: "From your organization",
   popupReview: "Organization settings are waiting for your review",
@@ -67,11 +68,11 @@ export const organizationCopyEn = {
     approve: "Approve and sign in",
     cancel: "Cancel",
     invalid: "This setup code is not valid.",
-    newer: "This setup code needs a newer version of this extension.",
+    newer: "To use this setup code, update this extension to a newer version.",
     permissionDenied: "The permission was declined. Nothing was added.",
     full: "The provider list is full. Remove a provider and paste the setup code again.",
     disabled:
-      "The provider for this start URL is turned off. Turn it on in the settings and paste the setup code again.",
+      "The provider for this start URL is turned off. Turn it on from the settings page and paste the setup code again.",
     failed: "The provider could not be added.",
     signingIn: "Sign in in the window that opened.",
     signInAgain: "Sign in again",

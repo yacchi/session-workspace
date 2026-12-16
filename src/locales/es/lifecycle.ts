@@ -5,56 +5,55 @@ import type {
 import type { LifecycleCopy } from "../en/lifecycle";
 
 export const lifecycleCopyEs: LifecycleCopy = {
-  loading: "Cargando las acciones del ciclo de vida…",
-  empty: "No hay acciones disponibles del ciclo de vida de roles gestionados.",
+  loading: "Cargando las acciones…",
+  empty: "Ningún rol tiene acciones disponibles.",
   failure:
-    "No se pudieron cargar las acciones del ciclo de vida de forma segura. Usa el flujo nativo de AWS.",
-  success: "Acciones del ciclo de vida cargadas.",
+    "No se pudieron cargar las acciones. Usa la Consola de AWS en su lugar.",
+  success: "Acciones cargadas.",
   active: "Activo",
   expired: "Caducado",
   inactive: "Inactivo",
   manual:
-    "Completa manualmente el cambio de rol de AWS con la Source configurada; luego vuelve a la pestaña original y recárgala.",
+    "Haz manualmente el cambio de rol de AWS con la Source que configuraste; luego vuelve a la pestaña original y recárgala.",
   different:
-    "AWS recuperó el rol en una ranura de sesión distinta. Confírmalo de nuevo para abrir la página conservada en esa ranura verificada.",
+    "AWS volvió a abrir este rol en otra sesión. Para abrir la página original en esa sesión, pulsa «Abrir la página en la otra sesión».",
   acting: {
     signOut: {
       pending: "Cerrando sesión…",
       "awaiting-sign-in":
-        "Cerrar sesión necesita que inicies sesión en Identity Center. Apruébalo en la ventana que se abrió y el cierre de sesión continúa.",
+        "Para cerrar sesión tienes que iniciar sesión en IAM Identity Center. Apruébalo en la ventana que se abrió y el cierre de sesión continuará.",
       completed: "Sesión cerrada.",
-      "handed-off":
-        "Se ha entregado a AWS. Continúa en la página que se abrió.",
+      "handed-off": "La página de AWS está abierta. Continúa allí.",
       failed: "No se pudo cerrar la sesión.",
     },
     resume: {
-      pending: "Recuperando la sesión…",
+      pending: "Reanudando…",
       "awaiting-sign-in":
-        "Recuperar la sesión necesita que inicies sesión en Identity Center. Apruébalo en la ventana que se abrió y la recuperación continúa.",
-      completed: "La sesión se ha recuperado.",
-      "handed-off":
-        "Se ha entregado a AWS. Continúa en la página que se abrió.",
-      failed: "No se pudo recuperar la sesión.",
+        "Para reanudar tienes que iniciar sesión en IAM Identity Center. Apruébalo en la ventana que se abrió y la reanudación continuará.",
+      completed: "Reanudado.",
+      "handed-off": "La página de AWS está abierta. Continúa allí.",
+      failed: "No se pudo reanudar.",
     },
   } satisfies Record<
     "signOut" | "resume",
     Record<LifecycleActionState, string>
   >,
-  actingRetry: "Puedes volver a ejecutarlo.",
-  actingNoRetry: "Esa acción ya no está disponible.",
+  actingRetry: "Inténtalo de nuevo.",
+  actingNoRetry: "Esta acción ya no está disponible.",
   issueDeclineReason: {
-    ISSUE_SIGN_IN_REQUIRED: "Hay que volver a conectar con Identity Center.",
-    ISSUE_NOT_ISSUABLE: "Este rol no se puede abrir mediante emisión.",
-    ISSUE_SESSION_LIMIT: "AWS ya tiene tantas sesiones como permite.",
-    ISSUE_UNREACHABLE: "AWS o Identity Center no respondieron.",
+    ISSUE_SIGN_IN_REQUIRED: "Tienes que iniciar sesión en IAM Identity Center.",
+    ISSUE_NOT_ISSUABLE: "La extensión no puede abrir este rol directamente.",
+    ISSUE_SESSION_LIMIT:
+      "Has alcanzado el número de sesiones simultáneas que permite AWS.",
+    ISSUE_UNREACHABLE: "AWS o IAM Identity Center no respondieron.",
   } satisfies Record<Exclude<IssueDeclineCode, "ISSUE_DECLINED">, string>,
   issueDeclineSettingsHint:
     "Abre la página de configuración para ver los detalles.",
   signOut: "Cerrar sesión del rol",
-  reactivate: "Reactivar rol",
+  reactivate: "Volver a abrir el rol",
   returnToWorking: "Volver al rol de trabajo",
-  showManual: "Mostrar los pasos de recuperación manual",
-  confirmDifferent: "Abrir la página en la sesión verificada",
+  showManual: "Mostrar los pasos manuales",
+  confirmDifferent: "Abrir la página en la otra sesión",
   stateLine: (state: string) => `Estado: ${state}`,
   actionsFor: (label: string) => `Acciones para ${label}`,
 };

@@ -42,32 +42,33 @@ const declineSentences: Array<{
   {
     code: "ISSUE_SIGN_IN_REQUIRED",
     locale: "ja",
-    reason: "IAM Identity Center への再接続が必要です。",
+    reason: "IAM Identity Center へのサインインが必要です。",
   },
   {
     code: "ISSUE_SIGN_IN_REQUIRED",
     locale: "en",
-    reason: "Identity Center needs to be connected again.",
+    reason: "You need to sign in to IAM Identity Center.",
   },
   {
     code: "ISSUE_NOT_ISSUABLE",
     locale: "ja",
-    reason: "このロールは発行では開けません。",
+    reason: "このロールは拡張機能から直接は開けません。",
   },
   {
     code: "ISSUE_NOT_ISSUABLE",
     locale: "en",
-    reason: "This role cannot be opened by issuing.",
+    reason: "The extension cannot open this role directly.",
   },
   {
     code: "ISSUE_SESSION_LIMIT",
     locale: "ja",
-    reason: "AWS が同時に持てるセッションの上限に達しています。",
+    reason: "AWS で同時に使えるセッションの上限に達しています。",
   },
   {
     code: "ISSUE_SESSION_LIMIT",
     locale: "en",
-    reason: "AWS already holds as many sessions as it allows.",
+    reason:
+      "You have reached the number of sessions AWS allows at the same time.",
   },
   {
     code: "ISSUE_UNREACHABLE",
@@ -77,7 +78,7 @@ const declineSentences: Array<{
   {
     code: "ISSUE_UNREACHABLE",
     locale: "en",
-    reason: "AWS or Identity Center did not answer.",
+    reason: "AWS or IAM Identity Center did not respond.",
   },
 ];
 
@@ -86,9 +87,7 @@ describe("popup line for a declined resume", () => {
     "says the reason for $code in $locale",
     ({ code, locale, reason }) => {
       const failed =
-        locale === "ja"
-          ? "再開できませんでした。"
-          : "Could not get the session back.";
+        locale === "ja" ? "再開できませんでした。" : "Could not resume.";
       expect(
         issueDeclineLine([expiredRow], [resumeFailure(code)], locale),
       ).toBe(`${failed} ${reason}`);
@@ -98,9 +97,7 @@ describe("popup line for a declined resume", () => {
   it("points at the settings page when the decline has no reason of its own", () => {
     expect(
       issueDeclineLine([expiredRow], [resumeFailure("ISSUE_DECLINED")], "en"),
-    ).toBe(
-      "Could not get the session back. Open the settings page for details.",
-    );
+    ).toBe("Could not resume. Open the settings page for details.");
   });
 
   it("says nothing once the session is back", () => {
@@ -170,9 +167,7 @@ describe("popup line for a declined resume", () => {
         [onActiveRow, onExpiredRow],
         "en",
       ),
-    ).toBe(
-      "Could not get the session back. This role cannot be opened by issuing.",
-    );
+    ).toBe("Could not resume. The extension cannot open this role directly.");
   });
 });
 
@@ -184,7 +179,7 @@ describe("options page line for a declined resume", () => {
         "en",
       ),
     ).toBe(
-      "Could not get the session back. AWS or Identity Center did not answer. You can run it again.",
+      "Could not resume. AWS or IAM Identity Center did not respond. Try again.",
     );
     expect(
       lifecycleActionLine(
@@ -192,7 +187,7 @@ describe("options page line for a declined resume", () => {
         "ja",
       ),
     ).toBe(
-      "再開できませんでした。 このロールは発行では開けません。 同じ操作はもう選べません。",
+      "再開できませんでした。 このロールは拡張機能から直接は開けません。 この操作はもう行えません。",
     );
   });
 
@@ -202,6 +197,6 @@ describe("options page line for a declined resume", () => {
         resumeFailure("ISSUE_DECLINED", { retry: true }),
         "en",
       ),
-    ).toBe("Could not get the session back. You can run it again.");
+    ).toBe("Could not resume. Try again.");
   });
 });

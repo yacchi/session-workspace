@@ -463,7 +463,7 @@ describe("what the window shows between the press and the answer", () => {
       "RUN_SESSION_VIEW_COMMAND",
       "GET_SESSION_VIEW",
     ]);
-    expect(textOf(fake(s.lifecycle()!))).toContain("Getting the session back…");
+    expect(textOf(fake(s.lifecycle()!))).toContain("Resuming…");
     // Still not pressable: the act it belongs to is still running, and a
     // redrawn list that handed the button back would offer a second press of
     // something already in flight.

@@ -6,6 +6,6 @@
     "message": "Session Workspace"
   },
   "extDescription": {
-    "message": "AWS-Rollen wechseln und mehrere AWS Console-Sitzungen parallel nutzen. Unterstützt IAM Identity Center, liest INI im AESR-Format."
+    "message": "AWS-Rollen wechseln und mehrere AWS-Console-Sitzungen parallel nutzen. Unterstützt IAM Identity Center, liest INI im AESR-Format."
   }
 }

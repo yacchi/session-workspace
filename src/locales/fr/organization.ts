@@ -2,15 +2,15 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyFr: OrganizationCopy = {
   title: "Organisation",
-  experimental: "Expérimental",
+  experimental: "Version préliminaire",
   intro:
-    "Paramètres que l'administrateur de votre organisation diffuse. Gratuit tant que la fonctionnalité est expérimentale.",
+    "Paramètres que l'administrateur de votre organisation diffuse. Gratuit pendant la version préliminaire.",
   notSetUp:
-    "Non configuré. Collez le code de configuration envoyé par votre administrateur ou définissez-le par la politique de votre navigateur.",
+    "Non configuré. Collez le code de configuration envoyé par votre administrateur, ou demandez-lui de le définir par la politique de votre navigateur.",
   setupCodeLabel: "Code de configuration",
   setupCodeContinue: "Continuer",
   fromSetup: (accountId: string, startUrl: string) =>
-    `Depuis le compte ${accountId}, lu via ${startUrl}`,
+    `Lit depuis le compte ${accountId} après votre connexion à ${startUrl}`,
   fromPolicy: "Depuis la politique de votre navigateur",
   status: {
     "waiting-for-sign-in":
@@ -26,9 +26,9 @@ export const organizationCopyFr: OrganizationCopy = {
       "Le certificat de votre organisation a expiré, donc ses paramètres ne sont plus appliqués.",
     "no-document": "Votre organisation n'a publié aucun paramètre.",
     "document-invalid":
-      "Les paramètres de votre organisation n'ont pas pu être interprétés. Rien n'a été appliqué.",
+      "Les paramètres de votre organisation ne sont pas dans un format valide. Rien n'a été appliqué.",
     "document-newer":
-      "Les paramètres de votre organisation nécessitent une version plus récente de cette extension.",
+      "Pour utiliser les paramètres de votre organisation, mettez à jour cette extension vers une version plus récente.",
     "awaiting-review":
       "Les paramètres de votre organisation attendent votre validation.",
     applied: "Appliqués.",
@@ -41,7 +41,7 @@ export const organizationCopyFr: OrganizationCopy = {
   forgetHelp:
     "Le Provider reste en place. Les valeurs déjà appliquées restent comme vos propres valeurs.",
   reviewIntro:
-    "Appliquer définit ces valeurs. Les valeurs fixes ne peuvent pas être modifiées tant qu'elles s'appliquent. Les valeurs recommandées sont un point de départ que vous pouvez modifier.",
+    "Appliquer définit les valeurs ci-dessous. Vous ne pouvez pas modifier les valeurs « Fixe » tant qu'elles sont appliquées. Vous pouvez modifier les valeurs « Recommandé » plus tard.",
   apply: "Appliquer",
   fixed: "Fixe",
   recommended: "Recommandé",
@@ -53,7 +53,8 @@ export const organizationCopyFr: OrganizationCopy = {
     "Votre organisation propose ce script. Il ne s'exécute qu'après que vous l'avez adopté dans l'éditeur de script.",
   scriptAdopted: "Votre script est celui que propose votre organisation.",
   openScript: "Ouvrir dans l'éditeur de script",
-  skipped: (count: number) => `Non ajoutés, faute de place : ${count}.`,
+  skipped: (count: number) =>
+    `${count} éléments dépassaient la limite et n'ont pas été ajoutés.`,
   administered: "Défini par votre administrateur",
   fromOrganization: "De votre organisation",
   popupReview: "Les paramètres de l'organisation attendent votre validation",
@@ -72,11 +73,11 @@ export const organizationCopyFr: OrganizationCopy = {
     cancel: "Annuler",
     invalid: "Ce code de configuration n'est pas valide.",
     newer:
-      "Ce code de configuration nécessite une version plus récente de cette extension.",
+      "Pour utiliser ce code de configuration, mettez à jour cette extension vers une version plus récente.",
     permissionDenied: "L'autorisation a été refusée. Rien n'a été ajouté.",
     full: "La liste des Providers est pleine. Retirez un Provider, puis collez à nouveau le code de configuration.",
     disabled:
-      "Le Provider de cette URL de démarrage est désactivé. Activez-le dans les paramètres, puis collez à nouveau le code de configuration.",
+      "Le Provider de cette URL de démarrage est désactivé. Activez-le dans la page des paramètres, puis collez à nouveau le code de configuration.",
     failed: "Le Provider n'a pas pu être ajouté.",
     signingIn: "Connectez-vous dans la fenêtre ouverte.",
     signInAgain: "Se reconnecter",

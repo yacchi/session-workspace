@@ -2,14 +2,14 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyZhCN: OrganizationCopy = {
   title: "组织",
-  experimental: "实验性",
-  intro: "由组织管理员分发的设置。功能处于实验性阶段期间免费。",
+  experimental: "预览",
+  intro: "由组织管理员分发的设置。预览期间免费。",
   notSetUp:
-    "尚未设置。请粘贴管理员发给您的设置代码，或通过浏览器策略进行设置。",
+    "尚未设置。请粘贴管理员发给您的设置代码，或请管理员通过浏览器策略进行设置。",
   setupCodeLabel: "设置代码",
   setupCodeContinue: "继续",
   fromSetup: (accountId: string, startUrl: string) =>
-    `来自账户 ${accountId}，通过 ${startUrl} 读取`,
+    `在 ${startUrl} 登录后，从账户 ${accountId} 读取`,
   fromPolicy: "来自浏览器策略",
   status: {
     "waiting-for-sign-in": "请登录 Provider 以读取组织的设置。",
@@ -19,8 +19,8 @@ export const organizationCopyZhCN: OrganizationCopy = {
     "certificate-invalid": "组织的证书无效，因此不会应用其设置。",
     "certificate-expired": "组织的证书已过期，因此不再应用其设置。",
     "no-document": "组织尚未发布设置。",
-    "document-invalid": "无法理解组织的设置。未应用任何内容。",
-    "document-newer": "组织的设置需要此扩展程序的较新版本。",
+    "document-invalid": "组织的设置格式无效。未应用任何内容。",
+    "document-newer": "要使用组织的设置，请将此扩展程序更新到较新版本。",
     "awaiting-review": "组织的设置正在等待您审核。",
     applied: "已应用。",
   },
@@ -31,7 +31,7 @@ export const organizationCopyZhCN: OrganizationCopy = {
   forget: "停止使用",
   forgetHelp: "Provider 保留。已应用的值保留为您自己的设置。",
   reviewIntro:
-    "应用后将设置这些值。固定值在应用期间无法更改。推荐值是可以更改的起点。",
+    "应用后将设置以下值。“固定”的值在应用期间无法更改。“推荐”的值可以稍后更改。",
   apply: "应用",
   fixed: "固定",
   recommended: "推荐",
@@ -42,7 +42,7 @@ export const organizationCopyZhCN: OrganizationCopy = {
   scriptOffered: "组织提供此脚本。只有在脚本编辑器中采用后才会运行。",
   scriptAdopted: "您的脚本与组织提供的脚本相同。",
   openScript: "在脚本编辑器中打开",
-  skipped: (count: number) => `有 ${count} 项放不下，未添加。`,
+  skipped: (count: number) => `有 ${count} 项超出上限，未添加。`,
   administered: "由管理员设置",
   fromOrganization: "来自组织",
   popupReview: "组织设置正在等待您审核",
@@ -59,11 +59,11 @@ export const organizationCopyZhCN: OrganizationCopy = {
     approve: "批准并登录",
     cancel: "取消",
     invalid: "此设置代码无效。",
-    newer: "此设置代码需要此扩展程序的较新版本。",
+    newer: "要使用此设置代码，请将此扩展程序更新到较新版本。",
     permissionDenied: "权限已被拒绝。未添加任何内容。",
     full: "Provider 列表已满。请删除一个 Provider 后重新粘贴设置代码。",
     disabled:
-      "此 start URL 的 Provider 已关闭。请在设置中将其开启后重新粘贴设置代码。",
+      "此 start URL 的 Provider 已关闭。请在设置页面中将其开启，然后重新粘贴设置代码。",
     failed: "无法添加 Provider。",
     signingIn: "请在打开的窗口中登录。",
     signInAgain: "重新登录",

@@ -538,13 +538,11 @@ describe("the line under the row stops spinning", () => {
     const [ja] = await linesOf(h, "ja");
     expect(ja.dataset.lifecycleAction).toBe("handed-off");
     expect(ja.textContent).toBe(
-      "AWS のページに引き継ぎました。開いたページで続けてください。",
+      "AWS のページを開きました。そのページで続けてください。",
     );
 
     const [en] = await linesOf(h, "en");
-    expect(en.textContent).toBe(
-      "Handed over to AWS. Continue on the page it opened.",
-    );
+    expect(en.textContent).toBe("The AWS page is open. Continue there.");
   });
 
   it("adds no retry line, because there is nothing to press again", async () => {
@@ -556,7 +554,7 @@ describe("the line under the row stops spinning", () => {
     // one, and saying "you can run it again" beside it would invite a second
     // form onto the one the reader is already looking at.
     expect(lifecycleActionLine(action, "en")).toBe(
-      "Handed over to AWS. Continue on the page it opened.",
+      "The AWS page is open. Continue there.",
     );
   });
 });

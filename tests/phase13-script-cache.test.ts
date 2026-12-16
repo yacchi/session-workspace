@@ -805,7 +805,7 @@ describe("Phase 13 options page visibility", () => {
       };
       const rows = find("storage-local")?.children[1]?.children ?? [];
       expect(rows).toHaveLength(2);
-      expect(rows[0].children[0].textContent).toBe("Fetched source payload");
+      expect(rows[0].children[0].textContent).toBe("Fetched source data");
       expect(rows[0].children[1].textContent).toBe("4.0 KB / 4.0 MB");
       expect(rows[0].children[2].textContent).toBe("This browser only");
       expect(rows[1].children[0].textContent).toBe(

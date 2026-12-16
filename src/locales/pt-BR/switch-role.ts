@@ -1,13 +1,13 @@
 import type { SwitchRoleCopy } from "../en/switch-role";
 
 export const switchRoleCopyPtBR: SwitchRoleCopy = {
-  expectedSource: (name: string) => `Fonte esperada: ${name}. `,
+  expectedSource: (name: string) => `Fonte: ${name}. `,
   expected: (source: string, account: string, role: string) =>
     `${source}Conta: ${account}. Função do IAM: ${role}.`,
-  fieldInvolved: (field: string) => `Campo envolvido: ${field}. `,
+  fieldInvolved: (field: string) => `Campo com o problema: ${field}. `,
   prepared: (expected: string) =>
-    `A AWS realiza a autorização. ${expected} Revise o formulário nativo e envie-o na AWS.`,
+    `${expected} Confira os dados na página da AWS e depois envie.`,
   manualFallback: (code: string, where: string, expected: string) =>
-    `O ARW não conseguiu concluir o formulário nativo com segurança (${code}). ${where}${expected} Conclua-o manualmente na AWS.`,
-  configuredSource: "fonte configurada",
+    `O Session Workspace não conseguiu preencher o formulário Alternar função (${code}). ${where}${expected} Preencha-o e envie-o na página da AWS.`,
+  configuredSource: "conforme configurado",
 };

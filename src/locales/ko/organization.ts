@@ -2,20 +2,19 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyKo: OrganizationCopy = {
   title: "조직",
-  experimental: "실험적",
-  intro:
-    "조직의 관리자가 배포하는 설정입니다. 이 기능이 실험적인 동안에는 무료입니다.",
+  experimental: "미리 보기",
+  intro: "조직의 관리자가 배포하는 설정입니다. 미리 보기 기간에는 무료입니다.",
   notSetUp:
-    "설정되지 않았습니다. 관리자가 보낸 설정 코드를 붙여 넣거나 브라우저 정책으로 설정하세요.",
+    "설정되지 않았습니다. 관리자가 보낸 설정 코드를 붙여 넣거나, 브라우저 정책으로 설정해 달라고 관리자에게 요청하세요.",
   setupCodeLabel: "설정 코드",
   setupCodeContinue: "계속",
   fromSetup: (accountId: string, startUrl: string) =>
-    `계정 ${accountId}에서 ${startUrl} 경로로 읽음`,
+    `${startUrl}에서 로그인한 후 계정 ${accountId}에서 읽습니다`,
   fromPolicy: "브라우저 정책에서 가져옴",
   status: {
     "waiting-for-sign-in": "Provider에 로그인하여 조직의 설정을 읽으세요.",
     "not-assigned":
-      "설정 계정이 나에게 할당되어 있지 않아 설정을 읽지 않습니다.",
+      "설정 계정이 사용자에게 할당되어 있지 않아 설정을 읽지 않습니다.",
     unreadable: "조직의 설정을 읽을 수 없습니다.",
     "no-certificate":
       "조직에 인증서가 없어 설정을 적용하지 않습니다. Provider는 유지됩니다.",
@@ -25,9 +24,9 @@ export const organizationCopyKo: OrganizationCopy = {
       "조직의 인증서가 만료되어 설정을 더 이상 적용하지 않습니다.",
     "no-document": "조직이 설정을 게시하지 않았습니다.",
     "document-invalid":
-      "조직의 설정을 이해할 수 없습니다. 아무것도 적용되지 않았습니다.",
+      "조직의 설정 형식이 올바르지 않습니다. 아무것도 적용되지 않았습니다.",
     "document-newer":
-      "조직의 설정을 사용하려면 이 확장 프로그램의 최신 버전이 필요합니다.",
+      "조직의 설정을 사용하려면 이 확장 프로그램을 새 버전으로 업데이트하세요.",
     "awaiting-review": "조직의 설정이 검토를 기다리고 있습니다.",
     applied: "적용됨.",
   },
@@ -38,7 +37,7 @@ export const organizationCopyKo: OrganizationCopy = {
   forget: "사용 중지",
   forgetHelp: "Provider는 유지됩니다. 이미 적용된 값은 내 설정으로 남습니다.",
   reviewIntro:
-    "적용하면 이 값들이 설정됩니다. 적용되는 동안 고정 값은 변경할 수 없습니다. 권장 값은 변경할 수 있는 시작점입니다.",
+    "적용하면 아래 값이 설정됩니다. 적용되어 있는 동안 ‘고정’ 값은 변경할 수 없습니다. ‘권장’ 값은 나중에 변경할 수 있습니다.",
   apply: "적용",
   fixed: "고정",
   recommended: "권장",
@@ -51,7 +50,7 @@ export const organizationCopyKo: OrganizationCopy = {
   scriptAdopted: "내 스크립트는 조직이 제공하는 스크립트와 같습니다.",
   openScript: "스크립트 편집기에서 열기",
   skipped: (count: number) =>
-    `${count}개 항목이 들어가지 않아 추가되지 않았습니다.`,
+    `한도를 초과하여 ${count}개 항목을 추가하지 않았습니다.`,
   administered: "관리자가 설정함",
   fromOrganization: "조직에서 제공",
   popupReview: "조직 설정이 검토를 기다리고 있습니다",
@@ -68,11 +67,12 @@ export const organizationCopyKo: OrganizationCopy = {
     approve: "승인하고 로그인",
     cancel: "취소",
     invalid: "이 설정 코드는 유효하지 않습니다.",
-    newer: "이 설정 코드는 이 확장 프로그램의 최신 버전이 필요합니다.",
+    newer:
+      "이 설정 코드를 사용하려면 이 확장 프로그램을 새 버전으로 업데이트하세요.",
     permissionDenied: "권한이 거부되었습니다. 아무것도 추가되지 않았습니다.",
     full: "Provider 목록이 가득 찼습니다. Provider를 제거한 뒤 설정 코드를 다시 붙여 넣으세요.",
     disabled:
-      "이 시작 URL의 Provider가 꺼져 있습니다. 설정에서 켠 뒤 설정 코드를 다시 붙여 넣으세요.",
+      "이 시작 URL의 Provider가 꺼져 있습니다. 설정 페이지에서 켠 뒤 설정 코드를 다시 붙여 넣으세요.",
     failed: "Provider를 추가할 수 없습니다.",
     signingIn: "열린 창에서 로그인하세요.",
     signInAgain: "다시 로그인",

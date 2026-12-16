@@ -6,5 +6,5 @@ export const sessionChooserCopyDe: SessionChooserCopy = {
     `Wählen Sie in Session Workspace eine Rolle für ${account}`,
   button: "Rolle wählen",
   failed:
-    "Wählen Sie eine Rolle über das Erweiterungssymbol in der Symbolleiste",
+    "Wählen Sie eine Rolle über das Session-Workspace-Symbol in der Symbolleiste",
 };

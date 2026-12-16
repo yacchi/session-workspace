@@ -5,5 +5,6 @@ export const sessionChooserCopyPtBR: SessionChooserCopy = {
   detail: (account: string) =>
     `Escolha uma função para ${account} no Session Workspace`,
   button: "Escolher uma função",
-  failed: "Escolha uma função pelo ícone da extensão na barra de ferramentas",
+  failed:
+    "Escolha uma função pelo ícone do Session Workspace na barra de ferramentas",
 };

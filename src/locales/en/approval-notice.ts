@@ -10,7 +10,7 @@ export const approvalNoticeCopyEn: ApprovalNoticeCopy = {
     "first-sign-in":
       "This browser has not signed in to this IAM Identity Center yet.",
     "not-kept":
-      "The sign-in is kept only in memory and never on disk, so a browser or extension restart, reload or update removes it.",
+      "The sign-in is not saved to disk. Restarting, reloading or updating the browser or the extension removes it.",
     required: "This action needs a sign-in on AWS to continue.",
   },
   approve: "Approve on AWS",

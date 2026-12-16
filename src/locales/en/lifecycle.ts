@@ -4,53 +4,53 @@ import type {
 } from "../../domain/lifecycle";
 
 export const lifecycleCopyEn = {
-  loading: "Loading lifecycle actions…",
-  empty: "No managed role lifecycle actions are available.",
-  failure:
-    "Lifecycle actions could not be loaded safely. Use the native AWS flow.",
-  success: "Lifecycle actions loaded.",
+  loading: "Loading actions…",
+  empty: "No roles have actions available.",
+  failure: "Could not load the actions. Use the AWS Console instead.",
+  success: "Actions loaded.",
   active: "Active",
   expired: "Expired",
   inactive: "Inactive",
   manual:
-    "Use the configured source to complete AWS Switch Role manually, then return to the original tab and reload it.",
+    "Use the source you configured to do AWS Switch Role manually, then return to the original tab and reload it.",
   different:
-    "AWS recovered the role in a different session slot. Confirm again to open the preserved page in that verified slot.",
+    'AWS reopened this role in another session. To open the original page in that session, press "Open page in the other session".',
   acting: {
     signOut: {
       pending: "Signing out…",
       "awaiting-sign-in":
-        "Signing out needs an Identity Center sign-in. Approve it in the window that opened and signing out continues.",
+        "Signing out needs a sign-in to IAM Identity Center. Approve it in the window that opened, and signing out continues.",
       completed: "Signed out.",
-      "handed-off": "Handed over to AWS. Continue on the page it opened.",
+      "handed-off": "The AWS page is open. Continue there.",
       failed: "Could not sign out.",
     },
     resume: {
-      pending: "Getting the session back…",
+      pending: "Resuming…",
       "awaiting-sign-in":
-        "Getting the session back needs an Identity Center sign-in. Approve it in the window that opened and it continues.",
-      completed: "The session is back.",
-      "handed-off": "Handed over to AWS. Continue on the page it opened.",
-      failed: "Could not get the session back.",
+        "Resuming needs a sign-in to IAM Identity Center. Approve it in the window that opened, and resuming continues.",
+      completed: "Resumed.",
+      "handed-off": "The AWS page is open. Continue there.",
+      failed: "Could not resume.",
     },
   } satisfies Record<
     "signOut" | "resume",
     Record<LifecycleActionState, string>
   >,
-  actingRetry: "You can run it again.",
-  actingNoRetry: "That act is no longer offered.",
+  actingRetry: "Try again.",
+  actingNoRetry: "This action is no longer available.",
   issueDeclineReason: {
-    ISSUE_SIGN_IN_REQUIRED: "Identity Center needs to be connected again.",
-    ISSUE_NOT_ISSUABLE: "This role cannot be opened by issuing.",
-    ISSUE_SESSION_LIMIT: "AWS already holds as many sessions as it allows.",
-    ISSUE_UNREACHABLE: "AWS or Identity Center did not answer.",
+    ISSUE_SIGN_IN_REQUIRED: "You need to sign in to IAM Identity Center.",
+    ISSUE_NOT_ISSUABLE: "The extension cannot open this role directly.",
+    ISSUE_SESSION_LIMIT:
+      "You have reached the number of sessions AWS allows at the same time.",
+    ISSUE_UNREACHABLE: "AWS or IAM Identity Center did not respond.",
   } satisfies Record<Exclude<IssueDeclineCode, "ISSUE_DECLINED">, string>,
   issueDeclineSettingsHint: "Open the settings page for details.",
-  signOut: "Sign out role",
-  reactivate: "Reactivate role",
+  signOut: "Sign out of role",
+  reactivate: "Reopen role",
   returnToWorking: "Return to the working role",
-  showManual: "Show manual recovery steps",
-  confirmDifferent: "Open page in verified session",
+  showManual: "Show manual steps",
+  confirmDifferent: "Open page in the other session",
   stateLine: (state: string) => `State: ${state}`,
   actionsFor: (label: string) => `Actions for ${label}`,
 };

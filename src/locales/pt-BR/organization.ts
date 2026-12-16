@@ -2,15 +2,15 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyPtBR: OrganizationCopy = {
   title: "Organização",
-  experimental: "Experimental",
+  experimental: "Versão prévia",
   intro:
-    "Configurações que o administrador da sua organização distribui. Gratuito enquanto o recurso for experimental.",
+    "Configurações que o administrador da sua organização distribui. Gratuito durante a versão prévia.",
   notSetUp:
-    "Não configurado. Cole o código de configuração que seu administrador enviou ou defina isto pela política do seu navegador.",
+    "Não configurado. Cole o código de configuração que seu administrador enviou ou peça a ele que o defina pela política do seu navegador.",
   setupCodeLabel: "Código de configuração",
   setupCodeContinue: "Continuar",
   fromSetup: (accountId: string, startUrl: string) =>
-    `Da conta ${accountId}, lido por meio de ${startUrl}`,
+    `Lido da conta ${accountId} após o login em ${startUrl}`,
   fromPolicy: "Da política do seu navegador",
   status: {
     "waiting-for-sign-in":
@@ -26,9 +26,9 @@ export const organizationCopyPtBR: OrganizationCopy = {
       "O certificado da sua organização expirou, então as configurações dela não são mais aplicadas.",
     "no-document": "Sua organização não publicou configurações.",
     "document-invalid":
-      "Não foi possível entender as configurações da sua organização. Nada foi aplicado.",
+      "As configurações da sua organização não estão em um formato válido. Nada foi aplicado.",
     "document-newer":
-      "As configurações da sua organização exigem uma versão mais recente desta extensão.",
+      "Para usar as configurações da sua organização, atualize esta extensão para uma versão mais recente.",
     "awaiting-review":
       "As configurações da sua organização estão aguardando a sua revisão.",
     applied: "Aplicado.",
@@ -41,7 +41,7 @@ export const organizationCopyPtBR: OrganizationCopy = {
   forgetHelp:
     "O provider permanece. Os valores já aplicados continuam como seus.",
   reviewIntro:
-    "Aplicar define estes valores. Valores fixos não podem ser alterados enquanto estiverem aplicados. Valores recomendados são um ponto de partida que você pode alterar.",
+    "Aplicar define os valores abaixo. Você não pode alterar os valores “Fixo” enquanto estiverem aplicados. Os valores “Recomendado” podem ser alterados depois.",
   apply: "Aplicar",
   fixed: "Fixo",
   recommended: "Recomendado",
@@ -55,8 +55,8 @@ export const organizationCopyPtBR: OrganizationCopy = {
   openScript: "Abrir no editor de script",
   skipped: (count: number) =>
     count < 2
-      ? `${count} item não coube e não foi adicionado.`
-      : `${count} itens não couberam e não foram adicionados.`,
+      ? `${count} item passou do limite e não foi adicionado.`
+      : `${count} itens passaram do limite e não foram adicionados.`,
   administered: "Definido pelo administrador",
   fromOrganization: "Da sua organização",
   popupReview: "As configurações da organização estão aguardando a sua revisão",
@@ -75,11 +75,11 @@ export const organizationCopyPtBR: OrganizationCopy = {
     cancel: "Cancelar",
     invalid: "Este código de configuração não é válido.",
     newer:
-      "Este código de configuração exige uma versão mais recente desta extensão.",
+      "Para usar este código de configuração, atualize esta extensão para uma versão mais recente.",
     permissionDenied: "A permissão foi recusada. Nada foi adicionado.",
     full: "A lista de providers está cheia. Remova um provider e cole o código de configuração novamente.",
     disabled:
-      "O provider para esta URL de início está desativado. Ative-o nas configurações e cole o código de configuração novamente.",
+      "O provider para esta URL de início está desativado. Ative-o na página de configurações e cole o código de configuração novamente.",
     failed: "Não foi possível adicionar o provider.",
     signingIn: "Faça login na janela que foi aberta.",
     signInAgain: "Fazer login novamente",

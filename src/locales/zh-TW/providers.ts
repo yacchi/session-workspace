@@ -5,7 +5,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   selectHelp: "「連線」、「取得」與「中斷連線」會套用到此 Provider。",
   kindNames: {
     s3: "IAM Identity Center",
-    loopback: "原生本機服務",
+    loopback: "本機服務",
     project: "AWS 專案（Builder ID）",
   },
   projectProviderName: "AWS 專案",
@@ -17,8 +17,8 @@ export const providersCopyZhTW: ProvidersCopy = {
   },
   sourceKindHelp: {
     "identity-center":
-      "讀取此連線透過 IAM Identity Center 授權的帳戶與角色。此資料來源本身沒有設定。",
-    s3: "從 S3 讀取一個設定物件。讀取的位址在下方設定。",
+      "讀取此 IAM Identity Center 中指派給您的帳戶與角色。此資料來源沒有設定項目。",
+    s3: "從 S3 讀取一個設定物件。請在下方輸入其 S3 URL。",
   },
   authStateNames: {
     connected: "已連線",
@@ -27,7 +27,7 @@ export const providersCopyZhTW: ProvidersCopy = {
     "not-connected": "未連線",
   },
   providersIntro:
-    "已設定的 Provider。每個已啟用的 Provider 都會為指令碼提供一個資料來源。手動設定在選單中有自己的項目。",
+    "Provider 會為指令碼取得設定。每個已啟用的 Provider 都會作為一個資料來源傳給指令碼。手動設定不是 Provider，在選單中有自己的項目。",
   providersEmpty: "尚未設定任何 Provider。",
   providersUnreadable: "無法讀取 Provider 清單。未刪除任何項目。",
   providersNone: "未設定任何 Provider。",
@@ -35,7 +35,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   providerRemove: "移除",
   providerRemoveTitle: "移除 Provider",
   providerRemoveConfirm: (name: string) =>
-    `要移除 Provider「${name}」嗎？其授權與已取得的資料會一併移除。`,
+    `要移除 Provider「${name}」嗎？其登入資訊與已取得的資料也會一併移除。`,
   rowDetails: "詳細資料",
   rowEnable: "啟用",
   rowRunning: "處理中",
@@ -43,10 +43,10 @@ export const providersCopyZhTW: ProvidersCopy = {
   listStatusScope: "Provider 清單：",
   refreshAll: "全部重新整理",
   refreshAllHelp:
-    "從每個已啟用的 Provider 取得資料，並重新執行指令碼。每個 Provider 的結果會顯示在其所在的列。",
+    "從每個已啟用的 Provider 取得資料，並重新執行指令碼。每一列會顯示各自的結果。",
   refreshRunning: "重新整理中…",
   refreshSkipped: "已略過：已停用。",
-  refreshNone: "沒有可重新整理的已啟用 Provider。請先啟用一個。",
+  refreshNone: "沒有已啟用的 Provider。請先啟用一個。",
   refreshSummary: (result: {
     ok: number;
     failed: number;
@@ -57,7 +57,7 @@ export const providersCopyZhTW: ProvidersCopy = {
       `已從 ${attempted} 個已啟用的 Provider 中重新取得 ${result.ok} 個。`,
     ];
     if (result.failed > 0)
-      parts.push(`${result.failed} 個失敗，各自的結果顯示在其所在的列。`);
+      parts.push(`${result.failed} 個失敗，原因顯示在各自的列中。`);
     if (result.skipped > 0)
       parts.push(`已略過 ${result.skipped} 個已停用的 Provider。`);
     return parts.join("");
@@ -65,11 +65,11 @@ export const providersCopyZhTW: ProvidersCopy = {
   detailsEdit: "編輯設定",
   detailsClose: "關閉",
   discardTitle: "捨棄變更",
-  discardMessage: "此編輯有尚未儲存的變更。要捨棄並返回詳細資料嗎？",
+  discardMessage: "有尚未儲存的變更。要捨棄變更並返回詳細資料嗎？",
   discardKeep: "繼續編輯",
   discardConfirm: "捨棄變更",
   providerTooLarge:
-    "Provider 清單將超過可同步的大小上限。請縮短名稱、S3 金鑰或起始 URL，或移除一個 Provider。",
+    "Provider 清單太大，無法同步。請縮短名稱、S3 金鑰或起始 URL，或移除一個 Provider。",
   columnName: "名稱",
   columnKind: "種類",
   columnTarget: "目標",
@@ -78,34 +78,33 @@ export const providersCopyZhTW: ProvidersCopy = {
   columnSources: "資料來源",
   providerSources: "資料來源",
   providerSourcesHelp:
-    "此連線讀取的內容。每個您啟用的資料來源會為指令碼提供一個項目，因此同時啟用兩者的連線會提供兩個項目。",
-  providerSourcesRequired:
-    "請至少選擇一個資料來源。不讀取任何內容的連線不會取得任何資料。",
+    "要從此連線取得的內容。兩者都選擇時，指令碼會從此 Provider 收到兩個資料來源。",
+  providerSourcesRequired: "請至少選擇一個資料來源。",
   providerSourcesNone: "無",
   editorAddTitle: "新增 Provider",
   detailsTitle: "Provider 詳細資料",
   detailsSettingsTitle: "設定",
   providerName: "名稱",
   providerNameHelp:
-    "清單中顯示的名稱。重新命名 Provider 不會使其失去授權或已取得的資料。",
+    "清單中顯示的名稱。重新命名後，登入資訊與已取得的資料都會保留。",
   providerKind: "種類",
   providerKindHelp:
-    "S3 透過 IAM Identity Center 授權。原生本機服務是 127.0.0.1 上的 HTTP 端點。",
+    "S3 透過 IAM Identity Center 登入。本機服務是 127.0.0.1 上的 HTTP 端點。",
   projectKindHelp:
-    "讀取此瀏覽器目前登入的 AWS 專案（Builder ID）。它不保存任何權杖。一個瀏覽器最多只有一個，且一律命名為「AWS 專案」。儲存時會立即取得一次。",
+    "讀取此瀏覽器已登入的 AWS 專案（Builder ID）。不保存權杖。一個瀏覽器只能有一個，名稱固定為「AWS 專案」。儲存時會取得一次。",
   providerEnabled: "已啟用",
   providerEnabledHelp:
-    "已停用的 Provider 會保留其定義，但不會再取得資料，也不會傳入指令碼。",
+    "已停用的 Provider 會保留設定，但不會取得資料，也不會傳給指令碼。",
   cancel: "取消",
   stateDisabled: "已停用",
   stateSignedOut: "未登入",
   stateNotFetched: "尚未取得",
-  uri: "S3 URI（s3://bucket/key）",
+  uri: "S3 URL（s3://bucket/key）",
   uriHelp:
-    "設定物件的完整位置，格式為 s3://<儲存貯體>/<金鑰> 或 https://<儲存貯體>.s3.<區域>.amazonaws.com/<金鑰>。儲存時只會要求儲存貯體所在區域主機的權限。",
+    "設定物件，格式為 s3://<儲存貯體>/<金鑰> 或 https://<儲存貯體>.s3.<區域>.amazonaws.com/<金鑰>。儲存時只會要求存取該儲存貯體所在區域的主機。",
   s3Region: "儲存貯體區域",
   s3RegionHelp:
-    "儲存貯體所在的區域。預設與 sso-session 的 sso_region 相同。當 S3 位置以 https://<儲存貯體>.s3.<區域>.amazonaws.com/<金鑰> 的形式給出時，會使用該 URL 中的區域。",
+    "儲存貯體所在的區域。預設為 sso-session 的 sso_region。使用 https://<儲存貯體>.s3.<區域>.amazonaws.com/<金鑰> 形式的 URL 時，會使用 URL 中的區域。",
   bucketRegionElsewhere: (region: string) =>
     `儲存貯體位於 ${region}。請更正區域後再次儲存。`,
   bucketRegionUnverified:
@@ -127,48 +126,48 @@ export const providersCopyZhTW: ProvidersCopy = {
   ) =>
     `手動設定中的 [sso-session ${sessionName}]。連線至 ${startUrl}（${region}）。請在該處變更。`,
   identityCenterSessionHelp:
-    "從手動設定中的 [sso-session …] 區段選擇。IAM Identity Center 已新增的 sso-session 不會出現。",
+    "從手動設定中的 [sso-session …] 區段選擇。已新增其 IAM Identity Center 的 sso-session 不會列出。",
   identityCenterMethod: "連線方式",
   identityCenterMethodHelp:
-    "入口網站工作階段會借用瀏覽器已有的 AWS 存取入口網站工作階段；擴充功能不保存任何權杖。OIDC 也會借用瀏覽器的 IAM Identity Center 登入。它只保留用戶端註冊與一小時的存取權杖，不保存重新整理權杖。權杖失效後，您的下一個操作會再次開啟核准視窗，該視窗會在此次登入仍有效期間自動關閉。當入口網站的 API 停止運作時，可以暫時切換為 OIDC。",
+    "入口網站工作階段使用瀏覽器中 AWS 存取入口網站的登入狀態，擴充功能不保存權杖。OIDC 同樣使用瀏覽器中 IAM Identity Center 的登入狀態，只保存用戶端註冊資訊與一小時有效的存取權杖，不保存重新整理權杖。權杖過期後，下一次操作會再次開啟核准視窗；只要您仍在登入狀態，該視窗會自動關閉。入口網站 API 無法使用時，可以暫時切換為 OIDC。",
   identityCenterMethodPortal: "入口網站工作階段（預設）",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
-    "此起始 URL 為 awsapps.com 格式，因此只能使用 OIDC。若要使用入口網站工作階段，請將手動設定的 sso_start_url 改為 app.aws 格式（https://ssoins-….portal.<區域>.app.aws）。您可以在 ~/.aws/config 的 sso_start_url，或 IAM Identity Center 主控台設定中確認該 URL。",
+    "此起始 URL 為 awsapps.com 格式，因此只能使用 OIDC。若要使用入口網站工作階段，請將手動設定中的 sso_start_url 改為 app.aws 格式（https://ssoins-….portal.<區域>.app.aws）。您可以在 ~/.aws/config 的 sso_start_url 或 IAM Identity Center 主控台的設定中找到該 URL。",
   identityCenterPortalUnavailable:
     "入口網站工作階段需要 app.aws 格式的起始 URL（https://ssoins-….portal.<區域>.app.aws）。",
   portalAwaitingSignIn:
-    "已在另一個視窗開啟 AWS 存取入口網站。登入後視窗會自動關閉，操作隨即繼續。",
+    "已在新視窗中開啟 AWS 存取入口網站。登入後視窗會關閉，操作隨即繼續。",
   portalSessionRemaining: "入口網站工作階段剩餘時間",
   portalBroken:
-    "AWS 存取入口網站的 API 回傳了非預期的回應。可能是 AWS 端變更後停止運作。您可以暫時切換為 OIDC 方式。",
+    "AWS 存取入口網站的 API 回傳了非預期的回應。您可以暫時切換為 OIDC。",
   portalSwitchToOidc: "暫時切換為 OIDC",
   portalSwitchedToOidc:
-    "已切換為 OIDC 方式。請使用「連線」登入。若要返回入口網站工作階段，請在詳細資料編輯中重新選擇「連線方式」。",
+    "已切換為 OIDC。請按「連線」登入。若要返回入口網站工作階段，請在「編輯設定」中變更「連線方式」。",
   identityCenterNoSession:
-    "沒有可新增的 sso-session。請先在手動設定中寫入一個並啟用。",
+    "沒有可新增的 sso-session。請先在手動設定中新增一個 [sso-session …] 區段並啟用。",
   fetchAssignmentLegacy: (accountId: string, roleName: string) =>
-    `較舊的設定直接指定了帳戶 ${accountId} 與角色 ${roleName}。選擇設定檔後會取代該設定。`,
+    `較舊的設定直接使用帳戶 ${accountId} 與角色 ${roleName}。選擇設定檔後會取代該設定。`,
   providersRefreshed: (updated: string) =>
     `已依手動設定更新 ${updated} 個 Provider。`,
   providersOrphaned: (orphaned: string) =>
-    `${orphaned} 個 Provider 指定的 sso-session 已不在手動設定中。未刪除任何項目。請將該 sso-session 放回，或移除此 Provider。`,
+    `${orphaned} 個 Provider 使用的 sso-session 已不在手動設定中。未刪除任何項目。請重新加入該 sso-session，或移除該 Provider。`,
   fetchProfile: "讀取時使用的設定檔",
   fetchProfileHelp:
-    "手動設定中 [profile …] 的名稱。不是權限集的角色，會透過該設定檔已描述的角色鏈連線。讀取 S3 時必填。由舊版設定指定帳戶與角色的 Provider，在此欄位為空時會繼續使用它們。",
-  roleNameHelp: "IAM Identity Center 權限集名稱；需要有讀取該物件的權限。",
+    "手動設定中 [profile …] 的名稱。該設定檔可以使用不是許可集的角色。從 S3 讀取時必填。此欄位為空時，由舊版設定了帳戶與角色的 Provider 會繼續使用它們。",
+  roleNameHelp: "IAM Identity Center 許可集的名稱。需要有讀取該物件的權限。",
   signedInAs: "登入身分",
   keyVariables: "S3 金鑰的變數",
   keyVariablesHelp:
-    "可寫在 S3 URL 的鍵部分，例如 users/{sso_user_name}/roles.ini。每次取得時會替換為目前登入使用者的值。",
+    "用於 S3 URL 的金鑰部分，例如 users/{sso_user_name}/roles.ini。每次取得時會替換為目前登入使用者的值。",
   copyAsIni: "以 INI 複製",
   copyAllAsIni: "全部以 INI 複製",
   iniCopied:
-    "已以 INI 複製。請貼到手動設定並套用。在該處按下「連線」或「匯入」之前，不會生效。",
+    "已以 INI 複製。請貼到手動設定並啟用。在該處按下「連線」或「匯入」之前，不會有任何變更。",
   iniCopyFailed: "無法寫入剪貼簿。",
   iniNothingToCopy: "此處沒有可以寫成 INI 的內容。",
   iniPasteCaution:
-    "此文字供本擴充功能的手動設定使用。在 ~/.aws/config 中，部分工具與 SDK（例如 AWS Extend Switch Roles 與 AWS SDK for Java）會將其 [sws-…] 區段當成設定檔，或對其發出警告或失敗。",
+    "請貼到本擴充功能的手動設定中，不要貼到 ~/.aws/config。在 ~/.aws/config 中，AWS Extend Switch Roles 與 AWS SDK for Java 等工具可能會將 [sws-…] 區段當成設定檔讀取，或發出警告、發生錯誤。",
   iniOmissions: {
     "not-identity-center": ({ provider }: { provider: string }) =>
       `${provider}：只有 IAM Identity Center 的 Provider 可以寫成 INI，因此已略過。`,
@@ -179,7 +178,7 @@ export const providersCopyZhTW: ProvidersCopy = {
       provider: string;
       session: string;
     }) =>
-      `${provider}：其 S3 物件會被讀為帳戶與角色，而非設定檔，因此未寫入 sws_s3_profile。請在貼上之前將它加入 [sso-session ${session}]。`,
+      `${provider}：其 S3 物件是以帳戶與角色讀取，而不是設定檔，因此未寫入 sws_s3_profile。請在貼上之前將它加入 [sso-session ${session}]。`,
     "method-not-default": ({
       provider,
       session,
@@ -187,7 +186,7 @@ export const providersCopyZhTW: ProvidersCopy = {
       provider: string;
       session: string;
     }) =>
-      `${provider}：未寫入連線方式；從 [sso-session ${session}] 新增的 Provider 會以預設方式開始。`,
+      `${provider}：未寫入連線方式。從 [sso-session ${session}] 新增的 Provider 會以預設方式開始。`,
     "identity-center-source-off": ({
       provider,
       session,
@@ -210,9 +209,9 @@ export const providersCopyZhTW: ProvidersCopy = {
   iniS3ProblemNames: {
     "key-unknown": "含有擴充功能無法識別的 sws_s3_ 金鑰。",
     "url-invalid": "sws_s3_url 不是 S3 URL（s3://bucket/key）格式。",
-    "region-invalid": "S3 區域不是擴充功能可以讀取的 Region。",
+    "region-invalid": "擴充功能無法從此 S3 區域讀取。",
     "profile-missing": "缺少 sws_s3_profile。",
-    "profile-unresolved": "sws_s3_profile 指定的設定檔無法連到任何權限集。",
+    "profile-unresolved": "sws_s3_profile 未指定可使用許可集的設定檔。",
   },
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url 中的 ${token} 不是可用的變數（{sso_user_name}、{sso_email}、{sso_attr:<鍵>}）。`,
@@ -231,7 +230,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   settingsImportNone: "未設定",
   settingsImportAction: "匯入",
   settingsImportProblem: (where: string) =>
-    `${where} 未匯入：擴充功能無法識別此名稱或值。`,
+    `${where} 未匯入，因為無法識別此名稱或值。`,
   sessionRemaining: "工作階段剩餘時間",
   lastFetch: "上次取得",
   lastFetchNever: "從未取得。",
@@ -243,10 +242,10 @@ export const providersCopyZhTW: ProvidersCopy = {
     STATUS_REJECTED:
       "伺服器回傳了錯誤狀態；如果是 S3，請確認該儲存貯體與金鑰下存在物件",
     ACCESS_DENIED:
-      "存取被拒絕；請確認該角色可以讀取物件（s3:GetObject）。沒有 s3:ListBucket 時，物件不存在 S3 也會這樣回答",
+      "存取被拒絕；請確認該角色具有 s3:GetObject 權限。未授予 s3:ListBucket 時，S3 對不存在的物件也會以此回應",
     CONTENT_TYPE_REJECTED:
       "Content-Type 不是可作為文字讀取的類型（例如 text/plain）",
-    CONTENT_LENGTH_REJECTED: "本文過大、已被壓縮，或與宣告的長度不符",
+    CONTENT_LENGTH_REJECTED: "本文過大、已壓縮，或大小與 Content-Length 不符",
     UTF8_REJECTED: "本文不是 UTF-8 文字",
   },
   lastFetchLastSuccess: (when: string) => `上次成功於 ${when}。`,
@@ -255,7 +254,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   loopbackHelp: "例如 http://127.0.0.1:8765/config",
   optionsTitle: "Session Workspace 設定",
   optionsIntro:
-    "在此管理設定 Provider、手動設定與診斷記錄。彈出式視窗只顯示連線狀態與操作。",
+    "在此管理 Provider、手動設定與診斷記錄。彈出式視窗只顯示連線狀態與操作。",
   sectionProvider: "Provider",
   sectionIdentityCenter: "IAM Identity Center",
   sectionManual: "手動設定",
@@ -265,7 +264,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   sectionEffective: "實際使用的設定",
   sectionTags: "標籤",
   tagsIntro:
-    "標籤的相關設定。規則由上往下讀取：在符合設定檔標籤的規則中，清單中位置較上的規則會決定其顏色與排序權重。設定檔自身的 color 與 sws_priority 優先於所有規則。",
+    "規則由上往下套用。在符合設定檔標籤的規則中，最上面的規則決定顏色與排序權重。設定檔自身的 color 與 sws_priority 優先於所有規則。",
   tagRulesTitle: "規則",
   tagRulesEmpty: "尚無規則。請從下方清單選擇標籤，或輸入標籤名稱來新增。",
   tagRuleListed: "列出方式",
@@ -297,7 +296,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   tagAddFull: (limit: number) => `規則最多只能有 ${limit} 條。`,
   tagsInConfigTitle: "設定中的標籤",
   tagsInConfigHelp:
-    "實際使用的設定中，各設定檔帶有的標籤，以及帶有各標籤的設定檔數量。沒有規則的標籤仍可新增規則。",
+    "實際使用的設定中設定檔帶有的標籤，以及各標籤的設定檔數量。任何標籤都可以新增規則。",
   tagsInConfigEmpty:
     "設定中尚無標籤。在設定檔的 sws_tags 中寫入後，會顯示於此。",
   tagCount: (count: number) => `${count} 個設定檔`,
@@ -309,19 +308,19 @@ export const providersCopyZhTW: ProvidersCopy = {
   appearanceTitle: "畫面顯示",
   appearanceIntro: "此設定頁面與彈出式視窗的外觀。",
   sectionSession: "工作階段",
-  sessionIntro: "切換角色時，工作階段如何建立，以及如何保持。",
+  sessionIntro: "切換角色時，工作階段的建立與保持方式。",
   sectionConsole: "AWS 管理主控台",
   stateReportTitle: "分享此擴充功能的狀態",
   stateReportIntro:
-    "回報問題時請貼上此內容。內容包含您的設定檔名稱、帳戶編號與角色名稱（原樣顯示）。不含任何憑證或權杖。",
+    "回報問題時請貼上此內容。內容原樣包含設定檔名稱、帳戶 ID 與角色名稱。不含憑證或權杖。",
   stateReportCopy: "複製",
-  stateReportRefresh: "重新讀取",
+  stateReportRefresh: "重新整理",
   stateReportSave: "儲存為檔案",
   stateReportSaved: (name: string) => `已儲存至下載項目，檔名為 ${name}。`,
   stateReportSavedNameCopied: (name: string) =>
     `已儲存至下載項目，檔名為 ${name}。檔名已複製到剪貼簿。`,
   stateReportCopied: "已複製。",
-  stateReportCopyFailed: "無法寫入剪貼簿。請從下方的文字框手動複製。",
+  stateReportCopyFailed: "無法寫入剪貼簿。請從下方的文字框複製文字。",
   stateReportFailed: "無法讀取狀態。",
   themeLabel: "外觀",
   themeNames: {
@@ -333,70 +332,66 @@ export const providersCopyZhTW: ProvidersCopy = {
   localeSystem: "跟隨瀏覽器",
   lifecycleAutomationLabel: "工作階段自動化",
   lifecycleAutomationHelp:
-    "切換後的角色工作階段會自動延續，並在到期前自動續期。關閉時，續期與延續工作階段只會在您要求時進行。",
+    "切換後的角色工作階段會自動延續，並在到期前自動續期。關閉時，只有在您要求時才會續期與延續工作階段。",
   detailsSummary: "詳細資料",
   consoleEnhancementsLabel: "對 AWS 管理主控台所做的變更",
   consoleEnhancementsHelp:
-    "此擴充功能對 AWS 管理主控台自身頁面所做的變更。每一項都可以個別關閉。",
+    "此擴充功能對 AWS 管理主控台頁面所做的變更。每一項都可以關閉。",
   consoleEnhancementNames: {
     headerTint: "以設定檔的顏色為標頭上色",
-    quietSignOut: "登出時不取代您正在閱讀的分頁",
-    renewalNotice: "工作階段在背景續期時予以告知",
-    japaneseMenuFit: "讓帳戶選單在日文介面中依內容調整寬度（因應 AWS 的問題）",
-    tabGrouping: "將主控台分頁收進 Chrome 的分頁群組",
+    quietSignOut: "登出時保留目前的分頁",
+    renewalNotice: "工作階段在背景續期時顯示通知",
+    japaneseMenuFit: "在日文介面中調整帳戶選單的寬度",
+    tabGrouping: "依帳戶將主控台分頁分組",
     sessionChooserNames: "在 AWS 的工作階段選擇器上顯示設定檔名稱",
-    signedOutDialogGuard:
-      "工作階段過期對話方塊被關閉時，不將分頁切換到其他工作階段",
+    signedOutDialogGuard: "關閉工作階段過期對話方塊時，留在目前的工作階段",
     resumePrompt: "在已過期的頁面上顯示恢復按鈕",
   },
   consoleEnhancementHelp: {
-    headerTint: "若設定檔有設定顏色，則以該顏色為主控台標頭上色。",
+    headerTint: "若設定檔有顏色，主控台標頭會使用該顏色。",
     quietSignOut:
-      "AWS 會在其工作階段選擇器上完成每次登出。開啟後，這會在背景分頁中進行，您正在閱讀的頁面保持不變。",
+      "AWS 每次登出後都會開啟其工作階段選擇器。開啟此項後，這會在背景分頁中進行，目前的頁面保持開啟。",
     renewalNotice:
-      "續期本身不可見：頁面上沒有任何變化，分頁已在新的工作階段上。",
+      "續期工作階段不會改變頁面上的任何內容。開啟後，頁面會顯示工作階段已續期的通知。",
     japaneseMenuFit:
-      "AWS 主控台為日文時，AWS 的帳戶選單會超出自身寬度，邊緣的按鈕需要捲動才能點選到。開啟此項後，該元素會放大至內容的寬度。",
+      "日文介面中，AWS 的帳戶選單比其外框寬，邊緣的按鈕需捲動才能點選。開啟後，選單會加寬以符合內容。",
     tabGrouping:
-      "開啟多個工作階段時，分頁列無法分辨哪個分頁屬於哪個帳戶。此功能會依帳戶將它們分組，名稱取自 `aws_account_name`，若無則取自 AWS 本身的帳戶別名。沒有這兩者的帳戶不會被分組。預設關閉。",
+      "依帳戶將主控台分頁分組，名稱取自 aws_account_name，若沒有，則取自 AWS 帳戶別名。兩者都沒有的帳戶不會分組。",
     sessionChooserNames:
-      "AWS 的選擇器以帳戶編號（每四位一組）與角色列出工作階段。您用來辨識的名稱是設定檔的名稱，因此會加在每張卡片的頂端。AWS 原有的內容都不會被變更。",
+      "AWS 的工作階段選擇器會依帳戶 ID 與角色列出工作階段。此功能會在每張卡片頂端加上設定檔名稱，其他內容都不會變更。",
     signedOutDialogGuard:
-      "工作階段過期時，AWS 會顯示對話方塊；點選對話方塊外或按 Esc 鍵關閉它時，分頁會未經詢問就切換到另一個有效的工作階段。開啟後，這些關閉操作不會有任何作用。對話方塊的登入按鈕則會改為重新載入頁面，由 AWS 自己的工作階段選擇器決定。",
+      "工作階段過期時，AWS 會顯示對話方塊。點選對話方塊外或按 Esc 鍵，會未經詢問就將分頁移到另一個已開啟的工作階段。開啟後，這些操作都不會生效。對話方塊的登入按鈕會重新載入同一個頁面。",
     resumePrompt:
-      "在工作階段已過期的頁面上顯示恢復按鈕。關閉時，過期仍會被記錄，因此擴充功能的彈出式視窗仍可恢復工作階段。",
+      "在工作階段已過期的頁面上顯示「恢復此角色」按鈕。關閉時，仍可從彈出式視窗恢復。",
   },
   consoleEnhancementDetail: {
-    renewalNotice:
-      "正因為不可見，才需要說明：若沒有說明，您會以為 AWS 管理主控台不會過期，直到在沒有此擴充功能的瀏覽器上才發現並非如此。",
+    renewalNotice: "顯示通知是為了讓您記得工作階段會過期。",
     japaneseMenuFit:
-      "預設關閉，因為它修正的是 AWS 本身的頁面標記——此清單上的其他項目只會觸及此擴充功能加到頁面上的內容。超出寬度的問題是在未安裝任何擴充功能時測得的。它不指定任何尺寸，只是放寬一個限制，因此 AWS 修正版面的那天，此功能便不再有作用，而不是開始與之衝突。",
-    tabGrouping:
-      "預設關閉，因為它觸及的是瀏覽器而非頁面。分頁列是您自己的工作空間，由他們自行排列，並與他們開啟的其他所有分頁共用；替沒有要求的人重新排列分頁，比此處其他任何功能都更具侵入性。名稱一律依帳戶決定，這正是分頁群組數量永遠不會超過開啟帳戶數量的原因。若同一帳戶的兩個設定檔對名稱意見不一，則兩者都不採用，該帳戶也不會分組。位於您自己建立的分頁群組中的分頁會留在原處。由此功能命名的分組中的分頁，若其工作階段移到另一個帳戶，會被重新歸檔——若只做了一半，分頁列就會顯示與該分頁不符的資訊。被拖到另一個視窗的分頁會重新放回分頁群組中，因為 Chrome 在過程中已將它移出原本的分頁群組。",
+      "預設關閉，因為它變更的是 AWS 自己的選單，而非此擴充功能加入的內容。",
+    tabGrouping: "您自己建立的分頁群組中的分頁不會被移動。",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "從同一帳戶中已開啟的工作階段切換",
   sameAccountSwitchingHelp:
-    "當宣告的 source_profile 未開啟，且恰好有一個已開啟的工作階段位於目標的帳戶中時，切換會改由該工作階段發出。因此在同一帳戶內從 ReadOnly 切換到 Admin 能如預期運作。",
+    "若 source_profile 的工作階段未開啟，但同一帳戶中恰好有一個工作階段已開啟，則從該工作階段切換。",
   sameAccountSwitchingDetail:
-    "~/.aws/config 指出 role_arn 是透過其 source_profile 到達的，而預設情況下切換即由該處發出。這不會授予任何權限：請求與主控台自身的切換角色頁面所發出的請求相同，並由相同的信任政策決定。只有由您自己的哪一個工作階段發出此請求會改變。",
-  sameAccountEntryLegend: "選擇目前畫面上已有帳戶的角色",
+    "在 ~/.aws/config 中，role_arn 是透過其 source_profile 指定的，預設會從該處切換。此設定不會授予額外權限：送出的請求與主控台切換角色頁面所送出的相同，仍由角色的信任政策決定。改變的只是由您的哪一個工作階段送出請求。",
+  sameAccountEntryLegend: "在同一帳戶中選擇其他角色時",
   sameAccountEntryHelp:
-    "當您選擇的角色與目前最前面的分頁屬於同一帳戶時會發生什麼。選擇其他帳戶時，一律如先前般新增工作階段。",
+    "選擇與目前分頁同一帳戶的角色時會如何處理。選擇其他帳戶的角色時，仍會如先前般新增工作階段。",
   sameAccountEntryNames: {
     ask: "每次詢問",
     add: "新增工作階段（與先前相同）",
     replace: "取代工作階段",
   },
   sameAccountEntryHelps: {
-    ask: "在真正需要時，於新增與取代之間選擇。此為預設值。",
-    add: "prism 本身的行為。每個角色都會取得各自的位置，因此主機名稱會改變，且您會多持有一個工作階段。",
+    ask: "每次在新增與取代之間選擇。此為預設值。",
+    add: "AWS 的預設行為。每個角色都會以各自的工作階段開啟，因此會多一個工作階段。",
     replace:
-      "關閉您正在查看的工作階段，進行切換，並將開啟中的頁面帶到新工作階段的主機。路徑會保留，工作階段數量不會增加。",
+      "關閉目前的工作階段、切換，並在新的工作階段中開啟同一頁面。工作階段數量維持不變。",
   },
   sameAccountEntryDetail: {
-    ask: "取代會關閉一個工作階段，這不應在未經通知的情況下發生；而若關閉此選項，使用者便永遠不會發現它。",
-    replace:
-      "切換仍是從基礎工作階段發出，因此沒有任何角色需要信任另一個角色——這使得在有數百個帳戶的環境中仍可管理。",
+    ask: "取代會關閉工作階段，因此不應在未經詢問的情況下發生。",
+    replace: "切換仍從來源工作階段開始，因此角色之間不需要互相信任。",
   } as Record<string, string | undefined>,
   spanMinutes: (minutes: number) => `${minutes} 分鐘`,
   spanHoursMinutes: (hours: number, minutes: number) =>

@@ -96,7 +96,7 @@ describe("the popup status line speaks only when something needs attention", () 
     [
       "expired",
       read([entry("a")], [auth("a", "expired")]),
-      "認可切れ（ロールを押すと承認します）",
+      "承認が期限切れ（ロールを押すと承認し直します）",
     ],
     [
       "never connected",
@@ -130,7 +130,7 @@ describe("the popup status line speaks only when something needs attention", () 
     [
       "origins revoked while signed in",
       read([entry("a")], [auth("a", "connected", { originsGranted: false })]),
-      "認可切れ（ロールを押すと承認します）",
+      "承認が期限切れ（ロールを押すと承認し直します）",
     ],
   ])("%s", (_name, state, expected) => {
     expect(textOf(state)).toBe(expected);
@@ -225,7 +225,9 @@ describe("the popup status line speaks only when something needs attention", () 
       [auth("a", "connected"), auth("b", "expired"), auth("c", "connected")],
       [refresh("a", "ok"), refresh("c", "failed")],
     );
-    expect(textOf(worst)).toBe("認可切れ（ロールを押すと承認します）");
+    expect(textOf(worst)).toBe(
+      "承認が期限切れ（ロールを押すと承認し直します）",
+    );
 
     const fetchOnly = read(
       providers,
@@ -421,7 +423,9 @@ describe("the mounted line", () => {
 
     await line.load();
 
-    expect(element.textContent).toBe("認可切れ（ロールを押すと承認します）");
+    expect(element.textContent).toBe(
+      "承認が期限切れ（ロールを押すと承認し直します）",
+    );
     expect(element.classList.contains("problem")).toBe(true);
     expect(walk(element)).toHaveLength(1);
   });

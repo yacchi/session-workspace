@@ -396,7 +396,7 @@ describe("Direct switch from the popup", () => {
     // has nowhere else to be — and announcing it is what keeps a new tab from
     // being unexplained.
     expect(ui.statuses[0].text).toBe(
-      "No AWS Console tab was open, so one was opened and the switch was submitted there.",
+      "No AWS Console tab was open, so a new one was opened for the switch.",
     );
   });
 
@@ -432,7 +432,7 @@ describe("Direct switch from the popup", () => {
     // Nothing said before it, and the refusal itself is still said.
     expect(ui.statuses).toEqual([
       {
-        text: "Native/manual fallback required: TARGET_PROFILE_UNUSABLE.",
+        text: "Could not switch here. Use Switch Role in the AWS Console (TARGET_PROFILE_UNUSABLE).",
         alert: true,
       },
     ]);
@@ -447,7 +447,7 @@ describe("Direct switch from the popup", () => {
     expect(created).toEqual([]);
     expect(ui.statuses).toEqual([
       {
-        text: "Native/manual fallback required: TARGET_NOT_CONFIGURED.",
+        text: "Could not switch here. Use Switch Role in the AWS Console (TARGET_NOT_CONFIGURED).",
         alert: true,
       },
     ]);

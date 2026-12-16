@@ -2,15 +2,15 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyJa: OrganizationCopy = {
   title: "組織の設定",
-  experimental: "実験的",
-  intro: "組織の管理者が配布する設定です。この機能が実験的な間は無料です。",
+  experimental: "実験中",
+  intro: "組織の管理者が配る設定です。実験中は無料です。",
   notSetUp:
-    "設定されていません。管理者から受け取った初期設定のコードを貼り付けるか、ブラウザーのポリシーで設定してもらってください。",
-  setupCodeLabel: "初期設定のコード",
+    "設定されていません。管理者から受け取ったセットアップコードを貼り付けるか、ブラウザのポリシーで設定してもらってください。",
+  setupCodeLabel: "セットアップコード",
   setupCodeContinue: "続ける",
   fromSetup: (accountId: string, startUrl: string) =>
-    `アカウント ${accountId} から、${startUrl} を通して読み取ります`,
-  fromPolicy: "ブラウザーのポリシーから",
+    `${startUrl} でサインインし、アカウント ${accountId} から読み取ります`,
+  fromPolicy: "ブラウザのポリシーから",
   status: {
     "waiting-for-sign-in":
       "Provider にサインインすると、組織の設定を読み取ります。",
@@ -25,20 +25,21 @@ export const organizationCopyJa: OrganizationCopy = {
       "組織の証明書が期限切れのため、組織の設定はもう適用していません。",
     "no-document": "組織は設定をまだ公開していません。",
     "document-invalid":
-      "組織の設定を解釈できませんでした。何も適用していません。",
-    "document-newer": "組織の設定には、この拡張機能の新しい版が必要です。",
+      "組織の設定の形式が正しくありません。何も適用していません。",
+    "document-newer":
+      "組織の設定を使うには、この拡張機能を新しいバージョンに更新してください。",
     "awaiting-review": "組織の設定は、あなたの確認を待っています。",
-    applied: "適用済み。",
+    applied: "適用済みです。",
   },
   validUntil: (date: string) => `証明書の有効期限: ${date}`,
   expiredOn: (date: string) => `証明書は ${date} に期限切れになりました`,
   checkedAt: (time: string) => `最終確認: ${time}`,
   refresh: "もう一度確認",
-  forget: "使用をやめる",
+  forget: "使うのをやめる",
   forgetHelp:
     "Provider は残ります。適用済みの値は、あなたの設定としてそのまま残ります。",
   reviewIntro:
-    "適用すると、これらの値が設定されます。適用中は固定の値を変更できません。推奨の値は出発点として、変更できます。",
+    "適用すると、次の値が設定されます。「固定」の値は適用中は変更できません。「推奨」の値はあとから変更できます。",
   apply: "適用",
   fixed: "固定",
   recommended: "推奨",
@@ -47,32 +48,33 @@ export const organizationCopyJa: OrganizationCopy = {
   providersHeading: "Provider",
   scriptHeading: "スクリプト",
   scriptOffered:
-    "組織がこのスクリプトを提供しています。スクリプトエディターで採用した後にのみ実行されます。",
+    "組織が提供しているスクリプトです。スクリプトエディターで採用するまで実行されません。",
   scriptAdopted: "あなたのスクリプトは、組織が提供しているものと同じです。",
   openScript: "スクリプトエディターで開く",
   skipped: (count: number) =>
-    `${count} 件は収まらなかったため、追加していません。`,
+    `上限を超えるため、${count} 件は追加していません。`,
   administered: "管理者が設定",
   fromOrganization: "組織から",
   popupReview: "組織の設定が、あなたの確認を待っています",
   setup: {
     title: "組織のセットアップ",
     intro:
-      "この初期設定のコードは IAM Identity Center の Provider を追加し、サインインした後に組織の設定を読み取ります。承認するまで何も変わりません。",
-    startUrl: "開始 URL",
+      "このセットアップコードで IAM Identity Center の Provider を追加し、サインインした後に組織の設定を読み取ります。承認するまで何も変わりません。",
+    startUrl: "start URL",
     region: "リージョン",
     account: "設定用のアカウント",
     role: "読み取りに使うロール",
     bucket: "バケット",
-    existing: "この開始 URL の Provider は既にあるため、それを使います。",
+    existing: "この start URL の Provider がすでにあるため、それを使います。",
     approve: "承認してサインイン",
     cancel: "キャンセル",
-    invalid: "この初期設定のコードは有効ではありません。",
-    newer: "この初期設定のコードには、この拡張機能の新しい版が必要です。",
-    permissionDenied: "許可が拒否されました。何も追加していません。",
-    full: "Provider の一覧がいっぱいです。Provider を削除してから、初期設定のコードをもう一度貼り付けてください。",
+    invalid: "このセットアップコードは有効ではありません。",
+    newer:
+      "このセットアップコードを使うには、この拡張機能を新しいバージョンに更新してください。",
+    permissionDenied: "権限が許可されなかったため、何も追加していません。",
+    full: "Provider の一覧がいっぱいです。Provider を削除してから、セットアップコードをもう一度貼り付けてください。",
     disabled:
-      "この開始 URL の Provider はオフになっています。設定でオンにしてから、初期設定のコードをもう一度貼り付けてください。",
+      "この start URL の Provider はオフになっています。設定ページでオンにしてから、セットアップコードをもう一度貼り付けてください。",
     failed: "Provider を追加できませんでした。",
     signingIn: "開いたウィンドウでサインインしてください。",
     signInAgain: "もう一度サインイン",

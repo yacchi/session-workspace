@@ -2,13 +2,14 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyZhTW: OrganizationCopy = {
   title: "組織",
-  experimental: "實驗性",
-  intro: "由組織管理員發布的設定。功能處於實驗性階段期間免費。",
-  notSetUp: "尚未設定。請貼上管理員傳給您的設定代碼，或透過瀏覽器政策設定。",
+  experimental: "預覽",
+  intro: "由組織管理員分發的設定。預覽期間免費。",
+  notSetUp:
+    "尚未設定。請貼上管理員傳給您的設定代碼，或請管理員透過瀏覽器政策進行設定。",
   setupCodeLabel: "設定代碼",
   setupCodeContinue: "繼續",
   fromSetup: (accountId: string, startUrl: string) =>
-    `來自帳戶 ${accountId}，透過 ${startUrl} 讀取`,
+    `在 ${startUrl} 登入後，從帳戶 ${accountId} 讀取`,
   fromPolicy: "來自瀏覽器政策",
   status: {
     "waiting-for-sign-in": "請登入 Provider 以讀取組織的設定。",
@@ -18,8 +19,8 @@ export const organizationCopyZhTW: OrganizationCopy = {
     "certificate-invalid": "組織的憑證無效，因此不會套用其設定。",
     "certificate-expired": "組織的憑證已過期，因此不再套用其設定。",
     "no-document": "組織尚未發布設定。",
-    "document-invalid": "無法理解組織的設定。未套用任何內容。",
-    "document-newer": "組織的設定需要此擴充功能的較新版本。",
+    "document-invalid": "組織的設定格式無效。未套用任何內容。",
+    "document-newer": "若要使用組織的設定，請將此擴充功能更新至較新版本。",
     "awaiting-review": "組織的設定正在等待您審核。",
     applied: "已套用。",
   },
@@ -30,7 +31,7 @@ export const organizationCopyZhTW: OrganizationCopy = {
   forget: "停止使用",
   forgetHelp: "Provider 會保留。已套用的值會保留為您自己的設定。",
   reviewIntro:
-    "套用後會設定這些值。固定值在套用期間無法變更。推薦值是可以變更的起點。",
+    "套用後會設定以下值。「固定」的值在套用期間無法變更。「推薦」的值可以稍後變更。",
   apply: "套用",
   fixed: "固定",
   recommended: "推薦",
@@ -41,7 +42,7 @@ export const organizationCopyZhTW: OrganizationCopy = {
   scriptOffered: "組織提供此指令碼。只有在指令碼編輯器中採用後才會執行。",
   scriptAdopted: "您的指令碼與組織提供的相同。",
   openScript: "在指令碼編輯器中開啟",
-  skipped: (count: number) => `有 ${count} 項放不下，未新增。`,
+  skipped: (count: number) => `有 ${count} 項超出上限，未新增。`,
   administered: "由管理員設定",
   fromOrganization: "來自組織",
   popupReview: "組織設定正在等待您審核",
@@ -58,11 +59,11 @@ export const organizationCopyZhTW: OrganizationCopy = {
     approve: "核准並登入",
     cancel: "取消",
     invalid: "此設定代碼無效。",
-    newer: "此設定代碼需要此擴充功能的較新版本。",
+    newer: "若要使用此設定代碼，請將此擴充功能更新至較新版本。",
     permissionDenied: "權限已被拒絕。未新增任何內容。",
     full: "Provider 清單已滿。請移除一個 Provider 後重新貼上設定代碼。",
     disabled:
-      "此起始 URL 的 Provider 已關閉。請在設定中開啟後重新貼上設定代碼。",
+      "此起始 URL 的 Provider 已關閉。請在設定頁面中開啟後，重新貼上設定代碼。",
     failed: "無法新增 Provider。",
     signingIn: "請在開啟的視窗中登入。",
     signInAgain: "重新登入",

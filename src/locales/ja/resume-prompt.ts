@@ -5,16 +5,16 @@ export const resumePromptCopyJa: ResumePromptCopy = {
     `${profileName} のセッションが期限切れです。`,
   offerAction: "このロールで再開",
   sourceLapsed:
-    "手前のセッションも切れています。popup から開き直してください。",
+    "切り替え元のセッションも期限切れです。拡張機能のポップアップから開き直してください。",
   sourceLapsedNamed: (sourceProfileName: string) =>
-    `手前の ${sourceProfileName} も切れています。popup から ${sourceProfileName} を開き直してください。`,
+    `切り替え元の ${sourceProfileName} も期限切れです。拡張機能のポップアップから ${sourceProfileName} を開き直してください。`,
   pressed: "再開しています…",
-  resumed: "再開しました。この画面は古いままです。",
+  resumed: "再開しました。このページは古いセッションのままです。",
   reload: "再読み込み",
   reloading: "再読み込みしています…",
-  underWay: "再開の手続きを続けています。",
+  underWay: "再開しています。しばらくお待ちください。",
   awaitingSignIn:
-    "Identity Center へのサインインが必要です。承認の画面を開きました。承認すると、このロールで再開します。",
+    "IAM Identity Center へのサインインが必要です。開いたウィンドウで承認すると、このロールで再開します。",
   failed: "再開できませんでした。",
   retry: "もう一度試す",
   usePopup:

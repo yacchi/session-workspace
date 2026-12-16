@@ -257,7 +257,7 @@ describe("The prompt that offers the way back", () => {
 
     const host = fake.byId.get("arw-resume-prompt")!;
     const children = host.children as Array<Record<string, unknown>>;
-    expect(String(children[0].textContent)).toContain("still going");
+    expect(String(children[0].textContent)).toContain("Still resuming");
     expect(children.some((child) => child.type === "button")).toBe(false);
   });
 
@@ -500,7 +500,7 @@ describe("The notice that the session before it has also expired", () => {
         >
       )[0].textContent,
     ).toBe(
-      "手前の hop-one も切れています。popup から hop-one を開き直してください。",
+      "切り替え元の hop-one も期限切れです。拡張機能のポップアップから hop-one を開き直してください。",
     );
 
     const english = fakeDocument();
@@ -512,7 +512,7 @@ describe("The notice that the session before it has also expired", () => {
         >
       )[0].textContent,
     ).toBe(
-      "The session before it, hop-one, has also expired. Reopen hop-one from the popup.",
+      "The session you switched from, hop-one, has also expired. Reopen hop-one from the extension's popup.",
     );
   });
 
@@ -525,7 +525,9 @@ describe("The notice that the session before it has also expired", () => {
           Record<string, unknown>
         >
       )[0].textContent,
-    ).toBe("手前のセッションも切れています。popup から開き直してください。");
+    ).toBe(
+      "切り替え元のセッションも期限切れです。拡張機能のポップアップから開き直してください。",
+    );
 
     const english = fakeDocument();
     showSourceLapsedNotice(english.document, null, "en");
@@ -535,7 +537,9 @@ describe("The notice that the session before it has also expired", () => {
           Record<string, unknown>
         >
       )[0].textContent,
-    ).toBe("The session before it has also expired. Reopen it from the popup.");
+    ).toBe(
+      "The session you switched from has also expired. Reopen it from the extension's popup.",
+    );
   });
 
   it("offers no button, so there is nothing to press", () => {
@@ -724,7 +728,7 @@ const consoleHarness = async () => {
 const settled = () => new Promise((done) => setTimeout(done, 0));
 
 const AWAITING_SIGN_IN_JA =
-  "Identity Center へのサインインが必要です。承認の画面を開きました。承認すると、このロールで再開します。";
+  "IAM Identity Center へのサインインが必要です。開いたウィンドウで承認すると、このロールで再開します。";
 
 // The worker answers the request it was sent, by its id.
 const awaitingSignIn = async (message: Record<string, unknown>) => ({
@@ -827,7 +831,7 @@ describe("The Console page when the session before it has also expired", () => {
     const response = harness.lapsed("hop-one");
 
     expect(harness.line()).toBe(
-      "手前の hop-one も切れています。popup から hop-one を開き直してください。",
+      "切り替え元の hop-one も期限切れです。拡張機能のポップアップから hop-one を開き直してください。",
     );
     expect(harness.button()).toBeNull();
     expect(response).toHaveBeenCalledWith({
@@ -843,7 +847,7 @@ describe("The Console page when the session before it has also expired", () => {
     harness.lapsed(null);
 
     expect(harness.line()).toBe(
-      "手前のセッションも切れています。popup から開き直してください。",
+      "切り替え元のセッションも期限切れです。拡張機能のポップアップから開き直してください。",
     );
   });
 
@@ -854,7 +858,7 @@ describe("The Console page when the session before it has also expired", () => {
     harness.lapsed("hop-one");
 
     expect(harness.line()).toBe(
-      "手前の hop-one も切れています。popup から hop-one を開き直してください。",
+      "切り替え元の hop-one も期限切れです。拡張機能のポップアップから hop-one を開き直してください。",
     );
     expect(harness.button()).toBeNull();
   });

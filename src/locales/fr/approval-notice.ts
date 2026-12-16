@@ -10,7 +10,7 @@ export const approvalNoticeCopyFr: ApprovalNoticeCopy = {
     "first-sign-in":
       "Ce navigateur ne s'est pas encore connecté à cet IAM Identity Center.",
     "not-kept":
-      "La connexion est conservée uniquement en mémoire, jamais sur le disque. Un redémarrage, un rechargement ou une mise à jour du navigateur ou de l'extension la supprime donc.",
+      "La connexion n'est pas enregistrée sur le disque. Un redémarrage, un rechargement ou une mise à jour du navigateur ou de l'extension la supprime.",
     required: "Cette action nécessite une connexion sur AWS pour continuer.",
   },
   approve: "Approuver sur AWS",

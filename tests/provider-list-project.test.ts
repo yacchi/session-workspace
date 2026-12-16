@@ -446,7 +446,7 @@ describe("A project provider is offered, shown and signed in from the options pa
       "click",
     );
     expect(findById(element, "provider-remove-message")?.textContent).toBe(
-      'Remove the provider "AWS projects"? Its authorization and its fetched data are removed with it.',
+      'Remove the provider "AWS projects"? Its sign-in and fetched data are removed too.',
     );
   });
 

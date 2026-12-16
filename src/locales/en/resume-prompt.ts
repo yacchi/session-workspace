@@ -2,16 +2,16 @@ export const resumePromptCopyEn = {
   offerLine: (profileName: string) => `The ${profileName} session has expired.`,
   offerAction: "Resume this role",
   sourceLapsed:
-    "The session before it has also expired. Reopen it from the popup.",
+    "The session you switched from has also expired. Reopen it from the extension's popup.",
   sourceLapsedNamed: (sourceProfileName: string) =>
-    `The session before it, ${sourceProfileName}, has also expired. Reopen ${sourceProfileName} from the popup.`,
+    `The session you switched from, ${sourceProfileName}, has also expired. Reopen ${sourceProfileName} from the extension's popup.`,
   pressed: "Resuming…",
   resumed: "Resumed. This page is still showing the old session.",
   reload: "Reload this page",
   reloading: "Reloading…",
-  underWay: "The resume is still going.",
+  underWay: "Still resuming. Please wait.",
   awaitingSignIn:
-    "A sign-in to Identity Center is needed. An approval window has opened; approve it to resume this role.",
+    "You need to sign in to IAM Identity Center. Approve it in the window that opened to resume this role.",
   failed: "Could not resume.",
   retry: "Try again",
   usePopup: "Could not resume. Use the extension's popup instead.",

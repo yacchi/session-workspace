@@ -7,7 +7,7 @@ While the browser is in use, the extension keeps its background service worker r
 ## Provider modes
 
 1. **S3 + IAM Identity Center** with two connection methods: the portal session (default) and OIDC (authorization code flow with PKCE)
-2. **Native local service** (local endpoint that returns config data)
+2. **Local service** (local endpoint that returns config data)
 3. **AWS projects (Builder ID)** (reads the projects this browser is signed in to; no token)
 
 With the OIDC method, requests to AWS service APIs (S3, STS, IAM Identity Center) use only credentials from the extension's own sign-in. With the portal session method, the extension calls the AWS access portal with the browser's access portal session. It does not read cookies or tokens, and keeps no credentials. Switching roles in the Console, reading the Console's session list, signing out of a Console session and the quiet Console sign-in run on the browser's AWS Console cookies. With the portal session method, a profile that is the Identity Center permission set itself opens in a new tab through the access portal's Console shortcut, and the extension obtains no credentials for it. Resuming or renewing such a session opens the shortcut in a background tab that closes itself. A role one hop from the permission set is still issued. A Builder ID project's root profile opens in a new tab through https://signin.aws.amazon.com/v1/authenticate. A project's root profile is a profile the AWS projects provider generated (its `sws_source` is `projects`), or a profile whose account and role come from the `login_session` line that `aws login` writes. It is no longer a base that other profiles name as `source_profile`. A profile you write by hand reaches a generated root by naming it in `source_profile`. On each press the extension reads https://signin.aws.amazon.com/sessions/v1/connected-accounts with the browser's AWS sign-in cookies to find the role ARN and the IAM Identity Center instance the entry needs, and stores neither. Resuming or renewing a session opened this way opens the entry in a background tab that closes itself. When that list cannot be read, for example because you are not signed in to AWS, the press is refused.
@@ -32,7 +32,7 @@ In the extension's provider settings, choose **IAM Identity Center** as the **Ki
 - **sso-session**: chosen from the `[sso-session …]` sections of the manual configuration; sessions whose IAM Identity Center is already added are not listed. It supplies the start URL (`sso_start_url`) and the region (`sso_region`). To change them, change the manual configuration.
 - **Connection method**: choose **Portal session (default)** or **OIDC**. See the two sections below.
 - **Data sources**: choose **Identity Center API (accounts and roles)**, **S3 object**, or both. Choose at least one. With both, the script receives two sources from this provider.
-- **S3 URI (s3://bucket/key)**: used only with **S3 object**. The object containing the role-profile configuration, as `s3://<bucket>/<key>` or `https://<bucket>.s3.<region>.amazonaws.com/<key>`.
+- **S3 URL (s3://bucket/key)**: used only with **S3 object**. The object containing the role-profile configuration, as `s3://<bucket>/<key>` or `https://<bucket>.s3.<region>.amazonaws.com/<key>`.
 - **Bucket region**: used only with **S3 object**. The region the bucket is in. It starts as the sso-session's `sso_region`. With the `https://` form, the region in the URL is used. If you save with the wrong region, the extension tells you where the bucket is and does not save. A region that cannot be confirmed is not saved either.
 - **Profile to read as**: used only with **S3 object**. The name of a `[profile …]` in the manual configuration; the object is read as that profile. A role that is not a permission set is reachable through the chain that profile describes. With **S3 object** chosen it is required, unless an older setting already names an account and role directly; picking a profile replaces that setting.
 
@@ -127,7 +127,7 @@ node scripts/probe-identity-center.ts --region ap-northeast-1 --start-url https:
 node scripts/probe-identity-center.ts --region ap-northeast-1 --start-url https://example.awsapps.com/start --account-id 123456789012 --role-name AdministratorAccess --s3-uri s3://bucket/key --stage s3
 ```
 
-## Mode 2: Native local service
+## Mode 2: Local service
 
 Use this mode when you prefer local tooling ownership (for example `aws sso login` + your own local config service).
 
@@ -151,7 +151,7 @@ Use this mode when you prefer local tooling ownership (for example `aws sso logi
 ### Setup in extension
 
 1. Open the extension settings page (right-click the extension icon and choose **Options**, or use the settings link in the popup).
-2. In **Provider**, choose **Native local service**.
+2. In **Provider**, choose **Local service**.
 3. Enter the local service URL.
 4. Click **Save provider**.
 5. Click **Connect** (grant optional loopback permission).

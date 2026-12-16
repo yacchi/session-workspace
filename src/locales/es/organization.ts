@@ -2,15 +2,15 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyEs: OrganizationCopy = {
   title: "Organización",
-  experimental: "Experimental",
+  experimental: "Versión preliminar",
   intro:
-    "Ajustes que distribuye el administrador de tu organización. Gratis mientras la función sea experimental.",
+    "Ajustes que distribuye el administrador de tu organización. Gratis durante la versión preliminar.",
   notSetUp:
-    "Sin configurar. Pega el código de configuración que te envió tu administrador o establécelo mediante la política del navegador.",
+    "Sin configurar. Pega el código de configuración que te envió tu administrador o pídele que lo establezca mediante la política del navegador.",
   setupCodeLabel: "Código de configuración",
   setupCodeContinue: "Continuar",
   fromSetup: (accountId: string, startUrl: string) =>
-    `Desde la cuenta ${accountId}, leída a través de ${startUrl}`,
+    `Se lee de la cuenta ${accountId} después de iniciar sesión en ${startUrl}`,
   fromPolicy: "Desde la política del navegador",
   status: {
     "waiting-for-sign-in":
@@ -26,9 +26,9 @@ export const organizationCopyEs: OrganizationCopy = {
       "El certificado de tu organización ha caducado, así que sus ajustes ya no se aplican.",
     "no-document": "Tu organización no ha publicado ajustes.",
     "document-invalid":
-      "No se pudieron interpretar los ajustes de tu organización. No se aplicó nada.",
+      "Los ajustes de tu organización no tienen un formato válido. No se aplicó nada.",
     "document-newer":
-      "Los ajustes de tu organización necesitan una versión más reciente de esta extensión.",
+      "Para usar los ajustes de tu organización, actualiza esta extensión a una versión más reciente.",
     "awaiting-review":
       "Los ajustes de tu organización están esperando tu revisión.",
     applied: "Aplicado.",
@@ -41,7 +41,7 @@ export const organizationCopyEs: OrganizationCopy = {
   forgetHelp:
     "El Provider se mantiene. Los valores ya aplicados se quedan como tuyos.",
   reviewIntro:
-    "Aplicar establece estos valores. Los valores fijos no se pueden cambiar mientras se apliquen. Los valores recomendados son un punto de partida que puedes cambiar.",
+    "Aplicar establece los valores de abajo. No puedes cambiar los valores «Fijo» mientras estén aplicados. Los valores «Recomendado» puedes cambiarlos más adelante.",
   apply: "Aplicar",
   fixed: "Fijo",
   recommended: "Recomendado",
@@ -53,7 +53,8 @@ export const organizationCopyEs: OrganizationCopy = {
     "Tu organización ofrece este script. Solo se ejecuta después de que lo adoptes en el editor de scripts.",
   scriptAdopted: "Tu script es el que ofrece tu organización.",
   openScript: "Abrir en el editor de scripts",
-  skipped: (count: number) => `No añadidos por falta de espacio: ${count}.`,
+  skipped: (count: number) =>
+    `${count} elementos superaban el límite y no se añadieron.`,
   administered: "Establecido por tu administrador",
   fromOrganization: "De tu organización",
   popupReview: "Los ajustes de la organización están esperando tu revisión",
@@ -71,11 +72,11 @@ export const organizationCopyEs: OrganizationCopy = {
     cancel: "Cancelar",
     invalid: "Este código de configuración no es válido.",
     newer:
-      "Este código de configuración necesita una versión más reciente de esta extensión.",
+      "Para usar este código de configuración, actualiza esta extensión a una versión más reciente.",
     permissionDenied: "Se rechazó el permiso. No se añadió nada.",
     full: "La lista de Providers está llena. Quita un Provider y pega de nuevo el código de configuración.",
     disabled:
-      "El Provider de esta URL de inicio está desactivado. Actívalo en los ajustes y pega de nuevo el código de configuración.",
+      "El Provider de esta URL de inicio está desactivado. Actívalo en la página de configuración y pega de nuevo el código de configuración.",
     failed: "No se pudo añadir el Provider.",
     signingIn: "Inicia sesión en la ventana que se ha abierto.",
     signInAgain: "Volver a iniciar sesión",

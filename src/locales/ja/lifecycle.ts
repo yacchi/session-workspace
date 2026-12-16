@@ -5,56 +5,53 @@ import type {
 import type { LifecycleCopy } from "../en/lifecycle";
 
 export const lifecycleCopyJa: LifecycleCopy = {
-  loading: "ライフサイクル操作を読み込んでいます…",
-  empty: "操作できる管理対象ロールはありません。",
-  failure:
-    "ライフサイクル操作を安全に読み込めません。AWS の標準画面を使用してください。",
-  success: "利用可能な操作を読み込みました。",
+  loading: "操作を読み込んでいます…",
+  empty: "操作できるロールはありません。",
+  failure: "操作を読み込めませんでした。AWS の画面で操作してください。",
+  success: "操作を読み込みました。",
   active: "有効",
   expired: "期限切れ",
   inactive: "無効",
   manual:
-    "設定済みの Source から AWS の Switch Role を手動で完了し、元のタブに戻って再読み込みしてください。",
+    "設定した Source で AWS の Switch Role を手動で行い、元のタブに戻って再読み込みしてください。",
   different:
-    "AWS は別のセッション枠でロールを復旧しました。保存したページをその確認済み枠で開くには、もう一度明示的に確認してください。",
+    "AWS は別のセッションでこのロールを開き直しました。元のページをそのセッションで開くには、「別のセッションでページを開く」を押してください。",
   acting: {
     signOut: {
       pending: "サインアウトしています…",
       "awaiting-sign-in":
-        "サインアウトするには IAM Identity Center へのサインインが必要です。開いた承認の画面で承認すると、続けてサインアウトします。",
+        "サインアウトするには IAM Identity Center へのサインインが必要です。開いたウィンドウで承認すると、サインアウトを続けます。",
       completed: "サインアウトしました。",
-      "handed-off":
-        "AWS のページに引き継ぎました。開いたページで続けてください。",
+      "handed-off": "AWS のページを開きました。そのページで続けてください。",
       failed: "サインアウトできませんでした。",
     },
     resume: {
       pending: "再開しています…",
       "awaiting-sign-in":
-        "再開するには IAM Identity Center へのサインインが必要です。開いた承認の画面で承認すると、続けて再開します。",
+        "再開するには IAM Identity Center へのサインインが必要です。開いたウィンドウで承認すると、再開を続けます。",
       completed: "再開しました。",
-      "handed-off":
-        "AWS のページに引き継ぎました。開いたページで続けてください。",
+      "handed-off": "AWS のページを開きました。そのページで続けてください。",
       failed: "再開できませんでした。",
     },
   } satisfies Record<
     "signOut" | "resume",
     Record<LifecycleActionState, string>
   >,
-  actingRetry: "もう一度実行できます。",
-  actingNoRetry: "同じ操作はもう選べません。",
+  actingRetry: "もう一度お試しください。",
+  actingNoRetry: "この操作はもう行えません。",
   issueDeclineReason: {
-    ISSUE_SIGN_IN_REQUIRED: "IAM Identity Center への再接続が必要です。",
-    ISSUE_NOT_ISSUABLE: "このロールは発行では開けません。",
-    ISSUE_SESSION_LIMIT: "AWS が同時に持てるセッションの上限に達しています。",
+    ISSUE_SIGN_IN_REQUIRED: "IAM Identity Center へのサインインが必要です。",
+    ISSUE_NOT_ISSUABLE: "このロールは拡張機能から直接は開けません。",
+    ISSUE_SESSION_LIMIT: "AWS で同時に使えるセッションの上限に達しています。",
     ISSUE_UNREACHABLE:
       "AWS または IAM Identity Center から応答がありませんでした。",
   } satisfies Record<Exclude<IssueDeclineCode, "ISSUE_DECLINED">, string>,
   issueDeclineSettingsHint: "詳しくは設定ページを開いてください。",
-  signOut: "ロールをサインアウト",
-  reactivate: "ロールを再有効化",
+  signOut: "ロールからサインアウト",
+  reactivate: "ロールを開き直す",
   returnToWorking: "作業していたロールに戻る",
-  showManual: "手動復旧の手順を表示",
-  confirmDifferent: "確認済みの別セッションでページを開く",
+  showManual: "手動で戻す手順を表示",
+  confirmDifferent: "別のセッションでページを開く",
   stateLine: (state: string) => `状態: ${state}`,
   actionsFor: (label: string) => `${label} の操作`,
 };

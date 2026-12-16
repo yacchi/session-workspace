@@ -141,7 +141,7 @@ describe("The agent controls in the AI message panel", () => {
 
     expect(starts).toEqual([null]);
     expect(find("assistant-agent-status").textContent).toBe(
-      "The request could not be copied, so no agent is waiting.",
+      "Could not copy the request, so no agent is waiting.",
     );
     expect(find("assistant-agent").disabled).toBe(false);
   });
@@ -158,11 +158,11 @@ describe("The agent controls in the AI message panel", () => {
     ];
     panel.setAgentState(states[0]);
     expect(stop.disabled).toBe(false);
-    expect(find("assistant-agent-status").textContent).toContain("Waiting:");
+    expect(find("assistant-agent-status").textContent).toContain("Waiting.");
 
     panel.setAgentState(states[1]);
     expect(find("assistant-agent-status").textContent).toBe(
-      "Connected. Last request: reading the context.",
+      "Connected. Last request: reading the settings.",
     );
 
     panel.setAgentState(states[2]);
@@ -183,7 +183,7 @@ describe("The agent controls in the AI message panel", () => {
       lastKind: "preview",
     });
     expect(find("assistant-agent-status").textContent).toBe(
-      'Ended after 30 minutes without activity. Press "Resume listening" to continue.',
+      'Stopped after 30 minutes without activity. Press "Resume listening" to continue.',
     );
 
     panel.setAgentState({
@@ -235,7 +235,7 @@ describe("The agent controls in the AI message panel", () => {
 
     panel.setAgentState({ phase: "idle", lastKind: "context" });
     expect(find("assistant-agent-status").textContent).toBe(
-      "Lost the connection to the bridge (serve). Ask the AI to check that serve is running and to start it again if it stopped.",
+      "Lost the connection to the agent. Ask the agent to check its connection and start it again if it stopped.",
     );
     expect(find("assistant-resume").hidden).toBe(true);
     expect(find("assistant-stop").disabled).toBe(false);
@@ -329,7 +329,7 @@ describe("The agent controls in the AI message panel", () => {
 
     panel.showProposal(script("x"));
     expect(find("assistant-effective").textContent).toBe(
-      "The change could not be worked out.",
+      "Could not work out the changes.",
     );
   });
 
@@ -389,7 +389,7 @@ describe("The agent controls in the AI message panel", () => {
     expect(adopted).toEqual([["manualIni", "[profile m]\n"]]);
     expect(find("assistant-pending").hidden).toBe(false);
     expect(find("assistant-adopt-status").textContent).toBe(
-      "Manual configuration was not adopted: NO_USABLE_PROFILE: none Script was not adopted, because the manual configuration could not be.",
+      "Manual configuration was not adopted: NO_USABLE_PROFILE: none Script was not adopted because the manual configuration could not be adopted.",
     );
     expect(find("assistant-adopt-status").getAttribute("role")).toBe("alert");
   });
@@ -466,7 +466,7 @@ describe("The agent controls in the AI message panel", () => {
       "~ renewBeforeMinutes: 10 → 5",
     );
     expect(find("assistant-diff-providers").textContent).toBe(
-      "+ New (s3-new00001)\n- Old (s3-old00001)\n~ Cur (s3-cur00001)\n    enabled: false → true\nThe effective configuration does not change until the providers are fetched again after adoption. Adopting does not fetch.",
+      "+ New (s3-new00001)\n- Old (s3-old00001)\n~ Cur (s3-cur00001)\n    enabled: false → true\nThe effective configuration changes only after the providers are fetched again. Adopting does not fetch them.",
     );
     expect(find("assistant-pending-manual-ini").hidden).toBe(true);
   });
@@ -482,10 +482,10 @@ describe("The agent controls in the AI message panel", () => {
     });
 
     expect(find("assistant-diff-settings").textContent).toBe(
-      "Did not pass the checks: SETTINGS_INVALID",
+      "Failed the checks: SETTINGS_INVALID",
     );
     expect(find("assistant-diff-providers").textContent).toBe(
-      "Did not pass the checks: PROVIDERS_UNAVAILABLE",
+      "Failed the checks: PROVIDERS_UNAVAILABLE",
     );
   });
 
@@ -1185,7 +1185,7 @@ describe("The sign-in requests of the AI message panel", () => {
     expect(find("assistant-sign-in").hidden).toBe(false);
     expect(rows()).toHaveLength(1);
     expect(rows()[0].children[0].textContent).toBe(
-      'The AI is waiting for you to sign in to "Example" to fetch it again.',
+      'The AI is waiting for you to sign in to "Example" so it can fetch it again.',
     );
     expect(rows()[0].children[1].textContent).toBe("Sign in");
     expect(changes).toEqual([true]);

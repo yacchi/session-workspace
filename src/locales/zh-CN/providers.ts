@@ -5,7 +5,7 @@ export const providersCopyZhCN: ProvidersCopy = {
   selectHelp: "“连接”“获取”和“断开连接”作用于所选的 Provider。",
   kindNames: {
     s3: "IAM Identity Center",
-    loopback: "原生本地服务",
+    loopback: "本地服务",
     project: "AWS 项目（Builder ID）",
   },
   projectProviderName: "AWS 项目",
@@ -17,8 +17,8 @@ export const providersCopyZhCN: ProvidersCopy = {
   },
   sourceKindHelp: {
     "identity-center":
-      "读取通过此连接所授权的 IAM Identity Center 中已分配的账号和角色。它没有自己的设置。",
-    s3: "从 S3 读取一个配置对象。读取位置在下方设置。",
+      "读取此 IAM Identity Center 中分配给您的账号和角色。此数据源没有设置项。",
+    s3: "从 S3 读取一个配置对象。请在下方输入其 S3 URL。",
   },
   authStateNames: {
     connected: "已连接",
@@ -27,7 +27,7 @@ export const providersCopyZhCN: ProvidersCopy = {
     "not-connected": "未连接",
   },
   providersIntro:
-    "已添加的配置 Provider。每个已启用的 Provider 向脚本提供一个数据源。手动配置在菜单中有自己的条目。",
+    "Provider 为脚本获取配置。每个已启用的 Provider 作为一个数据源传给脚本。手动配置不是 Provider，在菜单中有单独的条目。",
   providersEmpty: "尚未配置 Provider。",
   providersUnreadable: "无法读取 Provider 列表。未删除任何内容。",
   providersNone: "未配置 Provider。",
@@ -35,7 +35,7 @@ export const providersCopyZhCN: ProvidersCopy = {
   providerRemove: "删除",
   providerRemoveTitle: "删除 Provider",
   providerRemoveConfirm: (name: string) =>
-    `要删除 Provider“${name}”吗？其授权状态和已获取的数据也会一并删除。`,
+    `要删除 Provider“${name}”吗？其登录信息和已获取的数据也会一并删除。`,
   rowDetails: "详情",
   rowEnable: "启用",
   rowRunning: "进行中",
@@ -43,10 +43,10 @@ export const providersCopyZhCN: ProvidersCopy = {
   listStatusScope: "Provider 列表：",
   refreshAll: "全部刷新",
   refreshAllHelp:
-    "从每个已启用的 Provider 进行获取，并重新运行脚本。每个 Provider 的结果显示在其所在行中。",
+    "从每个已启用的 Provider 获取，并重新运行脚本。每一行显示各自的结果。",
   refreshRunning: "正在刷新…",
   refreshSkipped: "已停用，已跳过。",
-  refreshNone: "没有可刷新的已启用 Provider。请先启用一个。",
+  refreshNone: "没有已启用的 Provider。请先启用一个。",
   refreshSummary: (result: {
     ok: number;
     failed: number;
@@ -57,7 +57,7 @@ export const providersCopyZhCN: ProvidersCopy = {
       `已启用的 ${attempted} 个 Provider 中，已刷新 ${result.ok} 个。`,
     ];
     if (result.failed > 0)
-      parts.push(`${result.failed} 个失败，各自的结果显示在对应行中。`);
+      parts.push(`${result.failed} 个失败，原因显示在各自的行中。`);
     if (result.skipped > 0)
       parts.push(`已跳过 ${result.skipped} 个已停用的 Provider。`);
     return parts.join("");
@@ -65,11 +65,11 @@ export const providersCopyZhCN: ProvidersCopy = {
   detailsEdit: "编辑设置",
   detailsClose: "关闭",
   discardTitle: "放弃编辑",
-  discardMessage: "此次编辑有未保存的更改。要放弃并返回详情吗？",
+  discardMessage: "有未保存的更改。要放弃这些更改并返回详情吗？",
   discardKeep: "继续编辑",
   discardConfirm: "放弃更改",
   providerTooLarge:
-    "Provider 列表将超过可同步的大小上限。请缩短名称、S3 键或 start URL，或删除一个 Provider。",
+    "Provider 列表太大，无法同步。请缩短名称、S3 键或 start URL，或删除一个 Provider。",
   columnName: "名称",
   columnKind: "类型",
   columnTarget: "目标",
@@ -78,33 +78,34 @@ export const providersCopyZhCN: ProvidersCopy = {
   columnSources: "数据源",
   providerSources: "数据源",
   providerSourcesHelp:
-    "此连接要读取的内容。每个已启用的数据源向脚本提供一个条目，因此两者都启用时会提供两个条目。",
+    "要从此连接获取的内容。两者都选时，脚本会从此 Provider 收到两个数据源。",
   providerSourcesRequired:
-    "请至少选择一个数据源。不读取任何内容的连接不会获取任何数据。",
+    "请至少选择一个数据源。一个都不选时，此 Provider 不会获取任何内容。",
   providerSourcesNone: "无",
   editorAddTitle: "添加 Provider",
   detailsTitle: "Provider 详情",
   detailsSettingsTitle: "设置",
   providerName: "名称",
   providerNameHelp:
-    "列表中显示的名称。重命名 Provider 不会使其丢失授权或已获取的数据。",
+    "列表中显示的名称。重命名后，登录信息和已获取的数据保持不变。",
   providerKind: "类型",
   providerKindHelp:
-    "S3 通过 IAM Identity Center 进行认证。本地服务是 127.0.0.1 上的 HTTP 端点。",
+    "S3 通过 IAM Identity Center 登录。本地服务是 127.0.0.1 上的 HTTP 端点。",
   projectKindHelp:
-    "读取此浏览器已登录的 AWS 项目（Builder ID）。不保存令牌。每个浏览器只能有一个，名称固定为“AWS 项目”。保存时会立即获取一次。",
+    "读取此浏览器已登录的 AWS 项目（Builder ID）。不保存令牌。每个浏览器只能有一个，名称固定为“AWS 项目”。保存时获取一次。",
   providerEnabled: "启用",
-  providerEnabledHelp: "停用后保留设置，但不再进行获取，也不会传给脚本。",
+  providerEnabledHelp:
+    "已停用的 Provider 会保留设置，但不会获取，也不会传给脚本。",
   cancel: "取消",
   stateDisabled: "已停用",
   stateSignedOut: "未登录",
   stateNotFetched: "尚未获取",
-  uri: "S3 URI (s3://bucket/key)",
+  uri: "S3 URL（s3://bucket/key）",
   uriHelp:
-    "配置对象的准确位置，格式为 s3://<bucket>/<key> 或 https://<bucket>.s3.<region>.amazonaws.com/<key>。保存时只会请求该存储桶区域主机的权限。",
+    "配置对象，格式为 s3://<bucket>/<key> 或 https://<bucket>.s3.<region>.amazonaws.com/<key>。保存时只请求访问该存储桶所在区域的主机。",
   s3Region: "存储桶区域",
   s3RegionHelp:
-    "存储桶所在的区域。默认值为 sso-session 的 sso_region。若以 https://<bucket>.s3.<region>.amazonaws.com/<key> 的形式填写 S3 位置，则使用该 URL 中的区域。",
+    "存储桶所在的区域。默认为 sso-session 的 sso_region。使用 https://<bucket>.s3.<region>.amazonaws.com/<key> 形式的 URL 时，使用 URL 中的区域。",
   bucketRegionElsewhere: (region: string) =>
     `存储桶位于 ${region}。请更正区域后再保存。`,
   bucketRegionUnverified:
@@ -126,48 +127,48 @@ export const providersCopyZhCN: ProvidersCopy = {
   ) =>
     `手动配置中的 [sso-session ${sessionName}]。连接到 ${startUrl}（${region}）。请在手动配置中修改。`,
   identityCenterSessionHelp:
-    "从手动配置的 [sso-session …] 中选择。IAM Identity Center 已添加的 sso-session 不会出现在此处。",
+    "从手动配置的 [sso-session …] 节中选择。IAM Identity Center 已添加过的会话不会列出。",
   identityCenterMethod: "连接方式",
   identityCenterMethodHelp:
-    "门户会话借用浏览器中已有的 AWS access portal 会话；扩展程序不保存令牌。OIDC 同样借用浏览器中 IAM Identity Center 的登录状态。它只保留客户端注册信息和一小时的访问令牌，不保留刷新令牌。令牌过期后，下一次操作会再次打开批准窗口，在该登录状态有效期间会自动关闭。当门户的 API 无法使用时，可以临时切换为 OIDC。",
+    "门户会话使用浏览器中 AWS access portal 的登录状态，扩展程序不保存令牌。OIDC 同样使用浏览器中 IAM Identity Center 的登录状态，只保存客户端注册信息和一小时有效的访问令牌，不保存刷新令牌。令牌过期后，下一次操作会再次打开批准窗口；只要您仍处于登录状态，该窗口会自动关闭。门户 API 无法使用时，可以临时切换为 OIDC。",
   identityCenterMethodPortal: "门户会话（默认）",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
-    "此 start URL 为 awsapps.com 形式，因此只能使用 OIDC。要使用门户会话，请将手动配置中的 sso_start_url 设为 app.aws 形式（https://ssoins-….portal.<region>.app.aws）。可在 ~/.aws/config 的 sso_start_url 或 IAM Identity Center 控制台设置中确认该 URL。",
+    "此 start URL 为 awsapps.com 形式，只能使用 OIDC。要使用门户会话，请将手动配置中的 sso_start_url 改为 app.aws 形式（https://ssoins-….portal.<region>.app.aws）。该 URL 可在 ~/.aws/config 的 sso_start_url 或 IAM Identity Center 控制台的设置中找到。",
   identityCenterPortalUnavailable:
     "门户会话需要 app.aws 形式的 start URL（https://ssoins-….portal.<region>.app.aws）。",
   portalAwaitingSignIn:
-    "已在单独的窗口中打开 AWS access portal。登录完成后窗口会自动关闭，操作随即继续。",
+    "已在新窗口中打开 AWS access portal。登录后窗口会关闭，操作随即继续。",
   portalSessionRemaining: "门户会话剩余时间",
   portalBroken:
-    "AWS access portal 的 API 返回了与预期不符的响应。可能是 AWS 端的变更导致其无法使用。可以临时切换为 OIDC 方式。",
+    "AWS access portal 的 API 返回了意外的响应，可能是 AWS 更改了该 API。可以临时切换为 OIDC。",
   portalSwitchToOidc: "临时切换为 OIDC",
   portalSwitchedToOidc:
-    "已切换为 OIDC 方式。请点击“连接”登录。要恢复为门户会话，请在详情编辑中重新选择“连接方式”。",
+    "已切换为 OIDC。请点击“连接”登录。要恢复为门户会话，请在“编辑设置”中更改“连接方式”。",
   identityCenterNoSession:
-    "没有可添加的 sso-session。请先在手动配置中写入一个 [sso-session …] 并启用。",
+    "没有可添加的 sso-session。请先在手动配置中添加一个 [sso-session …] 节并启用。",
   fetchAssignmentLegacy: (accountId: string, roleName: string) =>
-    `较早的设置直接指定了账号 ${accountId} 中的角色 ${roleName}。选择配置文件后将被替换。`,
+    `较早的设置直接使用账号 ${accountId} 和角色 ${roleName}。选择配置文件后将替换它。`,
   providersRefreshed: (updated: string) =>
     `已按手动配置更新 ${updated} 个 Provider。`,
   providersOrphaned: (orphaned: string) =>
-    `${orphaned} 个 Provider 所对应的 sso-session 已不在手动配置中。未删除任何内容：请恢复该 sso-session，或删除该 Provider。`,
+    `${orphaned} 个 Provider 使用的 sso-session 已不在手动配置中。未删除任何内容。请重新添加该会话，或删除该 Provider。`,
   fetchProfile: "用于读取的配置文件",
   fetchProfileHelp:
-    "手动配置中 [profile …] 的名称。非权限集的角色也可以通过该配置文件已描述的链路访问。读取 S3 时必填。由早期版本设置了账号和角色的 Provider，若此项为空则继续使用原有设置。",
-  roleNameHelp: "IAM Identity Center 的权限集名称；需要对该对象具有读取权限。",
+    "手动配置中 [profile …] 的名称。该配置文件可以使用非权限集的角色。从 S3 读取时必填。此项为空时，由早期版本设置了账号和角色的 Provider 会继续使用原有设置。",
+  roleNameHelp: "IAM Identity Center 权限集的名称。需要对该对象具有读取权限。",
   signedInAs: "当前登录为",
   keyVariables: "S3 键可用的变量",
   keyVariablesHelp:
-    "可写在 S3 URL 的键部分，例如 users/{sso_user_name}/roles.ini。每次获取时替换为当前登录用户的值。",
+    "用于 S3 URL 的键部分，例如 users/{sso_user_name}/roles.ini。每次获取时替换为当前登录用户的值。",
   copyAsIni: "复制为 INI",
   copyAllAsIni: "全部复制为 INI",
   iniCopied:
-    "已复制为 INI。请粘贴到手动配置中并启用。在那里点击连接或导入之前，不会生效。",
+    "已复制为 INI。请粘贴到手动配置中并启用。在那里点击“连接”或“导入”之前，不会有任何改变。",
   iniCopyFailed: "无法写入剪贴板。",
   iniNothingToCopy: "没有可写成 INI 的内容。",
   iniPasteCaution:
-    "此文本用于本扩展的手动配置。在 ~/.aws/config 中，AWS Extend Switch Roles 和 AWS SDK for Java 等部分工具和 SDK 会把其中的 [sws-…] 节当作配置文件，或发出警告甚至报错。",
+    "请粘贴到本扩展程序的手动配置中，不要粘贴到 ~/.aws/config。在 ~/.aws/config 中，AWS Extend Switch Roles 和 AWS SDK for Java 等工具可能会把 [sws-…] 节当作配置文件读取，或发出警告、报错。",
   iniOmissions: {
     "not-identity-center": ({
       provider,
@@ -216,7 +217,7 @@ export const providersCopyZhCN: ProvidersCopy = {
     "url-invalid": "sws_s3_url 不是 S3 URL（s3://bucket/key）格式。",
     "region-invalid": "该 S3 区域不是扩展可以读取的区域。",
     "profile-missing": "缺少 sws_s3_profile。",
-    "profile-unresolved": "sws_s3_profile 所指的配置文件无法到达任何权限集。",
+    "profile-unresolved": "sws_s3_profile 未指定可使用权限集的配置文件。",
   },
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url 中的 ${token} 不是可用的变量（{sso_user_name}、{sso_email}、{sso_attr:<键>}）。`,
@@ -226,7 +227,7 @@ export const providersCopyZhCN: ProvidersCopy = {
   pendingFromManual: (session: string) =>
     `来自手动配置中的 [sso-session ${session}]。`,
   pendingHelp:
-    "连接时会请求访问其 IAM Identity Center 和 S3 存储桶，然后登录。在你允许之前，不会保存或获取任何内容。",
+    "连接时会请求访问其 IAM Identity Center 和 S3 存储桶，然后登录。在您允许之前，不会保存或获取任何内容。",
   settingsImportTitle: "手动配置中的标签规则和设置",
   settingsImportIntro:
     "手动配置中的标签规则或设置与当前不同。导入之前不会有任何改变。",
@@ -235,7 +236,7 @@ export const providersCopyZhCN: ProvidersCopy = {
   settingsImportNone: "未设置",
   settingsImportAction: "导入",
   settingsImportProblem: (where: string) =>
-    `${where} 未导入：扩展不认识此名称或值。`,
+    `${where} 未导入，因为无法识别此名称或值。`,
   sessionRemaining: "会话剩余时间",
   lastFetch: "上次获取",
   lastFetchNever: "尚未获取。",
@@ -247,19 +248,19 @@ export const providersCopyZhCN: ProvidersCopy = {
     STATUS_REJECTED:
       "服务器返回了错误状态；如果是 S3，请确认该存储桶和键下存在对象",
     ACCESS_DENIED:
-      "访问被拒绝；请确认该角色可以读取对象（s3:GetObject）。没有 s3:ListBucket 时，对象不存在 S3 也会这样回答",
+      "访问被拒绝；请确认该角色具有 s3:GetObject 权限。没有 s3:ListBucket 时，S3 对不存在的对象也会返回此错误",
     CONTENT_TYPE_REJECTED:
       "Content-Type 不是可作为文本读取的类型（例如 text/plain）",
-    CONTENT_LENGTH_REJECTED: "正文过大、已被压缩，或与声明的长度不符",
+    CONTENT_LENGTH_REJECTED: "正文过大、已被压缩，或与 Content-Length 不符",
     UTF8_REJECTED: "正文不是 UTF-8 文本",
   },
   lastFetchLastSuccess: (when: string) => `上次成功时间：${when}。`,
-  lastFetchLocal: "此记录仅保存在本浏览器中，不会同步。",
+  lastFetchLocal: "仅记录在此浏览器中，不会同步。",
   loopback: "本地服务 URL",
   loopbackHelp: "例如 http://127.0.0.1:8765/config",
   optionsTitle: "Session Workspace 设置",
   optionsIntro:
-    "在此管理配置 Provider、手动配置和诊断日志。弹出窗口仅显示连接状态和操作。",
+    "在此管理 Provider、手动配置和诊断日志。弹出窗口只显示连接状态和操作。",
   sectionProvider: "Provider",
   sectionIdentityCenter: "IAM Identity Center",
   sectionManual: "手动配置",
@@ -269,7 +270,7 @@ export const providersCopyZhCN: ProvidersCopy = {
   sectionEffective: "生效配置",
   sectionTags: "标签",
   tagsIntro:
-    "标签相关设置。规则从上往下读取：在与配置文件标签匹配的规则中，列表中位置较靠上的规则决定其颜色和排序权重。配置文件自身的 color 和 sws_priority 优先于所有规则。",
+    "规则从上往下应用。在与配置文件标签匹配的规则中，位置最靠上的规则决定其颜色和排序权重。配置文件自身的 color 和 sws_priority 优先于所有规则。",
   tagRulesTitle: "规则",
   tagRulesEmpty:
     "尚无规则。请从下方列表中选择一个标签，或输入标签名称进行添加。",
@@ -302,7 +303,7 @@ export const providersCopyZhCN: ProvidersCopy = {
   tagAddFull: (limit: number) => `规则最多为 ${limit} 条。`,
   tagsInConfigTitle: "配置中的标签",
   tagsInConfigHelp:
-    "生效配置中各配置文件所带的标签，以及带有每个标签的配置文件数量。没有规则的标签也可以添加规则。",
+    "生效配置中各配置文件的标签，以及带有每个标签的配置文件数量。可以为任意标签添加规则。",
   tagsInConfigEmpty:
     "配置中尚无标签。在配置文件的 sws_tags 中写入后，将显示在此处。",
   tagCount: (count: number) => `${count} 个配置文件`,
@@ -314,19 +315,19 @@ export const providersCopyZhCN: ProvidersCopy = {
   appearanceTitle: "显示",
   appearanceIntro: "此设置页面和弹出窗口的外观。",
   sectionSession: "会话",
-  sessionIntro: "切换角色时，会话如何创建以及如何保持。",
+  sessionIntro: "切换角色时如何创建和保持会话。",
   sectionConsole: "AWS Console",
   stateReportTitle: "分享此扩展程序的状态",
   stateReportIntro:
-    "报告问题时请粘贴此内容。其中原样包含配置文件名称、账号编号和角色名称，不包含凭证和令牌。",
+    "报告问题时请粘贴此内容。其中原样包含配置文件名称、账号 ID 和角色名称，不包含凭证和令牌。",
   stateReportCopy: "复制",
-  stateReportRefresh: "重新读取",
+  stateReportRefresh: "刷新",
   stateReportSave: "保存为文件",
   stateReportSaved: (name: string) => `已保存到下载文件夹，文件名为 ${name}。`,
   stateReportSavedNameCopied: (name: string) =>
     `已保存到下载文件夹，文件名为 ${name}。名称已复制到剪贴板。`,
   stateReportCopied: "已复制。",
-  stateReportCopyFailed: "无法写入剪贴板。请从下方的文本框中手动复制。",
+  stateReportCopyFailed: "无法写入剪贴板。请从下方的文本框中复制。",
   stateReportFailed: "无法读取状态。",
   themeLabel: "外观",
   themeNames: {
@@ -338,70 +339,67 @@ export const providersCopyZhCN: ProvidersCopy = {
   localeSystem: "跟随浏览器",
   lifecycleAutomationLabel: "会话自动处理",
   lifecycleAutomationHelp:
-    "自动延续切换后角色的会话，并在到期前自动续期。关闭后，续期和延续仅在您主动操作时进行。",
+    "自动恢复切换后角色的会话，并在过期前续期。关闭后，只有在您操作时才会续期和恢复。",
   detailsSummary: "详情",
   consoleEnhancementsLabel: "对 AWS Console 所做的更改",
   consoleEnhancementsHelp:
-    "本扩展程序对 AWS Console 自身页面所做的更改。每项都可以单独关闭。",
+    "本扩展程序对 AWS Console 页面所做的更改。每项都可以单独关闭。",
   consoleEnhancementNames: {
     headerTint: "用配置文件的颜色为标题栏着色",
-    quietSignOut: "退出登录时不占用您正在阅读的标签页",
-    renewalNotice: "会话在后台续期时予以提示",
-    japaneseMenuFit: "在日语显示下让账号菜单能完整显示（规避 AWS 的问题）",
-    tabGrouping: "将 Console 标签页归入 Chrome 标签页分组",
+    quietSignOut: "退出登录时保留当前标签页",
+    renewalNotice: "会话在后台续期时显示提示",
+    japaneseMenuFit: "日语显示时调整账号菜单宽度",
+    tabGrouping: "按账号为 Console 标签页分组",
     sessionChooserNames: "在 AWS 的会话选择页面上显示配置文件名称",
     signedOutDialogGuard: "关闭会话过期对话框时，不切换到其他会话",
     resumePrompt: "在已过期的页面上显示恢复按钮",
   },
   consoleEnhancementHelp: {
     headerTint:
-      "如果切换到的配置文件设置了颜色，则用该颜色为 Console 的标题栏着色。",
+      "如果切换到的配置文件设置了颜色，Console 的标题栏会使用该颜色。",
     quietSignOut:
-      "AWS 每次退出登录都会跳转到会话选择页面。开启后，这一跳转在后台标签页中进行，您正在阅读的页面保持不变。",
+      "AWS 每次退出登录后都会打开会话选择页面。开启后，这会在后台标签页中进行，当前页面保持打开。",
     renewalNotice:
-      "续期本身不可见：页面上没有任何变化，该标签页已经处于新的会话之中。",
+      "续期不会改变页面上的任何内容。开启后，页面会显示会话已续期的提示。",
     japaneseMenuFit:
-      "日语显示时，AWS 的账号菜单会超出自身宽度，边缘的按钮需要滚动才能点到。开启后，该元素会允许扩展到内容的宽度。",
+      "日语显示时，AWS 的账号菜单比其边框更宽，边缘的按钮需要滚动才能点到。开启后，菜单会加宽以完整显示。",
     tabGrouping:
-      "同时打开多个会话时，标签栏的排列无法显示每个标签属于哪个账号。此功能按账号对标签进行归组，名称取自 aws_account_name，若没有则取 AWS 的账号别名。两者都没有的账号不会被归组。默认关闭。",
+      "按账号为标签页分组，组名取自 aws_account_name，若没有则取 AWS 账号别名。两者都没有的账号不分组。",
     sessionChooserNames:
-      "AWS 的会话选择页面按账号编号（每四位一组）和角色列出会话。您记住的是配置文件的名称，因此会在每张卡片顶部添加该名称。AWS 放置的内容不会被更改。",
+      "AWS 的会话选择页面按账号 ID 和角色列出会话。此功能在每张卡片顶部添加配置文件名称，不更改其他内容。",
     signedOutDialogGuard:
-      "会话过期时 AWS 会显示一个对话框；点击其外侧或按下 Esc 会不经询问地移到另一个仍然有效的会话。开启后，这些操作将不起作用。对话框中的登录按钮改为重新加载页面，由 AWS 自己的会话选择页面决定进入哪个会话。",
+      "会话过期时，AWS 会显示一个对话框。点击对话框外侧或按 Esc 会不经询问就将标签页切换到另一个已打开的会话。开启后，这些操作不起作用。对话框中的登录按钮会重新加载同一页面。",
     resumePrompt:
-      "在会话已过期的页面上显示“恢复”按钮。即使关闭，过期情况仍会被记录，因此扩展程序的弹出窗口依然可以恢复会话。",
+      "在会话已过期的页面上显示“恢复此角色”按钮。关闭后，仍可从弹出窗口恢复。",
   },
   consoleEnhancementDetail: {
-    renewalNotice:
-      "正因为看不见，才需要提示。若保持沉默，您会误以为 AWS Console 不会过期，直到在没有此扩展程序的浏览器上才发现并非如此。",
+    renewalNotice: "提示的作用是让您记住会话会过期。",
     japaneseMenuFit:
-      "默认关闭，是因为要修复的是 AWS 自身的页面结构（HTML 标记）。此列表中的其他设置都只触及本扩展程序添加到页面上的内容。溢出是在未安装扩展程序的状态下实测的。它不指定尺寸，只放宽一个限制，因此等 AWS 修好布局那天，此设置不会与之冲突，而是变得无关紧要。",
-    tabGrouping:
-      "默认关闭，是因为它触及的是浏览器而非页面。标签栏属于用户自己的界面布局，与其打开的其他所有标签页共享；未经请求便替用户重新排列，比此处任何其他功能都更具侵入性。名称始终按账号决定，这样分组的数量就不会超过打开的账号数量。若同一账号的两个配置文件给出的名称不同，则两者都不采用，该账号也不归组。位于用户自建分组中的标签页保持不动。位于本功能命名的分组中的标签页，在其会话切换到另一账号时会被重新归组；若只归组一半，标签栏对该标签页的显示就会失实。被拖到其他窗口的标签页会被重新放回分组，因为 Chrome 在移动过程中已将其移出了分组。",
+      "默认关闭，因为它更改的是 AWS 自己的菜单，而不是本扩展程序添加的内容。",
+    tabGrouping: "您自己创建的分组中的标签页不会被移动。",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "同一账号内时，从已打开的会话直接切换",
   sameAccountSwitchingHelp:
-    "声明的 source_profile 未打开，且目标所在账号中恰好有一个会话已打开时，改从该会话发起切换。因此在同一账号内从 ReadOnly 切换到 Admin 可以直接完成。",
+    "source_profile 的会话未打开，但同一账号中恰好有一个会话已打开时，改从该会话发起切换。",
   sameAccountSwitchingDetail:
-    "~/.aws/config 中写明 role_arn 须通过 source_profile 才能到达，默认也是按此从该处发起切换。此设置不会增加任何权限：发出的请求与 Console 自身的角色切换页面相同，能否担任仍由同样的信任策略决定。改变的只是由您自己的哪个会话发出该请求。",
-  sameAccountEntryLegend: "选择当前屏幕上已有账号的角色时",
+    "在 ~/.aws/config 中，role_arn 通过其 source_profile 到达，默认也从那里发起切换。此设置不会授予额外权限：发出的请求与 Console 的“切换角色”页面发出的相同，仍由角色的信任策略决定。改变的只是由您的哪个会话发出该请求。",
+  sameAccountEntryLegend: "在同一账号中选择另一个角色时",
   sameAccountEntryHelp:
-    "所选角色与您正在查看的标签页属于同一账号时的行为。选择其他账号时，始终照旧新增一个会话。",
+    "选择与当前标签页属于同一账号的角色时的行为。选择其他账号的角色时，始终新增一个会话。",
   sameAccountEntryNames: {
     ask: "每次询问",
     add: "新增会话（沿用原方式）",
     replace: "替换会话",
   },
   sameAccountEntryHelps: {
-    ask: "在真正需要时，在新增和替换之间选择。这是默认值。",
-    add: "prism 本身的行为。每个角色各占一个独立的槽位，因此主机名会改变，并多出一个会话。",
+    ask: "每次在新增和替换之间选择。这是默认值。",
+    add: "AWS 的默认行为。每个角色各自作为一个会话打开，因此会多出一个会话。",
     replace:
-      "关闭您正在查看的会话后进行切换，并将已打开的页面带到新会话的主机上。路径保持不变，会话数量也不会增加。",
+      "关闭当前会话，进行切换，并在新会话中打开同一页面。会话数量保持不变。",
   },
   sameAccountEntryDetail: {
-    ask: "替换会关闭一个会话，这不应在不声不响中发生；而若直接关闭此选项，又没有人会发现它的存在。",
-    replace:
-      "切换仍从基础配置文件发起，因此角色之间无需互相信任。这使得在拥有数百个账号的环境中也便于管理。",
+    ask: "替换会关闭一个会话，因此不应在不询问的情况下进行。",
+    replace: "切换仍从源会话发起，因此角色之间无需互相信任。",
   } as Record<string, string | undefined>,
   spanMinutes: (minutes: number) => `${minutes} 分钟`,
   spanHoursMinutes: (hours: number, minutes: number) =>

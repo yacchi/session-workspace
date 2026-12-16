@@ -4,13 +4,14 @@ export const popupCopyEs: PopupCopy = {
   openSettings: "Abrir la página de configuración",
   statusConnectedFor: (span: string) => `Conectado (quedan ${span})`,
   statusPortalBroken:
-    "La API del portal no está disponible (cambia de método en la configuración)",
+    "Portal de acceso de AWS no disponible (cambia a OIDC en la configuración)",
   statusConnecting: "Conectando…",
-  statusAuth: "La autorización caducó: pulsa un rol para volver a aprobarla",
+  statusAuth:
+    "Inicio de sesión caducado (elige un rol para volver a iniciar sesión)",
   statusAuthPortal:
-    "Hace falta iniciar sesión: pulsa un rol para iniciar sesión",
+    "Hace falta iniciar sesión (elige un rol para iniciar sesión)",
   statusNotConnected:
-    "No conectado: pulsa Conectar en la página de configuración",
+    "No conectado (pulsa «Conectar» en la página de configuración)",
   statusFetchFailed: "No se pudo obtener la configuración",
   statusProjectSignedOut: "No has iniciado sesión en los proyectos",
   statusUnreadable: "Estado no disponible",
@@ -25,9 +26,9 @@ export const popupCopyEs: PopupCopy = {
   tagFilterLabel: "Filtrar por etiqueta",
   initialSelection: "Selección inicial",
   sessionDetails: "Detalles de la sesión",
-  sessionWorkspace: "Espacio de trabajo de sesiones",
-  refreshSessions: "Actualizar las observaciones de sesión",
-  nativeMultiSession: "Abrir los controles nativos de multisesión",
+  sessionWorkspace: "Sesiones de la Consola de AWS",
+  refreshSessions: "Actualizar sesiones",
+  nativeMultiSession: "Abrir los ajustes de multisesión de AWS",
   lifecycleTitle: "Ciclo de vida de la sesión",
   noActiveConfiguration: "No hay ninguna configuración activa",
   pasteConfiguration:
@@ -44,83 +45,83 @@ export const popupCopyEs: PopupCopy = {
   switchAlreadyStarting: (name: string) =>
     `Ya se está iniciando un cambio a ${name}. Espera a que termine.`,
   sessionRemaining: (span: string) => `Quedan ${span}`,
-  sessionParentClosed: "La sesión desde la que se llegó a esta no está abierta",
+  sessionParentClosed: "La sesión desde la que cambiaste no está abierta",
   sessionInferredProfile: "inferido",
   sessionInferredProfileHelp:
-    "Este perfil es el único de la configuración vigente que corresponde a esta identidad. No lo confirmó un cambio registrado.",
+    "Es el único perfil de la configuración actual que corresponde a esta sesión. No lo confirma un cambio registrado.",
   runningSessionsGroup: "Sesiones abiertas",
   nativeFallback: (code: string) =>
-    `Se requiere el flujo nativo o manual: ${code}.`,
+    `No se pudo cambiar aquí. Usa la página de cambio de rol de la Consola de AWS (${code}).`,
   manualSwitchRole:
-    "Abre manualmente el cambio de rol de AWS y verifica la Source, la cuenta y el rol de IAM.",
+    "Abre la página de cambio de rol de la Consola de AWS, comprueba la Source, la cuenta y el rol de IAM, y luego cambia de rol.",
   switchSubmitted: "El cambio de rol se envió en la Consola de AWS.",
   switchSubmittedInNewTab:
-    "No había ninguna pestaña de la Consola de AWS abierta, así que se abrió una y el cambio se envió allí.",
+    "No había ninguna pestaña de la Consola de AWS abierta, así que se abrió una nueva para el cambio.",
   noConsoleTab:
-    "No se pudo abrir ninguna página de la Consola de AWS. Abre la Consola e inténtalo de nuevo.",
+    "No se pudo abrir la Consola de AWS. Ábrela e inténtalo de nuevo.",
   noSourceSession:
-    "La sesión desde la que se hace este cambio no está abierta. Con multisesión, la Consola solo responde a un cambio desde esa sesión, así que abre su pestaña e inténtalo de nuevo.",
+    "La sesión desde la que cambias no está abierta. Abre su pestaña e inténtalo de nuevo.",
   identityCenterUnavailable:
-    "Identity Center no pudo emitir esta sesión. Comprueba la conexión con Identity Center e inténtalo de nuevo.",
+    "No se pudieron obtener credenciales de IAM Identity Center. Comprueba su conexión en la página de configuración e inténtalo de nuevo.",
   noConnection:
-    "El sso-session de este perfil no tiene conexión (Provider). Añade una en Providers, en la página de configuración.",
+    "El sso-session de este perfil no tiene Provider. Añade uno en Providers, en la página de configuración.",
   projectListUnreadable:
-    "No se pudo leer la lista de tus proyectos de AWS. Inicia sesión en AWS y vuelve a pulsar.",
+    "No se pudieron leer tus proyectos de AWS. Inicia sesión en AWS e inténtalo de nuevo.",
   identityCenterAuthorizationStarted: (name: string) =>
-    `Identity Center necesita que inicies sesión, así que se abrió una ventana de aprobación. Apruébala allí y después se abrirá ${name}.`,
+    `Se abrió una ventana para iniciar sesión en IAM Identity Center. Apruébalo allí y se abrirá ${name}.`,
   sessionLimitReached:
-    "AWS ha alcanzado su límite de sesiones simultáneas (cinco, contando la que usaste para iniciar sesión). Cierra una y luego cambia de rol.",
+    "AWS permite cinco sesiones a la vez, incluida la que usaste para iniciar sesión. Cierra la sesión en una y luego cambia de rol.",
   switchUnauthorized:
-    "AWS respondió que la sesión desde la que se hizo este cambio no tiene permiso para asumir ese rol. Revisa el source_profile del perfil o abre una sesión que pueda asumirlo.",
+    "AWS indica que la sesión desde la que cambias no puede asumir este rol. Revisa el source_profile del perfil o abre una sesión que pueda asumirlo.",
   endpointUnanswered:
-    "AWS nunca respondió a este cambio. No es un rechazo — los rechazos llegan pronto y con palabras — así que revisa la conexión e inténtalo de nuevo.",
+    "AWS no respondió al cambio. Revisa tu conexión de red e inténtalo de nuevo.",
   multiSessionRequiredNotice:
-    "Esta Consola de AWS tiene la multisesión desactivada. Esta extensión la requiere, así que no se puede cambiar de rol hasta activarla.",
+    "La multisesión está desactivada en esta Consola de AWS. Actívala para cambiar de rol.",
   multiSessionRequired:
-    "Esta Consola de AWS tiene la multisesión desactivada. Esta extensión la requiere, así que el cambio no se hizo. Abre los controles de AWS desde «Detalles de la sesión» en la página de configuración y actívala.",
+    "La multisesión está desactivada en esta Consola de AWS, así que no se cambió de rol. En la página de configuración, abre «Detalles de la sesión» y activa la multisesión.",
   nativeFormFailure:
-    "No se pudo enviar el cambio de rol. Usa el flujo nativo de AWS.",
-  observationsLoaded: "Observaciones de sesión cargadas.",
-  noObservedSessions: "No se observó ninguna sesión.",
+    "No se pudo enviar el cambio de rol. Usa la página de cambio de rol de la Consola de AWS.",
+  observationsLoaded: "Sesiones cargadas.",
+  noObservedSessions: "No hay sesiones abiertas.",
   unknown: "desconocido",
-  unmatchedIdentity: "Identidad de AWS sin coincidencia o ambigua",
+  unmatchedIdentity: "Ningún perfil coincide",
   sessionHere: "La pestaña en la que estás",
   shareConsoleUrl: "Copiar URL para compartir",
   shareConsoleUrlCopied:
-    "Se copió la URL sin su ranura. AWS envía a quien la abra a su propia sesión.",
+    "URL copiada. Quien la abra entrará en su propia sesión.",
   shareConsoleUrlFailure: (url: string) =>
-    `No se pudo escribir en el portapapeles. Copia esta URL a mano: ${url}`,
+    `No se pudo copiar en el portapapeles. Copia esta URL a mano: ${url}`,
   deadEndChooseRole: "Elige un rol a la derecha para abrir este enlace",
-  returnToBasis: "Volver a la base",
+  returnToBasis: "Salir del rol",
   returnToBasisHelp:
-    "Sale del rol y vuelve a la identidad desde la que se asumió.",
+    "Sale de este rol y vuelve al usuario o rol con el que iniciaste sesión.",
   returnToBasisFailure:
-    "No se pudo volver a la base. Usa la opción de volver de la propia Consola de AWS.",
+    "No se pudo salir del rol. Vuelve desde el menú de cuenta de la Consola de AWS.",
   sessionMatchConfidence: {
     confirmed: "Confirmado",
-    "unique-inferred": "Inferido de forma única",
+    "unique-inferred": "Inferido",
   },
-  sessionLoading: "Cargando las observaciones de sesión…",
+  sessionLoading: "Cargando sesiones…",
   sessionFailure:
-    "No se pudieron obtener las observaciones de sesión; usa el menú nativo de AWS.",
+    "No se pudieron cargar las sesiones. Usa el menú de cuenta de la Consola de AWS.",
   sessionFallback:
-    "El flujo manual está disponible en una pestaña compatible de la Consola de AWS.",
+    "Puedes cambiar de rol a mano en una pestaña de la Consola de AWS.",
   nativeEnableGuidance:
-    "Usa el control nativo de AWS para activar la multisesión y luego actualiza.",
+    "Activa la multisesión en la Consola de AWS y luego actualiza.",
   nativeEnableFallback:
-    "Abre el menú nativo de la cuenta de AWS y activa la multisesión manualmente.",
-  verifyingNative: "Verificando la interfaz nativa de AWS…",
+    "Abre el menú de cuenta de la Consola de AWS y activa allí la multisesión.",
+  verifyingNative: "Comprobando la Consola de AWS…",
   configurationLoading: "Cargando la configuración…",
   configurationLoaded: "Configuración cargada.",
   configurationUnreadable:
-    "No se pudo leer la configuración guardada. Vuelve a abrir esta ventana en un momento; no se ha borrado nada.",
+    "No se pudo leer la configuración guardada. Vuelve a abrir esta ventana en un momento. No se ha borrado nada.",
   configurationUnable: "No se puede cargar la configuración.",
   activeRevision: (revision: number, mode: string) =>
     `Revisión activa ${revision} · modo ${mode}`,
   noActiveRevision: "No hay ninguna revisión activa",
-  sameAccountDialogTitle: "Otro rol de la cuenta en la que estás",
+  sameAccountDialogTitle: "Otro rol de esta cuenta",
   sameAccountDialogMessage:
-    "¿Cerrar la sesión que estás viendo e ir allí? Las páginas abiertas se llevan a la nueva sesión y el número de sesiones no aumenta. Si eliges abrirla junto a esta, se añade como una sesión más, como antes.",
+    "¿Cerrar esta sesión y abrir el rol en su lugar? Tus páginas abiertas pasan a la nueva sesión y el número de sesiones no cambia. «Abrir junto a esta» la abre como una sesión más.",
   sameAccountDialogRemember: "Recordar esta elección",
   sameAccountDialogRememberHelp:
     "Puedes cambiarla más tarde en la página de configuración.",

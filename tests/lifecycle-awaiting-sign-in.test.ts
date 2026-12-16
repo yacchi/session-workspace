@@ -142,25 +142,25 @@ describe("awaiting sign-in copy", () => {
 
   it("says a resume needs a sign-in in Japanese, with no retry sentence", () => {
     expect(lifecycleActionLine(row("START_HARD_REACTIVATION"), "ja")).toBe(
-      "再開するには IAM Identity Center へのサインインが必要です。開いた承認の画面で承認すると、続けて再開します。",
+      "再開するには IAM Identity Center へのサインインが必要です。開いたウィンドウで承認すると、再開を続けます。",
     );
   });
 
   it("says a resume needs a sign-in in English, with no retry sentence", () => {
     expect(lifecycleActionLine(row("START_HARD_REACTIVATION"), "en")).toBe(
-      "Getting the session back needs an Identity Center sign-in. Approve it in the window that opened and it continues.",
+      "Resuming needs a sign-in to IAM Identity Center. Approve it in the window that opened, and resuming continues.",
     );
   });
 
   it("says a sign-out needs a sign-in in Japanese", () => {
     expect(lifecycleActionLine(row("START_SIGN_OUT"), "ja")).toBe(
-      "サインアウトするには IAM Identity Center へのサインインが必要です。開いた承認の画面で承認すると、続けてサインアウトします。",
+      "サインアウトするには IAM Identity Center へのサインインが必要です。開いたウィンドウで承認すると、サインアウトを続けます。",
     );
   });
 
   it("says a sign-out needs a sign-in in English", () => {
     expect(lifecycleActionLine(row("START_SIGN_OUT"), "en")).toBe(
-      "Signing out needs an Identity Center sign-in. Approve it in the window that opened and signing out continues.",
+      "Signing out needs a sign-in to IAM Identity Center. Approve it in the window that opened, and signing out continues.",
     );
   });
 });

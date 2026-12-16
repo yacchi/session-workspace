@@ -1,11 +1,12 @@
 export const popupCopyEn = {
   openSettings: "Open settings page",
   statusConnectedFor: (span: string) => `Connected (${span} left)`,
-  statusPortalBroken: "Portal API unavailable (switch in settings)",
+  statusPortalBroken:
+    "AWS access portal unavailable (switch to OIDC in settings)",
   statusConnecting: "Connecting…",
-  statusAuth: "Authorization expired — pressing a role approves again",
-  statusAuthPortal: "Sign-in needed — pressing a role signs in",
-  statusNotConnected: "Not connected — press Connect on the settings page",
+  statusAuth: "Sign-in expired (choose a role to sign in again)",
+  statusAuthPortal: "Sign-in needed (choose a role to sign in)",
+  statusNotConnected: `Not connected (press "Connect" on the settings page)`,
   statusFetchFailed: "Settings fetch failed",
   statusProjectSignedOut: "Not signed in to projects",
   statusUnreadable: "Status unavailable",
@@ -20,9 +21,9 @@ export const popupCopyEn = {
   tagFilterLabel: "Filter by tag",
   initialSelection: "Initial selection",
   sessionDetails: "Session details",
-  sessionWorkspace: "Session workspace",
-  refreshSessions: "Refresh session observations",
-  nativeMultiSession: "Open native multi-session controls",
+  sessionWorkspace: "AWS Console sessions",
+  refreshSessions: "Refresh sessions",
+  nativeMultiSession: "Open AWS multi-session settings",
   lifecycleTitle: "Session lifecycle",
   noActiveConfiguration: "No active configuration",
   pasteConfiguration:
@@ -39,81 +40,79 @@ export const popupCopyEn = {
   switchAlreadyStarting: (name: string) =>
     `A switch to ${name} is already starting. Wait for it to finish.`,
   sessionRemaining: (span: string) => `${span} left`,
-  sessionParentClosed: "The session this was reached from is not open",
+  sessionParentClosed: "The session you switched from is not open",
   sessionInferredProfile: "inferred",
   sessionInferredProfileHelp:
-    "This profile is the only one in the configuration in force that answers to this identity. It was not confirmed by a recorded switch.",
+    "The only profile in the current configuration that matches this session. Not confirmed by a recorded switch.",
   runningSessionsGroup: "Open sessions",
-  nativeFallback: (code: string) => `Native/manual fallback required: ${code}.`,
+  nativeFallback: (code: string) =>
+    `Could not switch here. Use Switch Role in the AWS Console (${code}).`,
   manualSwitchRole:
-    "Open AWS Switch Role manually and verify the source, account, and IAM role.",
+    "Open Switch Role in the AWS Console, check the source, account, and IAM role, then switch.",
   switchSubmitted: "The role switch was submitted in the AWS Console.",
   switchSubmittedInNewTab:
-    "No AWS Console tab was open, so one was opened and the switch was submitted there.",
-  noConsoleTab:
-    "No AWS Console page could be opened. Open the Console and try again.",
+    "No AWS Console tab was open, so a new one was opened for the switch.",
+  noConsoleTab: "Could not open the AWS Console. Open it and try again.",
   noSourceSession:
-    "The session this switch is made from is not open. A multi-session Console only answers a switch from that session, so open its tab and try again.",
+    "The session you switch from is not open. Open its tab and try again.",
   identityCenterUnavailable:
-    "Identity Center could not issue this session. Check the Identity Center connection, then try again.",
+    "Could not get credentials from IAM Identity Center. Check its connection on the settings page and try again.",
   noConnection:
-    "This profile's sso-session has no connection (Provider). Add one under Providers in the settings page.",
+    "This profile's sso-session has no provider. Add one under Providers on the settings page.",
   projectListUnreadable:
-    "The list of your AWS projects could not be read. Sign in to AWS, then press it again.",
+    "Could not read your AWS projects. Sign in to AWS and try again.",
   identityCenterAuthorizationStarted: (name: string) =>
-    `Identity Center needs you to sign in, so an approval window has opened. Approve it there and ${name} opens afterwards.`,
+    `A sign-in window for IAM Identity Center has opened. Approve it there and ${name} opens.`,
   sessionLimitReached:
-    "AWS is at its concurrent session limit (five, counting the one you signed in with). Sign one out, then switch.",
+    "AWS has reached its limit of five sessions at a time, including the one you signed in with. Sign out of one, then switch.",
   switchUnauthorized:
-    "AWS answered that the session this switch was made from may not assume that role. Check the profile's source_profile, or open a session that can assume it.",
+    "AWS says the session you switch from cannot assume this role. Check the profile's source_profile, or open a session that can assume it.",
   endpointUnanswered:
-    "AWS never answered this switch. That is not a refusal — those arrive promptly and in words — so check the connection and try again.",
+    "AWS did not respond to the switch. Check your network and try again.",
   multiSessionRequiredNotice:
-    "This AWS Console has multi-session disabled. This extension requires it, so no role can be switched until it is enabled.",
-  multiSessionRequired:
-    "This AWS Console has multi-session disabled. This extension requires it, so the switch was not made. Open the AWS controls from Session details on the settings page and enable it.",
+    "Multi-session is off in this AWS Console. Turn it on to switch roles.",
+  multiSessionRequired: `Multi-session is off in this AWS Console, so the role was not switched. On the settings page, open "Session details" and turn on multi-session.`,
   nativeFormFailure:
-    "The role switch could not be submitted. Use the native AWS flow.",
-  observationsLoaded: "Session observations loaded.",
-  noObservedSessions: "No sessions were observed.",
+    "Could not submit the role switch. Use Switch Role in the AWS Console.",
+  observationsLoaded: "Sessions loaded.",
+  noObservedSessions: "No open sessions.",
   unknown: "unknown",
-  unmatchedIdentity: "Unmatched or ambiguous AWS identity",
+  unmatchedIdentity: "No matching profile",
   sessionHere: "The tab you are on",
   shareConsoleUrl: "Copy share URL",
   shareConsoleUrlCopied:
-    "Copied the URL without its slot. AWS sends whoever opens it to their own session.",
+    "URL copied. Anyone who opens it lands in their own session.",
   shareConsoleUrlFailure: (url: string) =>
-    `The clipboard could not be written. Copy this URL by hand: ${url}`,
+    `Could not copy to the clipboard. Copy this URL yourself: ${url}`,
   deadEndChooseRole: "Choose a role on the right to open this link",
-  returnToBasis: "Back to the basis",
+  returnToBasis: "Switch back",
   returnToBasisHelp:
-    "Leaves the role and returns to the identity it was assumed from.",
+    "Leave this role and go back to the user or role you signed in with.",
   returnToBasisFailure:
-    "Could not go back to the basis. Use the Console's own switchback.",
+    "Could not switch back. Use Switch back in the AWS Console.",
   sessionMatchConfidence: {
     confirmed: "Confirmed",
-    "unique-inferred": "Uniquely inferred",
+    "unique-inferred": "Inferred",
   },
-  sessionLoading: "Loading session observations…",
-  sessionFailure: "Session observations failed; use the native AWS menu.",
-  sessionFallback:
-    "Manual fallback is available in a supported AWS Console tab.",
+  sessionLoading: "Loading sessions…",
+  sessionFailure:
+    "Could not load sessions. Use the account menu in the AWS Console.",
+  sessionFallback: "You can switch roles by hand in an AWS Console tab.",
   nativeEnableGuidance:
-    "Use the native AWS control to enable multi-session, then refresh.",
+    "Turn on multi-session in the AWS Console, then refresh.",
   nativeEnableFallback:
-    "Open the native AWS account menu and enable multi-session manually.",
-  verifyingNative: "Verifying the native AWS surface…",
+    "Open the account menu in the AWS Console and turn on multi-session there.",
+  verifyingNative: "Checking the AWS Console…",
   configurationLoading: "Loading configuration…",
   configurationLoaded: "Configuration loaded.",
   configurationUnreadable:
-    "The stored configuration could not be read. Reopen this window in a moment — nothing has been deleted.",
+    "Could not read the saved configuration. Reopen this window in a moment. Nothing has been deleted.",
   configurationUnable: "Unable to load configuration.",
   activeRevision: (revision: number, mode: string) =>
     `Active revision ${revision} · ${mode} mode`,
   noActiveRevision: "No active revision",
-  sameAccountDialogTitle: "Another role of the account you are in",
-  sameAccountDialogMessage:
-    "Close the session you are looking at and go there? Your open pages are carried to the new session and the session count does not grow. Adding opens it alongside, as before.",
+  sameAccountDialogTitle: "Another role in this account",
+  sameAccountDialogMessage: `Close this session and open the role in its place? Your open pages move to the new session, and the session count stays the same. "Open alongside" opens it as an extra session.`,
   sameAccountDialogRemember: "Remember this choice",
   sameAccountDialogRememberHelp:
     "You can change it later on the settings page.",

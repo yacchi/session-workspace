@@ -559,7 +559,7 @@ describe("the press on the page that expired", () => {
     await settled();
 
     expect(h.line()).toBe(
-      "Identity Center へのサインインが必要です。承認の画面を開きました。承認すると、このロールで再開します。",
+      "IAM Identity Center へのサインインが必要です。開いたウィンドウで承認すると、このロールで再開します。",
     );
     expect(h.button()).toBeNull();
     expect(h.sent).toHaveLength(1);
@@ -580,7 +580,7 @@ describe("the press on the page that expired", () => {
     await settled();
 
     expect(h.line()).toBe(
-      "A sign-in to Identity Center is needed. An approval window has opened; approve it to resume this role.",
+      "You need to sign in to IAM Identity Center. Approve it in the window that opened to resume this role.",
     );
     expect(h.button()).toBeNull();
   });

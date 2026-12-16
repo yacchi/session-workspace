@@ -5,52 +5,52 @@ import type {
 import type { LifecycleCopy } from "../en/lifecycle";
 
 export const lifecycleCopyZhTW: LifecycleCopy = {
-  loading: "正在載入生命週期操作…",
-  empty: "沒有可用的受管理角色生命週期操作。",
-  failure: "無法安全地載入生命週期操作。請使用原生 AWS 流程。",
-  success: "已載入生命週期操作。",
+  loading: "正在載入操作…",
+  empty: "沒有任何角色有可用的操作。",
+  failure: "無法載入操作。請改用 AWS 管理主控台。",
+  success: "已載入操作。",
   active: "有效",
   expired: "已過期",
   inactive: "未啟用",
   manual:
-    "請使用已設定的來源手動完成 AWS 的切換角色，然後返回原來的分頁並重新載入。",
+    "請使用您設定的來源，在 AWS 中手動執行「切換角色」，然後返回原來的分頁並重新載入。",
   different:
-    "AWS 已在不同的工作階段槽位中復原角色。請再次確認，以在該已驗證的槽位中開啟保留的頁面。",
+    "AWS 已在另一個工作階段中重新開啟此角色。若要在該工作階段中開啟原來的頁面，請點選「在另一個工作階段中開啟頁面」。",
   acting: {
     signOut: {
       pending: "正在登出…",
       "awaiting-sign-in":
-        "登出需要 Identity Center 登入。請在開啟的視窗中核准，登出隨即繼續。",
+        "登出需要先登入 IAM Identity Center。請在開啟的視窗中核准，登出便會繼續。",
       completed: "已登出。",
-      "handed-off": "已交給 AWS。請在開啟的頁面中繼續。",
+      "handed-off": "AWS 頁面已開啟。請在該頁面繼續。",
       failed: "無法登出。",
     },
     resume: {
-      pending: "正在恢復工作階段…",
+      pending: "正在恢復…",
       "awaiting-sign-in":
-        "恢復工作階段需要 Identity Center 登入。請在開啟的視窗中核准，之後會繼續。",
-      completed: "工作階段已恢復。",
-      "handed-off": "已交給 AWS。請在開啟的頁面中繼續。",
-      failed: "無法恢復工作階段。",
+        "恢復需要先登入 IAM Identity Center。請在開啟的視窗中核准，恢復便會繼續。",
+      completed: "已恢復。",
+      "handed-off": "AWS 頁面已開啟。請在該頁面繼續。",
+      failed: "無法恢復。",
     },
   } satisfies Record<
     "signOut" | "resume",
     Record<LifecycleActionState, string>
   >,
-  actingRetry: "您可以再次執行。",
-  actingNoRetry: "此操作已不再提供。",
+  actingRetry: "請再試一次。",
+  actingNoRetry: "此操作已無法使用。",
   issueDeclineReason: {
-    ISSUE_SIGN_IN_REQUIRED: "需要重新連線至 Identity Center。",
-    ISSUE_NOT_ISSUABLE: "此角色無法以核發方式開啟。",
-    ISSUE_SESSION_LIMIT: "AWS 已持有允許的最大工作階段數。",
-    ISSUE_UNREACHABLE: "AWS 或 Identity Center 未回應。",
+    ISSUE_SIGN_IN_REQUIRED: "您需要登入 IAM Identity Center。",
+    ISSUE_NOT_ISSUABLE: "擴充功能無法直接開啟此角色。",
+    ISSUE_SESSION_LIMIT: "已達到 AWS 允許的同時工作階段數上限。",
+    ISSUE_UNREACHABLE: "AWS 或 IAM Identity Center 沒有回應。",
   } satisfies Record<Exclude<IssueDeclineCode, "ISSUE_DECLINED">, string>,
   issueDeclineSettingsHint: "詳情請開啟設定頁面。",
   signOut: "登出角色",
-  reactivate: "重新啟用角色",
+  reactivate: "重新開啟角色",
   returnToWorking: "返回作業中的角色",
-  showManual: "顯示手動復原步驟",
-  confirmDifferent: "在已驗證的工作階段中開啟頁面",
+  showManual: "顯示手動步驟",
+  confirmDifferent: "在另一個工作階段中開啟頁面",
   stateLine: (state: string) => `狀態：${state}`,
   actionsFor: (label: string) => `${label} 的操作`,
 };

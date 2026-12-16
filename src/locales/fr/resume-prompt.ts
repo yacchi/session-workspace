@@ -4,16 +4,16 @@ export const resumePromptCopyFr: ResumePromptCopy = {
   offerLine: (profileName: string) => `La session ${profileName} a expiré.`,
   offerAction: "Reprendre ce rôle",
   sourceLapsed:
-    "La session précédente a aussi expiré. Rouvrez-la depuis le pop-up.",
+    "La session depuis laquelle vous avez changé de rôle a aussi expiré. Rouvrez-la depuis le pop-up de l'extension.",
   sourceLapsedNamed: (sourceProfileName: string) =>
-    `La session précédente, ${sourceProfileName}, a aussi expiré. Rouvrez ${sourceProfileName} depuis le pop-up.`,
+    `La session depuis laquelle vous avez changé de rôle, ${sourceProfileName}, a aussi expiré. Rouvrez ${sourceProfileName} depuis le pop-up de l'extension.`,
   pressed: "Reprise en cours…",
   resumed: "Reprise effectuée. Cette page affiche encore l'ancienne session.",
   reload: "Recharger cette page",
   reloading: "Rechargement…",
-  underWay: "La reprise est toujours en cours.",
+  underWay: "Reprise toujours en cours. Veuillez patienter.",
   awaitingSignIn:
-    "Une connexion à Identity Center est nécessaire. Une fenêtre d'approbation s'est ouverte. Approuvez-la pour reprendre ce rôle.",
+    "Vous devez vous connecter à IAM Identity Center. Approuvez la connexion dans la fenêtre qui s'est ouverte pour reprendre ce rôle.",
   failed: "Impossible de reprendre.",
   retry: "Réessayer",
   usePopup:

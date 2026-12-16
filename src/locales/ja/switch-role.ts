@@ -1,13 +1,13 @@
 import type { SwitchRoleCopy } from "../en/switch-role";
 
 export const switchRoleCopyJa: SwitchRoleCopy = {
-  expectedSource: (name: string) => `想定している Source: ${name}。`,
+  expectedSource: (name: string) => `Source: ${name}。`,
   expected: (source: string, account: string, role: string) =>
     `${source}アカウント: ${account}。IAM ロール: ${role}。`,
-  fieldInvolved: (field: string) => `見つからなかった項目: ${field}。`,
+  fieldInvolved: (field: string) => `問題のあった項目: ${field}。`,
   prepared: (expected: string) =>
-    `認可は AWS が実行します。${expected} AWS の標準フォームを確認して送信してください。`,
+    `${expected}AWS の画面で内容を確認してから送信してください。`,
   manualFallback: (code: string, where: string, expected: string) =>
-    `ARW は標準フォームを安全に準備できませんでした (${code})。${where}${expected} AWS で手動で完了してください。`,
-  configuredSource: "設定済みの Source",
+    `Session Workspace はロールの切り替えフォームに入力できませんでした（${code}）。${where}${expected}AWS の画面で入力して送信してください。`,
+  configuredSource: "設定済みのもの",
 };

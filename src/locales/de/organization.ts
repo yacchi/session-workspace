@@ -2,15 +2,15 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyDe: OrganizationCopy = {
   title: "Organisation",
-  experimental: "Experimentell",
+  experimental: "Vorschau",
   intro:
-    "Einstellungen, die der Administrator Ihrer Organisation verteilt. Kostenlos, solange die Funktion experimentell ist.",
+    "Einstellungen, die der Administrator Ihrer Organisation verteilt. Während der Vorschau kostenlos.",
   notSetUp:
-    "Nicht eingerichtet. Fügen Sie den Einrichtungscode ein, den Ihr Administrator Ihnen gesendet hat, oder legen Sie dies über die Browser-Richtlinie fest.",
+    "Nicht eingerichtet. Fügen Sie den Einrichtungscode ein, den Ihr Administrator Ihnen gesendet hat, oder bitten Sie ihn, dies über die Browser-Richtlinie festzulegen.",
   setupCodeLabel: "Einrichtungscode",
   setupCodeContinue: "Weiter",
   fromSetup: (accountId: string, startUrl: string) =>
-    `Aus Konto ${accountId}, gelesen über ${startUrl}`,
+    `Liest aus Konto ${accountId}, nachdem Sie sich unter ${startUrl} angemeldet haben`,
   fromPolicy: "Aus der Browser-Richtlinie",
   status: {
     "waiting-for-sign-in":
@@ -27,9 +27,9 @@ export const organizationCopyDe: OrganizationCopy = {
       "Das Zertifikat Ihrer Organisation ist abgelaufen, daher werden ihre Einstellungen nicht mehr angewendet.",
     "no-document": "Ihre Organisation hat keine Einstellungen veröffentlicht.",
     "document-invalid":
-      "Die Einstellungen Ihrer Organisation konnten nicht verarbeitet werden. Es wurde nichts angewendet.",
+      "Die Einstellungen Ihrer Organisation haben kein gültiges Format. Es wurde nichts angewendet.",
     "document-newer":
-      "Die Einstellungen Ihrer Organisation erfordern eine neuere Version dieser Erweiterung.",
+      "Aktualisieren Sie diese Erweiterung auf eine neuere Version, um die Einstellungen Ihrer Organisation zu verwenden.",
     "awaiting-review":
       "Die Einstellungen Ihrer Organisation warten auf Ihre Prüfung.",
     applied: "Angewendet.",
@@ -42,7 +42,7 @@ export const organizationCopyDe: OrganizationCopy = {
   forgetHelp:
     "Der Provider bleibt bestehen. Bereits angewendete Werte bleiben als Ihre eigenen erhalten.",
   reviewIntro:
-    "Beim Anwenden werden diese Werte gesetzt. Festgelegte Werte können nicht geändert werden, solange sie gelten. Empfohlene Werte sind ein Ausgangspunkt, den Sie ändern können.",
+    "Beim Anwenden werden die folgenden Werte gesetzt. Werte mit „Festgelegt“ können Sie nicht ändern, solange sie angewendet sind. Werte mit „Empfohlen“ können Sie später ändern.",
   apply: "Anwenden",
   fixed: "Festgelegt",
   recommended: "Empfohlen",
@@ -56,7 +56,7 @@ export const organizationCopyDe: OrganizationCopy = {
     "Ihr Skript ist das Skript, das Ihre Organisation bereitstellt.",
   openScript: "Im Skript-Editor öffnen",
   skipped: (count: number) =>
-    `Nicht hinzugefügt, weil kein Platz war: ${count}.`,
+    `${count} Einträge wurden nicht hinzugefügt, weil das Limit überschritten war.`,
   administered: "Von Ihrem Administrator festgelegt",
   fromOrganization: "Von Ihrer Organisation",
   popupReview: "Einstellungen der Organisation warten auf Ihre Prüfung",
@@ -75,12 +75,12 @@ export const organizationCopyDe: OrganizationCopy = {
     cancel: "Abbrechen",
     invalid: "Dieser Einrichtungscode ist nicht gültig.",
     newer:
-      "Dieser Einrichtungscode erfordert eine neuere Version dieser Erweiterung.",
+      "Aktualisieren Sie diese Erweiterung auf eine neuere Version, um diesen Einrichtungscode zu verwenden.",
     permissionDenied:
       "Die Berechtigung wurde abgelehnt. Es wurde nichts hinzugefügt.",
     full: "Die Provider-Liste ist voll. Entfernen Sie einen Provider und fügen Sie den Einrichtungscode erneut ein.",
     disabled:
-      "Der Provider für diese Start-URL ist deaktiviert. Aktivieren Sie ihn in den Einstellungen und fügen Sie den Einrichtungscode erneut ein.",
+      "Der Provider für diese Start-URL ist deaktiviert. Aktivieren Sie ihn auf der Einstellungsseite und fügen Sie den Einrichtungscode erneut ein.",
     failed: "Der Provider konnte nicht hinzugefügt werden.",
     signingIn: "Melden Sie sich im geöffneten Fenster an.",
     signInAgain: "Erneut anmelden",

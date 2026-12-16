@@ -1378,7 +1378,7 @@ describe("The sign-out at the right of an open session's row", () => {
   it("says what it does to a screen reader, and carries no tooltip", () => {
     const { icon } = runningWith([signOutCommand]);
 
-    expect(icon?.getAttribute("aria-label")).toBe("ロールをサインアウト");
+    expect(icon?.getAttribute("aria-label")).toBe("ロールからサインアウト");
     expect(icon?.getAttribute("title")).toBeNull();
     expect((icon as unknown as { title?: string }).title ?? "").toBe("");
   });
