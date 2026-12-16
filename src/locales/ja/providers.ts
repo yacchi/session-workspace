@@ -165,6 +165,9 @@ export const providersCopyJa: ProvidersCopy = {
   keyVariables: "S3 キーの変数",
   keyVariablesHelp:
     "S3 の住所のキーに書けます（例: users/{sso_user_name}/roles.ini）。取得のたびに、この接続の値で埋められます。",
+  resolvedKey: "読む S3 のキー",
+  resolvedKeyUnavailable:
+    "まだ埋められません。接続するか、キーの変数を確かめてください。",
   copyAsIni: "Copy as INI",
   copyAllAsIni: "Copy all as INI",
   iniCopied:

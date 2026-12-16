@@ -160,6 +160,8 @@ export const providersCopyZhCN: ProvidersCopy = {
   keyVariables: "S3 键可用的变量",
   keyVariablesHelp:
     "在 S3 地址的键中写入一个变量，例如 users/{sso_user_name}/roles.ini。每次获取时会填入该连接的值。",
+  resolvedKey: "读取的 S3 键",
+  resolvedKeyUnavailable: "尚无法填入。请先连接，或检查键中的变量。",
   copyAsIni: "复制为 INI",
   copyAllAsIni: "全部复制为 INI",
   iniCopied:

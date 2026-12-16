@@ -161,6 +161,8 @@ export const providersCopyZhTW: ProvidersCopy = {
   keyVariables: "S3 金鑰的變數",
   keyVariablesHelp:
     "請寫在 S3 位址的金鑰中，例如 users/{sso_user_name}/roles.ini。每次取得時，都會填入此連線的值。",
+  resolvedKey: "讀取的 S3 鍵",
+  resolvedKeyUnavailable: "尚無法填入。請先連線，或檢查鍵中的變數。",
   copyAsIni: "以 INI 複製",
   copyAllAsIni: "全部以 INI 複製",
   iniCopied:

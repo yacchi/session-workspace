@@ -100,7 +100,11 @@ import {
   isCommercialAwsRegion,
   parseS3Location,
 } from "../domain/s3-configuration";
-import { s3KeyVariablesOf } from "../domain/s3-key-template";
+import {
+  resolveS3KeyTemplate,
+  s3KeyHasVariables,
+  s3KeyVariablesOf,
+} from "../domain/s3-key-template";
 import {
   copyProvidersAsIni,
   describeIniS3Problems,
@@ -837,6 +841,22 @@ export const createProviderListSection = (
           ]
         : providerRowStateLabel(text, rowState);
     summaryRow(text.columnAuth, stateValue);
+    if (
+      entry.kind === "s3" &&
+      entry.bucket.length > 0 &&
+      s3KeyHasVariables(entry.key)
+    ) {
+      const resolved = resolveS3KeyTemplate(
+        entry.key,
+        signedInUserOf(entry.id),
+      );
+      const resolvedKey = document.createElement(resolved.ok ? "code" : "span");
+      resolvedKey.id = "provider-details-resolved-key";
+      resolvedKey.textContent = resolved.ok
+        ? `s3://${entry.bucket}/${resolved.key}`
+        : text.resolvedKeyUnavailable;
+      summaryRow(text.resolvedKey, [resolvedKey]);
+    }
     if (entry.kind === "s3") {
       const variables = s3KeyVariablesOf(signedInUserOf(entry.id));
       if (variables.length > 0) {

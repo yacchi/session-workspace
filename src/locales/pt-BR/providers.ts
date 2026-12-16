@@ -169,6 +169,9 @@ export const providersCopyPtBR: ProvidersCopy = {
   keyVariables: "Variáveis da chave S3",
   keyVariablesHelp:
     "Escreva uma na chave do endereço S3, por exemplo users/{sso_user_name}/roles.ini. Cada busca a preenche com o valor desta conexão.",
+  resolvedKey: "Chave do S3 lida",
+  resolvedKeyUnavailable:
+    "Ainda não preenchida. Conecte-se ou confira as variáveis da chave.",
   copyAsIni: "Copiar como INI",
   copyAllAsIni: "Copiar tudo como INI",
   iniCopied:

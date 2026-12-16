@@ -196,6 +196,47 @@ describe("the S3 key variables of a connected S3 provider", () => {
   });
 });
 
+describe("the resolved S3 key in an S3 provider's details", () => {
+  beforeEach(() => installFakeDocument());
+  afterEach(() => removeFakeDocument());
+
+  const withKey = (key: string): ProviderEntry => {
+    const entry = s3Entry();
+    if (entry.kind !== "s3") throw new Error("not an S3 entry");
+    return { ...entry, bucket: "example-bucket", key };
+  };
+  const rowText = (element: ReturnType<typeof openDetails>): string | null => {
+    const row = findById(element, "provider-details-resolved-key");
+    return row === null ? null : textOf(row);
+  };
+
+  it("shows the key with the signed-in values filled in", () => {
+    const element = openDetails(withKey("users/{sso_user_name}/roles.ini"), [
+      auth("s3-abcd", fullUser),
+    ]);
+    expect(rowText(element)).toContain(
+      "s3://example-bucket/users/user01/roles.ini",
+    );
+  });
+
+  it("says it cannot fill the key before a connection gives the values", () => {
+    const element = openDetails(withKey("users/{sso_user_name}/roles.ini"), [
+      auth("s3-abcd", null),
+    ]);
+    expect(rowText(element)).toContain(
+      providerCopy("en").resolvedKeyUnavailable,
+    );
+    expect(rowText(element)).not.toContain("s3://");
+  });
+
+  it("does not add the row when the key has no variables", () => {
+    const element = openDetails(withKey("roles.ini"), [
+      auth("s3-abcd", fullUser),
+    ]);
+    expect(rowText(element)).toBeNull();
+  });
+});
+
 describe("copying an S3 provider as INI from its details", () => {
   beforeEach(() => installFakeDocument());
   afterEach(() => removeFakeDocument());

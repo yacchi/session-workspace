@@ -170,6 +170,9 @@ export const providersCopyEs: ProvidersCopy = {
   keyVariables: "Variables para la clave de S3",
   keyVariablesHelp:
     "Escribe una en la clave de la dirección S3, por ejemplo users/{sso_user_name}/roles.ini. Cada obtención la rellena con el valor de esta conexión.",
+  resolvedKey: "Clave de S3 que se lee",
+  resolvedKeyUnavailable:
+    "Aún no se puede completar. Conéctate o revisa las variables de la clave.",
   copyAsIni: "Copiar como INI",
   copyAllAsIni: "Copiar todo como INI",
   iniCopied:

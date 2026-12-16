@@ -172,6 +172,9 @@ export const providersCopyEn = {
   keyVariables: "Variables for the S3 key",
   keyVariablesHelp:
     "Write one in the key of the S3 address, for example users/{sso_user_name}/roles.ini. Each fetch fills it with this connection's value.",
+  resolvedKey: "S3 key read",
+  resolvedKeyUnavailable:
+    "Not filled in yet. Connect, or check the variables in the key.",
   copyAsIni: "Copy as INI",
   copyAllAsIni: "Copy all as INI",
   iniCopied:
