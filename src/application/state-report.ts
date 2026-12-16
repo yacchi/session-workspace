@@ -7,6 +7,7 @@ import {
   ORGANIZATION_STORAGE_KEY,
   parseOrganizationRecord,
 } from "../domain/organization-record";
+import { ORGANIZATION_SETTINGS_OPEN } from "../domain/organization-gate";
 import type { ProviderDiagnosticEvent } from "../domain/provider-diagnostics";
 import {
   sessionRouteLabel,
@@ -35,7 +36,6 @@ const LOCAL_KEYS = {
   acts: "session.acts",
   lifecycle: "lifecycle.pending",
   entryDecisions: "session.entryDecisions",
-  organization: ORGANIZATION_STORAGE_KEY,
 } as const;
 const SESSION_KEYS = {
   renewal: "session.renewalRuntime",
@@ -76,7 +76,12 @@ export const collectStateReport = async (input: {
 }): Promise<StateReport> => {
   const empty: Record<string, unknown> = {};
   const [localRead, session, store] = await Promise.all([
-    input.local.get(Object.values(LOCAL_KEYS)).catch(() => null),
+    input.local
+      .get([
+        ...Object.values(LOCAL_KEYS),
+        ...(ORGANIZATION_SETTINGS_OPEN ? [ORGANIZATION_STORAGE_KEY] : []),
+      ])
+      .catch(() => null),
     input.session.get(Object.values(SESSION_KEYS)).catch(() => empty),
     input.inspectStore.inspect(input.now()),
   ]);
@@ -218,10 +223,14 @@ export const collectStateReport = async (input: {
         }
       : null,
     providers,
-    organization: organizationReportOf(
-      parseOrganizationRecord(local[LOCAL_KEYS.organization]),
-      input.now(),
-    ),
+    ...(ORGANIZATION_SETTINGS_OPEN
+      ? {
+          organization: organizationReportOf(
+            parseOrganizationRecord(local[ORGANIZATION_STORAGE_KEY]),
+            input.now(),
+          ),
+        }
+      : {}),
     tabs,
     profilesOfInterest: named.map((name) => {
       const profile = profiles[name];

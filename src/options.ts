@@ -18,6 +18,7 @@ import {
   organizationMarks,
   type OrganizationRecord,
 } from "./domain/organization-record";
+import { ORGANIZATION_SETTINGS_OPEN } from "./domain/organization-gate";
 import "./options.css";
 import {
   createProviderDiagnosticsSection,
@@ -393,7 +394,8 @@ const organizationSection = createOrganizationSettingsSection({
     });
   },
 });
-shell.panelOf("organization").append(organizationSection.element);
+if (ORGANIZATION_SETTINGS_OPEN)
+  shell.panelOf("organization").append(organizationSection.element);
 
 const panelHost = document.createElement("div");
 providerList.element.append(panelHost);
@@ -1832,9 +1834,10 @@ const loadOrganizationRecord = async (): Promise<void> => {
   const record = await organizationRepository.read();
   if (turn === organizationTurn) await adoptOrganizationRecord(record);
 };
-watchOrganizationRecord((record) => {
-  void adoptOrganizationRecord(record);
-});
+if (ORGANIZATION_SETTINGS_OPEN)
+  watchOrganizationRecord((record) => {
+    void adoptOrganizationRecord(record);
+  });
 
 void (async () => {
   const { settings } = await uiSettings.read();
@@ -1844,7 +1847,7 @@ void (async () => {
   await Promise.allSettled([
     loadActiveConfiguration(),
     loadInstalledScript(),
-    loadOrganizationRecord(),
+    ...(ORGANIZATION_SETTINGS_OPEN ? [loadOrganizationRecord()] : []),
     diagnostics.refresh(),
     stateReport.refresh(),
     refreshEffective(),

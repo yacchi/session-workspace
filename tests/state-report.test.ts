@@ -8,6 +8,7 @@ import {
   type OrganizationRecord,
 } from "../src/domain/organization-record";
 import type { OrganizationDocument } from "../src/domain/organization-document";
+import { ORGANIZATION_SETTINGS_OPEN } from "../src/domain/organization-gate";
 import { renderStateReport } from "../src/domain/state-report";
 import { blankStoreSection, storeHolding } from "./session-snapshot-surfaces";
 
@@ -800,165 +801,271 @@ describe("handing the report over without pasting it", () => {
   });
 });
 
-describe("the organization in the state report", () => {
-  const organizationDocument: OrganizationDocument = {
-    version: 1,
-    settings: {
-      theme: { strength: "recommended", value: "dark" },
-      consoleEnhancements: { tabGrouping: { strength: "fixed", value: true } },
-    },
-    tagRules: [
-      { tag: "prod", listed: "always", color: "#d13212", strength: "fixed" },
-    ],
-    providers: [
-      {
-        id: "roles",
-        strength: "recommended",
-        kind: "s3",
-        name: "Team roles",
-        sources: ["identity-center", "s3"],
-        region: "us-east-1",
-        bucket: "example-config",
-        key: "roles.ini",
-        awsDeployment: {
-          kind: "identity-center",
-          startUrl: "https://example.awsapps.com/start",
-          oidcRegion: "us-east-1",
+describe.runIf(ORGANIZATION_SETTINGS_OPEN)(
+  "the organization in the state report",
+  () => {
+    const organizationDocument: OrganizationDocument = {
+      version: 1,
+      settings: {
+        theme: { strength: "recommended", value: "dark" },
+        consoleEnhancements: {
+          tabGrouping: { strength: "fixed", value: true },
         },
-        fetchIdentity: {
-          kind: "assignment",
+      },
+      tagRules: [
+        { tag: "prod", listed: "always", color: "#d13212", strength: "fixed" },
+      ],
+      providers: [
+        {
+          id: "roles",
+          strength: "recommended",
+          kind: "s3",
+          name: "Team roles",
+          sources: ["identity-center", "s3"],
+          region: "us-east-1",
+          bucket: "example-config",
+          key: "roles.ini",
+          awsDeployment: {
+            kind: "identity-center",
+            startUrl: "https://example.awsapps.com/start",
+            oidcRegion: "us-east-1",
+          },
+          fetchIdentity: {
+            kind: "assignment",
+            accountId: "111122223333",
+            roleName: "ConfigReader",
+          },
+        },
+      ],
+      script: { source: "return 'SCRIPT-TEXT';" },
+    };
+
+    const applied: OrganizationRecord = {
+      ...EMPTY_ORGANIZATION_RECORD,
+      setup: {
+        providerId: "identity-center-1",
+        approved: true,
+        location: {
+          startUrl: "https://example.awsapps.com/start",
+          region: "us-east-1",
           accountId: "111122223333",
           roleName: "ConfigReader",
         },
       },
-    ],
-    script: { source: "return 'SCRIPT-TEXT';" },
-  };
-
-  const applied: OrganizationRecord = {
-    ...EMPTY_ORGANIZATION_RECORD,
-    setup: {
-      providerId: "identity-center-1",
-      approved: true,
-      location: {
-        startUrl: "https://example.awsapps.com/start",
-        region: "us-east-1",
-        accountId: "111122223333",
-        roleName: "ConfigReader",
-      },
-    },
-    source: "setup",
-    status: "applied",
-    checkedAt: 940_000,
-    certificateExpiresAt: 1_000_000 + 86_400_000,
-    document: organizationDocument,
-    skipped: ["provider:other"],
-  };
-
-  const collectWith = async (value: unknown) => {
-    const report = await collectStateReport({
-      local: area({ [ORGANIZATION_STORAGE_KEY]: value }),
-      session: area({}),
-      product: {
-        version: "1.2.3",
-        revision: "rev-9",
-        commit: null,
-        modified: null,
-      },
-      now: () => 1_000_000,
-      inspectStore: storeHolding([]),
-    });
-    return { report, text: renderStateReport(report) };
-  };
-
-  it("renders the setup record and nothing that identifies the organization", async () => {
-    expect(validateOrganizationRecord(applied)).toBe(true);
-    const { report, text } = await collectWith(applied);
-
-    expect(text).toContain(
-      [
-        "organization",
-        "  source setup  status applied  approved yes",
-        "  certificate expires 1970-01-02T00:16:40Z (+1440m)  checked 1970-01-01T00:15:40Z (-1m)",
-        "  settings 1 fixed 1 recommended  tag rules 1 fixed 0 recommended  providers 0 fixed 1 recommended  script yes",
-        "  skipped 1",
-      ].join("\n"),
-    );
-    for (const leaked of [
-      "111122223333",
-      "example.awsapps.com",
-      "ConfigReader",
-      "example-config",
-      "Team roles",
-      "s3-org-roles",
-      "provider:other",
-      "SCRIPT-TEXT",
-      "identity-center-1",
-    ]) {
-      expect(text, leaked).not.toContain(leaked);
-      expect(JSON.stringify(report.organization), leaked).not.toContain(leaked);
-    }
-  });
-
-  it("shows the status the record has at this moment, not the one it was saved with", async () => {
-    const { text } = await collectWith({
-      ...applied,
-      certificateExpiresAt: 999_000,
-    });
-    expect(text).toContain("status certificate-expired");
-  });
-
-  it("reports a managed document without a setup", async () => {
-    const { text } = await collectWith({
-      ...EMPTY_ORGANIZATION_RECORD,
-      setup: null,
-      source: "managed",
+      source: "setup",
       status: "applied",
-      document: { version: 1 },
-    });
-    expect(text).toContain("  source managed  status applied  approved —");
-    expect(text).toContain(
-      "  settings 0 fixed 0 recommended  tag rules 0 fixed 0 recommended  providers 0 fixed 0 recommended  script no",
-    );
-  });
+      checkedAt: 940_000,
+      certificateExpiresAt: 1_000_000 + 86_400_000,
+      document: organizationDocument,
+      skipped: ["provider:other"],
+    };
 
-  it("reports a setup nothing has been read for yet", async () => {
-    const { text } = await collectWith({
-      ...applied,
-      status: null,
-      document: null,
-      checkedAt: null,
-      certificateExpiresAt: null,
-      skipped: [],
-      setup: { ...applied.setup, approved: false },
-    });
-    expect(text).toContain(
-      [
-        "  source setup  status not read  approved no",
-        "  certificate expires —  checked —",
-        "  document —",
-        "  skipped 0",
-      ].join("\n"),
-    );
-  });
+    const collectWith = async (value: unknown) => {
+      const report = await collectStateReport({
+        local: area({ [ORGANIZATION_STORAGE_KEY]: value }),
+        session: area({}),
+        product: {
+          version: "1.2.3",
+          revision: "rev-9",
+          commit: null,
+          modified: null,
+        },
+        now: () => 1_000_000,
+        inspectStore: storeHolding([]),
+      });
+      return { report, text: renderStateReport(report) };
+    };
 
-  it.each([
-    ["an absent key", undefined],
-    ["a malformed value", "garbage"],
-    ["a record of another version", { version: 2 }],
-  ])(
-    "shows not set up for %s, and still renders the rest",
-    async (_, value) => {
-      const { report, text } = await collectWith(value);
-      expect(report.organization).toBeNull();
+    it("renders the setup record and nothing that identifies the organization", async () => {
+      expect(validateOrganizationRecord(applied)).toBe(true);
+      const { report, text } = await collectWith(applied);
+
+      expect(text).toContain(
+        [
+          "organization",
+          "  source setup  status applied  approved yes",
+          "  certificate expires 1970-01-02T00:16:40Z (+1440m)  checked 1970-01-01T00:15:40Z (-1m)",
+          "  settings 1 fixed 1 recommended  tag rules 1 fixed 0 recommended  providers 0 fixed 1 recommended  script yes",
+          "  skipped 1",
+        ].join("\n"),
+      );
+      for (const leaked of [
+        "111122223333",
+        "example.awsapps.com",
+        "ConfigReader",
+        "example-config",
+        "Team roles",
+        "s3-org-roles",
+        "provider:other",
+        "SCRIPT-TEXT",
+        "identity-center-1",
+      ]) {
+        expect(text, leaked).not.toContain(leaked);
+        expect(JSON.stringify(report.organization), leaked).not.toContain(
+          leaked,
+        );
+      }
+    });
+
+    it("shows the status the record has at this moment, not the one it was saved with", async () => {
+      const { text } = await collectWith({
+        ...applied,
+        certificateExpiresAt: 999_000,
+      });
+      expect(text).toContain("status certificate-expired");
+    });
+
+    it("reports a managed document without a setup", async () => {
+      const { text } = await collectWith({
+        ...EMPTY_ORGANIZATION_RECORD,
+        setup: null,
+        source: "managed",
+        status: "applied",
+        document: { version: 1 },
+      });
+      expect(text).toContain("  source managed  status applied  approved —");
+      expect(text).toContain(
+        "  settings 0 fixed 0 recommended  tag rules 0 fixed 0 recommended  providers 0 fixed 0 recommended  script no",
+      );
+    });
+
+    it("reports a setup nothing has been read for yet", async () => {
+      const { text } = await collectWith({
+        ...applied,
+        status: null,
+        document: null,
+        checkedAt: null,
+        certificateExpiresAt: null,
+        skipped: [],
+        setup: { ...applied.setup, approved: false },
+      });
+      expect(text).toContain(
+        [
+          "  source setup  status not read  approved no",
+          "  certificate expires —  checked —",
+          "  document —",
+          "  skipped 0",
+        ].join("\n"),
+      );
+    });
+
+    it.each([
+      ["an absent key", undefined],
+      ["a malformed value", "garbage"],
+      ["a record of another version", { version: 2 }],
+    ])(
+      "shows not set up for %s, and still renders the rest",
+      async (_, value) => {
+        const { report, text } = await collectWith(value);
+        expect(report.organization).toBeNull();
+        expect(text).toContain("organization\n  not set up");
+        expect(text).toContain("sessions (0)");
+      },
+    );
+
+    it("shows not set up when the report carries no organization", async () => {
+      const { report } = await collectWith(undefined);
+      const text = renderStateReport({ ...report, organization: undefined });
       expect(text).toContain("organization\n  not set up");
-      expect(text).toContain("sessions (0)");
-    },
-  );
+    });
+  },
+);
 
-  it("shows not set up when the report carries no organization", async () => {
-    const { report } = await collectWith(undefined);
-    const text = renderStateReport({ ...report, organization: undefined });
-    expect(text).toContain("organization\n  not set up");
-  });
-});
+describe.runIf(!ORGANIZATION_SETTINGS_OPEN)(
+  "the organization stays out of the state report while organization settings are closed",
+  () => {
+    const organizationDocument: OrganizationDocument = {
+      version: 1,
+      settings: {
+        theme: { strength: "recommended", value: "dark" },
+        consoleEnhancements: {
+          tabGrouping: { strength: "fixed", value: true },
+        },
+      },
+      tagRules: [
+        { tag: "prod", listed: "always", color: "#d13212", strength: "fixed" },
+      ],
+      providers: [
+        {
+          id: "roles",
+          strength: "recommended",
+          kind: "s3",
+          name: "Team roles",
+          sources: ["identity-center", "s3"],
+          region: "us-east-1",
+          bucket: "example-config",
+          key: "roles.ini",
+          awsDeployment: {
+            kind: "identity-center",
+            startUrl: "https://example.awsapps.com/start",
+            oidcRegion: "us-east-1",
+          },
+          fetchIdentity: {
+            kind: "assignment",
+            accountId: "111122223333",
+            roleName: "ConfigReader",
+          },
+        },
+      ],
+      script: { source: "return 'SCRIPT-TEXT';" },
+    };
+
+    const applied: OrganizationRecord = {
+      ...EMPTY_ORGANIZATION_RECORD,
+      setup: {
+        providerId: "identity-center-1",
+        approved: true,
+        location: {
+          startUrl: "https://example.awsapps.com/start",
+          region: "us-east-1",
+          accountId: "111122223333",
+          roleName: "ConfigReader",
+        },
+      },
+      source: "setup",
+      status: "applied",
+      checkedAt: 940_000,
+      certificateExpiresAt: 1_000_000 + 86_400_000,
+      document: organizationDocument,
+      skipped: ["provider:other"],
+    };
+
+    it("neither reads the stored record nor renders an organization section", async () => {
+      const localArea = area({ [ORGANIZATION_STORAGE_KEY]: applied });
+      const report = await collectStateReport({
+        local: localArea,
+        session: area({}),
+        product: {
+          version: "1.2.3",
+          revision: "rev-9",
+          commit: null,
+          modified: null,
+        },
+        now: () => 1_000_000,
+        inspectStore: storeHolding([]),
+      });
+      const text = renderStateReport(report);
+
+      expect(localArea.asked).not.toContain(ORGANIZATION_STORAGE_KEY);
+      expect(localArea.asked.length).toBeGreaterThan(0);
+      expect(report.organization).toBeUndefined();
+      expect(text.split("\n")).not.toContain("organization");
+      expect(text).not.toContain("not set up");
+      expect(text).not.toContain("\n\n\n");
+
+      const lines = text.split("\n");
+      const storeLine = lines.indexOf("session store");
+      expect(storeLine).toBeGreaterThan(0);
+      expect(lines[storeLine - 1]).toBe("");
+      expect(lines[storeLine - 2]).not.toBe("");
+
+      for (const leaked of [
+        "111122223333",
+        "example.awsapps.com",
+        "ConfigReader",
+      ]) {
+        expect(text, leaked).not.toContain(leaked);
+      }
+    });
+  },
+);

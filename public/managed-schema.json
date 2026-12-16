@@ -1,10 +1,4 @@
 {
   "type": "object",
-  "properties": {
-    "organizationDocument": {
-      "type": "string",
-      "title": "Organization settings",
-      "description": "The organization document as JSON text."
-    }
-  }
+  "properties": {}
 }

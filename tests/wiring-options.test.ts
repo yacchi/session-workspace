@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AGENT_PORT_MIN } from "../src/application/script-agent-bridge";
+import type { OrganizationDocument } from "../src/domain/organization-document";
+import { ORGANIZATION_SETTINGS_OPEN } from "../src/domain/organization-gate";
+import {
+  EMPTY_ORGANIZATION_RECORD,
+  ORGANIZATION_STORAGE_KEY,
+  organizationMarks,
+  validateOrganizationRecord,
+  type OrganizationRecord,
+} from "../src/domain/organization-record";
 import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
 import { PROFILE_USAGE_STORAGE_KEY } from "../src/infrastructure/profile-usage-repository";
 import { UI_SETTINGS_STORAGE_KEY } from "../src/infrastructure/ui-settings-repository";
@@ -28,9 +37,23 @@ const storageSeen = {
   >,
 };
 
+const pick = (
+  map: Record<string, unknown>,
+  keys?: string | string[] | null,
+): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(map).filter(
+      ([key]) =>
+        keys === undefined ||
+        keys === null ||
+        (Array.isArray(keys) ? keys.includes(key) : key === keys),
+    ),
+  );
+
 const stub = (
   mainElement: FakeElement,
   session: Record<string, unknown> = {},
+  local: Record<string, unknown> = {},
 ): void => {
   windows.created.length = 0;
   windows.focused.length = 0;
@@ -46,21 +69,13 @@ const stub = (
       },
       storage: {
         local: {
-          get: async () => ({}),
+          get: async (keys?: string | string[] | null) => pick(local, keys),
           set: async () => undefined,
           remove: async () => undefined,
           onChanged: { addListener: () => undefined },
         },
         session: {
-          get: async (keys?: string | string[] | null) =>
-            Object.fromEntries(
-              Object.entries(session).filter(
-                ([key]) =>
-                  keys === undefined ||
-                  keys === null ||
-                  (Array.isArray(keys) ? keys.includes(key) : key === keys),
-              ),
-            ),
+          get: async (keys?: string | string[] | null) => pick(session, keys),
           set: async () => undefined,
           remove: async () => undefined,
         },
@@ -333,3 +348,156 @@ describe("what the options page builds", () => {
     expect(refresh.disabled).toBe(false);
   }, 30_000);
 });
+
+describe.runIf(!ORGANIZATION_SETTINGS_OPEN)(
+  "the settings page while organization settings are closed",
+  () => {
+    const organizationDocument: OrganizationDocument = {
+      version: 1,
+      settings: {
+        theme: { strength: "fixed", value: "dark" },
+        consoleEnhancements: {
+          tabGrouping: { strength: "fixed", value: true },
+        },
+      },
+      tagRules: [
+        { tag: "prod", listed: "always", color: "#d13212", strength: "fixed" },
+      ],
+      providers: [
+        {
+          id: "roles",
+          strength: "recommended",
+          kind: "s3",
+          name: "Team roles",
+          sources: ["identity-center", "s3"],
+          region: "us-east-1",
+          bucket: "example-config",
+          key: "roles.ini",
+          awsDeployment: {
+            kind: "identity-center",
+            startUrl: "https://example.awsapps.com/start",
+            oidcRegion: "us-east-1",
+          },
+          fetchIdentity: {
+            kind: "assignment",
+            accountId: "111122223333",
+            roleName: "ConfigReader",
+          },
+        },
+      ],
+    };
+
+    const record: OrganizationRecord = {
+      ...EMPTY_ORGANIZATION_RECORD,
+      setup: {
+        providerId: "identity-center-1",
+        approved: true,
+        location: {
+          startUrl: "https://example.awsapps.com/start",
+          region: "us-east-1",
+          accountId: "111122223333",
+          roleName: "ConfigReader",
+        },
+      },
+      source: "setup",
+      status: "applied",
+      checkedAt: Date.now() - 60_000,
+      certificateExpiresAt: Date.now() + 30 * 86_400_000,
+      document: organizationDocument,
+      skipped: [],
+    };
+
+    const walk = (node: FakeElement, visit: (found: FakeElement) => void) => {
+      visit(node);
+      for (const child of node.children) walk(child as FakeElement, visit);
+    };
+
+    const expectOrganizationAbsent = (main: FakeElement): void => {
+      const all: FakeElement[] = [];
+      walk(main, (found) => all.push(found));
+      const ids = all.map((found) => found.id);
+      expect(ids).not.toContain("options-tab-organization");
+      expect(ids).not.toContain("options-panel-organization");
+      expect(ids.filter((id) => id.startsWith("organization-"))).toEqual([]);
+      const organizationClasses = [
+        "organization-badge",
+        "organization-administered",
+        "organization-item",
+      ];
+      expect(
+        all.filter((found) =>
+          organizationClasses.some((name) => found.classList.contains(name)),
+        ),
+      ).toEqual([]);
+      expect(
+        all
+          .find((found) => found.id === "options-tab-providers")
+          ?.getAttribute("aria-selected"),
+      ).toBe("true");
+    };
+
+    const macrotask = () => new Promise((done) => setTimeout(done, 0));
+
+    it("mounts on the providers tab and ignores a stored record, now and when it changes", async () => {
+      expect(validateOrganizationRecord(record)).toBe(true);
+      expect(organizationMarks(record, Date.now()).settings.has("theme")).toBe(
+        true,
+      );
+
+      installFakeDocument();
+      const main = new FakeElement("main");
+      stub(
+        main,
+        {},
+        {
+          "settings.optionsSection": "organization",
+          [ORGANIZATION_STORAGE_KEY]: record,
+        },
+      );
+      (
+        globalThis as unknown as {
+          chrome: {
+            runtime: {
+              sendMessage: (
+                message: unknown,
+                callback: (raw: unknown) => void,
+              ) => void;
+            };
+          };
+        }
+      ).chrome.runtime.sendMessage = (_message, callback) => {
+        queueMicrotask(() => callback(undefined));
+      };
+
+      await import("../src/options");
+      await vi.waitFor(() => {
+        const tab = (function find(node: FakeElement): FakeElement | null {
+          if (node.id === "options-tab-providers") return node;
+          for (const child of node.children) {
+            const hit = find(child as FakeElement);
+            if (hit) return hit;
+          }
+          return null;
+        })(main);
+        expect(tab?.getAttribute("aria-selected")).toBe("true");
+      });
+      await macrotask();
+      await macrotask();
+      expectOrganizationAbsent(main);
+
+      for (const listener of storageSeen.listeners)
+        listener(
+          {
+            [ORGANIZATION_STORAGE_KEY]: {
+              oldValue: undefined,
+              newValue: record,
+            },
+          },
+          "local",
+        );
+      await macrotask();
+      await macrotask();
+      expectOrganizationAbsent(main);
+    }, 30_000);
+  },
+);

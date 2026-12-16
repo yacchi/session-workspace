@@ -26,6 +26,7 @@ import {
   type EffectiveProfile,
 } from "../src/domain/effective-configuration";
 import { OPTIONS_SECTION_IDS } from "../src/domain/options-section";
+import { ORGANIZATION_SETTINGS_OPEN } from "../src/domain/organization-gate";
 import {
   readSourceProfiles,
   sha256Hex,
@@ -200,7 +201,7 @@ describe("the effective configuration", () => {
       "effective",
       "tags",
       "storage",
-      "organization",
+      ...(ORGANIZATION_SETTINGS_OPEN ? ["organization"] : []),
       "diagnostics",
     ]);
   });

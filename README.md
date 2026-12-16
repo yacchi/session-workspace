@@ -234,7 +234,7 @@ Keys of the `[sws-settings]` section:
 
 The sort order of the profile list and the effective columns are not shared.
 
-Pasting the manual configuration applies nothing. The manual configuration lists how its tag rules and settings differ from the current ones, and writes them only when you press **Import**. An item that the organization fixes is not overwritten; it is listed as skipped. A tag rule that would go past the 32-rule limit is skipped too. A section or key that cannot be read is listed as a problem, and the other items still import.
+Pasting the manual configuration applies nothing. The manual configuration lists how its tag rules and settings differ from the current ones, and writes them only when you press **Import**. A tag rule that would go past the 32-rule limit is skipped too. A section or key that cannot be read is listed as a problem, and the other items still import.
 
 This text belongs in the manual configuration of this extension. In `~/.aws/config`, some tools and SDKs take the `[sws-…]` sections for profiles, or warn or fail on them. Among them are AWS Extend Switch Roles and the AWS SDK for Java.
 
@@ -339,24 +339,6 @@ The AI never adopts adding a provider, deleting a provider or changing where a p
 - The request carries a secret, and the saved `arw-bridge.mjs` keeps it. This is by design: the agent needs the secret to talk to the page. The bridge does not check which program uses it; whatever holds the secret is treated as the agent. Treat the copied request and that file like a password.
 - The page sends the secret only after the bridge proves it holds a second secret from the same request. Another program that merely listens on the port never receives the secret.
 
-## Organization settings (experimental)
-
-Organization settings are free and experimental. An administrator can hand out one settings document in two ways.
-
-- **Setup code.** The administrator sends a code such as `v=1&sso_start_url=https%3A%2F%2Fexample.awsapps.com%2Fstart&sso_region=us-east-1&sso_account_id=111122223333&sso_role_name=ConfigReader`, which names the bucket `session-workspace-111122223333-us-east-1-an`. You paste it into the Organization section of the settings page and choose Continue, which only opens the extension's setup page. Nothing is stored until you approve. The setup page shows the start URL, the region, the settings account and role, and the bucket, and asks you to approve before it registers the IAM Identity Center provider and connects.
-- **Browser policy.** The document is set through `chrome.storage.managed`, in the property `organizationDocument` as JSON text. It needs no certificate, because the policy itself is the administrator's authority.
-
-With a setup code:
-
-- After you sign in, the extension reads the organization's files only with the credentials of the account and role assigned to you, and only from the bucket owned by that account (the expected bucket owner is sent). If the role is not assigned to you, nothing is read.
-- A signed certificate must verify before the settings are shown.
-- You review the settings once. Nothing is applied until you press **Apply**.
-
-Either way:
-
-- Each setting is either **fixed** (locked, and marked on the settings page) or **recommended** (it follows the administrator until you change it). Administered providers and tag rules appear beside your own.
-- A script is only offered. It is shown to you and runs only after you adopt it in the script editor.
-
 ## Network access and permissions
 
 This extension talks only to AWS hosts and to `127.0.0.1` on your machine. It sends nothing to the author's servers, to analytics, or to advertising. The CSP `connect-src` of the extension pages limits connections to:
@@ -383,7 +365,6 @@ The manifest declares these broadly, but the extension asks Chrome for only the 
 |                             | `https://oidc.<region>.amazonaws.com/*` and `https://portal.sso.<region>.amazonaws.com/*` | When you connect with the OIDC method                                                           |
 | `https://*.app.aws/*`       | `https://<instance>.portal.<region>.app.aws/*`                                            | When you connect with the portal session method                                                 |
 | `http://127.0.0.1/*`        | `http://127.0.0.1/*`                                                                      | Catching the OIDC sign-in redirect, and the native local service                                |
-|                             | `https://session-workspace-<account>-<region>-an.s3.<region>.amazonaws.com/*`             | When you approve a setup code (the bucket of the organization's settings account)               |
 
 ### Seeing and narrowing what is granted
 
@@ -412,14 +393,13 @@ Host permissions do not stop a hijacked extension from sending data out. Extensi
 
 This section is the privacy policy of Session Workspace for AWS.
 
-The extension has no server of its own. It collects nothing for the author and sends nothing to analytics or advertising. It has no remote code: every script it runs is bundled with it, written by you on the settings page, or proposed by an AI agent you run and adopted there (see [Let the AI adopt](#let-the-ai-adopt)), or offered by your organization and run only after you adopt it in the script editor. Scripts run in a sandbox page that cannot connect anywhere.
+The extension has no server of its own. It collects nothing for the author and sends nothing to analytics or advertising. It has no remote code: every script it runs is bundled with it, written by you on the settings page, or proposed by an AI agent you run and adopted there (see [Let the AI adopt](#let-the-ai-adopt)). Scripts run in a sandbox page that cannot connect anywhere.
 
 What it handles, all to provide the features described above:
 
 - **AWS sign-in state.** It uses the browser's AWS Console and access portal sessions to switch roles, list sessions and sign in. It does not read cookies. With the OIDC method it keeps an access token that lasts about an hour, in session memory only. It keeps no role credentials and no long-lived secret.
 - **AWS Console pages and tabs.** The content scripts read the account, role and session list shown on AWS Console and sign-in pages. The `tabs` permission is used to find AWS Console tabs and open sessions in them.
 - **Your configuration.** Profiles, providers, the script, tags and settings are stored by Chrome on this device (`chrome.storage.local`). If you turn on syncing on the settings page, the manual configuration, the script, the provider settings and the UI settings are stored in Chrome sync, which belongs to your Google account. Sign-in state, sessions and diagnostics are never synced.
-- **Organization settings.** The organization record stays on this device (`chrome.storage.local`) and is never synced.
 - **Where data is sent.** Only to AWS (the hosts listed under [Network access and permissions](#network-access-and-permissions)), to the S3 bucket or local service you configure, and to `127.0.0.1` on your machine.
 - **AI features.** Data reaches an AI service only when you use **Copy message** and paste it yourself, or run **Ask an AI agent** with an agent you choose. What is included is described under [What is sent](#what-is-sent).
 

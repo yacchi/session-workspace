@@ -15,6 +15,7 @@ import {
   ChromeStorageOrganizationRepository,
   watchOrganizationRecord,
 } from "./infrastructure/organization-repository";
+import { ORGANIZATION_SETTINGS_OPEN } from "./domain/organization-gate";
 import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
 import { createSyncStack } from "./infrastructure/sync-stack";
 import { sendOrganizationRequest } from "./shared/organization-messages";
@@ -115,6 +116,6 @@ const main = async (): Promise<void> => {
   await view.start();
 };
 
-if (window.top === window) {
+if (ORGANIZATION_SETTINGS_OPEN && window.top === window) {
   void main();
 }

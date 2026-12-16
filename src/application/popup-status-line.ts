@@ -20,6 +20,7 @@ import {
   unread,
   type ReadState,
 } from "../domain/read-state";
+import { ORGANIZATION_SETTINGS_OPEN } from "../domain/organization-gate";
 import { ChromeStorageOrganizationRepository } from "../infrastructure/organization-repository";
 import { organizationCopy } from "./organization-copy";
 import { popupCopy } from "./popup-localization";
@@ -209,7 +210,9 @@ export const createPopupStatusLine = (options: {
   const send = options.send ?? sendProviderMessageWithRetry;
   const readOrganization =
     options.readOrganization ??
-    (() => new ChromeStorageOrganizationRepository().read());
+    (ORGANIZATION_SETTINGS_OPEN
+      ? () => new ChromeStorageOrganizationRepository().read()
+      : async () => EMPTY_ORGANIZATION_RECORD);
   const openOptions =
     options.openOptions ??
     (() => {

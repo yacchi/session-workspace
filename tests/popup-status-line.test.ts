@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createPopupStatusLine,
@@ -6,8 +6,10 @@ import {
   type ProviderStatusRead,
 } from "../src/application/popup-status-line";
 import { popupCopy } from "../src/application/popup-localization";
+import { ORGANIZATION_SETTINGS_OPEN } from "../src/domain/organization-gate";
 import {
   EMPTY_ORGANIZATION_RECORD,
+  ORGANIZATION_STORAGE_KEY,
   type OrganizationRecord,
 } from "../src/domain/organization-record";
 import { defaultProviderIntegrationSettings } from "../src/domain/provider-integration";
@@ -593,3 +595,65 @@ describe("the mounted line", () => {
 });
 
 void FakeElement;
+
+describe.runIf(!ORGANIZATION_SETTINGS_OPEN)(
+  "the closed organization gate",
+  () => {
+    let original: unknown;
+
+    beforeEach(() => {
+      original = (globalThis as { chrome?: unknown }).chrome;
+      installFakeDocument();
+    });
+
+    afterEach(() => {
+      removeFakeDocument();
+      if (original === undefined)
+        delete (globalThis as { chrome?: unknown }).chrome;
+      else (globalThis as { chrome?: unknown }).chrome = original;
+    });
+
+    it("shows no review line and reads no stored organization record", async () => {
+      const awaitingNow: OrganizationRecord = {
+        ...EMPTY_ORGANIZATION_RECORD,
+        source: "setup",
+        status: "awaiting-review",
+        certificateExpiresAt: Date.now() + 3_600_000,
+      };
+      const get = vi.fn(async () => ({
+        [ORGANIZATION_STORAGE_KEY]: awaitingNow,
+      }));
+      (globalThis as { chrome?: unknown }).chrome = {
+        storage: { local: { get } },
+      } as never;
+
+      const line = createPopupStatusLine({
+        document: globalThis.document,
+        locale: () => "en",
+        send: async () =>
+          ({
+            protocolVersion: 1,
+            requestId: "r",
+            ok: true,
+            code: null,
+            status: null,
+            settings: {
+              ...defaultProviderIntegrationSettings(),
+              providers: [],
+            },
+            auths: [],
+            refreshes: [],
+          }) as never,
+      });
+
+      await line.load();
+
+      const element = line.element as unknown as FakeElement;
+      expect(element.hidden).toBe(true);
+      expect(element.textContent).toBe("");
+      expect(element.classList.contains("review")).toBe(false);
+      expect(element.getAttribute("tabindex")).toBeNull();
+      expect(get).not.toHaveBeenCalled();
+    });
+  },
+);

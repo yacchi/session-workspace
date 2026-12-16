@@ -132,6 +132,7 @@ import {
   watchManagedOrganization,
 } from "../infrastructure/organization-repository";
 import { readOrganizationObject } from "../infrastructure/organization-bucket-reader";
+import { ORGANIZATION_SETTINGS_OPEN } from "../domain/organization-gate";
 import { createProviderDiagnosticEvent as diagnosticEvent } from "../domain/provider-diagnostics";
 
 const redirectCapture = new ChromeIdentityCenterRedirectCapture();
@@ -307,31 +308,37 @@ const providerRuntime: ProviderRuntimeController =
     undefined,
     history,
   );
-const organization = new OrganizationCoordinator({
-  repository: new ChromeStorageOrganizationRepository(),
-  ui: uiSettings,
-  providers: {
-    read: () => providerRuntime.publicSettings(),
-    save: (settings) => providerRuntime.saveSettings(settings),
-  },
-  roles: (providerId) =>
-    providerRuntime.organizationRoleCredentials(providerId),
-  readObject: readOrganizationObject,
-  now: Date.now,
-});
-providerRuntime.onSignedIn((providerId) => {
-  void organization.signedIn(providerId).catch(() => undefined);
-});
-providerRuntime.onSettingsChanged(() => {
-  void organization.reassert().catch(() => undefined);
-});
-watchManagedOrganization(() => {
-  void organization.refresh().catch(() => undefined);
-});
+const organization: OrganizationCoordinator | undefined =
+  ORGANIZATION_SETTINGS_OPEN
+    ? new OrganizationCoordinator({
+        repository: new ChromeStorageOrganizationRepository(),
+        ui: uiSettings,
+        providers: {
+          read: () => providerRuntime.publicSettings(),
+          save: (settings) => providerRuntime.saveSettings(settings),
+        },
+        roles: (providerId) =>
+          providerRuntime.organizationRoleCredentials(providerId),
+        readObject: readOrganizationObject,
+        now: Date.now,
+      })
+    : undefined;
+if (organization) {
+  providerRuntime.onSignedIn((providerId) => {
+    void organization.signedIn(providerId).catch(() => undefined);
+  });
+  providerRuntime.onSettingsChanged(() => {
+    void organization.reassert().catch(() => undefined);
+  });
+  watchManagedOrganization(() => {
+    void organization.refresh().catch(() => undefined);
+  });
+}
 usesPortalSession = (providerId) =>
   providerRuntime.usesPortalSession(providerId);
-const startOrganization = (): Promise<void> =>
-  organization.start().catch(() => undefined);
+const startOrganization = async (): Promise<void> => {
+  await organization?.start().catch(() => undefined);
+};
 const legacyAdoption = adoptLegacyAutoRefreshInterval(
   providerSettings,
   uiSettings,
@@ -975,7 +982,7 @@ void adoptConsoleTabs()
 chrome.storage.onChanged.addListener((changes) => {
   if (!(UI_SETTINGS_STORAGE_KEY in changes)) return;
   sweepTabGroups();
-  void organization.reassert().catch(() => undefined);
+  void organization?.reassert().catch(() => undefined);
 });
 watchTagRules((rules) => {
   tagRules.set(rules);

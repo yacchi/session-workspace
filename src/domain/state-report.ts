@@ -4,6 +4,7 @@ import {
   type OrganizationStatus,
 } from "./organization-record";
 import type { OrganizationStrength } from "./organization-document";
+import { ORGANIZATION_SETTINGS_OPEN } from "./organization-gate";
 import type { ProviderDiagnosticEvent } from "./provider-diagnostics";
 import type { EntryDecisionFreshness } from "./entry-decision-log";
 import type {
@@ -277,39 +278,41 @@ export const renderStateReport = (report: StateReport): string => {
     }
   }
   out.push("");
-  const organization = report.organization;
-  out.push("organization");
-  if (organization === undefined || organization === null)
-    out.push("  not set up");
-  else {
-    out.push(
-      `  source ${organization.source ?? "—"}  status ${
-        organization.status ?? "not read"
-      }  approved ${
-        organization.approved === null
-          ? "—"
-          : organization.approved
-            ? "yes"
-            : "no"
-      }`,
-    );
-    out.push(
-      `  certificate expires ${when(organization.certificateExpiresAt, now)}  checked ${when(organization.checkedAt, now)}`,
-    );
-    const document = organization.document;
-    if (document === null) out.push("  document —");
+  if (ORGANIZATION_SETTINGS_OPEN) {
+    const organization = report.organization;
+    out.push("organization");
+    if (organization === undefined || organization === null)
+      out.push("  not set up");
     else {
-      const { settings, tagRules, providers, script } = document;
       out.push(
-        `  settings ${settings.fixed} fixed ${settings.recommended} recommended` +
-          `  tag rules ${tagRules.fixed} fixed ${tagRules.recommended} recommended` +
-          `  providers ${providers.fixed} fixed ${providers.recommended} recommended` +
-          `  script ${script ? "yes" : "no"}`,
+        `  source ${organization.source ?? "—"}  status ${
+          organization.status ?? "not read"
+        }  approved ${
+          organization.approved === null
+            ? "—"
+            : organization.approved
+              ? "yes"
+              : "no"
+        }`,
       );
+      out.push(
+        `  certificate expires ${when(organization.certificateExpiresAt, now)}  checked ${when(organization.checkedAt, now)}`,
+      );
+      const document = organization.document;
+      if (document === null) out.push("  document —");
+      else {
+        const { settings, tagRules, providers, script } = document;
+        out.push(
+          `  settings ${settings.fixed} fixed ${settings.recommended} recommended` +
+            `  tag rules ${tagRules.fixed} fixed ${tagRules.recommended} recommended` +
+            `  providers ${providers.fixed} fixed ${providers.recommended} recommended` +
+            `  script ${script ? "yes" : "no"}`,
+        );
+      }
+      out.push(`  skipped ${organization.skipped}`);
     }
-    out.push(`  skipped ${organization.skipped}`);
+    out.push("");
   }
-  out.push("");
   const store = report.store;
   const surface = (name: string, value: (typeof store)["a"]): string =>
     `  ${name}  ${
