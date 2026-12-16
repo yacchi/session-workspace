@@ -3,19 +3,22 @@ import {
   withIdentityCenterMethod,
 } from "./identity-center-authorization";
 import {
-  derivedS3Problem,
   distinctIdentityCenterConnections,
   identityCenterConnectionsOfIni,
   sameIdentityCenterConnection,
+  sessionDeclaresProvider,
+  sessionProblems,
+  sessionUsable,
   type DerivedIdentityCenterConnection,
   type DerivedS3Declaration,
-  type DerivedS3Problem,
+  type DerivedSessionProblem,
 } from "./identity-center-from-config";
 import type { ParsedIni } from "./ini";
 import {
   canonicalProviderSourceKinds,
   generateProviderEntryId,
   MAX_PROVIDER_NAME_LENGTH,
+  withProviderEntryTags,
   type ProviderEntry,
   type ProviderIntegrationSettings,
 } from "./provider-integration";
@@ -52,7 +55,8 @@ export const pendingIniProviders = (
   const pending: DerivedIdentityCenterConnection[] = [];
   for (const connection of identityCenterConnectionsOfIni(manual)) {
     if (
-      connection.s3.kind === "declared" &&
+      sessionDeclaresProvider(connection) &&
+      sessionUsable(connection) &&
       connection.sessionName.length <= MAX_PROVIDER_NAME_LENGTH &&
       !takenBy(settings, connection) &&
       !pending.some((kept) =>
@@ -104,12 +108,37 @@ export const applyDeclaredS3Source = (
   };
 };
 
+export const applySessionDeclarations = (
+  entry: S3Entry,
+  connection: DerivedIdentityCenterConnection,
+): S3Entry => {
+  let result = entry;
+  if (sessionUsable(connection)) {
+    if (connection.sources.kind === "declared") {
+      const { sources } = connection.sources;
+      result =
+        sources.includes("s3") && connection.s3.kind === "declared"
+          ? {
+              ...applyDeclaredS3Source(entry, connection.s3),
+              sources: [...sources],
+            }
+          : { ...entry, sources: [...sources] };
+    } else {
+      result = applyDeclaredS3Source(entry, connection.s3);
+    }
+  }
+  if (connection.tags.kind === "declared") {
+    return withProviderEntryTags(result, connection.tags.tags);
+  }
+  return result;
+};
+
 export const derivedProviderEntry = (
   connection: DerivedIdentityCenterConnection,
   existingIds: readonly string[],
   random: () => number = Math.random,
 ): S3Entry =>
-  applyDeclaredS3Source(
+  applySessionDeclarations(
     {
       id: generateProviderEntryId("s3", existingIds, random),
       name: derivedProviderName(connection),
@@ -123,14 +152,14 @@ export const derivedProviderEntry = (
       fetchIdentity: null,
       derivedFrom: connection.sessionName,
     },
-    connection.s3,
+    connection,
   );
 
 export interface DerivedProviderRefresh {
   settings: ProviderIntegrationSettings;
   updated: readonly string[];
   orphaned: readonly string[];
-  problems: readonly DerivedS3Problem[];
+  problems: readonly DerivedSessionProblem[];
 }
 
 export const refreshDerivedProviders = (
@@ -172,7 +201,7 @@ export const refreshDerivedProviders = (
             identityCenterMethodOf(entry.awsDeployment),
           ),
         };
-    const next = applyDeclaredS3Source(synced, connection.s3);
+    const next = applySessionDeclarations(synced, connection);
     if (JSON.stringify(next) !== JSON.stringify(entry)) {
       updated.push(entry.id);
       providers.push(next);
@@ -181,12 +210,7 @@ export const refreshDerivedProviders = (
     }
   }
 
-  const problems: DerivedS3Problem[] = [];
-  for (const connection of connections) {
-    if (connection.s3.kind === "invalid") {
-      problems.push(derivedS3Problem(connection.sessionName, connection.s3));
-    }
-  }
+  const problems = connections.flatMap(sessionProblems);
 
   return {
     settings: { ...settings, providers },

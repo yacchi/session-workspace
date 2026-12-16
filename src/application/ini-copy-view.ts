@@ -1,5 +1,9 @@
 import type { ParsedIni } from "../domain/ini";
-import type { DerivedS3Problem } from "../domain/identity-center-from-config";
+import type {
+  DerivedS3Problem,
+  DerivedSessionProblem,
+} from "../domain/identity-center-from-config";
+import { MAX_PROFILE_TAGS } from "../domain/configuration";
 import type { IniExportOmission } from "../domain/provider-ini-export";
 import { providerIniExport } from "../domain/provider-ini-export";
 import type { ProviderEntry } from "../domain/provider-integration";
@@ -23,6 +27,34 @@ export const describeIniS3Problems = (
             copy.iniS3ProblemNames[problem.problem],
           ),
     )
+    .join(" ");
+
+export const describeIniSessionProblems = (
+  copy: ProviderCopy,
+  problems: readonly DerivedSessionProblem[],
+): string =>
+  problems
+    .map((problem) => {
+      switch (problem.problem) {
+        case "sources-empty":
+        case "sources-s3-without-url":
+          return copy.iniSourcesProblem(
+            problem.sessionName,
+            copy.iniSourcesProblemNames[problem.problem],
+          );
+        case "sources-unknown":
+          return copy.iniSourcesProblem(
+            problem.sessionName,
+            copy.iniSourcesUnknown(problem.token),
+          );
+        case "tags-invalid":
+          return copy.iniTagsInvalid(problem.sessionName, problem.token);
+        case "tags-overflow":
+          return copy.iniTagsOverflow(problem.sessionName, MAX_PROFILE_TAGS);
+        default:
+          return describeIniS3Problems(copy, [problem]);
+      }
+    })
     .join(" ");
 
 export const describeIniOmissions = (

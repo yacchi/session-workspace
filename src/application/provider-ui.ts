@@ -15,6 +15,7 @@ import {
   canonicalProviderSourceKinds,
   generateProviderEntryId,
   providerEntrySourceKinds,
+  withProviderEntryTags,
   type ProviderEntry,
   type ProviderEntryKind,
   type ProviderSourceKind,
@@ -607,6 +608,7 @@ export interface ProviderEntryInput {
   fetchIdentity?: ProviderFetchIdentity | null;
   endpoint: string;
   derivedFrom?: string | null;
+  tags?: readonly string[];
 }
 
 export const buildProviderEntry = (
@@ -627,27 +629,33 @@ export const buildProviderEntry = (
     const sources = canonicalProviderSourceKinds(input.sources);
     if (!input.deployment || sources.length === 0) return null;
     if (sources.includes("s3") && !input.s3) return null;
-    return {
+    return withProviderEntryTags(
+      {
+        id,
+        name,
+        kind: "s3",
+        enabled: input.enabled,
+        sources,
+        region: input.s3?.region ?? "",
+        bucket: input.s3?.bucket ?? "",
+        key: input.s3?.key ?? "",
+        awsDeployment: input.deployment,
+        fetchIdentity: input.fetchIdentity ?? null,
+        derivedFrom: input.derivedFrom ?? null,
+      },
+      input.tags ?? [],
+    );
+  }
+  return withProviderEntryTags(
+    {
       id,
       name,
-      kind: "s3",
+      kind: "loopback",
       enabled: input.enabled,
-      sources,
-      region: input.s3?.region ?? "",
-      bucket: input.s3?.bucket ?? "",
-      key: input.s3?.key ?? "",
-      awsDeployment: input.deployment,
-      fetchIdentity: input.fetchIdentity ?? null,
-      derivedFrom: input.derivedFrom ?? null,
-    };
-  }
-  return {
-    id,
-    name,
-    kind: "loopback",
-    enabled: input.enabled,
-    endpoint: input.endpoint.trim(),
-  };
+      endpoint: input.endpoint.trim(),
+    },
+    input.tags ?? [],
+  );
 };
 
 export const formatStorageBytes = (bytes: number): string =>

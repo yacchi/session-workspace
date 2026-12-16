@@ -82,6 +82,11 @@ export const providersCopyZhCN: ProvidersCopy = {
   providerSourcesRequired:
     "请至少选择一个数据源。一个都不选时，此 Provider 不会获取任何内容。",
   providerSourcesNone: "无",
+  providerTags: "标签",
+  providerTagsHelp:
+    "以逗号分隔。来自此 Provider 的每个配置文件都会获得这些标签。它们的作用由“标签”部分中的规则决定。",
+  providerTagsTooMany: (max: number) =>
+    `一个 Provider 最多可以有 ${max} 个标签。`,
   editorAddTitle: "添加 Provider",
   detailsTitle: "Provider 详情",
   detailsSettingsTitle: "设置",
@@ -193,14 +198,6 @@ export const providersCopyZhCN: ProvidersCopy = {
       session: string;
     }) =>
       `${provider}：未写入连接方式；由 [sso-session ${session}] 添加的 Provider 使用默认方式。`,
-    "identity-center-source-off": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}：由 [sso-session ${session}] 添加的 Provider 也会读取 Identity Center API。`,
     "name-not-kept": ({
       provider,
       session,
@@ -221,6 +218,18 @@ export const providersCopyZhCN: ProvidersCopy = {
   },
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url 中的 ${token} 不是可用的变量（{sso_user_name}、{sso_email}、{sso_attr:<键>}）。`,
+  iniSourcesProblem: (session: string, problem: string) =>
+    `[sso-session ${session}]：${problem} 在修复之前，不会使用 sws_sources。`,
+  iniSourcesProblemNames: {
+    "sources-empty": "sws_sources 为空。",
+    "sources-s3-without-url": "sws_sources 含有 s3，但缺少 sws_s3_url。",
+  },
+  iniSourcesUnknown: (token: string) =>
+    `sws_sources 中的 ${token} 不是 identity-center 或 s3。`,
+  iniTagsInvalid: (session: string, token: string) =>
+    `[sso-session ${session}]：sws_tags 中的 ${token} 不是有效的标签（只能包含小写字母、数字以及 '.'、'_'、'-'，最多 32 个字符），已忽略。`,
+  iniTagsOverflow: (session: string, max: number) =>
+    `[sso-session ${session}]：sws_tags 中的标签超过 ${max} 个，其余的已忽略。`,
   iniS3Declared: (session: string) =>
     `由手动配置中的 [sso-session ${session}] 设定。请在那里修改。`,
   pendingState: "等待连接",
@@ -228,6 +237,8 @@ export const providersCopyZhCN: ProvidersCopy = {
     `来自手动配置中的 [sso-session ${session}]。`,
   pendingHelp:
     "连接时会请求访问其 IAM Identity Center 和 S3 存储桶，然后登录。在您允许之前，不会保存或获取任何内容。",
+  pendingHelpIdentityCenter:
+    "连接时会请求访问其 IAM Identity Center，然后登录。在您允许之前，不会保存或获取任何内容。",
   settingsImportTitle: "手动配置中的标签规则和设置",
   settingsImportIntro:
     "手动配置中的标签规则或设置与当前不同。导入之前不会有任何改变。",

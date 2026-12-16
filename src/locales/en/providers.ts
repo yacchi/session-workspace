@@ -88,6 +88,11 @@ export const providersCopyEn = {
     "What to fetch from this connection. If you choose both, the script receives two sources from this provider.",
   providerSourcesRequired: "Choose at least one data source.",
   providerSourcesNone: "None",
+  providerTags: "Tags",
+  providerTagsHelp:
+    "Comma-separated. Every profile from this provider gets these tags. The rules in the Tags section decide what they do.",
+  providerTagsTooMany: (max: number) =>
+    `A provider can have up to ${max} tags.`,
   editorAddTitle: "Add a provider",
   detailsTitle: "Provider details",
   detailsSettingsTitle: "Settings",
@@ -184,8 +189,6 @@ export const providersCopyEn = {
       `${provider}: its S3 object is read with an account and role, not a profile, so sws_s3_profile is not written. Add it to [sso-session ${session}] before pasting.`,
     "method-not-default": ({ provider, session }: IniOmissionNames) =>
       `${provider}: the connection method is not written. A provider added from [sso-session ${session}] starts with the default method.`,
-    "identity-center-source-off": ({ provider, session }: IniOmissionNames) =>
-      `${provider}: a provider added from [sso-session ${session}] also reads the Identity Center API.`,
     "name-not-kept": ({ provider, session }: IniOmissionNames) =>
       `${provider}: written as [sso-session ${session}], so a provider added from it is named ${session}.`,
   },
@@ -201,6 +204,18 @@ export const providersCopyEn = {
   },
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url has ${token}, which is not one of the variables {sso_user_name}, {sso_email} and {sso_attr:<key>}.`,
+  iniSourcesProblem: (session: string, problem: string) =>
+    `[sso-session ${session}]: ${problem} sws_sources is not used until this is fixed.`,
+  iniSourcesProblemNames: {
+    "sources-empty": "sws_sources is empty.",
+    "sources-s3-without-url": "sws_sources has s3, but there is no sws_s3_url.",
+  },
+  iniSourcesUnknown: (token: string) =>
+    `sws_sources has ${token}, which is not identity-center or s3.`,
+  iniTagsInvalid: (session: string, token: string) =>
+    `[sso-session ${session}]: sws_tags has ${token}, which is not a tag (lowercase letters, digits, '.', '_' and '-', up to 32 characters). It is ignored.`,
+  iniTagsOverflow: (session: string, max: number) =>
+    `[sso-session ${session}]: sws_tags has more than ${max} tags. The rest are ignored.`,
   iniS3Declared: (session: string) =>
     `Set by [sso-session ${session}] in the manual configuration. Change it there.`,
   pendingState: "Waiting to connect",
@@ -208,6 +223,8 @@ export const providersCopyEn = {
     `From [sso-session ${session}] in the manual configuration.`,
   pendingHelp:
     "Connect asks for access to its IAM Identity Center and S3 bucket, then signs in. Nothing is saved or fetched until you allow it.",
+  pendingHelpIdentityCenter:
+    "Connect asks for access to its IAM Identity Center, then signs in. Nothing is saved or fetched until you allow it.",
   settingsImportTitle: "Tag rules and settings in the manual configuration",
   settingsImportIntro:
     "The manual configuration holds tag rules or settings that differ from yours. Nothing changes until you import them.",

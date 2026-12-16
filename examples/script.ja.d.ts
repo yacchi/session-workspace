@@ -128,6 +128,9 @@ export interface ProfileValues {
    *
    * タグは分類するだけであり、タグが何をするかは設定 `tagRules` が決める。
    * 拡張機能がロール名やアカウント名からタグを推測することはない。
+   *
+   * その Profile の元になった Provider のタグは、最初の段階の前にこの一覧へ
+   * 加えられる。したがって最初の段階から、この中に見える。
    */
   sws_tags?: string;
   /**
@@ -205,6 +208,13 @@ interface SourceBase {
   providerId: string;
   providerName: string;
   revision: string | null;
+  /**
+   * この source の元になった Provider のタグ。Provider の Tags 欄か `sws_tags`
+   * `sws_tags` で設定したものであり、設定がなければ空である。
+   * 各 Profile の `sws_tags` には、最初の段階の前にすでに加えられている。
+   * Provider を見分けたいときにだけ読むこと。
+   */
+  tags: string[];
 }
 
 /**

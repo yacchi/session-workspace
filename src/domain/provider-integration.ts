@@ -25,6 +25,7 @@ import {
   type AutoRefreshIntervalMinutes,
 } from "./provider-refresh";
 import { CONNECTED_ACCOUNTS_URL, PROJECT_PROVIDER_ID } from "./project-entry";
+import { isProfileTag, MAX_PROFILE_TAGS } from "./configuration";
 
 export const PROVIDER_INTEGRATION_SCHEMA_VERSION = 2 as const;
 
@@ -60,6 +61,7 @@ export interface ProviderSourceRef {
   providerId: string;
   providerName: string;
   sourceKind: ProviderSourceKind;
+  tags?: string[];
 }
 
 interface ProviderEntryBase {
@@ -78,10 +80,12 @@ export type ProviderEntry =
       awsDeployment: AwsCredentialDeployment;
       fetchIdentity: ProviderFetchIdentity | null;
       derivedFrom: string | null;
+      tags?: string[];
     })
   | (ProviderEntryBase & {
       kind: "loopback";
       endpoint: string;
+      tags?: string[];
     })
   | (ProviderEntryBase & { kind: "project" });
 
@@ -134,6 +138,13 @@ const validS3Address = (value: Record<string, unknown>): boolean =>
 const emptyS3Address = (value: Record<string, unknown>): boolean =>
   value.region === "" && value.bucket === "" && value.key === "";
 
+const validProviderEntryTags = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  value.length >= 1 &&
+  value.length <= MAX_PROFILE_TAGS &&
+  value.every((tag) => isProfileTag(tag)) &&
+  new Set(value).size === value.length;
+
 export const validateProviderEntry = (
   value: unknown,
 ): value is ProviderEntry => {
@@ -167,8 +178,9 @@ export const validateProviderEntry = (
           "fetchIdentity",
           "derivedFrom",
         ],
-        optional: [],
+        optional: ["tags"],
       }) &&
+      (!("tags" in value) || validProviderEntryTags(value.tags)) &&
       validateProviderSourceKinds(value.sources) &&
       (value.sources.includes("s3")
         ? validS3Address(value)
@@ -188,8 +200,9 @@ export const validateProviderEntry = (
     value.kind === "loopback" &&
     hasExactKeys(value, {
       required: ["id", "name", "kind", "enabled", "endpoint"],
-      optional: [],
+      optional: ["tags"],
     }) &&
+    (!("tags" in value) || validProviderEntryTags(value.tags)) &&
     parseExactLoopbackEndpoint(value.endpoint) !== null
   );
 };
@@ -259,16 +272,21 @@ export const providerEntrySourceKinds = (
   return [...entry.sources];
 };
 
+export const providerEntryTags = (entry: ProviderEntry): string[] =>
+  entry.kind === "project" || !entry.tags ? [] : [...entry.tags];
+
 const sourcesOfEntries = (
   entries: readonly ProviderEntry[],
 ): ProviderSourceRef[] =>
-  entries.flatMap((entry) =>
-    providerEntrySourceKinds(entry).map((sourceKind) => ({
+  entries.flatMap((entry) => {
+    const tags = providerEntryTags(entry);
+    return providerEntrySourceKinds(entry).map((sourceKind) => ({
       providerId: entry.id,
       providerName: entry.name,
       sourceKind,
-    })),
-  );
+      ...(tags.length > 0 ? { tags: [...tags] } : {}),
+    }));
+  });
 
 export const enabledProviderSources = (
   settings: ProviderIntegrationSettings | null | undefined,
@@ -280,6 +298,28 @@ export const definedProviderSources = (
 
 export const providerSourceRefKey = (ref: ProviderSourceRef): string =>
   `${ref.providerId}:${ref.sourceKind}`;
+
+export const providerSourcesSignature = (
+  settings: ProviderIntegrationSettings | null | undefined,
+): string =>
+  JSON.stringify(
+    enabledProviderSources(settings).map((ref) => [
+      providerSourceRefKey(ref),
+      ref.tags ?? [],
+    ]),
+  );
+
+export const withProviderEntryTags = <E extends ProviderEntry>(
+  entry: E,
+  tags: readonly string[],
+): E => {
+  if (entry.kind === "project") return entry;
+  if (tags.length === 0)
+    return Object.fromEntries(
+      Object.entries(entry).filter(([key]) => key !== "tags"),
+    ) as E;
+  return { ...entry, tags: [...tags] };
+};
 
 export const providerEntryTargets = (entry: ProviderEntry): string[] => {
   if (entry.kind === "project") return [CONNECTED_ACCOUNTS_URL];
@@ -297,16 +337,19 @@ export const providerEntryTarget = (entry: ProviderEntry): string =>
 
 export const s3SettingsOf = (
   entry: Extract<ProviderEntry, { kind: "s3" }>,
-): S3ProviderSettings => ({
-  schemaVersion: S3_PROVIDER_SCHEMA_VERSION,
-  providerId: entry.id,
-  region: entry.region,
-  bucket: entry.bucket,
-  key: entry.key,
-  expectedETag: null,
-  expectedVersionId: null,
-  expectedSchema: null,
-});
+): S3ProviderSettings => {
+  const readsS3 = entry.sources.includes("s3");
+  return {
+    schemaVersion: S3_PROVIDER_SCHEMA_VERSION,
+    providerId: entry.id,
+    region: readsS3 ? entry.region : "",
+    bucket: readsS3 ? entry.bucket : "",
+    key: readsS3 ? entry.key : "",
+    expectedETag: null,
+    expectedVersionId: null,
+    expectedSchema: null,
+  };
+};
 
 export const loopbackSettingsOf = (
   entry: Extract<ProviderEntry, { kind: "loopback" }>,
@@ -384,9 +427,21 @@ const withSplitFetchIdentity = (entry: unknown): unknown => {
   };
 };
 
+const withoutEmptyTags = (entry: unknown): unknown =>
+  plain(entry) &&
+  (entry.kind === "s3" || entry.kind === "loopback") &&
+  Array.isArray(entry.tags) &&
+  entry.tags.length === 0
+    ? Object.fromEntries(
+        Object.entries(entry).filter(([key]) => key !== "tags"),
+      )
+    : entry;
+
 const normalizeStoredProviderEntry = (entry: unknown): unknown =>
   withSplitFetchIdentity(
-    withDefaultDerivedFrom(withMigratedSources(withoutRetiredKeys(entry))),
+    withDefaultDerivedFrom(
+      withMigratedSources(withoutEmptyTags(withoutRetiredKeys(entry))),
+    ),
   );
 
 export const legacyAutoRefreshIntervalMinutes = (

@@ -8,7 +8,13 @@ import {
   validateProviderFetchIdentity,
   withIdentityCenterMethod,
 } from "./identity-center-authorization";
+import { readProfileTags } from "./configuration";
 import type { IniSection, ParsedIni } from "./ini";
+import {
+  canonicalProviderSourceKinds,
+  SELECTABLE_PROVIDER_SOURCE_KINDS,
+  type SelectableProviderSourceKind,
+} from "./provider-integration";
 import { invalidS3KeyVariable } from "./s3-key-template";
 import {
   isCommercialAwsRegion,
@@ -59,11 +65,35 @@ export const derivedS3Problem = (
       }
     : { sessionName, problem: declaration.problem };
 
+export const SESSION_INI_KEYS = {
+  sources: "sws_sources",
+  tags: "sws_tags",
+} as const;
+
+export type DerivedSourcesDeclaration =
+  | { kind: "none" }
+  | { kind: "declared"; sources: SelectableProviderSourceKind[] }
+  | { kind: "invalid"; problem: "sources-empty" | "sources-s3-without-url" }
+  | { kind: "invalid"; problem: "sources-unknown"; token: string };
+
+export type DerivedTagsDeclaration =
+  | { kind: "none" }
+  | { kind: "declared"; tags: string[]; invalid: string[]; overflow: boolean };
+
 export interface DerivedIdentityCenterConnection {
   deployment: AwsCredentialDeployment;
   sessionName: string;
   s3: DerivedS3Declaration;
+  sources: DerivedSourcesDeclaration;
+  tags: DerivedTagsDeclaration;
 }
+
+export type DerivedSessionProblem =
+  | DerivedS3Problem
+  | { sessionName: string; problem: "sources-empty" | "sources-s3-without-url" }
+  | { sessionName: string; problem: "sources-unknown"; token: string }
+  | { sessionName: string; problem: "tags-invalid"; token: string }
+  | { sessionName: string; problem: "tags-overflow" };
 
 const text = (values: Readonly<Record<string, string>>, key: string): string =>
   values[key] ?? "";
@@ -126,6 +156,54 @@ const s3DeclarationOf = (
   };
 };
 
+const clip40 = (text: string): string => {
+  const points = [...text];
+  return points.length > 40 ? points.slice(0, 39).join("") + "…" : text;
+};
+
+const sourcesDeclarationOf = (
+  section: IniSection,
+  s3: DerivedS3Declaration,
+): DerivedSourcesDeclaration => {
+  const value = section.values[SESSION_INI_KEYS.sources];
+  if (value === undefined) {
+    return { kind: "none" };
+  }
+  const elements = value
+    .split(",")
+    .map((element) => element.trim().toLowerCase())
+    .filter((element) => element !== "");
+  if (elements.length === 0) {
+    return { kind: "invalid", problem: "sources-empty" };
+  }
+  const unknown = elements.find(
+    (element) =>
+      !(SELECTABLE_PROVIDER_SOURCE_KINDS as readonly string[]).includes(
+        element,
+      ),
+  );
+  if (unknown !== undefined) {
+    return {
+      kind: "invalid",
+      problem: "sources-unknown",
+      token: clip40(unknown),
+    };
+  }
+  const sources = canonicalProviderSourceKinds(elements);
+  if (sources.includes("s3") && s3.kind === "none") {
+    return { kind: "invalid", problem: "sources-s3-without-url" };
+  }
+  return { kind: "declared", sources };
+};
+
+const tagsDeclarationOf = (section: IniSection): DerivedTagsDeclaration => {
+  const value = section.values[SESSION_INI_KEYS.tags];
+  if (value === undefined) {
+    return { kind: "none" };
+  }
+  return { kind: "declared", ...readProfileTags(value) };
+};
+
 export const identityCenterConnectionsOfIni = (
   parsed: ParsedIni,
 ): DerivedIdentityCenterConnection[] => {
@@ -145,16 +223,80 @@ export const identityCenterConnectionsOfIni = (
     ) {
       continue;
     }
+    const s3 = s3DeclarationOf(parsed, section);
     found.push({
       deployment: withIdentityCenterMethod(
         deployment,
         defaultIdentityCenterMethod(deployment.startUrl),
       ),
       sessionName: section.name,
-      s3: s3DeclarationOf(parsed, section),
+      s3,
+      sources: sourcesDeclarationOf(section, s3),
+      tags: tagsDeclarationOf(section),
     });
   }
   return found;
+};
+
+export const sessionSourceKinds = (
+  connection: DerivedIdentityCenterConnection,
+): SelectableProviderSourceKind[] | null => {
+  const { sources, s3 } = connection;
+  if (sources.kind === "invalid") {
+    return null;
+  }
+  if (sources.kind === "declared") {
+    return sources.sources;
+  }
+  return s3.kind === "none" ? ["identity-center"] : ["identity-center", "s3"];
+};
+
+export const sessionUsable = (
+  connection: DerivedIdentityCenterConnection,
+): boolean => {
+  const kinds = sessionSourceKinds(connection);
+  return (
+    kinds !== null &&
+    (!kinds.includes("s3") || connection.s3.kind === "declared")
+  );
+};
+
+export const sessionDeclaresProvider = (
+  connection: DerivedIdentityCenterConnection,
+): boolean =>
+  connection.sources.kind !== "none" ||
+  connection.s3.kind !== "none" ||
+  connection.tags.kind !== "none";
+
+export const sessionProblems = (
+  connection: DerivedIdentityCenterConnection,
+): DerivedSessionProblem[] => {
+  const { sessionName, s3, sources, tags } = connection;
+  const problems: DerivedSessionProblem[] = [];
+  if (s3.kind === "invalid") {
+    problems.push(derivedS3Problem(sessionName, s3));
+  }
+  if (sources.kind === "invalid") {
+    problems.push(
+      sources.problem === "sources-unknown"
+        ? { sessionName, problem: sources.problem, token: sources.token }
+        : { sessionName, problem: sources.problem },
+    );
+  }
+  if (tags.kind === "declared") {
+    const [firstInvalid] = tags.invalid;
+    if (firstInvalid !== undefined) {
+      problems.push({
+        sessionName,
+        problem: "tags-invalid",
+        token: clip40(firstInvalid),
+      });
+    }
+    if (tags.overflow) {
+      problems.push({ sessionName, problem: "tags-overflow" });
+    }
+  }
+  return problems;
 };
 
 export interface DerivedPermissionSetChoice {

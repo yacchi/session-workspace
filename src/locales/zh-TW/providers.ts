@@ -81,6 +81,11 @@ export const providersCopyZhTW: ProvidersCopy = {
     "要從此連線取得的內容。兩者都選擇時，指令碼會從此 Provider 收到兩個資料來源。",
   providerSourcesRequired: "請至少選擇一個資料來源。",
   providerSourcesNone: "無",
+  providerTags: "標籤",
+  providerTagsHelp:
+    "以逗號分隔。來自此 Provider 的每個設定檔都會取得這些標籤。它們的作用由「標籤」區段中的規則決定。",
+  providerTagsTooMany: (max: number) =>
+    `一個 Provider 最多只能有 ${max} 個標籤。`,
   editorAddTitle: "新增 Provider",
   detailsTitle: "Provider 詳細資料",
   detailsSettingsTitle: "設定",
@@ -187,14 +192,6 @@ export const providersCopyZhTW: ProvidersCopy = {
       session: string;
     }) =>
       `${provider}：未寫入連線方式。從 [sso-session ${session}] 新增的 Provider 會以預設方式開始。`,
-    "identity-center-source-off": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}：從 [sso-session ${session}] 新增的 Provider 也會讀取 Identity Center API。`,
     "name-not-kept": ({
       provider,
       session,
@@ -215,6 +212,18 @@ export const providersCopyZhTW: ProvidersCopy = {
   },
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url 中的 ${token} 不是可用的變數（{sso_user_name}、{sso_email}、{sso_attr:<鍵>}）。`,
+  iniSourcesProblem: (session: string, problem: string) =>
+    `[sso-session ${session}]：${problem} 修正之前，不會使用 sws_sources。`,
+  iniSourcesProblemNames: {
+    "sources-empty": "sws_sources 是空的。",
+    "sources-s3-without-url": "sws_sources 含有 s3，但缺少 sws_s3_url。",
+  },
+  iniSourcesUnknown: (token: string) =>
+    `sws_sources 中的 ${token} 不是 identity-center 或 s3。`,
+  iniTagsInvalid: (session: string, token: string) =>
+    `[sso-session ${session}]：sws_tags 中的 ${token} 不是有效的標籤（只能包含小寫英文字母、數字，以及「.」「_」「-」，最多 32 個字元），已忽略。`,
+  iniTagsOverflow: (session: string, max: number) =>
+    `[sso-session ${session}]：sws_tags 中的標籤超過 ${max} 個，其餘已忽略。`,
   iniS3Declared: (session: string) =>
     `由手動設定中的 [sso-session ${session}] 設定。請在該處變更。`,
   pendingState: "等待連線",
@@ -222,6 +231,8 @@ export const providersCopyZhTW: ProvidersCopy = {
     `來自手動設定中的 [sso-session ${session}]。`,
   pendingHelp:
     "按下「連線」會要求存取其 IAM Identity Center 與 S3 儲存貯體，然後登入。在您允許之前，不會儲存或取得任何內容。",
+  pendingHelpIdentityCenter:
+    "按下「連線」會要求存取其 IAM Identity Center，然後登入。在您允許之前，不會儲存或取得任何內容。",
   settingsImportTitle: "手動設定中的標籤規則與設定",
   settingsImportIntro:
     "手動設定中的標籤規則或設定與您的不同。在您匯入之前，不會有任何變更。",

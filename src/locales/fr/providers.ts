@@ -87,6 +87,11 @@ export const providersCopyFr: ProvidersCopy = {
   providerSourcesRequired:
     "Choisissez au moins une source de données. Sans source, ce Provider ne récupère rien.",
   providerSourcesNone: "Aucune",
+  providerTags: "Étiquettes",
+  providerTagsHelp:
+    "Séparées par des virgules. Chaque profil de ce Provider reçoit ces étiquettes. Les règles de la section Étiquettes décident de leur effet.",
+  providerTagsTooMany: (max: number) =>
+    `Un Provider peut avoir au maximum ${max} étiquettes.`,
   editorAddTitle: "Ajouter un Provider",
   detailsTitle: "Détails du Provider",
   detailsSettingsTitle: "Paramètres",
@@ -200,14 +205,6 @@ export const providersCopyFr: ProvidersCopy = {
       session: string;
     }) =>
       `${provider} : la méthode de connexion n'est pas écrite. Un Provider ajouté depuis [sso-session ${session}] démarre avec la méthode par défaut.`,
-    "identity-center-source-off": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider} : un Provider ajouté depuis [sso-session ${session}] lit aussi l'API IAM Identity Center.`,
     "name-not-kept": ({
       provider,
       session,
@@ -231,6 +228,19 @@ export const providersCopyFr: ProvidersCopy = {
   },
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url contient ${token}, qui n'est pas l'une des variables {sso_user_name}, {sso_email} et {sso_attr:<clé>}.`,
+  iniSourcesProblem: (session: string, problem: string) =>
+    `[sso-session ${session}] : ${problem} sws_sources n'est pas utilisé tant que ce n'est pas corrigé.`,
+  iniSourcesProblemNames: {
+    "sources-empty": "sws_sources est vide.",
+    "sources-s3-without-url":
+      "sws_sources contient s3, mais sws_s3_url est absent.",
+  },
+  iniSourcesUnknown: (token: string) =>
+    `sws_sources contient ${token}, qui n'est ni identity-center ni s3.`,
+  iniTagsInvalid: (session: string, token: string) =>
+    `[sso-session ${session}] : sws_tags contient ${token}, qui n'est pas une étiquette (lettres minuscules, chiffres, « . », « _ » et « - », jusqu'à 32 caractères). Il est ignoré.`,
+  iniTagsOverflow: (session: string, max: number) =>
+    `[sso-session ${session}] : sws_tags contient plus de ${max} étiquettes. Les autres sont ignorées.`,
   iniS3Declared: (session: string) =>
     `Défini par [sso-session ${session}] dans la configuration manuelle. Modifiez-le là-bas.`,
   pendingState: "En attente de connexion",
@@ -238,6 +248,8 @@ export const providersCopyFr: ProvidersCopy = {
     `Depuis [sso-session ${session}] dans la configuration manuelle.`,
   pendingHelp:
     "Connecter demande l'accès à son IAM Identity Center et à son compartiment S3, puis vous connecte. Rien n'est enregistré ni récupéré tant que vous n'avez pas donné votre accord.",
+  pendingHelpIdentityCenter:
+    "Connecter demande l'accès à son IAM Identity Center, puis vous connecte. Rien n'est enregistré ni récupéré tant que vous n'avez pas donné votre accord.",
   settingsImportTitle:
     "Règles de tags et paramètres de la configuration manuelle",
   settingsImportIntro:

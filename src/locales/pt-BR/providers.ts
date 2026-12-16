@@ -86,6 +86,11 @@ export const providersCopyPtBR: ProvidersCopy = {
   providerSourcesRequired:
     "Escolha pelo menos uma fonte de dados. Sem nenhuma, este provider não busca nada.",
   providerSourcesNone: "Nenhuma",
+  providerTags: "Tags",
+  providerTagsHelp:
+    "Separadas por vírgula. Todos os perfis deste provider recebem estas tags. As regras da seção Tags decidem o que elas fazem.",
+  providerTagsTooMany: (max: number) =>
+    `Um provider pode ter no máximo ${max} tags.`,
   editorAddTitle: "Adicionar um provider",
   detailsTitle: "Detalhes do provider",
   detailsSettingsTitle: "Configurações",
@@ -199,14 +204,6 @@ export const providersCopyPtBR: ProvidersCopy = {
       session: string;
     }) =>
       `${provider}: o método de conexão não é escrito. Um provider adicionado a partir de [sso-session ${session}] começa com o método padrão.`,
-    "identity-center-source-off": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: um provider adicionado a partir de [sso-session ${session}] também lê a API do Identity Center.`,
     "name-not-kept": ({
       provider,
       session,
@@ -229,6 +226,18 @@ export const providersCopyPtBR: ProvidersCopy = {
   },
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url contém ${token}, que não é uma das variáveis {sso_user_name}, {sso_email} e {sso_attr:<chave>}.`,
+  iniSourcesProblem: (session: string, problem: string) =>
+    `[sso-session ${session}]: ${problem} sws_sources não é usado até que isso seja corrigido.`,
+  iniSourcesProblemNames: {
+    "sources-empty": "sws_sources está vazio.",
+    "sources-s3-without-url": "sws_sources tem s3, mas não há sws_s3_url.",
+  },
+  iniSourcesUnknown: (token: string) =>
+    `sws_sources contém ${token}, que não é identity-center nem s3.`,
+  iniTagsInvalid: (session: string, token: string) =>
+    `[sso-session ${session}]: sws_tags contém ${token}, que não é uma tag (letras minúsculas, dígitos, '.', '_' e '-', até 32 caracteres). É ignorado.`,
+  iniTagsOverflow: (session: string, max: number) =>
+    `[sso-session ${session}]: sws_tags tem mais de ${max} tags. As demais são ignoradas.`,
   iniS3Declared: (session: string) =>
     `Definido por [sso-session ${session}] na configuração manual. Altere-o ali.`,
   pendingState: "Aguardando conexão",
@@ -236,6 +245,8 @@ export const providersCopyPtBR: ProvidersCopy = {
     `De [sso-session ${session}] na configuração manual.`,
   pendingHelp:
     "Conectar pede acesso ao IAM Identity Center e ao bucket do S3 deste provider e depois faz login. Nada é salvo nem buscado até você permitir.",
+  pendingHelpIdentityCenter:
+    "Conectar pede acesso ao IAM Identity Center deste provider e depois faz login. Nada é salvo nem buscado até você permitir.",
   settingsImportTitle: "Regras de tags e configurações na configuração manual",
   settingsImportIntro:
     "A configuração manual tem regras de tags ou configurações diferentes das suas. Nada muda até você importá-las.",

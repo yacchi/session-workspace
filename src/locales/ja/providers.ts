@@ -84,6 +84,11 @@ export const providersCopyJa: ProvidersCopy = {
     "この Provider から読み込むものを選びます。両方を選ぶと、スクリプトには 2 件の Source が渡されます。",
   providerSourcesRequired: "データソースを 1 つ以上選んでください。",
   providerSourcesNone: "なし",
+  providerTags: "タグ",
+  providerTagsHelp:
+    "カンマ区切りで入力します。この Provider から来るすべての Profile に、これらのタグが付きます。どう扱われるかは「タグ」の規則で決まります。",
+  providerTagsTooMany: (max: number) =>
+    `Provider に付けられるタグは ${max} 件までです。`,
   editorAddTitle: "Provider の追加",
   detailsTitle: "Provider の詳細",
   detailsSettingsTitle: "設定",
@@ -197,14 +202,6 @@ export const providersCopyJa: ProvidersCopy = {
       session: string;
     }) =>
       `${provider}: 「接続の方式」は書いていません。[sso-session ${session}] から追加した Provider は既定の方式で始まります。`,
-    "identity-center-source-off": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: [sso-session ${session}] から追加した Provider は、Identity Center API も読み込みます。`,
     "name-not-kept": ({
       provider,
       session,
@@ -228,6 +225,19 @@ export const providersCopyJa: ProvidersCopy = {
   },
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url の ${token} は使える変数ではありません。使えるのは {sso_user_name}・{sso_email}・{sso_attr:<キー>} です。`,
+  iniSourcesProblem: (session: string, problem: string) =>
+    `[sso-session ${session}]: ${problem} 直すまで、sws_sources は使われません。`,
+  iniSourcesProblemNames: {
+    "sources-empty": "sws_sources が空です。",
+    "sources-s3-without-url":
+      "sws_sources に s3 がありますが、sws_s3_url がありません。",
+  },
+  iniSourcesUnknown: (token: string) =>
+    `sws_sources の ${token} は identity-center でも s3 でもありません。`,
+  iniTagsInvalid: (session: string, token: string) =>
+    `[sso-session ${session}]: sws_tags の ${token} はタグ名になっていません。タグ名には小文字の英数字と . _ - だけを使い、32 文字以内にします。この値は無視されます。`,
+  iniTagsOverflow: (session: string, max: number) =>
+    `[sso-session ${session}]: sws_tags のタグが ${max} 件を超えています。超えた分は無視されます。`,
   iniS3Declared: (session: string) =>
     `手動設定の [sso-session ${session}] で設定されています。変更は手動設定で行ってください。`,
   pendingState: "接続待ち",
@@ -235,6 +245,8 @@ export const providersCopyJa: ProvidersCopy = {
     `手動設定の [sso-session ${session}] から追加。`,
   pendingHelp:
     "Connect を押すと、IAM Identity Center と S3 バケットへのアクセス許可を求めてからサインインします。許可するまでは何も保存・取得しません。",
+  pendingHelpIdentityCenter:
+    "Connect を押すと、IAM Identity Center へのアクセス許可を求めてからサインインします。許可するまでは何も保存・取得しません。",
   settingsImportTitle: "手動設定のタグ規則と設定",
   settingsImportIntro:
     "手動設定に、いまの設定と異なるタグ規則や設定があります。「Import」を押すまで何も変わりません。",

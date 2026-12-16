@@ -35,30 +35,59 @@ In the extension's provider settings, choose **IAM Identity Center** as the **Ki
 - **S3 URL (s3://bucket/key)**: used only with **S3 object**. The object containing the role-profile configuration, as `s3://<bucket>/<key>` or `https://<bucket>.s3.<region>.amazonaws.com/<key>`.
 - **Bucket region**: used only with **S3 object**. The region the bucket is in. It starts as the sso-session's `sso_region`. With the `https://` form, the region in the URL is used. If you save with the wrong region, the extension tells you where the bucket is and does not save. A region that cannot be confirmed is not saved either.
 - **Profile to read as**: used only with **S3 object**. The name of a `[profile …]` in the manual configuration; the object is read as that profile. A role that is not a permission set is reachable through the chain that profile describes. With **S3 object** chosen it is required, unless an older setting already names an account and role directly; picking a profile replaces that setting.
+- **Tags**: tags given to every profile from this provider (comma-separated, same rules as in [Tags](#tags)). Not available for AWS projects. Locked when the provider's sso-session declares `sws_tags`.
 
 In the provider's details the start URL is a link; it opens the AWS access portal in a new tab.
 
-### Declaring the S3 source in the manual configuration
+### Declaring a provider in the manual configuration
 
-An `[sso-session …]` in the manual configuration may carry three keys, so you can share a provider as text:
+An `[sso-session …]` in the manual configuration may carry these keys, so you can share a provider as text:
 
+- `sws_sources`: the data sources the provider reads, comma-separated: `identity-center`, `s3`, or both. Case and spaces around items do not matter; repeats count once.
+- `sws_tags`: tags given to every profile from this provider, comma-separated, same rules as in [Tags](#tags). Present but empty means no tags.
 - `sws_s3_url`: `s3://<bucket>/<key>` or `https://<bucket>.s3.<region>.amazonaws.com/<key>`.
 - `sws_s3_region`: the bucket region. The region in the `https://` URL is used first, then `sws_s3_region`, then the session's `sso_region`.
 - `sws_s3_profile`: the name of a `[profile …]` the object is read as. Required; same meaning as **Profile to read as**.
 
+When `sws_sources` is absent, `identity-center` is read, and `s3` too when any `sws_s3_` key is present.
+
+These warnings are shown in the manual configuration. The provider's data sources stay as they are:
+
+- `sws_sources` is empty.
+- `sws_sources` holds an unknown value. The value is named, clipped to 40 characters.
+- `s3` is chosen without `sws_s3_url`.
+- `sws_tags` holds a tag that is not valid. The first one is named.
+- `sws_tags` holds more than 16 tags.
+
+With `sws_sources = s3` and a broken `sws_s3_*` key, the S3 problem is shown, not the `sws_sources` one.
+
 Any other key starting with `sws_s3_`, an unusable URL, an unknown variable or an unclosed `{` in the S3 key, a region that is not a commercial AWS region, a missing profile, or a profile that cannot be resolved makes the session show a problem instead of a provider.
 
-Such a session is listed under Providers as **Waiting to connect**. Nothing is saved, requested or fetched for it until you press **Connect** on that row. Connect asks for the IAM Identity Center hosts and the S3 object's host in one dialog, then saves the provider and signs in. If the sign-in is cancelled, fails or gets no answer in time, the provider is not kept and the row waits to connect again. Nothing is sent before the dialog is answered. If you decline, nothing is saved.
+A session that declares any key from this section (`sws_sources`, `sws_tags` or `sws_s3_*`) is listed under Providers as **Waiting to connect**, when its sources are usable. This includes a session that only declares `sws_tags`. It is no longer offered in the editor's sso-session list. Nothing is saved, requested or fetched for it until you press **Connect** on that row. Connect asks for the IAM Identity Center hosts in one dialog, and also for the S3 object's host when the provider reads S3. A row that reads only IAM Identity Center asks only for the IAM Identity Center hosts. It then saves the provider and signs in. If the sign-in is cancelled, fails or gets no answer in time, the provider is not kept and the row waits to connect again. Nothing is sent before the dialog is answered. If you decline, nothing is saved.
 
 The waiting row is not stored: it goes away when its `[sso-session …]` section is removed from the manual configuration. Once connected, the provider follows the manual configuration like any provider added from an sso-session.
+
+A provider with a Tags value declared in the manual configuration shows its Tags field locked, with the declared tags. `sws_tags` present but empty removes the tags set in the editor; when `sws_tags` is absent, the tags set in the editor are kept.
 
 ```ini
 [sso-session example]
 sso_start_url = https://example.awsapps.com/start
 sso_region = us-east-1
+sws_sources = identity-center, s3
 sws_s3_url = s3://example-config-bucket/users/{sso_attr:localpart}/roles.ini
 sws_s3_region = us-east-1
 sws_s3_profile = default
+sws_tags = prod, shared
+```
+
+A provider that reads only IAM Identity Center with a tag:
+
+```ini
+[sso-session dev]
+sso_start_url = https://example.awsapps.com/start
+sso_region = us-east-1
+sws_sources = identity-center
+sws_tags = dev
 ```
 
 #### Variables in the S3 key
@@ -73,14 +102,13 @@ In all three cases the key is not used partly filled, nothing is fetched, and th
 
 #### Copying providers as INI
 
-**Copy as INI** in a provider's details writes that provider as an `[sso-session …]` with the keys above. **Copy all as INI** in the manual configuration writes providers, tag rules and settings together (see [Tags](#tags)). Pasting applies nothing by itself.
+**Copy as INI** in a provider's details writes that provider as an `[sso-session …]` with the keys above. The copy writes `sws_sources = s3` only for a provider that reads S3 alone, and writes `sws_tags` when the provider has tags, joined with `,`. **Copy all as INI** in the manual configuration writes providers, tag rules and settings together (see [Tags](#tags)). Pasting applies nothing by itself.
 
 INI cannot carry:
 
 - providers that are not IAM Identity Center (local service, AWS projects);
 - a profile, when the provider reads as an account and role directly (the pasted session then reports a missing profile);
 - a connection method other than the default for the start URL;
-- the Identity Center API source when it is off;
 - a name that had to change to be a valid section name;
 - ids and the on/off state.
 
@@ -194,6 +222,7 @@ Tags classify profiles. A tag does nothing by itself: the rules in the settings 
 
 - Put them in a profile's `sws_tags`, comma-separated. Each tag is trimmed and lowercased, and must then be 1 to 32 lowercase letters, digits, `.`, `_` and `-`, starting with a letter or digit. A tag that is not valid is dropped with a warning, and the profile stays usable. Repeats count once, and at most 16 are kept.
 - In the script, `arw.tag(tag, match)` adds a tag to each profile that `match` selects: an exact profile name, a RegExp tested on the name, or a function of the profile. Unlike `assign({ sws_tags })`, it keeps the tags that other lines set. A tag name that is not valid is reported as an error.
+- A provider's tags (the Tags field of the provider, or `sws_tags` in its `[sso-session …]`) are added to every profile that comes from it, before the script's first stage: IAM Identity Center accounts and roles and INI profiles alike. A tag the profile already has is not added twice. A script sees them as `source.tags`. Provider tags are available for IAM Identity Center and local service providers, not for AWS projects providers.
 
 ### Tag rules
 

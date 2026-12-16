@@ -1,17 +1,18 @@
 import type { IniSection, ParsedIni } from "./ini";
 import { formatIni, isEmittableIniName, isEmittableIniValue } from "./ini";
 import { formatS3Uri, S3_SOURCE_INI_KEYS } from "./s3-configuration";
+import { SESSION_INI_KEYS } from "./identity-center-from-config";
 import {
   defaultIdentityCenterMethod,
   identityCenterMethodOf,
 } from "./identity-center-authorization";
 import type { ProviderEntry } from "./provider-integration";
+import { providerEntryTags } from "./provider-integration";
 
 export type IniExportOmissionKind =
   | "not-identity-center"
   | "s3-profile-missing"
   | "method-not-default"
-  | "identity-center-source-off"
   | "name-not-kept";
 
 export interface IniExportOmission {
@@ -76,6 +77,9 @@ const sectionFor = (
   if (scopes !== null) {
     values.sso_registration_scopes = scopes;
   }
+  if (entry.sources.length === 1 && entry.sources[0] === "s3") {
+    values[SESSION_INI_KEYS.sources] = "s3";
+  }
   if (entry.sources.includes("s3")) {
     values[S3_SOURCE_INI_KEYS.url] = formatS3Uri(entry);
     values[S3_SOURCE_INI_KEYS.region] = entry.region;
@@ -89,12 +93,9 @@ const sectionFor = (
       });
     }
   }
-  if (!entry.sources.includes("identity-center")) {
-    omissions.push({
-      kind: "identity-center-source-off",
-      providerName: entry.name,
-      sessionName,
-    });
+  const tags = providerEntryTags(entry);
+  if (tags.length > 0) {
+    values[SESSION_INI_KEYS.tags] = tags.join(",");
   }
   if (
     identityCenterMethodOf(entry.awsDeployment) !==

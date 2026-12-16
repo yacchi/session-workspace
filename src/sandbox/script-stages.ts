@@ -66,22 +66,43 @@ export type SourceParser = (
 const profileNameOf = (text: string): string =>
   text.replace(/[^A-Za-z0-9._@/+=-]+/g, "-");
 
+const withProviderTags = (
+  values: Record<string, string>,
+  tags: readonly string[],
+): Record<string, string> => {
+  if (tags.length === 0) return values;
+  const own = values.sws_tags;
+  if (own !== undefined && typeof own !== "string") return values;
+  const have = readProfileTags(own).tags;
+  const missing = tags.filter((tag) => !have.includes(tag));
+  if (missing.length === 0) return values;
+  const merged =
+    own === undefined || own.trim() === ""
+      ? missing.join(",")
+      : `${own},${missing.join(",")}`;
+  return { ...values, sws_tags: merged };
+};
+
 export const profilesFromSources = (
   sources: readonly ScriptSource[],
   parseSource: SourceParser | null = null,
 ): ScriptProfileEntry[] => {
   const collected: ScriptProfileEntry[] = [];
   for (const source of sources) {
+    const tags = source.tags ?? [];
     if (source.kind === "identity-center") {
       for (const account of source.assignments)
         for (const permissionSet of account.roles)
           collected.push({
             name: profileNameOf(`${account.accountName}-${permissionSet}`),
-            values: {
-              sso_account_id: account.accountId,
-              sso_role_name: permissionSet,
-              aws_account_name: account.accountName,
-            },
+            values: withProviderTags(
+              {
+                sso_account_id: account.accountId,
+                sso_role_name: permissionSet,
+                aws_account_name: account.accountName,
+              },
+              tags,
+            ),
             source: source.providerId,
           });
       continue;
@@ -97,13 +118,16 @@ export const profilesFromSources = (
             : project.accountId;
         collected.push({
           name,
-          values: {
-            aws_account_id: project.accountId,
-            role_name: parsed.roleName,
-            ...(project.accountName !== ""
-              ? { aws_account_name: project.accountName }
-              : {}),
-          },
+          values: withProviderTags(
+            {
+              aws_account_id: project.accountId,
+              role_name: parsed.roleName,
+              ...(project.accountName !== ""
+                ? { aws_account_name: project.accountName }
+                : {}),
+            },
+            tags,
+          ),
           source: source.providerId,
         });
       }
@@ -111,7 +135,20 @@ export const profilesFromSources = (
     }
     const read = source.profiles ?? parseSource?.(source) ?? [];
     for (const profile of read)
-      collected.push({ ...profile, source: source.providerId });
+      if (
+        tags.length > 0 &&
+        typeof profile === "object" &&
+        profile !== null &&
+        typeof profile.values === "object" &&
+        profile.values !== null &&
+        !Array.isArray(profile.values)
+      )
+        collected.push({
+          ...profile,
+          values: withProviderTags(profile.values, tags),
+          source: source.providerId,
+        });
+      else collected.push({ ...profile, source: source.providerId });
   }
   return collected;
 };

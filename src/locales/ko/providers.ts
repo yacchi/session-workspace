@@ -85,6 +85,11 @@ export const providersCopyKo: ProvidersCopy = {
     "이 연결에서 가져올 항목입니다. 둘 다 선택하면 스크립트는 이 Provider에서 데이터 소스 두 개를 받습니다.",
   providerSourcesRequired: "데이터 소스를 하나 이상 선택하세요.",
   providerSourcesNone: "없음",
+  providerTags: "태그",
+  providerTagsHelp:
+    "쉼표로 구분합니다. 이 Provider에서 가져온 모든 프로필에 이 태그가 붙습니다. 태그로 무엇을 할지는 ‘태그’ 섹션의 규칙이 정합니다.",
+  providerTagsTooMany: (max: number) =>
+    `Provider에는 태그를 최대 ${max}개까지 지정할 수 있습니다.`,
   editorAddTitle: "Provider 추가",
   detailsTitle: "Provider 세부 정보",
   detailsSettingsTitle: "설정",
@@ -198,14 +203,6 @@ export const providersCopyKo: ProvidersCopy = {
       session: string;
     }) =>
       `${provider}: 연결 방식은 쓰지 않았습니다. [sso-session ${session}]에서 추가한 Provider는 기본 방식으로 시작합니다.`,
-    "identity-center-source-off": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: [sso-session ${session}]에서 추가한 Provider는 IAM Identity Center API도 읽습니다.`,
     "name-not-kept": ({
       provider,
       session,
@@ -227,6 +224,19 @@ export const providersCopyKo: ProvidersCopy = {
   },
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url의 ${token}은(는) 사용할 수 있는 변수({sso_user_name}, {sso_email}, {sso_attr:<키>})가 아닙니다.`,
+  iniSourcesProblem: (session: string, problem: string) =>
+    `[sso-session ${session}]: ${problem} 이 문제를 고치기 전에는 sws_sources를 사용하지 않습니다.`,
+  iniSourcesProblemNames: {
+    "sources-empty": "sws_sources가 비어 있습니다.",
+    "sources-s3-without-url":
+      "sws_sources에 s3가 있지만 sws_s3_url이 없습니다.",
+  },
+  iniSourcesUnknown: (token: string) =>
+    `sws_sources의 ${token}은(는) identity-center나 s3가 아닙니다.`,
+  iniTagsInvalid: (session: string, token: string) =>
+    `[sso-session ${session}]: sws_tags의 ${token}은(는) 태그로 쓸 수 없습니다(소문자, 숫자, 마침표(.), 밑줄(_), 하이픈(-)만 사용해 최대 32자). 이 값은 무시합니다.`,
+  iniTagsOverflow: (session: string, max: number) =>
+    `[sso-session ${session}]: sws_tags에 태그가 ${max}개보다 많습니다. 나머지는 무시합니다.`,
   iniS3Declared: (session: string) =>
     `수동 설정의 [sso-session ${session}]에서 지정했습니다. 변경은 거기서 하세요.`,
   pendingState: "연결 대기 중",
@@ -234,6 +244,8 @@ export const providersCopyKo: ProvidersCopy = {
     `수동 설정의 [sso-session ${session}]에서 가져왔습니다.`,
   pendingHelp:
     "연결하면 IAM Identity Center와 S3 버킷에 대한 접근 권한을 요청한 뒤 로그인합니다. 허용하기 전에는 아무것도 저장하거나 가져오지 않습니다.",
+  pendingHelpIdentityCenter:
+    "연결하면 IAM Identity Center에 대한 접근 권한을 요청한 뒤 로그인합니다. 허용하기 전에는 아무것도 저장하거나 가져오지 않습니다.",
   settingsImportTitle: "수동 설정의 태그 규칙과 설정",
   settingsImportIntro:
     "수동 설정에 현재와 다른 태그 규칙 또는 설정이 있습니다. 가져오기 전에는 아무것도 바뀌지 않습니다.",

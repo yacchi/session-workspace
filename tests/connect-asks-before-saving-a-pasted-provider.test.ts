@@ -25,6 +25,8 @@ const connection: DerivedIdentityCenterConnection = {
       profileName: "default",
     },
   },
+  sources: { kind: "none" },
+  tags: { kind: "none" },
 };
 
 const existing: ProviderEntry = {

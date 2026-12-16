@@ -103,12 +103,14 @@ export const readScriptCacheStatus = async (
   };
 };
 
-export const sourceFor = (input: {
+interface SourceInput {
   providerId: string;
   sourceIdentity?: ProviderSourceIdentity;
   revision: string;
   text: string;
-}): ScriptSource => {
+}
+
+const buildSource = (input: SourceInput): ScriptSource => {
   const providerName = input.sourceIdentity?.providerName ?? input.providerId;
   const base = {
     providerId: input.providerId,
@@ -178,6 +180,18 @@ export const sourceFor = (input: {
   }
 };
 
+const withTags = (
+  source: ScriptSource,
+  tags: readonly string[] | undefined,
+): ScriptSource =>
+  tags === undefined || tags.length === 0 || source.kind === "manual"
+    ? source
+    : { ...source, tags: [...tags] };
+
+export const sourceFor = (
+  input: SourceInput & { tags?: readonly string[] },
+): ScriptSource => withTags(buildSource(input), input.tags);
+
 const withExpectations = (
   rawIni: string,
   expectationFailures: string[] | null | undefined,
@@ -197,6 +211,16 @@ const safeJsonParse = (text: string): unknown => {
 const sourceRefOf = (source: ScriptSource): string =>
   `${source.providerId}:${source.kind}`;
 
+const candidateRefKey = (
+  providerId: string,
+  identity: ProviderSourceIdentity | undefined,
+): string => `${providerId}:${identity?.kind ?? "manual"}`;
+
+const tagsByRef = (
+  refs: readonly ProviderSourceRef[],
+): Map<string, readonly string[] | undefined> =>
+  new Map(refs.map((ref) => [providerSourceRefKey(ref), ref.tags]));
+
 export class CachedSourceScript implements ProviderSourceScriptGateway {
   private readonly inFlight = new Map<
     string,
@@ -214,6 +238,7 @@ export class CachedSourceScript implements ProviderSourceScriptGateway {
   async run(
     candidates: readonly ConfigCandidate[],
   ): Promise<ProviderSourceScriptResult> {
+    const tags = tagsByRef(await this.inputs.providerSources());
     const fetched: ScriptSource[] = [];
     for (const candidate of candidates) {
       const sourceRevision = scriptSourceRevisionOf(candidate);
@@ -222,6 +247,9 @@ export class CachedSourceScript implements ProviderSourceScriptGateway {
         sourceIdentity: candidate.sourceIdentity,
         revision: sourceRevision,
         text: candidate.sourceText,
+        tags: tags.get(
+          candidateRefKey(candidate.providerId, candidate.sourceIdentity),
+        ),
       });
       const stored: StoredScriptSource = {
         schemaVersion: SCRIPT_CACHE_SCHEMA_VERSION,
@@ -288,6 +316,7 @@ export class CachedSourceScript implements ProviderSourceScriptGateway {
           sourceIdentity: entry.identity,
           revision: entry.sourceRevision,
           text: entry.sourceText,
+          tags: ref.tags,
         }),
       );
     }
@@ -340,7 +369,10 @@ export class CachedSourceScript implements ProviderSourceScriptGateway {
     );
     for (const source of fetched) bySource.set(sourceRefOf(source), source);
     return refs
-      .map((ref) => bySource.get(providerSourceRefKey(ref)))
+      .map((ref) => {
+        const source = bySource.get(providerSourceRefKey(ref));
+        return source && withTags(source, ref.tags);
+      })
       .filter((entry): entry is ScriptSource => Boolean(entry));
   }
 

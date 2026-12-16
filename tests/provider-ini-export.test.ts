@@ -182,14 +182,19 @@ describe("providerIniExport", () => {
       null,
     );
 
-    expect(s3Only.text).toContain("sws_s3_url");
-    expect(s3Only.omissions).toEqual([
-      {
-        kind: "identity-center-source-off",
-        providerName: "Example",
-        sessionName: "Example",
-      },
-    ]);
+    expect(s3Only.text).toBe(
+      [
+        "[sso-session Example]",
+        "sso_start_url = https://example.awsapps.com/start",
+        "sso_region = us-east-1",
+        "sws_sources = s3",
+        "sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini",
+        "sws_s3_region = ap-northeast-1",
+        "sws_s3_profile = config-reader",
+        "",
+      ].join("\n"),
+    );
+    expect(s3Only.omissions).toEqual([]);
     expect(identityCenterOnly.text).not.toContain("sws_s3_");
     expect(identityCenterOnly.text).toBe(
       [
@@ -294,8 +299,74 @@ describe("providerIniExport", () => {
 
     expect(result.omissions.map((o) => o.kind)).toEqual([
       "s3-profile-missing",
-      "identity-center-source-off",
       "name-not-kept",
     ]);
+  });
+
+  it("writes tags last, joined with commas in stored order", () => {
+    const result = providerIniExport(
+      [s3Entry({ tags: ["prod", "team-a"] })],
+      null,
+    );
+
+    expect(result.text).toBe(
+      [
+        "[sso-session Example]",
+        "sso_start_url = https://example.awsapps.com/start",
+        "sso_region = us-east-1",
+        "sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini",
+        "sws_s3_region = ap-northeast-1",
+        "sws_s3_profile = config-reader",
+        "sws_tags = prod,team-a",
+        "",
+      ].join("\n"),
+    );
+    expect(result.omissions).toEqual([]);
+  });
+
+  it("writes tags for an identity-center-only entry", () => {
+    const result = providerIniExport(
+      [s3Entry({ sources: ["identity-center"], tags: ["prod"] })],
+      null,
+    );
+
+    expect(result.text).toBe(
+      [
+        "[sso-session Example]",
+        "sso_start_url = https://example.awsapps.com/start",
+        "sso_region = us-east-1",
+        "sws_tags = prod",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("orders scopes, sources, S3 keys and tags as the frozen layout", () => {
+    const result = providerIniExport(
+      [
+        s3Entry({
+          name: "Corp renamed",
+          derivedFrom: "corp",
+          sources: ["s3"],
+          tags: ["prod"],
+        }),
+      ],
+      manualWithScopes,
+    );
+
+    expect(result.text).toBe(
+      [
+        "[sso-session corp]",
+        "sso_start_url = https://example.awsapps.com/start",
+        "sso_region = us-east-1",
+        "sso_registration_scopes = sso:account:access",
+        "sws_sources = s3",
+        "sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini",
+        "sws_s3_region = ap-northeast-1",
+        "sws_s3_profile = config-reader",
+        "sws_tags = prod",
+        "",
+      ].join("\n"),
+    );
   });
 });

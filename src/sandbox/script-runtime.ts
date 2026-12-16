@@ -70,6 +70,7 @@ const sealSource = (source: ScriptSource): ScriptSource => {
     providerId: source.providerId,
     providerName: source.providerName,
     revision: source.revision,
+    tags: Object.freeze([...(source.tags ?? [])]),
   };
   if (source.kind === "identity-center") {
     return Object.freeze({

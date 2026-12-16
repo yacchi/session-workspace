@@ -89,6 +89,11 @@ export const providersCopyDe: ProvidersCopy = {
   providerSourcesRequired:
     "Wählen Sie mindestens eine Datenquelle. Ohne Datenquelle ruft dieser Provider nichts ab.",
   providerSourcesNone: "Keine",
+  providerTags: "Tags",
+  providerTagsHelp:
+    "Durch Kommas getrennt. Jedes Profil dieses Providers erhält diese Tags. Was sie bewirken, legen die Regeln im Abschnitt „Tags“ fest.",
+  providerTagsTooMany: (max: number) =>
+    `Ein Provider kann höchstens ${max} Tags haben.`,
   editorAddTitle: "Provider hinzufügen",
   detailsTitle: "Provider-Details",
   detailsSettingsTitle: "Einstellungen",
@@ -202,14 +207,6 @@ export const providersCopyDe: ProvidersCopy = {
       session: string;
     }) =>
       `${provider}: Die Verbindungsmethode wird nicht geschrieben. Ein aus [sso-session ${session}] hinzugefügter Provider beginnt mit der Standardmethode.`,
-    "identity-center-source-off": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: Ein aus [sso-session ${session}] hinzugefügter Provider liest außerdem die Identity-Center-API.`,
     "name-not-kept": ({
       provider,
       session,
@@ -233,6 +230,19 @@ export const providersCopyDe: ProvidersCopy = {
   },
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url enthält ${token}; das ist keine der Variablen {sso_user_name}, {sso_email} und {sso_attr:<Schlüssel>}.`,
+  iniSourcesProblem: (session: string, problem: string) =>
+    `[sso-session ${session}]: ${problem} sws_sources wird erst verwendet, wenn dies behoben ist.`,
+  iniSourcesProblemNames: {
+    "sources-empty": "sws_sources ist leer.",
+    "sources-s3-without-url":
+      "sws_sources enthält s3, aber es gibt kein sws_s3_url.",
+  },
+  iniSourcesUnknown: (token: string) =>
+    `sws_sources enthält ${token}; das ist weder identity-center noch s3.`,
+  iniTagsInvalid: (session: string, token: string) =>
+    `[sso-session ${session}]: sws_tags enthält ${token}; das ist kein Tag-Name. Ein Tag-Name besteht aus Kleinbuchstaben, Ziffern sowie '.', '_' und '-', bis zu 32 Zeichen. Dieser Wert wird ignoriert.`,
+  iniTagsOverflow: (session: string, max: number) =>
+    `[sso-session ${session}]: sws_tags enthält mehr als ${max} Tags. Die übrigen werden ignoriert.`,
   iniS3Declared: (session: string) =>
     `Gesetzt durch [sso-session ${session}] in der manuellen Konfiguration. Ändern Sie es dort.`,
   pendingState: "Wartet auf Verbindung",
@@ -240,6 +250,8 @@ export const providersCopyDe: ProvidersCopy = {
     `Aus [sso-session ${session}] in der manuellen Konfiguration.`,
   pendingHelp:
     "„Verbinden“ fragt nach Zugriff auf das IAM Identity Center und den S3-Bucket dieses Providers und meldet Sie dann an. Bis Sie zustimmen, wird nichts gespeichert oder abgerufen.",
+  pendingHelpIdentityCenter:
+    "„Verbinden“ fragt nach Zugriff auf das IAM Identity Center dieses Providers und meldet Sie dann an. Bis Sie zustimmen, wird nichts gespeichert oder abgerufen.",
   settingsImportTitle:
     "Tag-Regeln und Einstellungen in der manuellen Konfiguration",
   settingsImportIntro:

@@ -4,7 +4,7 @@ import type {
   ProviderIntegrationSettings,
 } from "../domain/provider-integration";
 import { refreshDerivedProviders } from "../domain/derived-identity-center-providers";
-import { describeIniS3Problems } from "./ini-copy-view";
+import { describeIniSessionProblems } from "./ini-copy-view";
 import type { ProviderCopy } from "./provider-ui";
 
 export interface ManualProviderRefreshPorts {
@@ -45,7 +45,7 @@ export const createManualProviderRefresh = (
             refreshed.orphaned.length > 0
               ? text.providersOrphaned(String(refreshed.orphaned.length))
               : "",
-            describeIniS3Problems(text, refreshed.problems),
+            describeIniSessionProblems(text, refreshed.problems),
           ]
             .filter((part) => part !== "")
             .join(" ");

@@ -3,8 +3,13 @@ import { describe, expect, it } from "vitest";
 import type { AwsCredentialDeployment } from "../src/domain/identity-center-authorization";
 import {
   distinctIdentityCenterConnections,
+  type DerivedIdentityCenterConnection,
   identityCenterConnectionsOfIni,
   sameIdentityCenterConnection,
+  sessionDeclaresProvider,
+  sessionProblems,
+  sessionSourceKinds,
+  sessionUsable,
 } from "../src/domain/identity-center-from-config";
 import { parseIni } from "../src/domain/ini";
 
@@ -41,6 +46,8 @@ describe("reading an Identity Center connection out of a pasted .aws/config", ()
         },
         sessionName: "my-sso",
         s3: { kind: "none" },
+        sources: { kind: "none" },
+        tags: { kind: "none" },
       },
     ]);
   });
@@ -99,6 +106,8 @@ describe("reading an Identity Center connection out of a pasted .aws/config", ()
         },
         sessionName: "lonely",
         s3: { kind: "none" },
+        sources: { kind: "none" },
+        tags: { kind: "none" },
       },
     ]);
   });
@@ -621,5 +630,247 @@ describe("two start URLs that name one Identity Center", () => {
 
     const distinct = distinctIdentityCenterConnections(found);
     expect(distinct.map((entry) => entry.sessionName)).toEqual(["corp"]);
+  });
+});
+
+describe("sws_sources and sws_tags on an [sso-session]", () => {
+  const U = "sws_s3_url = s3://example-config-bucket/roles.ini";
+  const P = "sws_s3_profile = reader";
+
+  const session = (extra: string[], region = "us-east-1"): string =>
+    [
+      "[sso-session corp]",
+      "sso_start_url = https://example.awsapps.com/start",
+      `sso_region = ${region}`,
+      ...extra,
+      "",
+      "[profile reader]",
+      "sso_session = corp",
+      "sso_account_id = 210987654321",
+      "sso_role_name = ExampleReader",
+    ].join("\n");
+
+  const connectionOf = (
+    extra: string[],
+    region?: string,
+  ): DerivedIdentityCenterConnection => {
+    const [found] = connectionsOf(session(extra, region));
+    if (found === undefined) {
+      throw new Error("the session was not read");
+    }
+    return found;
+  };
+
+  describe("parsing", () => {
+    it.each([
+      ["no sws_sources", [], { kind: "none" }],
+      [
+        "sws_sources = identity-center",
+        ["sws_sources = identity-center"],
+        { kind: "declared", sources: ["identity-center"] },
+      ],
+      [
+        "a mixed-case list with spaces and a duplicate, in canonical order",
+        ["sws_sources =  S3 , identity-center ,s3", U, P],
+        { kind: "declared", sources: ["identity-center", "s3"] },
+      ],
+      [
+        "an upper-case key",
+        ["SWS_SOURCES = s3", U, P],
+        { kind: "declared", sources: ["s3"] },
+      ],
+      [
+        "an empty value",
+        ["sws_sources ="],
+        { kind: "invalid", problem: "sources-empty" },
+      ],
+      [
+        "only commas",
+        ["sws_sources = ,"],
+        { kind: "invalid", problem: "sources-empty" },
+      ],
+      [
+        "only commas and spaces",
+        ["sws_sources =  , "],
+        { kind: "invalid", problem: "sources-empty" },
+      ],
+      [
+        "an unknown kind, reported by the first unknown element",
+        ["sws_sources = s3, Bogus, other", U, P],
+        { kind: "invalid", problem: "sources-unknown", token: "bogus" },
+      ],
+      [
+        "an unknown kind longer than 40 characters, clipped",
+        ["sws_sources = " + "x".repeat(45)],
+        {
+          kind: "invalid",
+          problem: "sources-unknown",
+          token: "x".repeat(39) + "…",
+        },
+      ],
+      [
+        "an unknown kind of exactly 40 characters, kept whole",
+        ["sws_sources = " + "x".repeat(40)],
+        { kind: "invalid", problem: "sources-unknown", token: "x".repeat(40) },
+      ],
+      [
+        "s3 without an S3 URL",
+        ["sws_sources = s3"],
+        { kind: "invalid", problem: "sources-s3-without-url" },
+      ],
+      [
+        "s3 with only a region, which is an S3 problem and not a missing URL",
+        ["sws_sources = s3", "sws_s3_region = eu-west-1"],
+        { kind: "declared", sources: ["s3"] },
+      ],
+    ] as const)("sources: %s", (_label, extra, expected) => {
+      expect(connectionOf([...extra]).sources).toEqual(expected);
+    });
+
+    it.each([
+      ["no sws_tags", [], { kind: "none" }],
+      [
+        "an empty sws_tags",
+        ["sws_tags ="],
+        { kind: "declared", tags: [], invalid: [], overflow: false },
+      ],
+      [
+        "tags in mixed case, with a duplicate",
+        ["sws_tags = Prod, team-a, prod"],
+        {
+          kind: "declared",
+          tags: ["prod", "team-a"],
+          invalid: [],
+          overflow: false,
+        },
+      ],
+      [
+        "invalid tags kept apart from the valid ones",
+        ["sws_tags = ok, Bad Tag!, -x"],
+        {
+          kind: "declared",
+          tags: ["ok"],
+          invalid: ["bad tag!", "-x"],
+          overflow: false,
+        },
+      ],
+      [
+        "more tags than the limit",
+        [
+          "sws_tags = " +
+            Array.from({ length: 17 }, (_, i) => `tag${i + 1}`).join(", "),
+        ],
+        {
+          kind: "declared",
+          tags: Array.from({ length: 16 }, (_, i) => `tag${i + 1}`),
+          invalid: [],
+          overflow: true,
+        },
+      ],
+    ] as const)("tags: %s", (_label, extra, expected) => {
+      expect(connectionOf([...extra]).tags).toEqual(expected);
+    });
+  });
+
+  describe("resolution", () => {
+    it.each([
+      [
+        "a session with only its base",
+        [],
+        ["identity-center"],
+        true,
+        false,
+        [],
+      ],
+      [
+        "an S3 URL and profile, with no sws_sources",
+        [U, P],
+        ["identity-center", "s3"],
+        true,
+        true,
+        [],
+      ],
+      [
+        "an S3 region without a URL",
+        ["sws_s3_region = eu-west-1"],
+        ["identity-center", "s3"],
+        false,
+        true,
+        [{ sessionName: "corp", problem: "url-invalid" }],
+      ],
+      [
+        "sources that leave S3 out, over a broken S3 region",
+        ["sws_sources = identity-center", "sws_s3_region = eu-west-1"],
+        ["identity-center"],
+        true,
+        true,
+        [{ sessionName: "corp", problem: "url-invalid" }],
+      ],
+      [
+        "sources that pick S3 alone",
+        ["sws_sources = s3", U, P],
+        ["s3"],
+        true,
+        true,
+        [],
+      ],
+      [
+        "s3 chosen without a URL",
+        ["sws_sources = s3"],
+        null,
+        false,
+        true,
+        [{ sessionName: "corp", problem: "sources-s3-without-url" }],
+      ],
+      [
+        "s3 chosen with only a region",
+        ["sws_sources = s3", "sws_s3_region = eu-west-1"],
+        ["s3"],
+        false,
+        true,
+        [{ sessionName: "corp", problem: "url-invalid" }],
+      ],
+      [
+        "an unknown kind",
+        ["sws_sources = bogus"],
+        null,
+        false,
+        true,
+        [{ sessionName: "corp", problem: "sources-unknown", token: "bogus" }],
+      ],
+      ["tags alone", ["sws_tags = prod"], ["identity-center"], true, true, []],
+    ] as const)("%s", (_label, extra, kinds, usable, declares, problems) => {
+      const connection = connectionOf([...extra]);
+      expect(sessionSourceKinds(connection)).toEqual(kinds);
+      expect(sessionUsable(connection)).toBe(usable);
+      expect(sessionDeclaresProvider(connection)).toBe(declares);
+      expect(sessionProblems(connection)).toEqual(problems);
+    });
+
+    it("counts a session with an empty sws_tags as declaring a provider", () => {
+      expect(sessionDeclaresProvider(connectionOf(["sws_tags ="]))).toBe(true);
+    });
+
+    it("reports the problems of one session in a fixed order", () => {
+      const connection = connectionOf([
+        "sws_s3_region = eu-west-1",
+        "sws_sources =",
+        "sws_tags = " +
+          [
+            "Y".repeat(45),
+            ...Array.from({ length: 17 }, (_, i) => `tag${i + 1}`),
+          ].join(", "),
+      ]);
+      expect(sessionProblems(connection)).toEqual([
+        { sessionName: "corp", problem: "url-invalid" },
+        { sessionName: "corp", problem: "sources-empty" },
+        {
+          sessionName: "corp",
+          problem: "tags-invalid",
+          token: "y".repeat(39) + "…",
+        },
+        { sessionName: "corp", problem: "tags-overflow" },
+      ]);
+    });
   });
 });

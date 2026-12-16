@@ -128,6 +128,9 @@ export interface ProfileValues {
    *
    * Tags only classify. What a tag does is set by the `tagRules` setting.
    * The extension never guesses a tag from a role or account name.
+   *
+   * Tags of the provider the profile comes from are added to this list before
+   * the first stage, so the first stage already sees them here.
    */
   sws_tags?: string;
   /**
@@ -205,6 +208,13 @@ interface SourceBase {
   providerId: string;
   providerName: string;
   revision: string | null;
+  /**
+   * The tags of the provider this source comes from, as set in the provider's
+   * Tags field or its sws_tags. Empty when it has none. They are already added
+   * to each profile's sws_tags before the first stage; read this only to tell
+   * providers apart.
+   */
+  tags: string[];
 }
 
 /**

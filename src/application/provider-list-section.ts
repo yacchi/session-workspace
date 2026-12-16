@@ -2,6 +2,7 @@ import {
   MAX_PROVIDER_ENTRIES,
   SELECTABLE_PROVIDER_SOURCE_KINDS,
   defaultProviderIntegrationSettings,
+  providerEntryTags,
   providerEntryTargets,
   providerSettingsFitSyncBudget,
   type ProviderEntry,
@@ -10,6 +11,7 @@ import {
   type SelectableProviderSourceKind,
 } from "../domain/provider-integration";
 import { parseExactLoopbackEndpoint } from "../domain/loopback-configuration";
+import { MAX_PROFILE_TAGS, readProfileTags } from "../domain/configuration";
 import {
   AUTO_REFRESH_INTERVAL_MINUTES,
   AUTO_REFRESH_OFF,
@@ -39,15 +41,16 @@ import {
   type SignedInUser,
 } from "../domain/identity-center-authorization";
 import {
-  derivedS3Problem,
   identityCenterConnectionsOfIni,
   resolveFetchIdentityProfile,
+  sessionProblems,
+  sessionSourceKinds,
+  sessionUsable,
   type DerivedIdentityCenterConnection,
-  type DerivedS3Declaration,
 } from "../domain/identity-center-from-config";
 import {
   addableConnections,
-  applyDeclaredS3Source,
+  applySessionDeclarations,
   derivedProviderName,
   pendingIniProviders,
 } from "../domain/derived-identity-center-providers";
@@ -106,7 +109,7 @@ import {
 } from "../domain/s3-key-template";
 import {
   copyProvidersAsIni,
-  describeIniS3Problems,
+  describeIniSessionProblems,
   type ClipboardWrite,
 } from "./ini-copy-view";
 import {
@@ -191,17 +194,19 @@ export const createProviderListSection = (
   let busy = false;
   let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
   let manualConfiguration: ParsedIni | null = null;
-  const iniS3DeclarationOf = (
+  const iniConnectionOf = (
     entry: ProviderEntry | null,
-  ): DerivedS3Declaration =>
+  ): DerivedIdentityCenterConnection | null =>
     entry?.kind === "s3" &&
     entry.derivedFrom !== null &&
     manualConfiguration !== null
       ? (identityCenterConnectionsOfIni(manualConfiguration).find(
           (connection) => connection.sessionName === entry.derivedFrom,
-        )?.s3 ?? { kind: "none" })
-      : { kind: "none" };
+        ) ?? null)
+      : null;
   let iniS3Locked = false;
+  let iniSourcesLocked = false;
+  let iniTagsLocked = false;
   const lockedRowButtons = new Set<HTMLButtonElement>();
   let statusProviderId: string | null = null;
   const rowStatus = new Map<string, { text: string; alert: boolean }>();
@@ -619,6 +624,15 @@ export const createProviderListSection = (
   loopbackFields.append(field("provider-editor-endpoint", loopbackUrl));
   editor.append(loopbackFields);
 
+  const tagsInput = document.createElement("input");
+  const tagsField = field("provider-editor-tags", tagsInput);
+  const tagsNote = document.createElement("p");
+  tagsNote.id = "provider-editor-tags-ini";
+  tagsNote.className = "field-help";
+  tagsNote.hidden = true;
+  tagsField.append(tagsNote);
+  editor.append(tagsField);
+
   const projectHelp = document.createElement("p");
   projectHelp.id = "provider-editor-project-help";
   projectHelp.className = "field-help";
@@ -809,6 +823,8 @@ export const createProviderListSection = (
     summaryRow(text.columnName, shown);
     summaryRow(text.columnKind, providerKindLabel(text, entry.kind));
     summaryRow(text.columnSources, providerSourcesLabel(text, entry));
+    if (providerEntryTags(entry).length > 0)
+      summaryRow(text.providerTags, providerEntryTags(entry).join(", "));
     const target =
       entry.kind === "s3" && entry.sources.includes("identity-center")
         ? shownTargets(entry).flatMap((part, index) => {
@@ -902,18 +918,19 @@ export const createProviderListSection = (
     for (const [kind, toggle] of sourceToggles) {
       const on = toggle.input.checked;
       toggle.group.classList.toggle("provider-source-group-on", on);
+      toggle.input.disabled =
+        iniSourcesLocked || (kind === "s3" && iniS3Locked);
       const settings = sourceSettings[kind];
       if (settings) settings.classList.toggle("options-field-inert", !on);
     }
     s3Uri.disabled = !(sourceToggles.get("s3")?.input.checked ?? false);
     s3Region.disabled = s3Uri.disabled;
-    const s3Toggle = sourceToggles.get("s3");
-    if (s3Toggle) s3Toggle.input.disabled = iniS3Locked;
     icFetchProfile.disabled = iniS3Locked;
     if (iniS3Locked) {
       s3Uri.disabled = true;
       s3Region.disabled = true;
     }
+    tagsInput.disabled = iniTagsLocked;
   };
 
   const showKindFields = (): void => {
@@ -921,6 +938,7 @@ export const createProviderListSection = (
     s3Fields.hidden = !isS3;
     sourcesField.hidden = !isS3;
     loopbackFields.hidden = kindSelect.value !== "loopback";
+    tagsField.hidden = kindSelect.value === "project";
     projectHelp.hidden = kindSelect.value !== "project";
     nameField.hidden = kindSelect.value === "project";
     showSourceFields();
@@ -1000,7 +1018,9 @@ export const createProviderListSection = (
     from.textContent = text.pendingFromManual(connection.sessionName);
     const help = document.createElement("p");
     help.className = "field-help";
-    help.textContent = text.pendingHelp;
+    help.textContent = sessionSourceKinds(connection)?.includes("s3")
+      ? text.pendingHelp
+      : text.pendingHelpIdentityCenter;
 
     row.append(heading, stateCell, primary, from, help);
     return row;
@@ -1400,17 +1420,31 @@ export const createProviderListSection = (
         : "";
     fillProfileChoices();
     loopbackUrl.value = entry?.kind === "loopback" ? entry.endpoint : "";
-    const declaration = iniS3DeclarationOf(entry);
-    const declaredSession =
-      entry?.kind === "s3" && entry.derivedFrom !== null
-        ? entry.derivedFrom
+    tagsInput.value =
+      entry === null || entry.kind === "project"
+        ? ""
+        : providerEntryTags(entry).join(", ");
+    const connection = iniConnectionOf(entry);
+    const kinds =
+      connection !== null && sessionUsable(connection)
+        ? sessionSourceKinds(connection)
         : null;
-    iniS3Locked = false;
-    iniS3Note.textContent = "";
-    iniS3Note.hidden = true;
-    if (declaredSession !== null && declaration.kind === "declared") {
-      const { source } = declaration;
-      iniS3Locked = true;
+    iniS3Locked =
+      connection !== null &&
+      kinds !== null &&
+      kinds.includes("s3") &&
+      connection.s3.kind === "declared";
+    iniSourcesLocked =
+      connection !== null &&
+      kinds !== null &&
+      connection.sources.kind === "declared";
+    iniTagsLocked = connection?.tags.kind === "declared";
+    if (
+      connection !== null &&
+      iniS3Locked &&
+      connection.s3.kind === "declared"
+    ) {
+      const { source } = connection.s3;
       const s3Toggle = sourceToggles.get("s3");
       if (s3Toggle) s3Toggle.input.checked = true;
       s3Uri.value = `s3://${source.bucket}/${source.key}`;
@@ -1419,14 +1453,34 @@ export const createProviderListSection = (
       icFetchProfile.value = source.profileName;
       icAssignment.hidden = true;
       icAssignment.textContent = "";
-      iniS3Note.textContent = copy().iniS3Declared(declaredSession);
-      iniS3Note.hidden = false;
-    } else if (declaredSession !== null && declaration.kind === "invalid") {
-      iniS3Note.textContent = describeIniS3Problems(copy(), [
-        derivedS3Problem(declaredSession, declaration),
-      ]);
-      iniS3Note.hidden = false;
     }
+    if (kinds !== null && iniSourcesLocked)
+      for (const [kind, toggle] of sourceToggles)
+        toggle.input.checked = kinds.includes(kind);
+    tagsNote.textContent = "";
+    tagsNote.hidden = true;
+    if (
+      connection !== null &&
+      iniTagsLocked &&
+      connection.tags.kind === "declared"
+    ) {
+      tagsInput.value = connection.tags.tags.join(", ");
+      tagsNote.textContent = copy().iniS3Declared(connection.sessionName);
+      tagsNote.hidden = false;
+    }
+    const sessionNote =
+      connection === null
+        ? ""
+        : [
+            iniS3Locked || iniSourcesLocked || iniTagsLocked
+              ? copy().iniS3Declared(connection.sessionName)
+              : "",
+            describeIniSessionProblems(copy(), sessionProblems(connection)),
+          ]
+            .filter((part) => part !== "")
+            .join(" ");
+    iniS3Note.textContent = sessionNote;
+    iniS3Note.hidden = sessionNote === "";
     applyDerivedFields(entry);
     showKindFields();
   };
@@ -1441,6 +1495,7 @@ export const createProviderListSection = (
       icMethod.value,
       icFetchProfile.value,
       loopbackUrl.value,
+      tagsInput.value,
     ]);
   const editorDirty = (): boolean => editorSnapshot() !== editorBaseline;
   const applyMode = (): void => {
@@ -1799,7 +1854,6 @@ export const createProviderListSection = (
     if (editing === null) return;
     clearFieldErrors();
     const text = copy();
-    const declaration = iniS3DeclarationOf(editingEntry());
     const providerId = editing.length > 0 ? editing : null;
     const kind = kindSelect.value as ProviderEntryKind;
     if (kind !== "project" && nameInput.value.trim().length === 0) {
@@ -1884,6 +1938,29 @@ export const createProviderListSection = (
       reportFieldError(loopbackUrl);
       return;
     }
+    let tags: string[] = [];
+    if (kind !== "project") {
+      if (iniTagsLocked) {
+        const existingEntry = editingEntry();
+        tags = existingEntry === null ? [] : providerEntryTags(existingEntry);
+      } else {
+        const reading = readProfileTags(tagsInput.value);
+        if (reading.invalid.length > 0) {
+          showFieldError(tagsInput, text.tagAddInvalid);
+          setStatus(text.tagAddInvalid, true);
+          tagsInput.focus();
+          return;
+        }
+        if (reading.overflow) {
+          const message = text.providerTagsTooMany(MAX_PROFILE_TAGS);
+          showFieldError(tagsInput, message);
+          setStatus(message, true);
+          tagsInput.focus();
+          return;
+        }
+        tags = reading.tags;
+      }
+    }
     const current = editingEntry();
     const built = buildProviderEntry(
       {
@@ -1904,6 +1981,7 @@ export const createProviderListSection = (
               : current.kind === "s3"
                 ? current.derivedFrom
                 : null,
+        tags,
       },
       entries().map((entry) => entry.id),
     );
@@ -1911,8 +1989,14 @@ export const createProviderListSection = (
       reportFieldError(nameInput);
       return;
     }
+    const connection =
+      providerId === null
+        ? chosenSessionConnection()
+        : iniConnectionOf(editingEntry());
     const saved =
-      built.kind === "s3" ? applyDeclaredS3Source(built, declaration) : built;
+      built.kind === "s3" && connection !== null
+        ? applySessionDeclarations(built, connection)
+        : built;
     const next =
       providerId === null
         ? [...entries(), saved]
@@ -2058,6 +2142,7 @@ export const createProviderListSection = (
       [icMethod, text.identityCenterMethod, text.identityCenterMethodHelp],
       [icFetchProfile, text.fetchProfile, text.fetchProfileHelp],
       [loopbackUrl, text.loopback, text.loopbackHelp],
+      [tagsInput, text.providerTags, text.providerTagsHelp],
     ];
     for (const [control, caption, help] of captions) {
       const entry = fields.get(control);

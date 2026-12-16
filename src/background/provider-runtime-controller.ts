@@ -110,11 +110,10 @@ import type { ManualIniRepository } from "../infrastructure/manual-ini-repositor
 import {
   definedProviderSources,
   enabledProviderEntries,
-  enabledProviderSources,
   loopbackSettingsOf,
   MANUAL_PROVIDER_ID,
   providerEntryOf,
-  providerSourceRefKey,
+  providerSourcesSignature,
   s3SettingsOf,
   type ProviderEntry,
   type ProviderIntegrationSettings,
@@ -997,8 +996,7 @@ export class ProviderRuntimeController {
     void this.applyRefreshSettings();
     if (
       previous &&
-      enabledProviderSources(previous).map(providerSourceRefKey).join(" ") !==
-        enabledProviderSources(settings).map(providerSourceRefKey).join(" ")
+      providerSourcesSignature(previous) !== providerSourcesSignature(settings)
     )
       await this.reapplyStoredSource();
     this.notifyListeners(this.settingsChangedListeners);

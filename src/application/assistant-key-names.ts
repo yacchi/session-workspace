@@ -1,3 +1,4 @@
+import { SESSION_INI_KEYS } from "../domain/identity-center-from-config";
 import { S3_SOURCE_INI_KEYS } from "../domain/s3-configuration";
 
 export const KNOWN_KEY_NAMES: ReadonlySet<string> = new Set([
@@ -42,6 +43,7 @@ export const KNOWN_KEY_NAMES: ReadonlySet<string> = new Set([
   "sws_priority",
   "sws_tags",
   ...Object.values(S3_SOURCE_INI_KEYS),
+  ...Object.values(SESSION_INI_KEYS),
 ]);
 
 export const splitKeyNames = (

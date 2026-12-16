@@ -1,6 +1,8 @@
 import { hasExactKeys, keysOf } from "./exact-keys";
 import {
   hasUsableSwitchableProfile,
+  isProfileTag,
+  MAX_PROFILE_TAGS,
   resolveConfiguration,
 } from "./configuration";
 import { diagnostic, type Diagnostic } from "./diagnostics";
@@ -145,6 +147,7 @@ interface ScriptSourceBase {
   providerId: string;
   providerName: string;
   revision: string | null;
+  tags?: readonly string[];
 }
 
 export interface ScriptManualSource extends ScriptSourceBase {
@@ -342,6 +345,7 @@ const PROJECT_SOURCE_KEYS = keysOf<ScriptProjectSource>({
   providerId: "required",
   providerName: "required",
   revision: "required",
+  tags: "optional",
   projects: "required",
 });
 
@@ -373,6 +377,9 @@ export const validateScriptSource = (value: unknown): value is ScriptSource => {
   ) {
     return false;
   }
+  if ("tags" in value && !validateSourceTags(value.tags)) {
+    return false;
+  }
   const readable =
     typeof value.text === "string" &&
     isWellFormedUnicode(value.text) &&
@@ -385,6 +392,7 @@ export const validateScriptSource = (value: unknown): value is ScriptSource => {
           "providerId",
           "providerName",
           "revision",
+          "tags",
           "text",
           "profiles",
         ]) && readable
@@ -396,6 +404,7 @@ export const validateScriptSource = (value: unknown): value is ScriptSource => {
           "providerId",
           "providerName",
           "revision",
+          "tags",
           "identity",
           "assignments",
         ]) &&
@@ -410,6 +419,7 @@ export const validateScriptSource = (value: unknown): value is ScriptSource => {
           "providerId",
           "providerName",
           "revision",
+          "tags",
           "identity",
           "text",
           "profiles",
@@ -424,6 +434,7 @@ export const validateScriptSource = (value: unknown): value is ScriptSource => {
           "providerId",
           "providerName",
           "revision",
+          "tags",
           "identity",
           "text",
           "profiles",
@@ -563,6 +574,13 @@ const hasOnlyKeys = (
   value: Record<string, unknown>,
   allowed: readonly string[],
 ): boolean => Object.keys(value).every((key) => allowed.includes(key));
+
+const validateSourceTags = (value: unknown): boolean =>
+  Array.isArray(value) &&
+  value.length >= 1 &&
+  value.length <= MAX_PROFILE_TAGS &&
+  value.every((tag) => isProfileTag(tag)) &&
+  new Set(value).size === value.length;
 
 export const resolveScriptOutput = (value: unknown): StructuredScriptResult => {
   const reject = (code: Rejection): StructuredScriptResult => ({

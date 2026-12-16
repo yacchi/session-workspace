@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeIniS3Problems } from "../src/application/ini-copy-view";
+import { describeIniSessionProblems } from "../src/application/ini-copy-view";
 import { providerCopy } from "../src/application/provider-ui";
 import { refreshDerivedProviders } from "../src/domain/derived-identity-center-providers";
 import { parseIni } from "../src/domain/ini";
@@ -21,7 +21,7 @@ const corp = (key: string): string =>
   ].join("\n");
 
 const describeKey = (locale: (typeof SUPPORTED_LOCALES)[number], key: string) =>
-  describeIniS3Problems(
+  describeIniSessionProblems(
     providerCopy(locale),
     refreshDerivedProviders(
       { schemaVersion: 2, providers: [] },
