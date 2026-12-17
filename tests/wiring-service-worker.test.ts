@@ -26,6 +26,14 @@ import {
   type OrganizationRecord,
 } from "../src/domain/organization-record";
 import { MANAGED_ORGANIZATION_DOCUMENT_KEY } from "../src/infrastructure/organization-repository";
+import {
+  DEFAULT_TAG_RULES_MARK_KEY,
+  ROLE_STRENGTH_TAG_RULES,
+} from "../src/application/default-tag-rules";
+import type { AutoRefreshIntervalMinutes } from "../src/domain/provider-refresh";
+
+const INI =
+  "[safe]\naws_account_id = 111111111111\nrole_name = ReadOnlyAccess\n";
 
 const listeners: Record<string, number> = {};
 const handlers: Record<string, Array<(...args: unknown[]) => unknown>> = {};
@@ -441,6 +449,121 @@ describe("what the service worker is wired to", () => {
       releaseSettings();
       readSettings.mockRestore();
       registration.mockRestore();
+    }
+  }, 30_000);
+
+  it("adds the role tag rules once, on the first install or update, with their sections in the config file", async () => {
+    freshWorker();
+    handlers["storage.onChanged"] = [];
+    stores.local["settings.ui"] = { ...DEFAULT_UI_SETTINGS };
+    stores.local["configuration.manualIni"] = INI;
+    await import("../src/background/service-worker");
+    await Promise.allSettled(initializations);
+
+    for (const handler of handlers["runtime.onInstalled"] ?? [])
+      handler({ reason: "install" });
+    await vi.waitFor(() =>
+      expect(stores.local[DEFAULT_TAG_RULES_MARK_KEY]).toBe(true),
+    );
+
+    expect(
+      (stores.local["settings.ui"] as { tagRules: unknown }).tagRules,
+    ).toEqual([...ROLE_STRENGTH_TAG_RULES]);
+    const ini = stores.local["configuration.manualIni"] as string;
+    expect(ini).toContain("[sws-tag admin]");
+    expect(ini).toContain("[sws-tag poweruser]");
+    expect(ini).toContain("[sws-tag readonly]");
+    expect(ini.startsWith(INI)).toBe(true);
+
+    const before = structuredClone({
+      ui: stores.local["settings.ui"],
+      mark: stores.local[DEFAULT_TAG_RULES_MARK_KEY],
+      ini: stores.local["configuration.manualIni"],
+    });
+    for (const handler of handlers["runtime.onInstalled"] ?? [])
+      handler({ reason: "update" });
+    await new Promise((done) => setTimeout(done, 50));
+
+    expect(stores.local["settings.ui"]).toEqual(before.ui);
+    expect(stores.local[DEFAULT_TAG_RULES_MARK_KEY]).toEqual(before.mark);
+    expect(stores.local["configuration.manualIni"]).toEqual(before.ini);
+  }, 30_000);
+
+  it("waits for the legacy auto-refresh interval to be adopted before adding the rules", async () => {
+    freshWorker();
+    handlers["storage.onChanged"] = [];
+    stores.local["settings.ui"] = { ...DEFAULT_UI_SETTINGS };
+    const { ChromeStorageProviderIntegrationSettingsRepository } = await import(
+      "../src/infrastructure/provider-integration-settings-repository"
+    );
+    let releaseHeld: (
+      minutes: AutoRefreshIntervalMinutes | null,
+    ) => void = () => undefined;
+    const held = new Promise<AutoRefreshIntervalMinutes | null>((resolve) => {
+      releaseHeld = resolve;
+    });
+    const readLegacy = vi
+      .spyOn(
+        ChromeStorageProviderIntegrationSettingsRepository.prototype,
+        "readLegacyAutoRefreshIntervalMinutes",
+      )
+      .mockReturnValue(held);
+
+    try {
+      await import("../src/background/service-worker");
+      for (const handler of handlers["runtime.onInstalled"] ?? [])
+        handler({ reason: "install" });
+      await new Promise((done) => setTimeout(done, 50));
+
+      expect(stores.local[DEFAULT_TAG_RULES_MARK_KEY]).toBeUndefined();
+      expect(
+        (stores.local["settings.ui"] as { tagRules: unknown }).tagRules,
+      ).toEqual([]);
+
+      releaseHeld(15);
+      await vi.waitFor(() =>
+        expect(stores.local[DEFAULT_TAG_RULES_MARK_KEY]).toBe(true),
+      );
+      expect(stores.local["settings.ui"]).toEqual(
+        expect.objectContaining({
+          autoRefreshIntervalMinutes: 15,
+          tagRules: [...ROLE_STRENGTH_TAG_RULES],
+        }),
+      );
+    } finally {
+      releaseHeld(15);
+      readLegacy.mockRestore();
+    }
+  }, 30_000);
+
+  it("keeps the config file as it was when the rules' sections cannot be activated", async () => {
+    freshWorker();
+    handlers["storage.onChanged"] = [];
+    stores.local["settings.ui"] = { ...DEFAULT_UI_SETTINGS };
+    stores.local["configuration.manualIni"] = INI;
+    await import("../src/background/service-worker");
+    await Promise.allSettled(initializations);
+    await new Promise((done) => setTimeout(done, 50));
+    const { ConfigurationService } = await import(
+      "../src/application/configuration-service"
+    );
+    const activateManual = vi
+      .spyOn(ConfigurationService.prototype, "activateManual")
+      .mockResolvedValue({ ok: false, diagnostics: [], active: null });
+
+    try {
+      for (const handler of handlers["runtime.onInstalled"] ?? [])
+        handler({ reason: "install" });
+      await vi.waitFor(() =>
+        expect(stores.local[DEFAULT_TAG_RULES_MARK_KEY]).toBe(true),
+      );
+
+      expect(stores.local["configuration.manualIni"]).toBe(INI);
+      expect(
+        (stores.local["settings.ui"] as { tagRules: unknown }).tagRules,
+      ).toEqual([...ROLE_STRENGTH_TAG_RULES]);
+    } finally {
+      activateManual.mockRestore();
     }
   }, 30_000);
 

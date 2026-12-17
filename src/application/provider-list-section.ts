@@ -259,7 +259,7 @@ export const createProviderListSection = (
     "aria-describedby",
     refreshIntervalHelp.id,
   );
-  const refreshIntervalDetail = createOptionsDetail();
+  const refreshIntervalDetail = createOptionsDetail(["auto-fetch"]);
   const refreshIntervalItems = new Map<
     AutoRefreshIntervalMinutes,
     HTMLOptionElement

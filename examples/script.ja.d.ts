@@ -65,6 +65,12 @@ export interface ProfileValues {
    * 先頭に `#` を付した 16 進 6 桁。これ以外の値は Console に渡されず、該当の
    * Profile を名指しした診断とともに拒否される。色はスタイルシートに到達する
    * 値であり、その出どころのファイルはこの拡張機能が生成したものではない。
+   *
+   * 多数の Profile を同じ色にするには、タグを付け（`sws_tags`、
+   * またはスクリプトの `tag`）、そのタグに「タグ」
+   * の節で色を付ける（`tagRules`）。この値は Profile 自身の色であり、
+   * どのタグの規則の色よりも優先される。ただし設定 `preferTagColor`
+   * を有効にしたときは規則の色が優先される。
    */
   color?: string;
   /**
@@ -630,8 +636,12 @@ export interface BuiltInStages {
    * **何も言っていないフィールドを埋めます。言っているものは上書きしません。**
    * 鍵ごとに導出をひとつ渡してください。
    *
-   * 編集の大半はここです: `color: (profile) => …` と書けば、色を持たない
-   * profile すべての色が決まります。**どの導出も、届いたときの profile を
+   * 編集の大半はここです。`color: (profile) => …` と書けば、色を持たない
+   * profile すべての色が決まります。その色は profile 自身の色になり、
+   * `preferTagColor` を有効にしない限り、どのタグの規則の色よりも優先されます。
+   * ロールやアカウントで色分けするなら、`tag`
+   * とタグの規則の色を使ってください。
+   * **どの導出も、届いたときの profile を
    * 見ます** —— 既定値を別の既定値の上に組み立てることはできません。
    */
   defaults(
@@ -670,6 +680,11 @@ export interface BuiltInStages {
    * パイプラインを走らせたときに段が例外を投げます。タグが黙って欠ける
    * ことはありません。既に持っているタグでは投げません。`match` に選ばれ
    * ない profile は数えません。
+   *
+   * スクリプトで profile を色分けするにはタグを使います。色は「タグ」
+   * の節（`tagRules`）でタグに付けます。既定のスクリプトはロールから
+   * `admin`・`poweruser`・`readonly` のタグを付け、
+   * 拡張機能はこの三つのタグに色付きの規則を一度だけ追加します。
    */
   tag(
     tag: string,
@@ -744,14 +759,20 @@ export interface UiSettingsPatch {
    * セッションと、いま見ているアカウントには出ます。
    *
    * `"always"` は既定で、Profile を隠しません。
+   *
+   * インストールまたは更新の後、拡張機能は `admin`・`poweruser`・`readonly`
+   * のうち規則のないタグに、色付きの規則を追加します。追加は一度だけで、
+   * 後で消した規則をもう一度追加することはありません。
    */
   tagRules?: Array<{
     /** 小文字の英数字と `.` `_` `-`。1 から 32 文字で、英数字で始まります。 */
     tag: string;
     listed: "always" | "search";
     /**
-     * 色になります。色を持つ規則が複数当たるときは、上の規則が勝ちます。
-     * 色になります。色を持つ規則が複数当たるときは、一覧の上の規則が勝ちます。
+     * 小文字の `"#rrggbb"`。このタグを持ち、自身の `color` を持たない Profile
+     * の色になります。`preferTagColor` が true なら、このタグを持つすべての
+     * Profile の色になります。色を持つ規則が複数当たるときは、一覧の上の規則
+     * が勝ちます。
      */
     color?: string;
     /**
@@ -761,6 +782,14 @@ export interface UiSettingsPatch {
      */
     priority?: number;
   }>;
+  /**
+   * true なら、色のある規則に当たるタグを持つ Profile は、自身の `color` が
+   * あっても規則の色になります。AESR から移した設定のように、すべての
+   * Profile に `color` が書いてあるときに使います。並び順の重みは変わらず、
+   * Profile 自身の `sws_priority` はどの規則の `priority` よりも優先されます。
+   * 既定は false です。
+   */
+  preferTagColor?: boolean;
 }
 
 export interface ConsoleEnhancements {

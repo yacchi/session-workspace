@@ -55,10 +55,10 @@ import { withSessionDifferentiator } from "./domain/console-switch";
 import { SESSIONS_CHOOSER_URL } from "./domain/console-federation";
 import {
   DEFAULT_SAME_ACCOUNT_ENTRY,
-  DEFAULT_TAG_RULES,
+  DEFAULT_UI_SETTINGS,
   resolveUiLocale,
   type SameAccountEntry,
-  type TagRule,
+  type TagRuleSettings,
 } from "./domain/ui-settings";
 import { browserUiLanguage } from "./infrastructure/browser-language";
 import type { ActiveConfiguration } from "./application/configuration-service";
@@ -617,7 +617,7 @@ const load = async (): Promise<void> => {
       });
       const result =
         answer.ok && answer.active !== null
-          ? { ...answer, active: withTagRules(answer.active, tagRules) }
+          ? { ...answer, active: withTagRules(answer.active, tagRuleSettings) }
           : answer;
       if (result.ok) {
         status.textContent = "";
@@ -679,14 +679,14 @@ const viewHooks = createPopupViewHooks({
     recordPopupDiagnostic("warn", POPUP_VIEW_HOOK_FAILED, { phase, code }),
 });
 let activeConfiguration: ActiveConfiguration | null = null;
-let tagRules: readonly TagRule[] | null = null;
+let tagRuleSettings: TagRuleSettings | null = null;
 const withTagRules = (
   active: ActiveConfiguration,
-  rules: readonly TagRule[] | null,
+  settings: TagRuleSettings | null,
 ): ActiveConfiguration =>
-  rules === null
+  settings === null
     ? active
-    : { ...active, graph: applyTagRules(active.graph, rules) };
+    : { ...active, graph: applyTagRules(active.graph, settings) };
 let sameAccountEntry: SameAccountEntry = DEFAULT_SAME_ACCOUNT_ENTRY;
 let profileOrder: ProfileOrder = DEFAULT_PROFILE_ORDER;
 let profileUsage: ProfileUsage = EMPTY_PROFILE_USAGE;
@@ -725,27 +725,31 @@ const loadProfileOrder = async (): Promise<void> => {
   warmIssuingToken();
   filters.setOrder(profileOrder);
   profiles.setOrder(profileOrder);
-  showTagRules(tagRules ?? settings?.settings.tagRules ?? DEFAULT_TAG_RULES);
+  showTagRules(tagRuleSettings ?? settings?.settings ?? DEFAULT_UI_SETTINGS);
   profiles.setUsage(profileUsage);
 };
-const showTagRules = (rules: readonly TagRule[]): void => {
-  tagRules = rules;
-  if (selectedTag !== null && !rules.some((rule) => rule.tag === selectedTag))
+const showTagRules = (settings: TagRuleSettings): void => {
+  tagRuleSettings = settings;
+  const { tagRules } = settings;
+  if (
+    selectedTag !== null &&
+    !tagRules.some((rule) => rule.tag === selectedTag)
+  )
     selectedTag = null;
-  profiles.setTagRules(rules);
+  profiles.setTagRules(tagRules);
   profiles.setTagFilter(selectedTag);
-  tagChips.setRules(rules);
+  tagChips.setRules(tagRules);
   tagChips.setSelected(selectedTag);
   if (activeConfiguration !== null) {
-    activeConfiguration = withTagRules(activeConfiguration, rules);
+    activeConfiguration = withTagRules(activeConfiguration, settings);
     profiles.setActive(activeConfiguration);
     void viewHooks.refresh();
   } else {
     profiles.render();
   }
 };
-watchTagRules((rules) => {
-  showTagRules(rules);
+watchTagRules((settings) => {
+  showTagRules(settings);
 });
 
 const activeDeadEndOf = async (): Promise<{

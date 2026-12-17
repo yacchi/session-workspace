@@ -7,7 +7,10 @@ import {
   type WorkflowGraph,
 } from "../domain/configuration";
 import { applyTagRules } from "../domain/tag-rules";
-import type { TagRule } from "../domain/ui-settings";
+import {
+  DEFAULT_UI_SETTINGS,
+  type TagRuleSettings,
+} from "../domain/ui-settings";
 export interface ActiveConfiguration {
   schemaVersion: 1;
   rawIni: string;
@@ -59,15 +62,15 @@ export const inspectConfiguration = (
     };
   }
 };
-export type TagRulesReader = () => Promise<readonly TagRule[]>;
+export type TagRulesReader = () => Promise<TagRuleSettings>;
 
 export interface TagRulesCache {
   read: TagRulesReader;
-  set(rules: readonly TagRule[]): void;
+  set(settings: TagRuleSettings): void;
 }
 
 export const cacheTagRules = (read: TagRulesReader): TagRulesCache => {
-  let entry: Promise<readonly TagRule[]> | null = null;
+  let entry: Promise<TagRuleSettings> | null = null;
   return {
     read: () => {
       if (entry) return entry;
@@ -78,8 +81,8 @@ export const cacheTagRules = (read: TagRulesReader): TagRulesCache => {
       });
       return pending;
     },
-    set: (rules) => {
-      entry = Promise.resolve(rules);
+    set: (settings) => {
+      entry = Promise.resolve(settings);
     },
   };
 };
@@ -96,11 +99,11 @@ export class ConfigurationService {
   async applyTagRules(graph: WorkflowGraph): Promise<WorkflowGraph> {
     return applyTagRules(graph, await this.readTagRules());
   }
-  private async readTagRules(): Promise<readonly TagRule[]> {
+  private async readTagRules(): Promise<TagRuleSettings> {
     try {
-      return (await this.tagRules?.()) ?? [];
+      return (await this.tagRules?.()) ?? DEFAULT_UI_SETTINGS;
     } catch {
-      return [];
+      return DEFAULT_UI_SETTINGS;
     }
   }
   private async withTagRules(

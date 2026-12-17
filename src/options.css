@@ -72,6 +72,15 @@ h1 {
 .options-detail > p {
   margin: 4px 0 0;
 }
+.options-detail-animation {
+  display: block;
+  margin: 8px 0 0;
+}
+.options-detail-animation > img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
 .options-subfield {
   margin-left: 24px;
   padding-left: 12px;

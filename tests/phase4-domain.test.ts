@@ -523,6 +523,7 @@ describe("Phase 4 repositories", () => {
         consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
         renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
         tagRules: [],
+        preferTagColor: false,
       },
       malformed: false,
     });
@@ -568,6 +569,7 @@ describe("Phase 4 repositories", () => {
         consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
         renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
         tagRules: [],
+        preferTagColor: false,
       },
       malformed: true,
     });

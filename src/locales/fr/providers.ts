@@ -274,7 +274,13 @@ export const providersCopyFr: ProvidersCopy = {
   sectionEffective: "Configuration effective",
   sectionTags: "Étiquettes",
   tagsIntro:
-    "Les règles s'appliquent de haut en bas. Parmi les règles qui correspondent aux étiquettes d'un profil, la plus haute définit sa couleur et son poids de tri. La couleur et le sws_priority propres à un profil l'emportent sur toutes les règles.",
+    "Les règles s'appliquent de haut en bas. Parmi les règles qui correspondent aux étiquettes d'un profil, la plus haute définit sa couleur et son poids de tri. Les valeurs color et sws_priority propres à un profil l'emportent sur toutes les règles ; pour les couleurs, le paramètre ci-dessous peut faire passer les règles en premier.",
+  tagPreferColorLabel:
+    "Laisser la couleur des étiquettes l'emporter sur la valeur color d'un profil",
+  tagPreferColorHelp:
+    "Si cette option est activée, un profil qui correspond à une règle avec une couleur prend la couleur de la règle, même s'il a sa propre valeur color. À utiliser lorsque chaque profil a une valeur color, comme les configurations reprises d'AESR. Les poids de tri ne changent pas.",
+  tagsDetail:
+    "Les profils portant une étiquette réglée sur « Lister seulement lors d'une recherche » restent hors de la liste du pop-up jusqu'à une recherche, ou jusqu'à ce que vous choisissiez l'étiquette dans le pop-up. Les couleurs s'affichent dans la liste du pop-up et dans l'en-tête de la Console AWS. Les poids de tri ne s'appliquent que lorsque l'ordre du pop-up est « Par sws_priority ».",
   tagRulesTitle: "Règles",
   tagRulesEmpty:
     "Aucune règle pour l'instant. Choisissez une étiquette dans la liste ci-dessous, ou saisissez un nom d'étiquette pour en ajouter une.",

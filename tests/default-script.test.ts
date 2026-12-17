@@ -169,10 +169,7 @@ describe("The script installed when you have not written one", () => {
     expect(output).not.toContain("222222222222 / prod");
   });
 
-  // What the banner tells you once the switch has happened is how much damage
-  // the session you are in can do. A window you can wreck an account from must
-  // not look like one you can only read out of.
-  it("colours a profile by how much its role can do", async () => {
+  it("tags a profile by how much its role can do", async () => {
     const output = await outputOf([
       manual(
         [
@@ -191,15 +188,13 @@ describe("The script installed when you have not written one", () => {
       ),
     ]);
 
-    expect(output).toContain("color = c0392b");
-    expect(output).toContain("color = d68910");
-    expect(output).toContain("color = 1e8449");
+    expect(output).toMatch(/^sws_tags = admin$/m);
+    expect(output).toMatch(/^sws_tags = poweruser$/m);
+    expect(output).toMatch(/^sws_tags = readonly$/m);
+    expect(output).not.toContain("color =");
   });
 
-  // A role this script has no opinion about gets no colour at all. Handing it
-  // one anyway would say something the script does not know — and the reader
-  // would have no way to tell the invented ranking from the real one.
-  it("leaves a role it does not recognise uncoloured", async () => {
+  it("leaves a role it does not recognise untagged", async () => {
     const output = await outputOf([
       manual(
         [
@@ -212,13 +207,11 @@ describe("The script installed when you have not written one", () => {
     ]);
 
     expect(output).toContain("[profile base]");
+    expect(output).not.toContain("sws_tags");
     expect(output).not.toContain("color =");
   });
 
-  // A colour the user wrote is a colour the user wrote, exactly as a display
-  // name they wrote is theirs. The role-based default is what happens when
-  // nobody has said anything, never an override of somebody who has.
-  it("keeps a colour the configuration already declared, admin role or not", async () => {
+  it("keeps a colour the configuration already declared and still tags the role", async () => {
     const output = await outputOf([
       manual(
         [
@@ -231,7 +224,7 @@ describe("The script installed when you have not written one", () => {
     ]);
 
     expect(output).toContain("color = b4341f");
-    expect(output).not.toContain("color = c0392b");
+    expect(output).toMatch(/^sws_tags = admin$/m);
   });
 
   // `keep` is where a source you cannot edit gets filtered, so the shipped

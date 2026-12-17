@@ -1,4 +1,9 @@
 import { browserUiLanguage } from "../infrastructure/browser-language";
+import {
+  addDefaultTagRules,
+  DEFAULT_TAG_RULES_MARK_KEY,
+} from "../application/default-tag-rules";
+import { ChromeStorageLocalFlag } from "../infrastructure/local-flag-repository";
 import type { ConsoleEnhancements } from "../domain/console-enhancements";
 import { diagnosticErrorCategory } from "../domain/diagnostic-error-category";
 import {
@@ -204,7 +209,7 @@ const configurationUiSettings = new ChromeStorageUiSettingsRepository(
   syncStack.area,
 );
 const tagRules = cacheTagRules(
-  async () => (await configurationUiSettings.read()).settings.tagRules,
+  async () => (await configurationUiSettings.read()).settings,
 );
 const configuration = new ConfigurationService(
   new ChromeStorageConfigurationRepository(),
@@ -336,8 +341,13 @@ if (organization) {
 }
 usesPortalSession = (providerId) =>
   providerRuntime.usesPortalSession(providerId);
+let markStarted = (): void => undefined;
+const startup = new Promise<void>((resolve) => {
+  markStarted = resolve;
+});
 const startOrganization = async (): Promise<void> => {
   await organization?.start().catch(() => undefined);
+  markStarted();
 };
 const legacyAdoption = adoptLegacyAutoRefreshInterval(
   providerSettings,
@@ -786,6 +796,27 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 chrome.runtime.onInstalled.addListener(() => void redirectCapture.ensure());
 chrome.runtime.onStartup.addListener(() => void redirectCapture.ensure());
+const activate = async (text: string): Promise<boolean> => {
+  const result = await configuration.activateManual(text);
+  if (!result.ok) return false;
+  await manualIni.write(text).catch(() => undefined);
+  await providerRuntime.recompose().catch(() => undefined);
+  reconcile();
+  return true;
+};
+chrome.runtime.onInstalled.addListener(() => {
+  void startup.then(() =>
+    addDefaultTagRules({
+      settings: uiSettings,
+      write: {
+        store: uiSettings,
+        appliedIni: () => manualIni.read(),
+        activate,
+      },
+      mark: new ChromeStorageLocalFlag(DEFAULT_TAG_RULES_MARK_KEY),
+    }),
+  );
+});
 const listenForPermissionGrants = (): void => {
   try {
     chrome.permissions.onAdded.addListener(() => void redirectCapture.ensure());

@@ -1,10 +1,9 @@
 import type { KeyValueArea } from "./storage-areas";
 import {
-  DEFAULT_TAG_RULES,
   DEFAULT_UI_SETTINGS,
   parseUiSettings,
   validateUiSettings,
-  type TagRule,
+  type TagRuleSettings,
   type UiSettings,
 } from "../domain/ui-settings";
 import { isLocale } from "../domain/locale";
@@ -74,8 +73,13 @@ export class ChromeStorageUiSettingsRepository {
   }
 }
 
-const rulesOf = (value: unknown): readonly TagRule[] =>
-  parseUiSettings(value)?.tagRules ?? DEFAULT_TAG_RULES;
+const settingsOf = (value: unknown): TagRuleSettings => {
+  const parsed = parseUiSettings(value) ?? DEFAULT_UI_SETTINGS;
+  return {
+    tagRules: structuredClone(parsed.tagRules),
+    preferTagColor: parsed.preferTagColor,
+  };
+};
 
 export interface UiSettingsChangeEvents {
   addListener(
@@ -87,15 +91,19 @@ export interface UiSettingsChangeEvents {
 }
 
 export const watchTagRules = (
-  onChange: (rules: readonly TagRule[]) => void,
+  onChange: (settings: TagRuleSettings) => void,
   events: UiSettingsChangeEvents = chrome.storage.onChanged,
 ): void => {
   events.addListener((changes, areaName) => {
     if (areaName !== "local") return;
     if (!Object.hasOwn(changes, UI_SETTINGS_STORAGE_KEY)) return;
     const change = changes[UI_SETTINGS_STORAGE_KEY];
-    const next = rulesOf(change.newValue);
-    if (JSON.stringify(rulesOf(change.oldValue)) === JSON.stringify(next))
+    const previous = settingsOf(change.oldValue);
+    const next = settingsOf(change.newValue);
+    if (
+      JSON.stringify(previous.tagRules) === JSON.stringify(next.tagRules) &&
+      previous.preferTagColor === next.preferTagColor
+    )
       return;
     onChange(next);
   });

@@ -10,7 +10,10 @@ import {
   NO_ORGANIZATION_MARKS,
   type OrganizationMarks,
 } from "../src/domain/organization-record";
-import type { OrganizationStrength } from "../src/domain/organization-document";
+import type {
+  OrganizationSettingKey,
+  OrganizationStrength,
+} from "../src/domain/organization-document";
 import type { TagRule } from "../src/domain/ui-settings";
 import {
   FakeElement,
@@ -54,6 +57,13 @@ const marksOf = (
   tagRules: new Map(tagRules),
 });
 
+const settingsMarks = (
+  ...keys: OrganizationSettingKey[]
+): OrganizationMarks => ({
+  ...NO_ORGANIZATION_MARKS,
+  settings: new Set(keys),
+});
+
 const make = (
   rules: readonly TagRule[] = RULES,
   tags: readonly TagCount[] = [],
@@ -62,10 +72,12 @@ const make = (
   const section = createTagsSettingsSection({
     locale: "en",
     rules,
+    preferTagColor: false,
     loadTags: async () => tags,
     onRulesChange: (next) => {
       saved.push([...next]);
     },
+    onPreferTagColorChange: () => {},
   });
   const root = asFake(section.element);
   return { section, root, saved };
@@ -78,6 +90,14 @@ const badgesOf = (row: FakeElement): FakeElement[] =>
   row.children.filter((child) =>
     child.classList.contains("organization-badge"),
   );
+
+const preferFieldOf = (root: FakeElement): FakeElement => {
+  const field = root.children.find((child) =>
+    walk(child).some((node) => node.id === "options-tag-prefer-color"),
+  );
+  if (!field) throw new Error("no tag colour field");
+  return field;
+};
 
 const DEV_CONTROL_IDS = [
   "options-tag-rule-dev-listed",
@@ -190,5 +210,32 @@ describe("organization marks on tag rules", () => {
     for (let index = 0; index < RULES.length; index++)
       expect(badgesOf(rowOf(root, index))).toHaveLength(0);
     expect(saved).toHaveLength(0);
+  });
+
+  it("locks the tag colour checkbox under its own mark, without badging any rule", () => {
+    const { section, root } = make();
+    section.setAdministered(settingsMarks("preferTagColor"));
+
+    const checkbox = byId(root, "options-tag-prefer-color");
+    expect(checkbox.disabled).toBe(true);
+    const field = preferFieldOf(root);
+    expect(field.classList.contains("organization-administered")).toBe(true);
+    expect(badgesOf(field).map((badge) => badge.textContent)).toEqual([
+      organizationCopy("en").administered,
+    ]);
+    for (let index = 0; index < RULES.length; index++)
+      expect(badgesOf(rowOf(root, index))).toHaveLength(0);
+
+    section.setAdministered(NO_ORGANIZATION_MARKS);
+    expect(checkbox.disabled).toBe(false);
+    expect(field.classList.contains("organization-administered")).toBe(false);
+    expect(badgesOf(field)).toHaveLength(0);
+  });
+
+  it("does not lock the tag colour checkbox for a rule mark", () => {
+    const { section, root } = make();
+    section.setAdministered(marksOf([["dev", "fixed"]]));
+
+    expect(byId(root, "options-tag-prefer-color").disabled).toBe(false);
   });
 });

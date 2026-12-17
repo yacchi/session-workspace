@@ -160,7 +160,7 @@ describe("arw.roleOf inside a script", () => {
 });
 
 describe("The default script reads the target the extension does", () => {
-  it("names and colours a profile that only has sso fields", async () => {
+  it("names and tags a profile that only has sso fields", async () => {
     const result = await run(
       DEFAULT_SCRIPT_SOURCE,
       [
@@ -172,7 +172,8 @@ describe("The default script reads the target the extension does", () => {
     );
     const output = outputOf(result);
     expect(output).toContain("role_name_display = 333333333333 / default");
-    expect(output).toContain("color = 1e8449");
+    expect(output).toMatch(/^sws_tags = readonly$/m);
+    expect(output).not.toContain("color =");
   });
 
   it("follows role_arn when it disagrees with aws_account_id", async () => {
@@ -188,6 +189,6 @@ describe("The default script reads the target the extension does", () => {
     );
     const output = outputOf(result);
     expect(output).toContain("role_name_display = 111111111111 / x");
-    expect(output).not.toContain("c0392b");
+    expect(output).not.toContain("sws_tags");
   });
 });

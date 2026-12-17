@@ -24,6 +24,7 @@ const SETTING_LABELS: {
   sameAccountSwitching: (copy) => copy.sameAccountSwitchingLabel,
   sameAccountEntry: (copy) => copy.sameAccountEntryLegend,
   renewBeforeMinutes: (copy) => copy.renewBeforeMinutesLabel,
+  preferTagColor: (copy) => copy.tagPreferColorLabel,
 };
 
 export const settingLabel = (
@@ -49,6 +50,7 @@ const SETTING_VALUES: {
   sameAccountSwitching: (locale, _copy, value) => onOffText(locale, value),
   sameAccountEntry: (_locale, copy, value) => copy.sameAccountEntryNames[value],
   renewBeforeMinutes: (_locale, _copy, value) => String(value),
+  preferTagColor: (locale, _copy, value) => onOffText(locale, value),
 };
 
 export const settingValueText = <K extends OrganizationSettingKey>(

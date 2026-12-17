@@ -16,7 +16,12 @@ import {
   type TagListing,
   type TagRule,
 } from "../domain/ui-settings";
-import { markFromOrganization, organizationCopy } from "./organization-copy";
+import {
+  markAdministered,
+  markFromOrganization,
+  organizationCopy,
+} from "./organization-copy";
+import { createOptionsDetail } from "./options-detail";
 import { providerCopy } from "./provider-ui";
 
 export interface TagCount {
@@ -43,6 +48,7 @@ export interface TagsSettingsSection {
   readonly element: HTMLElement;
   setLocale(locale: Locale): void;
   setRules(rules: readonly TagRule[]): void;
+  setPreferTagColor(preferTagColor: boolean): void;
   setAdministered(marks: OrganizationMarks): void;
   refresh(): Promise<void>;
 }
@@ -87,8 +93,10 @@ const parseColorCode = (text: string): string | undefined => {
 export const createTagsSettingsSection = (options: {
   locale: Locale;
   rules: readonly TagRule[];
+  preferTagColor: boolean;
   loadTags: () => Promise<readonly TagCount[]>;
   onRulesChange: (rules: readonly TagRule[]) => void;
+  onPreferTagColorChange: (preferTagColor: boolean) => void;
 }): TagsSettingsSection => {
   let locale = options.locale;
   let rules: readonly TagRule[] = options.rules;
@@ -106,6 +114,38 @@ export const createTagsSettingsSection = (options: {
   const intro = document.createElement("p");
   intro.className = "options-intro";
   section.append(title, intro);
+
+  const detail = createOptionsDetail(["tag-listing", "tag-color"]);
+
+  const preferField = document.createElement("div");
+  preferField.className = "options-field options-check";
+  const preferLabel = document.createElement("label");
+  preferLabel.htmlFor = "options-tag-prefer-color";
+  const preferCaption = document.createElement("span");
+  const preferInput = document.createElement("input");
+  preferInput.id = "options-tag-prefer-color";
+  preferInput.type = "checkbox";
+  preferInput.checked = options.preferTagColor;
+  const preferHelp = document.createElement("p");
+  preferHelp.id = "options-tag-prefer-color-help";
+  preferHelp.className = "field-help";
+  preferInput.setAttribute("aria-describedby", preferHelp.id);
+  preferLabel.append(preferInput, preferCaption);
+  preferField.append(preferLabel, preferHelp);
+  preferInput.addEventListener("change", () => {
+    options.onPreferTagColorChange(preferInput.checked);
+  });
+  section.append(detail.element, preferField);
+
+  const applyMarks = (): void => {
+    markAdministered(
+      preferField,
+      [preferInput],
+      marks.settings.has("preferTagColor")
+        ? organizationCopy(locale).administered
+        : null,
+    );
+  };
 
   const rulesBlock = document.createElement("div");
   const rulesTitle = document.createElement("h3");
@@ -478,6 +518,10 @@ export const createTagsSettingsSection = (options: {
     const text = copy();
     title.textContent = text.sectionTags;
     intro.textContent = text.tagsIntro;
+    detail.setText(text.detailsSummary, text.tagsDetail);
+    preferCaption.textContent = text.tagPreferColorLabel;
+    preferHelp.textContent = text.tagPreferColorHelp;
+    applyMarks();
     rulesTitle.textContent = text.tagRulesTitle;
     rulesEmpty.textContent = text.tagRulesEmpty;
     addCaption.textContent = text.tagAddLabel;
@@ -510,8 +554,12 @@ export const createTagsSettingsSection = (options: {
       rules = next;
       render();
     },
+    setPreferTagColor: (next) => {
+      preferInput.checked = next;
+    },
     setAdministered: (next) => {
       marks = next;
+      applyMarks();
       render();
     },
     refresh: async () => {

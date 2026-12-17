@@ -69,21 +69,36 @@ export class FakeElement {
   readonly children: FakeElement[] = [];
   readonly attributes = new Map<string, string>();
   readonly listeners = new Map<string, Array<(event?: unknown) => void>>();
+  parent: FakeElement | null = null;
 
   constructor(readonly tagName: string) {}
 
   append(...nodes: FakeElement[]): void {
     this.children.push(...nodes);
-    for (const node of nodes)
+    for (const node of nodes) {
+      node.parent = this;
       if (node.tagName === "option") this.options.push(node);
+    }
   }
 
   // The other end of `append`, which the options page uses to put a button
   // before the ones already there.
   prepend(...nodes: FakeElement[]): void {
     this.children.unshift(...nodes);
-    for (const node of nodes)
+    for (const node of nodes) {
+      node.parent = this;
       if (node.tagName === "option") this.options.unshift(node);
+    }
+  }
+
+  remove(): void {
+    const parent = this.parent;
+    if (!parent) return;
+    const index = parent.children.indexOf(this);
+    if (index >= 0) parent.children.splice(index, 1);
+    const option = parent.options.indexOf(this);
+    if (option >= 0) parent.options.splice(option, 1);
+    this.parent = null;
   }
 
   replaceChildren(...nodes: FakeElement[]): void {

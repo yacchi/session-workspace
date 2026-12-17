@@ -270,7 +270,12 @@ export const providersCopyKo: ProvidersCopy = {
   sectionEffective: "실제 적용되는 설정",
   sectionTags: "태그",
   tagsIntro:
-    "규칙은 위에서부터 적용됩니다. 프로필의 태그와 일치하는 규칙 중 가장 위에 있는 규칙이 color와 정렬 가중치를 정합니다. 프로필 자체의 color와 sws_priority는 모든 규칙보다 우선합니다.",
+    "규칙은 위에서부터 적용됩니다. 프로필의 태그와 일치하는 규칙 중 가장 위에 있는 규칙이 색상과 정렬 가중치를 정합니다. 프로필 자체의 color와 sws_priority는 모든 규칙보다 우선하며, 색상은 아래 설정으로 규칙이 우선하게 할 수 있습니다.",
+  tagPreferColorLabel: "태그 색상을 프로필 자체의 color보다 우선 적용",
+  tagPreferColorHelp:
+    "켜면 색상이 있는 규칙과 일치하는 프로필은 자체 color가 있어도 규칙의 색상으로 표시됩니다. AESR에서 가져온 설정처럼 모든 프로필에 color가 있을 때 사용하세요. 정렬 가중치는 바뀌지 않습니다.",
+  tagsDetail:
+    "태그가 ‘검색할 때만 표시’로 설정된 프로필은 검색하거나 팝업에서 그 태그를 고르기 전까지 팝업 목록에 표시되지 않습니다. 색상은 팝업 목록과 AWS Console 헤더에 표시됩니다. 정렬 가중치는 팝업이 ‘sws_priority순’으로 정렬될 때만 적용됩니다.",
   tagRulesTitle: "규칙",
   tagRulesEmpty:
     "아직 규칙이 없습니다. 아래 목록에서 태그를 고르거나 태그 이름을 입력해 추가하세요.",

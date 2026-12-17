@@ -547,7 +547,10 @@ describe("what the options page builds", () => {
     expect(refresh.disabled).toBe(true);
   }, 30_000);
 
-  const loadEffectiveRefresh = async (): Promise<FakeElement> => {
+  const loadEffectiveRefresh = async (): Promise<{
+    main: FakeElement;
+    refresh: FakeElement;
+  }> => {
     installFakeDocument();
     const main = new FakeElement("main");
     stub(main);
@@ -561,11 +564,11 @@ describe("what the options page builds", () => {
     };
     walk(main);
     expect(found).toHaveLength(1);
-    return found[0]!;
+    return { main, refresh: found[0]! };
   };
 
   it("refreshes the effective table when the tag rules change while the page is open", async () => {
-    const refresh = await loadEffectiveRefresh();
+    const { refresh } = await loadEffectiveRefresh();
     expect(refresh.disabled).toBe(false);
 
     for (const listener of storageSeen.listeners)
@@ -585,8 +588,79 @@ describe("what the options page builds", () => {
     expect(refresh.disabled).toBe(true);
   }, 30_000);
 
+  it("refreshes the effective table when the tag colour setting changes on the page", async () => {
+    const { main, refresh } = await loadEffectiveRefresh();
+    expect(refresh.disabled).toBe(false);
+
+    const toggle = findById(main, "options-tag-prefer-color");
+    expect(toggle).not.toBeNull();
+    toggle!.checked = true;
+    toggle!.dispatch("change");
+
+    expect(refresh.disabled).toBe(true);
+  }, 30_000);
+
+  it("refreshes the effective table when only the tag colour setting changes in storage", async () => {
+    const { refresh } = await loadEffectiveRefresh();
+    expect(refresh.disabled).toBe(false);
+
+    for (const listener of storageSeen.listeners)
+      listener(
+        {
+          [UI_SETTINGS_STORAGE_KEY]: {
+            oldValue: DEFAULT_UI_SETTINGS,
+            newValue: { ...DEFAULT_UI_SETTINGS, preferTagColor: true },
+          },
+        },
+        "local",
+      );
+
+    expect(refresh.disabled).toBe(true);
+  }, 30_000);
+
+  it("puts the tag colour checkbox back when the write-back is refused", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(
+      main,
+      {},
+      {
+        "configuration.manualIni":
+          "[profile example]\nregion = us-east-1\n\n[sws-settings]\nprefer_tag_color = true\n[sws-settings]\nprefer_tag_color = true\n",
+        [UI_SETTINGS_STORAGE_KEY]: {
+          ...DEFAULT_UI_SETTINGS,
+          preferTagColor: true,
+        },
+      },
+    );
+
+    await import("../src/options");
+
+    const toggle = await vi.waitFor(() => {
+      const found = findById(main, "options-tag-prefer-color");
+      expect(found).not.toBeNull();
+      return found as FakeElement;
+    });
+    await vi.waitFor(() => {
+      expect(toggle.checked).toBe(true);
+    });
+    toggle.checked = false;
+    toggle.dispatch("change");
+
+    await vi.waitFor(() => {
+      expect(toggle.checked).toBe(true);
+    });
+    const saved = messagesSeen.localSets.flatMap((items) => {
+      const entry = items[UI_SETTINGS_STORAGE_KEY] as
+        | { preferTagColor?: boolean }
+        | undefined;
+      return entry ? [entry] : [];
+    });
+    expect(saved.some((entry) => entry.preferTagColor === false)).toBe(false);
+  }, 30_000);
+
   it("leaves the effective table alone when only the theme changes", async () => {
-    const refresh = await loadEffectiveRefresh();
+    const { refresh } = await loadEffectiveRefresh();
     expect(refresh.disabled).toBe(false);
 
     for (const listener of storageSeen.listeners)

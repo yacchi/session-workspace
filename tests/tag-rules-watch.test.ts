@@ -8,11 +8,19 @@ import {
   watchTagRules,
   type UiSettingsChangeEvents,
 } from "../src/infrastructure/ui-settings-repository";
-import { DEFAULT_UI_SETTINGS, type TagRule } from "../src/domain/ui-settings";
+import {
+  DEFAULT_UI_SETTINGS,
+  type TagRule,
+  type TagRuleSettings,
+} from "../src/domain/ui-settings";
 
-const s = (rules: readonly TagRule[]) => ({
+const s = (
+  rules: readonly TagRule[],
+  preferTagColor = false,
+): TagRuleSettings => ({
   ...DEFAULT_UI_SETTINGS,
   tagRules: rules,
+  preferTagColor,
 });
 
 const admin: TagRule = { tag: "admin", listed: "always", color: "#aa0000" };
@@ -48,30 +56,30 @@ const fakeEvents = () => {
 
 describe("cacheTagRules", () => {
   it("shares one pending call between concurrent reads", async () => {
-    const pending = deferred<readonly TagRule[]>();
+    const pending = deferred<TagRuleSettings>();
     const reader = vi.fn<TagRulesReader>(() => pending.promise);
     const { read } = cacheTagRules(reader);
     const first = read();
     const second = read();
-    pending.resolve([admin]);
-    await expect(first).resolves.toEqual([admin]);
-    await expect(second).resolves.toEqual([admin]);
+    pending.resolve(s([admin]));
+    await expect(first).resolves.toEqual(s([admin]));
+    await expect(second).resolves.toEqual(s([admin]));
     expect(reader).toHaveBeenCalledTimes(1);
   });
 
   it("keeps a resolved empty result and does not call the reader again", async () => {
-    const reader = vi.fn<TagRulesReader>(async () => []);
+    const reader = vi.fn<TagRulesReader>(async () => s([]));
     const cache = cacheTagRules(reader);
     await cache.read();
-    await expect(cache.read()).resolves.toEqual([]);
+    await expect(cache.read()).resolves.toEqual(s([]));
     expect(reader).toHaveBeenCalledTimes(1);
   });
 
-  it("serves rules given to set without calling the reader", async () => {
-    const reader = vi.fn<TagRulesReader>(async () => [admin]);
+  it("serves settings given to set without calling the reader", async () => {
+    const reader = vi.fn<TagRulesReader>(async () => s([admin]));
     const cache = cacheTagRules(reader);
-    cache.set([readonly]);
-    await expect(cache.read()).resolves.toEqual([readonly]);
+    cache.set(s([readonly]));
+    await expect(cache.read()).resolves.toEqual(s([readonly]));
     expect(reader).not.toHaveBeenCalled();
   });
 
@@ -79,29 +87,29 @@ describe("cacheTagRules", () => {
     const reader = vi
       .fn<TagRulesReader>()
       .mockRejectedValueOnce(new Error("boom"))
-      .mockResolvedValueOnce([admin]);
+      .mockResolvedValueOnce(s([admin]));
     const cache = cacheTagRules(reader);
     await expect(cache.read()).rejects.toThrow("boom");
-    await expect(cache.read()).resolves.toEqual([admin]);
+    await expect(cache.read()).resolves.toEqual(s([admin]));
     expect(reader).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps rules set while a read was pending", async () => {
-    const pending = deferred<readonly TagRule[]>();
+  it("keeps settings set while a read was pending", async () => {
+    const pending = deferred<TagRuleSettings>();
     const reader = vi.fn<TagRulesReader>(() => pending.promise);
     const cache = cacheTagRules(reader);
     const first = cache.read();
-    cache.set([readonly]);
-    pending.resolve([admin]);
-    await expect(first).resolves.toEqual([admin]);
-    await expect(cache.read()).resolves.toEqual([readonly]);
+    cache.set(s([readonly]));
+    pending.resolve(s([admin]));
+    await expect(first).resolves.toEqual(s([admin]));
+    await expect(cache.read()).resolves.toEqual(s([readonly]));
     expect(reader).toHaveBeenCalledTimes(1);
   });
 
   it("works when read is passed on unbound", async () => {
-    const cache = cacheTagRules(async () => [admin]);
+    const cache = cacheTagRules(async () => s([admin]));
     const { read } = cache;
-    await expect(read()).resolves.toEqual([admin]);
+    await expect(read()).resolves.toEqual(s([admin]));
   });
 });
 
@@ -148,13 +156,36 @@ describe("watchTagRules", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("notifies with the new rules when they change", () => {
+  it("notifies with the new settings when the tag rules change", () => {
     const onChange = vi.fn();
     const { events, fire } = fakeEvents();
     watchTagRules(onChange, events);
     fire({ "settings.ui": { oldValue: s([]), newValue: s([admin]) } }, "local");
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange.mock.calls[0][0]).toEqual([admin]);
+    expect(onChange.mock.calls[0][0]).toEqual({
+      tagRules: [admin],
+      preferTagColor: false,
+    });
+  });
+
+  it("notifies once when only preferTagColor changes", () => {
+    const onChange = vi.fn();
+    const { events, fire } = fakeEvents();
+    watchTagRules(onChange, events);
+    fire(
+      {
+        "settings.ui": {
+          oldValue: s([admin], false),
+          newValue: s([admin], true),
+        },
+      },
+      "local",
+    );
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0]).toEqual({
+      tagRules: [admin],
+      preferTagColor: true,
+    });
   });
 
   it("notifies with no rules when the settings key is removed", () => {
@@ -163,7 +194,10 @@ describe("watchTagRules", () => {
     watchTagRules(onChange, events);
     fire({ "settings.ui": { oldValue: s([admin]) } }, "local");
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange.mock.calls[0][0]).toEqual([]);
+    expect(onChange.mock.calls[0][0]).toEqual({
+      tagRules: [],
+      preferTagColor: false,
+    });
   });
 
   it("notifies with no rules when the new value is malformed", () => {
@@ -175,7 +209,30 @@ describe("watchTagRules", () => {
       "local",
     );
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange.mock.calls[0][0]).toEqual([]);
+    expect(onChange.mock.calls[0][0]).toEqual({
+      tagRules: [],
+      preferTagColor: false,
+    });
+  });
+
+  it("drops preferTagColor when the new value is malformed", () => {
+    const onChange = vi.fn();
+    const { events, fire } = fakeEvents();
+    watchTagRules(onChange, events);
+    fire(
+      {
+        "settings.ui": {
+          oldValue: { ...s([admin]), preferTagColor: true },
+          newValue: "garbage",
+        },
+      },
+      "local",
+    );
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0]).toEqual({
+      tagRules: [],
+      preferTagColor: false,
+    });
   });
 
   it("does not notify when the new value has no usable rules and there were none before", () => {

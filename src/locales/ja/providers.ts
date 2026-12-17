@@ -271,7 +271,12 @@ export const providersCopyJa: ProvidersCopy = {
   sectionEffective: "実際に使われる設定",
   sectionTags: "タグ",
   tagsIntro:
-    "タグごとに、Profile の色と並び順の重み（sws_priority）を決めます。Profile の複数のタグに規則があるときは、一覧で上にある規則が使われます。Profile 自身の color と sws_priority は、どの規則よりも優先されます。",
+    "タグごとに、Profile の色と並び順の重み（sws_priority）を決めます。Profile の複数のタグに規則があるときは、一覧で上にある規則が使われます。Profile 自身の color と sws_priority は、どの規則よりも優先されます。色だけは、下の設定で規則を優先させることもできます。",
+  tagPreferColorLabel: "タグの色を Profile の color より優先する",
+  tagPreferColorHelp:
+    "オンにすると、色のある規則に当たる Profile は、自身の color があっても規則の色になります。AESR から移した設定のように、すべての Profile に color が書いてあるときに使います。並び順の重みは変わりません。",
+  tagsDetail:
+    "「検索したときだけ出す」のタグが付いた Profile は、検索するか、ポップアップでそのタグを選ぶまで一覧に出ません。色は、ポップアップの一覧と AWS Console のヘッダーに使われます。並び順の重みが効くのは、ポップアップの並び順が「sws_priority 順」のときだけです。",
   tagRulesTitle: "規則",
   tagRulesEmpty:
     "規則はまだありません。下の一覧からタグを選ぶか、タグ名を入力して追加してください。",

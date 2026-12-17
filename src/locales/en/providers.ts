@@ -266,7 +266,12 @@ export const providersCopyEn = {
   sectionEffective: "Effective configuration",
   sectionTags: "Tags",
   tagsIntro:
-    "Rules apply from the top. Among the rules that match a profile's tags, the highest one sets its color and sort weight. A profile's own color and sws_priority override every rule.",
+    "Rules apply from the top. Among the rules that match a profile's tags, the highest one sets its color and sort weight. A profile's own color and sws_priority override every rule; for colors, the setting below can let the rules win.",
+  tagPreferColorLabel: "Let tag colors override a profile's own color",
+  tagPreferColorHelp:
+    "When on, a profile that matches a rule with a color takes the rule's color even when it has its own color. Use it when every profile has a color, as configurations brought over from AESR do. Sort weights are not affected.",
+  tagsDetail:
+    'Profiles with a tag set to "List only when searching" stay off the popup list until you search or pick the tag in the popup. Colors show in the popup list and in the AWS Console header. Sort weights apply only when the popup is sorted by sws_priority.',
   tagRulesTitle: "Rules",
   tagRulesEmpty:
     "No rules yet. Pick a tag from the list below, or type a tag name to add one.",

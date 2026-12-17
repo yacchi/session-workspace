@@ -261,7 +261,12 @@ export const providersCopyZhCN: ProvidersCopy = {
   sectionEffective: "生效配置",
   sectionTags: "标签",
   tagsIntro:
-    "规则从上往下应用。在与配置文件标签匹配的规则中，位置最靠上的规则决定其颜色和排序权重。配置文件自身的 color 和 sws_priority 优先于所有规则。",
+    "规则从上往下应用。在与配置文件标签匹配的规则中，位置最靠上的规则决定其颜色和排序权重。配置文件自身的 color 和 sws_priority 优先于所有规则；对于颜色，可以通过下方的设置让规则优先。",
+  tagPreferColorLabel: "让标签颜色优先于配置文件自身的 color",
+  tagPreferColorHelp:
+    "开启后，与带颜色的规则匹配的配置文件即使有自身的 color，也会使用规则的颜色。适用于所有配置文件都写有 color 的情况，例如从 AESR 迁移过来的配置。排序权重不受影响。",
+  tagsDetail:
+    "标签设为“仅搜索时列出”的配置文件，在搜索或在弹出窗口中选择该标签之前，不会出现在弹出窗口的列表中。颜色显示在弹出窗口的列表和 AWS Console 的标题栏中。仅当弹出窗口的排序方式为“按 sws_priority”时，排序权重才生效。",
   tagRulesTitle: "规则",
   tagRulesEmpty:
     "尚无规则。请从下方列表中选择一个标签，或输入标签名称进行添加。",

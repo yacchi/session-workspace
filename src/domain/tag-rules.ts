@@ -1,18 +1,20 @@
 import type { ResolvedRoleProfile, WorkflowGraph } from "./configuration";
-import type { TagRule } from "./ui-settings";
+import type { TagRuleSettings } from "./ui-settings";
 
 const derivedFromTag = (profile: ResolvedRoleProfile): boolean =>
   profile.colorTag !== null || profile.priorityTag !== null;
 
 const applyToProfile = (
   profile: ResolvedRoleProfile,
-  rules: readonly TagRule[],
+  settings: TagRuleSettings,
 ): ResolvedRoleProfile => {
   const ownColor = profile.colorTag === null ? profile.color : null;
   const ownPriority = profile.priorityTag === null ? profile.arwPriority : null;
-  const matching = rules.filter((rule) => profile.tags.includes(rule.tag));
+  const matching = settings.tagRules.filter((rule) =>
+    profile.tags.includes(rule.tag),
+  );
   const colorRule =
-    ownColor === null
+    ownColor === null || settings.preferTagColor
       ? matching.find((rule) => rule.color !== undefined)
       : undefined;
   const priorityRule =
@@ -21,7 +23,7 @@ const applyToProfile = (
       : undefined;
   return {
     ...profile,
-    color: ownColor ?? colorRule?.color ?? null,
+    color: colorRule?.color ?? ownColor ?? null,
     colorTag: colorRule?.tag ?? null,
     arwPriority: ownPriority ?? priorityRule?.priority ?? null,
     priorityTag: priorityRule?.tag ?? null,
@@ -30,10 +32,10 @@ const applyToProfile = (
 
 export const applyTagRules = (
   graph: WorkflowGraph,
-  rules: readonly TagRule[],
+  settings: TagRuleSettings,
 ): WorkflowGraph => {
   if (
-    rules.length === 0 &&
+    settings.tagRules.length === 0 &&
     !Object.values(graph.profilesByName).some(derivedFromTag)
   )
     return graph;
@@ -42,7 +44,7 @@ export const applyTagRules = (
     profilesByName: Object.fromEntries(
       Object.entries(graph.profilesByName).map(([name, profile]) => [
         name,
-        applyToProfile(profile, rules),
+        applyToProfile(profile, settings),
       ]),
     ),
   };

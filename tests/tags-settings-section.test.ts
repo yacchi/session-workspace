@@ -43,18 +43,24 @@ const byLabel = (root: FakeElement, label: string): FakeElement => {
 const make = (
   rules: readonly TagRule[] = [],
   tags: readonly TagCount[] = [],
+  preferTagColor = false,
 ) => {
   const saved: TagRule[][] = [];
+  const preferences: boolean[] = [];
   const section = createTagsSettingsSection({
     locale: "en",
     rules,
+    preferTagColor,
     loadTags: async () => tags,
     onRulesChange: (next) => {
       saved.push([...next]);
     },
+    onPreferTagColorChange: (next) => {
+      preferences.push(next);
+    },
   });
   const root = asFake(section.element);
-  return { section, root, saved };
+  return { section, root, saved, preferences };
 };
 
 const addTag = (root: FakeElement, value: string): void => {
@@ -361,5 +367,78 @@ describe("tagCountsOf", () => {
       { tag: "customer-config", count: 2 },
       { tag: "zz", count: 1 },
     ]);
+  });
+});
+
+describe("the tags section's tag colour setting", () => {
+  beforeEach(installFakeDocument);
+  afterEach(removeFakeDocument);
+
+  it("starts from the saved value and reports a change to it without saving rules", () => {
+    expect(
+      byId(make([], [], true).root, "options-tag-prefer-color").checked,
+    ).toBe(true);
+    expect(byId(make().root, "options-tag-prefer-color").checked).toBe(false);
+
+    const { root, saved, preferences } = make();
+    const input = byId(root, "options-tag-prefer-color");
+    input.checked = true;
+    input.dispatch("change");
+
+    expect(preferences).toEqual([true]);
+    expect(saved).toEqual([]);
+  });
+
+  it("does not report a value that arrives from elsewhere", () => {
+    const { section, root, saved, preferences } = make();
+    section.setPreferTagColor(true);
+
+    expect(byId(root, "options-tag-prefer-color").checked).toBe(true);
+    expect(preferences).toEqual([]);
+    expect(saved).toEqual([]);
+  });
+
+  it("keeps the checkbox, the disclosure and their order when rules are rebuilt", () => {
+    const { section, root } = make();
+    const before = byId(root, "options-tag-prefer-color");
+    section.setPreferTagColor(true);
+    section.setRules([{ tag: "admin", listed: "always" }]);
+    addTag(root, "ops");
+
+    expect(byId(root, "options-tag-prefer-color")).toBe(before);
+    expect(before.checked).toBe(true);
+    expect(root.children.map((child) => child.tagName)).toEqual([
+      "h2",
+      "p",
+      "details",
+      "div",
+      "div",
+      "div",
+    ]);
+    expect(
+      walk(root.children[3]).some(
+        (node) => node.id === "options-tag-prefer-color",
+      ),
+    ).toBe(true);
+  });
+
+  it("shows the caption, help and disclosure text in the new locale", () => {
+    const { section, root } = make();
+    section.setLocale("ja");
+
+    const field = root.children[3];
+    expect(
+      walk(field).find((node) => node.tagName === "span")?.textContent,
+    ).toBe(providerCopy("ja").tagPreferColorLabel);
+    expect(byId(root, "options-tag-prefer-color-help").textContent).toBe(
+      providerCopy("ja").tagPreferColorHelp,
+    );
+    const details = root.children[2];
+    expect(
+      walk(details).find((node) => node.tagName === "summary")?.textContent,
+    ).toBe(providerCopy("ja").detailsSummary);
+    expect(
+      walk(details).find((node) => node.tagName === "p")?.textContent,
+    ).toBe(providerCopy("ja").tagsDetail);
   });
 });

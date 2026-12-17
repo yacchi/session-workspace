@@ -1,30 +1,8 @@
-import type { ConfigFileFillMark } from "../application/config-file-fill";
 import type { LocalOnlyArea } from "./storage-areas";
+import { ChromeStorageLocalFlag } from "./local-flag-repository";
 
-const STORAGE_KEY = "settings.configFileFilled";
-
-export class ChromeStorageConfigFileFillRepository
-  implements ConfigFileFillMark
-{
-  constructor(private readonly area?: LocalOnlyArea) {}
-
-  async read(): Promise<boolean> {
-    try {
-      return (await this.storage().get(STORAGE_KEY))[STORAGE_KEY] === true;
-    } catch {
-      return false;
-    }
-  }
-
-  async write(): Promise<void> {
-    try {
-      await this.storage().set({ [STORAGE_KEY]: true });
-    } catch {
-      return;
-    }
-  }
-
-  private storage(): LocalOnlyArea {
-    return this.area ?? chrome.storage.local;
+export class ChromeStorageConfigFileFillRepository extends ChromeStorageLocalFlag {
+  constructor(area?: LocalOnlyArea) {
+    super("settings.configFileFilled", area);
   }
 }

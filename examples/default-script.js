@@ -6,7 +6,7 @@
 // then uses.
 //
 // You never have to touch it: as it stands it passes your profiles through,
-// gives each one a display name, and colours the ones whose role says how much
+// gives each one a display name, and tags the ones whose role says how much
 // damage it can do. To change something, start at EDIT THESE below; "Restore
 // the default" puts this file back.
 //
@@ -54,41 +54,35 @@ function displayName(profile) {
 // anything already written wins over it. To decide it yourself, add a line to
 // the `arw.defaults` block: `aws_account_name: (profile) => …`.
 
-// The colour of the Console once you have switched: 6 hex digits, or null to
-// leave it to AWS.
+// HOW MUCH A ROLE CAN DO is told by a tag: the pipeline below tags a profile
+// `admin`, `poweruser` or `readonly` when its role's name says so, and leaves
+// a role it does not recognise untagged. The colour comes from the rules in
+// the Tags section of the settings: the extension adds a rule with a colour
+// for each of these three tags once, when it is installed or updated, and
+// after that they are yours to change or remove. A colour the profile itself
+// says (`color`) wins over a tag's, unless the Tags section is set to let the
+// tag's colour win.
 //
-// The default reads the ROLE, so what the banner tells you is how much damage
-// the session you are in can do — a window you can wreck an account from does
-// not look like one you can only read. A role it does not recognise stays
-// uncoloured rather than being given a colour that means nothing, and a colour
-// you wrote yourself always wins.
-//
-// The other way to do this is a hash of the name: every profile then gets a
-// colour, and adjacent accounts are merely DIFFERENT rather than ranked. Swap
-// the body for this if that is what you want — it is deterministic, which the
+// To colour without tags, add a `color` line to the `arw.defaults` block. A
+// hash of the name gives every profile a colour, and adjacent accounts are
+// then merely DIFFERENT rather than ranked. It is deterministic, which the
 // extension requires (it runs a script twice and compares):
 //
-//   const palette = ["3366ff", "731647", "8cd76a", "c71585", "ff4421"];
-//   let hash = 0x811c9dc5;
-//   for (let i = 0; i < profile.name.length; i += 1) {
-//     hash ^= profile.name.charCodeAt(i);
-//     hash = Math.imul(hash, 0x01000193) >>> 0;
-//   }
-//   return palette[hash % palette.length];
+//   color: (profile) => {
+//     const palette = ["3366ff", "731647", "8cd76a", "c71585", "ff4421"];
+//     let hash = 0x811c9dc5;
+//     for (let i = 0; i < profile.name.length; i += 1) {
+//       hash ^= profile.name.charCodeAt(i);
+//       hash = Math.imul(hash, 0x01000193) >>> 0;
+//     }
+//     return palette[hash % palette.length];
+//   },
 
-function colorOf(profile) {
-  const target = arw.roleOf(profile);
-  const role = target ? target.roleName : "";
-  if (/admin/i.test(role)) {
-    return "c0392b";
-  }
-  if (/power ?user/i.test(role)) {
-    return "d68910";
-  }
-  if (/read ?only/i.test(role)) {
-    return "1e8449";
-  }
-  return null;
+function roleMatches(pattern) {
+  return (profile) => {
+    const target = arw.roleOf(profile);
+    return target ? pattern.test(target.roleName) : false;
+  };
 }
 
 // Reading a payload the extension could not.
@@ -148,8 +142,13 @@ const pipeline = [
   // out and that field is left alone; add one for any key you like.
   arw.defaults({
     role_name_display: displayName,
-    color: colorOf,
   }),
+  // How much each role can do, as a tag the Tags section colours. A tag the
+  // profile already has is not added twice; take a line out and that tag is
+  // no longer added.
+  arw.tag("admin", roleMatches(/admin/i)),
+  arw.tag("poweruser", roleMatches(/power ?user/i)),
+  arw.tag("readonly", roleMatches(/read ?only/i)),
   // What an account is called is worked out above; to call one something else,
   // write it down. `assign` is `defaults` that overrules, and a derivation
   // that returns nothing leaves that profile alone — so a table answers for

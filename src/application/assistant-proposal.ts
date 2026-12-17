@@ -123,6 +123,7 @@ export const SETTINGS_PATCH_KEYS = {
   consoleEnhancements: true,
   renewBeforeMinutes: true,
   tagRules: true,
+  preferTagColor: true,
 } satisfies Record<Exclude<keyof UiSettings, "schemaVersion">, true>;
 
 export type SettingsPatch = Partial<Omit<UiSettings, "schemaVersion">>;

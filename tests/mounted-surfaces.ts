@@ -139,8 +139,10 @@ export const mountOptionsSurfaces = (
         createTagsSettingsSection({
           locale,
           rules: DEFAULT_UI_SETTINGS.tagRules,
+          preferTagColor: DEFAULT_UI_SETTINGS.preferTagColor,
           loadTags: async () => [],
           onRulesChange: noop,
+          onPreferTagColorChange: noop,
         }).element,
       ),
     },

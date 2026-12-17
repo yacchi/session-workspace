@@ -47,7 +47,7 @@ const PANEL_ITEMS: { readonly [P in SettingsIniPanel]: PanelItems } = {
     settings: ["autoRefreshIntervalMinutes"],
   },
   tags: {
-    settings: [],
+    settings: ["preferTagColor"],
   },
   manual: {
     settings: [],

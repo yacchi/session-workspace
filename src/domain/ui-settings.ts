@@ -49,6 +49,7 @@ export interface UiSettings {
   consoleEnhancements: ConsoleEnhancements;
   renewBeforeMinutes: number;
   tagRules: readonly TagRule[];
+  preferTagColor: boolean;
 }
 
 export const TAG_LISTINGS = ["always", "search"] as const;
@@ -81,6 +82,7 @@ export const validateTagRules = (value: unknown): value is readonly TagRule[] =>
   value.length <= MAX_TAG_RULES &&
   value.every(isTagRule) &&
   new Set(value.map((rule) => rule.tag)).size === value.length;
+export type TagRuleSettings = Pick<UiSettings, "tagRules" | "preferTagColor">;
 
 export const SAME_ACCOUNT_ENTRIES = ["ask", "add", "replace"] as const;
 export type SameAccountEntry = (typeof SAME_ACCOUNT_ENTRIES)[number];
@@ -111,6 +113,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
   renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
   tagRules: DEFAULT_TAG_RULES,
+  preferTagColor: false,
 };
 
 const UI_SETTINGS_KEYS = keysOf<UiSettings>({
@@ -127,6 +130,7 @@ const UI_SETTINGS_KEYS = keysOf<UiSettings>({
   consoleEnhancements: "required",
   renewBeforeMinutes: "required",
   tagRules: "required",
+  preferTagColor: "required",
 });
 export const validateEffectiveColumns = (
   value: unknown,
@@ -160,7 +164,8 @@ export const validateUiSettings = (value: unknown): value is UiSettings =>
   (value as UiSettings).renewalNoticeSeconds >= 0 &&
   (value as UiSettings).renewalNoticeSeconds <= MAX_RENEWAL_NOTICE_SECONDS &&
   isRenewBeforeMinutes((value as UiSettings).renewBeforeMinutes) &&
-  validateTagRules((value as UiSettings).tagRules);
+  validateTagRules((value as UiSettings).tagRules) &&
+  typeof (value as UiSettings).preferTagColor === "boolean";
 
 const LATER_ADDITIONS: Readonly<Record<string, unknown>> = {
   theme: DEFAULT_THEME_PREFERENCE,
@@ -173,6 +178,7 @@ const LATER_ADDITIONS: Readonly<Record<string, unknown>> = {
   consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
   renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
   tagRules: DEFAULT_TAG_RULES,
+  preferTagColor: false,
 };
 
 const RETIRED_KEYS = [

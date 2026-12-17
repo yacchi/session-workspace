@@ -39,6 +39,7 @@ export const ORGANIZATION_SETTING_KEYS = [
   "sameAccountSwitching",
   "sameAccountEntry",
   "renewBeforeMinutes",
+  "preferTagColor",
 ] as const;
 export type OrganizationSettingKey = (typeof ORGANIZATION_SETTING_KEYS)[number];
 export type OrganizationSettings = {

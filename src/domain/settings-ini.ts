@@ -33,6 +33,7 @@ export const SETTINGS_INI_KEYS: {
   sameAccountSwitching: "same_account_switching",
   sameAccountEntry: "same_account_entry",
   renewBeforeMinutes: "renew_before_minutes",
+  preferTagColor: "prefer_tag_color",
 };
 export const CONSOLE_ENHANCEMENT_INI_KEYS: {
   readonly [N in ConsoleEnhancement]: string;

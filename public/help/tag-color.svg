@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" width="320" height="160">
+<style>
+.w{transform-box:fill-box;transform-origin:right center;animation:w 7s linear infinite}
+.s{animation:s 7s linear infinite}
+.r0{animation:r0 7s ease-in-out infinite}
+.r1{animation:r1 7s ease-in-out infinite}
+.r2{animation:r2 7s ease-in-out infinite}
+.r3{animation:r3 7s ease-in-out infinite}
+.r4{animation:r4 7s ease-in-out infinite}
+@keyframes w{0%,7%{transform:scaleX(0);opacity:1}21%{transform:scaleX(1);opacity:1}26%,100%{transform:scaleX(1);opacity:0}}
+@keyframes s{0%,21%{opacity:0}26%,94%{opacity:1}100%{opacity:0}}
+@keyframes r0{0%,33%{transform:translateY(0)}50%,94%{transform:translateY(60px)}100%{transform:translateY(0)}}
+@keyframes r1{0%,33%{transform:translateY(0)}50%,94%{transform:translateY(-30px)}100%{transform:translateY(0)}}
+@keyframes r2{0%,33%{transform:translateY(0)}50%,94%{transform:translateY(30px)}100%{transform:translateY(0)}}
+@keyframes r3{0%,33%{transform:translateY(0)}50%,94%{transform:translateY(30px)}100%{transform:translateY(0)}}
+@keyframes r4{0%,33%{transform:translateY(0)}50%,94%{transform:translateY(-90px)}100%{transform:translateY(0)}}
+</style>
+<g class="r0">
+<rect x="20" y="8" width="280" height="24" rx="3" fill="#8a8f98" fill-opacity="0.25"/>
+<rect x="20" y="8" width="6" height="24" fill="#8a8f98" fill-opacity="0.6"/>
+<rect x="36" y="17" width="150" height="6" rx="3" fill="#8a8f98" fill-opacity="0.6"/>
+<rect class="w" x="26" y="8" width="230" height="24" fill="#1e8449" fill-opacity="0.3"/>
+<rect class="s" x="20" y="8" width="6" height="24" fill="#1e8449"/>
+<rect x="256" y="14" width="32" height="12" rx="6" fill="#1e8449"/>
+</g>
+<g class="r1">
+<rect x="20" y="38" width="280" height="24" rx="3" fill="#8a8f98" fill-opacity="0.25"/>
+<rect x="20" y="38" width="6" height="24" fill="#8a8f98" fill-opacity="0.6"/>
+<rect x="36" y="47" width="120" height="6" rx="3" fill="#8a8f98" fill-opacity="0.6"/>
+<rect class="w" x="26" y="38" width="230" height="24" fill="#c0392b" fill-opacity="0.3"/>
+<rect class="s" x="20" y="38" width="6" height="24" fill="#c0392b"/>
+<rect x="256" y="44" width="32" height="12" rx="6" fill="#c0392b"/>
+</g>
+<g class="r2">
+<rect x="20" y="68" width="280" height="24" rx="3" fill="#8a8f98" fill-opacity="0.25"/>
+<rect x="20" y="68" width="6" height="24" fill="#8a8f98" fill-opacity="0.6"/>
+<rect x="36" y="77" width="170" height="6" rx="3" fill="#8a8f98" fill-opacity="0.6"/>
+</g>
+<g class="r3">
+<rect x="20" y="98" width="280" height="24" rx="3" fill="#8a8f98" fill-opacity="0.25"/>
+<rect x="20" y="98" width="6" height="24" fill="#8a8f98" fill-opacity="0.6"/>
+<rect x="36" y="107" width="100" height="6" rx="3" fill="#8a8f98" fill-opacity="0.6"/>
+<rect class="w" x="26" y="98" width="230" height="24" fill="#d68910" fill-opacity="0.3"/>
+<rect class="s" x="20" y="98" width="6" height="24" fill="#d68910"/>
+<rect x="256" y="104" width="32" height="12" rx="6" fill="#d68910"/>
+</g>
+<g class="r4">
+<rect x="20" y="128" width="280" height="24" rx="3" fill="#8a8f98" fill-opacity="0.25"/>
+<rect x="20" y="128" width="6" height="24" fill="#8a8f98" fill-opacity="0.6"/>
+<rect x="36" y="137" width="140" height="6" rx="3" fill="#8a8f98" fill-opacity="0.6"/>
+<rect class="w" x="26" y="128" width="230" height="24" fill="#c0392b" fill-opacity="0.3"/>
+<rect class="s" x="20" y="128" width="6" height="24" fill="#c0392b"/>
+<rect x="256" y="134" width="32" height="12" rx="6" fill="#c0392b"/>
+</g>
+</svg>

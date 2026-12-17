@@ -13,8 +13,14 @@ import {
   MAX_RENEWAL_NOTICE_SECONDS,
 } from "../domain/ui-settings";
 import { markAdministered, organizationCopy } from "./organization-copy";
-import { createOptionsDetail } from "./options-detail";
+import { createOptionsDetail, type HelpAnimation } from "./options-detail";
 import { providerCopy } from "./provider-ui";
+
+const ENHANCEMENT_ANIMATIONS: Partial<
+  Record<ConsoleEnhancement, HelpAnimation>
+> = {
+  tabGrouping: "tab-grouping",
+};
 
 export interface ConsoleSettingsSection {
   readonly element: HTMLElement;
@@ -116,7 +122,8 @@ export const createConsoleSettingsSection = (options: {
     labels.set(name, label);
     captions.set(name, caption);
     helps.set(name, help);
-    const detail = createOptionsDetail();
+    const animation = ENHANCEMENT_ANIMATIONS[name];
+    const detail = createOptionsDetail(animation ? [animation] : []);
     details.set(name, detail);
     label.append(box, caption);
     field.append(label, help, detail.element);

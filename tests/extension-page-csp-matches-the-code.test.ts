@@ -126,9 +126,25 @@ describe("the extension page CSP against what the code does", () => {
     }
     expect(
       filesMatching(
-        /setAttribute\(\s*["']style["']|\.cssText\b|createElement\(\s*["']style["']|new Image\(|createElement\(\s*["'](?:img|audio|video|link)["']/,
+        /setAttribute\(\s*["']style["']|\.cssText\b|createElement\(\s*["']style["']|new Image\(|createElement\(\s*["'](?:audio|video|link)["']/,
         /^(sandbox|content)\//,
       ),
     ).toEqual([]);
+  });
+
+  it("loads images only from the help animations, from its own origin", () => {
+    const file = "application/options-detail.ts";
+    expect(
+      filesMatching(/createElement\(\s*["']img["']/, /^(sandbox|content)\//),
+    ).toEqual([file]);
+    const source = readFileSync(join(SRC, file), "utf8");
+    const paths = [
+      ...source.matchAll(
+        /setAttribute\(\s*["'](?:src|srcset)["']\s*,\s*([^)]+)\)/g,
+      ),
+    ].map(([, path]) => path);
+    expect(paths).toHaveLength(2);
+    for (const path of paths) expect(path).toMatch(/^[`"']\/help\//);
+    expect(source).not.toMatch(/\.(?:src|srcset)\s*=/);
   });
 });

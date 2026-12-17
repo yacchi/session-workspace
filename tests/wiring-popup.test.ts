@@ -468,15 +468,21 @@ describe("tag colours while the popup is open", () => {
     color: "#cc3300",
   } as const;
 
-  const configurationAnswer = (requestId: string | undefined): unknown => {
-    const graph = resolveConfiguration(parseIni(workingIni));
+  const ownColourIni =
+    "[working]\naws_account_id = 222222222222\nrole_name = Role\ncolor = 3366ff\nsws_tags = prod\n";
+
+  const configurationAnswer = (
+    requestId: string | undefined,
+    rawIni: string,
+  ): unknown => {
+    const graph = resolveConfiguration(parseIni(rawIni));
     return {
       protocolVersion: 1,
       requestId,
       ok: true,
       active: {
         schemaVersion: 1,
-        rawIni: workingIni,
+        rawIni,
         revision: 1,
         graph,
         diagnostics: graph.diagnostics,
@@ -486,6 +492,7 @@ describe("tag colours while the popup is open", () => {
 
   const answerWithConfiguration = (
     held: { release?: () => void } | null = null,
+    rawIni: string = workingIni,
   ): void => {
     const chromeStub = globalThis.chrome as unknown as {
       runtime: {
@@ -499,7 +506,7 @@ describe("tag colours while the popup is open", () => {
       asked.push(String(message.type));
       const answer =
         message.type === "GET_ACTIVE_CONFIGURATION"
-          ? configurationAnswer(message.requestId)
+          ? configurationAnswer(message.requestId, rawIni)
           : undefined;
       if (held !== null && message.type === "GET_ACTIVE_CONFIGURATION") {
         const earlier = held.release;
@@ -615,6 +622,74 @@ describe("tag colours while the popup is open", () => {
       await new Promise((done) => setTimeout(done, 0));
 
     expect(rowOf(main)).toBe(kept);
+  }, 30_000);
+
+  it("takes the tag colour preference from the stored settings", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(main);
+    const chromeStub = globalThis.chrome as unknown as {
+      storage: { local: { get: (key?: unknown) => Promise<unknown> } };
+    };
+    const storedSettings = {
+      ...DEFAULT_UI_SETTINGS,
+      tagRules: [colouredRule],
+      preferTagColor: true,
+    };
+    chromeStub.storage.local.get = async (key?: unknown) =>
+      key === "settings.ui" ? { "settings.ui": storedSettings } : {};
+    answerWithConfiguration(null, ownColourIni);
+
+    await import("../src/popup");
+    await untilTrue(
+      () => rowOf(main)?.attributes.get("data-arw-profile-color") === "#cc3300",
+    );
+
+    expect(rowOf(main)!.attributes.get("data-arw-profile-color")).toBe(
+      "#cc3300",
+    );
+  }, 30_000);
+
+  it("re-colours the row when only the tag colour preference flips", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(main);
+    const chromeStub = globalThis.chrome as unknown as {
+      storage: { local: { get: (key?: unknown) => Promise<unknown> } };
+    };
+    const storedSettings = { ...DEFAULT_UI_SETTINGS, tagRules: [colouredRule] };
+    chromeStub.storage.local.get = async (key?: unknown) =>
+      key === "settings.ui" ? { "settings.ui": storedSettings } : {};
+    answerWithConfiguration(null, ownColourIni);
+
+    await import("../src/popup");
+    await untilTrue(() => {
+      const colour = rowOf(main)?.attributes.get("data-arw-profile-color");
+      return colour !== undefined && colour !== "#cc3300";
+    });
+    expect(rowOf(main)!.attributes.get("data-arw-profile-color")).toBeDefined();
+    expect(rowOf(main)!.attributes.get("data-arw-profile-color")).not.toBe(
+      "#cc3300",
+    );
+    const configurationReads = (): number =>
+      asked.filter((type) => type === "GET_ACTIVE_CONFIGURATION").length;
+    const readsBefore = configurationReads();
+
+    deliverSettingsChange({
+      oldValue: storedSettings,
+      newValue: { ...storedSettings, preferTagColor: true },
+    });
+    await untilTrue(
+      () => rowOf(main)?.attributes.get("data-arw-profile-color") === "#cc3300",
+    );
+
+    expect(rowOf(main)!.attributes.get("data-arw-profile-color")).toBe(
+      "#cc3300",
+    );
+    expect(configurationReads()).toBe(readsBefore);
+    expect(nodesOf(main).some((node) => node.dataset.tag === "prod")).toBe(
+      true,
+    );
   }, 30_000);
 });
 

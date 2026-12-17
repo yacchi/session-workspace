@@ -2356,7 +2356,7 @@ const failure = (
 const tagRulesOf =
   (settings: ChromeStorageUiSettingsRepository): TagRulesReader =>
   async () =>
-    (await settings.read()).settings.tagRules;
+    (await settings.read()).settings;
 
 export const registerMessageRouter = (
   service = new ConfigurationService(

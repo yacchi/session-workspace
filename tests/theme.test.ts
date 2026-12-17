@@ -217,6 +217,7 @@ describe("theme storage", () => {
       consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
       renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
       tagRules: [],
+      preferTagColor: false,
     });
     expect(parseUiSettings({ ...legacy, theme: "sepia" })).toBeNull();
 
@@ -250,6 +251,7 @@ describe("theme storage", () => {
       consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
       renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
       tagRules: [],
+      preferTagColor: false,
     });
   });
 

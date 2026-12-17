@@ -270,7 +270,13 @@ export const providersCopyPtBR: ProvidersCopy = {
   sectionEffective: "Configuração efetiva",
   sectionTags: "Tags",
   tagsIntro:
-    "As regras se aplicam de cima para baixo. Entre as regras que correspondem às tags de um perfil, a mais alta define a cor e o peso de ordenação dele. Os valores color e sws_priority do próprio perfil têm prioridade sobre todas as regras.",
+    "As regras se aplicam de cima para baixo. Entre as regras que correspondem às tags de um perfil, a mais alta define a cor e o peso de ordenação dele. Os valores color e sws_priority do próprio perfil têm prioridade sobre todas as regras; para as cores, a configuração abaixo pode dar prioridade às regras.",
+  tagPreferColorLabel:
+    "Dar às cores das tags prioridade sobre a cor do próprio perfil",
+  tagPreferColorHelp:
+    "Quando ativado, um perfil que corresponde a uma regra com cor recebe a cor da regra mesmo que tenha a própria cor. Use quando todos os perfis tiverem uma cor, como acontece nas configurações trazidas do AESR. Os pesos de ordenação não são afetados.",
+  tagsDetail:
+    "Os perfis com uma tag em “Listar somente ao pesquisar” ficam fora da lista do pop-up até você pesquisar ou escolher a tag no pop-up. As cores aparecem na lista do pop-up e no cabeçalho do AWS Console. Os pesos de ordenação só se aplicam quando a ordem do pop-up é “Por sws_priority”.",
   tagRulesTitle: "Regras",
   tagRulesEmpty:
     "Nenhuma regra ainda. Escolha uma tag na lista abaixo ou digite um nome de tag para adicionar uma.",

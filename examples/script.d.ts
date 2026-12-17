@@ -65,6 +65,11 @@ export interface ProfileValues {
    * diagnostic naming the profile and is not passed to the Console: a colour
    * reaches a stylesheet, and the file it came from was not written by this
    * extension.
+   *
+   * To colour many profiles alike, give them a tag (`sws_tags`, or `tag` in a
+   * script) and give the tag a colour in the Tags section (`tagRules`). This
+   * value is the profile's own colour and beats every tag rule's colour, unless
+   * the `preferTagColor` setting is on.
    */
   color?: string;
   /**
@@ -654,9 +659,12 @@ export interface BuiltInStages {
    * Fills in the fields nothing has said, and never overrules the ones
    * something did. Give it one derivation per key.
    *
-   * This is where most edits go: `color: (profile) => …` decides the colour
-   * for every profile that does not carry one. Every derivation sees the
-   * profile as it arrived, so one default cannot be built on another.
+   * This is where most edits go. A `color: (profile) => …` derivation colours
+   * every profile that does not carry one, and that colour becomes the
+   * profile's own, which beats every tag rule's colour unless `preferTagColor`
+   * is on. To colour by role or account, prefer `tag` and a tag rule's colour.
+   * Every derivation sees the profile as it arrived, so one default cannot be
+   * built on another.
    */
   defaults(
     derivations: Record<
@@ -694,6 +702,11 @@ export interface BuiltInStages {
    * makes the stage throw when the pipeline runs, so the tag never goes
    * missing without an error. A tag the profile already has never throws,
    * and a profile that `match` does not select is never counted.
+   *
+   * A tag is how a script colours profiles: the Tags section (`tagRules`)
+   * gives the tag a colour. The default script tags profiles `admin`,
+   * `poweruser` or `readonly` by role, and the extension adds a rule with a
+   * colour for each of those three tags once.
    */
   tag(
     tag: string,
@@ -769,6 +782,10 @@ export interface UiSettingsPatch {
    * the open sessions and the current account.
    *
    * `"always"` is the default, and does not hide the profile.
+   *
+   * After it is installed or updated, the extension adds a rule with a colour
+   * for each of the tags `admin`, `poweruser` and `readonly` that has no rule
+   * yet. It does this once: a rule removed afterwards is not added again.
    */
   tagRules?: Array<{
     /**
@@ -779,7 +796,8 @@ export interface UiSettingsPatch {
     listed: "always" | "search";
     /**
      * `"#rrggbb"` in lowercase. The color of a profile carrying the tag that
-     * has no `color` of its own. When several of its tags have a rule with a
+     * has no `color` of its own, or of every profile carrying it when
+     * `preferTagColor` is true. When several of its tags have a rule with a
      * color, the rule higher in the list wins.
      */
     color?: string;
@@ -790,6 +808,14 @@ export interface UiSettingsPatch {
      */
     priority?: number;
   }>;
+  /**
+   * When true, a profile carrying a tag whose rule has a `color` takes that
+   * color even when it has its own `color`. Use it when every profile has a
+   * `color`, as configurations brought over from AESR do. It never changes
+   * sort weights: a profile's own `sws_priority` still beats every rule's
+   * `priority`. False by default.
+   */
+  preferTagColor?: boolean;
 }
 
 export interface ConsoleEnhancements {

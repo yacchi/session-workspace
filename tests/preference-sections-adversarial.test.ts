@@ -128,8 +128,10 @@ const mountPreferences = () => {
       createTagsSettingsSection({
         locale: "en",
         rules: DEFAULT_UI_SETTINGS.tagRules,
+        preferTagColor: DEFAULT_UI_SETTINGS.preferTagColor,
         loadTags: async () => [],
         onRulesChange: noop,
+        onPreferTagColorChange: noop,
       }).element,
     ),
   );
@@ -316,6 +318,7 @@ describe("the preference sections, after the split (adversarial)", () => {
         "autoRefreshIntervalMinutes",
         "renewalNoticeSeconds",
         "tagRules",
+        "preferTagColor",
       ].sort(),
     );
 
@@ -352,6 +355,7 @@ describe("the preference sections, after the split (adversarial)", () => {
       autoRefreshIntervalMinutes: "options-auto-refresh",
       renewalNoticeSeconds: "options-renewal-notice-seconds",
       tagRules: "options-tag-rules",
+      preferTagColor: "options-tag-prefer-color",
     };
     for (const key of preferenceKeys)
       expect(

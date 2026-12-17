@@ -260,7 +260,12 @@ export const providersCopyZhTW: ProvidersCopy = {
   sectionEffective: "實際使用的設定",
   sectionTags: "標籤",
   tagsIntro:
-    "規則由上往下套用。在符合設定檔標籤的規則中，最上面的規則決定顏色與排序權重。設定檔自身的 color 與 sws_priority 優先於所有規則。",
+    "規則由上往下套用。在符合設定檔標籤的規則中，最上面的規則決定顏色與排序權重。設定檔自身的 color 與 sws_priority 優先於所有規則；顏色則可透過下方的設定改為由規則優先。",
+  tagPreferColorLabel: "讓標籤顏色優先於設定檔自身的 color",
+  tagPreferColorHelp:
+    "開啟後，符合帶有顏色之規則的設定檔，即使有自身的 color，也會使用規則的顏色。適用於所有設定檔都寫有 color 的情況，例如從 AESR 移轉過來的設定。排序權重不受影響。",
+  tagsDetail:
+    "標籤設為「僅在搜尋時列出」的設定檔，不會出現在彈出式視窗清單中，直到您搜尋或在彈出式視窗中選擇該標籤。顏色會顯示在彈出式視窗清單與 AWS 管理主控台的標頭。只有當彈出式視窗的排序方式為「依 sws_priority 排序」時，排序權重才會生效。",
   tagRulesTitle: "規則",
   tagRulesEmpty: "尚無規則。請從下方清單選擇標籤，或輸入標籤名稱來新增。",
   tagRuleListed: "列出方式",

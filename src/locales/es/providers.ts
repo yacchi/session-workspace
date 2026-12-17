@@ -270,7 +270,13 @@ export const providersCopyEs: ProvidersCopy = {
   sectionEffective: "Configuración efectiva",
   sectionTags: "Etiquetas",
   tagsIntro:
-    "Las reglas se aplican de arriba abajo. Entre las reglas que coinciden con las etiquetas de un perfil, la que está más arriba define su color y su peso de orden. Los valores color y sws_priority propios de un perfil prevalecen sobre todas las reglas.",
+    "Las reglas se aplican de arriba abajo. Entre las reglas que coinciden con las etiquetas de un perfil, la que está más arriba define su color y su peso de orden. Los valores color y sws_priority propios de un perfil prevalecen sobre todas las reglas; en el caso del color, el ajuste de abajo puede hacer que prevalezcan las reglas.",
+  tagPreferColorLabel:
+    "Que el color de las etiquetas prevalezca sobre el color propio del perfil",
+  tagPreferColorHelp:
+    "Si está activado, un perfil que coincide con una regla con color toma el color de la regla aunque tenga su propio color. Úsalo cuando todos los perfiles tengan un color, como ocurre en las configuraciones traídas de AESR. Los pesos de orden no cambian.",
+  tagsDetail:
+    "Los perfiles con una etiqueta en «Mostrar solo al buscar» no aparecen en la lista de la ventana emergente hasta que busques o elijas la etiqueta en la ventana emergente. Los colores se muestran en la lista de la ventana emergente y en la cabecera de la Consola de AWS. Los pesos de orden solo se aplican cuando el orden de la ventana emergente es «Por sws_priority».",
   tagRulesTitle: "Reglas",
   tagRulesEmpty:
     "Todavía no hay reglas. Elige una etiqueta de la lista de abajo o escribe un nombre de etiqueta para añadir una.",

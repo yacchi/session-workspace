@@ -97,7 +97,7 @@ import { popupCopy } from "./application/popup-localization";
 import { observeThemePreference } from "./infrastructure/theme-preference-source";
 import {
   DEFAULT_UI_SETTINGS,
-  type TagRule,
+  type TagRuleSettings,
   type UiSettings,
 } from "./domain/ui-settings";
 import { applyTagRules } from "./domain/tag-rules";
@@ -732,7 +732,7 @@ manual.append(iniEditor);
 const iniLinks = createIniLinks({
   readIni: () => manualIniStore.read(),
   providers: () => currentProviderEntries() ?? [],
-  tagRules: () => tagRulesCache.read(),
+  tagRules: async () => (await tagRulesCache.read()).tagRules,
   changed: () => iniHighlight.refresh(),
 });
 const iniHighlight = attachIniHighlight(iniEditor, {
@@ -821,7 +821,7 @@ const configurationUiSettings = new ChromeStorageUiSettingsRepository(
   syncStack.area,
 );
 const tagRulesCache = cacheTagRules(
-  async () => (await configurationUiSettings.read()).settings.tagRules,
+  async () => (await configurationUiSettings.read()).settings,
 );
 const configurationService = new ConfigurationService(
   new ChromeStorageConfigurationRepository(),
@@ -1025,13 +1025,13 @@ const projectConfiguration = async (
   graph: WorkflowGraph | null,
   revision: number | null,
   manualIni?: string | null,
-  tagRules?: readonly TagRule[],
+  tagRuleSettings?: TagRuleSettings,
 ): Promise<EffectiveConfiguration> =>
   buildEffectiveConfiguration({
     graph:
       graph &&
-      (tagRules
-        ? applyTagRules(graph, tagRules)
+      (tagRuleSettings
+        ? applyTagRules(graph, tagRuleSettings)
         : await configurationService.applyTagRules(graph)),
     revision,
     contributions: await effectiveContributions(graph, manualIni),
@@ -1074,15 +1074,27 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local" || !(PROFILE_USAGE_STORAGE_KEY in changes)) return;
   void effective.refresh();
 });
-watchTagRules((rules) => {
-  tagRulesCache.set(rules);
+let tagRuleSettings: TagRuleSettings = DEFAULT_UI_SETTINGS;
+const rememberTagRuleSettings = (next: TagRuleSettings): void => {
+  tagRuleSettings = {
+    tagRules: next.tagRules,
+    preferTagColor: next.preferTagColor,
+  };
+  tagRulesCache.set(tagRuleSettings);
+};
+const adoptTagRuleSettings = (next: TagRuleSettings): void => {
+  rememberTagRuleSettings(next);
   void iniLinks.refresh();
   void effective.refresh();
+};
+watchTagRules((settings) => {
+  adoptTagRuleSettings(settings);
 });
 
 const tags = createTagsSettingsSection({
   locale,
   rules: DEFAULT_UI_SETTINGS.tagRules,
+  preferTagColor: DEFAULT_UI_SETTINGS.preferTagColor,
   loadTags: async () =>
     tagCountsOf(
       Object.values(
@@ -1090,10 +1102,12 @@ const tags = createTagsSettingsSection({
       ),
     ),
   onRulesChange: (rules) => {
-    tagRulesCache.set(rules);
-    void iniLinks.refresh();
-    void effective.refresh();
+    adoptTagRuleSettings({ ...tagRuleSettings, tagRules: rules });
     void persistUiSettings({ tagRules: rules });
+  },
+  onPreferTagColorChange: (preferTagColor) => {
+    adoptTagRuleSettings({ ...tagRuleSettings, preferTagColor });
+    void persistUiSettings({ preferTagColor });
   },
 });
 shell.panelOf("tags").append(tags.element);
@@ -1152,13 +1166,13 @@ scriptPreviewHost.append(previewPanel.element);
 const effectiveDeltaOf = async (
   graph: WorkflowGraph,
   manualIni: string | undefined,
-  tagRules?: readonly TagRule[],
+  tagRuleSettings?: TagRuleSettings,
 ): Promise<EffectiveDelta | null> => {
   try {
     const active = await configurationService.getActive();
     const [before, after] = await Promise.all([
       projectConfiguration(active?.graph ?? null, active?.revision ?? null),
-      projectConfiguration(graph, null, manualIni, tagRules),
+      projectConfiguration(graph, null, manualIni, tagRuleSettings),
     ]);
     return diffEffectiveConfiguration(before, after);
   } catch {
@@ -1219,7 +1233,7 @@ const evaluateProposal = async (proposal: AgentProposal) => {
     ? await effectiveDeltaOf(
         scriptResult.graph,
         proposal.manualIni,
-        settings?.ok ? settings.next.tagRules : undefined,
+        settings?.ok ? settings.next : undefined,
       )
     : null;
   return {
@@ -1867,11 +1881,8 @@ const persistUiSettings = async (patch: Partial<UiSettings>): Promise<void> => {
   settingsIniNotes.showChange(patch, changeFailureOf(outcome));
   if (outcome.kind === "refused") {
     reflectUiSettings(outcome.settings);
-    if (patch.tagRules !== undefined) {
-      tagRulesCache.set(outcome.settings.tagRules);
-      void iniLinks.refresh();
-      void effective.refresh();
-    }
+    if (patch.tagRules !== undefined || patch.preferTagColor !== undefined)
+      adoptTagRuleSettings(outcome.settings);
     return;
   }
   if (outcome.kind === "saved" || outcome.kind === "ini-failed")
@@ -1898,6 +1909,8 @@ const reflectUiSettings = (settings: UiSettings): void => {
   consoleSettings.setRenewalNoticeSeconds(settings.renewalNoticeSeconds);
   effective.setColumns(settings.effectiveColumns);
   tags.setRules(settings.tagRules);
+  tags.setPreferTagColor(settings.preferTagColor);
+  rememberTagRuleSettings(settings);
   providerList.setAutoRefreshInterval(settings.autoRefreshIntervalMinutes);
   applyLocale();
   renderOrganization();

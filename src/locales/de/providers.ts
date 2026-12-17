@@ -277,7 +277,13 @@ export const providersCopyDe: ProvidersCopy = {
   sectionEffective: "Wirksame Konfiguration",
   sectionTags: "Tags",
   tagsIntro:
-    "Regeln gelten von oben nach unten. Von den Regeln, die zu den Tags eines Profils passen, legt die oberste dessen Farbe und Sortiergewicht fest. Die eigenen Werte color und sws_priority eines Profils haben Vorrang vor jeder Regel.",
+    "Regeln gelten von oben nach unten. Von den Regeln, die zu den Tags eines Profils passen, legt die oberste dessen Farbe und Sortiergewicht fest. Die eigenen Werte color und sws_priority eines Profils haben Vorrang vor jeder Regel; bei Farben kann die Einstellung unten den Regeln den Vorrang geben.",
+  tagPreferColorLabel:
+    "Tag-Farben haben Vorrang vor dem Wert color eines Profils",
+  tagPreferColorHelp:
+    "Ist dies an, erhält ein Profil, das zu einer Regel mit Farbe passt, die Farbe der Regel, auch wenn es einen eigenen Wert color hat. Verwenden Sie dies, wenn jedes Profil einen Wert color hat, wie bei aus AESR übernommenen Konfigurationen. Sortiergewichte bleiben unverändert.",
+  tagsDetail:
+    "Profile mit einem Tag, das auf „Nur bei Suche auflisten“ steht, erscheinen nicht in der Popup-Liste, bis Sie suchen oder das Tag im Popup auswählen. Farben erscheinen in der Popup-Liste und in der Kopfzeile der AWS Console. Sortiergewichte wirken nur, wenn im Popup die Sortierung „Nach sws_priority“ gewählt ist.",
   tagRulesTitle: "Regeln",
   tagRulesEmpty:
     "Noch keine Regeln. Wählen Sie unten ein Tag aus der Liste oder geben Sie einen Tag-Namen ein, um eine Regel hinzuzufügen.",

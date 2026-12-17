@@ -104,6 +104,25 @@ describe("readSettingsIni settings section", () => {
     });
   });
 
+  it("reads prefer_tag_color case-insensitively and reports a non-boolean value", () => {
+    expect(
+      read("[sws-settings]\nprefer_tag_color = TRUE\n").settings,
+    ).toStrictEqual({
+      preferTagColor: true,
+    });
+    expect(read("[sws-settings]\nprefer_tag_color = maybe\n")).toStrictEqual({
+      settings: {},
+      consoleEnhancements: {},
+      tagRules: [],
+      problems: [{ section: "sws-settings", key: "prefer_tag_color" }],
+      linked: {
+        tags: [],
+        settings: ["preferTagColor"],
+        consoleEnhancements: [],
+      },
+    });
+  });
+
   it("links nothing for an unknown key or a subsection", () => {
     expect(
       read(
@@ -350,6 +369,7 @@ describe("settings ini round trip", () => {
       sameAccountSwitching: false,
       sameAccountEntry: "replace",
       renewBeforeMinutes: 60,
+      preferTagColor: true,
       consoleEnhancements: flipped,
       tagRules,
     });
@@ -363,6 +383,7 @@ describe("settings ini round trip", () => {
         sameAccountSwitching: false,
         sameAccountEntry: "replace",
         renewBeforeMinutes: 60,
+        preferTagColor: true,
       },
       consoleEnhancements: flipped,
       tagRules,
@@ -378,6 +399,7 @@ describe("settings ini round trip", () => {
           "sameAccountSwitching",
           "sameAccountEntry",
           "renewBeforeMinutes",
+          "preferTagColor",
         ],
         consoleEnhancements: [...CONSOLE_ENHANCEMENTS],
       },
