@@ -279,6 +279,8 @@ export const providersCopyEn = {
     "Profiles with this tag stay off the popup list until you search, or pick the tag in the popup.",
   tagRuleColor: "Color",
   tagRuleNoColor: "No color",
+  tagRuleColorCode: "Color code",
+  tagRuleColorInvalid: "Enter a color code such as #1a73e8.",
   tagRulePriority: "Sort weight (sws_priority)",
   tagRulePriorityHelp: "Leave empty for no weight.",
   tagRulePriorityInvalid: (limit: number) =>

@@ -287,6 +287,8 @@ export const providersCopyFr: ProvidersCopy = {
     "Les profils portant cette étiquette restent hors de la liste du pop-up jusqu'à une recherche, ou jusqu'à ce que vous choisissiez l'étiquette dans le pop-up.",
   tagRuleColor: "Couleur",
   tagRuleNoColor: "Aucune couleur",
+  tagRuleColorCode: "Code couleur",
+  tagRuleColorInvalid: "Saisissez un code couleur comme #1a73e8.",
   tagRulePriority: "Poids de tri (sws_priority)",
   tagRulePriorityHelp: "Laissez vide pour aucun poids.",
   tagRulePriorityInvalid: (limit: number) =>

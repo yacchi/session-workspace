@@ -290,6 +290,8 @@ export const providersCopyDe: ProvidersCopy = {
     "Profile mit diesem Tag erscheinen nicht in der Popup-Liste, bis Sie suchen oder das Tag im Popup auswählen.",
   tagRuleColor: "Farbe",
   tagRuleNoColor: "Keine Farbe",
+  tagRuleColorCode: "Farbcode",
+  tagRuleColorInvalid: "Geben Sie einen Farbcode wie #1a73e8 ein.",
   tagRulePriority: "Sortiergewicht (sws_priority)",
   tagRulePriorityHelp: "Leer lassen für kein Gewicht.",
   tagRulePriorityInvalid: (limit: number) =>

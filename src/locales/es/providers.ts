@@ -283,6 +283,8 @@ export const providersCopyEs: ProvidersCopy = {
     "Los perfiles con esta etiqueta no aparecen en la lista de la ventana emergente hasta que busques o elijas la etiqueta en la ventana emergente.",
   tagRuleColor: "Color",
   tagRuleNoColor: "Sin color",
+  tagRuleColorCode: "Código de color",
+  tagRuleColorInvalid: "Introduce un código de color como #1a73e8.",
   tagRulePriority: "Peso de orden (sws_priority)",
   tagRulePriorityHelp: "Déjalo vacío para no asignar peso.",
   tagRulePriorityInvalid: (limit: number) =>

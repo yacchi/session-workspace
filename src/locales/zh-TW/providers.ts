@@ -272,6 +272,8 @@ export const providersCopyZhTW: ProvidersCopy = {
     "帶有此標籤的設定檔不會出現在彈出式視窗清單中，直到您搜尋或在彈出式視窗中選擇此標籤。",
   tagRuleColor: "顏色",
   tagRuleNoColor: "無顏色",
+  tagRuleColorCode: "色碼",
+  tagRuleColorInvalid: "請輸入色碼，例如 #1a73e8。",
   tagRulePriority: "排序權重（sws_priority）",
   tagRulePriorityHelp: "留空表示無權重。",
   tagRulePriorityInvalid: (limit: number) =>

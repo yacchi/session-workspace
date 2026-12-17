@@ -283,6 +283,8 @@ export const providersCopyPtBR: ProvidersCopy = {
     "Os perfis com esta tag ficam fora da lista do pop-up até você pesquisar ou escolher a tag no pop-up.",
   tagRuleColor: "Cor",
   tagRuleNoColor: "Sem cor",
+  tagRuleColorCode: "Código de cor",
+  tagRuleColorInvalid: "Digite um código de cor como #1a73e8.",
   tagRulePriority: "Peso de ordenação (sws_priority)",
   tagRulePriorityHelp: "Deixe em branco para não ter peso.",
   tagRulePriorityInvalid: (limit: number) =>

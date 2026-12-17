@@ -284,6 +284,8 @@ export const providersCopyJa: ProvidersCopy = {
     "このタグが付いた Profile は、検索するか、ポップアップでこのタグを選ぶまで一覧に出ません。",
   tagRuleColor: "色",
   tagRuleNoColor: "色を付けない",
+  tagRuleColorCode: "カラーコード",
+  tagRuleColorInvalid: "#1a73e8 のような形のカラーコードを入力してください。",
   tagRulePriority: "並び順の重み（sws_priority）",
   tagRulePriorityHelp: "空欄なら重みを付けません。",
   tagRulePriorityInvalid: (limit: number) =>

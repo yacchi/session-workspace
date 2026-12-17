@@ -274,6 +274,8 @@ export const providersCopyZhCN: ProvidersCopy = {
     "在搜索或在弹出窗口中选择此标签之前，带有此标签的配置文件不会出现在弹出窗口的列表中。",
   tagRuleColor: "颜色",
   tagRuleNoColor: "不设颜色",
+  tagRuleColorCode: "颜色代码",
+  tagRuleColorInvalid: "请输入颜色代码，例如 #1a73e8。",
   tagRulePriority: "排序权重（sws_priority）",
   tagRulePriorityHelp: "留空则不设权重。",
   tagRulePriorityInvalid: (limit: number) =>

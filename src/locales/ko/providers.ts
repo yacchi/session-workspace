@@ -283,6 +283,8 @@ export const providersCopyKo: ProvidersCopy = {
     "이 태그가 붙은 프로필은 검색하거나 팝업에서 이 태그를 고르기 전까지 팝업 목록에 표시되지 않습니다.",
   tagRuleColor: "색상",
   tagRuleNoColor: "색상 없음",
+  tagRuleColorCode: "색상 코드",
+  tagRuleColorInvalid: "#1a73e8 같은 색상 코드를 입력하세요.",
   tagRulePriority: "정렬 가중치(sws_priority)",
   tagRulePriorityHelp: "가중치가 없으면 비워 두세요.",
   tagRulePriorityInvalid: (limit: number) =>

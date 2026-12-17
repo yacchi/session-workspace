@@ -1196,3 +1196,15 @@ input[type="color"]:disabled {
   width: 100%;
   padding: 3px;
 }
+.tag-rule-color {
+  display: flex;
+  gap: 8px;
+}
+.tag-rule-color input[type="color"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.tag-rule-color .tag-rule-color-code {
+  flex: 0 0 10ch;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

@@ -75,6 +75,15 @@ const parsePriority = (text: string): number | null | undefined => {
   return isProfilePriority(value) ? value : undefined;
 };
 
+const parseColorCode = (text: string): string | undefined => {
+  const digits = text.trim().replace(/^#/, "").toLowerCase();
+  const value =
+    digits.length === 3
+      ? `#${[...digits].map((digit) => digit + digit).join("")}`
+      : `#${digits}`;
+  return isProfileColor(value) ? value : undefined;
+};
+
 export const createTagsSettingsSection = (options: {
   locale: Locale;
   rules: readonly TagRule[];
@@ -298,7 +307,29 @@ export const createTagsSettingsSection = (options: {
     colorInput.type = "color";
     colorInput.value = rule.color ?? NEW_RULE_COLOR;
     colorInput.disabled = rule.color === undefined;
-    colorLabel.append(colorCaption, colorInput);
+    const colorCode = document.createElement("input");
+    colorCode.id = `${colorInput.id}-code`;
+    colorCode.type = "text";
+    colorCode.className = "tag-rule-color-code";
+    colorCode.spellcheck = false;
+    colorCode.autocomplete = "off";
+    colorCode.placeholder = "#rrggbb";
+    colorCode.setAttribute("aria-label", text.tagRuleColorCode);
+    colorCode.value = colorInput.value;
+    colorCode.disabled = colorInput.disabled;
+    const colorError = document.createElement("p");
+    colorError.id = `${colorCode.id}-error`;
+    colorError.className = "field-error";
+    colorError.setAttribute("role", "alert");
+    colorCode.setAttribute("aria-describedby", colorError.id);
+    const clearColorError = (): void => {
+      colorError.textContent = "";
+      colorCode.removeAttribute("aria-invalid");
+    };
+    const colorPair = document.createElement("div");
+    colorPair.className = "tag-rule-color";
+    colorPair.append(colorInput, colorCode);
+    colorLabel.append(colorCaption, colorPair);
     const noColorField = document.createElement("div");
     noColorField.className = "options-check";
     const noColorLabel = document.createElement("label");
@@ -317,16 +348,33 @@ export const createTagsSettingsSection = (options: {
         colorInput.value = currentRule(tag)?.color ?? NEW_RULE_COLOR;
         return;
       }
+      colorCode.value = value;
+      clearColorError();
       noColorInput.checked = false;
+      editRule(tag, { color: value });
+    });
+    colorCode.addEventListener("change", () => {
+      const value = parseColorCode(colorCode.value);
+      if (value === undefined) {
+        colorError.textContent = text.tagRuleColorInvalid;
+        colorCode.setAttribute("aria-invalid", "true");
+        return;
+      }
+      clearColorError();
+      colorCode.value = value;
+      colorInput.value = value;
       editRule(tag, { color: value });
     });
     noColorInput.addEventListener("change", () => {
       colorInput.disabled = noColorInput.checked;
+      colorCode.disabled = noColorInput.checked;
+      colorCode.value = colorInput.value.toLowerCase();
+      clearColorError();
       editRule(tag, {
         color: noColorInput.checked ? null : colorInput.value.toLowerCase(),
       });
     });
-    colorField.append(colorLabel, noColorField);
+    colorField.append(colorLabel, colorError, noColorField);
 
     const priorityField = document.createElement("div");
     priorityField.className = "options-field";
@@ -373,6 +421,7 @@ export const createTagsSettingsSection = (options: {
       if (strength === "fixed") {
         listedSelect.disabled = true;
         colorInput.disabled = true;
+        colorCode.disabled = true;
         noColorInput.disabled = true;
         priorityInput.disabled = true;
         remove.disabled = true;

@@ -190,8 +190,47 @@ describe("the tags section's rules list", () => {
     noColor.checked = true;
     noColor.dispatch("change");
     expect(color.disabled).toBe(true);
+    expect(byId(root, "options-tag-rule-admin-color-code").disabled).toBe(true);
     expect(saved.at(-1)).toEqual([{ tag: "admin", listed: "always" }]);
     expect("color" in saved.at(-1)![0]).toBe(false);
+  });
+
+  it("takes a typed colour code, keeps the swatch in step, and refuses a code it cannot read", () => {
+    const { root, saved } = make([
+      { tag: "admin", listed: "always", color: "#808080" },
+    ]);
+    const color = byId(root, "options-tag-rule-admin-color");
+    const code = byId(root, "options-tag-rule-admin-color-code");
+    const error = byId(root, "options-tag-rule-admin-color-code-error");
+
+    expect(code.value).toBe("#808080");
+
+    code.value = " 1A73E8 ";
+    code.dispatch("change");
+    expect(saved.at(-1)).toEqual([
+      { tag: "admin", listed: "always", color: "#1a73e8" },
+    ]);
+    expect(code.value).toBe("#1a73e8");
+    expect(color.value).toBe("#1a73e8");
+
+    code.value = "#f0a";
+    code.dispatch("change");
+    expect(saved.at(-1)).toEqual([
+      { tag: "admin", listed: "always", color: "#ff00aa" },
+    ]);
+
+    const before = saved.length;
+    code.value = "red";
+    code.dispatch("change");
+    expect(saved.length).toBe(before);
+    expect(error.textContent).toBe(copy.tagRuleColorInvalid);
+    expect(code.getAttribute("aria-invalid")).toBe("true");
+
+    color.value = "#00FF00";
+    color.dispatch("change");
+    expect(code.value).toBe("#00ff00");
+    expect(error.textContent).toBe("");
+    expect(code.getAttribute("aria-invalid")).toBeNull();
   });
 
   it("saves a whole-number priority, clears it when empty, and refuses anything else with an inline error", () => {
