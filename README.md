@@ -419,7 +419,7 @@ Host permissions do not stop a hijacked extension from sending data out. Extensi
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `storage`                             | Saving settings and state                                                                                |
 | `tabs`                                | Finding Console tabs and opening sessions in new tabs. Chrome shows this as "Read your browsing history" |
-| `tabGroups`                           | Tab groups per session                                                                                   |
+| `tabGroups`                           | Grouping Console tabs by account, only while that setting is on (off by default)                         |
 | `scripting`                           | Injecting the content scripts into Console tabs that are already open, only within the hosts above       |
 | `alarms`                              | Periodic fetches and expiry checks                                                                       |
 | `idle`                                | Letting the background service worker stop when idle                                                     |
