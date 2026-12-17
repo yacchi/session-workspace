@@ -85,10 +85,6 @@ export const providersCopyZhCN: ProvidersCopy = {
     "请至少选择一个数据源。一个都不选时，此 Provider 不会获取任何内容。",
   providerSourcesNone: "无",
   providerTags: "标签",
-  providerTagsHelp:
-    "以逗号分隔。来自此 Provider 的每个配置文件都会获得这些标签。它们的作用由“标签”部分中的规则决定。",
-  providerTagsTooMany: (max: number) =>
-    `一个 Provider 最多可以有 ${max} 个标签。`,
   editorAddTitle: "添加 Provider",
   detailsTitle: "Provider 详情",
   detailsSettingsTitle: "设置",

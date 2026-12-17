@@ -89,10 +89,6 @@ export const providersCopyEs: ProvidersCopy = {
     "Elige al menos un origen de datos. Sin ninguno, este Provider no obtiene nada.",
   providerSourcesNone: "Ninguno",
   providerTags: "Etiquetas",
-  providerTagsHelp:
-    "Separadas por comas. Todos los perfiles de este Provider reciben estas etiquetas. Las reglas de la sección Etiquetas deciden qué hacen.",
-  providerTagsTooMany: (max: number) =>
-    `Un Provider puede tener como máximo ${max} etiquetas.`,
   editorAddTitle: "Añadir un Provider",
   detailsTitle: "Detalles del Provider",
   detailsSettingsTitle: "Configuración",

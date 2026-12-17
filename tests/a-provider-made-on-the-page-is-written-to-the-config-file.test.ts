@@ -10,8 +10,8 @@ import { parseIni } from "../src/domain/ini";
 import {
   defaultProviderIntegrationSettings,
   type ProviderEntry,
+  withSessionTags,
 } from "../src/domain/provider-integration";
-import { providerIniExport } from "../src/domain/provider-ini-export";
 import {
   FakeElement,
   installFakeDocument,
@@ -52,21 +52,23 @@ const LINKED: S3ProviderEntry = {
   },
   fetchIdentity: null,
   derivedFrom: "corp",
-  tags: ["home"],
+  sessionTags: ["home"],
 };
 
-const LAB: S3ProviderEntry = {
-  ...LINKED,
-  id: "s3-lab0000000",
-  name: "lab",
-  derivedFrom: null,
-  tags: [],
-  awsDeployment: {
-    kind: "identity-center",
-    startUrl: "https://other.awsapps.com/start",
-    oidcRegion: "eu-west-1",
+const LAB: S3ProviderEntry = withSessionTags(
+  {
+    ...LINKED,
+    id: "s3-lab0000000",
+    name: "lab",
+    derivedFrom: null,
+    awsDeployment: {
+      kind: "identity-center",
+      startUrl: "https://other.awsapps.com/start",
+      oidcRegion: "eu-west-1",
+    },
   },
-};
+  null,
+);
 
 const DECLARING = [
   "[sso-session example]",
@@ -323,45 +325,40 @@ afterEach(() => {
 describe("a provider made on the page is written to the config file", () => {
   it("links an unlinked provider to a new session and writes it after the list is saved", async () => {
     const ui = openExisting(LAB, CORP);
-    type(ui.element, "tags", "lab");
     await save(ui.element);
 
     expect(ui.events).toEqual(["save", "write"]);
-    expect(savedEntry(ui, LAB.id)).toMatchObject({
-      derivedFrom: "lab",
-      tags: ["lab"],
-    });
+    expect(savedEntry(ui, LAB.id)).toMatchObject({ derivedFrom: "lab" });
+    expect(savedEntry(ui, LAB.id)).not.toHaveProperty("sessionTags");
+    expect(savedEntry(ui, LAB.id)).not.toHaveProperty("tags");
     expect(ui.writes).toEqual([
-      `${CORP}\n\n[sso-session lab]\nsso_start_url = https://other.awsapps.com/start\nsso_region = eu-west-1\nsws_tags = lab\n`,
+      `${CORP}\n\n[sso-session lab]\nsso_start_url = https://other.awsapps.com/start\nsso_region = eu-west-1\n`,
     ]);
   });
 
   it("writes a linked provider whose section was removed from the text back as a new section", async () => {
     const ui = openExisting(LINKED, OTHER);
-    type(ui.element, "tags", "home, work");
     await save(ui.element);
 
     expect(ui.events).toEqual(["save", "write"]);
     expect(savedEntry(ui, LINKED.id)).toMatchObject({ derivedFrom: "corp" });
+    expect(savedEntry(ui, LINKED.id)).not.toHaveProperty("sessionTags");
     expect(ui.writes).toEqual([
-      `${OTHER}\n\n${providerIniExport(
-        [{ ...LINKED, derivedFrom: null, tags: ["home", "work"] }],
-        parseIni(OTHER, "tolerant"),
-      )}`,
+      `${OTHER}\n\n[sso-session corp]\nsso_start_url = https://example.awsapps.com/start\nsso_region = us-east-1\n`,
     ]);
   });
 
   it("keeps a stale link unlinked when a session on the same IAM Identity Center declares the provider", async () => {
-    const ui = openExisting({ ...ENTRY, derivedFrom: "gone" }, DECLARING);
-    type(ui.element, "tags", "work");
+    const ui = openExisting(
+      { ...ENTRY, derivedFrom: "gone", sessionTags: ["work"] },
+      DECLARING,
+    );
     await save(ui.element);
 
     expect(ui.events).toEqual(["save"]);
     expect(ui.writes).toEqual([]);
-    expect(savedEntry(ui, ENTRY.id)).toMatchObject({
-      derivedFrom: null,
-      tags: ["work"],
-    });
+    expect(savedEntry(ui, ENTRY.id)).toMatchObject({ derivedFrom: null });
+    expect(savedEntry(ui, ENTRY.id)).not.toHaveProperty("sessionTags");
   });
 
   it("refuses a name no session can have and saves nothing", async () => {
@@ -410,7 +407,6 @@ describe("a provider made on the page is written to the config file", () => {
     ["the configuration was set without its text", { appliedText: null }],
   ])("does not touch the config file when %s", async (_label, settings) => {
     const ui = openExisting(LAB, CORP, settings);
-    type(ui.element, "tags", "lab");
     await save(ui.element);
 
     expect(ui.saved).toHaveLength(1);
@@ -430,7 +426,6 @@ describe("a provider made on the page is written to the config file", () => {
     "says the session was not written when the handler %s",
     async (_label, onManualWriteBack) => {
       const ui = openExisting(LAB, CORP, { onManualWriteBack });
-      type(ui.element, "tags", "lab");
       await save(ui.element);
 
       expect(ui.saved).toHaveLength(1);

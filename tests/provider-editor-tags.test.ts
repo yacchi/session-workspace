@@ -144,22 +144,6 @@ const byId = (element: FakeElement, id: string): FakeElement => {
   return found;
 };
 
-const parentOf = (
-  root: FakeElement,
-  target: FakeElement,
-): FakeElement | null => {
-  for (const child of root.children) {
-    if (child === target) {
-      return root;
-    }
-    const hit = parentOf(child, target);
-    if (hit) {
-      return hit;
-    }
-  }
-  return null;
-};
-
 const settled = async (): Promise<void> => {
   await new Promise((resolve) => {
     setTimeout(resolve, 0);
@@ -173,7 +157,7 @@ interface Harness {
 
 const harness = (
   providers: ProviderEntry[],
-  configuration: string,
+  configuration: string | null,
 ): Harness => {
   const saved: ProviderEntry[][] = [];
   const list = createProviderListSection({
@@ -185,7 +169,9 @@ const harness = (
     },
   });
   const element = asFake(list.element);
-  list.setManualConfiguration(parseIni(configuration, "tolerant"));
+  list.setManualConfiguration(
+    configuration === null ? null : parseIni(configuration, "tolerant"),
+  );
   list.setSettings({
     ...defaultProviderIntegrationSettings(),
     providers,
@@ -193,13 +179,16 @@ const harness = (
   return { element, saved };
 };
 
-const openAdd = (configuration: string): Harness => {
+const openAdd = (configuration: string | null): Harness => {
   const ui = harness([], configuration);
   byId(ui.element, "provider-add").dispatch("click");
   return ui;
 };
 
-const openExisting = (entry: ProviderEntry, configuration: string): Harness => {
+const openExisting = (
+  entry: ProviderEntry,
+  configuration: string | null,
+): Harness => {
   const ui = harness([entry], configuration);
   const details = findWhere(ui.element, (candidate) =>
     candidate.className.split(/\s+/).includes("provider-row-details"),
@@ -218,8 +207,18 @@ const save = async (element: FakeElement): Promise<void> => {
   await settled();
 };
 
-const tagsInput = (element: FakeElement): FakeElement =>
-  byId(element, "provider-editor-tags");
+const summaryValue = (element: FakeElement, label: string): string | null => {
+  const summary = byId(element, "provider-details-summary");
+  const terms = summary.children.filter((child) => child.tagName === "dt");
+  const index = terms.findIndex((term) => term.textContent === label);
+  if (index < 0) {
+    return null;
+  }
+  return (
+    summary.children.filter((child) => child.tagName === "dd")[index]
+      ?.textContent ?? null
+  );
+};
 
 beforeEach(() => {
   installFakeDocument();
@@ -235,101 +234,68 @@ afterEach(() => {
   delete (globalThis as { chrome?: unknown }).chrome;
 });
 
-describe("the Tags field on a loopback or S3 provider", () => {
-  it("trims and lowercases the tags and drops repeats", async () => {
-    const { element, saved } = openExisting(LOOPBACK, NO_SESSIONS);
-    tagsInput(element).value = " Prod , prod ";
-    await save(element);
+describe("the provider editor has no Tags field", () => {
+  it("shows no tags field for a new provider or an existing one", () => {
+    const added = openAdd(NO_SESSIONS);
+    expect(
+      findWhere(
+        added.element,
+        (candidate) =>
+          candidate.id === "provider-editor-tags" ||
+          candidate.id === "provider-editor-tags-ini",
+      ),
+    ).toBeNull();
 
-    expect(saved).toHaveLength(1);
-    expect(saved[0]).toContainEqual(
-      expect.objectContaining({ id: LOOPBACK.id, tags: ["prod"] }),
-    );
+    const existing = openExisting(LOOPBACK, NO_SESSIONS);
+    expect(
+      findWhere(
+        existing.element,
+        (candidate) =>
+          candidate.id === "provider-editor-tags" ||
+          candidate.id === "provider-editor-tags-ini",
+      ),
+    ).toBeNull();
   });
 
-  it("blocks the save on an invalid tag and names the field", async () => {
-    const { element, saved } = openExisting(LOOPBACK, NO_SESSIONS);
-    tagsInput(element).value = "Prod!";
-    await save(element);
+  it("closes an untouched editor without asking, and asks once the name changes", () => {
+    const { element } = openExisting(LOOPBACK, NO_SESSIONS);
+    byId(element, "provider-editor-cancel").dispatch("click");
 
-    expect(saved).toHaveLength(0);
-    expect(byId(element, "provider-editor-tags-error").textContent).toBe(
-      copy.tagAddInvalid,
-    );
-    expect(tagsInput(element).getAttribute("aria-invalid")).toBe("true");
+    expect(byId(element, "provider-discard-dialog").open).not.toBe(true);
+
+    const changed = openExisting(LOOPBACK, NO_SESSIONS);
+    byId(changed.element, "provider-editor-name").value = "Renamed";
+    byId(changed.element, "provider-editor-cancel").dispatch("click");
+
+    expect(byId(changed.element, "provider-discard-dialog").open).toBe(true);
   });
 
-  it("blocks the save on a seventeenth distinct tag", async () => {
+  it("saves a loopback provider with neither tags nor sessionTags", async () => {
     const { element, saved } = openExisting(LOOPBACK, NO_SESSIONS);
-    tagsInput(element).value = Array.from(
-      { length: 17 },
-      (_, index) => `t${index + 1}`,
-    ).join(", ");
-    await save(element);
-
-    expect(saved).toHaveLength(0);
-    expect(byId(element, "provider-editor-tags-error").textContent).toBe(
-      copy.providerTagsTooMany(16),
-    );
-  });
-
-  it("removes the tags key when the field is cleared", async () => {
-    const { element, saved } = openExisting(
-      { ...LOOPBACK, tags: ["prod"] },
-      NO_SESSIONS,
-    );
-    tagsInput(element).value = "";
     await save(element);
 
     expect(saved).toHaveLength(1);
     const stored = saved[0].find((entry) => entry.id === LOOPBACK.id);
     expect(stored).toBeDefined();
     expect("tags" in stored!).toBe(false);
-  });
-
-  it("asks before discarding an unsaved change to the Tags value", () => {
-    const { element } = openExisting(LOOPBACK, NO_SESSIONS);
-    tagsInput(element).value = "other";
-    byId(element, "provider-editor-cancel").dispatch("click");
-
-    expect(byId(element, "provider-discard-dialog").open).toBe(true);
+    expect("sessionTags" in stored!).toBe(false);
   });
 });
 
-describe("the Tags field for each kind of provider", () => {
-  it("is hidden for the AWS projects kind, and the projects kind saves no tags", async () => {
-    const { element, saved } = openAdd(NO_SESSIONS);
-    byId(element, "provider-editor-kind").value = "project";
-    byId(element, "provider-editor-kind").dispatch("change");
-    const label = parentOf(element, tagsInput(element));
-    const field = label === null ? null : parentOf(element, label);
+describe("the session note on a linked provider", () => {
+  it("names the declared sources in the note", () => {
+    const { element } = openExisting(ENTRY, SESSION_SOURCES);
 
-    expect(field?.hidden).toBe(true);
-    tagsInput(element).value = "prod";
-    await save(element);
-
-    const stored = saved.at(-1)?.find((entry) => entry.kind === "project");
-    expect(stored).toBeDefined();
-    expect("tags" in stored!).toBe(false);
+    const note = byId(element, "provider-editor-ini-s3");
+    expect(note.textContent).toContain(copy.iniS3Declared("example"));
+    expect(note.hidden).toBe(false);
   });
-});
 
-describe("the Tags declared by an [sso-session]", () => {
-  it("locks the Tags field to the declared tags and says where they come from", async () => {
-    const { element, saved } = openExisting(ENTRY, SESSION_TAGS);
+  it("does not repeat the declared note for a session that declares only tags", () => {
+    const { element } = openExisting(ENTRY, SESSION_TAGS);
 
-    expect(tagsInput(element).disabled).toBe(true);
-    expect(tagsInput(element).value).toBe("team-a, ops");
-    expect(byId(element, "provider-editor-tags-ini").textContent).toBe(
+    expect(byId(element, "provider-editor-ini-s3").textContent).not.toContain(
       copy.iniS3Declared("example"),
-    );
-
-    tagsInput(element).value = "other";
-    await save(element);
-
-    expect(saved).toHaveLength(1);
-    expect(saved[0]).toContainEqual(
-      expect.objectContaining({ id: ENTRY.id, tags: ["team-a", "ops"] }),
     );
   });
 
@@ -355,7 +321,41 @@ describe("the Tags declared by an [sso-session]", () => {
     );
   });
 
-  it("gives a new provider chosen from that session the session's tags", async () => {
+  it("keeps the session's tags when saved while the config file is off", async () => {
+    const { element, saved } = openExisting(
+      { ...ENTRY, sessionTags: ["team-a", "ops"] },
+      null,
+    );
+    await save(element);
+
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toContainEqual(
+      expect.objectContaining({
+        id: ENTRY.id,
+        derivedFrom: "example",
+        sessionTags: ["team-a", "ops"],
+      }),
+    );
+  });
+
+  it("keeps an empty sessionTags list when saved while the config file is off", async () => {
+    const { element, saved } = openExisting(
+      { ...ENTRY, sessionTags: [] },
+      null,
+    );
+    await save(element);
+
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toContainEqual(
+      expect.objectContaining({
+        id: ENTRY.id,
+        derivedFrom: "example",
+        sessionTags: [],
+      }),
+    );
+  });
+
+  it("gives a new provider chosen from a session the session's tags and no tags key", async () => {
     const { element, saved } = openAdd(SESSION_UNUSABLE);
     byId(element, "provider-editor-name").value = "Team";
     await save(element);
@@ -365,10 +365,13 @@ describe("the Tags declared by an [sso-session]", () => {
       expect.objectContaining({
         name: "Team",
         derivedFrom: "example",
-        tags: ["team-a"],
+        sessionTags: ["team-a"],
         sources: ["identity-center"],
       }),
     );
+    const stored = saved[0].find((entry) => entry.name === "Team");
+    expect(stored).toBeDefined();
+    expect("tags" in stored!).toBe(false);
   });
 
   it("tells a waiting row whose session has only tags that it is not an S3 source", () => {
@@ -395,22 +398,34 @@ describe("the Tags declared by an [sso-session]", () => {
   });
 });
 
-describe("the Tags shown in the details", () => {
-  it("lists an entry's tags in its summary", () => {
-    const { element } = harness([{ ...LOOPBACK, tags: ["prod"] }], NO_SESSIONS);
+describe("the provider tags shown in the details", () => {
+  const openDetails = (element: FakeElement): void => {
     findWhere(element, (candidate) =>
       candidate.className.split(/\s+/).includes("provider-row-details"),
     )?.dispatch("click");
-    const summary = byId(element, "provider-details-summary");
-    const terms = summary.children.filter((child) => child.tagName === "dt");
-    const index = terms.findIndex(
-      (term) => term.textContent === copy.providerTags,
-    );
+  };
 
-    expect(index).toBeGreaterThanOrEqual(0);
-    expect(
-      summary.children.filter((child) => child.tagName === "dd")[index]
-        ?.textContent,
-    ).toBe("prod");
+  it("shows the provider name tag for a provider without session tags", () => {
+    const { element } = harness([LOOPBACK], NO_SESSIONS);
+    openDetails(element);
+
+    expect(summaryValue(element, copy.providerTags)).toBe("local");
+  });
+
+  it("shows the session's tags for a linked provider", () => {
+    const { element } = harness(
+      [{ ...ENTRY, sessionTags: ["team-a", "ops"] }],
+      SESSION_TAGS,
+    );
+    openDetails(element);
+
+    expect(summaryValue(element, copy.providerTags)).toBe("team-a, ops");
+  });
+
+  it("shows no tags row when the name has nothing usable for a tag", () => {
+    const { element } = harness([{ ...LOOPBACK, name: "!!!" }], NO_SESSIONS);
+    openDetails(element);
+
+    expect(summaryValue(element, copy.providerTags)).toBeNull();
   });
 });

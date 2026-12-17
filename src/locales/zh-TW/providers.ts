@@ -84,10 +84,6 @@ export const providersCopyZhTW: ProvidersCopy = {
   providerSourcesRequired: "請至少選擇一個資料來源。",
   providerSourcesNone: "無",
   providerTags: "標籤",
-  providerTagsHelp:
-    "以逗號分隔。來自此 Provider 的每個設定檔都會取得這些標籤。它們的作用由「標籤」區段中的規則決定。",
-  providerTagsTooMany: (max: number) =>
-    `一個 Provider 最多只能有 ${max} 個標籤。`,
   editorAddTitle: "新增 Provider",
   detailsTitle: "Provider 詳細資料",
   detailsSettingsTitle: "設定",

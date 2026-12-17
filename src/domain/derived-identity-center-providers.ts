@@ -18,7 +18,7 @@ import {
   canonicalProviderSourceKinds,
   generateProviderEntryId,
   MAX_PROVIDER_NAME_LENGTH,
-  withProviderEntryTags,
+  withSessionTags,
   type ProviderEntry,
   type ProviderIntegrationSettings,
 } from "./provider-integration";
@@ -127,10 +127,10 @@ export const applySessionDeclarations = (
       result = applyDeclaredS3Source(entry, connection.s3);
     }
   }
-  if (connection.tags.kind === "declared") {
-    return withProviderEntryTags(result, connection.tags.tags);
-  }
-  return result;
+  return withSessionTags(
+    result,
+    connection.tags.kind === "declared" ? connection.tags.tags : null,
+  );
 };
 
 export const derivedProviderEntry = (
@@ -298,7 +298,7 @@ export const refreshDerivedProviders = (
             section.name === entry.derivedFrom,
         )
       ) {
-        providers.push({ ...entry, derivedFrom: null });
+        providers.push(withSessionTags({ ...entry, derivedFrom: null }, null));
         unlinked.push(entry.id);
         continue;
       }

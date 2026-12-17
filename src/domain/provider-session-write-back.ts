@@ -29,8 +29,8 @@ import { providerIniExport } from "./provider-ini-export";
 import {
   canonicalProviderSourceKinds,
   PROVIDER_INTEGRATION_SCHEMA_VERSION,
-  providerEntryTags,
   type ProviderEntry,
+  withSessionTags,
 } from "./provider-integration";
 import { formatS3Uri, S3_SOURCE_INI_KEYS } from "./s3-configuration";
 
@@ -98,12 +98,16 @@ export const writeProviderEditBack = (
   if (from === null) return failure("session-missing", current.name);
 
   const to = edited.name !== current.name ? edited.name : from;
-  const entry: S3ProviderEntry = { ...edited, derivedFrom: to };
 
   const parsed = readIni(raw);
   if (parsed === null) return failure("unreadable", from);
   const section = connectionNamed(parsed, from);
   if (section === null) return failure("session-missing", from);
+
+  const entry: S3ProviderEntry = withSessionTags(
+    { ...edited, derivedFrom: to },
+    section.tags.kind === "declared" ? section.tags.tags : null,
+  );
 
   const wantsS3 = entry.sources.includes("s3");
   const fetchIdentity = entry.fetchIdentity;
@@ -152,31 +156,14 @@ export const writeProviderEditBack = (
     yieldedSources !== null &&
     sameList(yieldedSources, canonicalProviderSourceKinds(entry.sources));
 
-  const tags = providerEntryTags(entry);
-  const tagsKept =
-    tags.length > 0 &&
-    section.tags.kind === "declared" &&
-    section.tags.invalid.length === 0 &&
-    !section.tags.overflow &&
-    sameList(section.tags.tags, tags);
   const set: Record<string, string> = {
     ...deploymentKeys,
     ...(sourcesKept
       ? {}
       : { [SESSION_INI_KEYS.sources]: entry.sources.join(",") }),
     ...s3Keys,
-    ...(tags.length > 0 && !tagsKept
-      ? { [SESSION_INI_KEYS.tags]: tags.join(",") }
-      : {}),
   };
-  const unset: string[] =
-    tags.length === 0 &&
-    section.tags.kind === "declared" &&
-    (section.tags.tags.length > 0 ||
-      section.tags.invalid.length > 0 ||
-      section.tags.overflow)
-      ? [SESSION_INI_KEYS.tags]
-      : [];
+  const unset: string[] = [];
 
   if (Object.values(set).some((value) => !isEmittableIniValue(value))) {
     return failure("not-expressible", from);
@@ -210,20 +197,6 @@ export const writeProviderEditBack = (
   }
 
   return { ok: true, text: edit.text, entry };
-};
-
-export const writeMissingSessionTags = (
-  raw: string,
-  entry: S3ProviderEntry,
-): ProviderWriteBack | null => {
-  if (entry.derivedFrom === null) return null;
-  if (providerEntryTags(entry).length === 0) return null;
-  const parsed = readIni(raw);
-  if (parsed === null) return null;
-  const section = connectionNamed(parsed, entry.derivedFrom);
-  if (section === null) return null;
-  if (section.tags.kind !== "none") return null;
-  return writeProviderEditBack(raw, entry, entry);
 };
 
 export type ProviderSessionAppend =
@@ -290,7 +263,10 @@ export const planProviderSessionAppend = (
   );
   if (notices.has(entry.id)) return { kind: "skip" };
 
-  const linked: S3ProviderEntry = { ...entry, derivedFrom: sessionName };
+  const linked: S3ProviderEntry = withSessionTags(
+    { ...entry, derivedFrom: sessionName },
+    null,
+  );
   const text = appendIniSections(raw, providerIniExport([entry], parsed));
   const written = readIni(text);
   const connection =

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { parseIni } from "../src/domain/ini";
 import {
   type ProviderEntry,
-  withProviderEntryTags,
+  withSessionTags,
 } from "../src/domain/provider-integration";
 import { planProviderSave } from "../src/domain/provider-save-write-back";
 
@@ -59,7 +59,20 @@ const LINKED: S3ProviderEntry = {
   },
   fetchIdentity: null,
   derivedFrom: "corp",
-  tags: ["home"],
+  sessionTags: ["home"],
+};
+
+const UNTAGGED = withSessionTags(LINKED, null);
+
+const EMPTY_TAGS = CORP.replace("sws_tags = home", "sws_tags =");
+
+const WITH_S3_KEYS: S3ProviderEntry = {
+  ...UNTAGGED,
+  sources: ["identity-center", "s3"],
+  region: "us-east-1",
+  bucket: "example-config-bucket",
+  key: "roles.ini",
+  fetchIdentity: { kind: "profile", profileName: "dev" },
 };
 
 const LOOP: ProviderEntry = {
@@ -84,7 +97,7 @@ describe("planProviderSave", () => {
   });
 
   it("keeps a linked provider when the config file is blank or unreadable", () => {
-    const next = { ...LINKED, tags: ["work"] };
+    const next = { ...LINKED, enabled: false };
     for (const raw of ["", "  \n", NO_PROFILES]) {
       expect(planProviderSave(raw, [next], LINKED, next)).toEqual({
         kind: "keep",
@@ -93,15 +106,24 @@ describe("planProviderSave", () => {
     }
   });
 
-  it("writes a tag change to the linked session", () => {
-    const next = { ...LINKED, tags: ["work"] };
+  it("leaves the linked session's sws_tags as it is", () => {
+    const next = { ...UNTAGGED, name: "main" };
     const result = planProviderSave(CORP, [next], LINKED, next);
     expect(result.kind).toBe("write");
     if (result.kind !== "write") return;
-    expect(result.sessionName).toBe("corp");
-    expect(result.entry.derivedFrom).toBe("corp");
-    expect(result.entry.tags).toEqual(["work"]);
-    expect(result.text).toContain("sws_tags = work");
+    expect(result.sessionName).toBe("main");
+    expect(result.entry.sessionTags).toEqual(["home"]);
+    expect(result.text.match(/sws_tags = home/g)).toHaveLength(1);
+  });
+
+  it("keeps an empty sws_tags line on a linked save", () => {
+    const current = { ...LINKED, sessionTags: [] };
+    const next = { ...current, name: "main" };
+    const result = planProviderSave(EMPTY_TAGS, [next], current, next);
+    expect(result.kind).toBe("write");
+    if (result.kind !== "write") return;
+    expect(result.entry.sessionTags).toEqual([]);
+    expect(result.text).toMatch(/^sws_tags =\s*$/m);
   });
 
   it("renames the session when the provider is renamed", () => {
@@ -141,8 +163,7 @@ describe("planProviderSave", () => {
   });
 
   it("refuses a linked provider whose session section is repeated", () => {
-    const next = { ...LINKED, tags: ["work"] };
-    expect(planProviderSave(DUP, [next], LINKED, next)).toEqual({
+    expect(planProviderSave(DUP, [LINKED], LINKED, LINKED)).toEqual({
       kind: "refuse",
       reason: "session-repeated",
       sessionName: "corp",
@@ -150,8 +171,7 @@ describe("planProviderSave", () => {
   });
 
   it("refuses a linked provider whose session section is not usable", () => {
-    const next = { ...LINKED, tags: ["work"] };
-    expect(planProviderSave(BROKEN, [next], LINKED, next)).toEqual({
+    expect(planProviderSave(BROKEN, [LINKED], LINKED, LINKED)).toEqual({
       kind: "refuse",
       reason: "session-missing",
       sessionName: "corp",
@@ -159,14 +179,14 @@ describe("planProviderSave", () => {
   });
 
   it("appends the session again when the linked section was removed", () => {
-    const next = { ...LINKED, tags: ["work"] };
-    const result = planProviderSave(NO_CORP, [next], LINKED, next);
+    const result = planProviderSave(NO_CORP, [LINKED], LINKED, LINKED);
     expect(result.kind).toBe("write");
     if (result.kind !== "write") return;
     expect(result.sessionName).toBe("corp");
     expect(result.entry.derivedFrom).toBe("corp");
-    expect(result.entry.tags).toEqual(["work"]);
+    expect("sessionTags" in result.entry).toBe(false);
     expect(sessionNames(result.text)).toEqual(["corp"]);
+    expect(result.text).not.toContain("sws_tags");
   });
 
   it("keeps a removed-section provider unlinked when it cannot be written as a session", () => {
@@ -176,19 +196,18 @@ describe("planProviderSave", () => {
     };
     expect(planProviderSave(NO_CORP, [next], LINKED, next)).toEqual({
       kind: "keep",
-      entry: { ...next, derivedFrom: null },
+      entry: { ...UNTAGGED, sources: next.sources, derivedFrom: null },
     });
   });
 
   it("refuses a removed-section append when another provider holds the name", () => {
-    const next = { ...LINKED, tags: ["work"] };
     const other: S3ProviderEntry = {
       ...LINKED,
       id: "s3-other0000",
       name: "Other",
       derivedFrom: "corp",
     };
-    expect(planProviderSave(NO_CORP, [next, other], LINKED, next)).toEqual({
+    expect(planProviderSave(NO_CORP, [LINKED, other], LINKED, LINKED)).toEqual({
       kind: "refuse",
       reason: "name-taken",
       sessionName: "corp",
@@ -226,29 +245,30 @@ describe("planProviderSave", () => {
     });
   });
 
-  it("writes the tags of a provider added from an existing session into that section", () => {
-    const next = { ...LINKED, tags: ["corp"] };
-    const result = planProviderSave(BARE, [next], null, next);
+  it("writes no sws_tags into the session of a provider added from it", () => {
+    const result = planProviderSave(BARE, [WITH_S3_KEYS], null, WITH_S3_KEYS);
     expect(result.kind).toBe("write");
     if (result.kind !== "write") return;
     expect(result.sessionName).toBe("corp");
     expect(result.entry.derivedFrom).toBe("corp");
-    expect(result.entry.tags).toEqual(["corp"]);
-    expect(result.text).toContain("sws_tags = corp");
+    expect("sessionTags" in result.entry).toBe(false);
+    const section = parseIni(result.text, "tolerant").sections.find(
+      (candidate) => candidate.name === "corp",
+    );
+    expect(section?.values.sws_s3_url).toBe(
+      "s3://example-config-bucket/roles.ini",
+    );
+    expect(section?.values.sws_tags).toBeUndefined();
     expect(sessionNames(result.text)).toEqual(["corp"]);
-    const parsed = parseIni(result.text, "tolerant");
     expect(
-      parsed.sections.find((section) => section.name === "corp")?.values
-        .sso_start_url,
-    ).toBe("https://example.awsapps.com/start/");
-    expect(
-      parsed.profiles.find((profile) => profile.name === "dev")?.values
-        .sso_session,
+      parseIni(result.text, "tolerant").profiles.find(
+        (profile) => profile.name === "dev",
+      )?.values.sso_session,
     ).toBe("corp");
   });
 
   it("writes into the session of a provider whose name differs from it without renaming the session", () => {
-    const next = { ...LINKED, name: "Corp Main", tags: ["corp-main"] };
+    const next = { ...WITH_S3_KEYS, name: "Corp Main" };
     const result = planProviderSave(BARE, [next], null, next);
     expect(result.kind).toBe("write");
     if (result.kind !== "write") return;
@@ -256,37 +276,30 @@ describe("planProviderSave", () => {
     expect(result.entry.derivedFrom).toBe("corp");
     expect(result.entry.name).toBe("Corp Main");
     expect(sessionNames(result.text)).toEqual(["corp"]);
-    expect(result.text).toContain("sws_tags = corp-main");
+    expect(result.text).not.toContain("sws_tags");
     expect(result.text).not.toContain("[sso-session Corp Main]");
   });
 
   it("keeps a provider added from an existing session when the section already matches it", () => {
-    const next = withProviderEntryTags(LINKED, []);
-    expect(planProviderSave(BARE, [next], null, next)).toEqual({
+    expect(planProviderSave(BARE, [UNTAGGED], null, UNTAGGED)).toEqual({
       kind: "keep",
-      entry: next,
+      entry: UNTAGGED,
     });
   });
 
-  it("keeps the tags the session section declares over the ones typed for a new provider", () => {
-    const next = { ...LINKED, tags: ["work"] };
-    expect(planProviderSave(CORP, [next], null, next)).toEqual({
+  it("gives a provider added from a session that section's sws_tags", () => {
+    expect(planProviderSave(CORP, [UNTAGGED], null, UNTAGGED)).toEqual({
       kind: "keep",
-      entry: { ...LINKED, tags: ["home"] },
+      entry: LINKED,
+    });
+    expect(planProviderSave(EMPTY_TAGS, [UNTAGGED], null, UNTAGGED)).toEqual({
+      kind: "keep",
+      entry: { ...LINKED, sessionTags: [] },
     });
   });
 
   it("writes the S3 keys and sources of a provider added from an existing session into that section", () => {
-    const next = {
-      ...LINKED,
-      tags: ["corp"],
-      sources: ["identity-center", "s3"] as S3ProviderEntry["sources"],
-      region: "us-east-1",
-      bucket: "example-config-bucket",
-      key: "roles.ini",
-      fetchIdentity: { kind: "profile" as const, profileName: "dev" },
-    };
-    const result = planProviderSave(BARE, [next], null, next);
+    const result = planProviderSave(CORP, [WITH_S3_KEYS], null, WITH_S3_KEYS);
     expect(result.kind).toBe("write");
     if (result.kind !== "write") return;
     const section = parseIni(result.text, "tolerant").sections.find(
@@ -297,13 +310,14 @@ describe("planProviderSave", () => {
     );
     expect(section?.values.sws_s3_region).toBe("us-east-1");
     expect(section?.values.sws_s3_profile).toBe("dev");
-    expect(section?.values.sws_tags).toBe("corp");
+    expect(section?.values.sws_tags).toBe("home");
+    expect(result.entry.sessionTags).toEqual(["home"]);
+    expect(result.text.match(/sws_tags = home/g)).toHaveLength(1);
     expect(sessionNames(result.text)).toEqual(["corp"]);
   });
 
   it("refuses a provider added from a session section that is repeated", () => {
-    const next = { ...LINKED, tags: ["corp"] };
-    expect(planProviderSave(DUP, [next], null, next)).toEqual({
+    expect(planProviderSave(DUP, [UNTAGGED], null, UNTAGGED)).toEqual({
       kind: "refuse",
       reason: "session-repeated",
       sessionName: "corp",
@@ -311,10 +325,9 @@ describe("planProviderSave", () => {
   });
 
   it("keeps a provider whose session section is not in the config file", () => {
-    const next = { ...LINKED, tags: ["corp"] };
-    expect(planProviderSave(NO_CORP, [next], null, next)).toEqual({
+    expect(planProviderSave(NO_CORP, [UNTAGGED], null, UNTAGGED)).toEqual({
       kind: "keep",
-      entry: next,
+      entry: UNTAGGED,
     });
   });
 });

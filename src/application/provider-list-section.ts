@@ -11,7 +11,6 @@ import {
   type SelectableProviderSourceKind,
 } from "../domain/provider-integration";
 import { parseExactLoopbackEndpoint } from "../domain/loopback-configuration";
-import { MAX_PROFILE_TAGS, readProfileTags } from "../domain/configuration";
 import {
   AUTO_REFRESH_INTERVAL_MINUTES,
   AUTO_REFRESH_OFF,
@@ -60,10 +59,8 @@ import {
 import {
   removeProviderSession,
   sessionWriteBackable,
-  writeMissingSessionTags,
   type ProviderSessionRemoval,
 } from "../domain/provider-session-write-back";
-import { defaultProviderTags } from "../domain/provider-name-tag";
 import { planProviderSave } from "../domain/provider-save-write-back";
 import {
   connectPendingProvider,
@@ -225,8 +222,6 @@ export const createProviderListSection = (
       : null;
   let iniS3Locked = false;
   let iniSourcesLocked = false;
-  let iniTagsLocked = false;
-  let followedTags: string | null = null;
   const lockedRowButtons = new Set<HTMLButtonElement>();
   let statusProviderId: string | null = null;
   const rowStatus = new Map<string, { text: string; alert: boolean }>();
@@ -641,26 +636,6 @@ export const createProviderListSection = (
   loopbackFields.append(field("provider-editor-endpoint", loopbackUrl));
   editor.append(loopbackFields);
 
-  const tagsInput = document.createElement("input");
-  const tagsField = field("provider-editor-tags", tagsInput);
-  const tagsNote = document.createElement("p");
-  tagsNote.id = "provider-editor-tags-ini";
-  tagsNote.className = "field-help";
-  tagsNote.hidden = true;
-  tagsField.append(tagsNote);
-  editor.append(tagsField);
-  nameInput.addEventListener("input", () => {
-    if (followedTags === null || tagsInput.value !== followedTags) {
-      followedTags = null;
-      return;
-    }
-    followedTags = defaultProviderTags(nameInput.value).join(", ");
-    tagsInput.value = followedTags;
-  });
-  tagsInput.addEventListener("input", () => {
-    followedTags = null;
-  });
-
   const projectHelp = document.createElement("p");
   projectHelp.id = "provider-editor-project-help";
   projectHelp.className = "field-help";
@@ -956,7 +931,6 @@ export const createProviderListSection = (
       s3Uri.disabled = true;
       s3Region.disabled = true;
     }
-    tagsInput.disabled = iniTagsLocked;
   };
 
   const showKindFields = (): void => {
@@ -964,7 +938,6 @@ export const createProviderListSection = (
     s3Fields.hidden = !isS3;
     sourcesField.hidden = !isS3;
     loopbackFields.hidden = kindSelect.value !== "loopback";
-    tagsField.hidden = kindSelect.value === "project";
     projectHelp.hidden = kindSelect.value !== "project";
     nameField.hidden = kindSelect.value === "project";
     showSourceFields();
@@ -1032,8 +1005,7 @@ export const createProviderListSection = (
           statusProviderId = null;
           if (outcome.attempt.text !== "")
             setStatus(outcome.attempt.text, outcome.attempt.alert);
-        } else if (outcome.kind === "connected")
-          void writeConnectedSessionTags(outcome.providerId);
+        }
       });
     });
     const primary = document.createElement("div");
@@ -1469,11 +1441,6 @@ export const createProviderListSection = (
         : "";
     fillProfileChoices();
     loopbackUrl.value = entry?.kind === "loopback" ? entry.endpoint : "";
-    tagsInput.value =
-      entry === null || entry.kind === "project"
-        ? ""
-        : providerEntryTags(entry).join(", ");
-    followedTags = entry === null ? "" : null;
     const connection = iniConnectionOf(entry);
     const writeBack = writeBackOf(entry);
     const kinds =
@@ -1489,7 +1456,6 @@ export const createProviderListSection = (
       connection !== null &&
       kinds !== null &&
       connection.sources.kind === "declared";
-    iniTagsLocked = writeBack === null && connection?.tags.kind === "declared";
     if (
       connection !== null &&
       iniS3Locked &&
@@ -1508,22 +1474,10 @@ export const createProviderListSection = (
     if (kinds !== null && iniSourcesLocked)
       for (const [kind, toggle] of sourceToggles)
         toggle.input.checked = kinds.includes(kind);
-    tagsNote.textContent = "";
-    tagsNote.hidden = true;
-    if (
-      connection !== null &&
-      iniTagsLocked &&
-      connection.tags.kind === "declared"
-    ) {
-      tagsInput.value = connection.tags.tags.join(", ");
-      tagsNote.textContent = copy().iniS3Declared(connection.sessionName);
-      tagsNote.hidden = false;
-    }
     const sessionNote = [
       writeBack !== null
         ? copy().iniWriteBack(writeBack.from)
-        : connection !== null &&
-            (iniS3Locked || iniSourcesLocked || iniTagsLocked)
+        : connection !== null && (iniS3Locked || iniSourcesLocked)
           ? copy().iniS3Declared(connection.sessionName)
           : "",
       connection === null
@@ -1548,7 +1502,6 @@ export const createProviderListSection = (
       icMethod.value,
       icFetchProfile.value,
       loopbackUrl.value,
-      tagsInput.value,
     ]);
   const editorDirty = (): boolean => editorSnapshot() !== editorBaseline;
   const applyMode = (): void => {
@@ -1713,26 +1666,6 @@ export const createProviderListSection = (
       );
     setBusy(false);
     if (!applied) setStatus(copy().iniWriteBackFailed(sessionName), true);
-  };
-
-  const writeConnectedSessionTags = async (
-    providerId: string,
-  ): Promise<void> => {
-    const entry = entryOf(providerId);
-    if (
-      entry?.kind !== "s3" ||
-      entry.derivedFrom === null ||
-      options.onManualWriteBack === undefined ||
-      appliedText === null
-    )
-      return;
-    const written = writeMissingSessionTags(appliedText, entry);
-    if (written === null) return;
-    if (!written.ok) {
-      setStatus(copy().iniWriteBackFailed(written.sessionName), true);
-      return;
-    }
-    await writeManualBack(written.text, entry.derivedFrom);
   };
 
   const enableEntry = async (providerId: string): Promise<boolean> => {
@@ -2045,29 +1978,6 @@ export const createProviderListSection = (
       reportFieldError(loopbackUrl);
       return;
     }
-    let tags: string[] = [];
-    if (kind !== "project") {
-      if (iniTagsLocked) {
-        const existingEntry = editingEntry();
-        tags = existingEntry === null ? [] : providerEntryTags(existingEntry);
-      } else {
-        const reading = readProfileTags(tagsInput.value);
-        if (reading.invalid.length > 0) {
-          showFieldError(tagsInput, text.tagAddInvalid);
-          setStatus(text.tagAddInvalid, true);
-          tagsInput.focus();
-          return;
-        }
-        if (reading.overflow) {
-          const message = text.providerTagsTooMany(MAX_PROFILE_TAGS);
-          showFieldError(tagsInput, message);
-          setStatus(message, true);
-          tagsInput.focus();
-          return;
-        }
-        tags = reading.tags;
-      }
-    }
     const current = editingEntry();
     const built = buildProviderEntry(
       {
@@ -2088,7 +1998,10 @@ export const createProviderListSection = (
               : current.kind === "s3"
                 ? current.derivedFrom
                 : null,
-        tags,
+        sessionTags:
+          current?.kind === "s3" && current.derivedFrom !== null
+            ? current.sessionTags
+            : undefined,
       },
       entries().map((entry) => entry.id),
     );
@@ -2293,7 +2206,6 @@ export const createProviderListSection = (
       [icMethod, text.identityCenterMethod, text.identityCenterMethodHelp],
       [icFetchProfile, text.fetchProfile, text.fetchProfileHelp],
       [loopbackUrl, text.loopback, text.loopbackHelp],
-      [tagsInput, text.providerTags, text.providerTagsHelp],
     ];
     for (const [control, caption, help] of captions) {
       const entry = fields.get(control);

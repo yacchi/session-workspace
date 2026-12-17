@@ -4,12 +4,11 @@ import {
   planProviderSessionAppend,
   removeProviderSession,
   sessionWriteBackable,
-  writeMissingSessionTags,
   writeProviderEditBack,
 } from "../src/domain/provider-session-write-back";
 import {
-  withProviderEntryTags,
   type ProviderEntry,
+  withSessionTags,
 } from "../src/domain/provider-integration";
 
 type S3ProviderEntry = Extract<ProviderEntry, { kind: "s3" }>;
@@ -46,7 +45,7 @@ const CURRENT: S3ProviderEntry = {
   },
   fetchIdentity: null,
   derivedFrom: "corp",
-  tags: ["home"],
+  sessionTags: ["home"],
 };
 
 const S3_CURRENT: S3ProviderEntry = {
@@ -72,25 +71,8 @@ const S3_TEXT = [
 
 const UNTAGGED = BASE.replace("sws_tags = home\n", "");
 const EMPTY_TAGS = BASE.replace("sws_tags = home", "sws_tags =");
-const NO_TAGS = withProviderEntryTags(CURRENT, []);
-const TAGGED: S3ProviderEntry = { ...CURRENT, tags: ["corp"] };
-const NO_PROFILE_SECTION = [
-  "[sso-session corp]",
-  "sso_start_url = https://example.awsapps.com/start/",
-  "sso_region = us-east-1",
-].join("\n");
 
 describe("writing a linked provider's edit back to the manual configuration", () => {
-  it("rewrites the tags line when tags are added", () => {
-    const text = BASE.replace("sws_tags = home", "sws_tags = home,work");
-    const edited = { ...CURRENT, tags: ["home", "work"] };
-    expect(writeProviderEditBack(BASE, CURRENT, edited)).toEqual({
-      ok: true,
-      text,
-      entry: { ...edited, derivedFrom: "corp" },
-    });
-  });
-
   it("returns the text unchanged when nothing was edited", () => {
     expect(writeProviderEditBack(BASE, CURRENT, CURRENT)).toEqual({
       ok: true,
@@ -104,47 +86,94 @@ describe("writing a linked provider's edit back to the manual configuration", ()
     expect(result.ok && result.text).toBe(BASE);
   });
 
-  it("rewrites tags whose order changed", () => {
-    const raw = BASE.replace("sws_tags = home", "sws_tags = home,work");
-    const edited = { ...CURRENT, tags: ["work", "home"] };
-    expect(writeProviderEditBack(raw, CURRENT, edited)).toEqual({
+  it.each([
+    ["sws_tags = home", ["home"]],
+    ["sws_tags = home,work", ["home", "work"]],
+    ["sws_tags =", []],
+    ["sws_tags = Bad!", []],
+    ["sws_tags = home,Bad!", ["home"]],
+  ])("takes the session tags from the section's %s line", (line, tags) => {
+    const raw = BASE.replace("sws_tags = home", line);
+    const result = writeProviderEditBack(raw, CURRENT, CURRENT);
+    expect(result).toEqual({
       ok: true,
-      text: raw.replace("sws_tags = home,work", "sws_tags = work,home"),
-      entry: { ...edited, derivedFrom: "corp" },
+      text: raw,
+      entry: { ...CURRENT, sessionTags: tags },
+    });
+    const renamed = writeProviderEditBack(raw, CURRENT, {
+      ...CURRENT,
+      name: "main",
+    });
+    expect(renamed).toEqual({
+      ok: true,
+      text: raw
+        .replace("[sso-session corp]", "[sso-session main]")
+        .replace("sso_session = corp", "sso_session = main"),
+      entry: {
+        ...CURRENT,
+        name: "main",
+        derivedFrom: "main",
+        sessionTags: tags,
+      },
     });
   });
 
-  it("removes the tags line when the tags are emptied", () => {
-    const text = [
-      "[sso-session corp]",
-      "sso_start_url = https://example.awsapps.com/start/",
-      "sso_region = us-east-1",
-      "",
-      ...PROFILE_LINES,
-    ].join("\n");
-    const edited = { ...CURRENT, tags: [] };
-    expect(writeProviderEditBack(BASE, CURRENT, edited)).toEqual({
+  it("leaves a session without a tags line without session tags", () => {
+    const untagged = withSessionTags(CURRENT, null);
+    const result = writeProviderEditBack(UNTAGGED, CURRENT, CURRENT);
+    expect(result).toEqual({ ok: true, text: UNTAGGED, entry: untagged });
+    expect(result.ok && "sessionTags" in result.entry).toBe(false);
+    const renamed = writeProviderEditBack(UNTAGGED, CURRENT, {
+      ...CURRENT,
+      name: "main",
+    });
+    expect(renamed).toEqual({
       ok: true,
-      text,
-      entry: { ...edited, derivedFrom: "corp" },
+      text: UNTAGGED.replace(
+        "[sso-session corp]",
+        "[sso-session main]",
+      ).replace("sso_session = corp", "sso_session = main"),
+      entry: withSessionTags(
+        { ...CURRENT, name: "main", derivedFrom: "main" },
+        null,
+      ),
     });
   });
 
-  it("keeps an empty tags line when the tags stay empty", () => {
-    expect(writeProviderEditBack(EMPTY_TAGS, NO_TAGS, NO_TAGS)).toEqual({
+  it("keeps an empty tags line when an edit writes other keys", () => {
+    expect(writeProviderEditBack(EMPTY_TAGS, CURRENT, S3_CURRENT)).toEqual({
       ok: true,
-      text: EMPTY_TAGS,
-      entry: NO_TAGS,
+      text: S3_TEXT.replace("sws_tags = home", "sws_tags ="),
+      entry: { ...S3_CURRENT, derivedFrom: "corp", sessionTags: [] },
     });
   });
 
-  it("removes an invalid tags line when the tags are emptied", () => {
-    const raw = BASE.replace("sws_tags = home", "sws_tags = Bad!");
-    expect(writeProviderEditBack(raw, NO_TAGS, NO_TAGS)).toEqual({
+  it("accepts an edited entry without session tags and takes the section's", () => {
+    expect(
+      writeProviderEditBack(BASE, CURRENT, withSessionTags(CURRENT, null)),
+    ).toEqual({ ok: true, text: BASE, entry: CURRENT });
+  });
+
+  it("ignores stale session tags on the edited entry", () => {
+    expect(
+      writeProviderEditBack(BASE, CURRENT, {
+        ...CURRENT,
+        sessionTags: ["old"],
+      }),
+    ).toEqual({ ok: true, text: BASE, entry: CURRENT });
+  });
+
+  it("never writes the edited entry's session tags into the text", () => {
+    const result = writeProviderEditBack(UNTAGGED, CURRENT, {
+      ...CURRENT,
+      sessionTags: ["work"],
+    });
+    expect(result).toEqual({
       ok: true,
       text: UNTAGGED,
-      entry: NO_TAGS,
+      entry: withSessionTags(CURRENT, null),
     });
+    expect(result.ok && "sessionTags" in result.entry).toBe(false);
   });
 
   it("renames the session and its profile reference when the name changes", () => {
@@ -169,11 +198,11 @@ describe("writing a linked provider's edit back to the manual configuration", ()
 
   it("keeps the session name when the entry name differed from it before this edit", () => {
     const current = { ...CURRENT, name: "Production" };
-    const edited = { ...current, tags: ["home", "work"] };
+    const edited = { ...current };
     expect(writeProviderEditBack(BASE, current, edited)).toEqual({
       ok: true,
-      text: BASE.replace("sws_tags = home", "sws_tags = home,work"),
-      entry: { ...edited, derivedFrom: "corp" },
+      text: BASE,
+      entry: { ...current, derivedFrom: "corp" },
     });
   });
 
@@ -354,86 +383,6 @@ describe("writing a linked provider's edit back to the manual configuration", ()
   });
 });
 
-describe("writing a missing tags line into a linked session", () => {
-  it("adds the provider's tags line to a session that has none", () => {
-    expect(writeMissingSessionTags(UNTAGGED, TAGGED)).toEqual({
-      ok: true,
-      text: BASE.replace("sws_tags = home", "sws_tags = corp"),
-      entry: TAGGED,
-    });
-  });
-
-  it("joins several tags with commas in the added line", () => {
-    const edited = { ...CURRENT, tags: ["corp", "home"] };
-    expect(writeMissingSessionTags(UNTAGGED, edited)).toEqual({
-      ok: true,
-      text: BASE.replace("sws_tags = home", "sws_tags = corp,home"),
-      entry: edited,
-    });
-  });
-
-  it("keeps a comment in the session byte for byte when adding the tags line", () => {
-    const raw = UNTAGGED.replace(
-      "[sso-session corp]\n",
-      "[sso-session corp]\n# shared login\n",
-    );
-    expect(writeMissingSessionTags(raw, TAGGED)).toEqual({
-      ok: true,
-      text: BASE.replace(
-        "[sso-session corp]\n",
-        "[sso-session corp]\n# shared login\n",
-      ).replace("sws_tags = home", "sws_tags = corp"),
-      entry: TAGGED,
-    });
-  });
-
-  it("writes into the session the entry was derived from when the entry was renamed", () => {
-    const edited = { ...TAGGED, name: "Production", tags: ["production"] };
-    expect(writeMissingSessionTags(UNTAGGED, edited)).toEqual({
-      ok: true,
-      text: BASE.replace("sws_tags = home", "sws_tags = production"),
-      entry: { ...edited, derivedFrom: "corp" },
-    });
-  });
-
-  it.each([
-    ["an entry that is not linked", UNTAGGED, { ...TAGGED, derivedFrom: null }],
-    ["an entry without tags", UNTAGGED, withProviderEntryTags(TAGGED, [])],
-    ["an empty text", "", TAGGED],
-    ["a blank text", "  \n", TAGGED],
-    ["a text without a profile", NO_PROFILE_SECTION, TAGGED],
-    [
-      "a session the text does not have",
-      UNTAGGED,
-      { ...TAGGED, derivedFrom: "other" },
-    ],
-    ["a session that already has a tags line", BASE, TAGGED],
-    ["a session with an empty tags line", EMPTY_TAGS, TAGGED],
-    [
-      "a session with an invalid tags line",
-      BASE.replace("sws_tags = home", "sws_tags = Bad!"),
-      TAGGED,
-    ],
-  ])("does not write tags for %s", (_, raw, entry) => {
-    expect(writeMissingSessionTags(raw, entry)).toBeNull();
-  });
-
-  it("reports a repeated session header as repeated", () => {
-    const raw = [
-      UNTAGGED,
-      "",
-      "[sso-session corp]",
-      "sso_start_url = https://example.awsapps.com/start",
-      "sso_region = us-east-1",
-    ].join("\n");
-    expect(writeMissingSessionTags(raw, TAGGED)).toEqual({
-      ok: false,
-      reason: "session-repeated",
-      sessionName: "corp",
-    });
-  });
-});
-
 describe("deciding whether a linked provider can be written back", () => {
   it("accepts a text whose session can take an edit", () => {
     expect(sessionWriteBackable(BASE, "corp")).toBe(true);
@@ -478,20 +427,19 @@ const NEW_S3: S3ProviderEntry = {
 };
 
 describe("appending a provider's session to the config file", () => {
-  it("appends an identity center session with its tags", () => {
+  it("appends an identity center session without a tags line", () => {
     const text = [
       PROFILE_TEXT,
       "",
       "[sso-session corp]",
       "sso_start_url = https://example.awsapps.com/start",
       "sso_region = us-east-1",
-      "sws_tags = home",
       "",
     ].join("\n");
     expect(planProviderSessionAppend(PROFILE_TEXT, [NEW], NEW)).toEqual({
       kind: "append",
       sessionName: "corp",
-      entry: { ...NEW, derivedFrom: "corp" },
+      entry: withSessionTags({ ...NEW, derivedFrom: "corp" }, null),
       text,
     });
   });
@@ -501,8 +449,11 @@ describe("appending a provider's session to the config file", () => {
     expect(result).toMatchObject({
       kind: "append",
       sessionName: "corp",
-      entry: { ...NEW_S3, derivedFrom: "corp" },
+      entry: withSessionTags({ ...NEW_S3, derivedFrom: "corp" }, null),
     });
+    expect(result.kind === "append" && "sessionTags" in result.entry).toBe(
+      false,
+    );
     expect(result.kind === "append" && result.text).toContain(
       "sws_s3_profile = dev",
     );

@@ -90,10 +90,6 @@ export const providersCopyFr: ProvidersCopy = {
     "Choisissez au moins une source de données. Sans source, ce Provider ne récupère rien.",
   providerSourcesNone: "Aucune",
   providerTags: "Étiquettes",
-  providerTagsHelp:
-    "Séparées par des virgules. Chaque profil de ce Provider reçoit ces étiquettes. Les règles de la section Étiquettes décident de leur effet.",
-  providerTagsTooMany: (max: number) =>
-    `Un Provider peut avoir au maximum ${max} étiquettes.`,
   editorAddTitle: "Ajouter un Provider",
   detailsTitle: "Détails du Provider",
   detailsSettingsTitle: "Paramètres",

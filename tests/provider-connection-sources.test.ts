@@ -278,6 +278,7 @@ describe("a provider is a connection with selectable data sources", () => {
         providerId: "s3-beta0000",
         providerName: "Sandbox org",
         sourceKind: "s3",
+        tags: ["sandbox-org"],
       },
     ]);
   });
@@ -761,6 +762,7 @@ describe("migrating a stored provider that WAS one source", () => {
         providerId: "s3-alpha000",
         providerName: "Production org",
         sourceKind: "s3",
+        tags: ["production-org"],
       },
     ]);
     expect(providerEntryTarget(entry)).toBe(

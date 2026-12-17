@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { connectPermissionOrigins } from "../src/application/provider-connect-permissions";
-import { PROJECT_PROVIDER_ID } from "../src/domain/project-entry";
+import {
+  PROJECT_PROVIDER_ID,
+  PROJECT_PROVIDER_NAME,
+} from "../src/domain/project-entry";
 import {
   definedProviderSources,
   enabledProviderSources,
@@ -10,7 +13,7 @@ import {
   providerSourcesSignature,
   s3SettingsOf,
   validateProviderEntry,
-  withProviderEntryTags,
+  withSessionTags,
   type ProviderEntry,
   type ProviderIntegrationSettings,
 } from "../src/domain/provider-integration";
@@ -71,18 +74,70 @@ const settingsOf = (
 
 const sixteenTags = Array.from({ length: 16 }, (_, index) => `tag-${index}`);
 
-describe("tags on s3 and loopback provider entries", () => {
-  it("accepts valid tag lists on s3 and loopback entries", () => {
-    expect(validateProviderEntry(s3Entry({ tags: ["prod", "team-a"] }))).toBe(
-      true,
-    );
-    expect(validateProviderEntry(loopbackEntry({ tags: ["prod"] }))).toBe(true);
-    expect(validateProviderEntry(s3Entry({ tags: sixteenTags }))).toBe(true);
+describe("provider entry tags", () => {
+  it("gives a linked entry the tags of its sso-session", () => {
+    expect(
+      providerEntryTags(
+        s3Entry({ derivedFrom: "corp", sessionTags: ["prod", "team-a"] }),
+      ),
+    ).toEqual(["prod", "team-a"]);
   });
 
-  it("rejects invalid tag lists on s3 and loopback entries", () => {
-    for (const tags of [
-      [],
+  it("gives a linked entry with an empty sessionTags no provider tag", () => {
+    expect(
+      providerEntryTags(s3Entry({ derivedFrom: "corp", sessionTags: [] })),
+    ).toEqual([]);
+  });
+
+  it("gives a linked entry without sessionTags the name tag", () => {
+    expect(providerEntryTags(s3Entry({ derivedFrom: "corp" }))).toEqual([
+      "production-org",
+    ]);
+  });
+
+  it("gives an unlinked entry the name tag even when it carries sessionTags", () => {
+    expect(
+      providerEntryTags(s3Entry({ derivedFrom: null, sessionTags: ["prod"] })),
+    ).toEqual(["production-org"]);
+  });
+
+  it("gives a local service the name tag", () => {
+    expect(providerEntryTags(loopbackEntry())).toEqual(["local"]);
+  });
+
+  it("gives the AWS projects entry the name tag", () => {
+    expect(
+      providerEntryTags(projectEntry({ name: PROJECT_PROVIDER_NAME })),
+    ).toEqual(["aws-projects"]);
+  });
+
+  it("gives no tag when the name has no usable characters", () => {
+    expect(providerEntryTags(s3Entry({ name: "!!!" }))).toEqual([]);
+  });
+
+  it("returns a copy of the session tags", () => {
+    const entry = s3Entry({ derivedFrom: "corp", sessionTags: ["prod"] });
+    providerEntryTags(entry).push("changed");
+    expect(entry.sessionTags).toEqual(["prod"]);
+  });
+});
+
+describe("session tag validation", () => {
+  it("accepts session tag lists, including an empty one", () => {
+    expect(validateProviderEntry(s3Entry({ sessionTags: [] }))).toBe(true);
+    expect(
+      validateProviderEntry(s3Entry({ sessionTags: ["prod", "team-a"] })),
+    ).toBe(true);
+    expect(validateProviderEntry(s3Entry({ sessionTags: sixteenTags }))).toBe(
+      true,
+    );
+    expect(
+      validateProviderEntry(s3Entry({ derivedFrom: "corp", sessionTags: [] })),
+    ).toBe(true);
+  });
+
+  it("rejects invalid session tag lists", () => {
+    for (const sessionTags of [
       ["prod", "prod"],
       ["Prod"],
       ["-x"],
@@ -90,141 +145,197 @@ describe("tags on s3 and loopback provider entries", () => {
       [...sixteenTags, "one-more"],
       ["prod", 1],
     ]) {
-      expect(validateProviderEntry(s3Entry({ tags }))).toBe(false);
-      expect(validateProviderEntry(loopbackEntry({ tags }))).toBe(false);
+      expect(validateProviderEntry(s3Entry({ sessionTags }))).toBe(false);
     }
   });
 
-  it("rejects tags on project entries", () => {
-    expect(validateProviderEntry(projectEntry({ tags: ["prod"] }))).toBe(false);
+  it("rejects a tags key on every kind", () => {
+    expect(validateProviderEntry(s3Entry({ tags: ["prod"] }))).toBe(false);
+    expect(validateProviderEntry(s3Entry({ tags: [] }))).toBe(false);
+    expect(validateProviderEntry(loopbackEntry({ tags: ["prod"] }))).toBe(
+      false,
+    );
     expect(validateProviderEntry(projectEntry({ tags: [] }))).toBe(false);
   });
 
-  it("drops a stored empty tag list instead of dropping the provider", () => {
+  it("rejects session tags on loopback and project entries", () => {
+    expect(
+      validateProviderEntry(loopbackEntry({ sessionTags: ["prod"] })),
+    ).toBe(false);
+    expect(validateProviderEntry(loopbackEntry({ sessionTags: [] }))).toBe(
+      false,
+    );
+    expect(validateProviderEntry(projectEntry({ sessionTags: [] }))).toBe(
+      false,
+    );
+  });
+});
+
+describe("stored tags migration", () => {
+  it("drops a stored tags key and keeps every entry", () => {
     const migrated = migrateProviderIntegrationSettings({
       schemaVersion: 2,
-      providers: [s3Entry({ tags: [] }), loopbackEntry({ tags: [] })],
+      providers: [
+        s3Entry({ tags: ["prod"] }),
+        loopbackEntry({ tags: [] }),
+        projectEntry({ tags: ["prod"] }),
+      ],
     });
-    expect(migrated.providers).toHaveLength(2);
+    expect(migrated.providers.map((entry) => entry.kind)).toEqual([
+      "s3",
+      "loopback",
+      "project",
+    ]);
     for (const entry of migrated.providers) {
       expect("tags" in entry).toBe(false);
+      expect("sessionTags" in entry).toBe(false);
     }
+    expect(migrated.providers[0]).toEqual(s3Entry());
   });
 
-  it("keeps a valid stored tag list unchanged", () => {
+  it("drops a stored tags key without turning it into sessionTags", () => {
     const migrated = migrateProviderIntegrationSettings({
       schemaVersion: 2,
-      providers: [s3Entry({ tags: ["prod"] })],
+      providers: [
+        s3Entry({ derivedFrom: "corp", sessionTags: ["prod"], tags: ["x"] }),
+      ],
     });
-    expect(migrated.providers[0]).toMatchObject({ tags: ["prod"] });
+    expect(migrated.providers[0]).toEqual(
+      s3Entry({ derivedFrom: "corp", sessionTags: ["prod"] }),
+    );
   });
 
-  it("drops a project entry that carries a tags key", () => {
-    const migrated = migrateProviderIntegrationSettings({
-      schemaVersion: 2,
-      providers: [projectEntry({ tags: [] })],
-    });
-    expect(migrated.providers).toEqual([]);
+  it("keeps an empty sessionTags list", () => {
+    const settings = settingsOf(
+      s3Entry({ derivedFrom: "corp", sessionTags: [] }),
+    );
+    expect(migrateProviderIntegrationSettings(settings)).toEqual(settings);
+  });
+});
+
+describe("withSessionTags", () => {
+  it("sets session tags on a copy without changing the input or the passed array", () => {
+    const entry = s3Entry({ derivedFrom: "corp" });
+    const passed = ["b", "a"];
+    const result = withSessionTags(entry, passed);
+    expect(result.sessionTags).toEqual(["b", "a"]);
+    expect(result.sessionTags).not.toBe(passed);
+    expect(result).not.toBe(entry);
+    expect("sessionTags" in entry).toBe(false);
+    passed.push("c");
+    expect(result.sessionTags).toEqual(["b", "a"]);
+  });
+
+  it("keeps an empty list as a present key", () => {
+    const result = withSessionTags(s3Entry({ derivedFrom: "corp" }), []);
+    expect(result.sessionTags).toEqual([]);
+  });
+
+  it("removes the sessionTags key from a copy when given null", () => {
+    const entry = s3Entry({ derivedFrom: "corp", sessionTags: ["prod"] });
+    const result = withSessionTags(entry, null);
+    expect("sessionTags" in result).toBe(false);
+    expect(entry.sessionTags).toEqual(["prod"]);
   });
 });
 
 describe("tagged source refs", () => {
-  it("gives every ref of a tagged entry its own copy of the tags", () => {
-    const entry = s3Entry({ tags: ["prod", "team-a"] });
-    const refs = enabledProviderSources(settingsOf(entry));
+  it("gives every ref of an entry its own copy of its tags", () => {
+    const refs = enabledProviderSources(settingsOf(s3Entry()));
     expect(refs).toEqual([
       {
         providerId: "s3-alpha000",
         providerName: "Production org",
         sourceKind: "identity-center",
-        tags: ["prod", "team-a"],
+        tags: ["production-org"],
       },
       {
         providerId: "s3-alpha000",
         providerName: "Production org",
         sourceKind: "s3",
-        tags: ["prod", "team-a"],
+        tags: ["production-org"],
       },
     ]);
-    expect(refs[0].tags).not.toBe(entry.tags);
     expect(refs[0].tags).not.toBe(refs[1].tags);
+  });
+
+  it("gives a local service ref the name tag", () => {
+    expect(enabledProviderSources(settingsOf(loopbackEntry()))).toEqual([
+      {
+        providerId: "loopback-alpha000",
+        providerName: "Local",
+        sourceKind: "loopback",
+        tags: ["local"],
+      },
+    ]);
   });
 
   it("gives defined sources the same tags", () => {
     const refs = definedProviderSources(
-      settingsOf(s3Entry({ enabled: false, tags: ["prod"] })),
+      settingsOf(s3Entry({ enabled: false })),
     );
-    expect(refs.map((ref) => ref.tags)).toEqual([["prod"], ["prod"]]);
+    expect(refs.map((ref) => ref.tags)).toEqual([
+      ["production-org"],
+      ["production-org"],
+    ]);
   });
 
-  it("omits the tags key from refs of untagged entries", () => {
+  it("omits the tags key when the name has no usable characters", () => {
     for (const ref of enabledProviderSources(
-      settingsOf(s3Entry(), loopbackEntry()),
+      settingsOf(s3Entry({ name: "!!!" })),
+    )) {
+      expect("tags" in ref).toBe(false);
+    }
+  });
+
+  it("omits the tags key when a linked entry has an empty sessionTags", () => {
+    for (const ref of enabledProviderSources(
+      settingsOf(s3Entry({ derivedFrom: "corp", sessionTags: [] })),
     )) {
       expect("tags" in ref).toBe(false);
     }
   });
 });
 
-describe("provider entry tag helpers", () => {
-  it("reads a copy of the tags", () => {
-    const entry = s3Entry({ tags: ["prod"] });
-    const tags = providerEntryTags(entry);
-    tags.push("changed");
-    expect(entry.tags).toEqual(["prod"]);
-  });
-
-  it("reads no tags from untagged or project entries", () => {
-    expect(providerEntryTags(s3Entry())).toEqual([]);
-    expect(providerEntryTags(projectEntry())).toEqual([]);
-  });
-
-  it("sets tags on a copy without changing the input or the passed array", () => {
-    const entry = s3Entry({ tags: ["prod"] });
-    const passed = ["b", "a"];
-    const result = withProviderEntryTags(entry, passed);
-    expect(result.tags).toEqual(["b", "a"]);
-    expect(result.tags).not.toBe(passed);
-    expect(result).not.toBe(entry);
-    expect(entry.tags).toEqual(["prod"]);
-    passed.push("c");
-    expect(result.tags).toEqual(["b", "a"]);
-  });
-
-  it("removes the tags key from a copy when given no tags", () => {
-    const entry = s3Entry({ tags: ["prod"] });
-    const result = withProviderEntryTags(entry, []);
-    expect("tags" in result).toBe(false);
-    expect(entry.tags).toEqual(["prod"]);
-  });
-
-  it("returns a project entry unchanged", () => {
-    const entry = projectEntry();
-    expect(withProviderEntryTags(entry, ["prod"])).toBe(entry);
-  });
-});
-
 describe("providerSourcesSignature", () => {
-  it("changes when an enabled provider's tags change", () => {
-    const untagged = providerSourcesSignature(settingsOf(s3Entry()));
-    const tagged = providerSourcesSignature(
-      settingsOf(s3Entry({ tags: ["prod"] })),
+  it("reads the name tag of an unlinked entry", () => {
+    expect(providerSourcesSignature(settingsOf(s3Entry()))).toBe(
+      '[["s3-alpha000:identity-center",["production-org"]],["s3-alpha000:s3",["production-org"]]]',
     );
-    expect(tagged).toBe(
-      '[["s3-alpha000:identity-center",["prod"]],["s3-alpha000:s3",["prod"]]]',
+  });
+
+  it("reads an empty session tag list of a linked entry as no tags", () => {
+    expect(
+      providerSourcesSignature(
+        settingsOf(s3Entry({ derivedFrom: "corp", sessionTags: [] })),
+      ),
+    ).toBe('[["s3-alpha000:identity-center",[]],["s3-alpha000:s3",[]]]');
+  });
+
+  it("changes when an enabled linked entry's session tags change", () => {
+    const before = providerSourcesSignature(
+      settingsOf(s3Entry({ derivedFrom: "corp", sessionTags: ["prod"] })),
     );
-    expect(tagged).not.toBe(untagged);
-    expect(untagged).toBe(
-      '[["s3-alpha000:identity-center",[]],["s3-alpha000:s3",[]]]',
+    const after = providerSourcesSignature(
+      settingsOf(s3Entry({ derivedFrom: "corp", sessionTags: ["staging"] })),
     );
+    expect(after).not.toBe(before);
   });
 
   it("does not change when only a disabled provider's tags change", () => {
     const before = providerSourcesSignature(
-      settingsOf(s3Entry({ enabled: false, tags: ["prod"] })),
+      settingsOf(
+        s3Entry({ enabled: false, derivedFrom: "corp", sessionTags: ["prod"] }),
+      ),
     );
     const after = providerSourcesSignature(
-      settingsOf(s3Entry({ enabled: false, tags: ["staging"] })),
+      settingsOf(
+        s3Entry({
+          enabled: false,
+          derivedFrom: "corp",
+          sessionTags: ["staging"],
+        }),
+      ),
     );
     expect(after).toBe(before);
     expect(before).toBe("[]");

@@ -95,7 +95,7 @@ describe("derivedProviderEntry follows the session declarations", () => {
       fetchIdentity: null,
       derivedFrom: "corp",
     });
-    expect(entry).not.toHaveProperty("tags");
+    expect(entry).not.toHaveProperty("sessionTags");
   });
 
   it("adds the s3 source and its address from the S3 lines", () => {
@@ -158,17 +158,16 @@ describe("derivedProviderEntry follows the session declarations", () => {
       [],
       fixedRandom,
     );
-    expect(entry).toMatchObject({ tags: ["team-a", "prod"] });
+    expect(entry).toMatchObject({ sessionTags: ["team-a", "prod"] });
   });
 
-  it("drops the tags key when sws_tags is declared empty", () => {
-    const entry = derivedProviderEntry(
-      connectionOf(["sws_tags ="]),
-      [],
-      fixedRandom,
-    );
-    expect(entry).not.toHaveProperty("tags");
-  });
+  it.each([["sws_tags ="], ["sws_tags = Bad Tag!"]])(
+    "keeps an empty sessionTags when sws_tags gives no valid tag: %s",
+    (line) => {
+      const entry = derivedProviderEntry(connectionOf([line]), [], fixedRandom);
+      expect(entry).toHaveProperty("sessionTags", []);
+    },
+  );
 
   it("ignores sws_sources s3 without the S3 lines", () => {
     const entry = derivedProviderEntry(
@@ -233,31 +232,53 @@ describe("refreshDerivedProviders follows the session declarations", () => {
     });
   });
 
-  it("keeps tags the editor set when the session has no sws_tags", () => {
-    const stored = { ...storedS3([]), tags: ["mine"] };
+  it("removes sessionTags when the session has no sws_tags", () => {
+    const stored = { ...storedS3([]), sessionTags: ["mine"] };
     const result = refreshDerivedProviders(settingsOf([stored]), ini());
-    expect(result.updated).toEqual([]);
-    expect(result.settings.providers[0]).toMatchObject({ tags: ["mine"] });
+    expect(result.updated).toEqual([stored.id]);
+    expect(result.settings.providers[0]).not.toHaveProperty("sessionTags");
   });
 
-  it("removes stored tags when sws_tags is declared empty", () => {
-    const stored = { ...storedS3([]), tags: ["mine"] };
+  it("keeps an empty sessionTags when sws_tags is declared empty", () => {
+    const stored = { ...storedS3([]), sessionTags: ["mine"] };
     const result = refreshDerivedProviders(
       settingsOf([stored]),
       ini(["sws_tags ="]),
     );
     expect(result.updated).toEqual([stored.id]);
-    expect(result.settings.providers[0]).not.toHaveProperty("tags");
+    expect(result.settings.providers[0]).toHaveProperty("sessionTags", []);
   });
 
-  it("replaces stored tags with the declared ones", () => {
-    const stored = { ...storedS3([]), tags: ["mine"] };
+  it("replaces stored sessionTags with the declared ones", () => {
+    const stored = { ...storedS3([]), sessionTags: ["mine"] };
     const result = refreshDerivedProviders(
       settingsOf([stored]),
       ini(["sws_tags = team-a"]),
     );
     expect(result.updated).toEqual([stored.id]);
-    expect(result.settings.providers[0]).toMatchObject({ tags: ["team-a"] });
+    expect(result.settings.providers[0]).toMatchObject({
+      sessionTags: ["team-a"],
+    });
+  });
+
+  it("drops sessionTags when it unlinks, and links again with the new section's tags", () => {
+    const stored = storedS3(["sws_tags = team-a"]);
+    const gone = refreshDerivedProviders(
+      settingsOf([stored]),
+      parseIni(["[profile solo]", "region = us-east-1"].join("\n"), "tolerant"),
+      true,
+    );
+    expect(gone.unlinked).toEqual([stored.id]);
+    expect(gone.settings.providers[0]).toMatchObject({ derivedFrom: null });
+    expect(gone.settings.providers[0]).not.toHaveProperty("sessionTags");
+    const back = refreshDerivedProviders(
+      gone.settings,
+      ini(["sws_tags = team-b"]),
+    );
+    expect(back.settings.providers[0]).toMatchObject({
+      derivedFrom: "corp",
+      sessionTags: ["team-b"],
+    });
   });
 
   it("leaves sources and address alone when sws_sources is unknown", () => {
@@ -270,7 +291,7 @@ describe("refreshDerivedProviders follows the session declarations", () => {
       sources: ["identity-center", "s3"],
       region: stored.kind === "s3" ? stored.region : "",
       bucket: stored.kind === "s3" ? stored.bucket : "",
-      tags: ["team-a"],
+      sessionTags: ["team-a"],
     });
     expect(result.updated).toEqual([stored.id]);
     expect(result.problems).toEqual([

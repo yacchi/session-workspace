@@ -89,10 +89,6 @@ export const providersCopyPtBR: ProvidersCopy = {
     "Escolha pelo menos uma fonte de dados. Sem nenhuma, este provider não busca nada.",
   providerSourcesNone: "Nenhuma",
   providerTags: "Tags",
-  providerTagsHelp:
-    "Separadas por vírgula. Todos os perfis deste provider recebem estas tags. As regras da seção Tags decidem o que elas fazem.",
-  providerTagsTooMany: (max: number) =>
-    `Um provider pode ter no máximo ${max} tags.`,
   editorAddTitle: "Adicionar um provider",
   detailsTitle: "Detalhes do provider",
   detailsSettingsTitle: "Configurações",

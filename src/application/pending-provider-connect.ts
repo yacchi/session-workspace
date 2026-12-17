@@ -1,10 +1,8 @@
 import { derivedProviderEntry } from "../domain/derived-identity-center-providers";
 import type { DerivedIdentityCenterConnection } from "../domain/identity-center-from-config";
-import { defaultProviderTags } from "../domain/provider-name-tag";
 import {
   MAX_PROVIDER_ENTRIES,
   providerSettingsFitSyncBudget,
-  withProviderEntryTags,
   type ProviderEntry,
   type ProviderIntegrationSettings,
 } from "../domain/provider-integration";
@@ -41,15 +39,11 @@ export const connectPendingProvider = async (
   connection: DerivedIdentityCenterConnection,
   ports: PendingConnectPorts,
 ): Promise<PendingConnectOutcome> => {
-  const derived = derivedProviderEntry(
+  const entry = derivedProviderEntry(
     connection,
     ports.settings.providers.map((provider) => provider.id),
     ports.random,
   );
-  const entry =
-    connection.tags.kind === "none"
-      ? withProviderEntryTags(derived, defaultProviderTags(derived.name))
-      : derived;
   const next: ProviderEntry[] = [...ports.settings.providers, entry];
   const candidate: ProviderIntegrationSettings = {
     ...ports.settings,

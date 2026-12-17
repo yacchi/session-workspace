@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { parseIni } from "../src/domain/ini";
-import type { ProviderEntry } from "../src/domain/provider-integration";
+import {
+  type ProviderEntry,
+  withSessionTags,
+} from "../src/domain/provider-integration";
 import { writeProviderListBack } from "../src/domain/provider-list-write-back";
 
 type S3ProviderEntry = Extract<ProviderEntry, { kind: "s3" }>;
@@ -36,7 +39,7 @@ const LINKED: S3ProviderEntry = {
   },
   fetchIdentity: null,
   derivedFrom: "corp",
-  tags: ["home"],
+  sessionTags: ["home"],
 };
 
 const fresh = (
@@ -96,34 +99,49 @@ describe("writeProviderListBack", () => {
     expect(profile?.values.sso_session).toBe("corp");
   });
 
-  it("writes a changed tag list into the linked sso-session", () => {
+  it("leaves the linked sso-session's sws_tags as it is", () => {
     const result = writeProviderListBack(
       CORP,
       [LINKED],
-      [{ ...LINKED, tags: ["home", "work"] }],
+      [withSessionTags({ ...LINKED, name: "main" }, null)],
     );
+    if (!result.ok) throw new Error("expected ok");
+    expect(result.sessions).toEqual(["main"]);
+    expect(result.text).toContain("[sso-session main]");
+    expect(result.providers[0]).toMatchObject({
+      derivedFrom: "main",
+      sessionTags: ["home"],
+    });
+    const [section] = sessionsNamed(result.text ?? "", "main");
+    expect(section.values.sws_tags).toBe("home");
+  });
+
+  it("gives a provider adopted from an sso-session that section's sws_tags", () => {
+    expect(
+      writeProviderListBack(CORP, [], [withSessionTags(LINKED, null)]),
+    ).toEqual({ ok: true, text: null, providers: [LINKED], sessions: [] });
+  });
+
+  it("writes no sws_tags when adopting a provider into an sso-session", () => {
+    const adopted = {
+      ...withSessionTags(LINKED, null),
+      sources: ["identity-center", "s3"] as S3ProviderEntry["sources"],
+      region: "us-east-1",
+      bucket: "example-config-bucket",
+      key: "roles.ini",
+      fetchIdentity: { kind: "profile" as const, profileName: "dev" },
+    };
+    const result = writeProviderListBack(BARE, [], [adopted]);
     if (!result.ok) throw new Error("expected ok");
     expect(result.sessions).toEqual(["corp"]);
     expect(result.providers[0]).toMatchObject({ derivedFrom: "corp" });
-    const [section] = sessionsNamed(result.text ?? "", "corp");
-    expect(section.values.sws_tags.split(",")).toContain("work");
-  });
-
-  it("writes a provider adopted from an existing sso-session with its tags into that section", () => {
-    const result = writeProviderListBack(
-      BARE,
-      [],
-      [{ ...LINKED, tags: ["corp"] }],
+    expect("sessionTags" in result.providers[0]).toBe(false);
+    const sections = sessionsNamed(result.text ?? "", "corp");
+    expect(sections).toHaveLength(1);
+    expect(sections[0].values.sws_s3_url).toBe(
+      "s3://example-config-bucket/roles.ini",
     );
-    if (!result.ok) throw new Error("expected ok");
-    expect(result.sessions).toEqual(["corp"]);
-    expect(result.providers[0]).toMatchObject({
-      derivedFrom: "corp",
-      tags: ["corp"],
-    });
-    const [section] = sessionsNamed(result.text ?? "", "corp");
-    expect(section.values.sws_tags).toBe("corp");
-    expect(sessionsNamed(result.text ?? "", "corp")).toHaveLength(1);
+    expect(sections[0].values.sws_tags).toBeUndefined();
   });
 
   it("returns no text when the list is unchanged", () => {
@@ -226,7 +244,7 @@ describe("writeProviderListBack", () => {
     const before = [LINKED];
     const after = [
       fresh("s3-new00000", "Staging"),
-      { ...LINKED, tags: ["work"] },
+      { ...LINKED, name: "main" },
     ];
     const beforeCopy = structuredClone(before);
     const afterCopy = structuredClone(after);

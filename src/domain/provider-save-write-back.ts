@@ -1,7 +1,7 @@
 import { applySessionDeclarations } from "./derived-identity-center-providers";
 import { identityCenterConnectionsOfIni } from "./identity-center-from-config";
 import { parseIni, type ParsedIni } from "./ini";
-import type { ProviderEntry } from "./provider-integration";
+import { type ProviderEntry, withSessionTags } from "./provider-integration";
 import {
   planProviderSessionAppend,
   writeProviderEditBack,
@@ -104,7 +104,7 @@ export const planProviderSave = (
         sessionName: written.sessionName,
       };
     }
-    entry = { ...next, derivedFrom: null };
+    entry = withSessionTags({ ...next, derivedFrom: null }, null);
   } else if (next.derivedFrom !== null) {
     if (current !== null) return { kind: "keep", entry: next };
     const sessionName = next.derivedFrom;

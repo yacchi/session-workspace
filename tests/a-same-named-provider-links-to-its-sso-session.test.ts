@@ -72,7 +72,7 @@ describe("a typed provider that matches a session of the same name", () => {
     const refreshed = refreshDerivedProviders(settingsOf([typed]), ini);
 
     expect(refreshed.settings.providers).toStrictEqual([
-      { ...typed, derivedFrom: "corp", tags: ["home"] },
+      { ...typed, derivedFrom: "corp", sessionTags: ["home"] },
     ]);
     expect(refreshed.updated).toEqual(["s3-typed"]);
     expect(refreshed.orphaned).toEqual([]);

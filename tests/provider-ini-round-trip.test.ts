@@ -130,23 +130,22 @@ describe("provider INI round trip", () => {
     expect(derived.fetchIdentity).toEqual(original.fetchIdentity);
   });
 
-  it("keeps tags in order for a source that reads both identity center and S3", () => {
-    const original = s3Entry({ tags: ["prod", "team-a"] });
+  it("does not export session tags and derives the name tag instead", () => {
+    const original = s3Entry({ sessionTags: ["prod", "team-a"] });
     const { exported, derived } = roundTrip(original);
 
-    expect(exported).toContain("sws_tags = prod,team-a");
-    expectSameIdentity(derived, original);
-    expect(providerEntryTags(derived)).toEqual(["prod", "team-a"]);
+    expect(exported).not.toContain("sws_tags");
+    expect(derived.sessionTags).toBeUndefined();
+    expect(providerEntryTags(derived)).toEqual(["corp"]);
   });
 
-  it("drops an inert S3 address from an identity-center-only entry and keeps its tags", () => {
+  it("drops an inert S3 address from an identity-center-only entry", () => {
     const original = s3Entry({
       sources: ["identity-center"],
       region: "us-east-1",
       bucket: "example-config-bucket",
       key: "users/{sso_attr:localpart}/roles.ini",
       fetchIdentity: { kind: "profile", profileName: "reader" },
-      tags: ["prod"],
     });
     const { exported, derived } = roundTrip(original);
 
@@ -158,6 +157,5 @@ describe("provider INI round trip", () => {
     expect(derived.bucket).toEqual("");
     expect(derived.key).toEqual("");
     expect(derived.fetchIdentity).toBeNull();
-    expect(providerEntryTags(derived)).toEqual(["prod"]);
   });
 });

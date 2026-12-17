@@ -16,6 +16,7 @@ import {
   type ProviderEntry,
 } from "../src/domain/provider-integration";
 import { CONNECTED_ACCOUNTS_URL } from "../src/domain/project-entry";
+import { providerNameTag } from "../src/domain/provider-name-tag";
 
 const project = {
   id: "projects",
@@ -135,6 +136,7 @@ describe("project provider entry sources and target", () => {
         providerId: "projects",
         providerName: "Projects",
         sourceKind: "project",
+        tags: [providerNameTag(project.name) ?? ""],
       },
     ]);
   });

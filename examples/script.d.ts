@@ -209,9 +209,10 @@ interface SourceBase {
   providerName: string;
   revision: string | null;
   /**
-   * The tags of the provider this source comes from, as set in the provider's
-   * Tags field or its sws_tags. Empty when it has none. They are already added
-   * to each profile's sws_tags before the first stage; read this only to tell
+   * The tags of the provider this source comes from: the provider's name made
+   * into a tag, or the sws_tags of the [sso-session] an IAM Identity Center
+   * provider is linked to. Empty when it has none. They are already added to
+   * each profile's sws_tags before the first stage; read this only to tell
    * providers apart.
    */
   tags: string[];

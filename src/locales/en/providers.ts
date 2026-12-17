@@ -86,10 +86,6 @@ export const providersCopyEn = {
   providerSourcesRequired: "Choose at least one data source.",
   providerSourcesNone: "None",
   providerTags: "Tags",
-  providerTagsHelp:
-    "Comma-separated. Every profile from this provider gets these tags. The rules in the Tags section decide what they do.",
-  providerTagsTooMany: (max: number) =>
-    `A provider can have up to ${max} tags.`,
   editorAddTitle: "Add a provider",
   detailsTitle: "Provider details",
   detailsSettingsTitle: "Settings",

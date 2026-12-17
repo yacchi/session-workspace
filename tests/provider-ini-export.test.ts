@@ -193,9 +193,9 @@ describe("providerIniExport", () => {
     expect(providerIniExport([], null)).toBe("");
   });
 
-  it("writes tags last, joined with commas in stored order", () => {
+  it("does not write sws_tags for a session tagged entry", () => {
     const result = providerIniExport(
-      [s3Entry({ tags: ["prod", "team-a"] })],
+      [s3Entry({ sessionTags: ["prod", "team-a"] })],
       null,
     );
 
@@ -207,37 +207,19 @@ describe("providerIniExport", () => {
         "sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini",
         "sws_s3_region = ap-northeast-1",
         "sws_s3_profile = config-reader",
-        "sws_tags = prod,team-a",
         "",
       ].join("\n"),
     );
+    expect(result).not.toContain("sws_tags");
   });
 
-  it("writes tags for an identity-center-only entry", () => {
-    const result = providerIniExport(
-      [s3Entry({ sources: ["identity-center"], tags: ["prod"] })],
-      null,
-    );
-
-    expect(result).toBe(
-      [
-        "[sso-session Example]",
-        "sso_start_url = https://example.awsapps.com/start",
-        "sso_region = us-east-1",
-        "sws_tags = prod",
-        "",
-      ].join("\n"),
-    );
-  });
-
-  it("orders scopes, sources, S3 keys and tags as the frozen layout", () => {
+  it("orders scopes, sources and S3 keys as the frozen layout", () => {
     const result = providerIniExport(
       [
         s3Entry({
           name: "Corp renamed",
           derivedFrom: "corp",
           sources: ["s3"],
-          tags: ["prod"],
         }),
       ],
       manualWithScopes,
@@ -253,7 +235,6 @@ describe("providerIniExport", () => {
         "sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini",
         "sws_s3_region = ap-northeast-1",
         "sws_s3_profile = config-reader",
-        "sws_tags = prod",
         "",
       ].join("\n"),
     );

@@ -92,10 +92,6 @@ export const providersCopyDe: ProvidersCopy = {
     "Wählen Sie mindestens eine Datenquelle. Ohne Datenquelle ruft dieser Provider nichts ab.",
   providerSourcesNone: "Keine",
   providerTags: "Tags",
-  providerTagsHelp:
-    "Durch Kommas getrennt. Jedes Profil dieses Providers erhält diese Tags. Was sie bewirken, legen die Regeln im Abschnitt „Tags“ fest.",
-  providerTagsTooMany: (max: number) =>
-    `Ein Provider kann höchstens ${max} Tags haben.`,
   editorAddTitle: "Provider hinzufügen",
   detailsTitle: "Provider-Details",
   detailsSettingsTitle: "Einstellungen",

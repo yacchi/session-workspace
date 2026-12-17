@@ -10,6 +10,7 @@ import {
   generateProviderEntryId,
   providerSettingsFitSyncBudget,
   validateProviderEntry,
+  withSessionTags,
   type ProviderEntry,
   type ProviderEntryKind,
 } from "../domain/provider-integration";
@@ -264,10 +265,19 @@ export const planProviders = (
         ? { derivedFrom: before?.kind === "s3" ? before.derivedFrom : null }
         : {}),
     };
-    if (!validateProviderEntry(candidate))
+    const entry: ProviderEntry =
+      kind === "s3"
+        ? withSessionTags(
+            candidate as Extract<ProviderEntry, { kind: "s3" }>,
+            before?.kind === "s3" && before.sessionTags !== undefined
+              ? before.sessionTags
+              : null,
+          )
+        : (candidate as ProviderEntry);
+    if (!validateProviderEntry(entry))
       return { ok: false, code: "PROVIDERS_INVALID" };
     taken.add(id);
-    providers.push(candidate);
+    providers.push(entry);
   }
   if (
     !providerSettingsFitSyncBudget({

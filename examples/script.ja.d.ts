@@ -209,8 +209,9 @@ interface SourceBase {
   providerName: string;
   revision: string | null;
   /**
-   * この source の元になった Provider のタグ。Provider の Tags 欄か `sws_tags`
-   * `sws_tags` で設定したものであり、設定がなければ空である。
+   * この source の元になった Provider のタグ。Provider の名前をタグにしたもの、
+   * または IAM Identity Center の Provider が結びついた `[sso-session]` の
+   * `sws_tags` であり、タグがなければ空である。
    * 各 Profile の `sws_tags` には、最初の段階の前にすでに加えられている。
    * Provider を見分けたいときにだけ読むこと。
    */

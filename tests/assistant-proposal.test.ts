@@ -510,6 +510,57 @@ describe("Planning a provider list", () => {
     ).toBe(null);
   });
 
+  it("keeps the sessionTags of a current entry whatever the proposal says, and gives a new one none", () => {
+    const linked: ProviderEntry = {
+      ...PROVIDER,
+      derivedFrom: "Idc source",
+      sessionTags: ["home"],
+    };
+
+    const other = planProviders(
+      providersText([{ ...withoutDerived(PROVIDER), sessionTags: ["other"] }]),
+      [linked],
+    );
+    expect(other).toMatchObject({ ok: true, changed: [] });
+    if (!other.ok) return;
+    expect(
+      other.providers[0].kind === "s3" && other.providers[0].sessionTags,
+    ).toEqual(["home"]);
+
+    const removed = planProviders(providersText([withoutDerived(PROVIDER)]), [
+      linked,
+    ]);
+    expect(removed).toMatchObject({ ok: true });
+    if (!removed.ok) return;
+    expect(
+      removed.providers[0].kind === "s3" && removed.providers[0].sessionTags,
+    ).toEqual(["home"]);
+
+    const echoed = planProviders(
+      providersText([{ ...withoutDerived(PROVIDER), sessionTags: ["home"] }]),
+      [linked],
+    );
+    expect(echoed).toMatchObject({ ok: true, changed: [] });
+
+    const empty = planProviders(
+      providersText([{ ...withoutDerived(PROVIDER), sessionTags: ["x"] }]),
+      [{ ...linked, sessionTags: [] }],
+    );
+    expect(empty).toMatchObject({ ok: true, changed: [] });
+    if (!empty.ok) return;
+    expect(
+      empty.providers[0].kind === "s3" && empty.providers[0].sessionTags,
+    ).toEqual([]);
+
+    const added = planProviders(
+      providersText([{ ...withoutKey(PROVIDER, "id"), sessionTags: ["x"] }]),
+      [],
+    );
+    expect(added).toMatchObject({ ok: true });
+    if (!added.ok) return;
+    expect("sessionTags" in added.providers[0]).toBe(false);
+  });
+
   it("rejects an id that is not a current entry, a repeated id, and an entry that does not validate", () => {
     expect(
       planProviders(

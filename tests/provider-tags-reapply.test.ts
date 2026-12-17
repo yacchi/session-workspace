@@ -67,6 +67,14 @@ const beta = (): Extract<ProviderEntry, { kind: "s3" }> => ({
   derivedFrom: null,
 });
 
+const linkedAlpha = (
+  sessionTags?: string[],
+): Extract<ProviderEntry, { kind: "s3" }> => ({
+  ...alpha(),
+  derivedFrom: "alpha-session",
+  ...(sessionTags === undefined ? {} : { sessionTags }),
+});
+
 const settingsWith = (
   providers: ProviderEntry[],
 ): ProviderIntegrationSettings => ({
@@ -204,44 +212,65 @@ const saveAfterInitialize = async (
 };
 
 describe("provider tags reapply the stored script", () => {
-  it("re-runs once when tags are added to an enabled provider", async () => {
+  it("re-runs once when session tags are added to an enabled provider", async () => {
+    expect(
+      await saveAfterInitialize(
+        settingsWith([linkedAlpha(), beta()]),
+        settingsWith([linkedAlpha(["prod"]), beta()]),
+      ),
+    ).toBe(1);
+  });
+
+  it("re-runs once when the session tags change or are reordered", async () => {
+    expect(
+      await saveAfterInitialize(
+        settingsWith([linkedAlpha(["prod"]), beta()]),
+        settingsWith([linkedAlpha(["prod", "ops"]), beta()]),
+      ),
+    ).toBe(1);
+    expect(
+      await saveAfterInitialize(
+        settingsWith([linkedAlpha(["a", "b"]), beta()]),
+        settingsWith([linkedAlpha(["b", "a"]), beta()]),
+      ),
+    ).toBe(1);
+  });
+
+  it("re-runs once when all session tags are removed, leaving no provider tag", async () => {
+    expect(
+      await saveAfterInitialize(
+        settingsWith([linkedAlpha(["prod"]), beta()]),
+        settingsWith([linkedAlpha([]), beta()]),
+      ),
+    ).toBe(1);
+  });
+
+  it("does not re-run when only the session tags of a disabled provider change", async () => {
+    expect(
+      await saveAfterInitialize(
+        settingsWith([{ ...linkedAlpha(["x"]), enabled: false }, beta()]),
+        settingsWith([{ ...linkedAlpha(["y"]), enabled: false }, beta()]),
+      ),
+    ).toBe(0);
+  });
+
+  it("re-runs once when an enabled unlinked provider is renamed", async () => {
     expect(
       await saveAfterInitialize(
         settingsWith([alpha(), beta()]),
-        settingsWith([{ ...alpha(), tags: ["prod"] }, beta()]),
+        settingsWith([{ ...alpha(), name: "Alpha renamed" }, beta()]),
       ),
     ).toBe(1);
   });
 
-  it("re-runs once when the tags of an enabled provider change or are reordered", async () => {
+  it("does not re-run when a disabled provider is renamed", async () => {
     expect(
       await saveAfterInitialize(
-        settingsWith([{ ...alpha(), tags: ["prod"] }, beta()]),
-        settingsWith([{ ...alpha(), tags: ["prod", "ops"] }, beta()]),
-      ),
-    ).toBe(1);
-    expect(
-      await saveAfterInitialize(
-        settingsWith([{ ...alpha(), tags: ["a", "b"] }, beta()]),
-        settingsWith([{ ...alpha(), tags: ["b", "a"] }, beta()]),
-      ),
-    ).toBe(1);
-  });
-
-  it("re-runs once when all tags are removed from an enabled provider", async () => {
-    expect(
-      await saveAfterInitialize(
-        settingsWith([{ ...alpha(), tags: ["prod"] }, beta()]),
-        settingsWith([alpha(), beta()]),
-      ),
-    ).toBe(1);
-  });
-
-  it("does not re-run when only the tags of a disabled provider change", async () => {
-    expect(
-      await saveAfterInitialize(
-        settingsWith([{ ...alpha(), enabled: false, tags: ["x"] }, beta()]),
-        settingsWith([{ ...alpha(), enabled: false, tags: ["y"] }, beta()]),
+        settingsWith([{ ...alpha(), enabled: false }, beta()]),
+        settingsWith([
+          { ...alpha(), enabled: false, name: "Alpha renamed" },
+          beta(),
+        ]),
       ),
     ).toBe(0);
   });
@@ -264,8 +293,8 @@ describe("provider tags reapply the stored script", () => {
   it("does not re-run when the saved settings are unchanged", async () => {
     expect(
       await saveAfterInitialize(
-        settingsWith([{ ...alpha(), tags: ["prod"] }, beta()]),
-        settingsWith([{ ...alpha(), tags: ["prod"] }, beta()]),
+        settingsWith([linkedAlpha(["prod"]), beta()]),
+        settingsWith([linkedAlpha(["prod"]), beta()]),
       ),
     ).toBe(0);
   });

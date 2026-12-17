@@ -3,7 +3,6 @@ import { formatIni, isEmittableIniName, isEmittableIniValue } from "./ini";
 import { formatS3Uri, S3_SOURCE_INI_KEYS } from "./s3-configuration";
 import { SESSION_INI_KEYS } from "./identity-center-from-config";
 import type { ProviderEntry } from "./provider-integration";
-import { providerEntryTags } from "./provider-integration";
 
 type S3ProviderEntry = Extract<ProviderEntry, { kind: "s3" }>;
 
@@ -64,10 +63,6 @@ const sectionFor = (
     if (entry.fetchIdentity?.kind === "profile") {
       values[S3_SOURCE_INI_KEYS.profile] = entry.fetchIdentity.profileName;
     }
-  }
-  const tags = providerEntryTags(entry);
-  if (tags.length > 0) {
-    values[SESSION_INI_KEYS.tags] = tags.join(",");
   }
   return {
     type: "sso-session",

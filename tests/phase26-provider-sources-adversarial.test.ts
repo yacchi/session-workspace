@@ -373,6 +373,7 @@ describe("phase26 adversarial: connections with independently selectable sources
         providerId: "s3-alpha000",
         providerName: "Production org",
         sourceKind: "identity-center" as const,
+        tags: ["production-org"],
       },
     ]);
 

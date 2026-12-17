@@ -87,10 +87,6 @@ export const providersCopyJa: ProvidersCopy = {
   providerSourcesRequired: "データソースを 1 つ以上選んでください。",
   providerSourcesNone: "なし",
   providerTags: "タグ",
-  providerTagsHelp:
-    "カンマ区切りで入力します。この Provider から来るすべての Profile に、これらのタグが付きます。どう扱われるかは「タグ」の規則で決まります。",
-  providerTagsTooMany: (max: number) =>
-    `Provider に付けられるタグは ${max} 件までです。`,
   editorAddTitle: "Provider の追加",
   detailsTitle: "Provider の詳細",
   detailsSettingsTitle: "設定",

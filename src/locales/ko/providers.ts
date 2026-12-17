@@ -88,10 +88,6 @@ export const providersCopyKo: ProvidersCopy = {
   providerSourcesRequired: "데이터 소스를 하나 이상 선택하세요.",
   providerSourcesNone: "없음",
   providerTags: "태그",
-  providerTagsHelp:
-    "쉼표로 구분합니다. 이 Provider에서 가져온 모든 프로필에 이 태그가 붙습니다. 태그로 무엇을 할지는 ‘태그’ 섹션의 규칙이 정합니다.",
-  providerTagsTooMany: (max: number) =>
-    `Provider에는 태그를 최대 ${max}개까지 지정할 수 있습니다.`,
   editorAddTitle: "Provider 추가",
   detailsTitle: "Provider 세부 정보",
   detailsSettingsTitle: "설정",

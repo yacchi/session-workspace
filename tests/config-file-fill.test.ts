@@ -38,7 +38,6 @@ const provider = (name: string): S3ProviderEntry => ({
   },
   fetchIdentity: null,
   derivedFrom: null,
-  tags: [],
 });
 
 const makePorts = (

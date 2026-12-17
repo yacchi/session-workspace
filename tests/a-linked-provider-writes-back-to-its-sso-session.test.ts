@@ -50,8 +50,13 @@ const LINKED: S3ProviderEntry = {
   },
   fetchIdentity: null,
   derivedFrom: "corp",
-  tags: ["home"],
+  sessionTags: ["home"],
 };
+
+const CORP_SOURCES = CORP.replace(
+  "sso_region = us-east-1",
+  "sso_region = us-east-1\nsws_sources = identity-center",
+);
 
 const DECLARING = [
   "[sso-session example]",
@@ -286,12 +291,11 @@ afterEach(() => {
 });
 
 describe("the editor of a linked provider", () => {
-  it("leaves the tags editable and says the edit is written to the session", () => {
+  it("has no Tags field and says an edit is written to the session", () => {
     const { element } = openExisting(LINKED, CORP);
 
-    expect(field(element, "tags").disabled).toBe(false);
-    expect(field(element, "tags").value).toBe("home");
-    expect(field(element, "tags-ini").hidden).toBe(true);
+    expect(findById(element, "provider-editor-tags")).toBeNull();
+    expect(findById(element, "provider-editor-tags-ini")).toBeNull();
     expect(field(element, "ini-s3").textContent).toBe(
       copy.iniWriteBack("corp"),
     );
@@ -312,20 +316,20 @@ describe("the editor of a linked provider", () => {
   it.each([
     [
       "no write-back handler is given",
-      { appliedText: CORP, onManualWriteBack: null },
+      { appliedText: CORP_SOURCES, onManualWriteBack: null },
       false,
     ],
     ["the configuration was set without its text", {}, true],
   ])(
     "stays locked as before when %s",
     (_label, settings: HarnessOptions, withoutText) => {
-      const ui = harness([LINKED], CORP, settings);
+      const ui = harness([LINKED], CORP_SOURCES, settings);
       if (withoutText) {
-        ui.list.setManualConfiguration(parseIni(CORP, "tolerant"));
+        ui.list.setManualConfiguration(parseIni(CORP_SOURCES, "tolerant"));
       }
       openRow(ui, LINKED.id);
 
-      expect(field(ui.element, "tags").disabled).toBe(true);
+      expect(field(ui.element, "source-s3").disabled).toBe(true);
       expect(field(ui.element, "ini-s3").textContent).toBe(
         copy.iniS3Declared("corp"),
       );
@@ -334,19 +338,16 @@ describe("the editor of a linked provider", () => {
 });
 
 describe("saving a linked provider", () => {
-  it("saves the edited tags and then writes them to the session", async () => {
+  it("keeps the session's sws_tags line and takes its tags", async () => {
     const ui = openExisting(LINKED, CORP);
-    type(ui.element, "tags", "home, work");
     await save(ui.element);
 
     expect(ui.events).toEqual(["save", "write"]);
     expect(savedEntry(ui, LINKED.id)).toMatchObject({
-      tags: ["home", "work"],
       derivedFrom: "corp",
+      sessionTags: ["home"],
     });
-    expect(ui.writes).toEqual([
-      CORP.replace("sws_tags = home", "sws_tags = home,work"),
-    ]);
+    expect(ui.writes).toEqual([CORP]);
   });
 
   it("renames the session along with the provider", async () => {
@@ -357,9 +358,29 @@ describe("saving a linked provider", () => {
     expect(savedEntry(ui, LINKED.id)).toMatchObject({
       name: "main",
       derivedFrom: "main",
+      sessionTags: ["home"],
     });
     expect(ui.writes).toEqual([
       CORP.replace("[sso-session corp]", "[sso-session main]").replace(
+        "sso_session = corp",
+        "sso_session = main",
+      ),
+    ]);
+  });
+
+  it("keeps an empty sws_tags line when renamed", async () => {
+    const EMPTY = CORP.replace("sws_tags = home", "sws_tags =");
+    const ui = openExisting({ ...LINKED, sessionTags: [] }, EMPTY);
+    type(ui.element, "name", "main");
+    await save(ui.element);
+
+    expect(savedEntry(ui, LINKED.id)).toMatchObject({
+      name: "main",
+      derivedFrom: "main",
+      sessionTags: [],
+    });
+    expect(ui.writes).toEqual([
+      EMPTY.replace("[sso-session corp]", "[sso-session main]").replace(
         "sso_session = corp",
         "sso_session = main",
       ),
@@ -425,7 +446,6 @@ describe("saving a linked provider", () => {
 
   it("writes nothing when the providers were not saved", async () => {
     const ui = openExisting(LINKED, CORP, { refuseSave: true });
-    type(ui.element, "tags", "home, work");
     await save(ui.element);
 
     expect(ui.saved).toHaveLength(1);
@@ -444,7 +464,6 @@ describe("saving a linked provider", () => {
     "says the session was not written when the handler %s",
     async (_label, onManualWriteBack) => {
       const ui = openExisting(LINKED, CORP, { onManualWriteBack });
-      type(ui.element, "tags", "home, work");
       await save(ui.element);
 
       expect(ui.saved).toHaveLength(1);
@@ -465,7 +484,6 @@ describe("saving a linked provider", () => {
         });
       },
     });
-    type(ui.element, "tags", "home, work");
     await save(ui.element);
 
     expect(rowDetails(ui.element, LINKED.id).disabled).toBe(true);
