@@ -360,7 +360,7 @@ export const providersCopyJa: ProvidersCopy = {
     sessionsSideBySide: (tabGroupingName: string) =>
       `別のアカウントのロールに切り替えると新しいセッションとして開くので、本番と開発を同時に開いておけます。AWS Console のヘッダーには Profile の色が付きます。「${tabGroupingName}」をオンにすると、アカウントごとのタブグループに分かれます。`,
     tagFilter:
-      "規則のあるタグは、ポップアップの左の欄の下に並びます。押すとそのタグの Profile だけを表示し、もう一度押すとすべて表示します。",
+      "規則のあるタグは、ポップアップの左の欄の下に並びます。押したタグをすべて持つ Profile だけを表示し、もう一度押すとそのタグが外れます。選んだタグはこの端末に残ります。",
   },
   consoleEnhancementsLabel: "AWS Console に加える変更",
   consoleEnhancementsHelp:

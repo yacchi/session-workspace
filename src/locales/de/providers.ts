@@ -368,7 +368,7 @@ export const providersCopyDe: ProvidersCopy = {
     sessionsSideBySide: (tabGroupingName: string) =>
       `Der Wechsel zu einer Rolle in einem anderen Konto öffnet eine neue Sitzung, sodass Produktion und Entwicklung gleichzeitig geöffnet bleiben können. Die Kopfzeile der AWS Console zeigt die Farbe des jeweiligen Profils. Schalten Sie „${tabGroupingName}“ ein, um die Tabs jedes Kontos zu gruppieren.`,
     tagFilter:
-      "Tags mit einer Regel erscheinen unten in der linken Spalte des Popups. Drücken Sie eines, um nur die Profile mit diesem Tag aufzulisten, und drücken Sie es erneut, um wieder alle aufzulisten.",
+      "Tags mit einer Regel erscheinen unten in der linken Spalte des Popups. Drücken Sie welche, um nur die Profile aufzulisten, die alle gedrückten Tags haben; erneutes Drücken nimmt ein Tag wieder heraus. Die Auswahl bleibt auf diesem Gerät erhalten.",
   },
   consoleEnhancementsLabel: "Änderungen an der AWS Console",
   consoleEnhancementsHelp:

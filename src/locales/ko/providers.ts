@@ -359,7 +359,7 @@ export const providersCopyKo: ProvidersCopy = {
     sessionsSideBySide: (tabGroupingName: string) =>
       `다른 계정의 역할로 전환하면 새 세션으로 열리므로 운영과 개발을 동시에 열어 둘 수 있습니다. AWS Console 헤더에는 각 프로필의 색상이 표시됩니다. ‘${tabGroupingName}’을(를) 켜면 계정별 탭을 각각의 탭 그룹으로 묶습니다.`,
     tagFilter:
-      "규칙이 있는 태그는 팝업 왼쪽 열 아래쪽에 표시됩니다. 태그를 누르면 그 태그가 붙은 프로필만 표시하고, 다시 누르면 모두 표시합니다.",
+      "규칙이 있는 태그는 팝업 왼쪽 열 아래쪽에 표시됩니다. 태그를 누르면 누른 태그를 모두 가진 프로필만 표시하고, 다시 누르면 그 태그가 빠집니다. 선택은 이 기기에 유지됩니다.",
   },
   consoleEnhancementsLabel: "AWS Console에 적용되는 변경 사항",
   consoleEnhancementsHelp:

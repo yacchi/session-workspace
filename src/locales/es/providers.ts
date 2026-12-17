@@ -361,7 +361,7 @@ export const providersCopyEs: ProvidersCopy = {
     sessionsSideBySide: (tabGroupingName: string) =>
       `Al cambiar a un rol de otra cuenta se abre una sesión nueva, así que producción y desarrollo pueden seguir abiertos a la vez. La cabecera de la Consola de AWS muestra el color de cada perfil. Activa «${tabGroupingName}» para que las pestañas de cada cuenta queden en un grupo propio.`,
     tagFilter:
-      "Las etiquetas que tienen una regla aparecen en la parte inferior de la columna izquierda de la ventana emergente. Pulsa una para ver solo los perfiles con esa etiqueta y púlsala de nuevo para verlos todos.",
+      "Las etiquetas que tienen una regla aparecen en la parte inferior de la columna izquierda de la ventana emergente. Pulsa etiquetas para ver solo los perfiles que las tienen todas y pulsa una de nuevo para quitarla. La selección se conserva en este dispositivo.",
   },
   consoleEnhancementsLabel: "Cambios en la Consola de AWS",
   consoleEnhancementsHelp:

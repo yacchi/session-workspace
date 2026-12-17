@@ -354,7 +354,7 @@ export const providersCopyEn = {
     sessionsSideBySide: (tabGroupingName: string) =>
       `Switching to a role in another account opens a new session, so production and development can stay open at the same time. The AWS Console header shows each profile's color. Turn on "${tabGroupingName}" to keep each account's tabs in a tab group of their own.`,
     tagFilter:
-      "Tags that have a rule appear at the bottom of the popup's left column. Press one to list only the profiles with that tag, and press it again to list them all.",
+      "Tags that have a rule appear at the bottom of the popup's left column. Press tags to list only the profiles that have all of them, and press a tag again to take it out. Your selection stays on this device.",
   },
   consoleEnhancementsLabel: "Changes made to the AWS Console",
   consoleEnhancementsHelp:

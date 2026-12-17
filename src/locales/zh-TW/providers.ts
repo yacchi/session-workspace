@@ -346,7 +346,7 @@ export const providersCopyZhTW: ProvidersCopy = {
     sessionsSideBySide: (tabGroupingName: string) =>
       `切換到其他帳戶的角色會開啟新的工作階段，因此正式環境與開發環境可以同時保持開啟。AWS 管理主控台的標頭會顯示每個設定檔的顏色。開啟「${tabGroupingName}」後，每個帳戶的分頁會歸入各自的分組。`,
     tagFilter:
-      "設有規則的標籤會顯示在彈出式視窗左欄的底部。按下某個標籤，只列出帶有該標籤的設定檔；再按一次則列出全部。",
+      "設有規則的標籤會顯示在彈出式視窗左欄的底部。按下標籤，只列出帶有所有已按下標籤的設定檔；再按一次則取消該標籤。選擇會保留在這台裝置上。",
   },
   consoleEnhancementsLabel: "對 AWS 管理主控台所做的變更",
   consoleEnhancementsHelp:

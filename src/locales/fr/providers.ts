@@ -367,7 +367,7 @@ export const providersCopyFr: ProvidersCopy = {
     sessionsSideBySide: (tabGroupingName: string) =>
       `Basculer vers un rôle d'un autre compte ouvre une nouvelle session : la production et le développement peuvent donc rester ouverts en même temps. L'en-tête de la Console AWS affiche la couleur de chaque profil. Activez « ${tabGroupingName} » pour que les onglets de chaque compte restent dans un groupe à part.`,
     tagFilter:
-      "Les étiquettes qui ont une règle apparaissent en bas de la colonne de gauche du pop-up. Appuyez sur l'une d'elles pour ne lister que les profils portant cette étiquette, puis appuyez de nouveau pour tous les lister.",
+      "Les étiquettes qui ont une règle apparaissent en bas de la colonne de gauche du pop-up. Appuyez sur des étiquettes pour ne lister que les profils qui les portent toutes, et appuyez de nouveau sur l'une d'elles pour la retirer. La sélection est conservée sur cet appareil.",
   },
   consoleEnhancementsLabel: "Modifications apportées à la Console AWS",
   consoleEnhancementsHelp:

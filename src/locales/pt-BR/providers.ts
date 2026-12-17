@@ -361,7 +361,7 @@ export const providersCopyPtBR: ProvidersCopy = {
     sessionsSideBySide: (tabGroupingName: string) =>
       `Alternar para uma função em outra conta abre uma nova sessão, então produção e desenvolvimento podem ficar abertos ao mesmo tempo. O cabeçalho do AWS Console mostra a cor de cada perfil. Ative “${tabGroupingName}” para manter as guias de cada conta em um grupo de guias próprio.`,
     tagFilter:
-      "As tags que têm uma regra aparecem na parte de baixo da coluna da esquerda do pop-up. Clique em uma para listar só os perfis com essa tag e clique de novo para listar todos.",
+      "As tags que têm uma regra aparecem na parte de baixo da coluna da esquerda do pop-up. Clique em tags para listar só os perfis que têm todas elas e clique de novo em uma para tirá-la. A seleção fica guardada neste dispositivo.",
   },
   consoleEnhancementsLabel: "Alterações feitas no AWS Console",
   consoleEnhancementsHelp:
