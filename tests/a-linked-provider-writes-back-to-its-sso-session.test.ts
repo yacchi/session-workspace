@@ -479,7 +479,13 @@ describe("saving a linked provider", () => {
 });
 
 describe("a linked provider removed from the list", () => {
-  it("leaves the manual configuration alone", async () => {
+  it("removes its session from the config file after saving the list", async () => {
+    const CORP_WITHOUT_SESSION = [
+      "[profile dev]",
+      "sso_session = corp",
+      "sso_account_id = 210987654321",
+      "sso_role_name = ReadOnly",
+    ].join("\n");
     const ui = harness([LINKED], CORP);
     rowDetails(ui.element, LINKED.id).dispatch("click");
     byId(ui.element, "provider-details-remove").dispatch("click");
@@ -487,8 +493,9 @@ describe("a linked provider removed from the list", () => {
     await settled();
     await settled();
 
+    expect(ui.events).toEqual(["save", "write"]);
     expect(ui.saved).toEqual([[]]);
-    expect(ui.writes).toEqual([]);
+    expect(ui.writes).toEqual([CORP_WITHOUT_SESSION]);
   });
 });
 

@@ -19,10 +19,10 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     "1440": "24 horas",
   },
   effectiveIntro:
-    "Os perfis em uso agora: cada provider ativado e a configuração manual, passados pelo script. Um perfil que não aparece aqui não é usado.",
+    "Os perfis em uso agora: cada provider ativado e o arquivo de configuração, passados pelo script. Um perfil que não aparece aqui não é usado.",
   effectiveRefresh: "Atualizar",
   effectiveEmpty:
-    "Nenhuma configuração está ativa ainda. Busque dados de um provider ou ative a configuração manual.",
+    "Nenhuma configuração está ativa ainda. Busque dados de um provider ou ative o arquivo de configuração.",
   effectiveRevision: (revision: string) =>
     `Revisão da configuração ${revision}`,
   effectiveSummary: (usable: string, total: string) =>
@@ -47,7 +47,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   columnUses: "Usos",
   columnUsesHelp: "Número de alternâncias feitas pelo pop-up neste dispositivo",
   columnUsable: "Utilizável",
-  effectiveOriginManual: "Configuração manual",
+  effectiveOriginManual: "Arquivo de configuração",
   effectiveOriginDerived: "Gerado pelo script",
   effectiveOriginMultiple: (names: string) => `Vários providers: ${names}`,
   effectiveOriginUnknown: (id: string) => `Provider desconhecido (${id})`,
@@ -74,9 +74,9 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "Diagnósticos não ligados a um perfil",
   effectiveFailed: "Não foi possível ler a configuração efetiva.",
   scriptSavedWithProvider:
-    "JavaScript que cria os perfis de alternância de função a partir do que foi buscado e da configuração manual, e define o que o pop-up mostra. É aqui que você altera cores, filtros e nomes de exibição. Um único script é compartilhado por todos os providers. No início, é o script padrão.",
+    "JavaScript que cria os perfis de alternância de função a partir do que foi buscado e do arquivo de configuração, e define o que o pop-up mostra. É aqui que você altera cores, filtros e nomes de exibição. Um único script é compartilhado por todos os providers. No início, é o script padrão.",
   manualHelp:
-    "Cole um INI e ative-o. Um INI em formato AESR funciona como está. Isto é separado dos providers e passa pelo script junto com cada provider ativado.",
+    "Configurações alteradas em relação ao padrão, providers do IAM Identity Center e regras de tags, escritos como INI. Ativá-lo atualiza os outros painéis, e as alterações feitas neles são escritas aqui. Um INI em formato AESR funciona como está. Ele passa pelo script junto com cada provider ativado.",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "Ativar configuração",
@@ -106,7 +106,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   storageIntro:
     "Escolha se a configuração fica somente neste navegador ou é sincronizada com seus outros dispositivos pelo Chrome sync. Esta escolha não é sincronizada.",
   storageSynced:
-    "Sincronizado: definições dos providers, configurações de exibição, a configuração manual (INI) e o script.",
+    "Sincronizado: definições dos providers, configurações de exibição, o arquivo de configuração e o script.",
   storageNotSynced:
     "Não sincronizado: as credenciais (o token de acesso, o segredo do cliente OIDC, as credenciais temporárias da AWS), os diagnósticos, a lista de sessões, as alternâncias em andamento, o estado da renovação automática, a posição da janela de aprovação, a última seção aberta na página de configurações e a configuração buscada do S3 (ela pode ser buscada de novo a partir da definição do provider).",
   storageMode: "Local de armazenamento",
@@ -129,7 +129,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   storageBudgetTotal: (used: string, budget: string, quota: string) =>
     `Total usado: ${used} de ${budget} (limite do Chrome sync ${quota})`,
   storageItemNames: {
-    "configuration.manualIni": "Configuração manual (INI)",
+    "configuration.manualIni": "Arquivo de configuração",
     "configuration.script": "Script",
     "configuration.provider.settings": "Definições dos providers",
     "settings.ui": "Configurações de exibição",
@@ -179,9 +179,9 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     "Clique em “Perguntar a um agente de IA” para copiar um pedido e cole-o em um agente de IA; esta página responde ao agente enquanto ele trabalha. O agente lê as configurações atuais e pergunta a você, com exemplos, o que deseja mudar. Responda a ele lá. Ele pode verificar e executar prévias de configurações manuais e scripts, mostrar as propostas dele e buscar os providers de novo. Ele só adota as próprias propostas enquanto “Deixar a IA adotar” estiver ativado; caso contrário, nada é salvo nem ativado até que você adote. “Copiar mensagem” copia uma mensagem com os tipos, o script atual e o formato da sua entrada, para colar em uma IA como o Claude Code ou o claude.ai.",
   aiMessageIncludeValues: "Incluir os valores reais da entrada",
   aiMessageValuesOff:
-    "A mensagem inclui somente os tipos e as quantidades das fontes, e o formato e as quantidades da configuração manual e da configuração efetiva. Os nomes de chaves entram apenas para chaves conhecidas (as chaves de configuração da AWS e as chaves desta extensão); as demais chaves são apenas contadas. Nomes de perfis, valores, detalhes de falhas de prévia e mensagens de diagnóstico ficam de fora, e o mesmo vale para os resultados das prévias e o contexto que o agente recebe. O script atual entra como foi escrito. A mensagem e o que o agente recebe vão para o serviço externo em que você os colar.",
+    "A mensagem inclui somente os tipos e as quantidades das fontes, e o formato e as quantidades do arquivo de configuração e da configuração efetiva. Os nomes de chaves entram apenas para chaves conhecidas (as chaves de configuração da AWS e as chaves desta extensão); as demais chaves são apenas contadas. Nomes de perfis, valores, detalhes de falhas de prévia e mensagens de diagnóstico ficam de fora, e o mesmo vale para os resultados das prévias e o contexto que o agente recebe. O script atual entra como foi escrito. A mensagem e o que o agente recebe vão para o serviço externo em que você os colar.",
   aiMessageValuesOn:
-    "Valores reais, como IDs de conta, nomes de função, URLs de início, nomes de perfis e o texto da configuração manual, entram na mensagem e no que o agente recebe. Ambos vão para o serviço externo em que você os colar.",
+    "Valores reais, como IDs de conta, nomes de função, URLs de início, nomes de perfis e o texto do arquivo de configuração, entram na mensagem e no que o agente recebe. Ambos vão para o serviço externo em que você os colar.",
   aiMessageCopy: "Copiar mensagem",
   aiMessageCopied: "Mensagem copiada.",
   aiMessageCopyFailed: "Não foi possível copiar a mensagem.",
@@ -213,9 +213,9 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     "Não foi possível copiar o pedido, então nenhum agente está aguardando.",
   aiAgentPendingTitle: "Uma proposta da IA (ainda não adotada)",
   aiAgentPendingNote:
-    "Adotar ativa a configuração manual e salva as configurações, os providers e o script, com as mesmas verificações de quando você os salva. Adotar providers pode pedir permissão para acessar as fontes deles. “Adotar tudo” adota nesta ordem: configuração manual, configurações, providers, script.",
+    "Adotar ativa o arquivo de configuração e salva as configurações, os providers e o script, com as mesmas verificações de quando você os salva. Adotar providers pode pedir permissão para acessar as fontes deles. “Adotar tudo” adota nesta ordem: arquivo de configuração, configurações, providers, script.",
   aiProposalItems: {
-    manualIni: "Configuração manual",
+    manualIni: "Arquivo de configuração",
     settings: "Configurações",
     providers: "Providers",
     script: "Script",
@@ -241,7 +241,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   aiEffectiveNone: "Nenhum perfil é adicionado, removido ou alterado.",
   aiEffectiveUnavailable: "Não foi possível calcular as mudanças.",
   aiAdoptItem: {
-    manualIni: "Adotar a configuração manual",
+    manualIni: "Adotar o arquivo de configuração",
     settings: "Adotar as configurações",
     providers: "Adotar os providers",
     script: "Adotar o script",
@@ -252,7 +252,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   aiAdoptFailed: (item: string, reason: string) =>
     `Falha na adoção de ${item}: ${reason}`,
   aiAdoptSkipped: (item: string) =>
-    `A adoção de ${item} não foi feita porque a configuração manual não pôde ser adotada.`,
+    `A adoção de ${item} não foi feita porque o arquivo de configuração não pôde ser adotado.`,
   aiAgentDiscard: "Descartar",
   aiSignInRequest: (name: string) =>
     `A IA está aguardando você fazer login em “${name}” para buscar de novo.`,

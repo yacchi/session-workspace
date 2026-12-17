@@ -4,7 +4,6 @@ import {
   CONSOLE_ENHANCEMENT_INI_KEYS,
   readSettingsIni,
   SETTINGS_INI_KEYS,
-  type SettingsIniLinks,
   type SettingsIniProblem,
 } from "../domain/settings-ini";
 import { pullSettingsFromIni } from "../domain/settings-ini-pull";
@@ -24,7 +23,6 @@ export interface SettingsPullPorts {
 }
 
 export interface SettingsIniPullOutcome {
-  links: SettingsIniLinks | null;
   problems: readonly SettingsIniProblem[];
   updated: number;
   full: number;
@@ -49,7 +47,6 @@ export const pullSettingsIni = async (
   const parsed = parsedOf(rawIni);
   if (parsed === null)
     return {
-      links: null,
       problems: [],
       updated: 0,
       full: 0,
@@ -57,13 +54,12 @@ export const pullSettingsIni = async (
       failed: false,
     };
   const read = readSettingsIni(parsed);
-  const { linked: links, problems } = read;
+  const { problems } = read;
   let current: UiSettings;
   try {
     current = (await ports.store.read()).settings;
   } catch {
     return {
-      links,
       problems,
       updated: 0,
       full: 0,
@@ -74,7 +70,6 @@ export const pullSettingsIni = async (
   const pull = pullSettingsFromIni(read, current, ports.marks());
   if (Object.keys(pull.patch).length === 0)
     return {
-      links,
       problems,
       updated: pull.updated,
       full: pull.full,
@@ -84,7 +79,6 @@ export const pullSettingsIni = async (
   const ok = await persistUiSettingsPatch(ports.store, pull.patch);
   if (!ok)
     return {
-      links,
       problems,
       updated: 0,
       full: 0,
@@ -92,7 +86,6 @@ export const pullSettingsIni = async (
       failed: true,
     };
   return {
-    links,
     problems,
     updated: pull.updated,
     full: pull.full,

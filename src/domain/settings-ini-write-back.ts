@@ -1,20 +1,40 @@
-import { parseIni, type ParsedIni } from "./ini";
 import {
+  CONSOLE_ENHANCEMENTS,
+  DEFAULT_CONSOLE_ENHANCEMENTS,
+} from "./console-enhancements";
+import { formatIni, parseIni, type ParsedIni } from "./ini";
+import {
+  appendIniSections,
   editIniSection,
   removeIniSection,
   type IniSectionEditFailure,
 } from "./ini-text-edit";
+import { ORGANIZATION_SETTING_KEYS } from "./organization-document";
 import { sameValue } from "./organization-merge";
 import {
   CONSOLE_ENHANCEMENT_INI_KEYS,
   readSettingsIni,
   SETTINGS_INI_KEYS,
   TAG_RULE_INI_KEYS,
+  tagRulesIni,
+  type SettingsIniRead,
 } from "./settings-ini";
-import type { TagRule, UiSettings } from "./ui-settings";
+import {
+  DEFAULT_UI_SETTINGS,
+  type TagRule,
+  type UiSettings,
+} from "./ui-settings";
 
 export type SettingsWriteBack =
   | { ok: true; text: string | null; sections: readonly string[] }
+  | {
+      ok: false;
+      section: string;
+      reason: IniSectionEditFailure | "not-expressible";
+    };
+
+export type SettingsFill =
+  | { ok: true; text: string | null; count: number }
   | {
       ok: false;
       section: string;
@@ -29,9 +49,40 @@ type TagPlan =
       set: Record<string, string>;
       unset: string[];
     }
-  | { kind: "remove"; tag: string };
+  | { kind: "remove"; tag: string }
+  | { kind: "append"; tag: string; after: TagRule };
+
+interface KeyRow {
+  iniKey: string;
+  of(settings: UiSettings): unknown;
+  fallback: unknown;
+  written(read: SettingsIniRead): boolean;
+  read(read: SettingsIniRead): unknown;
+}
+
+const KEY_ROWS: readonly KeyRow[] = [
+  ...ORGANIZATION_SETTING_KEYS.map(
+    (key): KeyRow => ({
+      iniKey: SETTINGS_INI_KEYS[key],
+      of: (settings) => settings[key],
+      fallback: DEFAULT_UI_SETTINGS[key],
+      written: (read) => read.linked.settings.includes(key),
+      read: (read) => read.settings[key],
+    }),
+  ),
+  ...CONSOLE_ENHANCEMENTS.map(
+    (name): KeyRow => ({
+      iniKey: CONSOLE_ENHANCEMENT_INI_KEYS[name],
+      of: (settings) => settings.consoleEnhancements[name],
+      fallback: DEFAULT_CONSOLE_ENHANCEMENTS[name],
+      written: (read) => read.linked.consoleEnhancements.includes(name),
+      read: (read) => read.consoleEnhancements[name],
+    }),
+  ),
+];
 
 const NONE: SettingsWriteBack = { ok: true, text: null, sections: [] };
+const NO_FILL: SettingsFill = { ok: true, text: null, count: 0 };
 
 const readIni = (raw: string): ParsedIni | null => {
   if (raw.trim() === "") return null;
@@ -44,6 +95,42 @@ const readIni = (raw: string): ParsedIni | null => {
 
 const ruleOf = (rules: readonly TagRule[], tag: string): TagRule | undefined =>
   rules.find((rule) => rule.tag === tag);
+
+const writeSettingsSection = (
+  text: string,
+  set: Record<string, string>,
+  unset: readonly string[],
+):
+  | { ok: true; text: string }
+  | { ok: false; section: string; reason: IniSectionEditFailure } => {
+  const result = editIniSection(
+    text,
+    { type: "sws-settings", name: "" },
+    { set, unset },
+  );
+  if (result.ok) return result;
+  if (result.reason === "section-missing")
+    return {
+      ok: true,
+      text: appendIniSections(
+        text,
+        formatIni({
+          profiles: [],
+          sections: [
+            {
+              type: "sws-settings",
+              name: "",
+              values: set,
+              subsections: {},
+              order: 0,
+              line: 0,
+            },
+          ],
+        }),
+      ),
+    };
+  return { ok: false, section: "sws-settings", reason: result.reason };
+};
 
 const tagEditPlan = (
   parsed: ParsedIni,
@@ -104,22 +191,22 @@ export const writeSettingsBack = (
   const read = readSettingsIni(parsed);
 
   const set: Record<string, string> = {};
-  const settingKeys = read.linked.settings.filter(
-    (key) =>
-      !sameValue(current[key], next[key]) &&
-      !sameValue(read.settings[key], next[key]),
-  );
-  for (const key of settingKeys)
-    set[SETTINGS_INI_KEYS[key]] = String(next[key]);
-  const consoleNames = read.linked.consoleEnhancements.filter(
-    (name) =>
-      current.consoleEnhancements[name] !== next.consoleEnhancements[name] &&
-      read.consoleEnhancements[name] !== next.consoleEnhancements[name],
-  );
-  for (const name of consoleNames)
-    set[CONSOLE_ENHANCEMENT_INI_KEYS[name]] = String(
-      next.consoleEnhancements[name],
-    );
+  const unset: string[] = [];
+  const setRows: KeyRow[] = [];
+  const unsetRows: KeyRow[] = [];
+  for (const row of KEY_ROWS) {
+    const value = row.of(next);
+    if (sameValue(row.of(current), value)) continue;
+    if (sameValue(value, row.fallback)) {
+      if (row.written(read)) {
+        unset.push(row.iniKey);
+        unsetRows.push(row);
+      }
+    } else if (!(row.written(read) && sameValue(row.read(read), value))) {
+      set[row.iniKey] = String(value);
+      setRows.push(row);
+    }
+  }
 
   const plans: TagPlan[] = [];
   for (const tag of read.linked.tags) {
@@ -135,30 +222,36 @@ export const writeSettingsBack = (
       if (plan !== null) plans.push(plan);
     }
   }
+  for (const after of next.tagRules) {
+    if (read.linked.tags.includes(after.tag)) continue;
+    const before = ruleOf(current.tagRules, after.tag);
+    if (before === undefined || !sameValue(before, after))
+      plans.push({ kind: "append", tag: after.tag, after });
+  }
 
-  const settingsChanged = Object.keys(set).length > 0;
+  const settingsChanged = setRows.length > 0 || unsetRows.length > 0;
   if (!settingsChanged && plans.length === 0) return NONE;
 
   let text = raw;
   const sections: string[] = [];
   if (settingsChanged) {
-    const result = editIniSection(
-      text,
-      { type: "sws-settings", name: "" },
-      { set, unset: [] },
-    );
-    if (!result.ok)
-      return { ok: false, section: "sws-settings", reason: result.reason };
+    const result = writeSettingsSection(text, set, unset);
+    if (!result.ok) return result;
     text = result.text;
     sections.push("sws-settings");
   }
   for (const plan of plans) {
+    const section = "sws-tag " + plan.tag;
+    if (plan.kind === "append") {
+      text = appendIniSections(text, tagRulesIni([plan.after]));
+      sections.push(section);
+      continue;
+    }
     const target = { type: "sws-tag" as const, name: plan.tag };
     const result =
       plan.kind === "edit"
         ? editIniSection(text, target, { set: plan.set, unset: plan.unset })
         : removeIniSection(text, target);
-    const section = "sws-tag " + plan.tag;
     if (!result.ok) return { ok: false, section, reason: result.reason };
     text = result.text;
     sections.push(section);
@@ -171,23 +264,70 @@ export const writeSettingsBack = (
   const holds = (section: string): boolean => {
     if (section === "sws-settings")
       return (
-        settingKeys.every((key) => sameValue(back.settings[key], next[key])) &&
-        consoleNames.every(
-          (name) =>
-            back.consoleEnhancements[name] === next.consoleEnhancements[name],
-        )
+        setRows.every((row) => sameValue(row.read(back), row.of(next))) &&
+        unsetRows.every((row) => !row.written(back))
       );
     const plan = plans.find(
       (candidate) => "sws-tag " + candidate.tag === section,
     );
     if (plan === undefined) return true;
     if (plan.kind === "remove") return !back.linked.tags.includes(plan.tag);
-    const rule = ruleOf(back.tagRules, plan.tag);
-    return rule !== undefined && sameValue(rule, plan.after);
+    return sameValue(ruleOf(back.tagRules, plan.tag), plan.after);
   };
   const failed = sections.find((section) => !holds(section));
   if (failed !== undefined)
     return { ok: false, section: failed, reason: "not-expressible" };
 
   return { ok: true, text, sections };
+};
+
+export const fillSettingsIni = (
+  raw: string,
+  settings: UiSettings,
+): SettingsFill => {
+  const parsed = readIni(raw);
+  if (parsed === null) return NO_FILL;
+  const read = readSettingsIni(parsed);
+
+  const set: Record<string, string> = {};
+  const setRows = KEY_ROWS.filter(
+    (row) => !sameValue(row.of(settings), row.fallback) && !row.written(read),
+  );
+  for (const row of setRows) set[row.iniKey] = String(row.of(settings));
+  const rules = settings.tagRules.filter(
+    (rule) => !read.linked.tags.includes(rule.tag),
+  );
+
+  const count = setRows.length + rules.length;
+  if (count === 0) return NO_FILL;
+
+  let text = raw;
+  if (setRows.length > 0) {
+    const result = writeSettingsSection(text, set, []);
+    if (!result.ok) return result;
+    text = result.text;
+  }
+  if (rules.length > 0) text = appendIniSections(text, tagRulesIni(rules));
+
+  const reparsed = readIni(text);
+  if (reparsed === null)
+    return {
+      ok: false,
+      section: setRows.length > 0 ? "sws-settings" : "sws-tag " + rules[0].tag,
+      reason: "not-expressible",
+    };
+  const back = readSettingsIni(reparsed);
+  if (!setRows.every((row) => sameValue(row.read(back), row.of(settings))))
+    return { ok: false, section: "sws-settings", reason: "not-expressible" };
+  const failed = rules.find(
+    (rule) => !sameValue(ruleOf(back.tagRules, rule.tag), rule),
+  );
+  if (failed !== undefined)
+    return {
+      ok: false,
+      section: "sws-tag " + failed.tag,
+      reason: "not-expressible",
+    };
+
+  return { ok: true, text, count };
 };

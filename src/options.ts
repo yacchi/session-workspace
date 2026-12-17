@@ -113,6 +113,12 @@ import { collectStateReport } from "./application/state-report";
 import { ChromeStorageSessionRegistryReader } from "./infrastructure/session-registry-repository";
 import { consoleSessionKey } from "./domain/session";
 import { ChromeStorageManualIniRepository } from "./infrastructure/manual-ini-repository";
+import {
+  fillConfigFile,
+  type ConfigFileFillOutcome,
+} from "./application/config-file-fill";
+import { ChromeStorageConfigFileFillRepository } from "./infrastructure/config-file-fill-repository";
+import { writeProviderListBack } from "./domain/provider-list-write-back";
 import { createSyncStack } from "./infrastructure/sync-stack";
 import { observeSyncChanges } from "./infrastructure/sync-change-watcher";
 import { StorageModeService } from "./application/storage-mode-service";
@@ -1550,9 +1556,36 @@ const adoptProviders = async (
       (await hasExactS3ObjectHostPermissions(targets).catch(() => false));
     if (!granted) return { ok: false, reason: "PERMISSION_REQUIRED" };
   }
-  const saved = await saveProviders(plan.providers);
+  const applied = appliedManualTextOf(await manualIniStore.read());
+  let providers = plan.providers;
+  let write: { text: string; session: string } | null = null;
+  if (applied !== null) {
+    const back = writeProviderListBack(
+      applied,
+      currentProviderEntries() ?? [],
+      plan.providers,
+    );
+    if (!back.ok) {
+      const text = copy();
+      return {
+        ok: false,
+        reason:
+          back.reason === "name-taken"
+            ? text.iniSessionNameTaken(back.sessionName)
+            : back.reason === "name-unusable"
+              ? text.iniSessionNameUnusable
+              : text.iniWriteBackRefused(back.sessionName),
+      };
+    }
+    providers = back.providers;
+    if (back.text !== null)
+      write = { text: back.text, session: back.sessions[0] ?? "" };
+  }
+  const saved = await saveProviders(providers);
   if (saved === null) return { ok: false, reason: "PROVIDER_SAVE_REFUSED" };
   adoptSettings(saved);
+  if (write !== null && !(await writeManualBack(write.text)))
+    providerList.setStatus(copy().iniWriteBackFailed(write.session), true);
   return { ok: true };
 };
 
@@ -1689,6 +1722,15 @@ const loadActiveConfiguration = async (): Promise<void> => {
     providerList.setManualConfiguration(parsed, applied);
     if (applied !== null) await linkManualProviders(parsed);
     await pullManualSettings(stored);
+    showConfigFileFill(
+      await fillConfigFile({
+        readIni: () => manualIniStore.read(),
+        readSettings: async () => (await uiSettings.read()).settings,
+        providers: currentProviderEntries,
+        activate: (text) => writeManualBack(text),
+        filled: configFileFill,
+      }),
+    );
   } catch {
     manualStatus.textContent = copy().failure;
     manualStatus.setAttribute("role", "alert");
@@ -1704,13 +1746,29 @@ const manualProviderPorts: ManualProviderRefreshPorts = {
 };
 const refreshManualProviders = createManualProviderRefresh(manualProviderPorts);
 const linkManualProviders = createManualProviderLink(manualProviderPorts);
+const configFileFill = new ChromeStorageConfigFileFillRepository();
+const showConfigFileFill = (outcome: ConfigFileFillOutcome): void => {
+  const text = copy();
+  if (outcome.kind === "filled" && outcome.count > 0) {
+    manualStatus.textContent = text.configFileFilled(outcome.count);
+    manualStatus.setAttribute("role", "status");
+  } else if (outcome.kind === "refused") {
+    manualStatus.textContent = text.iniSettingsWriteBackRefused(
+      outcome.section,
+    );
+    manualStatus.setAttribute("role", "alert");
+  } else if (outcome.kind === "failed") {
+    manualStatus.textContent = text.manualFailed;
+    manualStatus.setAttribute("role", "alert");
+  }
+};
 
 const refreshProvidersFromManualConfiguration = async (
   rawIni: string,
 ): Promise<void> => {
   const parsed = manualConfigurationOf(rawIni);
   providerList.setManualConfiguration(parsed, appliedManualTextOf(rawIni));
-  await refreshManualProviders(parsed);
+  await refreshManualProviders(parsed, appliedManualTextOf(rawIni) !== null);
   await pullManualSettings(rawIni);
 };
 

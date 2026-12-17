@@ -57,7 +57,6 @@ const withRules = (count: number): readonly TagRule[] =>
   }));
 
 const DISABLED = {
-  links: null,
   problems: [],
   updated: 0,
   full: 0,
@@ -92,7 +91,7 @@ describe("pulling linked tag rules and settings", () => {
     PROFILE +
     "[sws-settings]\ntheme = dark\n\n[sws-tag prod]\nlisted = search\n";
 
-  it("writes the INI values and reports the links", async () => {
+  it("writes the INI values", async () => {
     const { store, written } = memoryStore(D);
     const outcome = await pullSettingsIni(ports(store), INI);
     const expected = {
@@ -105,11 +104,6 @@ describe("pulling linked tag rules and settings", () => {
     expect(outcome.failed).toBe(false);
     expect(written).toEqual([expected]);
     expect(outcome.settings).toEqual(expected);
-    expect(outcome.links).toEqual({
-      tags: ["prod"],
-      settings: ["theme"],
-      consoleEnhancements: [],
-    });
     expect(outcome.problems).toEqual([]);
   });
 
@@ -135,7 +129,6 @@ describe("pulling linked tag rules and settings", () => {
     expect(outcome.problems).toEqual([
       { section: "sws-settings", key: "theme" },
     ]);
-    expect(outcome.links?.settings).toEqual(["theme"]);
     expect(outcome.updated).toBe(0);
     expect(written).toEqual([]);
   });
@@ -147,7 +140,6 @@ describe("pulling linked tag rules and settings", () => {
       PROFILE + "[sws-tag prod]\nlisted = search\n",
     );
     expect(outcome).toEqual({
-      links: { tags: ["prod"], settings: [], consoleEnhancements: [] },
       problems: [],
       updated: 0,
       full: 1,
@@ -173,13 +165,12 @@ describe("pulling linked tag rules and settings", () => {
     expect(written).toEqual([]);
   });
 
-  it("reports failed and no values when the store read rejects, keeping the links", async () => {
+  it("reports failed and no values when the store read rejects", async () => {
     const outcome = await pullSettingsIni(
       ports(rejectingRead),
       PROFILE + "[sws-settings]\ntheme = dark\n",
     );
     expect(outcome).toEqual({
-      links: { tags: [], settings: ["theme"], consoleEnhancements: [] },
       problems: [],
       updated: 0,
       full: 0,

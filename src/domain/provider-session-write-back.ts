@@ -1,5 +1,13 @@
-import { applySessionDeclarations } from "./derived-identity-center-providers";
-import { isEmittableIniValue, parseIni, type ParsedIni } from "./ini";
+import {
+  applySessionDeclarations,
+  iniLinkNotices,
+} from "./derived-identity-center-providers";
+import {
+  isEmittableIniName,
+  isEmittableIniValue,
+  parseIni,
+  type ParsedIni,
+} from "./ini";
 import {
   identityCenterConnectionsOfIni,
   sameIdentityCenterConnection,
@@ -11,12 +19,16 @@ import {
   type DerivedS3Source,
 } from "./identity-center-from-config";
 import {
+  appendIniSections,
   editSsoSession,
+  removeIniSection,
   type SsoSessionEdit,
   type SsoSessionEditFailure,
 } from "./ini-text-edit";
+import { providerIniExport } from "./provider-ini-export";
 import {
   canonicalProviderSourceKinds,
+  PROVIDER_INTEGRATION_SCHEMA_VERSION,
   providerEntryTags,
   type ProviderEntry,
 } from "./provider-integration";
@@ -194,4 +206,117 @@ export const writeProviderEditBack = (
   }
 
   return { ok: true, text: edit.text, entry };
+};
+
+export type ProviderSessionAppend =
+  | { kind: "skip" }
+  | {
+      kind: "refuse";
+      reason: "name-taken" | "name-unusable" | "not-expressible";
+      sessionName: string;
+    }
+  | {
+      kind: "append";
+      text: string;
+      entry: S3ProviderEntry;
+      sessionName: string;
+    };
+
+const sessionSectionExists = (parsed: ParsedIni, name: string): boolean =>
+  parsed.sections.some(
+    (section) => section.type === "sso-session" && section.name === name,
+  );
+
+export const planProviderSessionAppend = (
+  raw: string,
+  providers: readonly ProviderEntry[],
+  entry: ProviderEntry,
+): ProviderSessionAppend => {
+  const parsed = readIni(raw);
+  if (parsed === null) return { kind: "skip" };
+  if (entry.kind !== "s3") return { kind: "skip" };
+  if (entry.derivedFrom !== null) return { kind: "skip" };
+  if (entry.sources.includes("s3") && entry.fetchIdentity?.kind !== "profile") {
+    return { kind: "skip" };
+  }
+  const sessionName = entry.name;
+  if (!isEmittableIniName(sessionName)) {
+    return { kind: "refuse", reason: "name-unusable", sessionName };
+  }
+
+  const held = providers.some(
+    (other) =>
+      other.id !== entry.id &&
+      other.kind === "s3" &&
+      other.derivedFrom === sessionName,
+  );
+  if (sessionSectionExists(parsed, sessionName)) {
+    const connection = connectionNamed(parsed, sessionName);
+    if (
+      connection !== null &&
+      !held &&
+      sameIdentityCenterConnection(entry.awsDeployment, connection.deployment)
+    ) {
+      return { kind: "skip" };
+    }
+    return { kind: "refuse", reason: "name-taken", sessionName };
+  }
+  if (held) return { kind: "refuse", reason: "name-taken", sessionName };
+
+  const notices = iniLinkNotices(
+    {
+      schemaVersion: PROVIDER_INTEGRATION_SCHEMA_VERSION,
+      providers: [...providers],
+    },
+    parsed,
+  );
+  if (notices.has(entry.id)) return { kind: "skip" };
+
+  const linked: S3ProviderEntry = { ...entry, derivedFrom: sessionName };
+  const text = appendIniSections(raw, providerIniExport([entry], parsed).text);
+  const written = readIni(text);
+  const connection =
+    written === null ? null : connectionNamed(written, sessionName);
+  if (
+    written === null ||
+    connection === null ||
+    !sessionUsable(connection) ||
+    !sameIdentityCenterConnection(connection.deployment, entry.awsDeployment) ||
+    JSON.stringify(applySessionDeclarations(linked, connection)) !==
+      JSON.stringify(linked)
+  ) {
+    return { kind: "refuse", reason: "not-expressible", sessionName };
+  }
+
+  return { kind: "append", text, entry: linked, sessionName };
+};
+
+export type ProviderSessionRemoval =
+  | { ok: true; text: string | null }
+  | { ok: false; reason: ProviderWriteBackFailure; sessionName: string };
+
+export const removeProviderSession = (
+  raw: string,
+  sessionName: string,
+): ProviderSessionRemoval => {
+  if (readIni(raw) === null) return { ok: true, text: null };
+  const edit = removeIniSection(raw, {
+    type: "sso-session",
+    name: sessionName,
+  });
+  if (!edit.ok) {
+    if (edit.reason === "section-missing") return { ok: true, text: null };
+    if (edit.reason === "section-repeated") {
+      return { ok: false, reason: "session-repeated", sessionName };
+    }
+    return { ok: false, reason: "layout-unsupported", sessionName };
+  }
+  const written = readIni(edit.text);
+  if (
+    (written === null && edit.text.trim() !== "") ||
+    (written !== null && sessionSectionExists(written, sessionName))
+  ) {
+    return { ok: false, reason: "not-expressible", sessionName };
+  }
+  return { ok: true, text: edit.text };
 };

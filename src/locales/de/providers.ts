@@ -28,7 +28,7 @@ export const providersCopyDe: ProvidersCopy = {
     "not-connected": "Nicht verbunden",
   },
   providersIntro:
-    "Provider rufen die Konfiguration für das Skript ab. Jeder aktivierte Provider wird dem Skript als Quelle übergeben. Die manuelle Konfiguration ist kein Provider und hat einen eigenen Eintrag im Menü.",
+    "Provider rufen die Konfiguration für das Skript ab. Jeder aktivierte Provider wird dem Skript als Quelle übergeben. Die Konfigurationsdatei ist kein Provider und hat einen eigenen Eintrag im Menü.",
   providersEmpty: "Noch kein Provider konfiguriert.",
   providersUnreadable:
     "Die Provider-Liste konnte nicht gelesen werden. Es wurde nichts gelöscht.",
@@ -38,6 +38,8 @@ export const providersCopyDe: ProvidersCopy = {
   providerRemoveTitle: "Provider entfernen",
   providerRemoveConfirm: (name: string) =>
     `Provider „${name}“ entfernen? Seine Anmeldung und seine abgerufenen Daten werden ebenfalls entfernt.`,
+  providerRemoveSession: (session: string) =>
+    `Auch der Abschnitt [sso-session ${session}] in der Konfigurationsdatei wird entfernt.`,
   rowDetails: "Details",
   rowEnable: "Aktivieren",
   rowRunning: "Läuft",
@@ -138,16 +140,16 @@ export const providersCopyDe: ProvidersCopy = {
     startUrl: string,
     region: string,
   ) =>
-    `[sso-session ${sessionName}] in der manuellen Konfiguration. Verbindet mit ${startUrl} (${region}). Ändern Sie sie dort.`,
+    `[sso-session ${sessionName}] in der Konfigurationsdatei. Verbindet mit ${startUrl} (${region}). Ändern Sie sie dort.`,
   identityCenterSessionHelp:
-    "Wählen Sie aus den [sso-session …]-Abschnitten der manuellen Konfiguration. Sitzungen, deren IAM Identity Center bereits hinzugefügt ist, werden nicht aufgeführt.",
+    "Wählen Sie aus den [sso-session …]-Abschnitten der Konfigurationsdatei. Sitzungen, deren IAM Identity Center bereits hinzugefügt ist, werden nicht aufgeführt.",
   identityCenterMethod: "Verbindungsmethode",
   identityCenterMethodHelp:
     "Die Portal-Sitzung nutzt die Anmeldung Ihres Browsers am AWS-Zugriffsportal; die Erweiterung speichert kein Token. OIDC nutzt ebenfalls die Anmeldung Ihres Browsers bei IAM Identity Center und speichert nur die Client-Registrierung und ein einstündiges Zugriffstoken, kein Refresh-Token. Ist das Token abgelaufen, öffnet Ihre nächste Aktion das Genehmigungsfenster erneut; es schließt sich von selbst, solange Sie noch angemeldet sind. Wenn die Portal-API nicht mehr funktioniert, können Sie vorübergehend zu OIDC wechseln.",
   identityCenterMethodPortal: "Portal-Sitzung (Standard)",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
-    "Diese Start-URL hat die Form awsapps.com, daher ist nur OIDC verfügbar. Um die Portal-Sitzung zu nutzen, ändern Sie sso_start_url in der manuellen Konfiguration auf die Form app.aws (https://ssoins-….portal.<region>.app.aws). Diese URL finden Sie unter sso_start_url in ~/.aws/config oder in den Einstellungen der IAM-Identity-Center-Console.",
+    "Diese Start-URL hat die Form awsapps.com, daher ist nur OIDC verfügbar. Um die Portal-Sitzung zu nutzen, ändern Sie sso_start_url in der Konfigurationsdatei auf die Form app.aws (https://ssoins-….portal.<region>.app.aws). Diese URL finden Sie unter sso_start_url in ~/.aws/config oder in den Einstellungen der IAM-Identity-Center-Console.",
   identityCenterPortalUnavailable:
     "Die Portal-Sitzung braucht eine Start-URL der Form app.aws (https://ssoins-….portal.<region>.app.aws).",
   portalAwaitingSignIn:
@@ -159,16 +161,18 @@ export const providersCopyDe: ProvidersCopy = {
   portalSwitchedToOidc:
     "Zu OIDC gewechselt. Melden Sie sich mit „Verbinden“ an. Um zur Portal-Sitzung zurückzukehren, ändern Sie „Verbindungsmethode“ unter „Einstellungen bearbeiten“.",
   identityCenterNoSession:
-    "Es ist keine sso-session mehr zum Hinzufügen vorhanden. Fügen Sie der manuellen Konfiguration zuerst einen [sso-session …]-Abschnitt hinzu und aktivieren Sie sie.",
+    "Es ist keine sso-session mehr zum Hinzufügen vorhanden. Fügen Sie der Konfigurationsdatei zuerst einen [sso-session …]-Abschnitt hinzu und aktivieren Sie sie.",
   fetchAssignmentLegacy: (accountId: string, roleName: string) =>
     `Eine ältere Einstellung verwendet Konto ${accountId} und Rolle ${roleName} direkt. Die Auswahl eines Profils ersetzt sie.`,
   providersRefreshed: (updated: string) =>
-    `${updated} Provider aus der manuellen Konfiguration aktualisiert.`,
+    `${updated} Provider aus der Konfigurationsdatei aktualisiert.`,
   providersOrphaned: (orphaned: string) =>
-    `${orphaned} Provider verwenden eine sso-session, die nicht mehr in der manuellen Konfiguration steht. Nichts wurde gelöscht. Fügen Sie die Sitzung wieder hinzu oder entfernen Sie den Provider.`,
+    `${orphaned} Provider verwenden eine sso-session, die nicht mehr in der Konfigurationsdatei steht. Nichts wurde gelöscht. Fügen Sie die Sitzung wieder hinzu oder entfernen Sie den Provider.`,
+  providersUnlinked: (unlinked: string) =>
+    `Bei ${unlinked} Providern fehlt die [sso-session] in der Konfigurationsdatei. Die Provider bleiben erhalten; beim Speichern wird sie wieder hinzugefügt.`,
   fetchProfile: "Profil, unter dem gelesen wird",
   fetchProfileHelp:
-    "Der Name eines [profile …] in der manuellen Konfiguration. Das Profil kann eine Rolle verwenden, die kein Berechtigungssatz ist. Beim Lesen aus S3 ist es erforderlich. Solange das Feld leer ist, verwendet ein Provider, dessen Konto und Rolle eine frühere Version gesetzt hat, diese weiter.",
+    "Der Name eines [profile …] in der Konfigurationsdatei. Das Profil kann eine Rolle verwenden, die kein Berechtigungssatz ist. Beim Lesen aus S3 ist es erforderlich. Solange das Feld leer ist, verwendet ein Provider, dessen Konto und Rolle eine frühere Version gesetzt hat, diese weiter.",
   roleNameHelp:
     "Name des Berechtigungssatzes in IAM Identity Center. Er braucht Lesezugriff auf das Objekt.",
   signedInAs: "Angemeldet als",
@@ -178,11 +182,11 @@ export const providersCopyDe: ProvidersCopy = {
   copyAsIni: "Als INI kopieren",
   copyAllAsIni: "Alle als INI kopieren",
   iniCopied:
-    "Als INI kopiert. Fügen Sie es in die manuelle Konfiguration ein und aktivieren Sie es. Tag-Regeln und Einstellungen werden beim Aktivieren übernommen; ein neuer Provider wartet, bis Sie „Verbinden“ drücken.",
+    "Als INI kopiert. Fügen Sie es in die Konfigurationsdatei ein und aktivieren Sie es. Tag-Regeln und Einstellungen werden beim Aktivieren übernommen; ein neuer Provider wartet, bis Sie „Verbinden“ drücken.",
   iniCopyFailed: "In die Zwischenablage konnte nicht geschrieben werden.",
   iniNothingToCopy: "Hier ist nichts, das sich als INI schreiben lässt.",
   iniPasteCaution:
-    "Fügen Sie dies in die manuelle Konfiguration dieser Erweiterung ein, nicht in ~/.aws/config. Dort lesen Tools wie AWS Extend Switch Roles und das AWS SDK for Java die [sws-…]-Abschnitte möglicherweise als Profile, oder sie warnen oder schlagen fehl.",
+    "Fügen Sie dies in die Konfigurationsdatei dieser Erweiterung ein, nicht in ~/.aws/config. Dort lesen Tools wie AWS Extend Switch Roles und das AWS SDK for Java die [sws-…]-Abschnitte möglicherweise als Profile, oder sie warnen oder schlagen fehl.",
   iniOmissions: {
     "not-identity-center": ({
       provider,
@@ -244,42 +248,40 @@ export const providersCopyDe: ProvidersCopy = {
   iniTagsOverflow: (session: string, max: number) =>
     `[sso-session ${session}]: sws_tags enthält mehr als ${max} Tags. Die übrigen werden ignoriert.`,
   iniS3Declared: (session: string) =>
-    `Gesetzt durch [sso-session ${session}] in der manuellen Konfiguration. Ändern Sie es dort.`,
+    `Gesetzt durch [sso-session ${session}] in der Konfigurationsdatei. Ändern Sie es dort.`,
   iniWriteBack: (session: string) =>
-    `Verknüpft mit [sso-session ${session}] in der manuellen Konfiguration. Beim Speichern wird auch dieser Abschnitt aktualisiert.`,
+    `Verknüpft mit [sso-session ${session}] in der Konfigurationsdatei. Beim Speichern wird auch dieser Abschnitt aktualisiert.`,
   iniWriteBackRefused: (session: string) =>
-    `Diese Änderung kann nicht in [sso-session ${session}] in der manuellen Konfiguration geschrieben werden, daher wurde nichts gespeichert.`,
+    `Diese Änderung kann nicht in [sso-session ${session}] in der Konfigurationsdatei geschrieben werden, daher wurde nichts gespeichert.`,
   iniWriteBackFailed: (session: string) =>
-    `Der Provider wurde gespeichert, aber [sso-session ${session}] in der manuellen Konfiguration konnte nicht aktualisiert werden.`,
+    `Die Änderung wurde gespeichert, aber [sso-session ${session}] in der Konfigurationsdatei konnte nicht aktualisiert werden.`,
   iniSessionNameTaken: (name: string) =>
-    `Die manuelle Konfiguration enthält bereits [sso-session ${name}]. Wählen Sie einen anderen Namen.`,
+    `Die Konfigurationsdatei enthält bereits [sso-session ${name}]. Wählen Sie einen anderen Namen.`,
   iniSessionNameUnusable:
-    "Dieser Name kann nicht für eine [sso-session] in der manuellen Konfiguration verwendet werden. Verwenden Sie nicht ], # oder ;.",
+    "Dieser Name kann nicht für eine [sso-session] in der Konfigurationsdatei verwendet werden. Verwenden Sie nicht ], # oder ;.",
   iniNoticeOtherIdentityCenter: (session: string) =>
-    `[sso-session ${session}] in der manuellen Konfiguration gehört zu einem anderen IAM Identity Center und ist daher nicht mit diesem Provider verknüpft.`,
+    `[sso-session ${session}] in der Konfigurationsdatei gehört zu einem anderen IAM Identity Center und ist daher nicht mit diesem Provider verknüpft.`,
   iniNoticeNameDiffers: (session: string) =>
-    `[sso-session ${session}] in der manuellen Konfiguration gehört zu diesem IAM Identity Center, wird aber nicht verwendet, weil der Name abweicht.`,
+    `[sso-session ${session}] in der Konfigurationsdatei gehört zu diesem IAM Identity Center, wird aber nicht verwendet, weil der Name abweicht.`,
   pendingState: "Wartet auf Verbindung",
   pendingFromManual: (session: string) =>
-    `Aus [sso-session ${session}] in der manuellen Konfiguration.`,
+    `Aus [sso-session ${session}] in der Konfigurationsdatei.`,
   pendingHelp:
     "„Verbinden“ fragt nach Zugriff auf das IAM Identity Center und den S3-Bucket dieses Providers und meldet Sie dann an. Bis Sie zustimmen, wird nichts gespeichert oder abgerufen.",
   pendingHelpIdentityCenter:
     "„Verbinden“ fragt nach Zugriff auf das IAM Identity Center dieses Providers und meldet Sie dann an. Bis Sie zustimmen, wird nichts gespeichert oder abgerufen.",
-  iniSettingsLinked: (items: string) =>
-    `Verknüpft mit [sws-settings] in der manuellen Konfiguration: ${items}. Wenn Sie sie hier ändern, wird auch die manuelle Konfiguration aktualisiert.`,
-  iniTagRulesLinked: (tags: string) =>
-    `Verknüpft mit [sws-tag]-Abschnitten in der manuellen Konfiguration: ${tags}. Wenn Sie diese Regeln hier ändern oder löschen, wird auch die manuelle Konfiguration aktualisiert.`,
   iniSettingsWriteBackRefused: (section: string) =>
-    `Diese Änderung kann nicht in [${section}] in der manuellen Konfiguration geschrieben werden, daher wurde nichts gespeichert.`,
+    `Diese Änderung kann nicht in [${section}] in der Konfigurationsdatei geschrieben werden, daher wurde nichts gespeichert.`,
   iniSettingsWriteBackFailed: (section: string) =>
-    `Die Änderung wurde gespeichert, aber [${section}] in der manuellen Konfiguration konnte nicht aktualisiert werden.`,
+    `Die Änderung wurde gespeichert, aber [${section}] in der Konfigurationsdatei konnte nicht aktualisiert werden.`,
   iniSettingsUpdated: (count: number) =>
-    `${count} Tag-Regeln oder Einstellungen aus der manuellen Konfiguration aktualisiert.`,
+    `${count} Tag-Regeln oder Einstellungen aus der Konfigurationsdatei aktualisiert.`,
   iniTagRulesFull: (count: number, max: number) =>
-    `${count} Tag-Regeln aus der manuellen Konfiguration wurden nicht hinzugefügt, weil bereits ${max} Regeln vorhanden sind.`,
+    `${count} Tag-Regeln aus der Konfigurationsdatei wurden nicht hinzugefügt, weil bereits ${max} Regeln vorhanden sind.`,
   iniSettingsProblem: (where: string) =>
-    `${where} in der manuellen Konfiguration wird nicht verwendet, weil dieser Name oder Wert nicht erkannt wird.`,
+    `${where} in der Konfigurationsdatei wird nicht verwendet, weil dieser Name oder Wert nicht erkannt wird.`,
+  configFileFilled: (count: number) =>
+    `${count} Provider, Tag-Regeln oder Einstellungen wurden der Konfigurationsdatei hinzugefügt.`,
   sessionRemaining: "Verbleibende Dauer der Sitzung",
   lastFetch: "Letzter Abruf",
   lastFetchNever: "Noch nie abgerufen.",
@@ -306,10 +308,10 @@ export const providersCopyDe: ProvidersCopy = {
   loopbackHelp: "Zum Beispiel http://127.0.0.1:8765/config",
   optionsTitle: "Einstellungen von Session Workspace",
   optionsIntro:
-    "Hier verwalten Sie die Provider, die manuelle Konfiguration und das Diagnoseprotokoll. Das Popup zeigt nur den Verbindungsstatus und Aktionen.",
+    "Hier verwalten Sie die Provider, die Konfigurationsdatei und das Diagnoseprotokoll. Das Popup zeigt nur den Verbindungsstatus und Aktionen.",
   sectionProvider: "Provider",
   sectionIdentityCenter: "IAM Identity Center",
-  sectionManual: "Manuelle Konfiguration",
+  sectionManual: "Konfigurationsdatei",
   manualFieldLabel: "INI",
   sectionScript: "Skript",
   sectionAssistant: "Mit KI einrichten",

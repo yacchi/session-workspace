@@ -4,6 +4,7 @@ import fc from "fast-check";
 import { parseIni, type ParsedIni } from "../src/domain/ini";
 import {
   editIniSection,
+  appendIniSections,
   editSsoSession,
   removeIniSection,
   type IniSectionTarget,
@@ -644,6 +645,84 @@ describe("removeIniSection properties", () => {
         expect(result.text.startsWith("﻿"), raw).toBe(raw.startsWith("﻿"));
       }),
       { numRuns: 2000 },
+    );
+  });
+});
+
+describe("appendIniSections", () => {
+  const S = "[sws-tag a]\nx = 1\n";
+  const BOM = "﻿";
+
+  it("separates the new sections from text that ends without a blank line", () => {
+    expect(appendIniSections("[profile p]\nregion = r\n", S)).toBe(
+      "[profile p]\nregion = r\n\n[sws-tag a]\nx = 1\n",
+    );
+    expect(appendIniSections("[profile p]\nregion = r", S)).toBe(
+      "[profile p]\nregion = r\n\n[sws-tag a]\nx = 1\n",
+    );
+  });
+
+  it("adds no blank line when the text already ends with one", () => {
+    expect(appendIniSections("[profile p]\n\n", S)).toBe(
+      "[profile p]\n\n[sws-tag a]\nx = 1\n",
+    );
+  });
+
+  it("keeps a whitespace-only last line and the existing bytes as they are", () => {
+    const raw = "[profile p]  \n  \n";
+    expect(appendIniSections(raw, S)).toBe(`${raw}[sws-tag a]\nx = 1\n`);
+    const withComment = "[profile p]  \n# note\n";
+    expect(appendIniSections(withComment, S)).toBe(
+      `${withComment}\n[sws-tag a]\nx = 1\n`,
+    );
+  });
+
+  it("writes CRLF line ends in the appended part when the text uses CRLF", () => {
+    expect(appendIniSections("[profile p]\r\nregion = r\r\n", S)).toBe(
+      "[profile p]\r\nregion = r\r\n\r\n[sws-tag a]\r\nx = 1\r\n",
+    );
+    const result = appendIniSections("[profile p]\r\nregion = r", S);
+    expect(result).toBe(
+      "[profile p]\r\nregion = r\r\n\r\n[sws-tag a]\r\nx = 1\r\n",
+    );
+    expect(/(^|[^\r])\n/.test(result)).toBe(false);
+  });
+
+  it("keeps a single leading BOM and does not add one", () => {
+    expect(appendIniSections(`${BOM}[profile p]\n`, S)).toBe(
+      `${BOM}[profile p]\n\n[sws-tag a]\nx = 1\n`,
+    );
+    expect(appendIniSections(BOM, S)).toBe(BOM + S);
+    expect(appendIniSections(`${BOM}  \n`, S)).toBe(BOM + S);
+    expect(appendIniSections(`${BOM}\r\n`, S)).toBe(
+      `${BOM}[sws-tag a]\r\nx = 1\r\n`,
+    );
+  });
+
+  it("returns the sections alone when the text is blank", () => {
+    expect(appendIniSections("", S)).toBe(S);
+    expect(appendIniSections("  \n", S)).toBe(S);
+  });
+
+  it("keeps the original text as a prefix for any non-blank text", () => {
+    fc.assert(
+      fc.property(
+        fc
+          .array(
+            fc.constantFrom("[profile p]", "region = r", "", "  ", "# c", "\r"),
+          )
+          .map((lines) => lines.join("\n") + "\n")
+          .filter((raw) => raw.trim() !== ""),
+        (raw) => {
+          const result = appendIniSections(raw, S);
+          expect(result.startsWith(raw), raw).toBe(true);
+          if (raw.includes("\r\n"))
+            expect(/(^|[^\r])\n/.test(result.slice(raw.length)), raw).toBe(
+              false,
+            );
+        },
+      ),
+      { numRuns: 200 },
     );
   });
 });

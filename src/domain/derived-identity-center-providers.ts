@@ -259,12 +259,14 @@ export interface DerivedProviderRefresh {
   settings: ProviderIntegrationSettings;
   updated: readonly string[];
   orphaned: readonly string[];
+  unlinked: readonly string[];
   problems: readonly DerivedSessionProblem[];
 }
 
 export const refreshDerivedProviders = (
   settings: ProviderIntegrationSettings,
   manual: ParsedIni | null,
+  unlinkMissing = false,
 ): DerivedProviderRefresh => {
   const link = linkSameNamedProviders(settings, manual);
   const connections =
@@ -278,6 +280,7 @@ export const refreshDerivedProviders = (
   const providers: ProviderEntry[] = [];
   const updated: string[] = [];
   const orphaned: string[] = [];
+  const unlinked: string[] = [];
 
   for (const entry of link.settings.providers) {
     if (entry.kind !== "s3" || entry.derivedFrom === null) {
@@ -286,6 +289,19 @@ export const refreshDerivedProviders = (
     }
     const connection = byName.get(entry.derivedFrom);
     if (connection === undefined) {
+      if (
+        unlinkMissing &&
+        manual !== null &&
+        !manual.sections.some(
+          (section) =>
+            section.type === "sso-session" &&
+            section.name === entry.derivedFrom,
+        )
+      ) {
+        providers.push({ ...entry, derivedFrom: null });
+        unlinked.push(entry.id);
+        continue;
+      }
       orphaned.push(entry.id);
       providers.push(entry);
       continue;
@@ -320,6 +336,7 @@ export const refreshDerivedProviders = (
     settings: { ...link.settings, providers },
     updated,
     orphaned,
+    unlinked,
     problems,
   };
 };

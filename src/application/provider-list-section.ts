@@ -58,9 +58,11 @@ import {
   type IniLinkNotice,
 } from "../domain/derived-identity-center-providers";
 import {
+  removeProviderSession,
   sessionWriteBackable,
-  writeProviderEditBack,
+  type ProviderSessionRemoval,
 } from "../domain/provider-session-write-back";
+import { planProviderSave } from "../domain/provider-save-write-back";
 import {
   connectPendingProvider,
   type ConnectAttempt,
@@ -1839,12 +1841,38 @@ export const createProviderListSection = (
     void refreshAll();
   });
 
+  const sessionRemovalOf = (
+    entry: ProviderEntry,
+  ): { session: string; removal: ProviderSessionRemoval } | null =>
+    options.onManualWriteBack !== undefined &&
+    appliedText !== null &&
+    entry.kind === "s3" &&
+    entry.derivedFrom !== null
+      ? {
+          session: entry.derivedFrom,
+          removal: removeProviderSession(appliedText, entry.derivedFrom),
+        }
+      : null;
+
   const removeEntry = async (providerId: string): Promise<void> => {
     const entry = entryOf(providerId);
     if (!entry) return;
+    const plan = sessionRemovalOf(entry);
+    if (plan !== null && !plan.removal.ok) {
+      statusProviderId = providerId;
+      setStatus(copy().iniWriteBackRefused(plan.removal.sessionName), true);
+      return;
+    }
     if (editing === providerId) closeEditor();
     if (statusProviderId === providerId) statusProviderId = null;
-    await publish(entries().filter((candidate) => candidate.id !== providerId));
+    if (
+      !(await publish(
+        entries().filter((candidate) => candidate.id !== providerId),
+      ))
+    )
+      return;
+    if (plan?.removal.ok && plan.removal.text !== null)
+      await writeManualBack(plan.removal.text, plan.session);
   };
 
   const closeRemoveDialog = (): void => {
@@ -1865,7 +1893,11 @@ export const createProviderListSection = (
     const text = copy();
     pendingRemoval = { providerId, returnFocusTo: trigger ?? null };
     const shown = providerEntryDisplayName(text, entry);
-    removeMessage.textContent = text.providerRemoveConfirm(shown);
+    const removal = sessionRemovalOf(entry);
+    removeMessage.textContent =
+      removal !== null && removal.removal.ok && removal.removal.text !== null
+        ? `${text.providerRemoveConfirm(shown)} ${text.providerRemoveSession(removal.session)}`
+        : text.providerRemoveConfirm(shown);
     confirmRemove.setAttribute(
       "aria-label",
       `${text.providerRemove}: ${shown}`,
@@ -2051,7 +2083,6 @@ export const createProviderListSection = (
       reportFieldError(nameInput);
       return;
     }
-    const writeBack = writeBackOf(current);
     let saved: ProviderEntry = built;
     let manualWrite: { text: string; session: string } | null = null;
     const refuseName = (message: string): void => {
@@ -2059,49 +2090,40 @@ export const createProviderListSection = (
       setStatus(message, true);
       nameInput.focus();
     };
-    if (writeBack !== null && current?.kind === "s3" && built.kind === "s3") {
-      if (
-        built.name !== current.name &&
-        entries().some(
-          (entry) =>
-            entry.id !== current.id &&
-            entry.kind === "s3" &&
-            entry.derivedFrom === built.name,
-        )
-      ) {
-        refuseName(text.iniSessionNameTaken(built.name));
-        return;
-      }
-      const result = writeProviderEditBack(writeBack.raw, current, built);
-      if (!result.ok) {
-        if (result.reason === "name-taken")
-          refuseName(text.iniSessionNameTaken(result.sessionName));
-        else if (result.reason === "name-unusable")
+    if (options.onManualWriteBack !== undefined && appliedText !== null) {
+      const list =
+        providerId === null
+          ? [...entries(), built]
+          : entries().map((entry) => (entry.id === providerId ? built : entry));
+      const plan = planProviderSave(appliedText, list, current, built);
+      if (plan.kind === "refuse") {
+        if (plan.reason === "name-taken")
+          refuseName(text.iniSessionNameTaken(plan.sessionName));
+        else if (plan.reason === "name-unusable")
           refuseName(text.iniSessionNameUnusable);
-        else setStatus(text.iniWriteBackRefused(result.sessionName), true);
+        else setStatus(text.iniWriteBackRefused(plan.sessionName), true);
         return;
       }
-      saved = result.entry;
-      manualWrite = {
-        text: result.text,
-        session: result.entry.derivedFrom ?? writeBack.from,
-      };
-    } else {
+      saved = plan.entry;
+      if (plan.kind === "write")
+        manualWrite = { text: plan.text, session: plan.sessionName };
+    }
+    if (manualWrite === null) {
       const connection =
         providerId === null
           ? chosenSessionConnection()
-          : iniConnectionOf(editingEntry());
+          : iniConnectionOf(saved);
       saved =
-        built.kind === "s3" && connection !== null
-          ? applySessionDeclarations(built, connection)
-          : built;
+        saved.kind === "s3" && connection !== null
+          ? applySessionDeclarations(saved, connection)
+          : saved;
     }
     let next =
       providerId === null
         ? [...entries(), saved]
         : entries().map((entry) => (entry.id === providerId ? saved : entry));
     if (
-      writeBack === null &&
+      manualWrite === null &&
       appliedText !== null &&
       saved.kind === "s3" &&
       saved.derivedFrom === null

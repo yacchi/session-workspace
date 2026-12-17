@@ -4,7 +4,9 @@ import fc from "fast-check";
 import { parseIni } from "../src/domain/ini";
 import { readSettingsIni } from "../src/domain/settings-ini";
 import {
+  fillSettingsIni,
   writeSettingsBack,
+  type SettingsFill,
   type SettingsWriteBack,
 } from "../src/domain/settings-ini-write-back";
 import {
@@ -18,6 +20,9 @@ const HEAD =
 const TAGS =
   "\n[sws-tag prod]\nlisted = always\ncolor = #AABBCC\npriority = 10\n\n[sws-tag Dev]\nlisted = Search\n";
 const BASE = HEAD + TAGS;
+const NOSET = "[profile example]\nregion = us-east-1\n" + TAGS;
+const EMPTY =
+  "[profile example]\nregion = us-east-1\n\n[sws-settings]\n" + TAGS;
 
 const PROD: TagRule = {
   tag: "prod",
@@ -27,6 +32,7 @@ const PROD: TagRule = {
 };
 const DEV: TagRule = { tag: "dev", listed: "search" };
 const QA: TagRule = { tag: "qa", listed: "search" };
+const STG: TagRule = { tag: "stg", listed: "always", color: "#112233" };
 
 const CURRENT: UiSettings = {
   ...DEFAULT_UI_SETTINGS,
@@ -36,6 +42,8 @@ const CURRENT: UiSettings = {
 const ui = (o: Partial<UiSettings>): UiSettings => ({ ...CURRENT, ...o });
 
 const NONE: SettingsWriteBack = { ok: true, text: null, sections: [] };
+const NO_FILL: SettingsFill = { ok: true, text: null, count: 0 };
+const crlf = (s: string): string => s.replace(/\n/g, "\r\n");
 
 describe("writeSettingsBack: settings", () => {
   it("rewrites only the changed key and keeps the comment", () => {
@@ -90,21 +98,27 @@ describe("writeSettingsBack: settings", () => {
     });
   });
 
-  it("never adds a key that is not written", () => {
+  it("adds a changed key that is not written", () => {
     expect(
       writeSettingsBack(BASE, CURRENT, ui({ locale: "ja" })),
-    ).toStrictEqual(NONE);
-    expect(
-      writeSettingsBack(BASE, CURRENT, ui({ renewBeforeMinutes: 20 })),
-    ).toStrictEqual(NONE);
+    ).toStrictEqual({
+      ok: true,
+      text: BASE.replace(
+        "console_tab_grouping = FALSE\n",
+        "console_tab_grouping = FALSE\nlocale = ja\n",
+      ),
+      sections: ["sws-settings"],
+    });
   });
-});
 
-describe("writeSettingsBack: values the INI already holds", () => {
-  it("writes nothing", () => {
+  it("removes the line of a key changed back to its default", () => {
     expect(
-      writeSettingsBack(BASE, ui({ theme: "light" }), CURRENT),
-    ).toStrictEqual(NONE);
+      writeSettingsBack(BASE, CURRENT, ui({ theme: "system" })),
+    ).toStrictEqual({
+      ok: true,
+      text: BASE.replace("theme = dark\n", ""),
+      sections: ["sws-settings"],
+    });
     expect(
       writeSettingsBack(
         BASE,
@@ -116,6 +130,66 @@ describe("writeSettingsBack: values the INI already holds", () => {
         }),
         CURRENT,
       ),
+    ).toStrictEqual({
+      ok: true,
+      text: BASE.replace("console_tab_grouping = FALSE\n", ""),
+      sections: ["sws-settings"],
+    });
+    expect(
+      writeSettingsBack(BASE, ui({ locale: "ja" }), CURRENT),
+    ).toStrictEqual(NONE);
+  });
+
+  it("appends [sws-settings] only when it is absent", () => {
+    expect(
+      writeSettingsBack(NOSET, CURRENT, ui({ locale: "ja" })),
+    ).toStrictEqual({
+      ok: true,
+      text: NOSET + "\n[sws-settings]\nlocale = ja\n",
+      sections: ["sws-settings"],
+    });
+    expect(
+      writeSettingsBack(EMPTY, CURRENT, ui({ locale: "ja" })),
+    ).toStrictEqual({
+      ok: true,
+      text: EMPTY.replace("[sws-settings]\n", "[sws-settings]\nlocale = ja\n"),
+      sections: ["sws-settings"],
+    });
+  });
+
+  it("refuses to unset a key written twice", () => {
+    expect(
+      writeSettingsBack(
+        BASE.replace("theme = dark\n", "theme = dark\ntheme = light\n"),
+        CURRENT,
+        ui({ theme: "system" }),
+      ),
+    ).toStrictEqual({
+      ok: false,
+      section: "sws-settings",
+      reason: "layout-unsupported",
+    });
+  });
+
+  it("touches only the keys that changed", () => {
+    expect(
+      writeSettingsBack(
+        BASE,
+        ui({ locale: "ja", tagRules: [DEV, PROD, QA] }),
+        ui({ locale: "ja", theme: "light", tagRules: [DEV, PROD, QA] }),
+      ),
+    ).toStrictEqual({
+      ok: true,
+      text: BASE.replace("theme = dark", "theme = light"),
+      sections: ["sws-settings"],
+    });
+  });
+});
+
+describe("writeSettingsBack: values the INI already holds", () => {
+  it("writes nothing", () => {
+    expect(
+      writeSettingsBack(BASE, ui({ theme: "light" }), CURRENT),
     ).toStrictEqual(NONE);
     expect(
       writeSettingsBack(
@@ -165,6 +239,13 @@ describe("writeSettingsBack: tag rules", () => {
     expect(
       writeSettingsBack(BASE, CURRENT, ui({ tagRules: [PROD, DEV] })),
     ).toStrictEqual(NONE);
+    expect(
+      writeSettingsBack(
+        BASE,
+        ui({ tagRules: [DEV, PROD, QA] }),
+        ui({ tagRules: [QA, PROD, DEV] }),
+      ),
+    ).toStrictEqual(NONE);
   });
 
   it("removes the section of a deleted linked rule", () => {
@@ -199,20 +280,47 @@ describe("writeSettingsBack: tag rules", () => {
     });
   });
 
-  it("never writes an unlinked rule", () => {
+  it("appends a section for an added or changed unwritten rule", () => {
     expect(
       writeSettingsBack(BASE, ui({ tagRules: [DEV, PROD, QA] }), CURRENT),
     ).toStrictEqual(NONE);
     expect(
       writeSettingsBack(BASE, CURRENT, ui({ tagRules: [DEV, PROD, QA] })),
-    ).toStrictEqual(NONE);
+    ).toStrictEqual({
+      ok: true,
+      text: BASE + "\n[sws-tag qa]\nlisted = search\n",
+      sections: ["sws-tag qa"],
+    });
     expect(
       writeSettingsBack(
         BASE,
         ui({ tagRules: [DEV, PROD, QA] }),
         ui({ tagRules: [DEV, PROD, { ...QA, color: "#112233" }] }),
       ),
-    ).toStrictEqual(NONE);
+    ).toStrictEqual({
+      ok: true,
+      text: BASE + "\n[sws-tag qa]\nlisted = search\ncolor = #112233\n",
+      sections: ["sws-tag qa"],
+    });
+  });
+
+  it("orders sections as settings, written tags, then appended tags", () => {
+    expect(
+      writeSettingsBack(
+        NOSET,
+        CURRENT,
+        ui({
+          locale: "ja",
+          tagRules: [{ tag: "dev", listed: "always" }, PROD, QA],
+        }),
+      ),
+    ).toStrictEqual({
+      ok: true,
+      text:
+        NOSET.replace("listed = Search", "listed = always") +
+        "\n[sws-settings]\nlocale = ja\n\n[sws-tag qa]\nlisted = search\n",
+      sections: ["sws-settings", "sws-tag dev", "sws-tag qa"],
+    });
   });
 
   it("adds a listed line only when it is not always", () => {
@@ -301,7 +409,11 @@ describe("writeSettingsBack: refusals", () => {
     });
     expect(
       writeSettingsBack(S, CURRENT, ui({ renewBeforeMinutes: 20 })),
-    ).toStrictEqual(NONE);
+    ).toStrictEqual({
+      ok: false,
+      section: "sws-settings",
+      reason: "section-repeated",
+    });
   });
 
   it("returns no text when a later edit fails", () => {
@@ -423,7 +535,7 @@ describe("writeSettingsBack: property", () => {
           const text = out.text ?? BASE;
           expect(text.startsWith(HEAD)).toBe(true);
           const back = readSettingsIni(parseIni(text, "tolerant"));
-          for (const tag of ["prod", "dev"]) {
+          for (const tag of ["prod", "dev", "qa"]) {
             const want = tagRules.find((rule) => rule.tag === tag);
             if (want === undefined) expect(back.linked.tags).not.toContain(tag);
             else
@@ -431,11 +543,91 @@ describe("writeSettingsBack: property", () => {
                 want,
               );
           }
-          expect(text).not.toMatch(/sws-tag qa/i);
           expect(writeSettingsBack(text, CURRENT, next)).toStrictEqual(NONE);
           return true;
         },
       ),
     );
   });
+});
+
+describe("fillSettingsIni", () => {
+  it("adds nothing that is already written", () => {
+    expect(fillSettingsIni(BASE, CURRENT)).toStrictEqual(NO_FILL);
+    expect(fillSettingsIni(BASE, ui({ theme: "light" }))).toStrictEqual(
+      NO_FILL,
+    );
+  });
+
+  it("adds unwritten keys and rules once", () => {
+    const settings = ui({
+      locale: "ja",
+      renewBeforeMinutes: 20,
+      consoleEnhancements: {
+        ...CURRENT.consoleEnhancements,
+        japaneseMenuFit: true,
+      },
+      tagRules: [STG, DEV, PROD, QA],
+    });
+    const text =
+      BASE.replace(
+        "console_tab_grouping = FALSE\n",
+        "console_tab_grouping = FALSE\nlocale = ja\nrenew_before_minutes = 20\nconsole_japanese_menu_fit = true\n",
+      ) +
+      "\n[sws-tag stg]\nlisted = always\ncolor = #112233\n\n[sws-tag qa]\nlisted = search\n";
+    expect(fillSettingsIni(BASE, settings)).toStrictEqual({
+      ok: true,
+      count: 5,
+      text,
+    });
+    expect(fillSettingsIni(text, settings)).toStrictEqual(NO_FILL);
+  });
+
+  it("appends [sws-settings] only when it is absent", () => {
+    expect(
+      fillSettingsIni(NOSET, ui({ tagRules: [DEV, PROD, QA] })),
+    ).toStrictEqual({
+      ok: true,
+      count: 2,
+      text:
+        NOSET +
+        "\n[sws-settings]\ntheme = dark\n\n[sws-tag qa]\nlisted = search\n",
+    });
+    expect(fillSettingsIni(EMPTY, ui({ locale: "ja" }))).toStrictEqual({
+      ok: true,
+      count: 2,
+      text: EMPTY.replace(
+        "[sws-settings]\n",
+        "[sws-settings]\nlocale = ja\ntheme = dark\n",
+      ),
+    });
+  });
+
+  it("keeps CRLF line endings", () => {
+    expect(fillSettingsIni(crlf(NOSET), CURRENT)).toStrictEqual({
+      ok: true,
+      count: 1,
+      text: crlf(NOSET) + "\r\n[sws-settings]\r\ntheme = dark\r\n",
+    });
+  });
+
+  it("refuses a repeated [sws-settings]", () => {
+    expect(
+      fillSettingsIni(
+        BASE + "\n[sws-settings]\nlocale = ja\n",
+        ui({ renewBeforeMinutes: 20 }),
+      ),
+    ).toStrictEqual({
+      ok: false,
+      section: "sws-settings",
+      reason: "section-repeated",
+    });
+  });
+
+  it.each(["", "  \n", "[sws-settings]\ntheme = dark\n"])(
+    "adds nothing for %j",
+    (raw) => {
+      expect(fillSettingsIni(raw, CURRENT)).toStrictEqual(NO_FILL);
+    },
+  );
 });

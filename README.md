@@ -29,19 +29,19 @@ Use this mode when your AWS access portal is managed by IAM Identity Center and 
 In the extension's provider settings, choose **IAM Identity Center** as the **Kind**, then fill in:
 
 - **Name**: the name shown in the list. Renaming a provider never costs it its authorization or its fetched data.
-- **sso-session**: chosen from the `[sso-session …]` sections of the manual configuration; sessions whose IAM Identity Center is already added are not listed. It supplies the start URL (`sso_start_url`) and the region (`sso_region`). To change them, change the manual configuration.
+- **sso-session**: chosen from the `[sso-session …]` sections of the config file (the extension's own INI text on the settings page, not `~/.aws/config`); sessions whose IAM Identity Center is already added are not listed. It supplies the start URL (`sso_start_url`) and the region (`sso_region`). To change them, change the config file.
 - **Connection method**: choose **Portal session (default)** or **OIDC**. See the two sections below.
 - **Data sources**: choose **Identity Center API (accounts and roles)**, **S3 object**, or both. Choose at least one. With both, the script receives two sources from this provider.
 - **S3 URL (s3://bucket/key)**: used only with **S3 object**. The object containing the role-profile configuration, as `s3://<bucket>/<key>` or `https://<bucket>.s3.<region>.amazonaws.com/<key>`.
 - **Bucket region**: used only with **S3 object**. The region the bucket is in. It starts as the sso-session's `sso_region`. With the `https://` form, the region in the URL is used. If you save with the wrong region, the extension tells you where the bucket is and does not save. A region that cannot be confirmed is not saved either.
-- **Profile to read as**: used only with **S3 object**. The name of a `[profile …]` in the manual configuration; the object is read as that profile. A role that is not a permission set is reachable through the chain that profile describes. With **S3 object** chosen it is required, unless an older setting already names an account and role directly; picking a profile replaces that setting.
-- **Tags**: tags given to every profile from this provider (comma-separated, same rules as in [Tags](#tags)). Not available for AWS projects. Locked when the provider's sso-session declares `sws_tags`, unless the provider can write back to that section (see [Declaring a provider in the manual configuration](#declaring-a-provider-in-the-manual-configuration)).
+- **Profile to read as**: used only with **S3 object**. The name of a `[profile …]` in the config file; the object is read as that profile. A role that is not a permission set is reachable through the chain that profile describes. With **S3 object** chosen it is required, unless an older setting already names an account and role directly; picking a profile replaces that setting.
+- **Tags**: tags given to every profile from this provider (comma-separated, same rules as in [Tags](#tags)). Not available for AWS projects. Locked when the provider's sso-session declares `sws_tags`, unless the provider can write back to that section (see [Declaring a provider in the config file](#declaring-a-provider-in-the-config-file)).
 
 In the provider's details the start URL is a link; it opens the AWS access portal in a new tab.
 
-### Declaring a provider in the manual configuration
+### Declaring a provider in the config file
 
-An `[sso-session …]` in the manual configuration may carry these keys, so you can share a provider as text:
+An `[sso-session …]` in the config file may carry these keys, so you can share a provider as text:
 
 - `sws_sources`: the data sources the provider reads, comma-separated: `identity-center`, `s3`, or both. Case and spaces around items do not matter; repeats count once.
 - `sws_tags`: tags given to every profile from this provider, comma-separated, same rules as in [Tags](#tags). Present but empty means no tags.
@@ -51,7 +51,7 @@ An `[sso-session …]` in the manual configuration may carry these keys, so you 
 
 When `sws_sources` is absent, `identity-center` is read, and `s3` too when any `sws_s3_` key is present.
 
-These warnings are shown in the manual configuration. The provider's data sources stay as they are:
+These warnings are shown in the config file. The provider's data sources stay as they are:
 
 - `sws_sources` is empty.
 - `sws_sources` holds an unknown value. The value is named, clipped to 40 characters.
@@ -65,9 +65,13 @@ Any other key starting with `sws_s3_`, an unusable URL, an unknown variable or a
 
 A session that declares any key from this section (`sws_sources`, `sws_tags` or `sws_s3_*`) is listed under Providers as **Waiting to connect**, when its sources are usable. This includes a session that only declares `sws_tags`. It is no longer offered in the editor's sso-session list. Nothing is saved, requested or fetched for it until you press **Connect** on that row. Connect asks for the IAM Identity Center hosts in one dialog, and also for the S3 object's host when the provider reads S3. A row that reads only IAM Identity Center asks only for the IAM Identity Center hosts. It then saves the provider and signs in. If the sign-in is cancelled, fails or gets no answer in time, the provider is not kept and the row waits to connect again. Nothing is sent before the dialog is answered. If you decline, nothing is saved.
 
-The waiting row is not stored: it goes away when its `[sso-session …]` section is removed from the manual configuration. Once connected, the provider follows the manual configuration like any provider added from an sso-session.
+The waiting row is not stored: it goes away when its `[sso-session …]` section is removed from the config file. Once connected, the provider follows the config file like any provider added from an sso-session.
 
-A provider linked to the `[sso-session …]` of the same name is not locked while the manual configuration is enabled and readable and that section can be rewritten. Saving it writes `sso_start_url`, `sso_region`, `sws_sources`, the `sws_s3_` keys and `sws_tags` back into that section and leaves every other line as it was. A change the section cannot hold is refused and nothing is saved. Otherwise, a provider with a Tags value declared in the manual configuration shows its Tags field locked, with the declared tags. `sws_tags` present but empty removes the tags set in the editor; when `sws_tags` is absent, the tags set in the editor are kept.
+While the config file is enabled (saved and not blank) and readable, it holds every IAM Identity Center provider as the `[sso-session <provider name>]` section of the same name, with the keys **Copy as INI** writes. Adding such a provider on the settings page, or saving one that has no section, appends its section and links it. A name that cannot be a section name (it contains `]`, `#` or `;`), or that an `[sso-session]` of another IAM Identity Center already has, is refused. Providers of local service and AWS projects, and a provider whose S3 object is still read with an account and role set by an earlier version, are not written to the config file. Removing a linked provider removes its `[sso-session]` section, and the confirmation says so; `[profile]` sections that name it in `sso_session` are left as they are. The assistant's **Adopt** writes provider changes the same way.
+
+Removing a provider's `[sso-session]` section from the text and activating it keeps the provider on the settings page, no longer linked; the page says how many providers this unlinked. Saving the provider adds its section back.
+
+A provider linked to the `[sso-session …]` of the same name is not locked while the config file is enabled and readable and that section can be rewritten. Saving it writes `sso_start_url`, `sso_region`, `sws_sources`, the `sws_s3_` keys and `sws_tags` back into that section and leaves every other line as it was. A change the section cannot hold is refused and nothing is saved. Otherwise, a provider with a Tags value declared in the config file shows its Tags field locked, with the declared tags. `sws_tags` present but empty removes the tags set in the editor; when `sws_tags` is absent, the tags set in the editor are kept.
 
 ```ini
 [sso-session example]
@@ -102,7 +106,7 @@ In all three cases the key is not used partly filled, nothing is fetched, and th
 
 #### Copying providers as INI
 
-**Copy as INI** in a provider's details writes that provider as an `[sso-session …]` with the keys above. The copy writes `sws_sources = s3` only for a provider that reads S3 alone, and writes `sws_tags` when the provider has tags, joined with `,`. **Copy all as INI** in the manual configuration writes providers, tag rules and settings together (see [Tags](#tags)). Paste it into the manual configuration and activate it. Tag rules and settings apply when you activate it; a new provider waits until you press **Connect**.
+**Copy as INI** in a provider's details writes that provider as an `[sso-session …]` with the keys above. The copy writes `sws_sources = s3` only for a provider that reads S3 alone, and writes `sws_tags` when the provider has tags, joined with `,`. **Copy all as INI** in the config file writes providers, tag rules and settings together (see [Tags](#tags)). Both copies are for another browser or another person: paste the text into the config file there and activate it. Tag rules and settings apply when you activate it; a new provider waits until you press **Connect**.
 
 INI cannot carry:
 
@@ -112,7 +116,7 @@ INI cannot carry:
 - a name that had to change to be a valid section name;
 - ids and the on/off state.
 
-Each omission is reported beside the copied text. Paste the text into the extension's manual configuration, not `~/.aws/config`: some tools and SDKs read `[sws-…]` sections there as profiles or warn about them.
+Each omission is reported beside the copied text. Paste the text into the extension's config file, not `~/.aws/config`: some tools and SDKs read `[sws-…]` sections there as profiles or warn about them.
 
 ### Portal session (default)
 
@@ -236,10 +240,10 @@ Rules are read from the top down, and **Up** and **Down** move them. When severa
 
 ### Sharing tag rules and settings as INI
 
-Tag rules and shareable settings are written as INI sections of the extension's manual configuration. `[sws-tag <tag>]` holds a tag rule and `[sws-settings]` holds the settings. The INI reader takes both as sections, never as profiles.
+Tag rules and shareable settings are written as INI sections of the extension's config file. `[sws-tag <tag>]` holds a tag rule and `[sws-settings]` holds the settings. The INI reader takes both as sections, never as profiles.
 
 - **Copy as INI** in the settings page's **Tags** section writes the tag rules.
-- **Copy all as INI** in the manual configuration writes the providers, the tag rules and the settings together. Only the items that differ from the defaults are written; when no setting differs, the `[sws-settings]` section is left out.
+- **Copy all as INI** in the config file writes the providers, the tag rules and the settings together. Only the items that differ from the defaults are written; when no setting differs, the `[sws-settings]` section is left out.
 
 Keys of a `[sws-tag <tag>]` section:
 
@@ -265,25 +269,25 @@ The sort order of the profile list and the effective columns are not shared.
 
 #### Keeping tag rules and settings in sync
 
-A tag rule is linked to the `[sws-tag <tag>]` section of the same tag in the manual configuration; the tag name is compared without regard to case. A setting is linked when its key is written in `[sws-settings]`. A section or key whose value cannot be read is still linked.
+A tag rule is linked to the `[sws-tag <tag>]` section of the same tag in the config file; the tag name is compared without regard to case. A setting is linked when its key is written in `[sws-settings]`. A section or key whose value cannot be read is still linked.
 
-The settings page takes the values of linked tag rules and settings from the manual configuration, without asking:
+The settings page takes the values of linked tag rules and settings from the config file, without asking:
 
-- when the manual configuration is activated;
+- when the config file is activated;
 - when the settings page opens;
-- when the manual configuration is saved on another device while the settings page is open.
+- when the config file is saved on another device while the settings page is open.
 
-When a rule or setting is first linked, the value in the manual configuration wins. A `[sws-tag …]` section for a tag that has no rule adds one at the end of the list, up to 32 rules; the page says how many were not added. The order of the tag rules is not synced.
+When a rule or setting is first linked, the value in the config file wins. A `[sws-tag …]` section for a tag that has no rule adds one at the end of the list, up to 32 rules; the page says how many were not added. The order of the tag rules is not synced.
 
-Changing a linked tag rule or setting on the settings page rewrites only its lines in that section of the manual configuration; every other line and comment stays as it was. Remembering the same-account choice in the popup does the same. Deleting a linked tag rule also removes its `[sws-tag …]` section. A change the section cannot hold is refused: nothing is saved, and the page says why. If the setting is saved but the manual configuration cannot be updated, the page says so.
+While the config file is enabled and readable, it holds every tag rule and every setting that differs from its default. Adding or changing a tag rule on the settings page writes its `[sws-tag …]` section, appended when missing; deleting a rule removes its section. Changing a setting away from its default writes its key into `[sws-settings]`, adding the section when missing; setting it back to its default removes the line. Only those lines change; every other line and comment stays as it was. Remembering the same-account choice in the popup and the assistant's **Adopt** are written the same way. A change the text cannot hold, for example a section written twice, is refused: nothing is saved, and the page says why. If the change is saved but the config file cannot be updated, the page says so.
 
-Nothing is ever added to the manual configuration: tag rules and settings it does not have stay on the settings page only. To add them, use **Copy as INI** or **Copy all as INI** and paste the text. Removing a section or key from the manual configuration keeps the tag rule or setting, no longer linked.
+The first time the settings page opens with an enabled, readable config file, the providers, tag rules and non-default settings it does not hold yet are added to it once, and the page says how many. Removing a section or key from the config file keeps the tag rule or setting on the settings page, no longer linked; it is written to the file again the next time it is changed on the settings page, not before.
 
-A section or key that cannot be read is listed under the manual configuration, and the other sections and keys still apply. Each panel of the settings page says which of its items are linked.
+A section or key that cannot be read is listed under the config file, and the other sections and keys still apply.
 
-Without an enabled, readable manual configuration (nothing saved, blank, or not readable), nothing is synced.
+When the config file is disabled (nothing saved, or blank) or cannot be read, nothing is read from it or written to it.
 
-This text belongs in the manual configuration of this extension. In `~/.aws/config`, some tools and SDKs take the `[sws-…]` sections for profiles, or warn or fail on them. Among them are AWS Extend Switch Roles and the AWS SDK for Java.
+This text belongs in the config file of this extension. In `~/.aws/config`, some tools and SDKs take the `[sws-…]` sections for profiles, or warn or fail on them. Among them are AWS Extend Switch Roles and the AWS SDK for Java.
 
 ```ini
 [sws-tag production]
@@ -362,8 +366,8 @@ The settings page can hand the configuration to an AI. There are two ways:
 
 The switch **Include the actual input values** decides what reaches the AI. For the agent, the switch is read each time the page answers a command, so turning it off keeps values out of every later answer.
 
-- Off: the kinds and counts of the sources, the shape and counts of the manual configuration and of the effective configuration, the names of well-known keys (AWS configuration keys and this extension's own keys), the current script as written, and the extension's settings in full except the tag rules. The tag rules are sent only as counts: how many rules there are, how many list always and how many only when searching, how many have a color and how many have a sort weight. Other keys are sent only as a count, without their names. Profile names and values are not sent. Tag names written in the script, for example in `arw.tag(...)`, are sent with the script.
-- On: the actual values as well, including account IDs, role names, start URLs, profile names and the text of the manual configuration.
+- Off: the kinds and counts of the sources, the shape and counts of the config file and of the effective configuration, the names of well-known keys (AWS configuration keys and this extension's own keys), the current script as written, and the extension's settings in full except the tag rules. The tag rules are sent only as counts: how many rules there are, how many list always and how many only when searching, how many have a color and how many have a sort weight. Other keys are sent only as a count, without their names. Profile names and values are not sent. Tag names written in the script, for example in `arw.tag(...)`, are sent with the script.
+- On: the actual values as well, including account IDs, role names, start URLs, profile names and the text of the config file.
 
 A change to the tag rules replaces every rule, so an AI that has only the counts is told to ask you for the current rules before it changes them.
 
@@ -373,7 +377,7 @@ Everything that is sent, a pasted message or an answer to the agent, reaches the
 
 **Let the AI adopt** is off by default. It applies to the current connection only: it turns off again when the connection ends or is lost, or when the settings page is reloaded, and it is never saved. While it is on, the AI can adopt its own proposals for:
 
-- the manual configuration,
+- the config file,
 - the settings,
 - the script,
 - an existing provider's name, whether it is enabled, and the identity it fetches with.
@@ -446,7 +450,7 @@ What it handles, all to provide the features described above:
 
 - **AWS sign-in state.** It uses the browser's AWS Console and access portal sessions to switch roles, list sessions and sign in. It does not read cookies. With the OIDC method it keeps an access token that lasts about an hour, in session memory only. It keeps no role credentials and no long-lived secret.
 - **AWS Console pages and tabs.** The content scripts read the account, role and session list shown on AWS Console and sign-in pages. The `tabs` permission is used to find AWS Console tabs and open sessions in them.
-- **Your configuration.** Profiles, providers, the script, tags and settings are stored by Chrome on this device (`chrome.storage.local`). If you turn on syncing on the settings page, the manual configuration, the script, the provider settings and the UI settings are stored in Chrome sync, which belongs to your Google account. Sign-in state, sessions and diagnostics are never synced.
+- **Your configuration.** Profiles, providers, the script, tags and settings are stored by Chrome on this device (`chrome.storage.local`). If you turn on syncing on the settings page, the config file, the script, the provider settings and the UI settings are stored in Chrome sync, which belongs to your Google account. Sign-in state, sessions and diagnostics are never synced.
 - **Where data is sent.** Only to AWS (the hosts listed under [Network access and permissions](#network-access-and-permissions)), to the S3 bucket or local service you configure, and to `127.0.0.1` on your machine.
 - **AI features.** Data reaches an AI service only when you use **Copy message** and paste it yourself, or run **Ask an AI agent** with an agent you choose. What is included is described under [What is sent](#what-is-sent).
 

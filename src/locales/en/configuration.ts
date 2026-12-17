@@ -17,10 +17,10 @@ export const configurationCopyEn = {
     "1440": "24 hours",
   },
   effectiveIntro:
-    "The profiles in use now: every enabled provider and the manual configuration, run through the script. A profile that is not listed here is not used.",
+    "The profiles in use now: every enabled provider and the config file, run through the script. A profile that is not listed here is not used.",
   effectiveRefresh: "Refresh",
   effectiveEmpty:
-    "No configuration is active yet. Fetch from a provider, or activate the manual configuration.",
+    "No configuration is active yet. Fetch from a provider, or activate the config file.",
   effectiveRevision: (revision: string) => `Configuration revision ${revision}`,
   effectiveSummary: (usable: string, total: string) =>
     `${usable} switchable of ${total} profiles`,
@@ -44,7 +44,7 @@ export const configurationCopyEn = {
   columnUses: "Uses",
   columnUsesHelp: "Number of switches made from the popup on this device",
   columnUsable: "Usable",
-  effectiveOriginManual: "Manual configuration",
+  effectiveOriginManual: "Config file",
   effectiveOriginDerived: "Produced by the script",
   effectiveOriginMultiple: (names: string) => `Several providers: ${names}`,
   effectiveOriginUnknown: (id: string) => `Unknown provider (${id})`,
@@ -71,9 +71,9 @@ export const configurationCopyEn = {
   effectiveDiagnosticsTitle: "Diagnostics not tied to a profile",
   effectiveFailed: "The effective configuration could not be read.",
   scriptSavedWithProvider:
-    "JavaScript that builds the switch-role profiles from what is fetched and from the manual configuration, and decides what the popup shows. Change colors, filtering and display names here. One script is shared by every provider. It starts as the default script.",
+    "JavaScript that builds the switch-role profiles from what is fetched and from the config file, and decides what the popup shows. Change colors, filtering and display names here. One script is shared by every provider. It starts as the default script.",
   manualHelp:
-    "Paste an INI and activate it. An AESR-format INI works as it is. This is separate from the providers and goes through the script together with every enabled provider.",
+    "Settings changed from their defaults, IAM Identity Center providers and tag rules, written as INI. Activating it updates the other panels, and changes made in them are written here. An AESR-format INI works as it is. It goes through the script together with every enabled provider.",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "Activate configuration",
@@ -100,7 +100,7 @@ export const configurationCopyEn = {
   storageIntro:
     "Choose whether to keep the settings in this browser only or sync them to your other devices with Chrome sync. This choice itself is not synced.",
   storageSynced:
-    "Synced: provider definitions, display settings, the manual configuration (INI), and the script.",
+    "Synced: provider definitions, display settings, the config file, and the script.",
   storageNotSynced:
     "Not synced: credentials (the access token, the OIDC client secret, AWS temporary credentials), diagnostics, the session list, switches in progress, automatic renewal state, the approval window position, the section last opened on the settings page, and the configuration fetched from S3 (it can be fetched again from the provider definition).",
   storageMode: "Storage location",
@@ -123,7 +123,7 @@ export const configurationCopyEn = {
   storageBudgetTotal: (used: string, budget: string, quota: string) =>
     `Total ${used} of ${budget} used (Chrome sync limit ${quota})`,
   storageItemNames: {
-    "configuration.manualIni": "Manual configuration (INI)",
+    "configuration.manualIni": "Config file",
     "configuration.script": "Script",
     "configuration.provider.settings": "Provider definitions",
     "settings.ui": "Display settings",
@@ -170,12 +170,12 @@ export const configurationCopyEn = {
   assistantEntry: "Write with AI",
   assistantTarget: (name: string) => `Request about: ${name}`,
   aiMessageHelp:
-    'Press "Ask an AI agent" to copy a request, then paste it into an AI agent; this page answers the agent while it works. The agent reads the current settings and asks you, with examples, what you want to change. Answer it there. It can check and preview manual configurations and scripts, show you its proposals, and fetch the providers again. It adopts its own proposals only while "Let the AI adopt" is on; otherwise nothing is saved or activated until you adopt it. "Copy message" copies a message with the types, the current script and the shape of your input, to paste into an AI such as Claude Code or claude.ai.',
+    'Press "Ask an AI agent" to copy a request, then paste it into an AI agent; this page answers the agent while it works. The agent reads the current settings and asks you, with examples, what you want to change. Answer it there. It can check and preview config files and scripts, show you its proposals, and fetch the providers again. It adopts its own proposals only while "Let the AI adopt" is on; otherwise nothing is saved or activated until you adopt it. "Copy message" copies a message with the types, the current script and the shape of your input, to paste into an AI such as Claude Code or claude.ai.',
   aiMessageIncludeValues: "Include the actual input values",
   aiMessageValuesOff:
-    "The message includes only the kinds and counts of the sources, and the shape and counts of the manual and effective configuration. Key names are included only for well-known keys (AWS configuration keys and this extension's keys); other keys are only counted. Profile names, values, preview failure details and diagnostic messages are left out, and the same applies to the preview results and context the agent receives. The current script is included as written. The message and what the agent receives go to the external service you paste them into.",
+    "The message includes only the kinds and counts of the sources, and the shape and counts of the config file and the effective configuration. Key names are included only for well-known keys (AWS configuration keys and this extension's keys); other keys are only counted. Profile names, values, preview failure details and diagnostic messages are left out, and the same applies to the preview results and context the agent receives. The current script is included as written. The message and what the agent receives go to the external service you paste them into.",
   aiMessageValuesOn:
-    "Actual values, such as account IDs, role names, start URLs, profile names and the text of the manual configuration, are included in the message and in what the agent receives. Both go to the external service you paste them into.",
+    "Actual values, such as account IDs, role names, start URLs, profile names and the text of the config file, are included in the message and in what the agent receives. Both go to the external service you paste them into.",
   aiMessageCopy: "Copy message",
   aiMessageCopied: "Message copied.",
   aiMessageCopyFailed: "Could not copy the message.",
@@ -206,9 +206,9 @@ export const configurationCopyEn = {
   aiAgentCopyFailed: "Could not copy the request, so no agent is waiting.",
   aiAgentPendingTitle: "A proposal from the AI (not adopted yet)",
   aiAgentPendingNote:
-    'Adopting activates the manual configuration and saves the settings, providers and script, with the same checks as saving them yourself. Adopting providers may ask for permission to access their sources. "Adopt all" adopts them in this order: manual configuration, settings, providers, script.',
+    'Adopting activates the config file and saves the settings, providers and script, with the same checks as saving them yourself. Adopting providers may ask for permission to access their sources. "Adopt all" adopts them in this order: config file, settings, providers, script.',
   aiProposalItems: {
-    manualIni: "Manual configuration",
+    manualIni: "Config file",
     settings: "Settings",
     providers: "Providers",
     script: "Script",
@@ -233,7 +233,7 @@ export const configurationCopyEn = {
   aiEffectiveNone: "No profiles are added, removed or changed.",
   aiEffectiveUnavailable: "Could not work out the changes.",
   aiAdoptItem: {
-    manualIni: "Adopt the manual configuration",
+    manualIni: "Adopt the config file",
     settings: "Adopt the settings",
     providers: "Adopt the providers",
     script: "Adopt the script",
@@ -244,7 +244,7 @@ export const configurationCopyEn = {
   aiAdoptFailed: (item: string, reason: string) =>
     `${item} was not adopted: ${reason}`,
   aiAdoptSkipped: (item: string) =>
-    `${item} was not adopted because the manual configuration could not be adopted.`,
+    `${item} was not adopted because the config file could not be adopted.`,
   aiAgentDiscard: "Discard",
   aiSignInRequest: (name: string) =>
     `The AI is waiting for you to sign in to "${name}" so it can fetch it again.`,

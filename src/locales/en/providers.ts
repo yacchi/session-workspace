@@ -30,7 +30,7 @@ export const providersCopyEn = {
     "not-connected": "Not connected",
   },
   providersIntro:
-    "Providers fetch the configuration for the script. Each enabled provider is passed to the script as a source. The manual configuration is not a provider and has its own menu entry.",
+    "Providers fetch the configuration for the script. Each enabled provider is passed to the script as a source. The config file is not a provider and has its own menu entry.",
   providersEmpty: "No providers configured yet.",
   providersUnreadable:
     "The provider list could not be read. Nothing has been deleted.",
@@ -40,6 +40,8 @@ export const providersCopyEn = {
   providerRemoveTitle: "Remove provider",
   providerRemoveConfirm: (name: string) =>
     `Remove the provider "${name}"? Its sign-in and fetched data are removed too.`,
+  providerRemoveSession: (session: string) =>
+    `Its [sso-session ${session}] section in the config file is removed too.`,
   rowDetails: "Details",
   rowEnable: "Turn on",
   rowRunning: "In progress",
@@ -137,16 +139,16 @@ export const providersCopyEn = {
     startUrl: string,
     region: string,
   ) =>
-    `[sso-session ${sessionName}] in the manual configuration. Connects to ${startUrl} (${region}). Change it there.`,
+    `[sso-session ${sessionName}] in the config file. Connects to ${startUrl} (${region}). Change it there.`,
   identityCenterSessionHelp:
-    "Choose from the [sso-session …] sections in the manual configuration. Sessions whose IAM Identity Center is already added are not listed.",
+    "Choose from the [sso-session …] sections in the config file. Sessions whose IAM Identity Center is already added are not listed.",
   identityCenterMethod: "Connection method",
   identityCenterMethodHelp:
     "Portal session uses your browser's AWS access portal sign-in; the extension stores no token. OIDC also uses your browser's IAM Identity Center sign-in and stores only the client registration and a one-hour access token, with no refresh token. After the token expires, your next action opens the approval window again, and it closes by itself while you are still signed in. If the portal API stops working, you can switch to OIDC temporarily.",
   identityCenterMethodPortal: "Portal session (default)",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
-    "This start URL is in the awsapps.com form, so only OIDC is available. To use the portal session, change sso_start_url in the manual configuration to the app.aws form (https://ssoins-….portal.<region>.app.aws). You can find that URL in sso_start_url in ~/.aws/config or in the IAM Identity Center console settings.",
+    "This start URL is in the awsapps.com form, so only OIDC is available. To use the portal session, change sso_start_url in the config file to the app.aws form (https://ssoins-….portal.<region>.app.aws). You can find that URL in sso_start_url in ~/.aws/config or in the IAM Identity Center console settings.",
   identityCenterPortalUnavailable:
     "The portal session needs a start URL in the app.aws form (https://ssoins-….portal.<region>.app.aws).",
   portalAwaitingSignIn:
@@ -158,16 +160,18 @@ export const providersCopyEn = {
   portalSwitchedToOidc:
     'Switched to OIDC. Sign in with Connect. To go back to the portal session, change "Connection method" in "Edit settings".',
   identityCenterNoSession:
-    "No sso-session is left to add. Add an [sso-session …] section to the manual configuration and activate it first.",
+    "No sso-session is left to add. Add an [sso-session …] section to the config file and activate it first.",
   fetchAssignmentLegacy: (accountId: string, roleName: string) =>
     `An older setting uses account ${accountId} and role ${roleName} directly. Choosing a profile replaces it.`,
   providersRefreshed: (updated: string) =>
-    `Updated ${updated} provider(s) from the manual configuration.`,
+    `Updated ${updated} provider(s) from the config file.`,
   providersOrphaned: (orphaned: string) =>
-    `${orphaned} provider(s) use an sso-session that is no longer in the manual configuration. Nothing was deleted. Add the session back or remove the provider.`,
+    `${orphaned} provider(s) use an sso-session that is no longer in the config file. Nothing was deleted. Add the session back or remove the provider.`,
+  providersUnlinked: (unlinked: string) =>
+    `${unlinked} provider(s) no longer have an [sso-session] in the config file. They are kept, and saving one adds it back.`,
   fetchProfile: "Profile to read as",
   fetchProfileHelp:
-    "The name of a [profile …] in the manual configuration. The profile can use a role that is not a permission set. Required when reading from S3. While it is empty, a provider whose account and role were set by an earlier version keeps using them.",
+    "The name of a [profile …] in the config file. The profile can use a role that is not a permission set. Required when reading from S3. While it is empty, a provider whose account and role were set by an earlier version keeps using them.",
   roleNameHelp:
     "IAM Identity Center permission set name. It needs read access to the object.",
   signedInAs: "Signed in as",
@@ -177,11 +181,11 @@ export const providersCopyEn = {
   copyAsIni: "Copy as INI",
   copyAllAsIni: "Copy all as INI",
   iniCopied:
-    "Copied as INI. Paste it into the manual configuration and activate it. Tag rules and settings apply when you activate it; a new provider waits until you press Connect.",
+    "Copied as INI. Paste it into the config file and activate it. Tag rules and settings apply when you activate it; a new provider waits until you press Connect.",
   iniCopyFailed: "Could not write to the clipboard.",
   iniNothingToCopy: "Nothing here can be written as INI.",
   iniPasteCaution:
-    "Paste this into the manual configuration of this extension, not into ~/.aws/config. There, tools such as AWS Extend Switch Roles and the AWS SDK for Java may read its [sws-…] sections as profiles, or warn or fail.",
+    "Paste this into the config file of this extension, not into ~/.aws/config. There, tools such as AWS Extend Switch Roles and the AWS SDK for Java may read its [sws-…] sections as profiles, or warn or fail.",
   iniOmissions: {
     "not-identity-center": ({ provider }: IniOmissionNames) =>
       `${provider}: only IAM Identity Center providers can be written as INI, so it was left out.`,
@@ -217,42 +221,40 @@ export const providersCopyEn = {
   iniTagsOverflow: (session: string, max: number) =>
     `[sso-session ${session}]: sws_tags has more than ${max} tags. The rest are ignored.`,
   iniS3Declared: (session: string) =>
-    `Set by [sso-session ${session}] in the manual configuration. Change it there.`,
+    `Set by [sso-session ${session}] in the config file. Change it there.`,
   iniWriteBack: (session: string) =>
-    `Linked to [sso-session ${session}] in the manual configuration. Saving also updates it there.`,
+    `Linked to [sso-session ${session}] in the config file. Saving also updates it there.`,
   iniWriteBackRefused: (session: string) =>
-    `This change cannot be written to [sso-session ${session}] in the manual configuration, so nothing was saved.`,
+    `This change cannot be written to [sso-session ${session}] in the config file, so nothing was saved.`,
   iniWriteBackFailed: (session: string) =>
-    `The provider was saved, but [sso-session ${session}] in the manual configuration could not be updated.`,
+    `The change was saved, but [sso-session ${session}] in the config file could not be updated.`,
   iniSessionNameTaken: (name: string) =>
-    `The manual configuration already has [sso-session ${name}]. Choose another name.`,
+    `The config file already has [sso-session ${name}]. Choose another name.`,
   iniSessionNameUnusable:
-    "This name cannot be used for an [sso-session] in the manual configuration. Do not use ], # or ;.",
+    "This name cannot be used for an [sso-session] in the config file. Do not use ], # or ;.",
   iniNoticeOtherIdentityCenter: (session: string) =>
-    `The manual configuration has [sso-session ${session}] for a different IAM Identity Center, so it is not linked to this provider.`,
+    `The config file has [sso-session ${session}] for a different IAM Identity Center, so it is not linked to this provider.`,
   iniNoticeNameDiffers: (session: string) =>
-    `[sso-session ${session}] in the manual configuration is for this IAM Identity Center, but it is not used because its name is different.`,
+    `[sso-session ${session}] in the config file is for this IAM Identity Center, but it is not used because its name is different.`,
   pendingState: "Waiting to connect",
   pendingFromManual: (session: string) =>
-    `From [sso-session ${session}] in the manual configuration.`,
+    `From [sso-session ${session}] in the config file.`,
   pendingHelp:
     "Connect asks for access to its IAM Identity Center and S3 bucket, then signs in. Nothing is saved or fetched until you allow it.",
   pendingHelpIdentityCenter:
     "Connect asks for access to its IAM Identity Center, then signs in. Nothing is saved or fetched until you allow it.",
-  iniSettingsLinked: (items: string) =>
-    `Linked to [sws-settings] in the manual configuration: ${items}. Changing them here also updates the manual configuration.`,
-  iniTagRulesLinked: (tags: string) =>
-    `Linked to [sws-tag] sections in the manual configuration: ${tags}. Changing or deleting these rules here also updates the manual configuration.`,
   iniSettingsWriteBackRefused: (section: string) =>
-    `This change cannot be written to [${section}] in the manual configuration, so nothing was saved.`,
+    `This change cannot be written to [${section}] in the config file, so nothing was saved.`,
   iniSettingsWriteBackFailed: (section: string) =>
-    `The change was saved, but [${section}] in the manual configuration could not be updated.`,
+    `The change was saved, but [${section}] in the config file could not be updated.`,
   iniSettingsUpdated: (count: number) =>
-    `Updated ${count} tag rule(s) or setting(s) from the manual configuration.`,
+    `Updated ${count} tag rule(s) or setting(s) from the config file.`,
   iniTagRulesFull: (count: number, max: number) =>
-    `${count} tag rule(s) in the manual configuration were not added because there are already ${max} rules.`,
+    `${count} tag rule(s) in the config file were not added because there are already ${max} rules.`,
   iniSettingsProblem: (where: string) =>
-    `${where} in the manual configuration is not used because this name or value is not recognized.`,
+    `${where} in the config file is not used because this name or value is not recognized.`,
+  configFileFilled: (count: number) =>
+    `Added ${count} provider(s), tag rule(s) or setting(s) to the config file.`,
   sessionRemaining: "Session remaining",
   lastFetch: "Last Fetch",
   lastFetchNever: "Never fetched.",
@@ -277,10 +279,10 @@ export const providersCopyEn = {
   loopbackHelp: "For example http://127.0.0.1:8765/config",
   optionsTitle: "Session Workspace settings",
   optionsIntro:
-    "Manage providers, the manual configuration and the diagnostics log here. The popup shows only connection state and actions.",
+    "Manage providers, the config file and the diagnostics log here. The popup shows only connection state and actions.",
   sectionProvider: "Providers",
   sectionIdentityCenter: "IAM Identity Center",
-  sectionManual: "Manual configuration",
+  sectionManual: "Config file",
   manualFieldLabel: "INI",
   sectionScript: "Script",
   sectionAssistant: "Set up with AI",

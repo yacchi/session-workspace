@@ -20,10 +20,10 @@ export const configurationCopyFr: ConfigurationCopy = {
     "1440": "24 heures",
   },
   effectiveIntro:
-    "Les profils utilisés actuellement : chaque Provider activé et la configuration manuelle, passés par le script. Un profil absent de cette liste n'est pas utilisé.",
+    "Les profils utilisés actuellement : chaque Provider activé et le fichier de configuration, passés par le script. Un profil absent de cette liste n'est pas utilisé.",
   effectiveRefresh: "Actualiser",
   effectiveEmpty:
-    "Aucune configuration n'est encore active. Récupérez la configuration depuis un Provider, ou activez la configuration manuelle.",
+    "Aucune configuration n'est encore active. Récupérez la configuration depuis un Provider, ou activez le fichier de configuration.",
   effectiveRevision: (revision: string) =>
     `Révision de la configuration ${revision}`,
   effectiveSummary: (usable: string, total: string) =>
@@ -49,7 +49,7 @@ export const configurationCopyFr: ConfigurationCopy = {
   columnUsesHelp:
     "Nombre de changements de rôle effectués depuis le pop-up sur cet appareil",
   columnUsable: "Utilisable",
-  effectiveOriginManual: "Configuration manuelle",
+  effectiveOriginManual: "Fichier de configuration",
   effectiveOriginDerived: "Produit par le script",
   effectiveOriginMultiple: (names: string) => `Plusieurs Providers : ${names}`,
   effectiveOriginUnknown: (id: string) => `Provider inconnu (${id})`,
@@ -76,9 +76,9 @@ export const configurationCopyFr: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "Diagnostics non liés à un profil",
   effectiveFailed: "La configuration effective n'a pas pu être lue.",
   scriptSavedWithProvider:
-    "JavaScript qui construit les profils de changement de rôle à partir de ce qui est récupéré et de la configuration manuelle, et qui décide de ce qu'affiche le pop-up. C'est ici que se règlent les couleurs, le filtrage et les noms d'affichage. Un seul script est partagé par tous les Providers. Au départ, c'est le script par défaut.",
+    "JavaScript qui construit les profils de changement de rôle à partir de ce qui est récupéré et du fichier de configuration, et qui décide de ce qu'affiche le pop-up. C'est ici que se règlent les couleurs, le filtrage et les noms d'affichage. Un seul script est partagé par tous les Providers. Au départ, c'est le script par défaut.",
   manualHelp:
-    "Collez un INI puis activez-le. Un INI au format AESR fonctionne tel quel. Cette configuration est indépendante des Providers et passe par le script avec tous les Providers activés.",
+    "Paramètres modifiés par rapport aux valeurs par défaut, Providers IAM Identity Center et règles de tags, écrits en INI. L'activer met à jour les autres sections, et les modifications faites dans celles-ci y sont écrites. Un INI au format AESR fonctionne tel quel. Il passe par le script avec tous les Providers activés.",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "Activer la configuration",
@@ -109,7 +109,7 @@ export const configurationCopyFr: ConfigurationCopy = {
   storageIntro:
     "Choisissez de garder les paramètres dans ce navigateur uniquement ou de les synchroniser avec vos autres appareils via Chrome sync. Ce choix lui-même n'est pas synchronisé.",
   storageSynced:
-    "Synchronisé : définitions des Providers, paramètres d'affichage, configuration manuelle (INI) et script.",
+    "Synchronisé : définitions des Providers, paramètres d'affichage, fichier de configuration et script.",
   storageNotSynced:
     "Non synchronisé : les identifiants (le jeton d'accès, le secret client OIDC, les identifiants temporaires AWS), les diagnostics, la liste des sessions, les changements de rôle en cours, l'état du renouvellement automatique, la position de la fenêtre d'approbation, la dernière section ouverte de la page des paramètres, et la configuration récupérée depuis S3 (elle peut être récupérée à nouveau depuis la définition du Provider).",
   storageMode: "Emplacement de stockage",
@@ -132,7 +132,7 @@ export const configurationCopyFr: ConfigurationCopy = {
   storageBudgetTotal: (used: string, budget: string, quota: string) =>
     `Total : ${used} sur ${budget} utilisés (limite de Chrome sync : ${quota})`,
   storageItemNames: {
-    "configuration.manualIni": "Configuration manuelle (INI)",
+    "configuration.manualIni": "Fichier de configuration",
     "configuration.script": "Script",
     "configuration.provider.settings": "Définitions des Providers",
     "settings.ui": "Paramètres d'affichage",
@@ -182,12 +182,12 @@ export const configurationCopyFr: ConfigurationCopy = {
   assistantEntry: "Rédiger avec l'IA",
   assistantTarget: (name: string) => `Demande concernant : ${name}`,
   aiMessageHelp:
-    "Cliquez sur « Demander à un agent IA » pour copier une demande, puis collez-la dans un agent IA ; cette page répond à l'agent pendant qu'il travaille. L'agent lit les paramètres actuels et vous demande, avec des exemples, ce que vous voulez changer. Répondez-lui là-bas. Il peut vérifier des configurations manuelles et des scripts et en afficher un aperçu, vous montrer ses propositions et récupérer à nouveau les Providers. Il n'adopte ses propres propositions que si « Laisser l'IA adopter » est activé ; sinon, rien n'est enregistré ni activé tant que vous ne l'adoptez pas. « Copier le message » copie un message contenant les types, le script actuel et la forme de vos entrées, à coller dans une IA comme Claude Code ou claude.ai.",
+    "Cliquez sur « Demander à un agent IA » pour copier une demande, puis collez-la dans un agent IA ; cette page répond à l'agent pendant qu'il travaille. L'agent lit les paramètres actuels et vous demande, avec des exemples, ce que vous voulez changer. Répondez-lui là-bas. Il peut vérifier des fichiers de configuration et des scripts et en afficher un aperçu, vous montrer ses propositions et récupérer à nouveau les Providers. Il n'adopte ses propres propositions que si « Laisser l'IA adopter » est activé ; sinon, rien n'est enregistré ni activé tant que vous ne l'adoptez pas. « Copier le message » copie un message contenant les types, le script actuel et la forme de vos entrées, à coller dans une IA comme Claude Code ou claude.ai.",
   aiMessageIncludeValues: "Inclure les valeurs réelles des données d'entrée",
   aiMessageValuesOff:
-    "Le message ne contient que les types et le nombre des sources, ainsi que la forme et le nombre d'éléments de la configuration manuelle et de la configuration effective. Les noms de clés ne sont inclus que pour les clés connues (les clés de configuration AWS et celles de cette extension) ; les autres clés sont seulement comptées. Les noms de profils, les valeurs, le détail des échecs d'aperçu et les messages de diagnostic ne sont pas inclus, et il en va de même pour les résultats d'aperçu et le contexte que reçoit l'agent. Le script actuel est inclus tel qu'il est écrit. Le message et ce que reçoit l'agent sont envoyés au service externe dans lequel vous les collez.",
+    "Le message ne contient que les types et le nombre des sources, ainsi que la forme et le nombre d'éléments du fichier de configuration et de la configuration effective. Les noms de clés ne sont inclus que pour les clés connues (les clés de configuration AWS et celles de cette extension) ; les autres clés sont seulement comptées. Les noms de profils, les valeurs, le détail des échecs d'aperçu et les messages de diagnostic ne sont pas inclus, et il en va de même pour les résultats d'aperçu et le contexte que reçoit l'agent. Le script actuel est inclus tel qu'il est écrit. Le message et ce que reçoit l'agent sont envoyés au service externe dans lequel vous les collez.",
   aiMessageValuesOn:
-    "Les valeurs réelles, comme les ID de compte, les noms de rôle, les URL de démarrage, les noms de profils et le texte de la configuration manuelle, sont incluses dans le message et dans ce que reçoit l'agent. Les deux sont envoyés au service externe dans lequel vous les collez.",
+    "Les valeurs réelles, comme les ID de compte, les noms de rôle, les URL de démarrage, les noms de profils et le texte du fichier de configuration, sont incluses dans le message et dans ce que reçoit l'agent. Les deux sont envoyés au service externe dans lequel vous les collez.",
   aiMessageCopy: "Copier le message",
   aiMessageCopied: "Message copié.",
   aiMessageCopyFailed: "Impossible de copier le message.",
@@ -219,9 +219,9 @@ export const configurationCopyFr: ConfigurationCopy = {
     "La demande n'a pas pu être copiée ; aucun agent n'est en attente.",
   aiAgentPendingTitle: "Proposition de l'IA (pas encore adoptée)",
   aiAgentPendingNote:
-    "L'adoption active la configuration manuelle et enregistre les paramètres, les Providers et le script, avec les mêmes vérifications que lorsque vous les enregistrez vous-même. Adopter des Providers peut demander l'autorisation d'accéder à leurs sources. « Tout adopter » les adopte dans cet ordre : configuration manuelle, paramètres, Providers, script.",
+    "L'adoption active le fichier de configuration et enregistre les paramètres, les Providers et le script, avec les mêmes vérifications que lorsque vous les enregistrez vous-même. Adopter des Providers peut demander l'autorisation d'accéder à leurs sources. « Tout adopter » les adopte dans cet ordre : fichier de configuration, paramètres, Providers, script.",
   aiProposalItems: {
-    manualIni: "Configuration manuelle",
+    manualIni: "Fichier de configuration",
     settings: "Paramètres",
     providers: "Providers",
     script: "Script",
@@ -247,7 +247,7 @@ export const configurationCopyFr: ConfigurationCopy = {
   aiEffectiveNone: "Aucun profil n'est ajouté, supprimé ou modifié.",
   aiEffectiveUnavailable: "Impossible de calculer les modifications.",
   aiAdoptItem: {
-    manualIni: "Adopter la configuration manuelle",
+    manualIni: "Adopter le fichier de configuration",
     settings: "Adopter les paramètres",
     providers: "Adopter les Providers",
     script: "Adopter le script",
@@ -258,7 +258,7 @@ export const configurationCopyFr: ConfigurationCopy = {
   aiAdoptFailed: (item: string, reason: string) =>
     `Échec de l'adoption pour ${item} : ${reason}`,
   aiAdoptSkipped: (item: string) =>
-    `${item} n'a pas été adopté, car la configuration manuelle n'a pas pu être adoptée.`,
+    `${item} n'a pas été adopté, car le fichier de configuration n'a pas pu être adopté.`,
   aiAgentDiscard: "Abandonner",
   aiSignInRequest: (name: string) =>
     `L'IA attend que vous vous connectiez à « ${name} » pour le récupérer à nouveau.`,

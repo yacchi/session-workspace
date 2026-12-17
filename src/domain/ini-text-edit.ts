@@ -299,3 +299,15 @@ export const removeIniSection = (
 
   return { ok: true, text: textOf(raw, rowsOf(raw, lines), removed) };
 };
+
+export const appendIniSections = (raw: string, sections: string): string => {
+  const bom = raw.startsWith("﻿") ? "﻿" : "";
+  const nl = raw.includes("\r\n") ? "\r\n" : "\n";
+  const converted = sections.replace(/\n/g, nl);
+  if (raw.trim() === "") return bom + converted;
+
+  let head = raw;
+  if (!head.endsWith("\n")) head += nl;
+  if ((head.slice(0, -1).split("\n").pop() ?? "").trim() !== "") head += nl;
+  return head + converted;
+};

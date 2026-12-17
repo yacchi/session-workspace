@@ -368,7 +368,7 @@ describe("The agent controls in the AI message panel", () => {
     expect(adopted.map(([item]) => item)).toEqual(["manualIni", "script"]);
     expect(find("assistant-pending").hidden).toBe(true);
     expect(find("assistant-status").textContent).toBe(
-      "Manual configuration adopted. Script adopted.",
+      "Config file adopted. Script adopted.",
     );
   });
 
@@ -389,7 +389,7 @@ describe("The agent controls in the AI message panel", () => {
     expect(adopted).toEqual([["manualIni", "[profile m]\n"]]);
     expect(find("assistant-pending").hidden).toBe(false);
     expect(find("assistant-adopt-status").textContent).toBe(
-      "Manual configuration was not adopted: NO_USABLE_PROFILE: none Script was not adopted because the manual configuration could not be adopted.",
+      "Config file was not adopted: NO_USABLE_PROFILE: none Script was not adopted because the config file could not be adopted.",
     );
     expect(find("assistant-adopt-status").getAttribute("role")).toBe("alert");
   });

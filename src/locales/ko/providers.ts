@@ -27,7 +27,7 @@ export const providersCopyKo: ProvidersCopy = {
     "not-connected": "연결되지 않음",
   },
   providersIntro:
-    "Provider는 스크립트에 쓸 설정을 가져옵니다. 활성화된 Provider는 각각 데이터 소스로 스크립트에 전달됩니다. 수동 설정은 Provider가 아니며 메뉴에 별도 항목이 있습니다.",
+    "Provider는 스크립트에 쓸 설정을 가져옵니다. 활성화된 Provider는 각각 데이터 소스로 스크립트에 전달됩니다. 구성 파일은 Provider가 아니며 메뉴에 별도 항목이 있습니다.",
   providersEmpty: "아직 설정된 Provider가 없습니다.",
   providersUnreadable:
     "Provider 목록을 읽을 수 없습니다. 아무것도 삭제되지 않았습니다.",
@@ -37,6 +37,8 @@ export const providersCopyKo: ProvidersCopy = {
   providerRemoveTitle: "Provider 제거",
   providerRemoveConfirm: (name: string) =>
     `‘${name}’ Provider를 제거할까요? 로그인 정보와 가져온 데이터도 함께 제거됩니다.`,
+  providerRemoveSession: (session: string) =>
+    `구성 파일의 [sso-session ${session}] 섹션도 함께 삭제됩니다.`,
   rowDetails: "세부 정보",
   rowEnable: "켜기",
   rowRunning: "진행 중",
@@ -134,16 +136,16 @@ export const providersCopyKo: ProvidersCopy = {
     startUrl: string,
     region: string,
   ) =>
-    `수동 설정의 [sso-session ${sessionName}]입니다. ${startUrl}(${region})에 연결합니다. 수동 설정에서 바꾸세요.`,
+    `구성 파일의 [sso-session ${sessionName}]입니다. ${startUrl}(${region})에 연결합니다. 구성 파일에서 바꾸세요.`,
   identityCenterSessionHelp:
-    "수동 설정의 [sso-session …] 섹션에서 고르세요. IAM Identity Center가 이미 추가된 세션은 표시되지 않습니다.",
+    "구성 파일의 [sso-session …] 섹션에서 고르세요. IAM Identity Center가 이미 추가된 세션은 표시되지 않습니다.",
   identityCenterMethod: "연결 방식",
   identityCenterMethodHelp:
     "포털 세션은 브라우저의 AWS 액세스 포털 로그인을 사용하며, 확장 프로그램은 토큰을 저장하지 않습니다. OIDC도 브라우저의 IAM Identity Center 로그인을 사용하며, 클라이언트 등록 정보와 1시간짜리 액세스 토큰만 저장하고 리프레시 토큰은 저장하지 않습니다. 토큰이 만료되면 다음 작업 때 승인 창이 다시 열리고, 로그인되어 있는 동안에는 저절로 닫힙니다. 포털 API가 동작하지 않으면 일시적으로 OIDC로 전환할 수 있습니다.",
   identityCenterMethodPortal: "포털 세션(기본값)",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
-    "이 시작 URL은 awsapps.com 형식이므로 OIDC만 사용할 수 있습니다. 포털 세션을 사용하려면 수동 설정의 sso_start_url을 app.aws 형식(https://ssoins-….portal.<리전>.app.aws)으로 바꾸세요. 이 URL은 ~/.aws/config의 sso_start_url 또는 IAM Identity Center 콘솔의 설정에서 확인할 수 있습니다.",
+    "이 시작 URL은 awsapps.com 형식이므로 OIDC만 사용할 수 있습니다. 포털 세션을 사용하려면 구성 파일의 sso_start_url을 app.aws 형식(https://ssoins-….portal.<리전>.app.aws)으로 바꾸세요. 이 URL은 ~/.aws/config의 sso_start_url 또는 IAM Identity Center 콘솔의 설정에서 확인할 수 있습니다.",
   identityCenterPortalUnavailable:
     "포털 세션에는 app.aws 형식의 시작 URL(https://ssoins-….portal.<리전>.app.aws)이 필요합니다.",
   portalAwaitingSignIn:
@@ -155,16 +157,18 @@ export const providersCopyKo: ProvidersCopy = {
   portalSwitchedToOidc:
     "OIDC로 전환했습니다. ‘연결’로 로그인하세요. 포털 세션으로 되돌리려면 ‘설정 편집’에서 ‘연결 방식’을 바꾸세요.",
   identityCenterNoSession:
-    "추가할 수 있는 sso-session이 없습니다. 수동 설정에 [sso-session …] 섹션을 추가하고 먼저 활성화하세요.",
+    "추가할 수 있는 sso-session이 없습니다. 구성 파일에 [sso-session …] 섹션을 추가하고 먼저 활성화하세요.",
   fetchAssignmentLegacy: (accountId: string, roleName: string) =>
     `이전 설정이 계정 ${accountId}, 역할 ${roleName}을(를) 직접 사용합니다. 프로필을 선택하면 대체됩니다.`,
   providersRefreshed: (updated: string) =>
-    `수동 설정에 맞춰 Provider ${updated}개를 업데이트했습니다.`,
+    `구성 파일에 맞춰 Provider ${updated}개를 업데이트했습니다.`,
   providersOrphaned: (orphaned: string) =>
-    `Provider ${orphaned}개가 수동 설정에 더 이상 없는 sso-session을 사용합니다. 아무것도 삭제하지 않았습니다. 세션을 다시 추가하거나 Provider를 제거하세요.`,
+    `Provider ${orphaned}개가 구성 파일에 더 이상 없는 sso-session을 사용합니다. 아무것도 삭제하지 않았습니다. 세션을 다시 추가하거나 Provider를 제거하세요.`,
+  providersUnlinked: (unlinked: string) =>
+    `Provider ${unlinked}개의 [sso-session]이 구성 파일에 더 이상 없습니다. Provider는 삭제하지 않고 남겨 두며, 저장하면 구성 파일에 다시 추가합니다.`,
   fetchProfile: "읽기에 사용할 프로필",
   fetchProfileHelp:
-    "수동 설정의 [profile …] 이름입니다. 이 프로필은 권한 세트가 아닌 역할을 사용할 수 있습니다. S3를 읽을 때 필요합니다. 비어 있는 동안에는 이전 버전에서 계정과 역할을 설정한 Provider가 그 값을 계속 사용합니다.",
+    "구성 파일의 [profile …] 이름입니다. 이 프로필은 권한 세트가 아닌 역할을 사용할 수 있습니다. S3를 읽을 때 필요합니다. 비어 있는 동안에는 이전 버전에서 계정과 역할을 설정한 Provider가 그 값을 계속 사용합니다.",
   roleNameHelp:
     "IAM Identity Center 권한 세트 이름입니다. 객체에 대한 읽기 권한이 필요합니다.",
   signedInAs: "로그인한 사용자",
@@ -174,11 +178,11 @@ export const providersCopyKo: ProvidersCopy = {
   copyAsIni: "INI로 복사",
   copyAllAsIni: "모두 INI로 복사",
   iniCopied:
-    "INI로 복사했습니다. 수동 설정에 붙여넣어 활성화하세요. 태그 규칙과 설정은 활성화할 때 반영되고, 새 Provider는 연결을 누를 때까지 기다립니다.",
+    "INI로 복사했습니다. 구성 파일에 붙여넣어 활성화하세요. 태그 규칙과 설정은 활성화할 때 반영되고, 새 Provider는 연결을 누를 때까지 기다립니다.",
   iniCopyFailed: "클립보드에 쓸 수 없습니다.",
   iniNothingToCopy: "INI로 쓸 수 있는 내용이 없습니다.",
   iniPasteCaution:
-    "이 확장 프로그램의 수동 설정에 붙여 넣으세요. ~/.aws/config에는 넣지 마세요. 그곳에서는 AWS Extend Switch Roles나 AWS SDK for Java 같은 도구가 [sws-…] 섹션을 프로필로 읽거나 경고 또는 오류를 낼 수 있습니다.",
+    "이 확장 프로그램의 구성 파일에 붙여 넣으세요. ~/.aws/config에는 넣지 마세요. 그곳에서는 AWS Extend Switch Roles나 AWS SDK for Java 같은 도구가 [sws-…] 섹션을 프로필로 읽거나 경고 또는 오류를 낼 수 있습니다.",
   iniOmissions: {
     "not-identity-center": ({
       provider,
@@ -238,42 +242,40 @@ export const providersCopyKo: ProvidersCopy = {
   iniTagsOverflow: (session: string, max: number) =>
     `[sso-session ${session}]: sws_tags에 태그가 ${max}개보다 많습니다. 나머지는 무시합니다.`,
   iniS3Declared: (session: string) =>
-    `수동 설정의 [sso-session ${session}]에서 지정했습니다. 변경은 거기서 하세요.`,
+    `구성 파일의 [sso-session ${session}]에서 지정했습니다. 변경은 거기서 하세요.`,
   iniWriteBack: (session: string) =>
-    `수동 설정의 [sso-session ${session}]과(와) 동기화됩니다. 저장하면 수동 설정도 업데이트합니다.`,
+    `구성 파일의 [sso-session ${session}]과(와) 동기화됩니다. 저장하면 구성 파일도 업데이트합니다.`,
   iniWriteBackRefused: (session: string) =>
-    `이 변경은 수동 설정의 [sso-session ${session}]에 쓸 수 없어 저장하지 않았습니다.`,
+    `이 변경은 구성 파일의 [sso-session ${session}]에 쓸 수 없어 저장하지 않았습니다.`,
   iniWriteBackFailed: (session: string) =>
-    `Provider는 저장했지만 수동 설정의 [sso-session ${session}]을(를) 업데이트하지 못했습니다.`,
+    `변경 내용은 저장했지만 구성 파일의 [sso-session ${session}]을(를) 업데이트하지 못했습니다.`,
   iniSessionNameTaken: (name: string) =>
-    `수동 설정에 이미 [sso-session ${name}]이(가) 있습니다. 다른 이름을 선택하세요.`,
+    `구성 파일에 이미 [sso-session ${name}]이(가) 있습니다. 다른 이름을 선택하세요.`,
   iniSessionNameUnusable:
-    "이 이름은 수동 설정의 [sso-session]에 사용할 수 없습니다. ], #, ; 문자를 넣지 마세요.",
+    "이 이름은 구성 파일의 [sso-session]에 사용할 수 없습니다. ], #, ; 문자를 넣지 마세요.",
   iniNoticeOtherIdentityCenter: (session: string) =>
-    `수동 설정의 [sso-session ${session}]은(는) 다른 IAM Identity Center를 가리키므로 이 Provider와 동기화하지 않습니다.`,
+    `구성 파일의 [sso-session ${session}]은(는) 다른 IAM Identity Center를 가리키므로 이 Provider와 동기화하지 않습니다.`,
   iniNoticeNameDiffers: (session: string) =>
-    `수동 설정의 [sso-session ${session}]은(는) 이 IAM Identity Center를 가리키지만 이름이 달라 사용하지 않습니다.`,
+    `구성 파일의 [sso-session ${session}]은(는) 이 IAM Identity Center를 가리키지만 이름이 달라 사용하지 않습니다.`,
   pendingState: "연결 대기 중",
   pendingFromManual: (session: string) =>
-    `수동 설정의 [sso-session ${session}]에서 가져왔습니다.`,
+    `구성 파일의 [sso-session ${session}]에서 가져왔습니다.`,
   pendingHelp:
     "연결하면 IAM Identity Center와 S3 버킷에 대한 접근 권한을 요청한 뒤 로그인합니다. 허용하기 전에는 아무것도 저장하거나 가져오지 않습니다.",
   pendingHelpIdentityCenter:
     "연결하면 IAM Identity Center에 대한 접근 권한을 요청한 뒤 로그인합니다. 허용하기 전에는 아무것도 저장하거나 가져오지 않습니다.",
-  iniSettingsLinked: (items: string) =>
-    `수동 설정의 [sws-settings]과(와) 동기화됩니다: ${items}. 여기서 변경하면 수동 설정도 업데이트합니다.`,
-  iniTagRulesLinked: (tags: string) =>
-    `수동 설정의 [sws-tag] 섹션과 동기화됩니다: ${tags}. 여기서 이 규칙을 변경하거나 삭제하면 수동 설정도 업데이트합니다.`,
   iniSettingsWriteBackRefused: (section: string) =>
-    `이 변경은 수동 설정의 [${section}]에 쓸 수 없어 저장하지 않았습니다.`,
+    `이 변경은 구성 파일의 [${section}]에 쓸 수 없어 저장하지 않았습니다.`,
   iniSettingsWriteBackFailed: (section: string) =>
-    `변경은 저장했지만 수동 설정의 [${section}]을(를) 업데이트하지 못했습니다.`,
+    `변경은 저장했지만 구성 파일의 [${section}]을(를) 업데이트하지 못했습니다.`,
   iniSettingsUpdated: (count: number) =>
-    `수동 설정에 맞춰 태그 규칙과 설정 ${count}개를 업데이트했습니다.`,
+    `구성 파일에 맞춰 태그 규칙과 설정 ${count}개를 업데이트했습니다.`,
   iniTagRulesFull: (count: number, max: number) =>
-    `태그 규칙이 이미 ${max}개 있어 수동 설정의 태그 규칙 ${count}개를 추가하지 않았습니다.`,
+    `태그 규칙이 이미 ${max}개 있어 구성 파일의 태그 규칙 ${count}개를 추가하지 않았습니다.`,
   iniSettingsProblem: (where: string) =>
-    `수동 설정의 ${where}은(는) 이름이나 값을 인식할 수 없어 사용하지 않습니다.`,
+    `구성 파일의 ${where}은(는) 이름이나 값을 인식할 수 없어 사용하지 않습니다.`,
+  configFileFilled: (count: number) =>
+    `Provider, 태그 규칙, 설정 ${count}개를 구성 파일에 추가했습니다.`,
   sessionRemaining: "세션 남은 시간",
   lastFetch: "마지막으로 가져온 시각",
   lastFetchNever: "아직 가져온 적이 없습니다.",
@@ -299,10 +301,10 @@ export const providersCopyKo: ProvidersCopy = {
   loopbackHelp: "예: http://127.0.0.1:8765/config",
   optionsTitle: "Session Workspace 설정",
   optionsIntro:
-    "Provider, 수동 설정, 진단 로그를 여기서 관리합니다. 팝업에는 연결 상태와 작업만 표시됩니다.",
+    "Provider, 구성 파일, 진단 로그를 여기서 관리합니다. 팝업에는 연결 상태와 작업만 표시됩니다.",
   sectionProvider: "Provider",
   sectionIdentityCenter: "IAM Identity Center",
-  sectionManual: "수동 설정",
+  sectionManual: "구성 파일",
   manualFieldLabel: "INI",
   sectionScript: "스크립트",
   sectionAssistant: "AI로 설정하기",

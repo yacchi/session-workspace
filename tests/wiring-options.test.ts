@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { providerCopy } from "../src/application/provider-ui";
-import { settingLabel } from "../src/application/setting-item-text";
 import { AGENT_PORT_MIN } from "../src/application/script-agent-bridge";
 import type { OrganizationDocument } from "../src/domain/organization-document";
 import { ORGANIZATION_SETTINGS_OPEN } from "../src/domain/organization-gate";
@@ -11,6 +10,10 @@ import {
   validateOrganizationRecord,
   type OrganizationRecord,
 } from "../src/domain/organization-record";
+import {
+  PROVIDER_INTEGRATION_SCHEMA_VERSION,
+  type ProviderEntry,
+} from "../src/domain/provider-integration";
 import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
 import { PROFILE_USAGE_STORAGE_KEY } from "../src/infrastructure/profile-usage-repository";
 import { UI_SETTINGS_STORAGE_KEY } from "../src/infrastructure/ui-settings-repository";
@@ -70,6 +73,7 @@ const stub = (
   mainElement: FakeElement,
   session: Record<string, unknown> = {},
   local: Record<string, unknown> = {},
+  providers?: ProviderEntry[],
 ): void => {
   windows.created.length = 0;
   windows.focused.length = 0;
@@ -91,20 +95,32 @@ const stub = (
             const configuration =
               message.type === "GET_ACTIVE_CONFIGURATION" ||
               message.type === "ACTIVATE_MANUAL_CONFIGURATION";
-            setTimeout(
-              () =>
-                callback(
-                  configuration
-                    ? {
-                        protocolVersion: 1,
-                        requestId: message.requestId,
-                        ok: true,
-                        active: null,
-                      }
-                    : undefined,
-                ),
-              0,
-            );
+            const answer = (): unknown => {
+              if (configuration)
+                return {
+                  protocolVersion: 1,
+                  requestId: message.requestId,
+                  ok: true,
+                  active: null,
+                };
+              if (
+                providers !== undefined &&
+                message.type === "GET_PROVIDER_STATUS"
+              )
+                return {
+                  protocolVersion: 1,
+                  requestId: message.requestId,
+                  ok: true,
+                  code: null,
+                  status: null,
+                  settings: {
+                    schemaVersion: PROVIDER_INTEGRATION_SCHEMA_VERSION,
+                    providers,
+                  },
+                };
+              return undefined;
+            };
+            setTimeout(() => callback(answer()), 0);
           }
           return undefined;
         },
@@ -181,6 +197,32 @@ afterEach(() => {
   removeFakeDocument();
   vi.resetModules();
 });
+
+const corp: ProviderEntry = {
+  id: "s3-corp",
+  name: "corp",
+  kind: "s3",
+  enabled: false,
+  sources: ["identity-center"],
+  region: "",
+  bucket: "",
+  key: "",
+  awsDeployment: {
+    kind: "identity-center",
+    startUrl: "https://example.awsapps.com/start",
+    oidcRegion: "us-east-1",
+  },
+  fetchIdentity: null,
+  derivedFrom: null,
+};
+
+const activations = (): string[] =>
+  messagesSeen.sent
+    .filter((m) => m.type === "ACTIVATE_MANUAL_CONFIGURATION")
+    .map((m) => (m.payload as { rawIni: string }).rawIni);
+
+const saves = (): Record<string, unknown>[] =>
+  messagesSeen.sent.filter((m) => m.type === "SAVE_PROVIDER_SETTINGS");
 
 describe("what the options page builds", () => {
   it("mounts its sections, even when storage answers nothing", async () => {
@@ -336,12 +378,128 @@ describe("what the options page builds", () => {
       expect(
         messagesSeen.localSets.map((items) => items["settings.ui"]),
       ).toContainEqual(expect.objectContaining({ theme: "dark" }));
-      const linked = findById(main, "settings-ini-appearance-linked");
-      expect(linked?.hidden).toBe(false);
-      expect(linked?.textContent).toBe(
-        providerCopy("en").iniSettingsLinked(settingLabel("en", "theme")),
-      );
     });
+  }, 30_000);
+
+  it("fills the config file with saved settings and providers on first open", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(
+      main,
+      {},
+      {
+        "configuration.manualIni": "[profile example]\nregion = us-east-1\n",
+        [UI_SETTINGS_STORAGE_KEY]: { ...DEFAULT_UI_SETTINGS, theme: "dark" },
+      },
+      [corp],
+    );
+
+    await import("../src/options");
+
+    await vi.waitFor(() => {
+      expect(messagesSeen.localSets).toContainEqual({
+        "settings.configFileFilled": true,
+      });
+      const status = findById(main, "ini-status");
+      expect(status?.textContent).toBe(providerCopy("en").configFileFilled(2));
+      expect(status?.getAttribute("role")).toBe("status");
+    });
+    const [text] = activations();
+    expect(activations()).toHaveLength(1);
+    expect(text.startsWith("[profile example]\nregion = us-east-1\n\n")).toBe(
+      true,
+    );
+    expect(text).toContain("[sws-settings]\ntheme = dark\n");
+    expect(text).toContain("[sso-session corp]");
+  }, 30_000);
+
+  it("does not fill the config file again once it has been filled", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(
+      main,
+      {},
+      {
+        "configuration.manualIni": "[profile example]\nregion = us-east-1\n",
+        [UI_SETTINGS_STORAGE_KEY]: { ...DEFAULT_UI_SETTINGS, theme: "dark" },
+        "settings.configFileFilled": true,
+      },
+      [corp],
+    );
+
+    await import("../src/options");
+    await vi.waitFor(() => {
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_ACTIVE_CONFIGURATION"),
+      ).toBe(true);
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_PROVIDER_STATUS"),
+      ).toBe(true);
+    });
+    await new Promise((done) => setTimeout(done, 50));
+
+    expect(activations()).toHaveLength(0);
+    expect(findById(main, "ini-status")?.textContent).not.toBe(
+      providerCopy("en").configFileFilled(2),
+    );
+  }, 30_000);
+
+  it("leaves a disabled config file alone on first open", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(
+      main,
+      {},
+      { [UI_SETTINGS_STORAGE_KEY]: { ...DEFAULT_UI_SETTINGS, theme: "dark" } },
+      [corp],
+    );
+
+    await import("../src/options");
+    await vi.waitFor(() => {
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_ACTIVE_CONFIGURATION"),
+      ).toBe(true);
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_PROVIDER_STATUS"),
+      ).toBe(true);
+    });
+    await new Promise((done) => setTimeout(done, 50));
+
+    expect(activations()).toHaveLength(0);
+    expect(messagesSeen.localSets).not.toContainEqual({
+      "settings.configFileFilled": true,
+    });
+  }, 30_000);
+
+  it("keeps a removed config file section removed on open, and unlinks its provider on activation", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(
+      main,
+      {},
+      { "configuration.manualIni": "[profile example]\nregion = us-east-1\n" },
+      [{ ...corp, derivedFrom: "corp" }],
+    );
+
+    await import("../src/options");
+    await vi.waitFor(() => {
+      expect(messagesSeen.localSets).toContainEqual({
+        "settings.configFileFilled": true,
+      });
+    });
+
+    expect(activations()).toHaveLength(0);
+    expect(saves()).toHaveLength(0);
+
+    findById(main, "config-activate")?.dispatch("click");
+    await vi.waitFor(() => {
+      expect(saves()).toHaveLength(1);
+    });
+    const [saved] = saves();
+    expect(
+      (saved.payload as { settings: { providers: ProviderEntry[] } }).settings
+        .providers[0],
+    ).toEqual({ ...corp, derivedFrom: null });
   }, 30_000);
 
   it("writes an unchecked linked setting back to the manual configuration", async () => {

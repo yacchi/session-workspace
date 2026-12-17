@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  planProviderSessionAppend,
+  removeProviderSession,
   sessionWriteBackable,
   writeProviderEditBack,
 } from "../src/domain/provider-session-write-back";
@@ -349,5 +351,205 @@ describe("deciding whether a linked provider can be written back", () => {
     ],
   ])("refuses %s", (_, raw, sessionName) => {
     expect(sessionWriteBackable(raw, sessionName)).toBe(false);
+  });
+});
+
+const PROFILE_TEXT = PROFILE_LINES.join("\n");
+const NEW: S3ProviderEntry = {
+  ...CURRENT,
+  id: "s3-entry001",
+  derivedFrom: null,
+};
+const NEW_S3: S3ProviderEntry = {
+  ...S3_CURRENT,
+  id: "s3-entry001",
+  derivedFrom: null,
+};
+
+describe("appending a provider's session to the config file", () => {
+  it("appends an identity center session with its tags", () => {
+    const text = [
+      PROFILE_TEXT,
+      "",
+      "[sso-session corp]",
+      "sso_start_url = https://example.awsapps.com/start",
+      "sso_region = us-east-1",
+      "sws_tags = home",
+      "",
+    ].join("\n");
+    expect(planProviderSessionAppend(PROFILE_TEXT, [NEW], NEW)).toEqual({
+      kind: "append",
+      sessionName: "corp",
+      entry: { ...NEW, derivedFrom: "corp" },
+      text,
+    });
+  });
+
+  it("appends an S3 source with its profile", () => {
+    const result = planProviderSessionAppend(PROFILE_TEXT, [NEW_S3], NEW_S3);
+    expect(result).toMatchObject({
+      kind: "append",
+      sessionName: "corp",
+      entry: { ...NEW_S3, derivedFrom: "corp" },
+    });
+    expect(result.kind === "append" && result.text).toContain(
+      "sws_s3_profile = dev",
+    );
+  });
+
+  it("skips an S3 source that has no profile to read through", () => {
+    const assignment = {
+      ...NEW_S3,
+      fetchIdentity: {
+        kind: "assignment" as const,
+        accountId: "123456789012",
+        roleName: "ReadOnly",
+      },
+    };
+    expect(
+      planProviderSessionAppend(PROFILE_TEXT, [assignment], assignment),
+    ).toEqual({ kind: "skip" });
+    const none = { ...NEW_S3, fetchIdentity: null };
+    expect(planProviderSessionAppend(PROFILE_TEXT, [none], none)).toEqual({
+      kind: "skip",
+    });
+  });
+
+  it("refuses an S3 profile the config file does not have", () => {
+    const missing = {
+      ...NEW_S3,
+      fetchIdentity: { kind: "profile" as const, profileName: "missing" },
+    };
+    expect(planProviderSessionAppend(PROFILE_TEXT, [missing], missing)).toEqual(
+      { kind: "refuse", reason: "not-expressible", sessionName: "corp" },
+    );
+  });
+
+  it("skips a same-named session of the same identity center", () => {
+    expect(planProviderSessionAppend(BASE, [NEW], NEW)).toEqual({
+      kind: "skip",
+    });
+  });
+
+  it("refuses a name another provider holds, with or without the section", () => {
+    expect(planProviderSessionAppend(BASE, [CURRENT, NEW], NEW)).toEqual({
+      kind: "refuse",
+      reason: "name-taken",
+      sessionName: "corp",
+    });
+    expect(
+      planProviderSessionAppend(PROFILE_TEXT, [CURRENT, NEW], NEW),
+    ).toEqual({ kind: "refuse", reason: "name-taken", sessionName: "corp" });
+  });
+
+  it("refuses a same-named session of another identity center", () => {
+    const other = {
+      ...NEW,
+      awsDeployment: {
+        ...NEW.awsDeployment,
+        startUrl: "https://other.awsapps.com/start",
+      },
+    };
+    expect(planProviderSessionAppend(BASE, [other], other)).toEqual({
+      kind: "refuse",
+      reason: "name-taken",
+      sessionName: "corp",
+    });
+  });
+
+  it("never writes a second section when the existing one has an unusable start URL", () => {
+    const raw = [
+      "[sso-session corp]",
+      "sso_start_url = not-a-url",
+      "sso_region = us-east-1",
+      "",
+      ...PROFILE_LINES,
+    ].join("\n");
+    expect(planProviderSessionAppend(raw, [NEW], NEW)).toEqual({
+      kind: "refuse",
+      reason: "name-taken",
+      sessionName: "corp",
+    });
+  });
+
+  it("refuses a name that cannot be written as a section name", () => {
+    const name = { ...NEW, name: "a]b" };
+    expect(planProviderSessionAppend(PROFILE_TEXT, [name], name)).toEqual({
+      kind: "refuse",
+      reason: "name-unusable",
+      sessionName: "a]b",
+    });
+  });
+
+  it("skips a name that the config file already links under another name", () => {
+    const raw = [
+      "[sso-session work]",
+      "sso_start_url = https://example.awsapps.com/start/",
+      "sso_region = us-east-1",
+      "sws_tags = home",
+      "",
+      "[profile dev]",
+      "sso_session = work",
+      "sso_account_id = 210987654321",
+      "sso_role_name = ReadOnly",
+    ].join("\n");
+    expect(planProviderSessionAppend(raw, [NEW], NEW)).toEqual({
+      kind: "skip",
+    });
+  });
+
+  it("skips blank, unreadable and non-appendable entries", () => {
+    const loopback = {
+      id: "loop-entry001",
+      name: "local",
+      kind: "loopback" as const,
+      enabled: true,
+      endpoint: "http://127.0.0.1:8080",
+    } as unknown as ProviderEntry;
+    const linked = { ...NEW, derivedFrom: "corp" };
+    expect(planProviderSessionAppend("  \n", [NEW], NEW)).toEqual({
+      kind: "skip",
+    });
+    expect(planProviderSessionAppend(PROFILE_TEXT, [], loopback)).toEqual({
+      kind: "skip",
+    });
+    expect(planProviderSessionAppend(PROFILE_TEXT, [linked], linked)).toEqual({
+      kind: "skip",
+    });
+  });
+});
+
+describe("removing a provider's session from the config file", () => {
+  it("takes out the session section and keeps the profile lines", () => {
+    expect(removeProviderSession(BASE, "corp")).toEqual({
+      ok: true,
+      text: PROFILE_TEXT,
+    });
+  });
+
+  it("reports nothing to remove when the section is absent", () => {
+    expect(removeProviderSession(BASE, "other")).toEqual({
+      ok: true,
+      text: null,
+    });
+    expect(removeProviderSession("  \n", "corp")).toEqual({
+      ok: true,
+      text: null,
+    });
+    expect(removeProviderSession(PROFILE_TEXT, "corp")).toEqual({
+      ok: true,
+      text: null,
+    });
+  });
+
+  it("refuses a session written twice", () => {
+    const raw =
+      BASE +
+      "\n\n[sso-session corp]\nsso_start_url = https://example.awsapps.com/start\nsso_region = us-east-1\n";
+    expect(removeProviderSession(raw, "corp")).toEqual({
+      ok: false,
+      reason: "session-repeated",
+      sessionName: "corp",
+    });
   });
 });

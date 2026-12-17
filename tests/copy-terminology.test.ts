@@ -118,7 +118,7 @@ describe("the Japanese copy keeps the technical vocabulary in English", () => {
     expect(ja.kindNames.s3).toContain("IAM Identity Center");
     expect(ja.sourceKindNames["identity-center"]).toContain("Identity Center");
     expect(ja.sourceKindNames.s3).toContain("S3");
-    expect(ja.sectionManual).toBe("手動設定");
+    expect(ja.sectionManual).toBe("設定ファイル");
     expect(ja.manualHelp).toContain("AESR");
     expect(ja.storageModeNames.sync).toContain("Chrome sync");
     expect(ja.storageItemNames["configuration.provider.settings"]).toContain(

@@ -27,7 +27,7 @@ export const providersCopyJa: ProvidersCopy = {
     "not-connected": "未接続",
   },
   providersIntro:
-    "設定を取得する Provider の一覧です。有効な Provider はそれぞれ 1 件の Source としてスクリプトに渡されます。手動設定はメニューの別の項目にあります。",
+    "設定を取得する Provider の一覧です。有効な Provider はそれぞれ 1 件の Source としてスクリプトに渡されます。設定ファイルはメニューの別の項目にあります。",
   providersEmpty: "Provider はまだありません。",
   providersUnreadable:
     "Provider の一覧を読み込めませんでした。設定は削除されていません。",
@@ -37,6 +37,8 @@ export const providersCopyJa: ProvidersCopy = {
   providerRemoveTitle: "Provider の削除",
   providerRemoveConfirm: (name: string) =>
     `Provider「${name}」を削除しますか？この Provider の認証状態と取得したデータも削除されます。`,
+  providerRemoveSession: (session: string) =>
+    `設定ファイルの [sso-session ${session}] も削除されます。`,
   rowDetails: "詳細",
   rowEnable: "有効にする",
   rowRunning: "実行中",
@@ -133,16 +135,16 @@ export const providersCopyJa: ProvidersCopy = {
     startUrl: string,
     region: string,
   ) =>
-    `手動設定の [sso-session ${sessionName}] です。${startUrl}（${region}）に接続します。変更は手動設定で行ってください。`,
+    `設定ファイルの [sso-session ${sessionName}] です。${startUrl}（${region}）に接続します。変更は設定ファイルで行ってください。`,
   identityCenterSessionHelp:
-    "手動設定の [sso-session …] から選びます。追加済みの IAM Identity Center の sso-session は表示されません。",
+    "設定ファイルの [sso-session …] から選びます。追加済みの IAM Identity Center の sso-session は表示されません。",
   identityCenterMethod: "接続の方式",
   identityCenterMethodHelp:
     "ポータルのセッションは、ブラウザでサインインしている AWS アクセスポータルのセッションを使います。拡張機能はトークンを保存しません。OIDC もブラウザの IAM Identity Center のサインインを使い、保存するのはクライアントの登録と 1 時間有効なアクセストークンだけです。トークンが期限切れになると、次の操作で承認のウィンドウが開き、サインインが続いていれば自動で閉じます。ポータルの API が使えないときは、一時的に OIDC に切り替えられます。",
   identityCenterMethodPortal: "ポータルのセッション（既定）",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
-    "この start URL は awsapps.com の形なので、OIDC しか使えません。ポータルのセッションを使うには、手動設定の sso_start_url を app.aws の形（https://ssoins-….portal.<リージョン>.app.aws）にしてください。この URL は ~/.aws/config の sso_start_url か、IAM Identity Center コンソールの設定で確認できます。",
+    "この start URL は awsapps.com の形なので、OIDC しか使えません。ポータルのセッションを使うには、設定ファイルの sso_start_url を app.aws の形（https://ssoins-….portal.<リージョン>.app.aws）にしてください。この URL は ~/.aws/config の sso_start_url か、IAM Identity Center コンソールの設定で確認できます。",
   identityCenterPortalUnavailable:
     "ポータルのセッションを使えるのは、start URL が app.aws の形（https://ssoins-….portal.<リージョン>.app.aws）のときだけです。",
   portalAwaitingSignIn:
@@ -154,16 +156,18 @@ export const providersCopyJa: ProvidersCopy = {
   portalSwitchedToOidc:
     "OIDC に切り替えました。Connect でサインインしてください。ポータルのセッションに戻すには、「設定を編集」で「接続の方式」を選び直してください。",
   identityCenterNoSession:
-    "追加できる sso-session がありません。先に手動設定に [sso-session …] を書いて有効にしてください。",
+    "追加できる sso-session がありません。先に設定ファイルに [sso-session …] を書いて有効にしてください。",
   fetchAssignmentLegacy: (accountId: string, roleName: string) =>
     `以前の設定で、アカウント ${accountId} のロール ${roleName} を直接指定しています。Profile を選ぶと置き換わります。`,
   providersRefreshed: (updated: string) =>
-    `手動設定に合わせて Provider を ${updated} 件更新しました。`,
+    `設定ファイルに合わせて Provider を ${updated} 件更新しました。`,
   providersOrphaned: (orphaned: string) =>
-    `Provider ${orphaned} 件の sso-session が手動設定にありません。設定は削除していないので、sso-session を書き戻すか、Provider を削除してください。`,
+    `Provider ${orphaned} 件の sso-session が設定ファイルにありません。設定は削除していないので、sso-session を書き戻すか、Provider を削除してください。`,
+  providersUnlinked: (unlinked: string) =>
+    `Provider ${unlinked} 件の [sso-session] が設定ファイルからなくなりました。Provider は残してあり、保存すると設定ファイルにもう一度追加します。`,
   fetchProfile: "取得に使う Profile",
   fetchProfileHelp:
-    "手動設定の [profile …] の名前です。S3 を読み込むときは必須です。許可セットではないロールも、その Profile の source_profile をたどって使えます。以前の版でアカウントとロールを設定した Provider は、空欄のままならその設定を使います。",
+    "設定ファイルの [profile …] の名前です。S3 を読み込むときは必須です。許可セットではないロールも、その Profile の source_profile をたどって使えます。以前の版でアカウントとロールを設定した Provider は、空欄のままならその設定を使います。",
   roleNameHelp:
     "IAM Identity Center の許可セット名です。S3 の読み取り権限が必要です。",
   signedInAs: "サインイン中",
@@ -173,11 +177,11 @@ export const providersCopyJa: ProvidersCopy = {
   copyAsIni: "Copy as INI",
   copyAllAsIni: "Copy all as INI",
   iniCopied:
-    "INI としてコピーしました。手動設定に貼り付けて有効化してください。タグ規則と設定は有効化したときに反映され、新しい Provider は Connect を押すまで待ちます。",
+    "INI としてコピーしました。設定ファイルに貼り付けて有効化してください。タグ規則と設定は有効化したときに反映され、新しい Provider は Connect を押すまで待ちます。",
   iniCopyFailed: "クリップボードに書き込めませんでした。",
   iniNothingToCopy: "INI としてコピーできるものがありません。",
   iniPasteCaution:
-    "このテキストは Session Workspace の手動設定に貼り付けるためのものです。~/.aws/config に書くと、AWS Extend Switch Roles や AWS SDK for Java などが [sws-…] セクションを Profile として扱ったり、警告やエラーを出したりします。",
+    "このテキストは Session Workspace の設定ファイルに貼り付けるためのものです。~/.aws/config に書くと、AWS Extend Switch Roles や AWS SDK for Java などが [sws-…] セクションを Profile として扱ったり、警告やエラーを出したりします。",
   iniOmissions: {
     "not-identity-center": ({
       provider,
@@ -239,42 +243,40 @@ export const providersCopyJa: ProvidersCopy = {
   iniTagsOverflow: (session: string, max: number) =>
     `[sso-session ${session}]: sws_tags のタグが ${max} 件を超えています。超えた分は無視されます。`,
   iniS3Declared: (session: string) =>
-    `手動設定の [sso-session ${session}] で設定されています。変更は手動設定で行ってください。`,
+    `設定ファイルの [sso-session ${session}] で設定されています。変更は設定ファイルで行ってください。`,
   iniWriteBack: (session: string) =>
-    `手動設定の [sso-session ${session}] と同期しています。保存すると手動設定も書き換えます。`,
+    `設定ファイルの [sso-session ${session}] と同期しています。保存すると設定ファイルも書き換えます。`,
   iniWriteBackRefused: (session: string) =>
-    `この変更は手動設定の [sso-session ${session}] に書き込めないため、保存していません。`,
+    `この変更は設定ファイルの [sso-session ${session}] に書き込めないため、保存していません。`,
   iniWriteBackFailed: (session: string) =>
-    `Provider は保存しましたが、手動設定の [sso-session ${session}] を更新できませんでした。`,
+    `変更は保存しましたが、設定ファイルの [sso-session ${session}] を更新できませんでした。`,
   iniSessionNameTaken: (name: string) =>
-    `手動設定にはすでに [sso-session ${name}] があります。別の名前にしてください。`,
+    `設定ファイルにはすでに [sso-session ${name}] があります。別の名前にしてください。`,
   iniSessionNameUnusable:
-    "この名前は手動設定の [sso-session] には使えません。] # ; を含めないでください。",
+    "この名前は設定ファイルの [sso-session] には使えません。] # ; を含めないでください。",
   iniNoticeOtherIdentityCenter: (session: string) =>
-    `手動設定の [sso-session ${session}] は別の IAM Identity Center を指しているため、この Provider とは同期しません。`,
+    `設定ファイルの [sso-session ${session}] は別の IAM Identity Center を指しているため、この Provider とは同期しません。`,
   iniNoticeNameDiffers: (session: string) =>
-    `手動設定の [sso-session ${session}] は同じ IAM Identity Center を指していますが、名前が違うため使っていません。`,
+    `設定ファイルの [sso-session ${session}] は同じ IAM Identity Center を指していますが、名前が違うため使っていません。`,
   pendingState: "接続待ち",
   pendingFromManual: (session: string) =>
-    `手動設定の [sso-session ${session}] から追加。`,
+    `設定ファイルの [sso-session ${session}] から追加。`,
   pendingHelp:
     "Connect を押すと、IAM Identity Center と S3 バケットへのアクセス許可を求めてからサインインします。許可するまでは何も保存・取得しません。",
   pendingHelpIdentityCenter:
     "Connect を押すと、IAM Identity Center へのアクセス許可を求めてからサインインします。許可するまでは何も保存・取得しません。",
-  iniSettingsLinked: (items: string) =>
-    `手動設定の [sws-settings] と同期しています: ${items}。ここで変えると手動設定も書き換えます。`,
-  iniTagRulesLinked: (tags: string) =>
-    `手動設定の [sws-tag] と同期しています: ${tags}。ここで規則を変えたり消したりすると、手動設定も書き換えます。`,
   iniSettingsWriteBackRefused: (section: string) =>
-    `この変更は手動設定の [${section}] に書き込めないため、保存していません。`,
+    `この変更は設定ファイルの [${section}] に書き込めないため、保存していません。`,
   iniSettingsWriteBackFailed: (section: string) =>
-    `変更は保存しましたが、手動設定の [${section}] を更新できませんでした。`,
+    `変更は保存しましたが、設定ファイルの [${section}] を更新できませんでした。`,
   iniSettingsUpdated: (count: number) =>
-    `手動設定に合わせてタグ規則と設定を ${count} 件更新しました。`,
+    `設定ファイルに合わせてタグ規則と設定を ${count} 件更新しました。`,
   iniTagRulesFull: (count: number, max: number) =>
-    `タグ規則がすでに ${max} 件あるため、手動設定のタグ規則 ${count} 件を追加していません。`,
+    `タグ規則がすでに ${max} 件あるため、設定ファイルのタグ規則 ${count} 件を追加していません。`,
   iniSettingsProblem: (where: string) =>
-    `手動設定の ${where} は対応していない名前か値なので、使っていません。`,
+    `設定ファイルの ${where} は対応していない名前か値なので、使っていません。`,
+  configFileFilled: (count: number) =>
+    `Provider・タグ規則・設定を ${count} 件、設定ファイルに追加しました。`,
   sessionRemaining: "セッションの残り時間",
   lastFetch: "前回の Fetch",
   lastFetchNever: "まだ Fetch していません。",
@@ -300,10 +302,10 @@ export const providersCopyJa: ProvidersCopy = {
   loopbackHelp: "例: http://127.0.0.1:8765/config",
   optionsTitle: "Session Workspace の設定",
   optionsIntro:
-    "Provider、手動設定、診断ログをここで管理します。ポップアップには接続状態と操作だけを表示します。",
+    "Provider、設定ファイル、診断ログをここで管理します。ポップアップには接続状態と操作だけを表示します。",
   sectionProvider: "Provider",
   sectionIdentityCenter: "IAM Identity Center",
-  sectionManual: "手動設定",
+  sectionManual: "設定ファイル",
   manualFieldLabel: "INI",
   sectionScript: "スクリプト",
   sectionAssistant: "AI と設定する",

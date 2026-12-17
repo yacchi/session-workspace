@@ -18,10 +18,10 @@ export const configurationCopyZhCN: ConfigurationCopy = {
     "1440": "24 小时",
   },
   effectiveIntro:
-    "当前正在使用的配置文件：所有已启用的 Provider 和手动配置经脚本处理后的结果。此处未列出的配置文件不会被使用。",
+    "当前正在使用的配置文件：所有已启用的 Provider 和配置文件经脚本处理后的结果。此处未列出的配置文件不会被使用。",
   effectiveRefresh: "刷新",
   effectiveEmpty:
-    "尚无生效的配置。请从某个 Provider 执行获取，或启用手动配置。",
+    "尚无生效的配置。请从某个 Provider 执行获取，或启用配置文件。",
   effectiveRevision: (revision: string) => `配置版本 ${revision}`,
   effectiveSummary: (usable: string, total: string) =>
     `可切换的配置文件 ${usable} 个 / 共 ${total} 个`,
@@ -44,7 +44,7 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   columnUses: "使用次数",
   columnUsesHelp: "此设备上通过弹出窗口切换的次数",
   columnUsable: "可用性",
-  effectiveOriginManual: "手动配置",
+  effectiveOriginManual: "配置文件",
   effectiveOriginDerived: "由脚本生成",
   effectiveOriginMultiple: (names: string) => `多个 Provider：${names}`,
   effectiveOriginUnknown: (id: string) => `未知的 Provider（${id}）`,
@@ -71,9 +71,9 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "未关联配置文件的诊断信息",
   effectiveFailed: "无法读取实际生效的配置。",
   scriptSavedWithProvider:
-    "这段 JavaScript 根据获取的内容和手动配置生成用于切换角色的配置文件，并决定弹出窗口显示的内容。颜色、筛选和显示名称在这里修改。所有 Provider 共用一个脚本。初始为默认脚本。",
+    "这段 JavaScript 根据获取的内容和配置文件生成用于切换角色的配置文件，并决定弹出窗口显示的内容。颜色、筛选和显示名称在这里修改。所有 Provider 共用一个脚本。初始为默认脚本。",
   manualHelp:
-    "粘贴 INI 并启用。AESR 格式的 INI 可以直接使用。它独立于 Provider，会与所有已启用的 Provider 一起经过脚本处理。",
+    "以 INI 写成的、与默认值不同的设置、IAM Identity Center 的 Provider 和标签规则。启用后会更新其他区域，在其他区域所做的更改会写入此处。AESR 格式的 INI 可以直接使用。它会与所有已启用的 Provider 一起经过脚本处理。",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "启用配置",
@@ -100,7 +100,7 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   sectionStorage: "配置同步",
   storageIntro:
     "选择将设置仅保存在此浏览器中，还是使用 Chrome 同步将其同步到您的其他设备。此选择本身不会同步。",
-  storageSynced: "会同步：Provider 定义、显示设置、手动配置 (INI)、脚本。",
+  storageSynced: "会同步：Provider 定义、显示设置、配置文件、脚本。",
   storageNotSynced:
     "不会同步：凭证（访问令牌、OIDC 客户端密钥、AWS 临时凭证）、诊断日志、会话列表、进行中的切换、自动续期状态、批准窗口的位置、设置页面上次打开的部分，以及从 S3 获取的配置（可根据 Provider 定义重新获取）。",
   storageMode: "保存位置",
@@ -122,7 +122,7 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   storageBudgetTotal: (used: string, budget: string, quota: string) =>
     `总计已用 ${used} / ${budget}（Chrome 同步 上限 ${quota}）`,
   storageItemNames: {
-    "configuration.manualIni": "手动配置 (INI)",
+    "configuration.manualIni": "配置文件",
     "configuration.script": "脚本",
     "configuration.provider.settings": "Provider 定义",
     "settings.ui": "显示设置",
@@ -166,12 +166,12 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   assistantEntry: "与 AI 一起编写",
   assistantTarget: (name: string) => `请求对象：${name}`,
   aiMessageHelp:
-    "点击“交给 AI 代理”会复制一条请求，请将其粘贴到 AI 代理中；代理工作期间由本页面回应它。代理会读取当前设置，并举例询问您想更改什么，请在代理那里回答。它可以检查和预览手动配置与脚本、向您展示提议，并重新获取 Provider。只有在“允许 AI 采用”开启时，它才会自行采用提议；否则在您采用之前，不会保存或启用任何内容。“复制消息”会复制一条附有类型、当前脚本和输入结构的消息，可粘贴到 Claude Code 或 claude.ai 等 AI 中。",
+    "点击“交给 AI 代理”会复制一条请求，请将其粘贴到 AI 代理中；代理工作期间由本页面回应它。代理会读取当前设置，并举例询问您想更改什么，请在代理那里回答。它可以检查和预览配置文件与脚本、向您展示提议，并重新获取 Provider。只有在“允许 AI 采用”开启时，它才会自行采用提议；否则在您采用之前，不会保存或启用任何内容。“复制消息”会复制一条附有类型、当前脚本和输入结构的消息，可粘贴到 Claude Code 或 claude.ai 等 AI 中。",
   aiMessageIncludeValues: "包含输入的实际值",
   aiMessageValuesOff:
-    "消息仅包含数据源的类型与数量，以及手动配置和生效配置的结构与数量。键名仅包含常见键（AWS 配置键和本扩展程序的键），其他键只计数。不包含配置文件名称、值、预览失败的详细信息和诊断消息；代理收到的预览结果和上下文也是如此。当前脚本按原样包含。消息和代理收到的内容会发送到您粘贴到的外部服务。",
+    "消息仅包含数据源的类型与数量，以及配置文件和生效配置的结构与数量。键名仅包含常见键（AWS 配置键和本扩展程序的键），其他键只计数。不包含配置文件名称、值、预览失败的详细信息和诊断消息；代理收到的预览结果和上下文也是如此。当前脚本按原样包含。消息和代理收到的内容会发送到您粘贴到的外部服务。",
   aiMessageValuesOn:
-    "账号 ID、角色名称、start URL、配置文件名称和手动配置的正文等实际值，会包含在消息和代理收到的内容中。两者都会发送到您粘贴到的外部服务。",
+    "账号 ID、角色名称、start URL、配置文件名称和配置文件的正文等实际值，会包含在消息和代理收到的内容中。两者都会发送到您粘贴到的外部服务。",
   aiMessageCopy: "复制消息",
   aiMessageCopied: "消息已复制。",
   aiMessageCopyFailed: "无法复制消息。",
@@ -201,9 +201,9 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   aiAgentCopyFailed: "无法复制请求，因此没有代理在等待。",
   aiAgentPendingTitle: "AI 的提议（尚未采用）",
   aiAgentPendingNote:
-    "采用会启用手动配置，并保存设置、Provider 和脚本，所做的检查与您自己保存时相同。采用 Provider 时，可能会请求访问其数据源的权限。“全部采用”按以下顺序采用：手动配置、设置、Provider、脚本。",
+    "采用会启用配置文件，并保存设置、Provider 和脚本，所做的检查与您自己保存时相同。采用 Provider 时，可能会请求访问其数据源的权限。“全部采用”按以下顺序采用：配置文件、设置、Provider、脚本。",
   aiProposalItems: {
-    manualIni: "手动配置",
+    manualIni: "配置文件",
     settings: "设置",
     providers: "Provider",
     script: "脚本",
@@ -228,7 +228,7 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   aiEffectiveNone: "没有新增、删除或更改的配置文件。",
   aiEffectiveUnavailable: "无法确定这些更改。",
   aiAdoptItem: {
-    manualIni: "采用手动配置",
+    manualIni: "采用配置文件",
     settings: "采用设置",
     providers: "采用 Provider",
     script: "采用脚本",
@@ -237,7 +237,7 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   aiAdopting: "正在采用…",
   aiAdopted: (item: string) => `${item}已采用。`,
   aiAdoptFailed: (item: string, reason: string) => `${item}未能采用：${reason}`,
-  aiAdoptSkipped: (item: string) => `由于手动配置未能采用，${item}也未被采用。`,
+  aiAdoptSkipped: (item: string) => `由于配置文件未能采用，${item}也未被采用。`,
   aiAgentDiscard: "丢弃",
   aiSignInRequest: (name: string) =>
     `AI 正在等待您登录“${name}”，以重新获取它。`,

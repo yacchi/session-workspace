@@ -1,10 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { SettingsIniPullOutcome } from "../src/application/manual-settings-refresh";
-import {
-  consoleEnhancementLabel,
-  settingLabel,
-} from "../src/application/setting-item-text";
 import { providerCopy } from "../src/application/provider-ui";
 import {
   createSettingsIniNotes,
@@ -12,7 +8,6 @@ import {
   type SettingsIniPanel,
 } from "../src/application/settings-ini-notes";
 import type { Locale } from "../src/domain/locale";
-import type { SettingsIniLinks } from "../src/domain/settings-ini";
 import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
 import {
   FakeElement,
@@ -44,16 +39,7 @@ const byId = (root: FakeElement, id: string): FakeElement => {
 const en = providerCopy("en");
 const ja = providerCopy("ja");
 
-const list = (locale: Locale, items: readonly string[]): string =>
-  new Intl.ListFormat(locale, { type: "conjunction" }).format([...items]);
-
-const links: SettingsIniLinks = {
-  tags: ["prod", "dev"],
-  settings: ["locale", "theme", "sameAccountSwitching"],
-  consoleEnhancements: ["headerTint"],
-};
-
-const base: Omit<SettingsIniPullOutcome, "links"> = {
+const base: SettingsIniPullOutcome = {
   problems: [],
   updated: 0,
   full: 0,
@@ -63,16 +49,14 @@ const base: Omit<SettingsIniPullOutcome, "links"> = {
 
 const pull = (
   overrides: Partial<SettingsIniPullOutcome>,
-): SettingsIniPullOutcome => ({ links: null, ...base, ...overrides });
+): SettingsIniPullOutcome => ({ ...base, ...overrides });
 
 const make = (locale: Locale = "en") => {
   const notes = createSettingsIniNotes({ locale });
   const root = (panel: SettingsIniPanel) => asFake(notes.element(panel));
-  const linkedOf = (panel: SettingsIniPanel) =>
-    byId(root(panel), `settings-ini-${panel}-linked`);
   const statusOf = (panel: SettingsIniPanel) =>
     byId(root(panel), `settings-ini-${panel}-status`);
-  return { notes, root, linkedOf, statusOf };
+  return { notes, root, statusOf };
 };
 
 const failure = (
@@ -84,13 +68,15 @@ describe("settings ini notes", () => {
   beforeEach(installFakeDocument);
   afterEach(removeFakeDocument);
 
-  it("starts with every linked line hidden and every status line empty", () => {
-    const { linkedOf, statusOf } = make();
+  it("starts with every status line empty and no linked line", () => {
+    const { root, statusOf } = make();
     for (const panel of PANELS) {
-      expect(linkedOf(panel).hidden).toBe(true);
       expect(statusOf(panel).textContent).toBe("");
       expect(statusOf(panel).getAttribute("role")).toBeNull();
     }
+    expect(() =>
+      byId(root("appearance"), "settings-ini-appearance-linked"),
+    ).toThrow();
   });
 
   it("returns the same note element for a panel on every call", () => {
@@ -101,72 +87,12 @@ describe("settings ini notes", () => {
     expect(asFake(note).className).toBe("settings-ini-note");
   });
 
-  it("lists linked settings and console enhancements in table order per panel", () => {
-    const { notes, linkedOf } = make();
-    notes.showPull(pull({ links }));
-
-    expect(linkedOf("appearance").textContent).toBe(
-      en.iniSettingsLinked(
-        list("en", [
-          settingLabel("en", "theme"),
-          settingLabel("en", "locale"),
-          consoleEnhancementLabel("en", "headerTint"),
-        ]),
-      ),
-    );
-    expect(linkedOf("appearance").textContent).toBe(
-      "Linked to [sws-settings] in the manual configuration: Appearance, Language, and Tint the header with the profile's color. Changing them here also updates the manual configuration.",
-    );
-    expect(linkedOf("appearance").hidden).toBe(false);
-  });
-
-  it("shows only the session items that are linked, never another panel's", () => {
-    const { notes, linkedOf } = make();
-    notes.showPull(pull({ links }));
-
-    expect(linkedOf("session").textContent).toBe(
-      en.iniSettingsLinked(settingLabel("en", "sameAccountSwitching")),
-    );
-    expect(linkedOf("session").textContent).not.toContain(
-      consoleEnhancementLabel("en", "headerTint"),
-    );
-  });
-
-  it("hides the providers and manual lines and shows the tag rules line", () => {
-    const { notes, linkedOf } = make();
-    notes.showPull(pull({ links }));
-
-    expect(linkedOf("providers").hidden).toBe(true);
-    expect(linkedOf("providers").textContent).toBe("");
-    expect(linkedOf("manual").hidden).toBe(true);
-    expect(linkedOf("manual").textContent).toBe("");
-    expect(linkedOf("tags").hidden).toBe(false);
-    expect(linkedOf("tags").textContent).toBe(
-      "Linked to [sws-tag] sections in the manual configuration: prod and dev. Changing or deleting these rules here also updates the manual configuration.",
-    );
-    expect(linkedOf("tags").textContent).toBe(
-      en.iniTagRulesLinked(list("en", ["prod", "dev"])),
-    );
-  });
-
-  it("hides every linked line when the links are null, and again after a null pull", () => {
-    const { notes, linkedOf } = make();
-    notes.showPull(pull({ links }));
-    expect(linkedOf("tags").hidden).toBe(false);
-
-    notes.showPull(pull({ links: null }));
-    for (const panel of PANELS) {
-      expect(linkedOf(panel).hidden).toBe(true);
-      expect(linkedOf(panel).textContent).toBe("");
-    }
-  });
-
   it("states a pull that updated items with a status role and no alert", () => {
     const { notes, statusOf } = make();
     notes.showPull(pull({ updated: 2 }));
 
     expect(statusOf("manual").textContent).toBe(
-      "Updated 2 tag rule(s) or setting(s) from the manual configuration.",
+      "Updated 2 tag rule(s) or setting(s) from the config file.",
     );
     expect(statusOf("manual").getAttribute("role")).toBe("status");
   });
@@ -214,7 +140,7 @@ describe("settings ini notes", () => {
     notes.showChange({ theme: "dark" }, failure("refused", "sws-settings"));
 
     expect(statusOf("appearance").textContent).toBe(
-      "This change cannot be written to [sws-settings] in the manual configuration, so nothing was saved.",
+      "This change cannot be written to [sws-settings] in the config file, so nothing was saved.",
     );
     expect(statusOf("appearance").getAttribute("role")).toBe("alert");
     for (const panel of ["session", "providers", "tags", "manual"] as const) {
@@ -223,12 +149,12 @@ describe("settings ini notes", () => {
     }
   });
 
-  it("states a change that saved but did not reach the manual configuration", () => {
+  it("states a change that saved but did not reach the config file", () => {
     const { notes, statusOf } = make();
     notes.showChange({ tagRules: [] }, failure("ini-failed", "sws-tag prod"));
 
     expect(statusOf("tags").textContent).toBe(
-      "The change was saved, but [sws-tag prod] in the manual configuration could not be updated.",
+      "The change was saved, but [sws-tag prod] in the config file could not be updated.",
     );
     expect(statusOf("tags").getAttribute("role")).toBe("alert");
   });
@@ -278,25 +204,13 @@ describe("settings ini notes", () => {
     expect(statusOf("manual").getAttribute("role")).toBe("status");
   });
 
-  it("re-renders linked lines and statuses in the new language on setLocale", () => {
-    const { notes, linkedOf, statusOf } = make();
-    notes.showPull(pull({ links, failed: true }));
+  it("re-renders statuses in the new language on setLocale", () => {
+    const { notes, statusOf } = make();
+    notes.showPull(pull({ failed: true }));
     notes.showChange({ theme: "dark" }, failure("refused", "sws-settings"));
 
     notes.setLocale("ja");
 
-    expect(linkedOf("appearance").textContent).toBe(
-      ja.iniSettingsLinked(
-        list("ja", [
-          settingLabel("ja", "theme"),
-          settingLabel("ja", "locale"),
-          consoleEnhancementLabel("ja", "headerTint"),
-        ]),
-      ),
-    );
-    expect(linkedOf("tags").textContent).toBe(
-      ja.iniTagRulesLinked(list("ja", ["prod", "dev"])),
-    );
     expect(statusOf("appearance").textContent).toBe(
       ja.iniSettingsWriteBackRefused("sws-settings"),
     );

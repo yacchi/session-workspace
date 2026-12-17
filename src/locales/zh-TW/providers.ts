@@ -27,7 +27,7 @@ export const providersCopyZhTW: ProvidersCopy = {
     "not-connected": "未連線",
   },
   providersIntro:
-    "Provider 會為指令碼取得設定。每個已啟用的 Provider 都會作為一個資料來源傳給指令碼。手動設定不是 Provider，在選單中有自己的項目。",
+    "Provider 會為指令碼取得設定。每個已啟用的 Provider 都會作為一個資料來源傳給指令碼。組態檔案不是 Provider，在選單中有自己的項目。",
   providersEmpty: "尚未設定任何 Provider。",
   providersUnreadable: "無法讀取 Provider 清單。未刪除任何項目。",
   providersNone: "未設定任何 Provider。",
@@ -36,6 +36,8 @@ export const providersCopyZhTW: ProvidersCopy = {
   providerRemoveTitle: "移除 Provider",
   providerRemoveConfirm: (name: string) =>
     `要移除 Provider「${name}」嗎？其登入資訊與已取得的資料也會一併移除。`,
+  providerRemoveSession: (session: string) =>
+    `組態檔案中的 [sso-session ${session}] 也會一併刪除。`,
   rowDetails: "詳細資料",
   rowEnable: "啟用",
   rowRunning: "處理中",
@@ -129,16 +131,16 @@ export const providersCopyZhTW: ProvidersCopy = {
     startUrl: string,
     region: string,
   ) =>
-    `手動設定中的 [sso-session ${sessionName}]。連線至 ${startUrl}（${region}）。請在該處變更。`,
+    `組態檔案中的 [sso-session ${sessionName}]。連線至 ${startUrl}（${region}）。請在該處變更。`,
   identityCenterSessionHelp:
-    "從手動設定中的 [sso-session …] 區段選擇。已新增其 IAM Identity Center 的 sso-session 不會列出。",
+    "從組態檔案中的 [sso-session …] 區段選擇。已新增其 IAM Identity Center 的 sso-session 不會列出。",
   identityCenterMethod: "連線方式",
   identityCenterMethodHelp:
     "入口網站工作階段使用瀏覽器中 AWS 存取入口網站的登入狀態，擴充功能不保存權杖。OIDC 同樣使用瀏覽器中 IAM Identity Center 的登入狀態，只保存用戶端註冊資訊與一小時有效的存取權杖，不保存重新整理權杖。權杖過期後，下一次操作會再次開啟核准視窗；只要您仍在登入狀態，該視窗會自動關閉。入口網站 API 無法使用時，可以暫時切換為 OIDC。",
   identityCenterMethodPortal: "入口網站工作階段（預設）",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
-    "此起始 URL 為 awsapps.com 格式，因此只能使用 OIDC。若要使用入口網站工作階段，請將手動設定中的 sso_start_url 改為 app.aws 格式（https://ssoins-….portal.<區域>.app.aws）。您可以在 ~/.aws/config 的 sso_start_url 或 IAM Identity Center 主控台的設定中找到該 URL。",
+    "此起始 URL 為 awsapps.com 格式，因此只能使用 OIDC。若要使用入口網站工作階段，請將組態檔案中的 sso_start_url 改為 app.aws 格式（https://ssoins-….portal.<區域>.app.aws）。您可以在 ~/.aws/config 的 sso_start_url 或 IAM Identity Center 主控台的設定中找到該 URL。",
   identityCenterPortalUnavailable:
     "入口網站工作階段需要 app.aws 格式的起始 URL（https://ssoins-….portal.<區域>.app.aws）。",
   portalAwaitingSignIn:
@@ -150,16 +152,18 @@ export const providersCopyZhTW: ProvidersCopy = {
   portalSwitchedToOidc:
     "已切換為 OIDC。請按「連線」登入。若要返回入口網站工作階段，請在「編輯設定」中變更「連線方式」。",
   identityCenterNoSession:
-    "沒有可新增的 sso-session。請先在手動設定中新增一個 [sso-session …] 區段並啟用。",
+    "沒有可新增的 sso-session。請先在組態檔案中新增一個 [sso-session …] 區段並啟用。",
   fetchAssignmentLegacy: (accountId: string, roleName: string) =>
     `較舊的設定直接使用帳戶 ${accountId} 與角色 ${roleName}。選擇設定檔後會取代該設定。`,
   providersRefreshed: (updated: string) =>
-    `已依手動設定更新 ${updated} 個 Provider。`,
+    `已依組態檔案更新 ${updated} 個 Provider。`,
   providersOrphaned: (orphaned: string) =>
-    `${orphaned} 個 Provider 使用的 sso-session 已不在手動設定中。未刪除任何項目。請重新加入該 sso-session，或移除該 Provider。`,
+    `${orphaned} 個 Provider 使用的 sso-session 已不在組態檔案中。未刪除任何項目。請重新加入該 sso-session，或移除該 Provider。`,
+  providersUnlinked: (unlinked: string) =>
+    `${unlinked} 個 Provider 的 [sso-session] 已不在組態檔案中。這些 Provider 會保留，儲存時會再將其新增至組態檔案。`,
   fetchProfile: "讀取時使用的設定檔",
   fetchProfileHelp:
-    "手動設定中 [profile …] 的名稱。該設定檔可以使用不是許可集的角色。從 S3 讀取時必填。此欄位為空時，由舊版設定了帳戶與角色的 Provider 會繼續使用它們。",
+    "組態檔案中 [profile …] 的名稱。該設定檔可以使用不是許可集的角色。從 S3 讀取時必填。此欄位為空時，由舊版設定了帳戶與角色的 Provider 會繼續使用它們。",
   roleNameHelp: "IAM Identity Center 許可集的名稱。需要有讀取該物件的權限。",
   signedInAs: "登入身分",
   keyVariables: "S3 金鑰的變數",
@@ -168,11 +172,11 @@ export const providersCopyZhTW: ProvidersCopy = {
   copyAsIni: "以 INI 複製",
   copyAllAsIni: "全部以 INI 複製",
   iniCopied:
-    "已以 INI 複製。請貼到手動設定並啟用。標籤規則與設定會在啟用時套用；新的 Provider 會等到您按下「連線」。",
+    "已以 INI 複製。請貼到組態檔案並啟用。標籤規則與設定會在啟用時套用；新的 Provider 會等到您按下「連線」。",
   iniCopyFailed: "無法寫入剪貼簿。",
   iniNothingToCopy: "此處沒有可以寫成 INI 的內容。",
   iniPasteCaution:
-    "請貼到本擴充功能的手動設定中，不要貼到 ~/.aws/config。在 ~/.aws/config 中，AWS Extend Switch Roles 與 AWS SDK for Java 等工具可能會將 [sws-…] 區段當成設定檔讀取，或發出警告、發生錯誤。",
+    "請貼到本擴充功能的組態檔案中，不要貼到 ~/.aws/config。在 ~/.aws/config 中，AWS Extend Switch Roles 與 AWS SDK for Java 等工具可能會將 [sws-…] 區段當成設定檔讀取，或發出警告、發生錯誤。",
   iniOmissions: {
     "not-identity-center": ({ provider }: { provider: string }) =>
       `${provider}：只有 IAM Identity Center 的 Provider 可以寫成 INI，因此已略過。`,
@@ -225,42 +229,40 @@ export const providersCopyZhTW: ProvidersCopy = {
   iniTagsOverflow: (session: string, max: number) =>
     `[sso-session ${session}]：sws_tags 中的標籤超過 ${max} 個，其餘已忽略。`,
   iniS3Declared: (session: string) =>
-    `由手動設定中的 [sso-session ${session}] 設定。請在該處變更。`,
+    `由組態檔案中的 [sso-session ${session}] 設定。請在該處變更。`,
   iniWriteBack: (session: string) =>
-    `已與手動設定中的 [sso-session ${session}] 同步。儲存時也會更新手動設定。`,
+    `已與組態檔案中的 [sso-session ${session}] 同步。儲存時也會更新組態檔案。`,
   iniWriteBackRefused: (session: string) =>
-    `此變更無法寫入手動設定中的 [sso-session ${session}]，因此未儲存任何項目。`,
+    `此變更無法寫入組態檔案中的 [sso-session ${session}]，因此未儲存任何項目。`,
   iniWriteBackFailed: (session: string) =>
-    `Provider 已儲存，但無法更新手動設定中的 [sso-session ${session}]。`,
+    `變更已儲存，但無法更新組態檔案中的 [sso-session ${session}]。`,
   iniSessionNameTaken: (name: string) =>
-    `手動設定中已有 [sso-session ${name}]。請使用其他名稱。`,
+    `組態檔案中已有 [sso-session ${name}]。請使用其他名稱。`,
   iniSessionNameUnusable:
-    "此名稱不能用於手動設定中的 [sso-session]。請勿使用 ]、# 或 ;。",
+    "此名稱不能用於組態檔案中的 [sso-session]。請勿使用 ]、# 或 ;。",
   iniNoticeOtherIdentityCenter: (session: string) =>
-    `手動設定中的 [sso-session ${session}] 指向另一個 IAM Identity Center，因此不會與此 Provider 同步。`,
+    `組態檔案中的 [sso-session ${session}] 指向另一個 IAM Identity Center，因此不會與此 Provider 同步。`,
   iniNoticeNameDiffers: (session: string) =>
-    `手動設定中的 [sso-session ${session}] 指向此 IAM Identity Center，但名稱不同，因此未使用。`,
+    `組態檔案中的 [sso-session ${session}] 指向此 IAM Identity Center，但名稱不同，因此未使用。`,
   pendingState: "等待連線",
   pendingFromManual: (session: string) =>
-    `來自手動設定中的 [sso-session ${session}]。`,
+    `來自組態檔案中的 [sso-session ${session}]。`,
   pendingHelp:
     "按下「連線」會要求存取其 IAM Identity Center 與 S3 儲存貯體，然後登入。在您允許之前，不會儲存或取得任何內容。",
   pendingHelpIdentityCenter:
     "按下「連線」會要求存取其 IAM Identity Center，然後登入。在您允許之前，不會儲存或取得任何內容。",
-  iniSettingsLinked: (items: string) =>
-    `已與手動設定中的 [sws-settings] 同步：${items}。在此處變更它們也會更新手動設定。`,
-  iniTagRulesLinked: (tags: string) =>
-    `已與手動設定中的 [sws-tag] 區段同步：${tags}。在此處變更或刪除這些規則也會更新手動設定。`,
   iniSettingsWriteBackRefused: (section: string) =>
-    `此變更無法寫入手動設定中的 [${section}]，因此未儲存任何項目。`,
+    `此變更無法寫入組態檔案中的 [${section}]，因此未儲存任何項目。`,
   iniSettingsWriteBackFailed: (section: string) =>
-    `變更已儲存，但無法更新手動設定中的 [${section}]。`,
+    `變更已儲存，但無法更新組態檔案中的 [${section}]。`,
   iniSettingsUpdated: (count: number) =>
-    `已依手動設定更新 ${count} 項標籤規則或設定。`,
+    `已依組態檔案更新 ${count} 項標籤規則或設定。`,
   iniTagRulesFull: (count: number, max: number) =>
-    `已有 ${max} 條規則，因此未新增手動設定中的 ${count} 條標籤規則。`,
+    `已有 ${max} 條規則，因此未新增組態檔案中的 ${count} 條標籤規則。`,
   iniSettingsProblem: (where: string) =>
-    `手動設定中的 ${where} 未使用，因為無法辨識此名稱或值。`,
+    `組態檔案中的 ${where} 未使用，因為無法辨識此名稱或值。`,
+  configFileFilled: (count: number) =>
+    `已將 ${count} 個 Provider、標籤規則或設定新增至組態檔案。`,
   sessionRemaining: "工作階段剩餘時間",
   lastFetch: "上次取得",
   lastFetchNever: "從未取得。",
@@ -284,10 +286,10 @@ export const providersCopyZhTW: ProvidersCopy = {
   loopbackHelp: "例如 http://127.0.0.1:8765/config",
   optionsTitle: "Session Workspace 設定",
   optionsIntro:
-    "在此管理 Provider、手動設定與診斷記錄。彈出式視窗只顯示連線狀態與操作。",
+    "在此管理 Provider、組態檔案與診斷記錄。彈出式視窗只顯示連線狀態與操作。",
   sectionProvider: "Provider",
   sectionIdentityCenter: "IAM Identity Center",
-  sectionManual: "手動設定",
+  sectionManual: "組態檔案",
   manualFieldLabel: "INI",
   sectionScript: "指令碼",
   sectionAssistant: "使用 AI 設定",
