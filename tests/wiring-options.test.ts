@@ -23,14 +23,6 @@ import {
   removeFakeDocument,
 } from "./fake-dom";
 
-// WHAT THE OPTIONS PAGE BUILDS BEFORE ANYBODY LOOKS AT IT.
-//
-// 885 lines, none of them ever executed by a test. Every section has its own
-// tests; this file decides which ones exist and what each is handed — and a
-// preference wired to nothing looks exactly like a preference wired correctly
-// until somebody changes it and nothing happens.
-
-// The windows the page opened, and the ones it brought forward.
 const windows = {
   created: [] as Array<{ url?: string; type?: string }>,
   focused: [] as number[],
@@ -151,7 +143,6 @@ const stub = (
         },
       },
       tabs: {
-        // The details window's tab, once it has been opened.
         query: async (query: { url?: string }) =>
           query.url !== undefined &&
           windows.created.some((created) => created.url === query.url)
@@ -173,8 +164,6 @@ const stub = (
       i18n: { getUILanguage: () => "en" },
     },
   });
-  // The page hands its own window to the sandbox adapter, so the test has to
-  // be a page. Only the parts the adapter reaches for on the way in.
   Object.defineProperty(globalThis, "window", {
     configurable: true,
     value: {
@@ -289,9 +278,6 @@ describe("what the options page builds", () => {
     await import("../src/options");
     await new Promise((done) => setTimeout(done, 0));
 
-    // The control added 2026-08-22. Found by walking what was actually
-    // mounted, because "the section renders it" and "the page mounts the
-    // section" are different claims and only the second one is this file's.
     const found: FakeElement[] = [];
     const walk = (node: FakeElement): void => {
       if (node.id === "options-renew-before-minutes") found.push(node);
@@ -302,8 +288,6 @@ describe("what the options page builds", () => {
     expect(found[0]?.value).toBe("10");
   }, 30_000);
 
-  // THE SESSION DETAILS, which used to be the popup's fold. One window, and a
-  // second press brings it forward rather than opening another.
   it("opens the session details window once, and focuses it after", async () => {
     installFakeDocument();
     const main = new FakeElement("main");
