@@ -772,3 +772,170 @@ describe.runIf(!ORGANIZATION_SETTINGS_OPEN)(
     }, 30_000);
   },
 );
+
+describe("the config file editor's synced sections", () => {
+  const findByClass = (root: FakeElement, name: string): FakeElement | null => {
+    if (
+      root.className.split(" ").includes(name) ||
+      root.classList.contains(name)
+    )
+      return root;
+    for (const child of root.children) {
+      const hit = findByClass(child as FakeElement, name);
+      if (hit) return hit;
+    }
+    return null;
+  };
+
+  const textOf = (node: FakeElement): string =>
+    node.children.length > 0
+      ? node.children.map((child) => textOf(child as FakeElement)).join("")
+      : (node.textContent ?? "");
+
+  const pause = (): Promise<void> =>
+    new Promise((done) => setTimeout(done, 50));
+
+  const settle = async (): Promise<void> => {
+    await vi.waitFor(() => {
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_ACTIVE_CONFIGURATION"),
+      ).toBe(true);
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_PROVIDER_STATUS"),
+      ).toBe(true);
+    });
+    await pause();
+  };
+
+  const load = async (
+    local: Record<string, unknown>,
+    providers: ProviderEntry[],
+  ): Promise<FakeElement> => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(main, {}, { "settings.configFileFilled": true, ...local }, providers);
+    await import("../src/options");
+    await settle();
+    return main;
+  };
+
+  const pasteOverAll = (
+    main: FakeElement,
+    pasted: string,
+  ): { editor: FakeElement; preventDefault: ReturnType<typeof vi.fn> } => {
+    const editor = findById(main, "ini")!;
+    const preventDefault = vi.fn();
+    Object.assign(editor, {
+      selectionStart: 0,
+      selectionEnd: editor.value.length,
+      setSelectionRange: () => undefined,
+      dispatchEvent: (event: Event) => {
+        editor.dispatch(event.type, event);
+        return true;
+      },
+    });
+    editor.dispatch("paste", {
+      clipboardData: { getData: () => pasted },
+      preventDefault,
+    });
+    return { editor, preventDefault };
+  };
+
+  const tagRulesChange = async (
+    oldRules: typeof PROD,
+    newRules: typeof PROD,
+  ): Promise<void> => {
+    for (const listener of storageSeen.listeners)
+      listener(
+        {
+          [UI_SETTINGS_STORAGE_KEY]: {
+            oldValue: { ...DEFAULT_UI_SETTINGS, tagRules: oldRules },
+            newValue: { ...DEFAULT_UI_SETTINGS, tagRules: newRules },
+          },
+        },
+        "local",
+      );
+    await pause();
+  };
+
+  const SSO =
+    "[sso-session corp]\nsso_start_url = https://example.awsapps.com/start\nsso_region = us-east-1\n";
+  const SAVED_SSO = "[profile example]\nregion = us-east-1\n\n" + SSO;
+  const SAVED_TAG =
+    "[profile example]\nregion = us-east-1\n\n[sws-tag prod]\nlisted = always\n";
+  const PASTED = "[profile other]\nregion = us-east-1\n";
+  const linkedCorp: ProviderEntry = { ...corp, derivedFrom: "corp" };
+  const PROD = [{ tag: "prod", listed: "always" as const }];
+
+  it("keeps a synced section a paste would remove and puts the pasted text back on Undo", async () => {
+    const main = await load({ "configuration.manualIni": SAVED_SSO }, [
+      linkedCorp,
+    ]);
+    const { editor, preventDefault } = pasteOverAll(main, PASTED);
+
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(editor.value.startsWith(PASTED)).toBe(true);
+    expect(editor.value.endsWith(SSO)).toBe(true);
+
+    const notice = findByClass(main, "ini-paste-notice")!;
+    expect(notice.hidden).toBe(false);
+    expect(textOf(notice)).toBe(
+      providerCopy("en").configFilePasteKept(1) +
+        " " +
+        providerCopy("en").configFilePasteUndo,
+    );
+    expect(notice.children[0].textContent).toBe(
+      providerCopy("en").configFilePasteKept(1),
+    );
+    expect(notice.children[1].textContent).toBe(" ");
+    const button = findByClass(notice, "ini-paste-undo")!;
+    expect(button.tagName).toBe("button");
+    expect(textOf(button)).toBe(providerCopy("en").configFilePasteUndo);
+
+    button.dispatch("click");
+
+    expect(editor.value).toBe(PASTED);
+    expect(notice.hidden).toBe(true);
+    expect(notice.children).toHaveLength(0);
+  }, 30_000);
+
+  it("withdraws the Undo offer when the config file is activated", async () => {
+    const main = await load({ "configuration.manualIni": SAVED_SSO }, [
+      linkedCorp,
+    ]);
+    pasteOverAll(main, PASTED);
+
+    const notice = findByClass(main, "ini-paste-notice")!;
+    expect(notice.hidden).toBe(false);
+
+    findById(main, "config-activate")!.dispatch("click");
+
+    await vi.waitFor(() => {
+      expect(notice.hidden).toBe(true);
+      expect(notice.children).toHaveLength(0);
+    });
+  }, 30_000);
+
+  it("follows tag rule changes made elsewhere when guarding a paste", async () => {
+    const main = await load(
+      {
+        "configuration.manualIni": SAVED_TAG,
+        [UI_SETTINGS_STORAGE_KEY]: DEFAULT_UI_SETTINGS,
+      },
+      [],
+    );
+
+    await tagRulesChange([], PROD);
+    const first = pasteOverAll(main, PASTED);
+    expect(first.preventDefault).toHaveBeenCalledTimes(1);
+    expect(
+      first.editor.value.endsWith("[sws-tag prod]\nlisted = always\n"),
+    ).toBe(true);
+
+    await tagRulesChange(PROD, []);
+    const { editor, preventDefault } = pasteOverAll(main, PASTED);
+    const text = editor.value;
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(editor.value).toBe(text);
+  }, 30_000);
+});

@@ -255,6 +255,10 @@ export const providersCopyEn = {
     `${where} in the config file is not used because this name or value is not recognized.`,
   configFileFilled: (count: number) =>
     `Added ${count} provider(s), tag rule(s) or setting(s) to the config file.`,
+  configFileSyncedMark: "Synced",
+  configFilePasteKept: (count: number) =>
+    `Kept ${count} synced section(s) at the end.`,
+  configFilePasteUndo: "Undo",
   sessionRemaining: "Session remaining",
   lastFetch: "Last Fetch",
   lastFetchNever: "Never fetched.",

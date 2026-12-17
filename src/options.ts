@@ -3,6 +3,9 @@ import type { ProviderAuthSummary } from "./shared/provider-integration-messages
 import { resolveUiLocale } from "./domain/ui-settings";
 import { browserUiLanguage } from "./infrastructure/browser-language";
 import { attachScriptHighlight } from "./application/script-editor-highlight";
+import { createIniLinks } from "./application/ini-links";
+import { attachIniHighlight } from "./application/ini-editor-highlight";
+import { attachIniPasteGuard } from "./application/ini-paste-guard-control";
 import { createScriptTypesPanel } from "./application/script-types-panel";
 import { organizationBucketOrigin } from "./domain/organization-location";
 import { organizationCopy } from "./application/organization-copy";
@@ -728,6 +731,29 @@ iniEditor.className = "options-editor";
 iniEditor.spellcheck = false;
 iniEditor.setAttribute("aria-describedby", "ini-help ini-status");
 manual.append(iniEditor);
+const iniLinks = createIniLinks({
+  readIni: () => manualIniStore.read(),
+  providers: () => currentProviderEntries() ?? [],
+  tagRules: () => tagRulesCache.read(),
+  changed: () => iniHighlight.refresh(),
+});
+const iniHighlight = attachIniHighlight(iniEditor, {
+  isLinked: iniLinks.isLinked,
+  mark: () => copy().configFileSyncedMark,
+});
+const iniPasteGuard = attachIniPasteGuard(iniEditor, {
+  isLinked: iniLinks.isLinked,
+  text: () => ({
+    kept: copy().configFilePasteKept,
+    undo: copy().configFilePasteUndo,
+  }),
+});
+manual.append(iniPasteGuard.element);
+const setIniEditorText = (value: string): void => {
+  iniEditor.value = value;
+  iniHighlight.refresh();
+  iniPasteGuard.withdraw();
+};
 const manualStatus = document.createElement("p");
 manualStatus.id = "ini-status";
 manualStatus.setAttribute("role", "status");
@@ -1086,6 +1112,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 watchTagRules((rules) => {
   tagRulesCache.set(rules);
+  void iniLinks.refresh();
   void effective.refresh();
 });
 
@@ -1100,6 +1127,7 @@ const tags = createTagsSettingsSection({
     ),
   onRulesChange: (rules) => {
     tagRulesCache.set(rules);
+    void iniLinks.refresh();
     void effective.refresh();
     void persistUiSettings({ tagRules: rules });
   },
@@ -1442,6 +1470,7 @@ function adoptSettings(settings: ProviderIntegrationSettings): void {
   latestSettings = settings;
   providerList.setSettings(settings);
   hostAccess.setSettings(settings);
+  void iniLinks.refresh();
 }
 
 const applyLocale = (): void => {
@@ -1454,6 +1483,7 @@ const applyLocale = (): void => {
   manualLabel.textContent = text.manualFieldLabel;
   manualHelp.textContent = text.manualHelp;
   iniEditor.placeholder = text.manualPlaceholder;
+  iniHighlight.refresh();
   activateConfiguration.textContent = text.manualActivate;
   copyAllIniButton.textContent = text.copyAllAsIni;
   copyIniCaution.textContent = text.iniPasteCaution;
@@ -1716,7 +1746,7 @@ const loadActiveConfiguration = async (): Promise<void> => {
     const result = await sendConfiguration("GET_ACTIVE_CONFIGURATION", {});
     if (!result.ok) throw new Error("Active configuration unavailable.");
     const stored = await manualIniStore.read();
-    iniEditor.value = stored ?? result.active?.rawIni ?? "";
+    setIniEditorText(stored ?? result.active?.rawIni ?? "");
     const parsed = manualConfigurationOf(iniEditor.value);
     const applied = appliedManualTextOf(stored);
     providerList.setManualConfiguration(parsed, applied);
@@ -1731,6 +1761,7 @@ const loadActiveConfiguration = async (): Promise<void> => {
         filled: configFileFill,
       }),
     );
+    void iniLinks.refresh();
   } catch {
     manualStatus.textContent = copy().failure;
     manualStatus.setAttribute("role", "alert");
@@ -1789,9 +1820,10 @@ const activateManualConfiguration = async (
       rawIni,
     });
     if (result.ok) {
-      iniEditor.value = rawIni;
+      setIniEditorText(rawIni);
       report(text.manualActivated, false);
       await refreshProvidersFromManualConfiguration(rawIni);
+      void iniLinks.refresh();
       renderManualDiagnostics(result.active?.diagnostics ?? []);
       return { ok: true };
     }
@@ -1834,11 +1866,12 @@ observeSyncChanges(syncStack.ledger, () => {
   void (async () => {
     const rawIni = await manualIniStore.read();
     if (rawIni !== null) {
-      iniEditor.value = rawIni;
+      setIniEditorText(rawIni);
       const parsed = manualConfigurationOf(rawIni);
       providerList.setManualConfiguration(parsed, appliedManualTextOf(rawIni));
     }
     await pullManualSettings(rawIni);
+    void iniLinks.refresh();
     await panel.refreshAuth();
     await diagnostics.refresh();
     await refreshEffective();
@@ -1874,6 +1907,7 @@ const persistUiSettings = async (patch: Partial<UiSettings>): Promise<void> => {
     reflectUiSettings(outcome.settings);
     if (patch.tagRules !== undefined) {
       tagRulesCache.set(outcome.settings.tagRules);
+      void iniLinks.refresh();
       void effective.refresh();
     }
     return;

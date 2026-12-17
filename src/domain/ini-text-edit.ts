@@ -1,5 +1,10 @@
 import { isEmittableIniName, type IniSectionType } from "./ini";
-import { scanIniLines, type IniLine } from "./ini-lines";
+import {
+  iniSectionBlocks,
+  sameIniSection,
+  scanIniLines,
+  type IniLine,
+} from "./ini-lines";
 
 export type SsoSessionEditFailure =
   | "session-missing"
@@ -46,12 +51,7 @@ interface Row {
 const inSection = (
   section: IniLine["section"],
   target: IniSectionTarget,
-): boolean =>
-  section !== null &&
-  section.type === target.type &&
-  (target.type === "sws-tag"
-    ? section.name.toLowerCase() === target.name.toLowerCase()
-    : section.name === target.name);
+): boolean => section !== null && sameIniSection(section, target);
 
 const keyAsWritten = (text: string): string =>
   text.slice(0, text.search(/[=:]/)).trim();
@@ -265,13 +265,6 @@ export const editSsoSession = (
   return { ok: true, text: textOf(raw, rows, removed) };
 };
 
-const SECTION_LINE_KINDS = new Set<IniLine["kind"]>([
-  "key",
-  "continuation",
-  "repeated-key",
-  "skipped",
-]);
-
 export const removeIniSection = (
   raw: string,
   target: IniSectionTarget,
@@ -280,12 +273,9 @@ export const removeIniSection = (
   const header = locate(lines, target);
   if (typeof header !== "number") return sectionFail(header);
 
-  let end = header;
-  for (let i = header + 1; i < lines.length; i++) {
-    const { kind } = lines[i];
-    if (kind === "header" || kind === "bad-header") break;
-    if (SECTION_LINE_KINDS.has(kind)) end = i;
-  }
+  const end =
+    iniSectionBlocks(lines).find((block) => block.header === header)?.end ??
+    header;
 
   const removed = new Set<number>();
   for (let i = header; i <= end; i++) removed.add(i);

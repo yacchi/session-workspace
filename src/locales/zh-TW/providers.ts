@@ -263,6 +263,10 @@ export const providersCopyZhTW: ProvidersCopy = {
     `組態檔案中的 ${where} 未使用，因為無法辨識此名稱或值。`,
   configFileFilled: (count: number) =>
     `已將 ${count} 個 Provider、標籤規則或設定新增至組態檔案。`,
+  configFileSyncedMark: "同步",
+  configFilePasteKept: (count: number) =>
+    `已在結尾保留 ${count} 個已同步的區段。`,
+  configFilePasteUndo: "復原",
   sessionRemaining: "工作階段剩餘時間",
   lastFetch: "上次取得",
   lastFetchNever: "從未取得。",

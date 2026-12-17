@@ -3,6 +3,8 @@ import fc from "fast-check";
 
 import { IniParseError, parseIni, type ParsedIni } from "../src/domain/ini";
 import {
+  iniSectionBlocks,
+  sameIniSection,
   scanIniLines,
   type IniLine,
   type IniLineKind,
@@ -343,5 +345,99 @@ describe("scanIniLines", () => {
       }),
     );
     expect(accepted).toBeGreaterThan(0);
+  });
+});
+
+describe("iniSectionBlocks", () => {
+  const blocksOf = (text: string) => iniSectionBlocks(scanIniLines(text));
+
+  it("keeps trailing blank and comment lines outside the block", () => {
+    expect(
+      blocksOf(
+        "[default]\nregion = a\n\n# note\n[sso-session corp]\nx = 1\n\n",
+      ),
+    ).toEqual([
+      { section: D, header: 0, end: 1 },
+      { section: C, header: 4, end: 5 },
+    ]);
+  });
+
+  it("keeps comment and blank lines between keys inside the block", () => {
+    expect(blocksOf("[default]\na = 1\n# between\n\nb = 2\n")).toEqual([
+      { section: D, header: 0, end: 4 },
+    ]);
+  });
+
+  it("gives a header with no keys an end equal to its header", () => {
+    expect(blocksOf("[default]\n\n[sso-session corp]\n")).toEqual([
+      { section: D, header: 0, end: 0 },
+      { section: C, header: 2, end: 2 },
+    ]);
+  });
+
+  it("ends a block at a bad header and leaves the lines after it in no block", () => {
+    expect(
+      blocksOf("[default]\na = 1\n[bad\nb = 2\n[sso-session corp]\nc = 3"),
+    ).toEqual([
+      { section: D, header: 0, end: 1 },
+      { section: C, header: 4, end: 5 },
+    ]);
+  });
+
+  it("leaves lines before the first header in no block", () => {
+    expect(blocksOf("stray\n[default]\na = 1")).toEqual([
+      { section: D, header: 1, end: 2 },
+    ]);
+  });
+
+  it("extends a block over continuation, repeated and skipped lines", () => {
+    expect(blocksOf("[default]\ns3 =\n  max = 1")).toEqual([
+      { section: D, header: 0, end: 2 },
+    ]);
+    expect(blocksOf("[default]\na = 1\na = 2")).toEqual([
+      { section: D, header: 0, end: 2 },
+    ]);
+    expect(blocksOf("[default]\na = 1\nnoseparator")).toEqual([
+      { section: D, header: 0, end: 2 },
+    ]);
+  });
+
+  it("returns no blocks for no lines", () => {
+    expect(iniSectionBlocks([])).toEqual([]);
+  });
+});
+
+describe("sameIniSection", () => {
+  it("matches sws-tag names without case", () => {
+    expect(
+      sameIniSection(
+        { type: "sws-tag", name: "Prod" },
+        { type: "sws-tag", name: "prod" },
+      ),
+    ).toBe(true);
+  });
+
+  it("matches sso-session names exactly", () => {
+    expect(
+      sameIniSection(
+        { type: "sso-session", name: "Corp" },
+        { type: "sso-session", name: "corp" },
+      ),
+    ).toBe(false);
+  });
+
+  it("does not match sections of different types with the same name", () => {
+    expect(
+      sameIniSection(
+        { type: null, name: "corp" },
+        { type: "sso-session", name: "corp" },
+      ),
+    ).toBe(false);
+  });
+
+  it("matches profiles with the same name", () => {
+    expect(
+      sameIniSection({ type: null, name: "x" }, { type: null, name: "x" }),
+    ).toBe(true);
   });
 });

@@ -287,6 +287,10 @@ A section or key that cannot be read is listed under the config file, and the ot
 
 When the config file is disabled (nothing saved, or blank) or cannot be read, nothing is read from it or written to it.
 
+In the config file editor, the lines of every section linked to the settings page are tinted: the `[sso-session …]` of a provider, the `[sws-tag …]` of a tag rule and `[sws-settings]`. The first line of each is marked **Synced**. A section typed into the editor but not yet saved is not linked.
+
+When a paste would leave the text without a linked section, that section is kept at the end. A section of the same type and name in the pasted text wins instead; for `[sws-tag]` the tag is compared without regard to case, and a section of the same name but another type does not count. The page says how many sections it kept and offers **Undo**, which puts back the text exactly as pasted until you edit the text again or the page replaces it. Only paste is guarded: a section removed any other way (typing, cutting or dragging) is unlinked on the next activation, as before. While the config file is disabled or cannot be read, nothing is tinted or kept.
+
 This text belongs in the config file of this extension. In `~/.aws/config`, some tools and SDKs take the `[sws-…]` sections for profiles, or warn or fail on them. Among them are AWS Extend Switch Roles and the AWS SDK for Java.
 
 ```ini

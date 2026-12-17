@@ -269,6 +269,10 @@ export const providersCopyZhCN: ProvidersCopy = {
     `配置文件中的 ${where} 未使用，因为无法识别此名称或值。`,
   configFileFilled: (count: number) =>
     `已向配置文件添加 ${count} 项 Provider、标签规则或设置。`,
+  configFileSyncedMark: "同步",
+  configFilePasteKept: (count: number) =>
+    `已在末尾保留 ${count} 个已同步的部分。`,
+  configFilePasteUndo: "撤销",
   sessionRemaining: "会话剩余时间",
   lastFetch: "上次获取",
   lastFetchNever: "尚未获取。",

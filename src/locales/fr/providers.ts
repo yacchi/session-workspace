@@ -280,6 +280,10 @@ export const providersCopyFr: ProvidersCopy = {
     `${where} du fichier de configuration n'est pas utilisé, car ce nom ou cette valeur n'est pas reconnu.`,
   configFileFilled: (count: number) =>
     `${count} Provider(s), règle(s) de tags ou paramètre(s) ajoutés au fichier de configuration.`,
+  configFileSyncedMark: "Synchronisé",
+  configFilePasteKept: (count: number) =>
+    `${count} section(s) synchronisée(s) conservée(s) à la fin.`,
+  configFilePasteUndo: "Annuler",
   sessionRemaining: "Durée restante de la session",
   lastFetch: "Dernière récupération",
   lastFetchNever: "Jamais récupéré.",

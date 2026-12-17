@@ -277,6 +277,10 @@ export const providersCopyJa: ProvidersCopy = {
     `設定ファイルの ${where} は対応していない名前か値なので、使っていません。`,
   configFileFilled: (count: number) =>
     `Provider・タグ規則・設定を ${count} 件、設定ファイルに追加しました。`,
+  configFileSyncedMark: "同期",
+  configFilePasteKept: (count: number) =>
+    `同期しているセクションを ${count} 件、末尾に残しました。`,
+  configFilePasteUndo: "元に戻す",
   sessionRemaining: "セッションの残り時間",
   lastFetch: "前回の Fetch",
   lastFetchNever: "まだ Fetch していません。",

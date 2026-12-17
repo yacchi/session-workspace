@@ -276,6 +276,10 @@ export const providersCopyKo: ProvidersCopy = {
     `구성 파일의 ${where}은(는) 이름이나 값을 인식할 수 없어 사용하지 않습니다.`,
   configFileFilled: (count: number) =>
     `Provider, 태그 규칙, 설정 ${count}개를 구성 파일에 추가했습니다.`,
+  configFileSyncedMark: "동기화",
+  configFilePasteKept: (count: number) =>
+    `동기화된 섹션 ${count}개를 끝에 남겼습니다.`,
+  configFilePasteUndo: "실행 취소",
   sessionRemaining: "세션 남은 시간",
   lastFetch: "마지막으로 가져온 시각",
   lastFetchNever: "아직 가져온 적이 없습니다.",

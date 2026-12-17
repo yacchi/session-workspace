@@ -1,4 +1,5 @@
 import { scanScript } from "../domain/script-highlight";
+import { attachEditorOverlay } from "./editor-overlay";
 
 export const paintScript = (target: Element, source: string): void => {
   target.replaceChildren(
@@ -18,29 +19,13 @@ export interface HighlightedScriptEditor {
 
 export const attachScriptHighlight = (
   textarea: HTMLTextAreaElement,
-): HighlightedScriptEditor => {
-  const parent = textarea.parentElement;
-  if (!parent) return { refresh: () => undefined };
-
-  const frame = document.createElement("div");
-  frame.className = "script-editor";
-  const layer = document.createElement("pre");
-  layer.className = "script-editor-layer";
-  layer.setAttribute("aria-hidden", "true");
-
-  parent.insertBefore(frame, textarea);
-  frame.append(layer, textarea);
-  textarea.classList.add("script-editor-input");
-
-  const refresh = (): void => {
-    paintScript(layer, textarea.value);
-  };
-
-  textarea.addEventListener("input", refresh);
-  textarea.addEventListener("scroll", () => {
-    layer.scrollTop = textarea.scrollTop;
-    layer.scrollLeft = textarea.scrollLeft;
-  });
-  refresh();
-  return { refresh };
-};
+): HighlightedScriptEditor =>
+  attachEditorOverlay(
+    textarea,
+    {
+      frame: "script-editor",
+      layer: "script-editor-layer",
+      input: "script-editor-input",
+    },
+    paintScript,
+  );

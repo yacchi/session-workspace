@@ -277,6 +277,10 @@ export const providersCopyPtBR: ProvidersCopy = {
     `${where} no arquivo de configuração não é usado porque este nome ou valor não é reconhecido.`,
   configFileFilled: (count: number) =>
     `${count} provider(s), regra(s) de tags ou configuração(ões) adicionado(s) ao arquivo de configuração.`,
+  configFileSyncedMark: "Sincronizado",
+  configFilePasteKept: (count: number) =>
+    `${count} seção(ões) sincronizada(s) mantida(s) no final.`,
+  configFilePasteUndo: "Desfazer",
   sessionRemaining: "Tempo restante da sessão",
   lastFetch: "Última busca",
   lastFetchNever: "Nunca buscado.",

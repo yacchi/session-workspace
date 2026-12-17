@@ -119,3 +119,45 @@ export const scanIniLines = (raw: string): IniLine[] => {
 
   return lines;
 };
+
+export interface IniSectionBlock {
+  section: IniSection;
+  header: number;
+  end: number;
+}
+
+const BODY_LINE_KINDS = new Set<IniLineKind>([
+  "key",
+  "continuation",
+  "repeated-key",
+  "skipped",
+]);
+
+export const iniSectionBlocks = (
+  lines: readonly IniLine[],
+): IniSectionBlock[] => {
+  const blocks: IniSectionBlock[] = [];
+  let open: IniSectionBlock | null = null;
+
+  lines.forEach((line, index) => {
+    if (line.kind === "header") {
+      if (line.section === null) return;
+      open = { section: line.section, header: index, end: index };
+      blocks.push(open);
+      return;
+    }
+    if (line.kind === "bad-header") {
+      open = null;
+      return;
+    }
+    if (open !== null && BODY_LINE_KINDS.has(line.kind)) open.end = index;
+  });
+
+  return blocks;
+};
+
+export const sameIniSection = (a: IniSection, b: IniSection): boolean =>
+  a.type === b.type &&
+  (a.type === "sws-tag"
+    ? a.name.toLowerCase() === b.name.toLowerCase()
+    : a.name === b.name);
