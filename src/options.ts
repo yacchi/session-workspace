@@ -1129,6 +1129,7 @@ const scriptSourcesWith = (manualIni?: string | null) =>
     previousIni: async () =>
       (await configurationService.getActive())?.rawIni ?? "",
     manualIni,
+    settings: () => latestSettings,
   });
 const readScriptInput = (manualIni?: string | null) =>
   scriptSourcesWith(manualIni).read();

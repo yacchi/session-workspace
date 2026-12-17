@@ -12,12 +12,14 @@ import {
   isEmittableIniName,
   isEmittableIniValue,
   isIniKey,
+  normalizeProfileName,
   parseIni,
   RESERVED_PROPERTY_NAMES,
   type IniProfile,
   type IniSection,
   type ParsedIni,
 } from "./ini";
+import { freeSpaceQualifiedName, profileSpaceOf } from "./profile-space-key";
 
 export const SCRIPT_SCHEMA_VERSION = 1 as const;
 export const MAX_SCRIPT_SOURCE_BYTES = 256 * 1024;
@@ -600,9 +602,12 @@ export const resolveScriptOutput = (value: unknown): StructuredScriptResult => {
     return reject("invalid");
   }
 
-  const profiles: IniProfile[] = [];
+  const entries: {
+    name: string;
+    values: Readonly<Record<string, string>>;
+    space: string | null;
+  }[] = [];
   const sections: IniSection[] = [];
-  const seen = new Set<string>();
   const read = (raw: unknown): Rejection | null => {
     if (!plain(raw) || !hasOnlyKeys(raw, entryKeys)) {
       return "invalid";
@@ -620,21 +625,61 @@ export const resolveScriptOutput = (value: unknown): StructuredScriptResult => {
       if (rejected(source)) return source;
       values = { ...read, ...source };
     }
-    if (seen.has(name)) return null;
-    seen.add(name);
-    profiles.push({
-      name,
-      values,
-      subsections: {},
-      line: 0,
-      order: profiles.length,
-    });
+    entries.push({ name, values, space: profileSpaceOf(values) });
     return null;
   };
   for (const raw of value) {
     const failed = read(raw);
     if (failed) return reject(failed);
   }
+
+  const taken = new Set<string>();
+  const keys: (string | undefined)[] = entries.map(() => undefined);
+  entries.forEach((entry, index) => {
+    if (entry.space !== null || taken.has(entry.name)) return;
+    keys[index] = entry.name;
+    taken.add(entry.name);
+  });
+  const keptBySpace = new Map<string, Map<string, string>>();
+  entries.forEach((entry, index) => {
+    if (entry.space === null) return;
+    const kept = keptBySpace.get(entry.space);
+    if (kept?.has(entry.name)) return;
+    const key = taken.has(entry.name)
+      ? freeSpaceQualifiedName(entry.name, entry.space, taken)
+      : entry.name;
+    if (!isEmittableIniName(key) || key.length > MAX_SCRIPT_NAME_LENGTH) {
+      return;
+    }
+    taken.add(key);
+    keys[index] = key;
+    if (kept) {
+      kept.set(entry.name, key);
+    } else {
+      keptBySpace.set(entry.space, new Map([[entry.name, key]]));
+    }
+  });
+
+  const profiles: IniProfile[] = [];
+  entries.forEach((entry, index) => {
+    const key = keys[index];
+    if (key === undefined) return;
+    let values = entry.values;
+    if (entry.space !== null && values.source_profile !== undefined) {
+      const reference = normalizeProfileName(values.source_profile);
+      const target = keptBySpace.get(entry.space)?.get(reference);
+      if (target !== undefined && target !== reference) {
+        values = { ...values, source_profile: target };
+      }
+    }
+    profiles.push({
+      name: key,
+      values,
+      subsections: {},
+      line: 0,
+      order: profiles.length,
+    });
+  });
   const parsed: ParsedIni = { profiles, sections, diagnostics: [] };
   return { ok: true, parsed, ini: formatIni(parsed) };
 };

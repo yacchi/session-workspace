@@ -214,6 +214,10 @@ const tagRules = cacheTagRules(
 const configuration = new ConfigurationService(
   new ChromeStorageConfigurationRepository(),
   tagRules.read,
+  async () => ({
+    settings: await providerSettings.read(),
+    manualIni: await manualIni.read(),
+  }),
 );
 let reconcile: (tabId?: number) => void = () => {};
 let usesPortalSession: (providerId: string) => boolean = () => false;

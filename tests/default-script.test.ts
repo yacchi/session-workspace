@@ -249,8 +249,9 @@ describe("The script installed when you have not written one", () => {
   });
 
   // Sources arrive in a fixed order — what you typed, then each connection —
-  // and the first contributor wins, so the same inputs always produce the same
-  // configuration and a hand-written profile is not overwritten by a fetch.
+  // and the first contributor keeps the name, so the same inputs always produce
+  // the same configuration and a hand-written profile is not overwritten by a
+  // fetch. The provider's profile lives in its own space under `name@<id>`.
   it("resolves a name defined twice in favour of the earlier source", async () => {
     const output = await outputOf([
       manual("[prod]\nrole_arn = arn:aws:iam::111111111111:role/Mine\n"),
@@ -261,8 +262,12 @@ describe("The script installed when you have not written one", () => {
       },
     ]);
 
-    expect(output).toContain("arn:aws:iam::111111111111:role/Mine");
-    expect(output).not.toContain("999999999999");
+    expect(output).toMatch(
+      /^\[profile prod\]\nrole_arn = arn:aws:iam::111111111111:role\/Mine$/m,
+    );
+    expect(output).toMatch(
+      /^\[profile prod@alpha\]\nrole_arn = arn:aws:iam::999999999999:role\/Theirs$/m,
+    );
   });
 
   // CHANGED 2026-08-06 with the output contract. This used to require the

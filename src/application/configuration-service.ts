@@ -1,6 +1,10 @@
 import { diagnostic, type Diagnostic } from "../domain/diagnostics";
 import { IniParseError, parseIni, type IniParseMode } from "../domain/ini";
 import {
+  separateProfileSpacesInIni,
+  type ProfileSpaceContext,
+} from "../domain/profile-spaces";
+import {
   describesIdentityCenter,
   hasUsableSwitchableProfile,
   resolveConfiguration,
@@ -91,6 +95,7 @@ export class ConfigurationService {
   constructor(
     private readonly repository: ConfigurationRepository,
     private readonly tagRules?: TagRulesReader,
+    private readonly profileSpaces?: () => Promise<ProfileSpaceContext>,
   ) {}
   async getActive(): Promise<ActiveConfiguration | null> {
     const active = await this.repository.read();
@@ -112,19 +117,31 @@ export class ConfigurationService {
     return { ...active, graph: await this.applyTagRules(active.graph) };
   }
   activateManual(rawIni: string): Promise<ActivationResult> {
-    return this.activate(rawIni, "strict");
+    return this.activate(rawIni, "strict", false);
   }
   activateProvided(rawIni: string): Promise<ActivationResult> {
-    return this.activate(rawIni, "tolerant");
+    return this.activate(rawIni, "tolerant", true);
+  }
+  private async separated(rawIni: string): Promise<string> {
+    if (!this.profileSpaces) return rawIni;
+    const context = await this.profileSpaces();
+    try {
+      return separateProfileSpacesInIni(rawIni, context);
+    } catch (error) {
+      if (error instanceof IniParseError) return rawIni;
+      throw error;
+    }
   }
   private activate(
     rawIni: string,
     mode: IniParseMode,
+    separate: boolean,
   ): Promise<ActivationResult> {
     const operation = async (): Promise<ActivationResult> => {
       const previous = await this.getActive();
       try {
-        const inspection = inspectConfiguration(rawIni, mode);
+        const text = separate ? await this.separated(rawIni) : rawIni;
+        const inspection = inspectConfiguration(text, mode);
         if (!inspection.ok)
           return {
             ok: false,
@@ -133,7 +150,7 @@ export class ConfigurationService {
           };
         const active: ActiveConfiguration = {
           schemaVersion: 1,
-          rawIni,
+          rawIni: text,
           revision: (previous?.revision ?? 0) + 1,
           graph: inspection.graph,
           diagnostics: inspection.graph.diagnostics,

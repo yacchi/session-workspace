@@ -12,6 +12,7 @@ import { readProfileTags } from "./configuration";
 import type { IniSection, ParsedIni } from "./ini";
 import {
   canonicalProviderSourceKinds,
+  type ProviderEntry,
   SELECTABLE_PROVIDER_SOURCE_KINDS,
   type SelectableProviderSourceKind,
 } from "./provider-integration";
@@ -406,4 +407,20 @@ export const resolveFetchIdentityProfile = (
     current = byName.get(source);
   }
   return null;
+};
+
+export const providerFetchIdentityOf = (
+  entry: Extract<ProviderEntry, { kind: "s3" }>,
+  manual: ParsedIni | null,
+): ResolvedFetchIdentity | null => {
+  if (!entry.sources.includes("s3") || entry.fetchIdentity === null) {
+    return null;
+  }
+  if (entry.fetchIdentity.kind === "assignment") {
+    const { accountId, roleName } = entry.fetchIdentity;
+    return { accountId, roleName, assumeRoleArn: null };
+  }
+  return manual === null
+    ? null
+    : resolveFetchIdentityProfile(manual, entry.fetchIdentity.profileName);
 };

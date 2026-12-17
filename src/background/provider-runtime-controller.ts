@@ -102,7 +102,7 @@ import { IdentityCenterPortalSessionProvider } from "../application/identity-cen
 import { FetchIdentityCenterPortalTransport } from "../infrastructure/identity-center-portal-transport";
 import { PortalApiAssignmentsListing } from "../application/identity-center-portal-listing";
 import {
-  resolveFetchIdentityProfile,
+  providerFetchIdentityOf,
   type ResolvedFetchIdentity,
 } from "../domain/identity-center-from-config";
 import { parseIni, type ParsedIni } from "../domain/ini";
@@ -790,21 +790,11 @@ export class ProviderRuntimeController {
   private async resolveFetchIdentity(
     entry: Extract<ProviderEntry, { kind: "s3" }>,
   ): Promise<ResolvedFetchIdentity | null> {
-    if (!entry.sources.includes("s3") || entry.fetchIdentity === null) {
-      return null;
-    }
-    if (entry.fetchIdentity.kind === "assignment") {
-      const { accountId, roleName } = entry.fetchIdentity;
-      return { accountId, roleName, assumeRoleArn: null };
-    }
-    const raw = (await this.manualIni?.read()) ?? null;
-    if (raw === null) {
-      return null;
-    }
-    return resolveFetchIdentityProfile(
-      parseIni(raw, "strict"),
-      entry.fetchIdentity.profileName,
-    );
+    const needsManual =
+      entry.sources.includes("s3") && entry.fetchIdentity?.kind === "profile";
+    const raw = needsManual ? ((await this.manualIni?.read()) ?? null) : null;
+    const manual = raw === null ? null : parseIni(raw, "strict");
+    return providerFetchIdentityOf(entry, manual);
   }
 
   constructor(

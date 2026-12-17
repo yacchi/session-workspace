@@ -4,6 +4,10 @@ import {
 } from "../domain/configuration";
 import { IniParseError, parseIni } from "../domain/ini";
 import {
+  separateProfileSpacesInIni,
+  type ProfileSpaceContext,
+} from "../domain/profile-spaces";
+import {
   MAX_SCRIPT_SOURCE_BYTES,
   boundedScriptDetail,
   isBoundedUtf8,
@@ -11,7 +15,10 @@ import {
   type ScriptFailureCode,
   type ScriptSource,
 } from "../domain/script";
-import type { ProviderSourceRef } from "../domain/provider-integration";
+import type {
+  ProviderIntegrationSettings,
+  ProviderSourceRef,
+} from "../domain/provider-integration";
 import type { ScriptExecutor } from "../infrastructure/sandbox-script-adapter";
 import type { ScriptCacheRepository } from "../infrastructure/script-cache-repository";
 import { CachedSourceScript } from "./cached-source-script";
@@ -37,6 +44,7 @@ export type ScriptPreviewResult =
 export interface ScriptPreviewInput {
   sources: ScriptSource[];
   previousIni: string;
+  spaces?: ProfileSpaceContext;
 }
 
 export interface ScriptPreviewSources {
@@ -49,22 +57,28 @@ export const scriptPreviewSources = (options: {
   savedManualIni(): Promise<string | null>;
   previousIni(): Promise<string>;
   manualIni?: string | null;
+  settings?: () => ProviderIntegrationSettings | null;
 }): ScriptPreviewSources => ({
   read: async () => {
-    const proposed = options.manualIni;
+    const manualIni =
+      options.manualIni === undefined
+        ? await options.savedManualIni()
+        : options.manualIni;
     const sources = await new CachedSourceScript(
       { run: async () => ({ ok: false, code: "SCRIPT_RESULT_INVALID" }) },
       options.repository,
       {
         scriptSha256: async () => null,
         providerSources: options.providerSources,
-        manualIni:
-          proposed === undefined
-            ? options.savedManualIni
-            : async () => proposed,
+        manualIni: async () => manualIni,
       },
     ).contributors();
-    return { sources, previousIni: await options.previousIni() };
+    const settings = options.settings?.() ?? null;
+    return {
+      sources,
+      previousIni: await options.previousIni(),
+      ...(settings === null ? {} : { spaces: { settings, manualIni } }),
+    };
   },
 });
 
@@ -103,10 +117,14 @@ export class ScriptPreview {
     if (result.kind !== "output")
       return { ok: false, code: "SCRIPT_RESULT_INVALID", detail: null };
     try {
-      const graph = resolveConfiguration(parseIni(result.output, "tolerant"));
+      const rawIni =
+        input.spaces === undefined
+          ? result.output
+          : separateProfileSpacesInIni(result.output, input.spaces);
+      const graph = resolveConfiguration(parseIni(rawIni, "tolerant"));
       return {
         ok: true,
-        rawIni: result.output,
+        rawIni,
         graph,
         sources: structuredClone(input.sources),
         ...(result.expectationFailures === undefined
