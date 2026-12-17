@@ -337,6 +337,17 @@ export const providersCopyZhTW: ProvidersCopy = {
   lifecycleAutomationHelp:
     "切換後的角色工作階段會自動延續，並在到期前自動續期。關閉時，只有在您要求時才會續期與延續工作階段。",
   detailsSummary: "詳細資料",
+  helpButtonLabel: (name: string) => `關於「${name}」`,
+  featureHelp: {
+    sameAccountRole:
+      "在彈出式視窗中選擇同一帳戶的另一個角色時，會詢問要與目前的工作階段並排開啟，還是關閉目前的工作階段後切換過去。並排開啟後，兩個工作階段會同時保持開啟。",
+    resume:
+      "工作階段過期後，頁面會顯示恢復角色的按鈕。按下之前不會發生任何事。按下後會恢復角色，並重新開啟同一個頁面。",
+    sessionsSideBySide: (tabGroupingName: string) =>
+      `切換到其他帳戶的角色會開啟新的工作階段，因此正式環境與開發環境可以同時保持開啟。AWS 管理主控台的標頭會顯示每個設定檔的顏色。開啟「${tabGroupingName}」後，每個帳戶的分頁會歸入各自的分組。`,
+    tagFilter:
+      "設有規則的標籤會顯示在彈出式視窗左欄的底部。按下某個標籤，只列出帶有該標籤的設定檔；再按一次則列出全部。",
+  },
   consoleEnhancementsLabel: "對 AWS 管理主控台所做的變更",
   consoleEnhancementsHelp:
     "此擴充功能對 AWS 管理主控台頁面所做的變更。每一項都可以關閉。",

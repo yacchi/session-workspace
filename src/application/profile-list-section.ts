@@ -60,6 +60,7 @@ export interface ProfileListSectionDeps {
   onSwitch: (profileName: string) => void;
   onEnterSession?: (identitySlotKey: string) => void;
   onSignOut?: (row: SessionViewRow, command: SessionViewCommand) => void;
+  onClearTagFilter?: () => void;
   viewport?: HTMLElement;
 }
 
@@ -71,7 +72,7 @@ export interface ProfileListSection {
   setCurrentAccount(account: string | null): void;
   setOrder(order: ProfileOrder): void;
   setTagRules(rules: readonly TagRule[]): void;
-  setTagFilter(tag: string | null): void;
+  setTagFilter(tags: readonly string[]): void;
   setDeadEnd(accountId: string | null, active: boolean): void;
   setUsage(usage: ProfileUsage): void;
   setVisibleProfiles(value: readonly string[] | null | "pending"): void;
@@ -161,7 +162,7 @@ export const createProfileListSection = (
   let query = "";
   let order: ProfileOrder = DEFAULT_PROFILE_ORDER;
   let searchOnlyTags = new Set<string>();
-  let tagFilter: string | null = null;
+  let tagFilter: readonly string[] = [];
   let deadEnd: { accountId: string | null } | null = null;
   let usage: ProfileUsage = EMPTY_PROFILE_USAGE;
   let visible: readonly string[] | null | "pending" = null;
@@ -197,7 +198,8 @@ export const createProfileListSection = (
   type ListRow =
     | { kind: "heading"; title: string }
     | { kind: "session"; key: string; index: number; session: SessionRow }
-    | { kind: "profile"; key: string; index: number; name: string };
+    | { kind: "profile"; key: string; index: number; name: string }
+    | { kind: "notice"; text: string };
   interface ListView {
     active: ActiveConfiguration;
     matches: ReadonlyMap<string, FieldsMatch>;
@@ -379,6 +381,21 @@ export const createProfileListSection = (
     }
   };
 
+  const appendNoticeRow = (text: string): void => {
+    const item = document.createElement("li");
+    item.style.setProperty("height", `${LIST_ROW_HEIGHT_PX}px`);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "profile profile-notice";
+    button.textContent = text;
+    button.addEventListener("click", () => {
+      deps.onClearTagFilter?.();
+    });
+    item.append(button);
+    drawn.push({ key: "notice", button });
+    list.append(item);
+  };
+
   const windowOf = (current: ListView): WindowRange => {
     const base = viewport
       ? visibleRange(current.offsets, viewport.scrollTop, viewport.clientHeight)
@@ -405,6 +422,8 @@ export const createProfileListSection = (
         appendHeading(row.title);
       } else if (row.kind === "session") {
         appendSessionRow(row.session, row.index);
+      } else if (row.kind === "notice") {
+        appendNoticeRow(row.text);
       } else {
         appendProfileRow(row.name, row.index, current.active, current.matches);
       }
@@ -455,22 +474,34 @@ export const createProfileListSection = (
           usage,
         });
     const tokens = queryTokens(query);
-    const narrowed = tokens.length > 0 || tagFilter !== null;
-    const showSessions = !narrowed && deadEnd === null;
+    const narrowed = tokens.length > 0 || tagFilter.length > 0;
+    const showSessions = tokens.length === 0 && deadEnd === null;
     const linked = deadEnd?.accountId ?? null;
-    const carriesTag = (name: string): boolean =>
-      tagFilter === null ||
-      (active.graph.profilesByName[name]?.tags.includes(tagFilter) ?? false);
+    const carriesTags = (name: string): boolean =>
+      tagFilter.every(
+        (tag) => active.graph.profilesByName[name]?.tags.includes(tag) ?? false,
+      );
     const accountScope = accountFilterOf(active.graph.profilesByName, linked);
     const carriesAccount = (name: string): boolean =>
       accountScope === null ||
       active.graph.profilesByName[name]?.accountRef === accountScope;
     const matches = new Map<string, FieldsMatch>();
     let names: string[] = [];
+    let carried = 0;
+    let outside = 0;
     for (const name of chosen) {
       if (!enterableNow(active.graph, name, running)) continue;
-      if (!carriesTag(name)) continue;
       if (!carriesAccount(name)) continue;
+      if (!carriesTags(name)) {
+        if (
+          tokens.length > 0 &&
+          active.graph.profilesByName[name] &&
+          matchFields(profileFields(name, active), tokens) !== null
+        )
+          outside += 1;
+        continue;
+      }
+      carried += 1;
       const match = matchFields(profileFields(name, active), tokens);
       if (match === null) continue;
       matches.set(name, match);
@@ -528,7 +559,15 @@ export const createProfileListSection = (
       ...sessionRows.map((row) => sessionKey(row.action.rowId)),
       ...names.map(profileKey),
     ];
-    if (!rendered.length) {
+    const notice =
+      tagFilter.length === 0
+        ? null
+        : tokens.length > 0 && matches.size === 0 && outside > 0
+          ? text.matchesOutsideTags(outside)
+          : carried === 0
+            ? text.noProfileWithAllTags
+            : null;
+    if (!rendered.length && notice === null) {
       showAbsence(
         hiddenCount > 0
           ? text.hiddenUntilSearch(hiddenCount)
@@ -536,8 +575,9 @@ export const createProfileListSection = (
       );
       return;
     }
-    if (selected && !rendered.includes(selected)) selected = rendered[0];
-    else if (!selected && query.trim()) selected = rendered[0];
+    if (selected && !rendered.includes(selected))
+      selected = rendered[0] ?? null;
+    else if (!selected && query.trim()) selected = rendered[0] ?? null;
     const headingAt = new Map<string, string>();
     if (heads) {
       const titleOf = (group: string[]): string => {
@@ -572,6 +612,7 @@ export const createProfileListSection = (
         name,
       });
     }
+    if (notice !== null) rows.push({ kind: "notice", text: notice });
     const offsets = rowOffsets(
       rows.map((row) =>
         row.kind === "heading" ? LIST_HEADING_HEIGHT_PX : LIST_ROW_HEIGHT_PX,
@@ -579,7 +620,7 @@ export const createProfileListSection = (
     );
     const positions = new Map<string, number>();
     for (const [position, row] of rows.entries()) {
-      if (row.kind !== "heading") {
+      if (row.kind === "session" || row.kind === "profile") {
         positions.set(row.key, position);
       }
     }
@@ -631,8 +672,8 @@ export const createProfileListSection = (
           .map((rule) => rule.tag),
       );
     },
-    setTagFilter(tag) {
-      tagFilter = tag;
+    setTagFilter(tags) {
+      tagFilter = tags;
     },
     setDeadEnd(accountId, active) {
       deadEnd = active ? { accountId } : null;

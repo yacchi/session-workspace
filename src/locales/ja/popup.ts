@@ -33,6 +33,9 @@ export const popupCopyJa: PopupCopy = {
   noMatchingProfiles: "一致する利用可能な Profile はありません。",
   hiddenUntilSearch: (count: number) =>
     `検索すると ${count} 件の Profile が表示されます。`,
+  noProfileWithAllTags: "選んだタグをすべて持つ Profile はありません。",
+  matchesOutsideTags: (count: number) =>
+    `選んだタグの外に ${count} 件あります。`,
   currentAccountGroup: (account: string) => `このアカウント（${account}）`,
   otherAccountsGroup: "他のアカウント",
   switchProfile: (name: string) => `${name} にロールを切り替える`,

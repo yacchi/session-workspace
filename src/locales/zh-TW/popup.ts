@@ -31,6 +31,9 @@ export const popupCopyZhTW: PopupCopy = {
     "沒有有效的設定。請在設定頁面貼上 INI 檔案，或從 Provider 取得。",
   noMatchingProfiles: "沒有符合的可用設定檔。",
   hiddenUntilSearch: (count: number) => `搜尋後會顯示 ${count} 個設定檔。`,
+  noProfileWithAllTags: "沒有同時具有所選全部標籤的設定檔。",
+  matchesOutsideTags: (count: number) =>
+    `所選標籤之外有 ${count} 個設定檔符合。`,
   currentAccountGroup: (account: string) => `此帳戶（${account}）`,
   otherAccountsGroup: "其他帳戶",
   switchProfile: (name: string) => `將角色切換為 ${name}`,

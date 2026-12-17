@@ -359,6 +359,17 @@ export const providersCopyDe: ProvidersCopy = {
   lifecycleAutomationHelp:
     "Setzt die Sitzung einer gewechselten Rolle automatisch fort und erneuert sie, bevor sie abläuft. Ist dies aus, werden Sitzungen nur auf Ihre Anforderung erneuert und fortgesetzt.",
   detailsSummary: "Details",
+  helpButtonLabel: (name: string) => `Info zu „${name}“`,
+  featureHelp: {
+    sameAccountRole:
+      "Wählen Sie im Popup eine andere Rolle im selben Konto, werden Sie gefragt, ob sie neben der aktuellen Sitzung geöffnet werden soll oder ob die aktuelle Sitzung geschlossen und gewechselt werden soll. Wird sie hinzugefügt, bleiben beide Sitzungen nebeneinander geöffnet.",
+    resume:
+      "Läuft eine Sitzung ab, zeigt die Seite eine Schaltfläche zum Fortsetzen der Rolle. Bis Sie sie drücken, geschieht nichts. Beim Drücken wird die Rolle fortgesetzt und dieselbe Seite erneut geöffnet.",
+    sessionsSideBySide: (tabGroupingName: string) =>
+      `Der Wechsel zu einer Rolle in einem anderen Konto öffnet eine neue Sitzung, sodass Produktion und Entwicklung gleichzeitig geöffnet bleiben können. Die Kopfzeile der AWS Console zeigt die Farbe des jeweiligen Profils. Schalten Sie „${tabGroupingName}“ ein, um die Tabs jedes Kontos zu gruppieren.`,
+    tagFilter:
+      "Tags mit einer Regel erscheinen unten in der linken Spalte des Popups. Drücken Sie eines, um nur die Profile mit diesem Tag aufzulisten, und drücken Sie es erneut, um wieder alle aufzulisten.",
+  },
   consoleEnhancementsLabel: "Änderungen an der AWS Console",
   consoleEnhancementsHelp:
     "Änderungen, die diese Erweiterung an Seiten der AWS Console vornimmt. Sie können jede einzeln ausschalten.",

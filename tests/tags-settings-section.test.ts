@@ -398,7 +398,7 @@ describe("the tags section's tag colour setting", () => {
     expect(saved).toEqual([]);
   });
 
-  it("keeps the checkbox, the disclosure and their order when rules are rebuilt", () => {
+  it("keeps the checkbox, the helps and their order when rules are rebuilt", () => {
     const { section, root } = make();
     const before = byId(root, "options-tag-prefer-color");
     section.setPreferTagColor(true);
@@ -408,37 +408,61 @@ describe("the tags section's tag colour setting", () => {
     expect(byId(root, "options-tag-prefer-color")).toBe(before);
     expect(before.checked).toBe(true);
     expect(root.children.map((child) => child.tagName)).toEqual([
-      "h2",
+      "div",
       "p",
-      "details",
       "div",
       "div",
       "div",
     ]);
+    expect(root.children[0].className).toBe("options-help-row");
+    expect(root.children[0].children.map((child) => child.tagName)).toEqual([
+      "h2",
+      "span",
+    ]);
     expect(
-      walk(root.children[3]).some(
+      walk(root.children[2]).some(
         (node) => node.id === "options-tag-prefer-color",
       ),
     ).toBe(true);
+    expect(root.children[3].children[0].className).toBe("options-help-row");
+    expect(
+      root.children[3].children[0].children.map((child) => child.tagName),
+    ).toEqual(["h3", "span"]);
+    expect(
+      walk(root).some(
+        (node) => node.tagName === "details" || node.tagName === "summary",
+      ),
+    ).toBe(false);
   });
 
-  it("shows the caption, help and disclosure text in the new locale", () => {
+  it("shows the caption, help and help text in the new locale", () => {
     const { section, root } = make();
+    const rulesTitle = root.children[3].children[0].children[0];
     section.setLocale("ja");
+    const ja = providerCopy("ja");
 
-    const field = root.children[3];
+    const field = root.children[2];
     expect(
       walk(field).find((node) => node.tagName === "span")?.textContent,
-    ).toBe(providerCopy("ja").tagPreferColorLabel);
+    ).toBe(ja.tagPreferColorLabel);
     expect(byId(root, "options-tag-prefer-color-help").textContent).toBe(
-      providerCopy("ja").tagPreferColorHelp,
+      ja.tagPreferColorHelp,
     );
-    const details = root.children[2];
+    expect(byId(root, "options-help-tags").getAttribute("aria-label")).toBe(
+      ja.helpButtonLabel(ja.sectionTags),
+    );
+    expect(byId(root, "options-help-tags-text").textContent).toBe(
+      ja.featureHelp.tagFilter,
+    );
     expect(
-      walk(details).find((node) => node.tagName === "summary")?.textContent,
-    ).toBe(providerCopy("ja").detailsSummary);
-    expect(
-      walk(details).find((node) => node.tagName === "p")?.textContent,
-    ).toBe(providerCopy("ja").tagsDetail);
+      byId(root, "options-help-tag-rules").getAttribute("aria-label"),
+    ).toBe(ja.helpButtonLabel(ja.tagRulesTitle));
+    expect(byId(root, "options-help-tag-rules-text").textContent).toBe(
+      ja.tagsDetail,
+    );
+    expect(root.children[3].children[0].children[0]).toBe(rulesTitle);
+    expect(rulesTitle.textContent).toBe(ja.tagRulesTitle);
+    expect(root.children[0].children[0].textContent).toBe(ja.sectionTags);
+    expect(walk(root.children[0].children[0])).toHaveLength(1);
   });
 });

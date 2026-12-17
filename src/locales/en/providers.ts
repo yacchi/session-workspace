@@ -345,6 +345,17 @@ export const providersCopyEn = {
   lifecycleAutomationHelp:
     "Continues a switched role's session automatically and renews it before it expires. When off, sessions are renewed and continued only when you ask.",
   detailsSummary: "Details",
+  helpButtonLabel: (name: string) => `About "${name}"`,
+  featureHelp: {
+    sameAccountRole:
+      "Pick another role in the same account in the popup, and you are asked whether to open it alongside the current session or to close the current session and go there. Opened alongside, both sessions stay open side by side.",
+    resume:
+      "When a session expires, the page shows a button to resume the role. Nothing happens until you press it. Pressing it resumes the role and opens the same page again.",
+    sessionsSideBySide: (tabGroupingName: string) =>
+      `Switching to a role in another account opens a new session, so production and development can stay open at the same time. The AWS Console header shows each profile's color. Turn on "${tabGroupingName}" to keep each account's tabs in a tab group of their own.`,
+    tagFilter:
+      "Tags that have a rule appear at the bottom of the popup's left column. Press one to list only the profiles with that tag, and press it again to list them all.",
+  },
   consoleEnhancementsLabel: "Changes made to the AWS Console",
   consoleEnhancementsHelp:
     "Changes this extension makes to AWS Console pages. You can turn each one off.",

@@ -133,7 +133,7 @@ describe("the extension page CSP against what the code does", () => {
   });
 
   it("loads images only from the help animations, from its own origin", () => {
-    const file = "application/options-detail.ts";
+    const file = "application/options-help.ts";
     expect(
       filesMatching(/createElement\(\s*["']img["']/, /^(sandbox|content)\//),
     ).toEqual([file]);

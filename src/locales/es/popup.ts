@@ -38,6 +38,12 @@ export const popupCopyEs: PopupCopy = {
     count === 1
       ? "1 perfil aparece al buscar."
       : `${count} perfiles aparecen al buscar.`,
+  noProfileWithAllTags:
+    "Ningún perfil tiene todas las etiquetas seleccionadas.",
+  matchesOutsideTags: (count: number) =>
+    count === 1
+      ? "1 perfil coincide fuera de las etiquetas seleccionadas."
+      : `${count} perfiles coinciden fuera de las etiquetas seleccionadas.`,
   currentAccountGroup: (account: string) => `Esta cuenta (${account})`,
   otherAccountsGroup: "Otras cuentas",
   switchProfile: (name: string) => `Cambiar de rol a ${name}`,

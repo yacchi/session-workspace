@@ -31,6 +31,9 @@ export const popupCopyZhCN: PopupCopy = {
     "没有生效的配置。请在设置页面中粘贴 INI，或从 Provider 中获取。",
   noMatchingProfiles: "没有匹配的可用配置文件。",
   hiddenUntilSearch: (count: number) => `搜索后将显示 ${count} 个配置文件。`,
+  noProfileWithAllTags: "没有同时具有所选全部标签的配置文件。",
+  matchesOutsideTags: (count: number) =>
+    `所选标签之外有 ${count} 个配置文件匹配。`,
   currentAccountGroup: (account: string) => `此账号（${account}）`,
   otherAccountsGroup: "其他账号",
   switchProfile: (name: string) => `将角色切换为 ${name}`,

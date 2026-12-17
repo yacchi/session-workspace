@@ -109,14 +109,14 @@ export const createProfileFilterBar = (
 export interface ProfileTagFilterDeps {
   document: Document;
   locale: () => Locale;
-  onSelect: (tag: string | null) => void;
+  onSelect: (tags: readonly string[]) => void;
 }
 
 export interface ProfileTagFilter {
   element: HTMLElement;
   applyLocale(): void;
   setRules(rules: readonly TagRule[]): void;
-  setSelected(tag: string | null): void;
+  setSelected(tags: readonly string[]): void;
 }
 
 export const createProfileTagFilter = (
@@ -133,12 +133,16 @@ export const createProfileTagFilter = (
   list.className = "popup-tags-list";
   element.append(list);
 
-  let selected: string | null = null;
+  let selected: readonly string[] = [];
+  let tags: readonly string[] = [];
   let chips: HTMLButtonElement[] = [];
 
   const paint = (): void => {
     for (const chip of chips)
-      chip.setAttribute("aria-pressed", String(chip.dataset.tag === selected));
+      chip.setAttribute(
+        "aria-pressed",
+        String(selected.includes(chip.dataset.tag ?? "")),
+      );
   };
 
   const applyLocale = (): void => {
@@ -150,6 +154,7 @@ export const createProfileTagFilter = (
     element,
     applyLocale,
     setRules(rules) {
+      tags = rules.map((rule) => rule.tag);
       chips = rules.map((rule) => {
         const chip = document.createElement("button");
         chip.type = "button";
@@ -157,7 +162,12 @@ export const createProfileTagFilter = (
         chip.dataset.tag = rule.tag;
         chip.textContent = rule.tag;
         chip.addEventListener("click", () => {
-          deps.onSelect(selected === rule.tag ? null : rule.tag);
+          const pressed = selected.includes(rule.tag);
+          deps.onSelect(
+            tags.filter((tag) =>
+              tag === rule.tag ? !pressed : selected.includes(tag),
+            ),
+          );
         });
         return chip;
       });
@@ -165,8 +175,8 @@ export const createProfileTagFilter = (
       element.hidden = chips.length === 0;
       paint();
     },
-    setSelected(tag) {
-      selected = tag;
+    setSelected(next) {
+      selected = next;
       paint();
     },
   };

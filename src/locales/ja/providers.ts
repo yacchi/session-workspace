@@ -351,6 +351,17 @@ export const providersCopyJa: ProvidersCopy = {
   lifecycleAutomationHelp:
     "切り替えたロールのセッションを自動で引き継ぎ、期限が切れる前に更新します。オフにすると、どちらも自分で操作したときだけ行います。",
   detailsSummary: "詳しく",
+  helpButtonLabel: (name: string) => `「${name}」の説明`,
+  featureHelp: {
+    sameAccountRole:
+      "ポップアップで同じアカウントの別ロールを選ぶと、今のセッションに追加して開くか、今のセッションを閉じて移るかを確認します。追加して開くと、二つのセッションが並んで開いたままになります。",
+    resume:
+      "セッションが期限切れになると、ページにロールを再開するボタンが出ます。押すまでは何もしません。押すとロールを再開し、同じページを開き直します。",
+    sessionsSideBySide: (tabGroupingName: string) =>
+      `別のアカウントのロールに切り替えると新しいセッションとして開くので、本番と開発を同時に開いておけます。AWS Console のヘッダーには Profile の色が付きます。「${tabGroupingName}」をオンにすると、アカウントごとのタブグループに分かれます。`,
+    tagFilter:
+      "規則のあるタグは、ポップアップの左の欄の下に並びます。押すとそのタグの Profile だけを表示し、もう一度押すとすべて表示します。",
+  },
   consoleEnhancementsLabel: "AWS Console に加える変更",
   consoleEnhancementsHelp:
     "この拡張機能が AWS Console のページに加える変更です。それぞれ個別にオフにできます。",

@@ -339,6 +339,17 @@ export const providersCopyZhCN: ProvidersCopy = {
   lifecycleAutomationHelp:
     "自动恢复切换后角色的会话，并在过期前续期。关闭后，只有在您操作时才会续期和恢复。",
   detailsSummary: "详情",
+  helpButtonLabel: (name: string) => `关于“${name}”`,
+  featureHelp: {
+    sameAccountRole:
+      "在弹出窗口中选择同一账号的另一个角色时，会询问是与当前会话并排打开，还是关闭当前会话后切换过去。并排打开后，两个会话会同时保持打开。",
+    resume:
+      "会话过期后，页面会显示恢复角色的按钮。按下之前不会发生任何事。按下后会恢复角色，并重新打开同一页面。",
+    sessionsSideBySide: (tabGroupingName: string) =>
+      `切换到其他账号的角色会打开新的会话，因此生产环境和开发环境可以同时保持打开。AWS Console 的标题栏会显示每个配置文件的颜色。开启“${tabGroupingName}”后，每个账号的标签页会归入各自的分组。`,
+    tagFilter:
+      "设有规则的标签会显示在弹出窗口左栏的底部。按下某个标签，只列出带有该标签的配置文件；再按一次则列出全部。",
+  },
   consoleEnhancementsLabel: "对 AWS Console 所做的更改",
   consoleEnhancementsHelp:
     "本扩展程序对 AWS Console 页面所做的更改。每项都可以单独关闭。",

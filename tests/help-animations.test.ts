@@ -1,22 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it, beforeEach, afterEach } from "vitest";
-import {
-  HELP_ANIMATIONS,
-  createOptionsDetail,
-} from "../src/application/options-detail";
-import { createConsoleSettingsSection } from "../src/application/console-settings-section";
-import { createProviderListSection } from "../src/application/provider-list-section";
-import {
-  CONSOLE_ENHANCEMENTS,
-  DEFAULT_CONSOLE_ENHANCEMENTS,
-} from "../src/domain/console-enhancements";
-import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
-import {
-  FakeElement,
-  installFakeDocument,
-  removeFakeDocument,
-} from "./fake-dom";
+import { describe, expect, it } from "vitest";
 
 const root = resolve(import.meta.dirname, "..");
 const assetPath = (file: string): string => resolve(root, "public/help", file);
@@ -90,7 +74,25 @@ const expectSharedFormat = (text: string): void => {
   expect(colours.filter((colour) => !PALETTE.includes(colour))).toEqual([]);
 };
 
-describe.each(HELP_ANIMATIONS)("help animation %s", (name) => {
+const STILL_SUFFIX = "-still.svg";
+const files = (): string[] => readdirSync(resolve(root, "public/help")).sort();
+const ANIMATION_NAMES: string[] = files()
+  .filter((file) => file.endsWith(".svg") && !file.endsWith(STILL_SUFFIX))
+  .map((file) => file.slice(0, -".svg".length));
+
+describe("public/help", () => {
+  it("holds exactly a name.svg and a name-still.svg for each animation, and at least one", () => {
+    expect(ANIMATION_NAMES.length).toBeGreaterThan(0);
+    expect(files()).toEqual(
+      ANIMATION_NAMES.flatMap((name) => [
+        `${name}.svg`,
+        `${name}${STILL_SUFFIX}`,
+      ]).sort(),
+    );
+  });
+});
+
+describe.each(ANIMATION_NAMES)("help animation %s", (name) => {
   const animated = `${name}.svg`;
   const still = `${name}-still.svg`;
 
@@ -114,144 +116,5 @@ describe.each(HELP_ANIMATIONS)("help animation %s", (name) => {
     expect(text).not.toContain("@keyframes");
     expect(text).not.toMatch(/\banimation[\w-]*\s*:/);
     expect(text).not.toMatch(/<(?:animate|set)/);
-  });
-});
-
-describe("options detail help animations", () => {
-  beforeEach(() => {
-    installFakeDocument();
-  });
-  afterEach(() => {
-    removeFakeDocument();
-  });
-
-  const tagNames = (node: FakeElement): string[] =>
-    node.children.map((child) => child.tagName);
-
-  it("adds nothing until the disclosure is first opened", () => {
-    const detail = createOptionsDetail(["tag-listing", "tag-color"]);
-    detail.setText("Details", "Body");
-    const element = detail.element as unknown as FakeElement;
-    expect(tagNames(element)).toEqual(["summary", "p"]);
-
-    element.dispatch("toggle");
-    expect(tagNames(element)).toEqual(["summary", "p"]);
-  });
-
-  it("adds one picture per animation on first opening, source before img", () => {
-    const detail = createOptionsDetail(["tag-listing", "tag-color"]);
-    detail.setText("Details", "Body");
-    const element = detail.element as unknown as FakeElement;
-
-    element.open = true;
-    element.dispatch("toggle");
-    expect(tagNames(element)).toEqual(["summary", "p", "picture", "picture"]);
-
-    for (const [index, name] of (
-      ["tag-listing", "tag-color"] as const
-    ).entries()) {
-      const picture = element.children[index + 2];
-      expect(picture.className).toBe("options-detail-animation");
-      expect(tagNames(picture)).toEqual(["source", "img"]);
-      const [source, img] = picture.children;
-      expect(source.getAttribute("media")).toBe(
-        "(prefers-reduced-motion: reduce)",
-      );
-      expect(source.getAttribute("srcset")).toBe(`/help/${name}-still.svg`);
-      expect(img.getAttribute("src")).toBe(`/help/${name}.svg`);
-      expect(img.getAttribute("alt")).toBe("");
-      expect(img.getAttribute("width")).toBe("320");
-      expect(img.getAttribute("height")).toBe("160");
-    }
-  });
-
-  it("does not add pictures again when reopened", () => {
-    const detail = createOptionsDetail(["tag-listing", "tag-color"]);
-    detail.setText("Details", "Body");
-    const element = detail.element as unknown as FakeElement;
-
-    element.open = true;
-    element.dispatch("toggle");
-    element.open = false;
-    element.dispatch("toggle");
-    element.open = true;
-    element.dispatch("toggle");
-    expect(tagNames(element)).toEqual(["summary", "p", "picture", "picture"]);
-  });
-});
-
-const findField = (
-  node: FakeElement,
-  htmlFor: string,
-): FakeElement | undefined => {
-  if (
-    node.children.some(
-      (child) => child.tagName === "label" && child.htmlFor === htmlFor,
-    )
-  )
-    return node;
-  for (const child of node.children) {
-    const found = findField(child, htmlFor);
-    if (found) return found;
-  }
-  return undefined;
-};
-
-const fieldDetails = (node: FakeElement, htmlFor: string): FakeElement => {
-  const details = findField(node, htmlFor)?.children.find(
-    (child) => child.tagName === "details",
-  );
-  if (!details) throw new Error(`no disclosure for ${htmlFor}`);
-  return details;
-};
-
-const openDetails = (details: FakeElement): void => {
-  details.open = true;
-  details.dispatch("toggle");
-};
-
-const imageSources = (details: FakeElement): (string | null)[] =>
-  details.querySelectorAll("img").map((img) => img.getAttribute("src"));
-
-describe("help animations are wired to their settings", () => {
-  beforeEach(() => {
-    installFakeDocument();
-  });
-  afterEach(() => {
-    removeFakeDocument();
-  });
-
-  it.each(CONSOLE_ENHANCEMENTS)(
-    "console setting %s shows only its own animation",
-    (name) => {
-      const section = createConsoleSettingsSection({
-        locale: "en",
-        consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
-        renewalNoticeSeconds: DEFAULT_UI_SETTINGS.renewalNoticeSeconds,
-        onConsoleEnhancementsChange: () => undefined,
-        onRenewalNoticeSecondsChange: () => undefined,
-      });
-      const details = fieldDetails(
-        section.element as unknown as FakeElement,
-        `options-console-${name}`,
-      );
-      openDetails(details);
-      expect(imageSources(details)).toEqual(
-        name === "tabGrouping" ? ["/help/tab-grouping.svg"] : [],
-      );
-    },
-  );
-
-  it("auto-refresh interval shows the auto-fetch animation", () => {
-    const list = createProviderListSection({
-      locale: "en",
-      onSave: async () => null,
-    });
-    const details = fieldDetails(
-      list.element as unknown as FakeElement,
-      "options-auto-refresh",
-    );
-    openDetails(details);
-    expect(imageSources(details)).toEqual(["/help/auto-fetch.svg"]);
   });
 });

@@ -7,6 +7,7 @@ import {
 import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
 import { resolveConfiguration } from "../src/domain/configuration";
 import { parseIni } from "../src/domain/ini";
+import { TAG_SELECTION_STORAGE_KEY } from "../src/infrastructure/tag-selection-repository";
 
 // WHAT THE POPUP DOES BEFORE ANYBODY CLICKS ANYTHING.
 //
@@ -691,6 +692,190 @@ describe("tag colours while the popup is open", () => {
       true,
     );
   }, 30_000);
+
+  describe("remembering the chosen tags", () => {
+    const prodRule = { tag: "prod", listed: "always" } as const;
+    const devRule = { tag: "dev", listed: "always" } as const;
+    const twoTagIni =
+      "[working]\naws_account_id = 222222222222\nrole_name = Role\nsws_tags = prod\n\n[other]\naws_account_id = 111111111111\nrole_name = Role\nsws_tags = dev\n";
+    const twoRuleSettings = {
+      ...DEFAULT_UI_SETTINGS,
+      tagRules: [prodRule, devRule],
+    };
+
+    let recorded: Array<Record<string, unknown>> = [];
+
+    const storageAnswers = (settings: unknown, selection?: unknown): void => {
+      recorded = [];
+      const chromeStub = globalThis.chrome as unknown as {
+        storage: {
+          local: {
+            get: (key?: unknown) => Promise<Record<string, unknown>>;
+            set: (items: Record<string, unknown>) => Promise<void>;
+          };
+        };
+      };
+      chromeStub.storage.local.get = async (key?: unknown) => {
+        const keys = Array.isArray(key) ? key : [key];
+        const answer: Record<string, unknown> = {};
+        if (keys.includes("settings.ui")) answer["settings.ui"] = settings;
+        if (keys.includes(TAG_SELECTION_STORAGE_KEY) && selection !== undefined)
+          answer[TAG_SELECTION_STORAGE_KEY] = selection;
+        return answer;
+      };
+      chromeStub.storage.local.set = async (items) => {
+        recorded.push({ ...items });
+      };
+    };
+
+    const selectionWrites = (): unknown[] =>
+      recorded
+        .filter((items) =>
+          Object.prototype.hasOwnProperty.call(
+            items,
+            TAG_SELECTION_STORAGE_KEY,
+          ),
+        )
+        .map((items) => items[TAG_SELECTION_STORAGE_KEY]);
+
+    const rowNamed = (
+      main: FakeElement,
+      name: string,
+    ): FakeElement | undefined =>
+      nodesOf(main).find((node) => node.dataset.profileName === name);
+
+    const chipOf = (main: FakeElement, tag: string): FakeElement | undefined =>
+      nodesOf(main).find(
+        (node) => node.className === "popup-tag" && node.dataset.tag === tag,
+      );
+
+    const settled = async (): Promise<void> => {
+      for (let tick = 0; tick < 10; tick += 1)
+        await new Promise((done) => setTimeout(done, 0));
+    };
+
+    it("narrows the list to the stored tags and writes nothing when nothing changed", async () => {
+      installFakeDocument();
+      const main = new FakeElement("main");
+      stub(main);
+      answerWithConfiguration(null, twoTagIni);
+      storageAnswers(twoRuleSettings, ["prod"]);
+
+      await import("../src/popup");
+      await untilTrue(() => rowNamed(main, "working") !== undefined);
+      await settled();
+
+      expect(rowNamed(main, "other")).toBeUndefined();
+      expect(chipOf(main, "prod")!.attributes.get("aria-pressed")).toBe("true");
+      expect(chipOf(main, "dev")!.attributes.get("aria-pressed")).toBe("false");
+      expect(selectionWrites()).toEqual([]);
+    }, 30_000);
+
+    it("drops a stale stored tag and writes the pruned selection back", async () => {
+      installFakeDocument();
+      const main = new FakeElement("main");
+      stub(main);
+      answerWithConfiguration(null, twoTagIni);
+      storageAnswers(twoRuleSettings, ["prod", "gone"]);
+
+      await import("../src/popup");
+      await untilTrue(() => rowNamed(main, "working") !== undefined);
+      await settled();
+
+      expect(rowNamed(main, "other")).toBeUndefined();
+      expect(selectionWrites()).toEqual([["prod"]]);
+    }, 30_000);
+
+    it("keeps the stored selection when the settings read is malformed", async () => {
+      installFakeDocument();
+      const main = new FakeElement("main");
+      stub(main);
+      answerWithConfiguration(null, twoTagIni);
+      storageAnswers("broken", ["prod"]);
+
+      await import("../src/popup");
+      await untilTrue(() => rowNamed(main, "other") !== undefined);
+      await settled();
+
+      expect(selectionWrites()).toEqual([]);
+    }, 30_000);
+
+    it("keeps the stored selection when a malformed settings change arrives while open", async () => {
+      installFakeDocument();
+      const main = new FakeElement("main");
+      stub(main);
+      answerWithConfiguration(null, twoTagIni);
+      storageAnswers(twoRuleSettings, ["prod"]);
+
+      await import("../src/popup");
+      await untilTrue(
+        () =>
+          rowNamed(main, "working") !== undefined &&
+          rowNamed(main, "other") === undefined,
+      );
+
+      deliverSettingsChange({
+        oldValue: twoRuleSettings,
+        newValue: "broken",
+      });
+      await untilTrue(() => rowNamed(main, "other") !== undefined);
+      await settled();
+
+      expect(selectionWrites()).toEqual([]);
+    }, 30_000);
+
+    it("writes the selection when a chip is pressed", async () => {
+      installFakeDocument();
+      const main = new FakeElement("main");
+      stub(main);
+      answerWithConfiguration(null, twoTagIni);
+      storageAnswers(twoRuleSettings);
+
+      await import("../src/popup");
+      await untilTrue(
+        () =>
+          rowNamed(main, "working") !== undefined &&
+          rowNamed(main, "other") !== undefined &&
+          chipOf(main, "prod") !== undefined,
+      );
+
+      chipOf(main, "prod")!.dispatch("click");
+      await untilTrue(() => rowNamed(main, "other") === undefined);
+
+      expect(selectionWrites()).toEqual([["prod"]]);
+      expect(chipOf(main, "prod")!.attributes.get("aria-pressed")).toBe("true");
+    }, 30_000);
+
+    it("clears the stored selection when the notice is pressed", async () => {
+      installFakeDocument();
+      const main = new FakeElement("main");
+      stub(main);
+      answerWithConfiguration(null, twoTagIni);
+      storageAnswers(twoRuleSettings, ["prod", "dev"]);
+
+      await import("../src/popup");
+      await untilTrue(() =>
+        nodesOf(main).some(
+          (node) => node.className === "profile profile-notice",
+        ),
+      );
+
+      nodesOf(main)
+        .find((node) => node.className === "profile profile-notice")!
+        .dispatch("click");
+      await untilTrue(
+        () =>
+          rowNamed(main, "working") !== undefined &&
+          rowNamed(main, "other") !== undefined,
+      );
+
+      expect(selectionWrites()).toEqual([[]]);
+      expect(chipOf(main, "prod")!.attributes.get("aria-pressed")).toBe(
+        "false",
+      );
+      expect(chipOf(main, "dev")!.attributes.get("aria-pressed")).toBe("false");
+    }, 30_000);
+  });
 });
 
 describe("remembering the same-account choice", () => {

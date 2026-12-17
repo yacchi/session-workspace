@@ -17,7 +17,7 @@ import {
   validateAutoRefreshIntervalMinutes,
   type AutoRefreshIntervalMinutes,
 } from "../domain/provider-refresh";
-import { createOptionsDetail } from "./options-detail";
+import { createOptionsHelp } from "./options-help";
 import {
   markAdministered,
   markFromOrganization,
@@ -259,7 +259,10 @@ export const createProviderListSection = (
     "aria-describedby",
     refreshIntervalHelp.id,
   );
-  const refreshIntervalDetail = createOptionsDetail(["auto-fetch"]);
+  const refreshIntervalHelpButton = createOptionsHelp(
+    "options-help-auto-refresh",
+    ["auto-fetch"],
+  );
   const refreshIntervalItems = new Map<
     AutoRefreshIntervalMinutes,
     HTMLOptionElement
@@ -277,8 +280,8 @@ export const createProviderListSection = (
   refreshIntervalLabel.append(refreshIntervalCaption, refreshIntervalSelect);
   refreshIntervalField.append(
     refreshIntervalLabel,
+    refreshIntervalHelpButton.element,
     refreshIntervalHelp,
-    refreshIntervalDetail.element,
   );
   section.append(refreshIntervalField);
   refreshIntervalSelect.addEventListener("change", () => {
@@ -2149,7 +2152,10 @@ export const createProviderListSection = (
     intro.textContent = text.providersIntro;
     refreshIntervalCaption.textContent = text.autoRefreshLabel;
     refreshIntervalHelp.textContent = `${text.autoRefreshHelp} ${text.lastFetchLocal}`;
-    refreshIntervalDetail.setText(text.detailsSummary, text.autoRefreshDetail);
+    refreshIntervalHelpButton.setText(
+      text.helpButtonLabel(text.autoRefreshLabel),
+      text.autoRefreshDetail,
+    );
     for (const [minutes, item] of refreshIntervalItems)
       item.textContent = autoRefreshIntervalLabel(text, minutes);
     statusScope.textContent = text.listStatusScope;

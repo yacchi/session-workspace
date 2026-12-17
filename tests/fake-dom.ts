@@ -62,6 +62,8 @@ export class FakeElement {
   // non-modal open.
   open = false;
   modal = false;
+  popoverOpen = false;
+  popoverTargetElement: FakeElement | null = null;
   readonly dataset: Record<string, string> = {};
   readonly options: FakeElement[] = [];
   readonly classList = new FakeClassList();
@@ -127,6 +129,22 @@ export class FakeElement {
     this.open = false;
     this.modal = false;
     this.dispatch("close");
+  }
+
+  showPopover(): void {
+    if (this.popoverOpen) return;
+    const event = { newState: "open", oldState: "closed" };
+    this.dispatch("beforetoggle", event);
+    this.popoverOpen = true;
+    this.dispatch("toggle", event);
+  }
+
+  hidePopover(): void {
+    if (!this.popoverOpen) return;
+    const event = { newState: "closed", oldState: "open" };
+    this.dispatch("beforetoggle", event);
+    this.popoverOpen = false;
+    this.dispatch("toggle", event);
   }
 
   setAttribute(name: string, value: string): void {

@@ -6,9 +6,9 @@ import {
   type FakeElement,
 } from "./fake-dom";
 import { createProfileListSection } from "../src/application/profile-list-section";
-import { createProfileTagFilter } from "../src/application/profile-filter-bar";
 import { popupCopy } from "../src/application/popup-localization";
 import type { ActiveConfiguration } from "../src/application/configuration-service";
+import type { SessionViewRow } from "../src/shared/session-view-messages";
 import type { TagRule } from "../src/domain/ui-settings";
 
 const copy = popupCopy("en");
@@ -75,6 +75,44 @@ const fleet = (): ActiveConfiguration =>
     both: profile("both", [OPS, CUSTOMER]),
   });
 
+const outsideAccount = (): ActiveConfiguration =>
+  configuration({
+    alpha: profile("alpha", [OPS]),
+    zed1: profile("zed1"),
+    zed2: profile("zed2"),
+    zed3: { ...profile("zed3"), accountRef: "222222222222" },
+  });
+
+const sessionFields = {
+  rowId: "console.aws.amazon.com|222222222222-one" as const,
+  instance: {
+    identitySlotKey: "console.aws.amazon.com|222222222222-one" as const,
+    activationEpoch: 1,
+  },
+  parent: null as SessionViewRow["parent"],
+  depth: 0,
+  route: "reissue" as const,
+  attribution: "resolved" as const,
+  entryProfileName: null as string | null,
+  resolution: "none" as SessionViewRow["resolution"],
+  accountId: "222222222222" as string | null,
+  principalLabel: "Role" as string | null,
+  commands: [],
+};
+
+const sessionOf = (
+  rowId: SessionViewRow["rowId"],
+  profileName: string,
+): SessionViewRow => ({
+  ...sessionFields,
+  rowId,
+  profileName,
+  entryProfileName: profileName,
+  resolution: "confirmed-current",
+  status: "active",
+  expiresAt: null,
+});
+
 const fake = (element: unknown): FakeElement =>
   element as unknown as FakeElement;
 
@@ -91,11 +129,12 @@ const rowText = (element: unknown): string => {
   return [node.textContent ?? "", ...node.children.map(rowText)].join("");
 };
 
-const sectionWith = () =>
+const sectionWith = (onClearTagFilter?: () => void) =>
   createProfileListSection({
     document,
     locale: () => "en",
     onSwitch: () => undefined,
+    onClearTagFilter,
   });
 
 const rowNames = (section: ReturnType<typeof sectionWith>): string[] =>
@@ -105,24 +144,10 @@ const rowNames = (section: ReturnType<typeof sectionWith>): string[] =>
     .map((button) => button.dataset.profileName as string)
     .sort();
 
-const tagFilterWith = (onSelect: (tag: string | null) => void = () => {}) =>
-  createProfileTagFilter({
-    document,
-    locale: () => "en",
-    onSelect,
-  });
-
-const chipsOf = (filter: ReturnType<typeof tagFilterWith>): FakeElement[] =>
-  fake(filter.element).querySelectorAll("button");
-
-const chipFor = (
-  filter: ReturnType<typeof tagFilterWith>,
-  tag: string,
-): FakeElement => {
-  const chip = chipsOf(filter).find((item) => item.dataset.tag === tag);
-  if (!chip) throw new Error(`no chip for ${tag}`);
-  return chip;
-};
+const noticesOf = (section: ReturnType<typeof sectionWith>): FakeElement[] =>
+  fake(section.list)
+    .querySelectorAll("button")
+    .filter((button) => button.className.split(" ").includes("profile-notice"));
 
 beforeEach(installFakeDocument);
 afterEach(removeFakeDocument);
@@ -132,10 +157,20 @@ describe("Choosing a tag narrows the list", () => {
     const section = sectionWith();
     section.setTagRules(rules);
     section.setActive(fleet());
-    section.setTagFilter(OPS);
+    section.setTagFilter([OPS]);
     section.render();
 
     expect(rowNames(section)).toEqual(["alpha", "beta", "both"]);
+  });
+
+  it("keeps only the profiles that carry every selected tag, not those carrying any", () => {
+    const section = sectionWith();
+    section.setTagRules(rules);
+    section.setActive(fleet());
+    section.setTagFilter([OPS, CUSTOMER]);
+    section.render();
+
+    expect(rowNames(section)).toEqual(["both"]);
   });
 
   it("finds a profile by a tag that lies past the first 120 characters of its tags", () => {
@@ -158,9 +193,9 @@ describe("Choosing a tag narrows the list", () => {
     const section = sectionWith();
     section.setTagRules(rules);
     section.setActive(fleet());
-    section.setTagFilter(OPS);
+    section.setTagFilter([OPS]);
     section.render();
-    section.setTagFilter(null);
+    section.setTagFilter([]);
     section.render();
 
     expect(rowNames(section)).toEqual(["alpha", "beta", "plain"]);
@@ -170,7 +205,7 @@ describe("Choosing a tag narrows the list", () => {
     const section = sectionWith();
     section.setTagRules(rules);
     section.setActive(fleet());
-    section.setTagFilter(OPS);
+    section.setTagFilter([OPS]);
     section.setQuery("beta");
     section.render();
 
@@ -184,7 +219,7 @@ describe("Choosing a tag narrows the list", () => {
 
     expect(rowNames(section)).toEqual(["alpha", "beta", "plain"]);
 
-    section.setTagFilter(CUSTOMER);
+    section.setTagFilter([CUSTOMER]);
     section.render();
 
     expect(rowNames(section)).toEqual(["both", "cfg"]);
@@ -197,13 +232,13 @@ describe("Choosing a tag narrows the list", () => {
       { tag: CUSTOMER, listed: "search" },
     ]);
     section.setActive(fleet());
-    section.setTagFilter(CUSTOMER);
+    section.setTagFilter([CUSTOMER]);
     section.render();
 
     expect(rowNames(section)).toEqual(["both", "cfg"]);
   });
 
-  it("says no matches, not the search line, when the selected tag matches nothing", () => {
+  it("shows the one line, not the search line, when no profile carries the selected tag", () => {
     const section = sectionWith();
     section.setTagRules([
       { tag: CUSTOMER, listed: "search" },
@@ -217,89 +252,129 @@ describe("Choosing a tag narrows the list", () => {
 
     expect(section.list.textContent).toBe(copy.hiddenUntilSearch(1));
 
-    section.setTagFilter("vault");
+    section.setTagFilter(["vault"]);
     section.render();
 
     expect(rowNames(section)).toEqual([]);
-    expect(section.list.textContent).toBe(copy.noMatchingProfiles);
+    const notices = noticesOf(section);
+    expect(notices).toHaveLength(1);
+    expect(notices[0].textContent).toBe(copy.noProfileWithAllTags);
   });
 });
 
-describe("The tag chips in the left column", () => {
-  it("toggles a tag: a press selects it and a second press on it clears it", () => {
-    const selections: Array<string | null> = [];
-    const filter = tagFilterWith((tag) => selections.push(tag));
-    filter.setRules(rules);
+describe("The open sessions while tags are selected", () => {
+  it("keeps the open-sessions group shown while a tag is selected", () => {
+    const section = sectionWith();
+    section.setTagRules(rules);
+    section.setActive(fleet());
+    section.setSessions([
+      sessionOf("console.aws.amazon.com|222222222222-a", "plain"),
+    ]);
+    section.setTagFilter([OPS]);
+    section.render();
 
-    chipFor(filter, OPS).dispatch("click");
-    filter.setSelected(OPS);
-    chipFor(filter, OPS).dispatch("click");
-
-    expect(selections).toEqual([OPS, null]);
+    const sessionRows = fake(section.list)
+      .querySelectorAll("button")
+      .filter((button) => button.className.split(" ").includes("session-row"));
+    expect(sessionRows).toHaveLength(1);
+    expect(sessionRows[0].dataset.profileName).toBe("plain");
   });
+});
 
-  it("marks only the selected tag as pressed, and is made of buttons", () => {
-    const filter = tagFilterWith();
-    filter.setRules(rules);
-    filter.setSelected(OPS);
-
-    expect(chipFor(filter, OPS).tagName).toBe("button");
-    expect(chipFor(filter, OPS).getAttribute("aria-pressed")).toBe("true");
-    expect(chipFor(filter, CUSTOMER).getAttribute("aria-pressed")).toBe(
-      "false",
+describe("The one notice line", () => {
+  it("puts the notice last, after the session rows, and keeps it out of the keyboard selection", () => {
+    const section = sectionWith();
+    section.setTagRules(rules);
+    section.setActive(
+      configuration({
+        alpha: profile("alpha", [OPS]),
+        cfg: profile("cfg", [CUSTOMER]),
+      }),
     );
+    section.setSessions([
+      sessionOf("console.aws.amazon.com|222222222222-c", "cfg"),
+    ]);
+    section.setTagFilter([OPS, CUSTOMER]);
+    section.render();
+
+    const buttons = fake(section.list).querySelectorAll("button");
+    expect(buttons[0].className).toContain("session-row");
+    const notice = buttons[buttons.length - 1];
+    expect(notice.className).toContain("profile-notice");
+    expect(notice.textContent).toBe(copy.noProfileWithAllTags);
+    expect(notice.dataset.profileName).toBeUndefined();
+    expect(notice.id).toBe("");
+
+    expect(section.moveSelection(5)).toBe("profile-row-0");
+    expect(notice.className).not.toContain("selected");
   });
 
-  it("shows only the tags that have a rule, in the order of the rules", () => {
-    const filter = tagFilterWith();
-    filter.setRules([
-      { tag: CUSTOMER, listed: "search" },
-      { tag: OPS, listed: "always" },
-    ]);
+  it("is not reachable by the keyboard when it is the only row", () => {
+    const section = sectionWith();
+    section.setTagRules(rules);
+    section.setActive(configuration({ cfg: profile("cfg", [CUSTOMER]) }));
+    section.setTagFilter([OPS]);
+    section.render();
 
-    expect(chipsOf(filter).map((chip) => chip.textContent)).toEqual([
-      CUSTOMER,
-      OPS,
-    ]);
+    expect(noticesOf(section)).toHaveLength(1);
+    expect(section.moveSelection(1)).toBeNull();
+    expect(section.activateSelected()).toBe(false);
   });
 
-  it("takes no space in the column until there is a rule, and again once the last rule is gone", () => {
-    const filter = tagFilterWith();
+  it("counts only the profiles inside the dead-end account when it says how many match outside the tags", () => {
+    const section = sectionWith();
+    section.setTagRules(rules);
+    section.setActive(outsideAccount());
+    section.setTagFilter([OPS]);
+    section.setQuery("zed");
+    section.render();
 
-    expect(filter.element.hidden).toBe(true);
+    expect(rowNames(section)).toEqual([]);
+    expect(noticesOf(section)[0].textContent).toBe(copy.matchesOutsideTags(3));
 
-    filter.setRules(rules);
+    section.setDeadEnd("111111111111", true);
+    section.render();
 
-    expect(filter.element.hidden).toBe(false);
-
-    filter.setRules([]);
-
-    expect(chipsOf(filter)).toEqual([]);
-    expect(filter.element.hidden).toBe(true);
+    expect(noticesOf(section)[0].textContent).toBe(copy.matchesOutsideTags(2));
   });
 
-  it("names the group for assistive technology in the reader's language, without a visible title", () => {
-    let locale: "en" | "ja" = "en";
-    const filter = createProfileTagFilter({
-      document,
-      locale: () => locale,
-      onSelect: () => undefined,
-    });
-    filter.setRules(rules);
+  it("is not drawn while a profile row is shown, when the query matches nothing, or when no tag is selected", () => {
+    const section = sectionWith();
+    section.setTagRules(rules);
+    section.setActive(outsideAccount());
+    section.setTagFilter([OPS]);
+    section.setQuery("alp");
+    section.render();
 
-    expect(filter.element.getAttribute("aria-label")).toBe(copy.tagFilterLabel);
-    expect(fake(filter.element).children).toHaveLength(1);
+    expect(rowNames(section)).toEqual(["alpha"]);
+    expect(noticesOf(section)).toEqual([]);
 
-    locale = "ja";
-    filter.applyLocale();
+    section.setQuery("qqqq");
+    section.render();
 
-    expect(filter.element.getAttribute("aria-label")).toBe(
-      popupCopy("ja").tagFilterLabel,
-    );
-    expect(chipsOf(filter).map((chip) => chip.textContent)).toEqual([
-      OPS,
-      CUSTOMER,
-    ]);
+    expect(noticesOf(section)).toEqual([]);
+    expect(section.list.textContent).toBe(copy.noMatchingProfiles);
+
+    section.setTagFilter([]);
+    section.render();
+
+    expect(noticesOf(section)).toEqual([]);
+    expect(section.list.textContent).toBe(copy.noMatchingProfiles);
+  });
+
+  it("calls the clear callback when pressed and leaves the filter to the caller", () => {
+    const clears: string[] = [];
+    const section = sectionWith(() => clears.push("clear"));
+    section.setTagRules(rules);
+    section.setActive(configuration({ cfg: profile("cfg", [CUSTOMER]) }));
+    section.setTagFilter([OPS]);
+    section.render();
+
+    noticesOf(section)[0].dispatch("click");
+
+    expect(clears).toEqual(["clear"]);
+    section.render();
+    expect(noticesOf(section)).toHaveLength(1);
   });
 });
 
@@ -308,7 +383,7 @@ describe("What the right column says about tags", () => {
     const section = sectionWith();
     section.setTagRules(rules);
     section.setActive(fleet());
-    section.setTagFilter(OPS);
+    section.setTagFilter([OPS]);
     section.render();
 
     const rows = fake(section.list)

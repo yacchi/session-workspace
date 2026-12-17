@@ -352,6 +352,17 @@ export const providersCopyEs: ProvidersCopy = {
   lifecycleAutomationHelp:
     "Mantiene automáticamente la sesión de un rol cambiado y la renueva antes de que caduque. Si está desactivado, las sesiones solo se renuevan y se mantienen cuando lo pides.",
   detailsSummary: "Más detalles",
+  helpButtonLabel: (name: string) => `Acerca de «${name}»`,
+  featureHelp: {
+    sameAccountRole:
+      "Si eliges en la ventana emergente otro rol de la misma cuenta, se te pregunta si quieres abrirlo junto a la sesión actual o cerrar la sesión actual e ir a él. Si lo abres junto a ella, las dos sesiones quedan abiertas lado a lado.",
+    resume:
+      "Cuando una sesión caduca, la página muestra un botón para reanudar el rol. No pasa nada hasta que lo pulsas. Al pulsarlo se reanuda el rol y se vuelve a abrir la misma página.",
+    sessionsSideBySide: (tabGroupingName: string) =>
+      `Al cambiar a un rol de otra cuenta se abre una sesión nueva, así que producción y desarrollo pueden seguir abiertos a la vez. La cabecera de la Consola de AWS muestra el color de cada perfil. Activa «${tabGroupingName}» para que las pestañas de cada cuenta queden en un grupo propio.`,
+    tagFilter:
+      "Las etiquetas que tienen una regla aparecen en la parte inferior de la columna izquierda de la ventana emergente. Pulsa una para ver solo los perfiles con esa etiqueta y púlsala de nuevo para verlos todos.",
+  },
   consoleEnhancementsLabel: "Cambios en la Consola de AWS",
   consoleEnhancementsHelp:
     "Cambios que esta extensión hace en las páginas de la Consola de AWS. Puedes desactivar cada uno.",

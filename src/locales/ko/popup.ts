@@ -33,6 +33,9 @@ export const popupCopyKo: PopupCopy = {
   noMatchingProfiles: "일치하는 사용 가능한 프로필이 없습니다.",
   hiddenUntilSearch: (count: number) =>
     `검색하면 프로필 ${count}개가 표시됩니다.`,
+  noProfileWithAllTags: "선택한 태그를 모두 가진 프로필이 없습니다.",
+  matchesOutsideTags: (count: number) =>
+    `선택한 태그 밖에 프로필 ${count}개가 일치합니다.`,
   currentAccountGroup: (account: string) => `이 계정 (${account})`,
   otherAccountsGroup: "다른 계정",
   switchProfile: (name: string) => `역할 전환: ${name}`,

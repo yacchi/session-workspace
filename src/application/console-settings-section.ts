@@ -13,13 +13,28 @@ import {
   MAX_RENEWAL_NOTICE_SECONDS,
 } from "../domain/ui-settings";
 import { markAdministered, organizationCopy } from "./organization-copy";
-import { createOptionsDetail, type HelpAnimation } from "./options-detail";
-import { providerCopy } from "./provider-ui";
+import { createOptionsDetail } from "./options-detail";
+import {
+  createOptionsHelp,
+  type HelpAnimation,
+  type OptionsHelp,
+} from "./options-help";
+import { providerCopy, type ProviderCopy } from "./provider-ui";
 
-const ENHANCEMENT_ANIMATIONS: Partial<
-  Record<ConsoleEnhancement, HelpAnimation>
+const ENHANCEMENT_HELP: Partial<
+  Record<
+    ConsoleEnhancement,
+    { animation: HelpAnimation; body: (text: ProviderCopy) => string }
+  >
 > = {
-  tabGrouping: "tab-grouping",
+  tabGrouping: {
+    animation: "tab-grouping",
+    body: (text) => text.consoleEnhancementDetail.tabGrouping ?? "",
+  },
+  resumePrompt: {
+    animation: "resume",
+    body: (text) => text.featureHelp.resume,
+  },
 };
 
 export interface ConsoleSettingsSection {
@@ -99,6 +114,7 @@ export const createConsoleSettingsSection = (options: {
     ConsoleEnhancement,
     ReturnType<typeof createOptionsDetail>
   >();
+  const optionsHelps = new Map<ConsoleEnhancement, OptionsHelp>();
   for (const name of CONSOLE_ENHANCEMENTS) {
     const field = document.createElement("div");
     field.className = "options-field options-check";
@@ -122,11 +138,19 @@ export const createConsoleSettingsSection = (options: {
     labels.set(name, label);
     captions.set(name, caption);
     helps.set(name, help);
-    const animation = ENHANCEMENT_ANIMATIONS[name];
-    const detail = createOptionsDetail(animation ? [animation] : []);
-    details.set(name, detail);
     label.append(box, caption);
-    field.append(label, help, detail.element);
+    const entry = ENHANCEMENT_HELP[name];
+    if (entry) {
+      const optionsHelp = createOptionsHelp(`options-help-console-${name}`, [
+        entry.animation,
+      ]);
+      optionsHelps.set(name, optionsHelp);
+      field.append(label, optionsHelp.element, help);
+    } else {
+      const detail = createOptionsDetail();
+      details.set(name, detail);
+      field.append(label, help, detail.element);
+    }
     if (name === "renewalNotice") field.append(noticeField);
     section.append(field);
   }
@@ -145,6 +169,13 @@ export const createConsoleSettingsSection = (options: {
         detail.setText(
           text.detailsSummary,
           text.consoleEnhancementDetail[name] ?? "",
+        );
+      const optionsHelp = optionsHelps.get(name);
+      const entry = ENHANCEMENT_HELP[name];
+      if (optionsHelp && entry)
+        optionsHelp.setText(
+          text.helpButtonLabel(text.consoleEnhancementNames[name]),
+          entry.body(text),
         );
     }
     noticeCaption.textContent = text.renewalNoticeSecondsLabel;

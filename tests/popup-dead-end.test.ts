@@ -239,7 +239,7 @@ describe("the account filter in the role list", () => {
     section.setTagRules(rules);
     section.setActive(fleet());
     section.setDeadEnd("222222222222", true);
-    section.setTagFilter(TAG);
+    section.setTagFilter([TAG]);
     section.render();
 
     expect(rowNames(section)).toEqual(["three"]);

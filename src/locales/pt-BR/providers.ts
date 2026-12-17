@@ -352,6 +352,17 @@ export const providersCopyPtBR: ProvidersCopy = {
   lifecycleAutomationHelp:
     "Retoma automaticamente a sessão de uma função alternada e a renova antes que expire. Quando desativado, as sessões só são renovadas e retomadas quando você pedir.",
   detailsSummary: "Detalhes",
+  helpButtonLabel: (name: string) => `Sobre “${name}”`,
+  featureHelp: {
+    sameAccountRole:
+      "Ao escolher no pop-up outra função na mesma conta, você é perguntado se quer abri-la junto com a sessão atual ou fechar a sessão atual e ir para ela. Aberta junto, as duas sessões ficam abertas lado a lado.",
+    resume:
+      "Quando uma sessão expira, a página mostra um botão para retomar a função. Nada acontece até você clicar nele. Ao clicar, a função é retomada e a mesma página é aberta de novo.",
+    sessionsSideBySide: (tabGroupingName: string) =>
+      `Alternar para uma função em outra conta abre uma nova sessão, então produção e desenvolvimento podem ficar abertos ao mesmo tempo. O cabeçalho do AWS Console mostra a cor de cada perfil. Ative “${tabGroupingName}” para manter as guias de cada conta em um grupo de guias próprio.`,
+    tagFilter:
+      "As tags que têm uma regra aparecem na parte de baixo da coluna da esquerda do pop-up. Clique em uma para listar só os perfis com essa tag e clique de novo para listar todos.",
+  },
   consoleEnhancementsLabel: "Alterações feitas no AWS Console",
   consoleEnhancementsHelp:
     "Alterações que esta extensão faz nas páginas do AWS Console. Você pode desativar cada uma.",

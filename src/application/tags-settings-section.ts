@@ -21,7 +21,7 @@ import {
   markFromOrganization,
   organizationCopy,
 } from "./organization-copy";
-import { createOptionsDetail } from "./options-detail";
+import { createOptionsHelp } from "./options-help";
 import { providerCopy } from "./provider-ui";
 
 export interface TagCount {
@@ -113,9 +113,11 @@ export const createTagsSettingsSection = (options: {
   title.id = "options-tags-title";
   const intro = document.createElement("p");
   intro.className = "options-intro";
-  section.append(title, intro);
-
-  const detail = createOptionsDetail(["tag-listing", "tag-color"]);
+  const titleHelp = createOptionsHelp("options-help-tags", ["tag-filter"]);
+  const titleRow = document.createElement("div");
+  titleRow.className = "options-help-row";
+  titleRow.append(title, titleHelp.element);
+  section.append(titleRow, intro);
 
   const preferField = document.createElement("div");
   preferField.className = "options-field options-check";
@@ -135,7 +137,7 @@ export const createTagsSettingsSection = (options: {
   preferInput.addEventListener("change", () => {
     options.onPreferTagColorChange(preferInput.checked);
   });
-  section.append(detail.element, preferField);
+  section.append(preferField);
 
   const applyMarks = (): void => {
     markAdministered(
@@ -149,6 +151,13 @@ export const createTagsSettingsSection = (options: {
 
   const rulesBlock = document.createElement("div");
   const rulesTitle = document.createElement("h3");
+  const rulesHelp = createOptionsHelp("options-help-tag-rules", [
+    "tag-listing",
+    "tag-color",
+  ]);
+  const rulesTitleRow = document.createElement("div");
+  rulesTitleRow.className = "options-help-row";
+  rulesTitleRow.append(rulesTitle, rulesHelp.element);
   const rulesList = document.createElement("ul");
   rulesList.id = "options-tag-rules";
   rulesList.className = "tag-rules";
@@ -181,7 +190,7 @@ export const createTagsSettingsSection = (options: {
   addLabel.append(addCaption, addInput);
   addField.append(addLabel, addHelp, addError, addActions);
 
-  rulesBlock.append(rulesTitle, rulesList, rulesEmpty, addField);
+  rulesBlock.append(rulesTitleRow, rulesList, rulesEmpty, addField);
 
   const configBlock = document.createElement("div");
   const configTitle = document.createElement("h3");
@@ -518,11 +527,18 @@ export const createTagsSettingsSection = (options: {
     const text = copy();
     title.textContent = text.sectionTags;
     intro.textContent = text.tagsIntro;
-    detail.setText(text.detailsSummary, text.tagsDetail);
+    titleHelp.setText(
+      text.helpButtonLabel(text.sectionTags),
+      text.featureHelp.tagFilter,
+    );
     preferCaption.textContent = text.tagPreferColorLabel;
     preferHelp.textContent = text.tagPreferColorHelp;
     applyMarks();
     rulesTitle.textContent = text.tagRulesTitle;
+    rulesHelp.setText(
+      text.helpButtonLabel(text.tagRulesTitle),
+      text.tagsDetail,
+    );
     rulesEmpty.textContent = text.tagRulesEmpty;
     addCaption.textContent = text.tagAddLabel;
     addHelp.textContent = text.tagAddHelp;

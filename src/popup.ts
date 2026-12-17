@@ -73,6 +73,7 @@ import {
   type ProfileUsage,
 } from "./domain/profile-usage";
 import { ChromeStorageProfileUsageRepository } from "./infrastructure/profile-usage-repository";
+import { ChromeStorageTagSelectionRepository } from "./infrastructure/tag-selection-repository";
 import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
 import { SandboxScriptAdapter } from "./infrastructure/sandbox-script-adapter";
 import {
@@ -118,7 +119,7 @@ void readThemePreference().then((preference) => {
 
 let lifecycleLocale: Locale = "en";
 let workerAnsweredLocale = false;
-let selectedTag: string | null = null;
+let selectedTags: readonly string[] = [];
 let activeDeadEnd: { tabId: number; deadEnd: DeadEnd } | null = null;
 const popupText = () => popupCopy(lifecycleLocale);
 const root = document.querySelector("main");
@@ -140,15 +141,17 @@ listRegion.className = "popup-list";
 const tools = document.createElement("div");
 tools.className = "popup-tools";
 tools.hidden = true;
+function applyTagSelection(tags: readonly string[]): void {
+  selectedTags = tags;
+  tagChips.setSelected(tags);
+  profiles.setTagFilter(tags);
+  profiles.render();
+  void tagSelectionStore.write(tags);
+}
 const tagChips = createProfileTagFilter({
   document,
   locale: () => lifecycleLocale,
-  onSelect: (tag) => {
-    selectedTag = tag;
-    tagChips.setSelected(tag);
-    profiles.setTagFilter(tag);
-    profiles.render();
-  },
+  onSelect: (tags) => applyTagSelection(tags),
 });
 const viewControls = createPopupViewControls({
   document,
@@ -210,6 +213,7 @@ const profiles = createProfileListSection({
   onSwitch: (name) => runDirectSwitch(name),
   onEnterSession: (identitySlotKey) => void enterSession(identitySlotKey),
   onSignOut: (row, command) => void signOut(row, command),
+  onClearTagFilter: () => applyTagSelection([]),
   viewport: listRegion,
 });
 
@@ -659,6 +663,7 @@ const settingsWritePorts = {
 };
 const scriptStore = new ChromeStorageScriptRepository(syncStack.area);
 const profileUsageStore = new ChromeStorageProfileUsageRepository();
+const tagSelectionStore = new ChromeStorageTagSelectionRepository();
 const viewHooks = createPopupViewHooks({
   readSource: async () => (await scriptStore.read())?.source ?? null,
   executor: () =>
@@ -709,9 +714,10 @@ const warmIssuingToken = (): void => {
   }
 };
 const loadProfileOrder = async (): Promise<void> => {
-  const [settings, usage] = await Promise.all([
+  const [settings, usage, storedTags] = await Promise.all([
     uiSettingsStore.read().catch(() => null),
     profileUsageStore.read().catch(() => EMPTY_PROFILE_USAGE),
+    tagSelectionStore.read(),
   ]);
   profileOrder = settings?.settings.profileOrder ?? DEFAULT_PROFILE_ORDER;
   sameAccountEntry =
@@ -725,21 +731,24 @@ const loadProfileOrder = async (): Promise<void> => {
   warmIssuingToken();
   filters.setOrder(profileOrder);
   profiles.setOrder(profileOrder);
+  const rulesFromThisRead =
+    tagRuleSettings === null && settings?.malformed === false;
+  selectedTags = storedTags;
   showTagRules(tagRuleSettings ?? settings?.settings ?? DEFAULT_UI_SETTINGS);
+  if (rulesFromThisRead && selectedTags.length !== storedTags.length)
+    void tagSelectionStore.write(selectedTags);
   profiles.setUsage(profileUsage);
 };
 const showTagRules = (settings: TagRuleSettings): void => {
   tagRuleSettings = settings;
   const { tagRules } = settings;
-  if (
-    selectedTag !== null &&
-    !tagRules.some((rule) => rule.tag === selectedTag)
-  )
-    selectedTag = null;
+  selectedTags = selectedTags.filter((tag) =>
+    tagRules.some((rule) => rule.tag === tag),
+  );
   profiles.setTagRules(tagRules);
-  profiles.setTagFilter(selectedTag);
+  profiles.setTagFilter(selectedTags);
   tagChips.setRules(tagRules);
-  tagChips.setSelected(selectedTag);
+  tagChips.setSelected(selectedTags);
   if (activeConfiguration !== null) {
     activeConfiguration = withTagRules(activeConfiguration, settings);
     profiles.setActive(activeConfiguration);

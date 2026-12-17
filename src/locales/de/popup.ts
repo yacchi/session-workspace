@@ -36,6 +36,11 @@ export const popupCopyDe: PopupCopy = {
     count === 1
       ? "1 Profil wird bei der Suche angezeigt."
       : `${count} Profile werden bei der Suche angezeigt.`,
+  noProfileWithAllTags: "Kein Profil hat alle ausgewählten Tags.",
+  matchesOutsideTags: (count: number) =>
+    count === 1
+      ? "1 Profil passt außerhalb der ausgewählten Tags."
+      : `${count} Profile passen außerhalb der ausgewählten Tags.`,
   currentAccountGroup: (account: string) => `Dieses Konto (${account})`,
   otherAccountsGroup: "Andere Konten",
   switchProfile: (name: string) => `Rolle zu ${name} wechseln`,

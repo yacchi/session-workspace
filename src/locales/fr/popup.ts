@@ -37,6 +37,11 @@ export const popupCopyFr: PopupCopy = {
     count === 1
       ? "1 profil s'affiche quand vous lancez une recherche."
       : `${count} profils s'affichent quand vous lancez une recherche.`,
+  noProfileWithAllTags: "Aucun profil n'a toutes les étiquettes sélectionnées.",
+  matchesOutsideTags: (count: number) =>
+    count === 1
+      ? "1 profil correspond en dehors des étiquettes sélectionnées."
+      : `${count} profils correspondent en dehors des étiquettes sélectionnées.`,
   currentAccountGroup: (account: string) => `Ce compte (${account})`,
   otherAccountsGroup: "Autres comptes",
   switchProfile: (name: string) => `Passer au rôle ${name}`,

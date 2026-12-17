@@ -44,6 +44,12 @@ h1 {
 .options-check label[hidden] {
   display: none;
 }
+.options-field label:has(+ .options-help) {
+  display: inline-flex;
+}
+.options-field label[hidden]:has(+ .options-help) {
+  display: none;
+}
 .options-fieldset {
   min-width: 0;
   border: 0;
@@ -72,14 +78,80 @@ h1 {
 .options-detail > p {
   margin: 4px 0 0;
 }
-.options-detail-animation {
-  display: block;
-  margin: 8px 0 0;
+.options-help {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 6px;
+  vertical-align: middle;
 }
-.options-detail-animation > img {
+.options-help-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--arw-border-strong);
+  border-radius: 50%;
+  background: var(--arw-surface);
+  color: var(--arw-text-muted);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  cursor: help;
+}
+.options-help-popover {
+  box-sizing: border-box;
+  inset: auto;
+  top: anchor(bottom);
+  left: anchor(left);
+  margin: 0;
+  margin-block-start: 6px;
+  position-try-options: flip-block, flip-inline;
+  position-try-fallbacks: flip-block, flip-inline;
+  max-width: min(344px, calc(100vw - 16px));
+  padding: 10px;
+  border: 1px solid var(--arw-border);
+  border-radius: 8px;
+  background: var(--arw-surface);
+  color: var(--arw-text);
+  box-shadow: 0 6px 18px var(--arw-backdrop);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: start;
+  white-space: normal;
+}
+.options-help-animation {
+  display: block;
+  margin: 0 0 8px;
+}
+.options-help-animation > img {
   display: block;
   max-width: 100%;
   height: auto;
+}
+.options-help-text {
+  margin: 0;
+}
+.options-help-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.options-help-row:has(> h2) {
+  margin: 16px 0 6px;
+}
+.options-help-row:has(> h3) {
+  margin: 18px 0 4px;
+}
+.options-help-row > h2,
+.options-help-row > h3 {
+  margin: 0;
+}
+.options-help-row > .options-help {
+  margin-inline-start: 0;
 }
 .options-subfield {
   margin-left: 24px;

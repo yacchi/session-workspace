@@ -350,6 +350,17 @@ export const providersCopyKo: ProvidersCopy = {
   lifecycleAutomationHelp:
     "전환한 역할의 세션을 자동으로 이어 가고 만료되기 전에 갱신합니다. 끄면 요청할 때만 세션을 갱신하고 이어 갑니다.",
   detailsSummary: "세부 정보",
+  helpButtonLabel: (name: string) => `‘${name}’ 설명`,
+  featureHelp: {
+    sameAccountRole:
+      "팝업에서 같은 계정의 다른 역할을 고르면, 현재 세션과 나란히 열지 현재 세션을 닫고 이동할지 묻습니다. 나란히 열면 두 세션이 함께 열려 있습니다.",
+    resume:
+      "세션이 만료되면 페이지에 역할을 재개하는 버튼이 표시됩니다. 누르기 전에는 아무 일도 일어나지 않습니다. 누르면 역할을 재개하고 같은 페이지를 다시 엽니다.",
+    sessionsSideBySide: (tabGroupingName: string) =>
+      `다른 계정의 역할로 전환하면 새 세션으로 열리므로 운영과 개발을 동시에 열어 둘 수 있습니다. AWS Console 헤더에는 각 프로필의 색상이 표시됩니다. ‘${tabGroupingName}’을(를) 켜면 계정별 탭을 각각의 탭 그룹으로 묶습니다.`,
+    tagFilter:
+      "규칙이 있는 태그는 팝업 왼쪽 열 아래쪽에 표시됩니다. 태그를 누르면 그 태그가 붙은 프로필만 표시하고, 다시 누르면 모두 표시합니다.",
+  },
   consoleEnhancementsLabel: "AWS Console에 적용되는 변경 사항",
   consoleEnhancementsHelp:
     "이 확장 프로그램이 AWS Console 페이지에 적용하는 변경입니다. 항목마다 끌 수 있습니다.",

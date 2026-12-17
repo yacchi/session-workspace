@@ -358,6 +358,17 @@ export const providersCopyFr: ProvidersCopy = {
   lifecycleAutomationHelp:
     "Poursuit automatiquement la session d'un rôle changé et la renouvelle avant son expiration. Si cette option est désactivée, les sessions ne sont renouvelées et poursuivies que lorsque vous le demandez.",
   detailsSummary: "Détails",
+  helpButtonLabel: (name: string) => `À propos de « ${name} »`,
+  featureHelp: {
+    sameAccountRole:
+      "Si vous choisissez dans le pop-up un autre rôle du même compte, on vous demande s'il faut l'ouvrir à côté de la session actuelle ou fermer la session actuelle et y aller. Ouvertes côte à côte, les deux sessions restent ouvertes.",
+    resume:
+      "Quand une session expire, la page affiche un bouton pour reprendre le rôle. Rien ne se passe tant que vous n'appuyez pas dessus. Il reprend le rôle et rouvre la même page.",
+    sessionsSideBySide: (tabGroupingName: string) =>
+      `Basculer vers un rôle d'un autre compte ouvre une nouvelle session : la production et le développement peuvent donc rester ouverts en même temps. L'en-tête de la Console AWS affiche la couleur de chaque profil. Activez « ${tabGroupingName} » pour que les onglets de chaque compte restent dans un groupe à part.`,
+    tagFilter:
+      "Les étiquettes qui ont une règle apparaissent en bas de la colonne de gauche du pop-up. Appuyez sur l'une d'elles pour ne lister que les profils portant cette étiquette, puis appuyez de nouveau pour tous les lister.",
+  },
   consoleEnhancementsLabel: "Modifications apportées à la Console AWS",
   consoleEnhancementsHelp:
     "Modifications que cette extension apporte aux pages de la Console AWS. Vous pouvez désactiver chacune d'elles.",
