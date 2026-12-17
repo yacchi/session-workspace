@@ -5,6 +5,7 @@ import {
   readProfileTags,
 } from "../domain/configuration";
 import { parseIamName } from "../domain/iam-names";
+import { profileSpaceOf } from "../domain/profile-space-key";
 import { isEmittableIniName } from "../domain/ini";
 import type { ScriptProfileEntry, ScriptSource } from "../domain/script";
 
@@ -254,18 +255,30 @@ export const accountNamesFrom = (
 };
 
 export const nameAccounts: Stage = (profiles) => {
-  const unnamed = profiles.filter(
-    (profile) => !profile.values.aws_account_name,
-  );
-  const derived = accountNamesFrom(
-    unnamed.map((profile) => ({
-      name: profile.name,
-      accountId: accountRefOfValues(profile.values) ?? "",
-    })),
-  );
-  return profiles.map((profile) => {
-    const name = derived.get(profile.name);
-    return name && !profile.values.aws_account_name
+  const spaces = new Map<string, number[]>();
+  profiles.forEach((profile, index) => {
+    if (profile.values.aws_account_name) return;
+    const space = profileSpaceOf({ sws_source: profile.source }) ?? "";
+    const members = spaces.get(space) ?? [];
+    members.push(index);
+    spaces.set(space, members);
+  });
+  const named = new Map<number, string>();
+  for (const members of spaces.values()) {
+    const derived = accountNamesFrom(
+      members.map((index) => ({
+        name: profiles[index].name,
+        accountId: accountRefOfValues(profiles[index].values) ?? "",
+      })),
+    );
+    for (const index of members) {
+      const name = derived.get(profiles[index].name);
+      if (name) named.set(index, name);
+    }
+  }
+  return profiles.map((profile, index) => {
+    const name = named.get(index);
+    return name
       ? { ...profile, values: { ...profile.values, aws_account_name: name } }
       : profile;
   });

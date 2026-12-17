@@ -131,6 +131,30 @@ describe("Declaring a pipeline instead of a function", () => {
     ).toHaveLength(2);
   });
 
+  it("does not carry an account name across providers through a shared profile name", async () => {
+    const result = await run(`const pipeline = [arw.nameAccounts];`, [
+      ini("[default]\nrole_arn = arn:aws:iam::222222222222:role/Admin\n"),
+      ini(
+        [
+          "[default]",
+          "role_arn = arn:aws:iam::111111111111:role/Base",
+          "[Acme-Admin]",
+          "role_arn = arn:aws:iam::111111111111:role/Admin",
+          "[Acme-ReadOnly]",
+          "role_arn = arn:aws:iam::111111111111:role/ReadOnly",
+          "",
+        ].join("\n"),
+        "remote",
+      ),
+    ]);
+
+    const manualDefault = outputOf(result)
+      .split(/\n(?=\[)/)
+      .find((section) => section.includes("222222222222"));
+    expect(manualDefault).toBeDefined();
+    expect(manualDefault).not.toContain("aws_account_name");
+  });
+
   // THE TWIN OF `defaults`, for the edits that are not defaults at all.
   //
   // Renaming what an account is called, or forcing a colour, is one derivation
