@@ -115,15 +115,6 @@ const tagFilterWith = (onSelect: (tag: string | null) => void = () => {}) =>
 const chipsOf = (filter: ReturnType<typeof tagFilterWith>): FakeElement[] =>
   fake(filter.element).querySelectorAll("button");
 
-const titleOf = (filter: ReturnType<typeof tagFilterWith>): FakeElement => {
-  const title = fake(filter.element).children.find(
-    (child) =>
-      child.id === fake(filter.element).getAttribute("aria-labelledby"),
-  );
-  if (!title) throw new Error("no title");
-  return title;
-};
-
 const chipFor = (
   filter: ReturnType<typeof tagFilterWith>,
   tag: string,
@@ -287,7 +278,7 @@ describe("The tag chips in the left column", () => {
     expect(filter.element.hidden).toBe(true);
   });
 
-  it("is headed by a visible title that names the group, in the reader's language", () => {
+  it("names the group for assistive technology in the reader's language, without a visible title", () => {
     let locale: "en" | "ja" = "en";
     const filter = createProfileTagFilter({
       document,
@@ -296,12 +287,15 @@ describe("The tag chips in the left column", () => {
     });
     filter.setRules(rules);
 
-    expect(titleOf(filter).textContent).toBe(copy.tagFilterLabel);
+    expect(filter.element.getAttribute("aria-label")).toBe(copy.tagFilterLabel);
+    expect(fake(filter.element).children).toHaveLength(1);
 
     locale = "ja";
     filter.applyLocale();
 
-    expect(titleOf(filter).textContent).toBe(popupCopy("ja").tagFilterLabel);
+    expect(filter.element.getAttribute("aria-label")).toBe(
+      popupCopy("ja").tagFilterLabel,
+    );
     expect(chipsOf(filter).map((chip) => chip.textContent)).toEqual([
       OPS,
       CUSTOMER,

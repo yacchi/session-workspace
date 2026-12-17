@@ -129,13 +129,9 @@ export const createProfileTagFilter = (
   element.className = "popup-tags";
   element.hidden = true;
   element.setAttribute("role", "group");
-  element.setAttribute("aria-labelledby", "popup-tags-title");
-  const title = document.createElement("p");
-  title.id = "popup-tags-title";
-  title.className = "popup-tags-title";
   const list = document.createElement("div");
   list.className = "popup-tags-list";
-  element.append(title, list);
+  element.append(list);
 
   let selected: string | null = null;
   let chips: HTMLButtonElement[] = [];
@@ -146,7 +142,7 @@ export const createProfileTagFilter = (
   };
 
   const applyLocale = (): void => {
-    title.textContent = copy().tagFilterLabel;
+    element.setAttribute("aria-label", copy().tagFilterLabel);
   };
   applyLocale();
 
