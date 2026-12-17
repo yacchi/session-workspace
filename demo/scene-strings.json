@@ -1,0 +1,38 @@
+{
+  "de": {
+    "play": "Abspielen",
+    "pause": "Pausieren"
+  },
+  "en": {
+    "play": "Play",
+    "pause": "Pause"
+  },
+  "es": {
+    "play": "Reproducir",
+    "pause": "Pausar"
+  },
+  "fr": {
+    "play": "Lire",
+    "pause": "Mettre en pause"
+  },
+  "ja": {
+    "play": "再生",
+    "pause": "一時停止"
+  },
+  "ko": {
+    "play": "재생",
+    "pause": "일시정지"
+  },
+  "pt-BR": {
+    "play": "Reproduzir",
+    "pause": "Pausar"
+  },
+  "zh-CN": {
+    "play": "播放",
+    "pause": "暂停"
+  },
+  "zh-TW": {
+    "play": "播放",
+    "pause": "暫停"
+  }
+}

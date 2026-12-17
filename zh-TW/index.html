@@ -6,7 +6,7 @@
 <title>Session Workspace for AWS</title>
 <link rel="icon" href="../assets/img/icon.svg">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="zh-TW",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=acb79cd2b1">
+<link rel="stylesheet" href="../assets/site.css?v=39c903da82">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/">
 </head>
 <body>
@@ -15,12 +15,12 @@
   <nav class="primary"><a href="./" aria-current="page">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">自訂清單</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="privacy.html">隱私權</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../" data-lang="en">English</option><option value="../de/" data-lang="de">Deutsch</option><option value="../es/" data-lang="es">Español</option><option value="../fr/" data-lang="fr">Français</option><option value="../ja/" data-lang="ja">日本語</option><option value="../ko/" data-lang="ko">한국어</option><option value="../pt-BR/" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/" data-lang="zh-CN">简体中文</option><option value="../zh-TW/" data-lang="zh-TW" selected>繁體中文</option></select>
-    <select class="theme" aria-label="佈景主題" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">淺色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <select class="theme" aria-label="佈景主題" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">淺色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
     <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">加到 Chrome</a>
   </div>
 </header>
 <main class="page-index">
-<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">這是一個 Chrome 擴充功能，用來在 AWS Console 中切換 AWS 角色，並讓多個 Console 工作階段並排開啟，每個工作階段各在自己的分頁群組裡。</p>
+<h1>Session Workspace for AWS</h1><p class="lead" markdown="0">這是一個 Chrome 擴充功能，用來在 AWS Console 中切換 AWS 角色，並讓多個 Console 工作階段並排開啟。</p>
 
 <p class="note" markdown="0"><strong>僅適用於 AWS Console 的多工作階段。</strong>本擴充功能透過 AWS 多工作階段登入，將每個角色當成獨立的工作階段開啟，因此需要在 AWS Console 中啟用多工作階段。未啟用時無法切換任何角色，本擴充功能也就沒有用處。請參閱<a href="getting-started.html#multi-session">開始使用</a>。</p>
 
@@ -30,8 +30,10 @@
 <h2 id="_1">概觀</h2>
 <ul>
 <li>可從 IAM Identity Center、S3 物件、<code>127.0.0.1</code> 上的本機服務、Builder ID 的 AWS 專案，或貼上的設定載入設定檔。AWS 共用 config 檔（<code>~/.aws/config</code>）和 AESR 設定都可以原樣貼上。</li>
-<li>透過 AWS 多工作階段登入，將每個設定檔當成獨立的 AWS Console 工作階段開啟，因此正式環境與開發環境可以同時開著。</li>
-<li>自動沿著 <code>source_profile</code> 的角色鏈切換，工作階段過期後，按下<strong>以此角色恢復</strong>即可重新開啟。</li>
+<li>透過 AWS 多工作階段登入，將每個設定檔當成獨立的 AWS Console 工作階段開啟，因此正式環境與開發環境可以同時開著。Console 的標頭會套用設定檔的顏色；開啟<strong>依帳戶將主控台分頁分組</strong>後，每個帳戶的分頁會放在各自的分頁群組中。 <span class="scene"><iframe src="../demo/scene.html?scene=side-by-side&amp;lang=zh-TW&amp;theme=system" title="正式環境與開發環境並排開啟，以分頁群組和標頭顏色區分" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">正式環境與開發環境並排開啟，以分頁群組和標頭顏色區分</span></span></li>
+<li>同一帳戶中的其他角色，可以在目前的工作階段旁開啟，也可以取代目前的工作階段開啟。彈出式視窗會詢問您要哪一種。 <span class="scene"><iframe src="../demo/scene.html?scene=same-account&amp;lang=zh-TW&amp;theme=system" title="在目前的工作階段旁開啟同一帳戶中的其他角色" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">在目前的工作階段旁開啟同一帳戶中的其他角色</span></span></li>
+<li>工作階段過期時，頁面上會顯示<strong>恢復此角色</strong>按鈕。按下後，會以新的工作階段回到同一個頁面。在您按下之前，擴充功能不會做任何事。 <span class="scene"><iframe src="../demo/scene.html?scene=resume&amp;lang=zh-TW&amp;theme=system" title="用按鈕恢復過期的頁面" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">用按鈕恢復過期的頁面</span></span></li>
+<li>自動沿著 <code>source_profile</code> 的角色鏈切換。</li>
 <li>透過標籤、搜尋和一小段指令碼，控制哪些設定檔會顯示在彈出式視窗中，以及它們的名稱和顏色。</li>
 <li>也可以讓 AI 代理程式起草設定與指令碼；在您採用之前不會有任何變更。</li>
 </ul>

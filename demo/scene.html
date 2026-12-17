@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Session Workspace</title>
+    <link rel="stylesheet" href="./scene.css">
+    <script src="./scene-actors.js" defer></script>
+    <script src="./scene-player.js" defer></script>
+</head>
+<body>
+    <div id="scene-root">
+        <div id="stage" aria-hidden="true">
+            <div id="browser">
+                <div id="tabstrip"></div>
+                <div id="toolbar">
+                    <div id="omnibox"></div>
+                    <span id="action"><img src="../assets/img/icon.svg" alt=""></span>
+                </div>
+                <div id="viewport"></div>
+            </div>
+            <div id="popup-slot">
+                <iframe id="popup" tabindex="-1" title="" width="800" height="600"></iframe>
+            </div>
+            <div id="pointer"></div>
+            <div id="shield"></div>
+        </div>
+        <div id="controls">
+            <button id="scene-toggle" type="button" data-action="play"><span class="icon" aria-hidden="true"></span></button>
+        </div>
+    </div>
+</body>
+</html>

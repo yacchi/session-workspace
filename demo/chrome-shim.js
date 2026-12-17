@@ -3,7 +3,25 @@
 // hand-written ones in fixtures/synthesized.json and fixtures/sessions.json
 // (two open sessions and a front tab on dev-admin's account). Query: ?lang=en|ja&theme=light|dark|system
 (() => {
+    const originalFocus = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function (...args) {
+        if (!document.hasFocus()) return undefined;
+        return originalFocus.apply(this, args);
+    };
+    const originalShowModal = HTMLDialogElement.prototype.showModal;
+    HTMLDialogElement.prototype.showModal = function (...args) {
+        if (document.hasFocus()) return originalShowModal.apply(this, args);
+        const wasInert = this.inert;
+        this.inert = true;
+        try {
+            return originalShowModal.apply(this, args);
+        } finally {
+            this.inert = wasInert;
+        }
+    };
+
     const query = new URLSearchParams(location.search);
+    const kept = query.has("sessions") ? query.get("sessions").split(",").filter(Boolean) : null;
     const lang = ["en", "ja", "zh-CN", "zh-TW", "ko", "de", "fr", "es", "pt-BR"].includes(query.get("lang")) ? query.get("lang") : "en";
     const theme = ["light", "dark"].includes(query.get("theme")) ? query.get("theme") : "system";
     document.documentElement.setAttribute("data-arw-theme", theme);
@@ -77,6 +95,7 @@
         if ("requestId" in message) response.requestId = message.requestId;
         for (const section of response.sections ?? [])
             if (section.kind === "locale") section.locale = lang;
+            else if (section.kind === "sessions" && kept) section.rows = section.rows.filter((row) => kept.includes(row.profileName));
         if (message.type === "START_DIRECT_SWITCH") {
             const name = message.payload?.targetProfileName;
             response.protocolVersion = message.protocolVersion;

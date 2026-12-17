@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+    }
+
+    html {
+        --console-page: #f2f3f3;
+        --console-surface: #ffffff;
+        --console-border: #d5dbdb;
+        --console-bar: #c4cccc;
+    }
+
+    html[data-arw-theme="dark"] {
+        --console-page: #16191f;
+        --console-surface: #232b33;
+        --console-border: #3d4852;
+        --console-bar: #4a555e;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        html[data-arw-theme="system"] {
+            --console-page: #16191f;
+            --console-surface: #232b33;
+            --console-border: #3d4852;
+            --console-bar: #4a555e;
+        }
+    }
+
+    body {
+        background: var(--console-page);
+        display: flex;
+        flex-direction: column;
+    }
+
+    #console-header {
+        height: 40px;
+        flex: none;
+        background: var(--console-header, #232f3e);
+    }
+
+    .console-body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+    }
+
+    #console-nav {
+        width: 180px;
+        flex: none;
+        padding: 16px 0;
+        background: var(--console-surface);
+        border-right: 1px solid var(--console-border);
+        box-sizing: border-box;
+    }
+
+    #console-nav .bar {
+        margin: 14px 16px;
+    }
+
+    #console-main {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 0;
+    }
+
+    .card {
+        margin: 16px;
+        padding: 16px;
+        background: var(--console-surface);
+        border: 1px solid var(--console-border);
+        border-radius: 8px;
+    }
+
+    .bar {
+        height: 10px;
+        margin: 12px 0;
+        border-radius: 5px;
+        background: var(--console-bar);
+        width: 70%;
+    }
+
+    .bar.w-s {
+        width: 35%;
+    }
+
+    .bar.w-m {
+        width: 60%;
+    }
+
+    .bar.w-l {
+        width: 85%;
+    }
+
+    .bar.w-xl {
+        width: 100%;
+    }
+
+    #console-expired {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0, 0, 0, .35);
+    }
+</style>
+</head>
+<body>
+<header id="console-header"></header>
+<div class="console-body">
+    <nav id="console-nav">
+        <div class="bar w-m"></div>
+        <div class="bar w-l"></div>
+        <div class="bar w-s"></div>
+        <div class="bar w-m"></div>
+        <div class="bar w-l"></div>
+        <div class="bar w-s"></div>
+        <div class="bar w-m"></div>
+        <div class="bar w-xl"></div>
+    </nav>
+    <main id="console-main">
+        <div class="card">
+            <div class="bar w-s"></div>
+            <div class="bar w-xl"></div>
+            <div class="bar w-l"></div>
+        </div>
+        <div class="card">
+            <div class="bar w-m"></div>
+            <div class="bar w-l"></div>
+            <div class="bar w-s"></div>
+            <div class="bar w-xl"></div>
+        </div>
+        <div class="card">
+            <div class="bar w-l"></div>
+            <div class="bar w-m"></div>
+        </div>
+    </main>
+</div>
+<script src="./console-shim.js"></script>
+<script src="./console-content-script.js"></script>
+</body>
+</html>

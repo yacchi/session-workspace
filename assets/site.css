@@ -91,3 +91,6 @@ footer .fine { font-size: 12px; max-width: 760px; margin: 8px auto 0; }
 .demo { display: block; margin: 16px 0; }
 .demo iframe { display: block; width: 100%; max-width: 800px; aspect-ratio: 4 / 3; height: auto; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(31, 35, 40, 0.10); background: var(--surface); }
 .demo-note { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.scene { display: block; margin: 12px 0 20px; }
+.scene iframe { display: block; width: 100%; aspect-ratio: 16 / 10; height: auto; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(31, 35, 40, 0.10); background: var(--surface); }
+.scene-caption { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
