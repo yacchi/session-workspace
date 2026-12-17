@@ -18,6 +18,8 @@ const CORP = [
   "sso_role_name = ReadOnly",
 ].join("\n");
 
+const BARE = CORP.replace("sws_tags = home\n", "");
+
 const LINKED: S3ProviderEntry = {
   id: "s3-corp00000",
   name: "corp",
@@ -105,6 +107,23 @@ describe("writeProviderListBack", () => {
     expect(result.providers[0]).toMatchObject({ derivedFrom: "corp" });
     const [section] = sessionsNamed(result.text ?? "", "corp");
     expect(section.values.sws_tags.split(",")).toContain("work");
+  });
+
+  it("writes a provider adopted from an existing sso-session with its tags into that section", () => {
+    const result = writeProviderListBack(
+      BARE,
+      [],
+      [{ ...LINKED, tags: ["corp"] }],
+    );
+    if (!result.ok) throw new Error("expected ok");
+    expect(result.sessions).toEqual(["corp"]);
+    expect(result.providers[0]).toMatchObject({
+      derivedFrom: "corp",
+      tags: ["corp"],
+    });
+    const [section] = sessionsNamed(result.text ?? "", "corp");
+    expect(section.values.sws_tags).toBe("corp");
+    expect(sessionsNamed(result.text ?? "", "corp")).toHaveLength(1);
   });
 
   it("returns no text when the list is unchanged", () => {

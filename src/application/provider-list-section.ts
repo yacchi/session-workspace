@@ -60,8 +60,10 @@ import {
 import {
   removeProviderSession,
   sessionWriteBackable,
+  writeMissingSessionTags,
   type ProviderSessionRemoval,
 } from "../domain/provider-session-write-back";
+import { defaultProviderTags } from "../domain/provider-name-tag";
 import { planProviderSave } from "../domain/provider-save-write-back";
 import {
   connectPendingProvider,
@@ -231,6 +233,7 @@ export const createProviderListSection = (
   let iniS3Locked = false;
   let iniSourcesLocked = false;
   let iniTagsLocked = false;
+  let followedTags: string | null = null;
   const lockedRowButtons = new Set<HTMLButtonElement>();
   let statusProviderId: string | null = null;
   const rowStatus = new Map<string, { text: string; alert: boolean }>();
@@ -656,6 +659,17 @@ export const createProviderListSection = (
   tagsNote.hidden = true;
   tagsField.append(tagsNote);
   editor.append(tagsField);
+  nameInput.addEventListener("input", () => {
+    if (followedTags === null || tagsInput.value !== followedTags) {
+      followedTags = null;
+      return;
+    }
+    followedTags = defaultProviderTags(nameInput.value).join(", ");
+    tagsInput.value = followedTags;
+  });
+  tagsInput.addEventListener("input", () => {
+    followedTags = null;
+  });
 
   const projectHelp = document.createElement("p");
   projectHelp.id = "provider-editor-project-help";
@@ -1030,7 +1044,8 @@ export const createProviderListSection = (
           statusProviderId = null;
           if (outcome.attempt.text !== "")
             setStatus(outcome.attempt.text, outcome.attempt.alert);
-        }
+        } else if (outcome.kind === "connected")
+          void writeConnectedSessionTags(outcome.providerId);
       });
     });
     const primary = document.createElement("div");
@@ -1470,6 +1485,7 @@ export const createProviderListSection = (
       entry === null || entry.kind === "project"
         ? ""
         : providerEntryTags(entry).join(", ");
+    followedTags = entry === null ? "" : null;
     const connection = iniConnectionOf(entry);
     const writeBack = writeBackOf(entry);
     const kinds =
@@ -1709,6 +1725,26 @@ export const createProviderListSection = (
       );
     setBusy(false);
     if (!applied) setStatus(copy().iniWriteBackFailed(sessionName), true);
+  };
+
+  const writeConnectedSessionTags = async (
+    providerId: string,
+  ): Promise<void> => {
+    const entry = entryOf(providerId);
+    if (
+      entry?.kind !== "s3" ||
+      entry.derivedFrom === null ||
+      options.onManualWriteBack === undefined ||
+      appliedText === null
+    )
+      return;
+    const written = writeMissingSessionTags(appliedText, entry);
+    if (written === null) return;
+    if (!written.ok) {
+      setStatus(copy().iniWriteBackFailed(written.sessionName), true);
+      return;
+    }
+    await writeManualBack(written.text, entry.derivedFrom);
   };
 
   const enableEntry = async (providerId: string): Promise<boolean> => {

@@ -1,3 +1,5 @@
+import { applySessionDeclarations } from "./derived-identity-center-providers";
+import { identityCenterConnectionsOfIni } from "./identity-center-from-config";
 import { parseIni, type ParsedIni } from "./ini";
 import type { ProviderEntry } from "./provider-integration";
 import {
@@ -104,7 +106,28 @@ export const planProviderSave = (
     }
     entry = { ...next, derivedFrom: null };
   } else if (next.derivedFrom !== null) {
-    return { kind: "keep", entry: next };
+    if (current !== null) return { kind: "keep", entry: next };
+    const sessionName = next.derivedFrom;
+    const connection = identityCenterConnectionsOfIni(parsed).find(
+      (candidate) => candidate.sessionName === sessionName,
+    );
+    if (connection === undefined) return { kind: "keep", entry: next };
+    const declared = applySessionDeclarations(next, connection);
+    const written = writeProviderEditBack(raw, declared, declared);
+    if (!written.ok) {
+      return {
+        kind: "refuse",
+        reason: written.reason,
+        sessionName: written.sessionName,
+      };
+    }
+    if (written.text === raw) return { kind: "keep", entry: declared };
+    return {
+      kind: "write",
+      text: written.text,
+      entry: written.entry,
+      sessionName,
+    };
   }
 
   return appendOrKeep(raw, providers, entry);

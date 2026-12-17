@@ -170,7 +170,11 @@ export const writeProviderEditBack = (
       : {}),
   };
   const unset: string[] =
-    tags.length === 0 && section.tags.kind !== "none"
+    tags.length === 0 &&
+    section.tags.kind === "declared" &&
+    (section.tags.tags.length > 0 ||
+      section.tags.invalid.length > 0 ||
+      section.tags.overflow)
       ? [SESSION_INI_KEYS.tags]
       : [];
 
@@ -206,6 +210,20 @@ export const writeProviderEditBack = (
   }
 
   return { ok: true, text: edit.text, entry };
+};
+
+export const writeMissingSessionTags = (
+  raw: string,
+  entry: S3ProviderEntry,
+): ProviderWriteBack | null => {
+  if (entry.derivedFrom === null) return null;
+  if (providerEntryTags(entry).length === 0) return null;
+  const parsed = readIni(raw);
+  if (parsed === null) return null;
+  const section = connectionNamed(parsed, entry.derivedFrom);
+  if (section === null) return null;
+  if (section.tags.kind !== "none") return null;
+  return writeProviderEditBack(raw, entry, entry);
 };
 
 export type ProviderSessionAppend =

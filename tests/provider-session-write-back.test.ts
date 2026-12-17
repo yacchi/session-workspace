@@ -4,9 +4,13 @@ import {
   planProviderSessionAppend,
   removeProviderSession,
   sessionWriteBackable,
+  writeMissingSessionTags,
   writeProviderEditBack,
 } from "../src/domain/provider-session-write-back";
-import type { ProviderEntry } from "../src/domain/provider-integration";
+import {
+  withProviderEntryTags,
+  type ProviderEntry,
+} from "../src/domain/provider-integration";
 
 type S3ProviderEntry = Extract<ProviderEntry, { kind: "s3" }>;
 
@@ -66,6 +70,16 @@ const S3_TEXT = [
   ...PROFILE_LINES,
 ].join("\n");
 
+const UNTAGGED = BASE.replace("sws_tags = home\n", "");
+const EMPTY_TAGS = BASE.replace("sws_tags = home", "sws_tags =");
+const NO_TAGS = withProviderEntryTags(CURRENT, []);
+const TAGGED: S3ProviderEntry = { ...CURRENT, tags: ["corp"] };
+const NO_PROFILE_SECTION = [
+  "[sso-session corp]",
+  "sso_start_url = https://example.awsapps.com/start/",
+  "sso_region = us-east-1",
+].join("\n");
+
 describe("writing a linked provider's edit back to the manual configuration", () => {
   it("rewrites the tags line when tags are added", () => {
     const text = BASE.replace("sws_tags = home", "sws_tags = home,work");
@@ -113,6 +127,23 @@ describe("writing a linked provider's edit back to the manual configuration", ()
       ok: true,
       text,
       entry: { ...edited, derivedFrom: "corp" },
+    });
+  });
+
+  it("keeps an empty tags line when the tags stay empty", () => {
+    expect(writeProviderEditBack(EMPTY_TAGS, NO_TAGS, NO_TAGS)).toEqual({
+      ok: true,
+      text: EMPTY_TAGS,
+      entry: NO_TAGS,
+    });
+  });
+
+  it("removes an invalid tags line when the tags are emptied", () => {
+    const raw = BASE.replace("sws_tags = home", "sws_tags = Bad!");
+    expect(writeProviderEditBack(raw, NO_TAGS, NO_TAGS)).toEqual({
+      ok: true,
+      text: UNTAGGED,
+      entry: NO_TAGS,
     });
   });
 
@@ -316,6 +347,86 @@ describe("writing a linked provider's edit back to the manual configuration", ()
       "sso_region = us-east-1",
     ].join("\n");
     expect(writeProviderEditBack(raw, CURRENT, CURRENT)).toEqual({
+      ok: false,
+      reason: "session-repeated",
+      sessionName: "corp",
+    });
+  });
+});
+
+describe("writing a missing tags line into a linked session", () => {
+  it("adds the provider's tags line to a session that has none", () => {
+    expect(writeMissingSessionTags(UNTAGGED, TAGGED)).toEqual({
+      ok: true,
+      text: BASE.replace("sws_tags = home", "sws_tags = corp"),
+      entry: TAGGED,
+    });
+  });
+
+  it("joins several tags with commas in the added line", () => {
+    const edited = { ...CURRENT, tags: ["corp", "home"] };
+    expect(writeMissingSessionTags(UNTAGGED, edited)).toEqual({
+      ok: true,
+      text: BASE.replace("sws_tags = home", "sws_tags = corp,home"),
+      entry: edited,
+    });
+  });
+
+  it("keeps a comment in the session byte for byte when adding the tags line", () => {
+    const raw = UNTAGGED.replace(
+      "[sso-session corp]\n",
+      "[sso-session corp]\n# shared login\n",
+    );
+    expect(writeMissingSessionTags(raw, TAGGED)).toEqual({
+      ok: true,
+      text: BASE.replace(
+        "[sso-session corp]\n",
+        "[sso-session corp]\n# shared login\n",
+      ).replace("sws_tags = home", "sws_tags = corp"),
+      entry: TAGGED,
+    });
+  });
+
+  it("writes into the session the entry was derived from when the entry was renamed", () => {
+    const edited = { ...TAGGED, name: "Production", tags: ["production"] };
+    expect(writeMissingSessionTags(UNTAGGED, edited)).toEqual({
+      ok: true,
+      text: BASE.replace("sws_tags = home", "sws_tags = production"),
+      entry: { ...edited, derivedFrom: "corp" },
+    });
+  });
+
+  it.each([
+    ["an entry that is not linked", UNTAGGED, { ...TAGGED, derivedFrom: null }],
+    ["an entry without tags", UNTAGGED, withProviderEntryTags(TAGGED, [])],
+    ["an empty text", "", TAGGED],
+    ["a blank text", "  \n", TAGGED],
+    ["a text without a profile", NO_PROFILE_SECTION, TAGGED],
+    [
+      "a session the text does not have",
+      UNTAGGED,
+      { ...TAGGED, derivedFrom: "other" },
+    ],
+    ["a session that already has a tags line", BASE, TAGGED],
+    ["a session with an empty tags line", EMPTY_TAGS, TAGGED],
+    [
+      "a session with an invalid tags line",
+      BASE.replace("sws_tags = home", "sws_tags = Bad!"),
+      TAGGED,
+    ],
+  ])("does not write tags for %s", (_, raw, entry) => {
+    expect(writeMissingSessionTags(raw, entry)).toBeNull();
+  });
+
+  it("reports a repeated session header as repeated", () => {
+    const raw = [
+      UNTAGGED,
+      "",
+      "[sso-session corp]",
+      "sso_start_url = https://example.awsapps.com/start",
+      "sso_region = us-east-1",
+    ].join("\n");
+    expect(writeMissingSessionTags(raw, TAGGED)).toEqual({
       ok: false,
       reason: "session-repeated",
       sessionName: "corp",
