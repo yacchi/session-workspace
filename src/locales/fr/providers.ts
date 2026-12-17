@@ -177,47 +177,6 @@ export const providersCopyFr: ProvidersCopy = {
   keyVariables: "Variables de la clé S3",
   keyVariablesHelp:
     "Utilisables dans la clé de l'URL S3, par exemple users/{sso_user_name}/roles.ini. Chaque récupération les remplace par les valeurs de l'utilisateur connecté.",
-  copyAsIni: "Copier en INI",
-  copyAllAsIni: "Tout copier en INI",
-  iniCopied:
-    "Copié en INI. Collez-le dans le fichier de configuration et activez-le. Les règles de tags et les paramètres s'appliquent quand vous l'activez ; un nouveau Provider attend que vous appuyiez sur Connecter.",
-  iniCopyFailed: "Impossible d'écrire dans le presse-papiers.",
-  iniNothingToCopy: "Rien ici ne peut être écrit en INI.",
-  iniPasteCaution:
-    "Collez ceci dans le fichier de configuration de cette extension, pas dans ~/.aws/config. Là-bas, des outils comme AWS Extend Switch Roles et l'AWS SDK for Java peuvent lire ses sections [sws-…] comme des profils, ou afficher un avertissement, voire échouer.",
-  iniOmissions: {
-    "not-identity-center": ({
-      provider,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider} : seuls les Providers IAM Identity Center peuvent être écrits en INI, il a donc été omis.`,
-    "s3-profile-missing": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider} : son objet S3 est lu avec un compte et un rôle, et non avec un profil, donc sws_s3_profile n'est pas écrit. Ajoutez-le à [sso-session ${session}] avant de coller.`,
-    "method-not-default": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider} : la méthode de connexion n'est pas écrite. Un Provider ajouté depuis [sso-session ${session}] démarre avec la méthode par défaut.`,
-    "name-not-kept": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider} : écrit comme [sso-session ${session}], donc un Provider ajouté depuis celui-ci s'appellera ${session}.`,
-  },
   iniS3Problem: (session: string, problem: string) =>
     `[sso-session ${session}] : ${problem} Son Provider ne lit pas S3 tant que ce n'est pas corrigé.`,
   iniS3ProblemNames: {

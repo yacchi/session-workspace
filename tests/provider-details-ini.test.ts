@@ -1,14 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createProviderListSection } from "../src/application/provider-list-section";
-import {
-  copyProvidersAsIni,
-  type ClipboardWrite,
-} from "../src/application/ini-copy-view";
 import { providerCopy } from "../src/application/provider-ui";
 import type { SignedInUser } from "../src/domain/identity-center-authorization";
-import { parseIni } from "../src/domain/ini";
-import { providerIniExport } from "../src/domain/provider-ini-export";
 import {
   defaultProviderIntegrationSettings,
   type ProviderEntry,
@@ -52,12 +46,6 @@ const allText = (node: FakeElement): string[] => [
   textOf(node),
   ...node.children.flatMap((child) => allText(child)),
 ];
-
-const settled = async (): Promise<void> => {
-  await new Promise((resolve) => {
-    setTimeout(resolve, 0);
-  });
-};
 
 const s3Entry = (
   method: "oidc" | "portal-session" = "oidc",
@@ -131,16 +119,12 @@ const emptyUser: SignedInUser = {
 const openDetails = (
   entry: ProviderEntry,
   auths: ReturnType<typeof auth>[],
-  writeClipboard?: ClipboardWrite,
-  manual?: string,
 ): FakeElement => {
   const list = createProviderListSection({
     locale: "en",
     onSave: async () => null,
-    ...(writeClipboard ? { writeClipboard } : {}),
   });
   const element = asFake(list.element);
-  if (manual !== undefined) list.setManualConfiguration(parseIni(manual));
   list.setSettings({
     ...defaultProviderIntegrationSettings(),
     providers: [entry],
@@ -227,74 +211,5 @@ describe("the target of an S3 provider whose key has variables", () => {
     expect(targetText(element)).toContain(
       "s3://example-bucket/users/{sso_user_name}/roles.ini",
     );
-  });
-});
-
-describe("copying an S3 provider as INI from its details", () => {
-  beforeEach(() => installFakeDocument());
-  afterEach(() => removeFakeDocument());
-
-  it("offers the button on an S3 provider, with its label and accessible name", () => {
-    const element = openDetails(s3Entry(), []);
-    const button = findById(element, "provider-details-copy-ini");
-    expect(button?.hidden).toBe(false);
-    expect(button?.textContent).toBe(providerCopy("en").copyAsIni);
-    expect(button?.getAttribute("aria-label")).toBe(
-      `${providerCopy("en").copyAsIni}: corp`,
-    );
-  });
-
-  it("does not offer the button on a loopback provider", () => {
-    const element = openDetails(loopbackEntry, []);
-    expect(findById(element, "provider-details-copy-ini")?.hidden).toBe(true);
-  });
-
-  it("writes the INI text and reports the outcome on the row", async () => {
-    const write = vi.fn<ClipboardWrite>(async () => {});
-    const element = openDetails(s3Entry(), [], write);
-    findById(element, "provider-details-copy-ini")?.dispatch("click");
-    await settled();
-    const outcome = await copyProvidersAsIni({
-      entries: [s3Entry()],
-      manual: null,
-      copy: providerCopy("en"),
-      write: async () => {},
-    });
-    expect(write).toHaveBeenCalledTimes(1);
-    expect(write).toHaveBeenCalledWith(
-      providerIniExport([s3Entry()], null).text,
-    );
-    const line = findByClass(rowsOf(element)[0], "provider-row-status")[0];
-    expect(line.textContent).toBe(outcome.text);
-    expect(line.getAttribute("role")).toBe(outcome.alert ? "alert" : "status");
-  });
-
-  it("writes the text of the manual configuration's session", async () => {
-    const manual =
-      "[sso-session example]\n" +
-      "sso_start_url = https://example.awsapps.com/start\n" +
-      "sso_region = us-east-1\n" +
-      "\n" +
-      "[profile example-profile]\n" +
-      "sso_session = example\n";
-    const write = vi.fn<ClipboardWrite>(async () => {});
-    const element = openDetails(s3Entry(), [], write, manual);
-    findById(element, "provider-details-copy-ini")?.dispatch("click");
-    await settled();
-    expect(write).toHaveBeenCalledWith(
-      providerIniExport([s3Entry()], parseIni(manual)).text,
-    );
-  });
-
-  it("reports a rejected clipboard write as an alert", async () => {
-    const write = vi.fn<ClipboardWrite>(async () => {
-      throw new Error("denied");
-    });
-    const element = openDetails(s3Entry(), [], write);
-    findById(element, "provider-details-copy-ini")?.dispatch("click");
-    await settled();
-    const line = findByClass(rowsOf(element)[0], "provider-row-status")[0];
-    expect(line.textContent).toBe(providerCopy("en").iniCopyFailed);
-    expect(line.getAttribute("role")).toBe("alert");
   });
 });

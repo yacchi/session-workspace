@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   describeIniS3Problems,
   describeIniSessionProblems,
-} from "../src/application/ini-copy-view";
+} from "../src/application/ini-session-problems";
 import { createManualProviderRefresh } from "../src/application/manual-provider-refresh";
 import { providerCopy } from "../src/application/provider-ui";
 import { parseIni } from "../src/domain/ini";
@@ -54,6 +54,23 @@ const harness = () => {
   });
   return { refresh, setStatus };
 };
+
+describe("describeIniS3Problems", () => {
+  it("describes S3 problems joined by one space and empty for none", () => {
+    expect(
+      describeIniS3Problems(copy, [
+        { sessionName: "a", problem: "url-invalid" },
+        { sessionName: "b", problem: "profile-missing" },
+      ]),
+    ).toBe(
+      [
+        copy.iniS3Problem("a", copy.iniS3ProblemNames["url-invalid"]),
+        copy.iniS3Problem("b", copy.iniS3ProblemNames["profile-missing"]),
+      ].join(" "),
+    );
+    expect(describeIniS3Problems(copy, [])).toBe("");
+  });
+});
 
 describe("describeIniSessionProblems", () => {
   it("is empty when there are no problems", () => {

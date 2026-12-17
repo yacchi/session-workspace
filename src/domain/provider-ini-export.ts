@@ -2,29 +2,8 @@ import type { IniSection, ParsedIni } from "./ini";
 import { formatIni, isEmittableIniName, isEmittableIniValue } from "./ini";
 import { formatS3Uri, S3_SOURCE_INI_KEYS } from "./s3-configuration";
 import { SESSION_INI_KEYS } from "./identity-center-from-config";
-import {
-  defaultIdentityCenterMethod,
-  identityCenterMethodOf,
-} from "./identity-center-authorization";
 import type { ProviderEntry } from "./provider-integration";
 import { providerEntryTags } from "./provider-integration";
-
-export type IniExportOmissionKind =
-  | "not-identity-center"
-  | "s3-profile-missing"
-  | "method-not-default"
-  | "name-not-kept";
-
-export interface IniExportOmission {
-  kind: IniExportOmissionKind;
-  providerName: string;
-  sessionName: string;
-}
-
-export interface ProviderIniExport {
-  text: string;
-  omissions: readonly IniExportOmission[];
-}
 
 type S3ProviderEntry = Extract<ProviderEntry, { kind: "s3" }>;
 
@@ -67,7 +46,6 @@ const sectionFor = (
   sessionName: string,
   order: number,
   manual: ParsedIni | null,
-  omissions: IniExportOmission[],
 ): IniSection => {
   const values: Record<string, string> = {
     sso_start_url: entry.awsDeployment.startUrl,
@@ -85,34 +63,11 @@ const sectionFor = (
     values[S3_SOURCE_INI_KEYS.region] = entry.region;
     if (entry.fetchIdentity?.kind === "profile") {
       values[S3_SOURCE_INI_KEYS.profile] = entry.fetchIdentity.profileName;
-    } else {
-      omissions.push({
-        kind: "s3-profile-missing",
-        providerName: entry.name,
-        sessionName,
-      });
     }
   }
   const tags = providerEntryTags(entry);
   if (tags.length > 0) {
     values[SESSION_INI_KEYS.tags] = tags.join(",");
-  }
-  if (
-    identityCenterMethodOf(entry.awsDeployment) !==
-    defaultIdentityCenterMethod(entry.awsDeployment.startUrl)
-  ) {
-    omissions.push({
-      kind: "method-not-default",
-      providerName: entry.name,
-      sessionName,
-    });
-  }
-  if (sessionName !== entry.name) {
-    omissions.push({
-      kind: "name-not-kept",
-      providerName: entry.name,
-      sessionName,
-    });
   }
   return {
     type: "sso-session",
@@ -127,17 +82,11 @@ const sectionFor = (
 export const providerIniExport = (
   entries: readonly ProviderEntry[],
   manual: ParsedIni | null,
-): ProviderIniExport => {
-  const omissions: IniExportOmission[] = [];
+): string => {
   const sections: IniSection[] = [];
   const usedNames = new Set<string>();
   for (const entry of entries) {
     if (entry.kind !== "s3") {
-      omissions.push({
-        kind: "not-identity-center",
-        providerName: entry.name,
-        sessionName: "",
-      });
       continue;
     }
     const sessionName = uniqueSessionName(
@@ -145,12 +94,7 @@ export const providerIniExport = (
       usedNames,
     );
     usedNames.add(sessionName);
-    sections.push(
-      sectionFor(entry, sessionName, sections.length, manual, omissions),
-    );
+    sections.push(sectionFor(entry, sessionName, sections.length, manual));
   }
-  return {
-    text: formatIni({ profiles: [], sections }),
-    omissions,
-  };
+  return formatIni({ profiles: [], sections });
 };

@@ -175,47 +175,6 @@ export const providersCopyKo: ProvidersCopy = {
   keyVariables: "S3 키에 쓸 수 있는 변수",
   keyVariablesHelp:
     "S3 URL의 키에 사용합니다. 예: users/{sso_user_name}/roles.ini. 가져올 때마다 로그인한 사용자의 값으로 바뀝니다.",
-  copyAsIni: "INI로 복사",
-  copyAllAsIni: "모두 INI로 복사",
-  iniCopied:
-    "INI로 복사했습니다. 구성 파일에 붙여넣어 활성화하세요. 태그 규칙과 설정은 활성화할 때 반영되고, 새 Provider는 연결을 누를 때까지 기다립니다.",
-  iniCopyFailed: "클립보드에 쓸 수 없습니다.",
-  iniNothingToCopy: "INI로 쓸 수 있는 내용이 없습니다.",
-  iniPasteCaution:
-    "이 확장 프로그램의 구성 파일에 붙여 넣으세요. ~/.aws/config에는 넣지 마세요. 그곳에서는 AWS Extend Switch Roles나 AWS SDK for Java 같은 도구가 [sws-…] 섹션을 프로필로 읽거나 경고 또는 오류를 낼 수 있습니다.",
-  iniOmissions: {
-    "not-identity-center": ({
-      provider,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: IAM Identity Center Provider만 INI로 쓸 수 있어 제외했습니다.`,
-    "s3-profile-missing": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: S3 객체를 프로필이 아니라 계정과 역할로 읽으므로 sws_s3_profile을 쓰지 않았습니다. 붙여넣기 전에 [sso-session ${session}]에 추가하세요.`,
-    "method-not-default": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: 연결 방식은 쓰지 않았습니다. [sso-session ${session}]에서 추가한 Provider는 기본 방식으로 시작합니다.`,
-    "name-not-kept": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: [sso-session ${session}](으)로 썼으므로 거기서 추가한 Provider의 이름은 ${session}이 됩니다.`,
-  },
   iniS3Problem: (session: string, problem: string) =>
     `[sso-session ${session}]: ${problem} 이 문제를 고치기 전에는 해당 Provider가 S3를 읽지 않습니다.`,
   iniS3ProblemNames: {

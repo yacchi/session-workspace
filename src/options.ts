@@ -197,8 +197,6 @@ import {
   locateIniLine,
   locateIniProfile,
 } from "./domain/ini-location";
-import { parseIni, type ParsedIni } from "./domain/ini";
-import { copyAllAsIni } from "./application/ini-copy-view";
 import {
   appliedManualTextOf,
   createManualProviderLink,
@@ -803,42 +801,8 @@ const activateConfiguration = document.createElement("button");
 activateConfiguration.id = "config-activate";
 activateConfiguration.type = "button";
 manualActions.append(activateConfiguration);
-const copyAllIniButton = document.createElement("button");
-copyAllIniButton.id = "config-copy-ini";
-copyAllIniButton.type = "button";
-copyAllIniButton.setAttribute("aria-describedby", "config-copy-ini-caution");
-manualActions.append(copyAllIniButton);
 manual.append(manualActions);
-const copyIniCaution = document.createElement("p");
-copyIniCaution.id = "config-copy-ini-caution";
-copyIniCaution.className = "field-help";
-manual.append(copyIniCaution);
 shell.panelOf("manual").append(manual);
-copyAllIniButton.addEventListener("click", () => {
-  void (async () => {
-    let outcome: { text: string; alert: boolean };
-    try {
-      const { settings } = await uiSettings.read();
-      let manualIni: ParsedIni | null;
-      try {
-        manualIni = parseIni(iniEditor.value, "tolerant");
-      } catch {
-        manualIni = null;
-      }
-      outcome = await copyAllAsIni({
-        entries: latestSettings?.providers ?? [],
-        manual: manualIni,
-        settings,
-        copy: copy(),
-        write: (text) => navigator.clipboard.writeText(text),
-      });
-    } catch {
-      outcome = { text: copy().failure, alert: true };
-    }
-    manualStatus.textContent = outcome.text;
-    manualStatus.setAttribute("role", outcome.alert ? "alert" : "status");
-  })();
-});
 iniEditor.addEventListener("input", () => {
   aiMessagePanel.refreshProposal();
 });
@@ -1485,8 +1449,6 @@ const applyLocale = (): void => {
   iniEditor.placeholder = text.manualPlaceholder;
   iniHighlight.refresh();
   activateConfiguration.textContent = text.manualActivate;
-  copyAllIniButton.textContent = text.copyAllAsIni;
-  copyIniCaution.textContent = text.iniPasteCaution;
   scriptTitle.textContent = text.sectionScript;
   assistantEntry.textContent = text.assistantEntry;
   scriptNoticeText.textContent = text.scriptSavedWithProvider;

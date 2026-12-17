@@ -6,11 +6,8 @@ import {
   type ConsoleEnhancement,
 } from "../src/domain/console-enhancements";
 import { parseIni } from "../src/domain/ini";
-import {
-  readSettingsIni,
-  tagRulesIni,
-  uiSettingsIni,
-} from "../src/domain/settings-ini";
+import { readSettingsIni, tagRulesIni } from "../src/domain/settings-ini";
+import { fillSettingsIni } from "../src/domain/settings-ini-write-back";
 import {
   DEFAULT_UI_SETTINGS,
   type TagRule,
@@ -26,8 +23,14 @@ const withSettings = (overrides: Partial<UiSettings>): UiSettings => ({
   ...overrides,
 });
 
+const configText = (settings: UiSettings): string => {
+  const fill = fillSettingsIni(PROFILE, settings);
+  if (!fill.ok) throw new Error(`fill failed: ${fill.section} ${fill.reason}`);
+  return fill.text ?? PROFILE;
+};
+
 const roundTrip = (settings: UiSettings) =>
-  readSettingsIni(parseIni(PROFILE + "\n" + uiSettingsIni(settings)));
+  readSettingsIni(parseIni(configText(settings)));
 
 describe("tagRulesIni", () => {
   it("writes no text for no rules", () => {
@@ -42,41 +45,6 @@ describe("tagRulesIni", () => {
       ]),
     ).toBe(
       "[sws-tag prod]\nlisted = always\ncolor = #cc0000\npriority = -5\n\n[sws-tag dev]\nlisted = search\n",
-    );
-  });
-});
-
-describe("uiSettingsIni", () => {
-  it("writes no text when nothing differs from the defaults", () => {
-    expect(uiSettingsIni(DEFAULT_UI_SETTINGS)).toBe("");
-  });
-
-  it("leaves out settings that are not shared", () => {
-    expect(
-      uiSettingsIni(
-        withSettings({
-          effectiveColumns: ["profile"],
-        }),
-      ),
-    ).toBe("");
-  });
-
-  it("writes the differing items in order, then the tag sections", () => {
-    expect(
-      uiSettingsIni(
-        withSettings({
-          theme: "dark",
-          locale: "pt-BR",
-          consoleEnhancements: {
-            ...DEFAULT_CONSOLE_ENHANCEMENTS,
-            tabGrouping: true,
-            headerTint: false,
-          },
-          tagRules: [{ tag: "dev", listed: "search" }],
-        }),
-      ),
-    ).toBe(
-      "[sws-settings]\nlocale = pt-BR\ntheme = dark\nconsole_header_tint = false\nconsole_tab_grouping = true\n\n[sws-tag dev]\nlisted = search\n",
     );
   });
 });

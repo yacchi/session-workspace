@@ -118,11 +118,7 @@ import {
   s3KeyHasVariables,
   s3KeyVariablesOf,
 } from "../domain/s3-key-template";
-import {
-  copyProvidersAsIni,
-  describeIniSessionProblems,
-  type ClipboardWrite,
-} from "./ini-copy-view";
+import { describeIniSessionProblems } from "./ini-session-problems";
 import {
   ChromeHostPermissionLedger,
   returnHostPermissions,
@@ -158,7 +154,6 @@ export interface ProviderListSectionOptions {
   hostPermissions?: HostPermissionLedger;
   permissions?: OptionalHostPermissionGateway;
   onConnectGranted?: (providerId: string) => Promise<ConnectAttempt>;
-  writeClipboard?: ClipboardWrite;
   onManualWriteBack?: (text: string) => Promise<boolean>;
 }
 
@@ -197,8 +192,6 @@ export const createProviderListSection = (
     options.hostPermissions ?? new ChromeHostPermissionLedger();
   const permissions =
     options.permissions ?? new ChromeOptionalHostPermissionGateway();
-  const writeClipboard: ClipboardWrite =
-    options.writeClipboard ?? ((text) => navigator.clipboard.writeText(text));
   let state: ReadState<ProviderIntegrationSettings> = unread();
   let auths: readonly ProviderAuthSummary[] = [];
   let refreshes: readonly ProviderRefreshSummary[] = [];
@@ -404,10 +397,7 @@ export const createProviderListSection = (
   const editEntry = document.createElement("button");
   editEntry.id = "provider-details-edit";
   editEntry.type = "button";
-  const copyIni = document.createElement("button");
-  copyIni.id = "provider-details-copy-ini";
-  copyIni.type = "button";
-  viewActions.append(editEntry, copyIni);
+  viewActions.append(editEntry);
   view.append(viewActions);
   const externalLink = (
     url: string,
@@ -851,7 +841,6 @@ export const createProviderListSection = (
     enabledField.hidden = entry === null;
     viewActions.hidden = entry === null || entry.kind === "project";
     editEntry.hidden = entry?.kind === "project";
-    copyIni.hidden = entry?.kind !== "s3";
     if (!entry) {
       applyEntryLocks();
       return;
@@ -938,7 +927,6 @@ export const createProviderListSection = (
       `${text.providerEnabled}: ${shown}`,
     );
     editEntry.setAttribute("aria-label", `${text.detailsEdit}: ${shown}`);
-    copyIni.setAttribute("aria-label", `${text.copyAsIni}: ${shown}`);
     disconnectEntry.setAttribute("aria-label", `${text.disconnect}: ${shown}`);
     removeEntryButton.setAttribute(
       "aria-label",
@@ -1955,17 +1943,6 @@ export const createProviderListSection = (
     options.onSelect?.(providerId);
     options.onDisconnect?.(providerId);
   });
-  copyIni.addEventListener("click", () => {
-    const entry = editingEntry();
-    if (entry === null || entry.kind !== "s3") return;
-    statusProviderId = entry.id;
-    void copyProvidersAsIni({
-      entries: [entry],
-      manual: manualConfiguration,
-      copy: copy(),
-      write: writeClipboard,
-    }).then((outcome) => setStatus(outcome.text, outcome.alert));
-  });
   removeEntryButton.addEventListener("click", () => {
     const providerId = editing;
     if (providerId === null || providerId.length === 0) return;
@@ -2269,7 +2246,6 @@ export const createProviderListSection = (
     saveEntry.textContent = text.save;
     cancelEntry.textContent = text.cancel;
     editEntry.textContent = text.detailsEdit;
-    copyIni.textContent = text.copyAsIni;
     closeLabel.textContent = text.detailsClose;
     enabledCaption.textContent = text.providerEnabled;
     enabledHelp.textContent = text.providerEnabledHelp;

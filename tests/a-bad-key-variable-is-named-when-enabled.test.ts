@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeIniSessionProblems } from "../src/application/ini-copy-view";
+import { describeIniSessionProblems } from "../src/application/ini-session-problems";
 import { providerCopy } from "../src/application/provider-ui";
 import { refreshDerivedProviders } from "../src/domain/derived-identity-center-providers";
 import { parseIni } from "../src/domain/ini";

@@ -67,7 +67,7 @@ A session that declares any key from this section (`sws_sources`, `sws_tags` or 
 
 The waiting row is not stored: it goes away when its `[sso-session …]` section is removed from the config file. Once connected, the provider follows the config file like any provider added from an sso-session.
 
-While the config file is enabled (saved and not blank) and readable, it holds every IAM Identity Center provider as the `[sso-session <provider name>]` section of the same name, with the keys **Copy as INI** writes. Adding such a provider on the settings page, or saving one that has no section, appends its section and links it. A name that cannot be a section name (it contains `]`, `#` or `;`), or that an `[sso-session]` of another IAM Identity Center already has, is refused. Providers of local service and AWS projects, and a provider whose S3 object is still read with an account and role set by an earlier version, are not written to the config file. Removing a linked provider removes its `[sso-session]` section, and the confirmation says so; `[profile]` sections that name it in `sso_session` are left as they are. The assistant's **Adopt** writes provider changes the same way. A provider added from an `[sso-session]` in the editor's list writes its tags, sources and S3 keys into that section: nothing is appended and the section is not renamed. Values the section already declares are kept as they are, and the editor's values do not replace them.
+While the config file is enabled (saved and not blank) and readable, it holds every IAM Identity Center provider as the `[sso-session <provider name>]` section of the same name, with the keys `sso_start_url`, `sso_region`, `sws_sources`, the `sws_s3_` keys and `sws_tags`. An appended section has `sws_sources = s3` only for a provider that reads S3 alone, and `sws_tags`, joined with `,`, only when the provider has tags. Adding such a provider on the settings page, or saving one that has no section, appends its section and links it. A name that cannot be a section name (it contains `]`, `#` or `;`), or that an `[sso-session]` of another IAM Identity Center already has, is refused. Providers of local service and AWS projects, and a provider whose S3 object is still read with an account and role set by an earlier version, are not written to the config file. Removing a linked provider removes its `[sso-session]` section, and the confirmation says so; `[profile]` sections that name it in `sso_session` are left as they are. The assistant's **Adopt** writes provider changes the same way. A provider added from an `[sso-session]` in the editor's list writes its tags, sources and S3 keys into that section: nothing is appended and the section is not renamed. Values the section already declares are kept as they are, and the editor's values do not replace them.
 
 Removing a provider's `[sso-session]` section from the text and activating it keeps the provider on the settings page, no longer linked; the page says how many providers this unlinked. Saving the provider adds its section back.
 
@@ -103,20 +103,6 @@ The S3 key may contain `{sso_user_name}`, `{sso_email}` and `{sso_attr:<key>}`. 
 - A value that contains `/`, braces, `*`, `?` or a control character, or is `.` or `..`, or a key that is invalid after filling, fails it with `S3_KEY_VARIABLE_INVALID`.
 
 In all three cases the key is not used partly filled, nothing is fetched, and the provider row shows "The operation failed. (<code>)". The provider's details list the variables with their current values.
-
-#### Copying providers as INI
-
-**Copy as INI** in a provider's details writes that provider as an `[sso-session …]` with the keys above. The copy writes `sws_sources = s3` only for a provider that reads S3 alone, and writes `sws_tags` when the provider has tags, joined with `,`. **Copy all as INI** in the config file writes providers, tag rules and settings together (see [Tags](#tags)). Both copies are for another browser or another person: paste the text into the config file there and activate it. Tag rules and settings apply when you activate it; a new provider waits until you press **Connect**.
-
-INI cannot carry:
-
-- providers that are not IAM Identity Center (local service, AWS projects);
-- a profile, when the provider reads as an account and role directly (the pasted session then reports a missing profile);
-- a connection method other than the default for the start URL;
-- a name that had to change to be a valid section name;
-- ids and the on/off state.
-
-Each omission is reported beside the copied text. Paste the text into the extension's config file, not `~/.aws/config`: some tools and SDKs read `[sws-…]` sections there as profiles or warn about them.
 
 ### Portal session (default)
 
@@ -238,12 +224,9 @@ The **Tags** section of the settings page holds one rule per tag, at most 32. It
 
 Rules are read from the top down, and **Up** and **Down** move them. When several of a profile's tags have a rule with a color or a sort weight, the rule higher in the list wins. A profile's own `color` and `sws_priority` win over every rule.
 
-### Sharing tag rules and settings as INI
+### Tag rules and settings in the config file
 
 Tag rules and shareable settings are written as INI sections of the extension's config file. `[sws-tag <tag>]` holds a tag rule and `[sws-settings]` holds the settings. The INI reader takes both as sections, never as profiles.
-
-- **Copy as INI** in the settings page's **Tags** section writes the tag rules.
-- **Copy all as INI** in the config file writes the providers, the tag rules and the settings together. Only the items that differ from the defaults are written; when no setting differs, the `[sws-settings]` section is left out.
 
 Keys of a `[sws-tag <tag>]` section:
 

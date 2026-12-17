@@ -7,7 +7,7 @@ import {
   linkSameNamedProviders,
   refreshDerivedProviders,
 } from "../domain/derived-identity-center-providers";
-import { describeIniSessionProblems } from "./ini-copy-view";
+import { describeIniSessionProblems } from "./ini-session-problems";
 import type { ProviderCopy } from "./provider-ui";
 
 export interface ManualProviderRefreshPorts {

@@ -44,8 +44,7 @@ const roundTrip = (
   original: S3Entry,
 ): { exported: string; derived: S3Entry } => {
   const exported = providerIniExport([original], null);
-  expect(exported.omissions).toEqual([]);
-  const parsed = parseIni(PROFILES + "\n" + exported.text);
+  const parsed = parseIni(PROFILES + "\n" + exported);
   const connection = identityCenterConnectionsOfIni(parsed).find(
     (candidate) => candidate.sessionName === "corp",
   );
@@ -54,7 +53,7 @@ const roundTrip = (
     throw new Error("the exported session did not parse back");
   }
   return {
-    exported: exported.text,
+    exported,
     derived: derivedProviderEntry(connection, []),
   };
 };

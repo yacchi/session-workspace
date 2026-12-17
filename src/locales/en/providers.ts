@@ -1,8 +1,3 @@
-interface IniOmissionNames {
-  provider: string;
-  session: string;
-}
-
 export const providersCopyEn = {
   select: "Provider to act on",
   selectHelp: "The provider that Connect, Fetch and Disconnect apply to.",
@@ -178,24 +173,6 @@ export const providersCopyEn = {
   keyVariables: "Variables for the S3 key",
   keyVariablesHelp:
     "Use these in the key of the S3 URL, for example users/{sso_user_name}/roles.ini. Each fetch fills them in with the signed-in user's values.",
-  copyAsIni: "Copy as INI",
-  copyAllAsIni: "Copy all as INI",
-  iniCopied:
-    "Copied as INI. Paste it into the config file and activate it. Tag rules and settings apply when you activate it; a new provider waits until you press Connect.",
-  iniCopyFailed: "Could not write to the clipboard.",
-  iniNothingToCopy: "Nothing here can be written as INI.",
-  iniPasteCaution:
-    "Paste this into the config file of this extension, not into ~/.aws/config. There, tools such as AWS Extend Switch Roles and the AWS SDK for Java may read its [sws-…] sections as profiles, or warn or fail.",
-  iniOmissions: {
-    "not-identity-center": ({ provider }: IniOmissionNames) =>
-      `${provider}: only IAM Identity Center providers can be written as INI, so it was left out.`,
-    "s3-profile-missing": ({ provider, session }: IniOmissionNames) =>
-      `${provider}: its S3 object is read with an account and role, not a profile, so sws_s3_profile is not written. Add it to [sso-session ${session}] before pasting.`,
-    "method-not-default": ({ provider, session }: IniOmissionNames) =>
-      `${provider}: the connection method is not written. A provider added from [sso-session ${session}] starts with the default method.`,
-    "name-not-kept": ({ provider, session }: IniOmissionNames) =>
-      `${provider}: written as [sso-session ${session}], so a provider added from it is named ${session}.`,
-  },
   iniS3Problem: (session: string, problem: string) =>
     `[sso-session ${session}]: ${problem} Its provider does not read S3 until this is fixed.`,
   iniS3ProblemNames: {

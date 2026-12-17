@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { describeIniS3Problems } from "../src/application/ini-copy-view";
+import { describeIniS3Problems } from "../src/application/ini-session-problems";
 import type { HostPermissionLedger } from "../src/application/host-permission-ledger";
 import { createProviderListSection } from "../src/application/provider-list-section";
 import { providerCopy } from "../src/application/provider-ui";

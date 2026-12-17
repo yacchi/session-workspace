@@ -169,42 +169,6 @@ export const providersCopyZhTW: ProvidersCopy = {
   keyVariables: "S3 金鑰的變數",
   keyVariablesHelp:
     "用於 S3 URL 的金鑰部分，例如 users/{sso_user_name}/roles.ini。每次取得時會替換為目前登入使用者的值。",
-  copyAsIni: "以 INI 複製",
-  copyAllAsIni: "全部以 INI 複製",
-  iniCopied:
-    "已以 INI 複製。請貼到組態檔案並啟用。標籤規則與設定會在啟用時套用；新的 Provider 會等到您按下「連線」。",
-  iniCopyFailed: "無法寫入剪貼簿。",
-  iniNothingToCopy: "此處沒有可以寫成 INI 的內容。",
-  iniPasteCaution:
-    "請貼到本擴充功能的組態檔案中，不要貼到 ~/.aws/config。在 ~/.aws/config 中，AWS Extend Switch Roles 與 AWS SDK for Java 等工具可能會將 [sws-…] 區段當成設定檔讀取，或發出警告、發生錯誤。",
-  iniOmissions: {
-    "not-identity-center": ({ provider }: { provider: string }) =>
-      `${provider}：只有 IAM Identity Center 的 Provider 可以寫成 INI，因此已略過。`,
-    "s3-profile-missing": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}：其 S3 物件是以帳戶與角色讀取，而不是設定檔，因此未寫入 sws_s3_profile。請在貼上之前將它加入 [sso-session ${session}]。`,
-    "method-not-default": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}：未寫入連線方式。從 [sso-session ${session}] 新增的 Provider 會以預設方式開始。`,
-    "name-not-kept": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}：將寫成 [sso-session ${session}]，因此從它新增的 Provider 會命名為 ${session}。`,
-  },
   iniS3Problem: (session: string, problem: string) =>
     `[sso-session ${session}]：${problem} 修正之前，其 Provider 不會讀取 S3。`,
   iniS3ProblemNames: {

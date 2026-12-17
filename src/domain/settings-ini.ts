@@ -1,6 +1,5 @@
 import {
   CONSOLE_ENHANCEMENTS,
-  DEFAULT_CONSOLE_ENHANCEMENTS,
   type ConsoleEnhancement,
 } from "./console-enhancements";
 import { formatIni, type IniSection, type ParsedIni } from "./ini";
@@ -123,38 +122,8 @@ const tagRuleSections = (rules: readonly TagRule[]): IniSection[] =>
     }),
   );
 
-const settingsValues = (settings: UiSettings): Record<string, string> => {
-  const values: Record<string, string> = {};
-  for (const key of ORGANIZATION_SETTING_KEYS)
-    if (settings[key] !== DEFAULT_UI_SETTINGS[key])
-      values[SETTINGS_INI_KEYS[key]] = String(settings[key]);
-  for (const name of CONSOLE_ENHANCEMENTS)
-    if (
-      settings.consoleEnhancements[name] !== DEFAULT_CONSOLE_ENHANCEMENTS[name]
-    )
-      values[CONSOLE_ENHANCEMENT_INI_KEYS[name]] = String(
-        settings.consoleEnhancements[name],
-      );
-  return values;
-};
-
 export const tagRulesIni = (rules: readonly TagRule[]): string =>
   formatIni({ profiles: [], sections: ordered(tagRuleSections(rules)) });
-
-export const uiSettingsIni = (settings: UiSettings): string => {
-  const values = settingsValues(settings);
-  const settingsSections =
-    Object.keys(values).length === 0
-      ? []
-      : [sectionOf("sws-settings", "", values)];
-  return formatIni({
-    profiles: [],
-    sections: ordered([
-      ...settingsSections,
-      ...tagRuleSections(settings.tagRules),
-    ]),
-  });
-};
 
 type TagSectionRead =
   | { ok: true; rule: TagRule }

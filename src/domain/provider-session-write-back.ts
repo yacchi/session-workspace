@@ -291,7 +291,7 @@ export const planProviderSessionAppend = (
   if (notices.has(entry.id)) return { kind: "skip" };
 
   const linked: S3ProviderEntry = { ...entry, derivedFrom: sessionName };
-  const text = appendIniSections(raw, providerIniExport([entry], parsed).text);
+  const text = appendIniSections(raw, providerIniExport([entry], parsed));
   const written = readIni(text);
   const connection =
     written === null ? null : connectionNamed(written, sessionName);

@@ -48,7 +48,7 @@ describe("providerIniExport", () => {
   it("writes an s3 entry as an sso-session section with the S3 source keys", () => {
     const result = providerIniExport([s3Entry()], null);
 
-    expect(result.text).toBe(
+    expect(result).toBe(
       [
         "[sso-session Example]",
         "sso_start_url = https://example.awsapps.com/start",
@@ -59,31 +59,18 @@ describe("providerIniExport", () => {
         "",
       ].join("\n"),
     );
-    expect(result.omissions).toEqual([]);
   });
 
-  it("gives duplicate session names a numeric suffix and reports them", () => {
+  it("gives duplicate session names a numeric suffix", () => {
     const result = providerIniExport(
       [s3Entry(), s3Entry({ id: "b" }), s3Entry({ id: "c" })],
       null,
     );
 
-    expect(sessionNamesOf(result.text)).toEqual([
+    expect(sessionNamesOf(result)).toEqual([
       "Example",
       "Example-2",
       "Example-3",
-    ]);
-    expect(result.omissions).toEqual([
-      {
-        kind: "name-not-kept",
-        providerName: "Example",
-        sessionName: "Example-2",
-      },
-      {
-        kind: "name-not-kept",
-        providerName: "Example",
-        sessionName: "Example-3",
-      },
     ]);
   });
 
@@ -93,14 +80,7 @@ describe("providerIniExport", () => {
       null,
     );
 
-    expect(sessionNamesOf(result.text)).toEqual(["Team [dev-- -1"]);
-    expect(result.omissions).toEqual([
-      {
-        kind: "name-not-kept",
-        providerName: "Team [dev]; #1",
-        sessionName: "Team [dev-- -1",
-      },
-    ]);
+    expect(sessionNamesOf(result)).toEqual(["Team [dev-- -1"]);
   });
 
   it("falls back to provider for names that are not emittable", () => {
@@ -109,7 +89,7 @@ describe("providerIniExport", () => {
       null,
     );
 
-    expect(sessionNamesOf(result.text)).toEqual(["provider", "provider-2"]);
+    expect(sessionNamesOf(result)).toEqual(["provider", "provider-2"]);
   });
 
   it("writes the derived-from name and copies scopes from that session", () => {
@@ -118,7 +98,7 @@ describe("providerIniExport", () => {
       manualWithScopes,
     );
 
-    expect(result.text).toBe(
+    expect(result).toBe(
       [
         "[sso-session corp]",
         "sso_start_url = https://example.awsapps.com/start",
@@ -130,13 +110,6 @@ describe("providerIniExport", () => {
         "",
       ].join("\n"),
     );
-    expect(result.omissions).toEqual([
-      {
-        kind: "name-not-kept",
-        providerName: "Corp renamed",
-        sessionName: "corp",
-      },
-    ]);
   });
 
   it("does not copy scopes for an entry without a derived-from session", () => {
@@ -145,10 +118,10 @@ describe("providerIniExport", () => {
       manualWithScopes,
     );
 
-    expect(result.text).not.toContain("sso_registration_scopes");
+    expect(result).not.toContain("sso_registration_scopes");
   });
 
-  it("reports a missing S3 profile for assignment and null identities", () => {
+  it("writes no sws_s3_profile for assignment and null identities", () => {
     const assignment = providerIniExport(
       [
         s3Entry({
@@ -164,14 +137,7 @@ describe("providerIniExport", () => {
     const absent = providerIniExport([s3Entry({ fetchIdentity: null })], null);
 
     for (const result of [assignment, absent]) {
-      expect(result.text).not.toContain("sws_s3_profile");
-      expect(result.omissions).toEqual([
-        {
-          kind: "s3-profile-missing",
-          providerName: "Example",
-          sessionName: "Example",
-        },
-      ]);
+      expect(result).not.toContain("sws_s3_profile");
     }
   });
 
@@ -182,7 +148,7 @@ describe("providerIniExport", () => {
       null,
     );
 
-    expect(s3Only.text).toBe(
+    expect(s3Only).toBe(
       [
         "[sso-session Example]",
         "sso_start_url = https://example.awsapps.com/start",
@@ -194,9 +160,8 @@ describe("providerIniExport", () => {
         "",
       ].join("\n"),
     );
-    expect(s3Only.omissions).toEqual([]);
-    expect(identityCenterOnly.text).not.toContain("sws_s3_");
-    expect(identityCenterOnly.text).toBe(
+    expect(identityCenterOnly).not.toContain("sws_s3_");
+    expect(identityCenterOnly).toBe(
       [
         "[sso-session Example]",
         "sso_start_url = https://example.awsapps.com/start",
@@ -204,61 +169,9 @@ describe("providerIniExport", () => {
         "",
       ].join("\n"),
     );
-    expect(identityCenterOnly.omissions).toEqual([]);
   });
 
-  it("reports a non-default identity center method", () => {
-    const portalUrl =
-      "https://ssoins-example000000000.portal.us-east-1.app.aws/";
-    const implicitOidc = providerIniExport(
-      [
-        s3Entry({
-          awsDeployment: {
-            kind: "identity-center",
-            startUrl: portalUrl,
-            oidcRegion: "us-east-1",
-          },
-        }),
-      ],
-      null,
-    );
-    const explicitPortal = providerIniExport(
-      [
-        s3Entry({
-          awsDeployment: {
-            kind: "identity-center",
-            startUrl: portalUrl,
-            oidcRegion: "us-east-1",
-            method: "portal-session",
-          },
-        }),
-      ],
-      null,
-    );
-    const explicitPortalOnOidcUrl = providerIniExport(
-      [
-        s3Entry({
-          awsDeployment: {
-            kind: "identity-center",
-            startUrl: "https://example.awsapps.com/start",
-            oidcRegion: "us-east-1",
-            method: "portal-session",
-          },
-        }),
-      ],
-      null,
-    );
-
-    expect(implicitOidc.omissions.map((o) => o.kind)).toEqual([
-      "method-not-default",
-    ]);
-    expect(explicitPortal.omissions).toEqual([]);
-    expect(explicitPortalOnOidcUrl.omissions.map((o) => o.kind)).toEqual([
-      "method-not-default",
-    ]);
-  });
-
-  it("writes nothing for loopback and project entries and reports them", () => {
+  it("writes nothing for loopback and project entries", () => {
     const result = providerIniExport(
       [
         {
@@ -273,34 +186,11 @@ describe("providerIniExport", () => {
       null,
     );
 
-    expect(result.text).toBe("");
-    expect(result.omissions).toEqual([
-      { kind: "not-identity-center", providerName: "Local", sessionName: "" },
-      { kind: "not-identity-center", providerName: "Project", sessionName: "" },
-    ]);
+    expect(result).toBe("");
   });
 
   it("returns empty text when there are no entries", () => {
-    expect(providerIniExport([], null)).toEqual({ text: "", omissions: [] });
-  });
-
-  it("reports omissions in the frozen order for one entry", () => {
-    const result = providerIniExport(
-      [
-        s3Entry({
-          name: "Corp renamed",
-          derivedFrom: "corp",
-          sources: ["s3"],
-          fetchIdentity: null,
-        }),
-      ],
-      null,
-    );
-
-    expect(result.omissions.map((o) => o.kind)).toEqual([
-      "s3-profile-missing",
-      "name-not-kept",
-    ]);
+    expect(providerIniExport([], null)).toBe("");
   });
 
   it("writes tags last, joined with commas in stored order", () => {
@@ -309,7 +199,7 @@ describe("providerIniExport", () => {
       null,
     );
 
-    expect(result.text).toBe(
+    expect(result).toBe(
       [
         "[sso-session Example]",
         "sso_start_url = https://example.awsapps.com/start",
@@ -321,7 +211,6 @@ describe("providerIniExport", () => {
         "",
       ].join("\n"),
     );
-    expect(result.omissions).toEqual([]);
   });
 
   it("writes tags for an identity-center-only entry", () => {
@@ -330,7 +219,7 @@ describe("providerIniExport", () => {
       null,
     );
 
-    expect(result.text).toBe(
+    expect(result).toBe(
       [
         "[sso-session Example]",
         "sso_start_url = https://example.awsapps.com/start",
@@ -354,7 +243,7 @@ describe("providerIniExport", () => {
       manualWithScopes,
     );
 
-    expect(result.text).toBe(
+    expect(result).toBe(
       [
         "[sso-session corp]",
         "sso_start_url = https://example.awsapps.com/start",

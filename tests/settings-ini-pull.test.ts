@@ -18,9 +18,9 @@ import {
 import { pullSettingsFromIni } from "../src/domain/settings-ini-pull";
 import {
   readSettingsIni,
-  uiSettingsIni,
   type SettingsIniRead,
 } from "../src/domain/settings-ini";
+import { fillSettingsIni } from "../src/domain/settings-ini-write-back";
 import {
   DEFAULT_UI_SETTINGS,
   MAX_TAG_RULES,
@@ -30,6 +30,12 @@ import {
 } from "../src/domain/ui-settings";
 
 const PROFILE = "[profile example]\nregion = us-east-1\n";
+
+const configText = (settings: UiSettings): string => {
+  const fill = fillSettingsIni(PROFILE, settings);
+  if (!fill.ok) throw new Error(`fill failed: ${fill.section} ${fill.reason}`);
+  return fill.text ?? PROFILE;
+};
 
 const settingsOf = (overrides: Partial<UiSettings>): UiSettings => ({
   ...DEFAULT_UI_SETTINGS,
@@ -311,9 +317,7 @@ describe("pullSettingsFromIni round trip", () => {
   ];
 
   it.each(cases)("pulls %s back unchanged", (_, settings) => {
-    const read = readSettingsIni(
-      parseIni(PROFILE + "\n" + uiSettingsIni(settings)),
-    );
+    const read = readSettingsIni(parseIni(configText(settings)));
     const pull = pullSettingsFromIni(
       read,
       DEFAULT_UI_SETTINGS,

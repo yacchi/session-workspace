@@ -174,47 +174,6 @@ export const providersCopyJa: ProvidersCopy = {
   keyVariables: "キーに使える変数",
   keyVariablesHelp:
     "S3 の URL のキーに書けます（例: users/{sso_user_name}/roles.ini）。取得のたびに、サインインしているユーザーの値に置き換えます。",
-  copyAsIni: "Copy as INI",
-  copyAllAsIni: "Copy all as INI",
-  iniCopied:
-    "INI としてコピーしました。設定ファイルに貼り付けて有効化してください。タグ規則と設定は有効化したときに反映され、新しい Provider は Connect を押すまで待ちます。",
-  iniCopyFailed: "クリップボードに書き込めませんでした。",
-  iniNothingToCopy: "INI としてコピーできるものがありません。",
-  iniPasteCaution:
-    "このテキストは Session Workspace の設定ファイルに貼り付けるためのものです。~/.aws/config に書くと、AWS Extend Switch Roles や AWS SDK for Java などが [sws-…] セクションを Profile として扱ったり、警告やエラーを出したりします。",
-  iniOmissions: {
-    "not-identity-center": ({
-      provider,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: INI にできるのは IAM Identity Center の Provider だけなので、含めていません。`,
-    "s3-profile-missing": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: S3 の読み込みに Profile ではなくアカウントとロールを使っているため、sws_s3_profile を書いていません。貼り付ける前に [sso-session ${session}] に追加してください。`,
-    "method-not-default": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: 「接続の方式」は書いていません。[sso-session ${session}] から追加した Provider は既定の方式で始まります。`,
-    "name-not-kept": ({
-      provider,
-      session,
-    }: {
-      provider: string;
-      session: string;
-    }) =>
-      `${provider}: [sso-session ${session}] として書くため、そこから追加した Provider の名前は ${session} になります。`,
-  },
   iniS3Problem: (session: string, problem: string) =>
     `[sso-session ${session}]: ${problem} 直すまで、この Provider は S3 を読み込みません。`,
   iniS3ProblemNames: {

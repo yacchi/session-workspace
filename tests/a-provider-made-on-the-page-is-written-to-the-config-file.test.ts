@@ -344,12 +344,10 @@ describe("a provider made on the page is written to the config file", () => {
     expect(ui.events).toEqual(["save", "write"]);
     expect(savedEntry(ui, LINKED.id)).toMatchObject({ derivedFrom: "corp" });
     expect(ui.writes).toEqual([
-      `${OTHER}\n\n${
-        providerIniExport(
-          [{ ...LINKED, derivedFrom: null, tags: ["home", "work"] }],
-          parseIni(OTHER, "tolerant"),
-        ).text
-      }`,
+      `${OTHER}\n\n${providerIniExport(
+        [{ ...LINKED, derivedFrom: null, tags: ["home", "work"] }],
+        parseIni(OTHER, "tolerant"),
+      )}`,
     ]);
   });
 
