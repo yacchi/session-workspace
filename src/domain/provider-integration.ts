@@ -1,4 +1,5 @@
 import { hasExactKeys } from "../domain/exact-keys";
+import { validateRolePattern } from "./fetch-identity-pattern";
 import {
   validateAwsCredentialDeployment,
   validateProviderFetchIdentity,
@@ -438,6 +439,9 @@ const withPatternFetchIdentity = (entry: unknown): unknown => {
   }
   const identity = entry.fetchIdentity;
   if (identity.kind === "assignment") {
+    if (!validateRolePattern(identity.roleName)) {
+      return { ...entry, fetchIdentity: null };
+    }
     return {
       ...entry,
       fetchIdentity: {

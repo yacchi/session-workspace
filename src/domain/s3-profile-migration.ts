@@ -30,9 +30,9 @@ const permissionSetOfProfile = (
     if (
       valueOf(current, "sso_session") !== "" &&
       validateIdentityCenterAccountId(accountId) &&
-      validateRolePattern(roleName)
+      roleName !== ""
     ) {
-      return { accountId, roleName };
+      return validateRolePattern(roleName) ? { accountId, roleName } : null;
     }
     if (valueOf(current, "role_arn") !== "") return null;
     const source = valueOf(current, "source_profile");

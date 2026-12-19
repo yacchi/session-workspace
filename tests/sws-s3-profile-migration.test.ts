@@ -67,6 +67,15 @@ describe("migrating sws_s3_profile in a manual configuration", () => {
     expect(migrateS3ProfileKeys(before)).toBe(before);
   });
 
+  it("leaves the text alone when the permission set name has a comma", () => {
+    const before = session(["sws_s3_profile = reader"]).replace(
+      "sso_role_name = ExampleRole",
+      "sso_role_name = Example,Role",
+    );
+
+    expect(migrateS3ProfileKeys(before)).toBe(before);
+  });
+
   it("leaves a section that already has the new keys alone", () => {
     const before = session([
       "sws_s3_profile = reader",
@@ -167,6 +176,16 @@ describe("a stored provider's fetch identity", () => {
     ).toEqual([
       { accountId: "210987654321", rolePatterns: ["User*", "ExampleGroup"] },
     ]);
+  });
+
+  it("keeps the provider, without an identity, when the name has a comma", () => {
+    expect(
+      migrated({
+        kind: "assignment",
+        accountId: "210987654321",
+        roleName: "Example,Role",
+      }),
+    ).toEqual([null]);
   });
 
   it("keeps the provider, without an identity, when it named a profile", () => {
