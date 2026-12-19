@@ -159,6 +159,7 @@ describe("providerIniExport", () => {
         "[sso-session Example]",
         "sso_start_url = https://example.awsapps.com/start",
         "sso_region = us-east-1",
+        "sws_sources = identity-center",
         "",
       ].join("\n"),
     );

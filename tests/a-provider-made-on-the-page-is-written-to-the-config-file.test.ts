@@ -332,7 +332,7 @@ describe("a provider made on the page is written to the config file", () => {
     expect(savedEntry(ui, LAB.id)).not.toHaveProperty("sessionTags");
     expect(savedEntry(ui, LAB.id)).not.toHaveProperty("tags");
     expect(ui.writes).toEqual([
-      `${CORP}\n\n[sso-session lab]\nsso_start_url = https://other.awsapps.com/start\nsso_region = eu-west-1\n`,
+      `${CORP}\n\n[sso-session lab]\nsso_start_url = https://other.awsapps.com/start\nsso_region = eu-west-1\nsws_sources = identity-center\n`,
     ]);
   });
 
@@ -344,7 +344,7 @@ describe("a provider made on the page is written to the config file", () => {
     expect(savedEntry(ui, LINKED.id)).toMatchObject({ derivedFrom: "corp" });
     expect(savedEntry(ui, LINKED.id)).not.toHaveProperty("sessionTags");
     expect(ui.writes).toEqual([
-      `${OTHER}\n\n[sso-session corp]\nsso_start_url = https://example.awsapps.com/start\nsso_region = us-east-1\n`,
+      `${OTHER}\n\n[sso-session corp]\nsso_start_url = https://example.awsapps.com/start\nsso_region = us-east-1\nsws_sources = identity-center\n`,
     ]);
   });
 

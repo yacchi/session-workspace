@@ -55,8 +55,10 @@ const sectionFor = (
   if (scopes !== null) {
     values.sso_registration_scopes = scopes;
   }
-  if (entry.sources.length === 1 && entry.sources[0] === "s3") {
+  if (!entry.sources.includes("identity-center")) {
     values[SESSION_INI_KEYS.sources] = "s3";
+  } else if (!entry.sources.includes("s3")) {
+    values[SESSION_INI_KEYS.sources] = "identity-center";
   }
   if (entry.sources.includes("s3")) {
     values[S3_SOURCE_INI_KEYS.url] = formatS3Uri(entry);

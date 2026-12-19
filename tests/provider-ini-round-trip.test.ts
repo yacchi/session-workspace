@@ -156,7 +156,7 @@ describe("provider INI round trip", () => {
     const { exported, derived } = roundTrip(original);
 
     expect(exported).not.toContain("sws_s3_");
-    expect(exported).not.toContain("sws_sources");
+    expect(exported).toContain("sws_sources = identity-center");
     expectSameIdentity(derived, original);
     expect(derived.sources).toEqual(["identity-center"]);
     expect(derived.region).toEqual("");

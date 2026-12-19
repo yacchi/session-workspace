@@ -13,6 +13,7 @@ import {
   derivedS3FetchIdentity,
   identityCenterConnectionsOfIni,
   sameIdentityCenterConnection,
+  sessionDeclaresProvider,
   sessionSourceKinds,
   sessionUsable,
   SESSION_INI_KEYS,
@@ -166,7 +167,8 @@ export const writeProviderEditBack = (
   const yieldedSources = sessionSourceKinds({ ...section, s3: s3Declared });
   const sourcesKept =
     yieldedSources !== null &&
-    sameList(yieldedSources, canonicalProviderSourceKinds(entry.sources));
+    sameList(yieldedSources, canonicalProviderSourceKinds(entry.sources)) &&
+    sessionDeclaresProvider({ ...section, s3: s3Declared });
 
   const set: Record<string, string> = {
     ...deploymentKeys,

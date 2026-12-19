@@ -292,11 +292,12 @@ describe("planProviderSave", () => {
     expect(result.text).not.toContain("[sso-session Corp Main]");
   });
 
-  it("keeps a provider added from an existing session when the section already matches it", () => {
-    expect(planProviderSave(BARE, [UNTAGGED], null, UNTAGGED)).toEqual({
-      kind: "keep",
-      entry: UNTAGGED,
-    });
+  it("declares the provider in a bare session it was added from", () => {
+    const result = planProviderSave(BARE, [UNTAGGED], null, UNTAGGED);
+    expect(result).toMatchObject({ kind: "write", sessionName: "corp" });
+    expect(result.kind === "write" && result.text).toContain(
+      "sso_region = us-east-1\nsws_sources = identity-center\n",
+    );
   });
 
   it("gives a provider added from a session that section's sws_tags", () => {

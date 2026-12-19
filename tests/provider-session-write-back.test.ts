@@ -84,6 +84,10 @@ const NO_PROFILE_TEXT = [
 
 const UNTAGGED = BASE.replace("sws_tags = home\n", "");
 const EMPTY_TAGS = BASE.replace("sws_tags = home", "sws_tags =");
+const UNTAGGED_DECLARED = BASE.replace(
+  "sws_tags = home",
+  "sws_sources = identity-center",
+);
 
 describe("writing a linked provider's edit back to the manual configuration", () => {
   it("returns the text unchanged when nothing was edited", () => {
@@ -134,7 +138,11 @@ describe("writing a linked provider's edit back to the manual configuration", ()
   it("leaves a session without a tags line without session tags", () => {
     const untagged = withSessionTags(CURRENT, null);
     const result = writeProviderEditBack(UNTAGGED, CURRENT, CURRENT);
-    expect(result).toEqual({ ok: true, text: UNTAGGED, entry: untagged });
+    expect(result).toEqual({
+      ok: true,
+      text: UNTAGGED_DECLARED,
+      entry: untagged,
+    });
     expect(result.ok && "sessionTags" in result.entry).toBe(false);
     const renamed = writeProviderEditBack(UNTAGGED, CURRENT, {
       ...CURRENT,
@@ -142,7 +150,7 @@ describe("writing a linked provider's edit back to the manual configuration", ()
     });
     expect(renamed).toEqual({
       ok: true,
-      text: UNTAGGED.replace(
+      text: UNTAGGED_DECLARED.replace(
         "[sso-session corp]",
         "[sso-session main]",
       ).replace("sso_session = corp", "sso_session = main"),
@@ -183,7 +191,7 @@ describe("writing a linked provider's edit back to the manual configuration", ()
     });
     expect(result).toEqual({
       ok: true,
-      text: UNTAGGED,
+      text: UNTAGGED_DECLARED,
       entry: withSessionTags(CURRENT, null),
     });
     expect(result.ok && "sessionTags" in result.entry).toBe(false);
@@ -420,6 +428,7 @@ describe("appending a provider's session to the config file", () => {
       "[sso-session corp]",
       "sso_start_url = https://example.awsapps.com/start",
       "sso_region = us-east-1",
+      "sws_sources = identity-center",
       "",
     ].join("\n");
     expect(planProviderSessionAppend(PROFILE_TEXT, [NEW], NEW)).toEqual({
