@@ -200,9 +200,6 @@ export const collectStateReport = async (input: {
           lifecycleAutomationEnabled:
             rawSettings.lifecycleAutomationEnabled !== false,
           renewBeforeMinutes: count(rawSettings.renewBeforeMinutes),
-          autoRefreshIntervalMinutes: count(
-            rawSettings.autoRefreshIntervalMinutes,
-          ),
           consoleEnhancements: plain(rawSettings.consoleEnhancements)
             ? Object.keys(rawSettings.consoleEnhancements).filter(
                 (name) =>

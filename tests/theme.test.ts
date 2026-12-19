@@ -206,9 +206,6 @@ describe("theme storage", () => {
     expect(parseUiSettings(legacy)).toEqual({
       ...legacy,
       theme: "system",
-      // Added later still: the same reading applies to every preference that
-      // did not exist when the record was written.
-      autoRefreshIntervalMinutes: 0,
       renewalNoticeSeconds: 8,
       profileOrder: "name",
       sameAccountSwitching: true,
@@ -243,7 +240,6 @@ describe("theme storage", () => {
       lifecycleAutomationEnabled: true,
       locale: "ja",
       theme: "dark",
-      autoRefreshIntervalMinutes: 0,
       renewalNoticeSeconds: 8,
       profileOrder: "name",
       sameAccountSwitching: true,

@@ -512,9 +512,6 @@ describe("Phase 4 repositories", () => {
         // for a language this extension has no words for.
         locale: "system",
         theme: "system",
-        // Off: an extension that starts fetching on a timer without being
-        // asked is spending someone else's quota.
-        autoRefreshIntervalMinutes: 0,
         renewalNoticeSeconds: 8,
         profileOrder: "name",
         sameAccountSwitching: true,
@@ -559,9 +556,6 @@ describe("Phase 4 repositories", () => {
         // A damaged record still says what the surfaces are painted in, and a
         // broken record is no reason to repaint them.
         theme: "dark",
-        // The automatic refresh, though, falls back to off: a record this
-        // build cannot read is not a licence to fetch on a timer.
-        autoRefreshIntervalMinutes: 0,
         renewalNoticeSeconds: 8,
         profileOrder: "name",
         sameAccountSwitching: true,
@@ -609,6 +603,29 @@ describe("Phase 4 repositories", () => {
     );
     expect((await repository.read()).malformed).toBe(false);
   });
+
+  it.each([0, 60, "x"])(
+    "reads a record that still carries the retired automatic fetch interval %s, without the key",
+    async (value) => {
+      const area = new MemoryArea();
+      const stored = {
+        ...DEFAULT_UI_SETTINGS,
+        locale: "ja",
+        autoRefreshIntervalMinutes: value,
+      };
+      expect(parseUiSettings(stored)).toEqual({
+        ...DEFAULT_UI_SETTINGS,
+        locale: "ja",
+      });
+      area.value["settings.ui"] = stored;
+      const repository = new ChromeStorageUiSettingsRepository(
+        area as unknown as chrome.storage.StorageArea,
+      );
+      const read = await repository.read();
+      expect(read.malformed).toBe(false);
+      expect(read.settings).not.toHaveProperty("autoRefreshIntervalMinutes");
+    },
+  );
 
   it.each(["issue", "switch"])(
     "reads a record that still carries the retired session entry setting, without the key",

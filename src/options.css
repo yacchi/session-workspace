@@ -30,7 +30,6 @@ h1 {
 #options-appearance select,
 #options-session select,
 #options-console select,
-#provider-list #options-auto-refresh,
 #storage-mode select {
   width: auto;
   min-width: 18ch;

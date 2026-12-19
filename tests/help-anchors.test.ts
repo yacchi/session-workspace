@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createConsoleSettingsSection } from "../src/application/console-settings-section";
 import { HELP_ANIMATIONS } from "../src/application/options-help";
-import { createProviderListSection } from "../src/application/provider-list-section";
 import {
   providerCopy,
   type ProviderCopy,
@@ -103,17 +102,6 @@ const buildConsole = (): Built => {
   };
 };
 
-const buildProviders = (): Built => {
-  const section = createProviderListSection({
-    locale: "en",
-    onSave: async () => null,
-  });
-  return {
-    root: asFake(section.element),
-    setLocale: (locale) => section.setLocale(locale),
-  };
-};
-
 type Placement =
   | { rule: 1; forId: string }
   | {
@@ -196,14 +184,6 @@ const ROWS: Row[] = [
     label: (t) => t.helpButtonLabel(t.consoleEnhancementNames.resumePrompt),
     body: (t) => t.featureHelp.resume,
     placement: { rule: 1, forId: "options-console-resumePrompt" },
-  },
-  {
-    id: "options-help-auto-refresh",
-    build: buildProviders,
-    animations: ["auto-fetch"],
-    label: (t) => t.helpButtonLabel(t.autoRefreshLabel),
-    body: (t) => t.autoRefreshDetail,
-    placement: { rule: 1, forId: "options-auto-refresh" },
   },
 ];
 
@@ -299,13 +279,6 @@ describe('every "?" help on the settings page', () => {
         ),
       ).toBe(false);
     }
-
-    const providers = buildProviders();
-    expect(
-      fieldOf(providers.root, "options-auto-refresh").children.some(
-        (node) => node.tagName === "details",
-      ),
-    ).toBe(false);
   });
 
   it("every shipped animation is listed", () => {

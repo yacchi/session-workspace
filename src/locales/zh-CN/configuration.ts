@@ -6,17 +6,6 @@ export const configurationCopyZhCN: ConfigurationCopy = {
     "会话何时到期由 AWS 决定。请选择在到期前多少分钟续期。",
   renewalNoticeSecondsLabel: "显示的秒数",
   renewalNoticeSecondsHelp: "设为 0 则一直显示，直到手动关闭。",
-  autoRefreshLabel: "自动获取间隔",
-  autoRefreshHelp: "再次获取前等待的时间。适用于所有 Provider。",
-  autoRefreshDetail:
-    "只获取已超过间隔的 Provider，并且只在您打开 AWS Console 标签页、弹出窗口或设置页面时获取。这些都没有打开时不会获取。",
-  autoRefreshNames: {
-    "0": "关闭",
-    "15": "15 分钟",
-    "60": "1 小时",
-    "360": "6 小时",
-    "1440": "24 小时",
-  },
   effectiveIntro:
     "当前正在使用的配置文件：所有已启用的 Provider 和配置文件经脚本处理后的结果。此处未列出的配置文件不会被使用。",
   effectiveRefresh: "刷新",

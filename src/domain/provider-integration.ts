@@ -20,11 +20,6 @@ import {
   type S3ProviderSettings,
 } from "./s3-configuration";
 import { SYNCABLE_ITEM_BUDGET_BYTES } from "./sync-storage";
-import {
-  AUTO_REFRESH_OFF,
-  validateAutoRefreshIntervalMinutes,
-  type AutoRefreshIntervalMinutes,
-} from "./provider-refresh";
 import { CONNECTED_ACCOUNTS_URL, PROJECT_PROVIDER_ID } from "./project-entry";
 import { isProfileTag, MAX_PROFILE_TAGS } from "./configuration";
 import { defaultProviderTags } from "./provider-name-tag";
@@ -468,24 +463,6 @@ const normalizeStoredProviderEntry = (entry: unknown): unknown =>
       withDefaultDerivedFrom(withMigratedSources(withoutRetiredKeys(entry))),
     ),
   );
-
-export const legacyAutoRefreshIntervalMinutes = (
-  value: unknown,
-): AutoRefreshIntervalMinutes | null => {
-  if (!current(value)) return null;
-  let shortest: AutoRefreshIntervalMinutes | null = null;
-  for (const entry of value.providers) {
-    if (!plain(entry)) continue;
-    const minutes = entry[LEGACY_REFRESH_INTERVAL_KEY];
-    if (
-      !validateAutoRefreshIntervalMinutes(minutes) ||
-      minutes === AUTO_REFRESH_OFF
-    )
-      continue;
-    if (shortest === null || minutes < shortest) shortest = minutes;
-  }
-  return shortest;
-};
 
 const legacy = (value: unknown): value is LegacyProviderIntegrationSettings =>
   plain(value) &&

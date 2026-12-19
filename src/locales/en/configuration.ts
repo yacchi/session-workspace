@@ -4,18 +4,6 @@ export const configurationCopyEn = {
     "AWS sets when a session expires. Choose how many minutes before that to renew it.",
   renewalNoticeSecondsLabel: "Seconds to show it",
   renewalNoticeSecondsHelp: "0 keeps it on screen until you close it.",
-  autoRefreshLabel: "Automatic Fetch interval",
-  autoRefreshHelp:
-    "How long to wait before fetching again. This applies to every provider.",
-  autoRefreshDetail:
-    "Only providers past the interval are fetched, when you open an AWS Console tab, the popup or the settings page. Nothing is fetched while none of them is open.",
-  autoRefreshNames: {
-    "0": "Off",
-    "15": "15 minutes",
-    "60": "1 hour",
-    "360": "6 hours",
-    "1440": "24 hours",
-  },
   effectiveIntro:
     "The profiles in use now: every enabled provider and the config file, run through the script. A profile that is not listed here is not used.",
   effectiveRefresh: "Refresh",

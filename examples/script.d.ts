@@ -748,8 +748,6 @@ export interface UiSettingsPatch {
     | "pt-BR"
     | "system";
   theme?: "system" | "light" | "dark";
-  /** 0 turns the automatic refresh off. */
-  autoRefreshIntervalMinutes?: 0 | 15 | 60 | 360 | 1440;
   /** 0 to 60. */
   renewalNoticeSeconds?: number;
   profileOrder?: "name" | "usage" | "priority";

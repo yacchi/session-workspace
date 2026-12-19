@@ -226,6 +226,7 @@ describe("the state report", () => {
     expect(rendered).not.toContain("entry issue");
     expect(rendered).not.toContain("unreadable");
     expect(report.settings).not.toHaveProperty("sessionEntry");
+    expect(report.settings).not.toHaveProperty("autoRefreshIntervalMinutes");
     // And why nothing is armed.
     expect(rendered).toContain("sandbox-admin=not-enabled");
     expect(rendered).toContain("1.2.3 (rev-9)");

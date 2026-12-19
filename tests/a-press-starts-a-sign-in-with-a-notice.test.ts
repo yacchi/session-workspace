@@ -407,7 +407,7 @@ describe("A press that starts a sign-in", () => {
     expectAuthorizeUrl(String(windowUrl(harnessed)));
   });
 
-  it("opens the AWS page directly after an automatic fetch met a lapsed sign-in", async () => {
+  it("opens the AWS page directly after a fetch met a lapsed sign-in", async () => {
     const harnessed = await harness({
       signedInBefore: async () => true,
       runtime: {
@@ -423,7 +423,9 @@ describe("A press that starts a sign-in", () => {
 
     expect(await harnessed.controller.refreshProvider("s3-config")).toBe(false);
     expect(harnessed.windowCreate).not.toHaveBeenCalled();
-    expect(await harnessed.controller.authStateOf("s3-config")).toBe("expired");
+    expect(
+      (await harnessed.controller.authSummary("s3-config"))?.authState,
+    ).toBe("expired");
 
     void harnessed.controller.authorizeIssuing(TARGET);
     await until(() => harnessed.windowCreate.mock.calls.length === 1);
@@ -431,13 +433,13 @@ describe("A press that starts a sign-in", () => {
     expectAuthorizeUrl(String(windowUrl(harnessed)));
   });
 
-  it("keeps a first sign-in after an automatic fetch for a provider never signed in", async () => {
+  it("keeps a first sign-in after a fetch for a provider never signed in", async () => {
     const harnessed = await harness({});
 
     expect(await harnessed.controller.refreshProvider("s3-config")).toBe(false);
-    expect(await harnessed.controller.authStateOf("s3-config")).toBe(
-      "not-connected",
-    );
+    expect(
+      (await harnessed.controller.authSummary("s3-config"))?.authState,
+    ).toBe("not-connected");
 
     void harnessed.controller.authorizeIssuing(TARGET);
     await until(() => harnessed.windowCreate.mock.calls.length === 1);

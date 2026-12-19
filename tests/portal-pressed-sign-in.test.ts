@@ -272,7 +272,6 @@ const harness = async (
     () => NOW,
     {
       recordFetch: async () => undefined,
-      applySettings: async () => undefined,
       authorized: async () => undefined,
     },
     undefined,
@@ -531,7 +530,9 @@ describe("refreshProvider", () => {
       code: "AUTHORIZATION_EXPIRED",
       at: NOW,
     });
-    expect(await controller.authStateOf("oidc-config")).toBe("expired");
+    expect((await controller.authSummary("oidc-config"))?.authState).toBe(
+      "expired",
+    );
   });
 });
 

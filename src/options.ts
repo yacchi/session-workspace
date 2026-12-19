@@ -386,9 +386,6 @@ void hostAccess.refresh();
 
 const providerList = createProviderListSection({
   locale,
-  onAutoRefreshIntervalChange: (minutes) => {
-    void persistUiSettings({ autoRefreshIntervalMinutes: minutes });
-  },
   detectOpenPortals: DEFAULT_UI_SETTINGS.detectOpenPortals,
   onDetectOpenPortalsChange: (detect) => {
     void persistUiSettings({ detectOpenPortals: detect });
@@ -1979,7 +1976,6 @@ const reflectUiSettings = (settings: UiSettings): void => {
   tags.setRules(settings.tagRules);
   tags.setPreferTagColor(settings.preferTagColor);
   rememberTagRuleSettings(settings);
-  providerList.setAutoRefreshInterval(settings.autoRefreshIntervalMinutes);
   providerList.setDetectOpenPortals(settings.detectOpenPortals);
   applyLocale();
   renderOrganization();

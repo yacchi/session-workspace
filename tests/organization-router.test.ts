@@ -52,22 +52,9 @@ const stubChrome = (): void => {
   });
 };
 
-const providerRuntimeDouble = () =>
-  ({
-    status: () => null,
-    publicSettings: () => null,
-    authSummary: async () => null,
-    authSummaries: async () => null,
-    refreshSummaries: async () => null,
-    diagnostics: async () => null,
-    configurationDiagnostics: async () => null,
-  }) as never;
-
 const registerWith = (
   options: {
     organization?: OrganizationRequestHandler;
-    observed?: string[];
-    provider?: boolean;
   } = {},
 ): void => {
   const service = new ConfigurationService({
@@ -82,10 +69,6 @@ const registerWith = (
       elevation: {} as ElevationCoordinator,
       lifecycle: {} as SessionLifecycleCoordinator,
       organization: options.organization,
-      provider: options.provider ? providerRuntimeDouble() : undefined,
-      onProviderObserved: options.observed
-        ? (surface) => options.observed?.push(surface)
-        : undefined,
     },
   );
 };
@@ -121,13 +104,6 @@ const forget = {
   protocolVersion: 1,
   requestId: "req-org",
   type: "ORGANIZATION_FORGET",
-  payload: {},
-};
-
-const providerStatus = {
-  protocolVersion: 1,
-  requestId: "req-3",
-  type: "GET_PROVIDER_STATUS",
   payload: {},
 };
 
@@ -270,35 +246,5 @@ describe("organization requests from senders that may not make them", () => {
     await ask({ ...forget, extra: 1 }, pageSender("options.html"));
 
     expect(calls).toEqual([]);
-  });
-});
-
-describe("which surface a provider status request is reported for", () => {
-  const reportedBy = async (
-    sender: chrome.runtime.MessageSender,
-  ): Promise<string[]> => {
-    const observed: string[] = [];
-    stubChrome();
-    registerWith({ provider: true, observed });
-    await ask(providerStatus, sender);
-    return observed;
-  };
-
-  it("reports options for the options page", async () => {
-    expect(await reportedBy(pageSender("options.html"))).toEqual(["options"]);
-  });
-
-  it("reports options for the options page with a fragment", async () => {
-    expect(
-      await reportedBy(pageSender("options.html", "#organization")),
-    ).toEqual(["options"]);
-  });
-
-  it("reports popup for the popup", async () => {
-    expect(await reportedBy(pageSender("popup.html"))).toEqual(["popup"]);
-  });
-
-  it("reports nothing for the setup page", async () => {
-    expect(await reportedBy(pageSender("setup.html"))).toEqual([]);
   });
 });

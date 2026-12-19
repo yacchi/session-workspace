@@ -333,14 +333,6 @@ describe("who the router will take a lifecycle request from", () => {
   });
 });
 
-// OPENING A SURFACE IS THE EXTENSION BEING USED.
-//
-// Both the popup and the options page ask for provider status as the first
-// thing they do, and the background treats that as demand: whatever is overdue
-// gets fetched. Which surface asked decides nothing about the answer — but it
-// is reported, and reporting the wrong one is invisible until somebody reads
-// the refresh log and cannot tell where the demand came from.
-
 const providerStatus = () => ({
   protocolVersion: 1,
   requestId: "req-3",
@@ -359,10 +351,9 @@ const providerRuntimeDouble = () =>
     configurationDiagnostics: async () => null,
   }) as never;
 
-describe("which surface asked for provider status", () => {
-  const observed: string[] = [];
-
-  const registerWithProvider = (): void => {
+describe("provider status from a Console page", () => {
+  it("refuses it", async () => {
+    stubChrome();
     const service = new ConfigurationService({
       read: async () => null,
       write: async () => undefined,
@@ -375,40 +366,8 @@ describe("which surface asked for provider status", () => {
         elevation: {} as ElevationCoordinator,
         lifecycle: {} as SessionLifecycleCoordinator,
         provider: providerRuntimeDouble(),
-        onProviderObserved: (surface) => observed.push(surface),
       },
     );
-  };
-
-  afterEach(() => {
-    observed.length = 0;
-  });
-
-  it("says options when the options page asked", async () => {
-    stubChrome();
-    registerWithProvider();
-
-    await ask(providerStatus(), {
-      id: EXTENSION_ID,
-      url: `chrome-extension://${EXTENSION_ID}/options.html`,
-      tab: { id: 4, url: `chrome-extension://${EXTENSION_ID}/options.html` },
-    } as chrome.runtime.MessageSender);
-
-    expect(observed).toEqual(["options"]);
-  });
-
-  it("says popup when the popup asked", async () => {
-    stubChrome();
-    registerWithProvider();
-
-    await ask(providerStatus(), popupSender());
-
-    expect(observed).toEqual(["popup"]);
-  });
-
-  it("refuses a Console page, and reports no demand for it", async () => {
-    stubChrome();
-    registerWithProvider();
 
     const answer = (await ask(providerStatus(), {
       id: EXTENSION_ID,
@@ -420,9 +379,6 @@ describe("which surface asked for provider status", () => {
     } as chrome.runtime.MessageSender)) as Record<string, unknown>;
 
     expect(answer).toMatchObject({ ok: false, code: "UNSUPPORTED_SENDER" });
-    // A refused sender is not demand. Counting it would have the extension
-    // fetch on behalf of a page that is not allowed to ask.
-    expect(observed).toEqual([]);
   });
 });
 

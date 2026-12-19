@@ -158,6 +158,7 @@ import {
   type ProviderAuthState,
 } from "../domain/configuration-provider";
 import type { ProviderRefreshStateRepository } from "../infrastructure/provider-refresh-state-repository";
+import type { ProviderRefreshRecorder } from "../application/provider-refresh-recorder";
 import type {
   ProviderAuthSummary,
   ProviderRefreshSummary,
@@ -483,16 +484,6 @@ export class ChromeIdentityCenterApprovalWindowBrowser
     });
     this.onWindowDismissed();
   }
-}
-
-export interface ProviderRefreshRecorder {
-  recordFetch(
-    providerId: string,
-    ok: boolean,
-    failureCode: string | null,
-  ): Promise<void>;
-  applySettings(): Promise<void>;
-  authorized(providerId: string): Promise<void>;
 }
 
 export type RuntimeClearStatus = "deployment-changed" | "provider-removed";
@@ -972,15 +963,8 @@ export class ProviderRuntimeController {
     }
   }
 
-  initialize(before?: Promise<unknown>): Promise<void> {
-    const pending =
-      before === undefined
-        ? this.load()
-        : before.then(
-            () => this.load(),
-            () => this.load(),
-          );
-    this.ready = pending.then(
+  initialize(): Promise<void> {
+    this.ready = this.load().then(
       () => ({ ok: true }) as ProviderReadyState,
       async (error: unknown) => {
         await this.recordInitializationFailure(error);
@@ -998,7 +982,6 @@ export class ProviderRuntimeController {
     this.settings = await this.settingsRepository.read();
     await this.retainStoredSources();
     this.rebuild();
-    void this.applyRefreshSettings();
     this.notifyListeners(this.settingsChangedListeners);
   }
 
@@ -1111,7 +1094,6 @@ export class ProviderRuntimeController {
       );
     await this.retainStoredSources();
     this.rebuild();
-    void this.applyRefreshSettings();
     if (
       previous &&
       providerSourcesSignature(previous) !== providerSourcesSignature(settings)
@@ -1654,14 +1636,6 @@ export class ProviderRuntimeController {
     return (await this.fetchOnce(action)).ok;
   }
 
-  async authStateOf(providerId: string): Promise<ProviderAuthState> {
-    await this.whenReady();
-    const entry = providerEntryOf(this.settings, providerId);
-    if (entry === null) return "not-connected";
-    if (entry.kind !== "s3") return "connected";
-    return (await this.authSummaryOf(entry)).authState;
-  }
-
   async refreshSummaries(): Promise<ProviderRefreshSummary[]> {
     await this.whenReady();
     const states = (await this.refreshStates?.read()) ?? {};
@@ -1676,14 +1650,6 @@ export class ProviderRuntimeController {
         lastFailureCode: state?.lastFailureCode ?? null,
       } satisfies ProviderRefreshSummary;
     });
-  }
-
-  private async applyRefreshSettings(): Promise<void> {
-    try {
-      await this.refreshRecorder?.applySettings();
-    } catch {
-      return;
-    }
   }
 
   async disconnect(

@@ -115,18 +115,9 @@ import { DEFAULT_SCRIPT_SOURCE } from "../domain/default-script";
 import { CachedSourceScript } from "../application/cached-source-script";
 import { ChromeStorageScriptCacheRepository } from "../infrastructure/script-cache-repository";
 import { ChromeStorageScriptRepository } from "../infrastructure/script-repository";
-import {
-  ProviderRuntimeController,
-  type ProviderRefreshRecorder,
-} from "./provider-runtime-controller";
-import { ProviderRefreshCoordinator } from "../application/provider-refresh-coordinator";
-import { ChromeProviderRefreshAlarms } from "../infrastructure/provider-refresh-alarms";
+import { ProviderRuntimeController } from "./provider-runtime-controller";
+import { createProviderRefreshRecorder } from "../application/provider-refresh-recorder";
 import { ChromeStorageProviderRefreshStateRepository } from "../infrastructure/provider-refresh-state-repository";
-import {
-  PROVIDER_REFRESH_ALARM_PREFIX,
-  autoRefreshIntervalMs,
-} from "../domain/provider-refresh";
-import { adoptLegacyAutoRefreshInterval } from "../application/auto-refresh-migration";
 import { installDevRecordings } from "./dev-recordings";
 import { createSyncStack } from "../infrastructure/sync-stack";
 import { reportSlowSessionListsTo } from "../infrastructure/console-session-listing";
@@ -276,31 +267,14 @@ const uiSettings = new ChromeStorageUiSettingsRepository(syncStack.area);
 const consoleEnhancements = async (): Promise<ConsoleEnhancements> =>
   (await uiSettings.read()).settings.consoleEnhancements;
 const refreshStates = new ChromeStorageProviderRefreshStateRepository();
-const providerRefresh: ProviderRefreshCoordinator =
-  new ProviderRefreshCoordinator({
-    gateway: {
-      settings: async () => {
-        await providerRuntime.whenReady();
-        return providerRuntime.publicSettings();
-      },
-      intervalMs: async () =>
-        autoRefreshIntervalMs(
-          (await uiSettings.read()).settings.autoRefreshIntervalMinutes,
-        ),
-      authState: (providerId) => providerRuntime.authStateOf(providerId),
-      refresh: (providerId) => providerRuntime.refreshProvider(providerId),
-      consoleTabCount: async () => (await querySupportedTabs()).length,
-    },
-    states: refreshStates,
-    alarms: new ChromeProviderRefreshAlarms(),
-    diagnostics: providerDiagnostics,
-  });
-const refreshRecorder: ProviderRefreshRecorder = {
-  recordFetch: (providerId, ok, failureCode) =>
-    providerRefresh.recordFetch(providerId, ok, failureCode),
-  applySettings: () => providerRefresh.applySettings(),
-  authorized: (providerId) => providerRefresh.authorized(providerId),
-};
+const refreshRecorder = createProviderRefreshRecorder({
+  settings: async () => {
+    await providerRuntime.whenReady();
+    return providerRuntime.publicSettings();
+  },
+  refresh: (providerId) => providerRuntime.refreshProvider(providerId),
+  states: refreshStates,
+});
 const providerRuntime: ProviderRuntimeController =
   new ProviderRuntimeController(
     configuration,
@@ -351,11 +325,7 @@ const startOrganization = async (): Promise<void> => {
   await organization.start().catch(() => undefined);
   markStarted();
 };
-const legacyAdoption = adoptLegacyAutoRefreshInterval(
-  providerSettings,
-  uiSettings,
-);
-void providerRuntime.initialize(legacyAdoption).then(startOrganization);
+void providerRuntime.initialize().then(startOrganization);
 const pressesAwaitingSignIn = new PressAwaitingAuthorization(
   (target) => providerRuntime.authorizeIssuing(target),
   providerDiagnostics,
@@ -605,7 +575,6 @@ export const sessionService = registerMessageRouter(
     identityCenterBase: new ChromeStorageIdentityCenterBaseRepository(
       chrome.storage.local,
     ),
-    onProviderObserved: (surface) => providerRefresh.noteDemand(surface),
     onSwitchAwaitingConfirmation: (tabId) => confirmAfterSwitch(tabId),
     consoleEnhancements,
     lastConsoleSlot,
@@ -774,7 +743,6 @@ observeSyncChanges(syncStack.ledger, (keys) => {
     }
     if (keys.includes("configuration.provider.settings"))
       await providerRuntime.initialize();
-    if (keys.includes("settings.ui")) await providerRefresh.applySettings();
     reconcile();
   })();
 });
@@ -865,12 +833,8 @@ chrome.alarms.onAlarm.addListener((alarm) => {
     void reconcile();
     return;
   }
-  if (alarm.name.startsWith("arw-renewal:")) {
+  if (alarm.name.startsWith("arw-renewal:"))
     void renewal.handleAlarm(alarm.name);
-    return;
-  }
-  if (alarm.name.startsWith(PROVIDER_REFRESH_ALARM_PREFIX))
-    void providerRefresh.handleAlarm(alarm.name);
 });
 
 const tabGroupBrowser = chromeTabGroupBrowser();
@@ -1134,7 +1098,6 @@ const noteConsolePresence = (url: string | undefined): void => {
   const slotKey = extractIdentitySlotKey(url);
   if (!slotKey) return;
   rememberConsoleSlot(slotKey);
-  providerRefresh.noteDemand("console-tab");
   void renewal.noteUsed(slotKey).catch(() => undefined);
   void renewal.renewIfOverdue(slotKey).catch(() => undefined);
 };

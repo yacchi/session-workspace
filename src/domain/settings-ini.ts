@@ -28,7 +28,6 @@ export const SETTINGS_INI_KEYS: {
   lifecycleAutomationEnabled: "lifecycle_automation_enabled",
   locale: "locale",
   theme: "theme",
-  autoRefreshIntervalMinutes: "auto_refresh_interval_minutes",
   renewalNoticeSeconds: "renewal_notice_seconds",
   sameAccountSwitching: "same_account_switching",
   sameAccountEntry: "same_account_entry",
@@ -48,6 +47,9 @@ export const CONSOLE_ENHANCEMENT_INI_KEYS: {
   signedOutDialogGuard: "console_signed_out_dialog_guard",
   resumePrompt: "console_resume_prompt",
 };
+const RETIRED_SETTINGS_INI_KEYS: readonly string[] = [
+  "auto_refresh_interval_minutes",
+];
 export const TAG_RULE_INI_KEYS = {
   listed: "listed",
   color: "color",
@@ -172,6 +174,7 @@ export const readSettingsIni = (manual: ParsedIni): SettingsIniRead => {
   for (const section of manual.sections) {
     if (section.type === "sws-settings") {
       for (const [key, raw] of Object.entries(section.values)) {
+        if (RETIRED_SETTINGS_INI_KEYS.includes(key)) continue;
         const settingKey = SETTING_BY_INI_KEY.get(key);
         if (settingKey !== undefined) {
           linkedSettings.add(settingKey);

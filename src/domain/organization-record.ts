@@ -202,8 +202,40 @@ export const validateOrganizationRecord = (
   validateLedger(value.ledger) &&
   validateSkipped(value.skipped);
 
-export const parseOrganizationRecord = (value: unknown): OrganizationRecord =>
-  validateOrganizationRecord(value) ? value : EMPTY_ORGANIZATION_RECORD;
+const RETIRED_SETTING_KEYS: readonly string[] = ["autoRefreshIntervalMinutes"];
+
+const withoutRetiredSettings = (value: unknown): unknown =>
+  plain(value) && RETIRED_SETTING_KEYS.some((key) => Object.hasOwn(value, key))
+    ? Object.fromEntries(
+        Object.entries(value).filter(
+          ([key]) => !RETIRED_SETTING_KEYS.includes(key),
+        ),
+      )
+    : value;
+
+const withoutRetiredRecordSettings = (value: unknown): unknown => {
+  if (!plain(value)) return value;
+  const record: Record<string, unknown> = { ...value };
+  if (plain(record.document) && Object.hasOwn(record.document, "settings"))
+    record.document = {
+      ...record.document,
+      settings: withoutRetiredSettings(record.document.settings),
+    };
+  if (plain(record.ledger) && Object.hasOwn(record.ledger, "settings"))
+    record.ledger = {
+      ...record.ledger,
+      settings: withoutRetiredSettings(record.ledger.settings),
+    };
+  return record;
+};
+
+export const parseOrganizationRecord = (value: unknown): OrganizationRecord => {
+  if (validateOrganizationRecord(value)) return value;
+  const record = withoutRetiredRecordSettings(value);
+  return validateOrganizationRecord(record)
+    ? record
+    : EMPTY_ORGANIZATION_RECORD;
+};
 
 export const organizationActive = (record: OrganizationRecord): boolean =>
   record.status === "applied" && record.document !== null;

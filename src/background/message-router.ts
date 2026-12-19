@@ -2372,7 +2372,6 @@ export const registerMessageRouter = (
     provider?: ProviderRuntimeController;
     organization?: OrganizationRequestHandler;
     manualIni?: ManualIniRepository;
-    onProviderObserved?: (surface: "popup" | "options") => void;
     onSwitchAwaitingConfirmation?: (tabId: number) => void;
     consoleEnhancements?: () => Promise<ConsoleEnhancements>;
     onContentFailure?: (
@@ -2596,12 +2595,6 @@ export const registerMessageRouter = (
         } satisfies ProviderIntegrationResponse);
         return false;
       }
-      const page = extensionPageOf(sender);
-      if (
-        providerRequest.type === "GET_PROVIDER_STATUS" &&
-        (page === "popup" || page === "options")
-      )
-        runtime.onProviderObserved?.(page);
       const execute = async (): Promise<ProviderIntegrationResponse> => {
         let recomposed = true;
         if (providerRequest.type === "SAVE_PROVIDER_SETTINGS")

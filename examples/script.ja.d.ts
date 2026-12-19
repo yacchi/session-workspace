@@ -726,8 +726,6 @@ export interface UiSettingsPatch {
     | "pt-BR"
     | "system";
   theme?: "system" | "light" | "dark";
-  /** 0 は自動の再取得を止めます。 */
-  autoRefreshIntervalMinutes?: 0 | 15 | 60 | 360 | 1440;
   /** 0 から 60。 */
   renewalNoticeSeconds?: number;
   profileOrder?: "name" | "usage" | "priority";

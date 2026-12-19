@@ -6,17 +6,6 @@ export const configurationCopyJa: ConfigurationCopy = {
     "セッションの期限は AWS が決めます。その何分前に更新するかを指定します。",
   renewalNoticeSecondsLabel: "表示する秒数",
   renewalNoticeSecondsHelp: "0 にすると、閉じるまで表示します。",
-  autoRefreshLabel: "自動 Fetch の間隔",
-  autoRefreshHelp: "すべての Provider に共通の、Fetch し直すまでの間隔です。",
-  autoRefreshDetail:
-    "間隔を過ぎた Provider だけを、AWS Console のタブ・ポップアップ・設定ページを開いたときに Fetch します。何も開いていない間は Fetch しません。",
-  autoRefreshNames: {
-    "0": "しない",
-    "15": "15 分",
-    "60": "1 時間",
-    "360": "6 時間",
-    "1440": "24 時間",
-  },
   effectiveIntro:
     "いま使われている Profile の一覧です。有効な Provider と設定ファイルをスクリプトにかけた結果で、ここにない Profile は使われません。",
   effectiveRefresh: "最新の状態に更新",

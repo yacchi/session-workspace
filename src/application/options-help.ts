@@ -2,7 +2,6 @@ export const HELP_ANIMATIONS = [
   "tag-listing",
   "tag-color",
   "tab-grouping",
-  "auto-fetch",
   "same-account-role",
   "resume",
   "sessions-side-by-side",

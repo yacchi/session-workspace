@@ -101,6 +101,26 @@ describe("parseOrganizationDocument", () => {
 });
 
 describe("parseOrganizationDocument forward compatibility", () => {
+  it("accepts a retired setting and ignores it", () => {
+    expect(
+      parseText(
+        JSON.stringify({
+          version: 1,
+          settings: {
+            autoRefreshIntervalMinutes: { strength: "fixed", value: 60 },
+            theme: { strength: "fixed", value: "dark" },
+          },
+        }),
+      ),
+    ).toStrictEqual({
+      ok: true,
+      document: {
+        version: 1,
+        settings: { theme: { strength: "fixed", value: "dark" } },
+      },
+    });
+  });
+
   it("drops unknown items outside policy and keeps the known ones", () => {
     expect(parseText('{"version":1,"extra":1}')).toStrictEqual({
       ok: true,
@@ -286,9 +306,7 @@ describe("validateOrganizationDocument settings", () => {
       settings({ theme: { strength: "recommended", value: "dark" } }),
     ).toBe(true);
     expect(
-      settings({
-        autoRefreshIntervalMinutes: { strength: "fixed", value: 15 },
-      }),
+      settings({ renewBeforeMinutes: { strength: "fixed", value: 15 } }),
     ).toBe(true);
     expect(settings({ locale: { strength: "fixed", value: "ja" } })).toBe(true);
     expect(
@@ -299,9 +317,7 @@ describe("validateOrganizationDocument settings", () => {
     ).toBe(false);
     expect(settings({ theme: { strength: "fixed" } })).toBe(false);
     expect(
-      settings({
-        autoRefreshIntervalMinutes: { strength: "fixed", value: 7 },
-      }),
+      settings({ renewBeforeMinutes: { strength: "fixed", value: 0 } }),
     ).toBe(false);
     for (const key of [
       "profileOrder",

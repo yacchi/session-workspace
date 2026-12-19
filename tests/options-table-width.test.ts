@@ -155,7 +155,7 @@ describe("the lists take the width the window gives them", () => {
     const sheet = css();
     const select = ruleOf(
       sheet,
-      "#options-appearance select,\n#options-session select,\n#options-console select,\n#provider-list #options-auto-refresh,\n#storage-mode select",
+      "#options-appearance select,\n#options-session select,\n#options-console select,\n#storage-mode select",
     );
     expect(select).toContain("width: auto");
     // It may not exceed its box on a narrow window, but it never claims the

@@ -335,40 +335,6 @@ describe("service worker startup readiness", () => {
     }
   });
 
-  it("waits for a prerequisite handed to initialize, so an operation racing a start-up migration is not fast-failed", async () => {
-    chromeStub();
-    servingFetch();
-    const { read, deferred } = heldSettings();
-    const { controller } = controllerWith(read);
-    let startMigration = (): void => {};
-    const migration = new Promise<void>((resolve) => {
-      startMigration = resolve;
-    });
-    // The background's real shape: a migration has to finish before the list
-    // is read, and the message that woke the worker arrives before either.
-    void controller.initialize(migration);
-    const pending = controller.fetch(trusted("FETCH_CONFIGURATION_PROVIDER"));
-
-    startMigration();
-    deferred.release();
-    const result = await pending;
-    expect(result.ok).toBe(true);
-  });
-
-  it("still starts when the prerequisite fails, because an upgrade step is not the runtime", async () => {
-    chromeStub();
-    servingFetch();
-    const { read, deferred } = heldSettings();
-    const { controller } = controllerWith(read);
-    void controller.initialize(
-      Promise.reject(new Error("migration unavailable")),
-    );
-    const pending = controller.fetch(trusted("FETCH_CONFIGURATION_PROVIDER"));
-
-    deferred.release();
-    expect((await pending).ok).toBe(true);
-  });
-
   it("starts the runtime before it registers the listener that has to wait for it", () => {
     const source = readFileSync(
       new URL("../src/background/service-worker.ts", import.meta.url),

@@ -116,6 +116,24 @@ describe("parseOrganizationRecord", () => {
     expect(parseOrganizationRecord(valid)).toBe(valid);
   });
 
+  it("keeps a stored record that still carries a retired setting, without it", () => {
+    const stored = {
+      ...record(),
+      document: {
+        ...document,
+        settings: {
+          ...document.settings,
+          autoRefreshIntervalMinutes: { strength: "fixed", value: 60 },
+        },
+      },
+      ledger: {
+        ...ledger,
+        settings: { ...ledger.settings, autoRefreshIntervalMinutes: 0 },
+      },
+    };
+    expect(parseOrganizationRecord(stored)).toEqual(record());
+  });
+
   it("accepts the empty record and a record with a browser-policy location", () => {
     expect(validateOrganizationRecord(EMPTY_ORGANIZATION_RECORD)).toBe(true);
     expect(

@@ -34,7 +34,6 @@ export const ORGANIZATION_SETTING_KEYS = [
   "lifecycleAutomationEnabled",
   "locale",
   "theme",
-  "autoRefreshIntervalMinutes",
   "renewalNoticeSeconds",
   "sameAccountSwitching",
   "sameAccountEntry",

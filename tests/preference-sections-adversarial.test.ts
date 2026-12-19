@@ -192,14 +192,9 @@ describe("the preference sections, after the split (adversarial)", () => {
         seen.set(id, section);
       }
 
-    // The moves this split was for, asserted as placement rather than trusted
-    // to a comment: the notice duration is where the notice is, and the fetch
-    // interval left the preferences entirely.
-    // The AWS Console block lives in the appearance section now.
     expect(seen.get("options-renewal-notice-seconds")).toBe("appearance");
     expect(seen.get("options-same-account-entry-ask")).toBe("session");
     expect(seen.get("options-theme")).toBe("appearance");
-    expect(seen.has("options-auto-refresh")).toBe(false);
   });
 
   it("falls back sensibly, at the shell itself, when told to select a section that no longer exists", () => {
@@ -315,7 +310,6 @@ describe("the preference sections, after the split (adversarial)", () => {
         "sameAccountSwitching",
         "sameAccountEntry",
         "consoleEnhancements",
-        "autoRefreshIntervalMinutes",
         "renewalNoticeSeconds",
         "tagRules",
         "preferTagColor",
@@ -353,7 +347,6 @@ describe("the preference sections, after the split (adversarial)", () => {
       // A group of switches over one question, so its "control" is the first of
       // them.
       consoleEnhancements: "options-console-headerTint",
-      autoRefreshIntervalMinutes: "options-auto-refresh",
       renewalNoticeSeconds: "options-renewal-notice-seconds",
       tagRules: "options-tag-rules",
       preferTagColor: "options-tag-prefer-color",

@@ -15,14 +15,7 @@ import {
   type FetchIdentityResolution,
 } from "../domain/fetch-identity-pattern";
 import { parseExactLoopbackEndpoint } from "../domain/loopback-configuration";
-import {
-  AUTO_REFRESH_INTERVAL_MINUTES,
-  AUTO_REFRESH_OFF,
-  validateAutoRefreshIntervalMinutes,
-  type AutoRefreshIntervalMinutes,
-} from "../domain/provider-refresh";
 import type { AssignedAccount } from "./assigned-roles";
-import { createOptionsHelp } from "./options-help";
 import {
   markAdministered,
   markFromOrganization,
@@ -116,7 +109,6 @@ import {
   failureText,
   providerSourceKindLabel,
   providerSourcesLabel,
-  autoRefreshIntervalLabel,
   remainingSpan,
   portalSessionRemaining,
   sessionDeadlineInSight,
@@ -156,8 +148,6 @@ export interface ProviderRefreshOutcome {
 
 export interface ProviderListSectionOptions {
   locale: Locale;
-  autoRefreshIntervalMinutes?: AutoRefreshIntervalMinutes;
-  onAutoRefreshIntervalChange?: (minutes: AutoRefreshIntervalMinutes) => void;
   detectOpenPortals?: boolean;
   onDetectOpenPortalsChange?: (detect: boolean) => void;
   onSave: (
@@ -187,7 +177,6 @@ export interface ProviderListSectionOptions {
 export interface ProviderListSection {
   readonly element: HTMLElement;
   setLocale(locale: Locale): void;
-  setAutoRefreshInterval(minutes: AutoRefreshIntervalMinutes): void;
   setDetectOpenPortals(detect: boolean): void;
   setAdministered(marks: OrganizationMarks): void;
   setManualConfiguration(
@@ -276,52 +265,6 @@ export const createProviderListSection = (
   const intro = document.createElement("p");
   intro.className = "field-help";
   section.append(title, intro);
-
-  const refreshIntervalField = document.createElement("div");
-  refreshIntervalField.className = "options-field";
-  const refreshIntervalLabel = document.createElement("label");
-  refreshIntervalLabel.htmlFor = "options-auto-refresh";
-  const refreshIntervalCaption = document.createElement("span");
-  const refreshIntervalSelect = document.createElement("select");
-  refreshIntervalSelect.id = "options-auto-refresh";
-  const refreshIntervalHelp = document.createElement("p");
-  refreshIntervalHelp.id = "options-auto-refresh-help";
-  refreshIntervalHelp.className = "field-help";
-  refreshIntervalSelect.setAttribute(
-    "aria-describedby",
-    refreshIntervalHelp.id,
-  );
-  const refreshIntervalHelpButton = createOptionsHelp(
-    "options-help-auto-refresh",
-    ["auto-fetch"],
-  );
-  const refreshIntervalItems = new Map<
-    AutoRefreshIntervalMinutes,
-    HTMLOptionElement
-  >();
-  for (const minutes of AUTO_REFRESH_INTERVAL_MINUTES) {
-    const item = document.createElement("option");
-    item.value = String(minutes);
-    refreshIntervalItems.set(minutes, item);
-    refreshIntervalSelect.append(item);
-  }
-  refreshIntervalSelect.value = String(
-    options.autoRefreshIntervalMinutes ??
-      DEFAULT_UI_SETTINGS.autoRefreshIntervalMinutes,
-  );
-  refreshIntervalLabel.append(refreshIntervalCaption, refreshIntervalSelect);
-  refreshIntervalField.append(
-    refreshIntervalLabel,
-    refreshIntervalHelpButton.element,
-    refreshIntervalHelp,
-  );
-  section.append(refreshIntervalField);
-  refreshIntervalSelect.addEventListener("change", () => {
-    const minutes = Number(refreshIntervalSelect.value);
-    options.onAutoRefreshIntervalChange?.(
-      validateAutoRefreshIntervalMinutes(minutes) ? minutes : AUTO_REFRESH_OFF,
-    );
-  });
 
   const detectField = document.createElement("div");
   detectField.className = "options-field options-check";
@@ -1574,14 +1517,7 @@ export const createProviderListSection = (
   const providerStrength = (providerId: string) =>
     marks.providers.get(providerId) ?? null;
 
-  const applyAutoRefreshMark = (): void => {
-    markAdministered(
-      refreshIntervalField,
-      [refreshIntervalSelect],
-      marks.settings.has("autoRefreshIntervalMinutes")
-        ? organizationCopy(locale).administered
-        : null,
-    );
+  const applyDetectOpenPortalsMark = (): void => {
     markAdministered(
       detectLabel,
       [detectToggle],
@@ -2769,20 +2705,12 @@ export const createProviderListSection = (
     const text = copy();
     title.textContent = text.sectionProvider;
     intro.textContent = text.providersIntro;
-    refreshIntervalCaption.textContent = text.autoRefreshLabel;
-    refreshIntervalHelp.textContent = `${text.autoRefreshHelp} ${text.lastFetchLocal}`;
-    refreshIntervalHelpButton.setText(
-      text.helpButtonLabel(text.autoRefreshLabel),
-      text.autoRefreshDetail,
-    );
-    for (const [minutes, item] of refreshIntervalItems)
-      item.textContent = autoRefreshIntervalLabel(text, minutes);
     detectCaption.textContent = text.detectOpenPortalsLabel;
     detectHelp.textContent = text.detectOpenPortalsHelp;
     statusScope.textContent = text.listStatusScope;
     addProvider.textContent = text.providerAdd;
     refreshAllButton.textContent = text.refreshAll;
-    refreshHelp.textContent = text.refreshAllHelp;
+    refreshHelp.textContent = `${text.refreshAllHelp} ${text.lastFetchLocal}`;
     cancelEntry.textContent = text.cancel;
     editEntry.textContent = text.detailsEdit;
     closeLabel.textContent = text.detailsClose;
@@ -2853,7 +2781,7 @@ export const createProviderListSection = (
     listAfterConnect.textContent = text.s3ListAfterConnect;
     showNameAndAction();
     showMethodNote();
-    applyAutoRefreshMark();
+    applyDetectOpenPortalsMark();
     renderList();
   };
   setLocale(locale);
@@ -2867,13 +2795,10 @@ export const createProviderListSection = (
       appliedText = text ?? null;
       renderList();
     },
-    setAutoRefreshInterval: (minutes) => {
-      refreshIntervalSelect.value = String(minutes);
-    },
     setDetectOpenPortals: adoptDetectOpenPortals,
     setAdministered: (next) => {
       marks = next;
-      applyAutoRefreshMark();
+      applyDetectOpenPortalsMark();
       renderList();
     },
     setSettings: (next) => {

@@ -7,18 +7,6 @@ export const configurationCopyFr: ConfigurationCopy = {
   renewalNoticeSecondsLabel: "Secondes d'affichage",
   renewalNoticeSecondsHelp:
     "Avec 0, il reste à l'écran jusqu'à ce que vous le fermiez.",
-  autoRefreshLabel: "Intervalle de récupération automatique",
-  autoRefreshHelp:
-    "Délai avant de récupérer à nouveau. S'applique à tous les Providers.",
-  autoRefreshDetail:
-    "Seuls les Providers dont l'intervalle est écoulé sont récupérés, à l'ouverture d'un onglet de la Console AWS, du pop-up ou de la page des paramètres. Rien n'est récupéré tant qu'aucun d'eux n'est ouvert.",
-  autoRefreshNames: {
-    "0": "Désactivé",
-    "15": "15 minutes",
-    "60": "1 heure",
-    "360": "6 heures",
-    "1440": "24 heures",
-  },
   effectiveIntro:
     "Les profils utilisés actuellement : chaque Provider activé et le fichier de configuration, passés par le script. Un profil absent de cette liste n'est pas utilisé.",
   effectiveRefresh: "Actualiser",

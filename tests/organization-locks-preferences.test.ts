@@ -161,7 +161,7 @@ describe("the Appearance section under organization marks", () => {
       ...NO_ORGANIZATION_MARKS,
       settings: new Set<OrganizationSettingKey>([
         "renewalNoticeSeconds",
-        "autoRefreshIntervalMinutes",
+        "detectOpenPortals",
       ]),
       consoleEnhancements: new Set([CONSOLE_ENHANCEMENTS[0]]),
       tagRules: new Map([["production", "fixed"]]),
@@ -240,7 +240,7 @@ describe("the Session section under organization marks", () => {
         "theme",
         "locale",
         "renewalNoticeSeconds",
-        "autoRefreshIntervalMinutes",
+        "detectOpenPortals",
       ]),
       tagRules: new Map([["production", "fixed"]]),
       providers: new Map([["s3-org-example", "fixed"]]),

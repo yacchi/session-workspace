@@ -6,17 +6,6 @@ export const configurationCopyZhTW: ConfigurationCopy = {
     "工作階段何時到期由 AWS 決定。請選擇要在到期前幾分鐘續期。",
   renewalNoticeSecondsLabel: "顯示秒數",
   renewalNoticeSecondsHelp: "設為 0 則會一直顯示，直到您關閉為止。",
-  autoRefreshLabel: "自動取得間隔",
-  autoRefreshHelp: "再次取得前等待的時間。適用於所有 Provider。",
-  autoRefreshDetail:
-    "只會取得已超過間隔的 Provider，而且只在您開啟 AWS 管理主控台分頁、彈出式視窗或設定頁面時取得。這些都沒有開啟時，不會取得。",
-  autoRefreshNames: {
-    "0": "關閉",
-    "15": "15 分鐘",
-    "60": "1 小時",
-    "360": "6 小時",
-    "1440": "24 小時",
-  },
   effectiveIntro:
     "目前使用中的設定檔：所有已啟用的 Provider 與組態檔案經指令碼處理後的結果。未列在此處的設定檔不會被使用。",
   effectiveRefresh: "重新整理",

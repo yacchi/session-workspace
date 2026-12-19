@@ -38,7 +38,6 @@ const fullDocument = (
   version: 1,
   settings: {
     theme: { strength: "recommended", value: "dark" },
-    autoRefreshIntervalMinutes: { strength: "fixed", value: 60 },
     renewBeforeMinutes: { strength: "fixed", value: 15 },
     consoleEnhancements: { tabGrouping: { strength: "fixed", value: true } },
   },
@@ -106,11 +105,6 @@ describe("organization review view", () => {
         label: providerCopy("en").themeLabel,
         value: providerCopy("en").themeNames.dark,
         strength: organizationCopy("en").recommended,
-      },
-      {
-        label: providerCopy("en").autoRefreshLabel,
-        value: providerCopy("en").autoRefreshNames["60"],
-        strength: organizationCopy("en").fixed,
       },
       {
         label: providerCopy("en").renewBeforeMinutesLabel,
@@ -282,7 +276,7 @@ describe("organization review view", () => {
     show(view, fullDocument());
     show(view, fullDocument());
 
-    expect(rowsOf(root, "settings").length).toBe(4);
+    expect(rowsOf(root, "settings").length).toBe(3);
     expect(rowsOf(root, "tagRules").length).toBe(1);
     expect(rowsOf(root, "providers").length).toBe(1);
     expect(

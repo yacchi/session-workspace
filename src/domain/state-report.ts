@@ -65,7 +65,6 @@ export interface StateReport {
     theme: string;
     lifecycleAutomationEnabled: boolean;
     renewBeforeMinutes: number;
-    autoRefreshIntervalMinutes: number;
     consoleEnhancements: readonly string[];
   } | null;
   configuration: {
@@ -227,9 +226,7 @@ export const renderStateReport = (report: StateReport): string => {
     settings
       ? `  locale ${settings.locale}  theme ${settings.theme}  lifecycle ${
           settings.lifecycleAutomationEnabled ? "on" : "off"
-        }\n  renewBefore ${settings.renewBeforeMinutes}m  autoRefresh ${
-          settings.autoRefreshIntervalMinutes
-        }m\n  console ${settings.consoleEnhancements.join(",") || "—"}`
+        }\n  renewBefore ${settings.renewBeforeMinutes}m\n  console ${settings.consoleEnhancements.join(",") || "—"}`
       : "  unreadable",
   );
   if (report.iniLinks === null) out.push("  linked —");

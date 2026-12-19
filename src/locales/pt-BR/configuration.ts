@@ -6,18 +6,6 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     "A AWS define quando uma sessão expira. Escolha quantos minutos antes disso ela é renovada.",
   renewalNoticeSecondsLabel: "Segundos de exibição",
   renewalNoticeSecondsHelp: "0 mantém o aviso na tela até você fechá-lo.",
-  autoRefreshLabel: "Intervalo da busca automática",
-  autoRefreshHelp:
-    "Quanto tempo esperar antes de buscar de novo. Vale para todos os providers.",
-  autoRefreshDetail:
-    "Só são buscados os providers cujo intervalo já passou, quando você abre uma guia do AWS Console, o pop-up ou a página de configurações. Nada é buscado enquanto nenhum deles estiver aberto.",
-  autoRefreshNames: {
-    "0": "Desativado",
-    "15": "15 minutos",
-    "60": "1 hora",
-    "360": "6 horas",
-    "1440": "24 horas",
-  },
   effectiveIntro:
     "Os perfis em uso agora: cada provider ativado e o arquivo de configuração, passados pelo script. Um perfil que não aparece aqui não é usado.",
   effectiveRefresh: "Atualizar",

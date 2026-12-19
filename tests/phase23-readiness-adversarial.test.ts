@@ -112,7 +112,6 @@ interface Deferred {
 const controllerWith = (
   read: () => Promise<ProviderIntegrationSettings>,
   readyTimeoutMs?: number,
-  refreshRecorder: { applySettings(): Promise<void> } | null = null,
 ) => {
   const events: ProviderDiagnosticEvent[] = [];
   let active: ActiveConfiguration | null = null;
@@ -194,7 +193,7 @@ const controllerWith = (
       async clear() {},
     },
     () => now,
-    refreshRecorder as never,
+    null,
     undefined,
     readyTimeoutMs,
   );
@@ -251,38 +250,6 @@ afterEach(() => {
 });
 
 describe("phase23 readiness adversarial", () => {
-  // BEING READY MUST NOT DEPEND ON ANYTHING THAT ASKS WHETHER WE ARE READY.
-  //
-  // Initialisation re-arms the refresh schedule, and re-arming asks the gateway
-  // for the provider list. That gateway waits for readiness before answering —
-  // deliberately, so a scheduled wake-up cannot act on the empty background it
-  // woke into. Awaiting the re-arm therefore made `load()` wait for `load()`,
-  // and the only thing that ever broke it was the readiness bound expiring.
-  //
-  // Measured live 2026-08-04 before the fix: the first `rearm()` of a cold
-  // worker spent 5006ms inside that one call, and every interaction that
-  // arrived meanwhile was answered PROVIDER_NOT_READY — which the options page
-  // then showed as "the provider list could not be read", to people who had
-  // configured no providers at all.
-  //
-  // The recorder here never settles, which is exactly what a gateway waiting on
-  // readiness looks like from the inside. Initialisation must not care.
-  it("becomes ready even when re-arming the refresh schedule never finishes", async () => {
-    const { read, deferred } = heldSettings();
-    const fixture = controllerWith(read, 5_000, {
-      // Never resolves. A dependency that waits for readiness cannot be
-      // satisfied by the very initialisation it is blocking.
-      applySettings: () => new Promise<void>(() => {}),
-    });
-
-    const initialising = fixture.controller.initialize();
-    deferred.release();
-    await initialising;
-
-    // Ready, and ready NOW — not after the bound gave up on the deadlock.
-    const state = await fixture.controller.whenReady();
-    expect(state).toEqual({ ok: true });
-  });
   it("answers five concurrent operations that all arrived during startup, none serialised behind another", async () => {
     chromeStub();
     servingFetch();
@@ -400,27 +367,5 @@ describe("phase23 readiness adversarial", () => {
     expect(first.ok).toBe(true);
     expect(second.ok).toBe(true);
     void failNext; // unused in the success path; kept for symmetry/reference
-  });
-
-  it("does not treat an in-progress alarm-triggered authStateOf lookup as a signed-out provider while startup is still pending", async () => {
-    chromeStub();
-    servingFetch();
-    const { read, deferred } = heldSettings();
-    const { controller } = controllerWith(read);
-    void controller.initialize();
-
-    // This is exactly what the automatic-refresh alarm does on a cold wake:
-    // it asks whether a provider can be refreshed before spending a round
-    // trip on it. If this reads "not-connected" off an empty pre-init
-    // snapshot, the automatic refresh will wrongly treat a connected
-    // provider as needing sign-in.
-    const authStatePromise = controller.authStateOf("loopback-config");
-
-    deferred.release();
-    const authState = await authStatePromise;
-    // The provider needs no authorization (loopback), so once startup has
-    // actually read the list it must resolve to "connected" rather than the
-    // "not-connected" a pre-init empty list would produce.
-    expect(authState).toBe("connected");
   });
 });

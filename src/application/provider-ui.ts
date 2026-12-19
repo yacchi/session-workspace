@@ -15,7 +15,6 @@ import {
   type ProviderIntegrationResponse,
   type ProviderRefreshSummary,
 } from "../shared/provider-integration-messages";
-import type { AutoRefreshIntervalMinutes } from "../domain/provider-refresh";
 import {
   MAX_PROVIDER_NAME_LENGTH,
   canonicalProviderSourceKinds,
@@ -545,11 +544,6 @@ export const providerRowStateMark = (state: ProviderRowState): string =>
       : state === "disabled"
         ? "⊘"
         : "○";
-
-export const autoRefreshIntervalLabel = (
-  copy: ProviderCopy,
-  minutes: AutoRefreshIntervalMinutes,
-): string => copy.autoRefreshNames[`${minutes}`];
 
 export const describeSignedIn = (
   user: SignedInUser | null | undefined,

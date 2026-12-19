@@ -1,11 +1,9 @@
 import type { KeyValueArea } from "./storage-areas";
 import {
-  legacyAutoRefreshIntervalMinutes,
   migrateProviderIntegrationSettings,
   validateProviderIntegrationSettings,
   type ProviderIntegrationSettings,
 } from "../domain/provider-integration";
-import type { AutoRefreshIntervalMinutes } from "../domain/provider-refresh";
 
 const STORAGE_KEY = "configuration.provider.settings";
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -27,16 +25,6 @@ export class ChromeStorageProviderIntegrationSettingsRepository
       );
     } catch {
       return migrateProviderIntegrationSettings(undefined);
-    }
-  }
-
-  async readLegacyAutoRefreshIntervalMinutes(): Promise<AutoRefreshIntervalMinutes | null> {
-    try {
-      return legacyAutoRefreshIntervalMinutes(
-        (await this.area.get(STORAGE_KEY))[STORAGE_KEY],
-      );
-    } catch {
-      return null;
     }
   }
 

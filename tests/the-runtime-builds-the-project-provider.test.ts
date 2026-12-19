@@ -230,7 +230,6 @@ const harness = async (
     () => NOW,
     {
       recordFetch: async () => undefined,
-      applySettings: async () => undefined,
       authorized: async () => undefined,
     },
     undefined,

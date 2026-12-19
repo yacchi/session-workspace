@@ -94,7 +94,7 @@ const three = (): ProviderIntegrationSettings => ({
 });
 
 const marks = (): OrganizationMarks => ({
-  settings: new Set(["autoRefreshIntervalMinutes"]),
+  settings: new Set(["detectOpenPortals"]),
   consoleEnhancements: new Set(),
   tagRules: new Map(),
   providers: new Map([
@@ -171,16 +171,16 @@ describe("Organization marks in the provider list", () => {
     expect(findById(element, "provider-refresh-all")?.disabled).toBe(false);
   });
 
-  it("locks the auto-refresh interval with one badge", () => {
+  it("locks the open portal detection switch with one badge", () => {
     const list = listOf();
     const element = asFake(list.element);
     list.setSettings(three());
     list.setAdministered(marks());
 
-    const select = findById(element, "options-auto-refresh");
-    if (!select) throw new Error("missing auto-refresh select");
+    const select = findById(element, "options-detect-open-portals");
+    if (!select) throw new Error("missing open portal detection switch");
     expect(select.disabled).toBe(true);
-    const field = (select as TreeNode).parent?.parent;
+    const field = (select as TreeNode).parent;
     expect(field?.classList.contains("organization-administered")).toBe(true);
     expect(
       badgesOf(field as FakeElement).map((badge) => badge.textContent),
@@ -270,8 +270,8 @@ describe("Organization marks in the provider list", () => {
     list.setSettings(three());
 
     expect(badgesOf(rowOf(element, "s3-org-main"))).toHaveLength(1);
-    const field = (findById(element, "options-auto-refresh") as TreeNode).parent
-      ?.parent as FakeElement;
+    const field = (findById(element, "options-detect-open-portals") as TreeNode)
+      .parent as FakeElement;
     expect(badgesOf(field)).toHaveLength(1);
   });
 
@@ -288,9 +288,9 @@ describe("Organization marks in the provider list", () => {
       expect(row.classList.contains("organization-item")).toBe(false);
       expect(badgesOf(row)).toHaveLength(0);
     }
-    const select = findById(element, "options-auto-refresh");
+    const select = findById(element, "options-detect-open-portals");
     expect(select?.disabled).toBe(false);
-    const field = (select as TreeNode).parent?.parent as FakeElement;
+    const field = (select as TreeNode).parent as FakeElement;
     expect(field.classList.contains("organization-administered")).toBe(false);
     expect(badgesOf(field)).toHaveLength(0);
     for (const control of detailsControls(element))
@@ -304,8 +304,8 @@ describe("Organization marks in the provider list", () => {
     list.setAdministered(marks());
     list.setLocale("ja");
 
-    const field = (findById(element, "options-auto-refresh") as TreeNode).parent
-      ?.parent as FakeElement;
+    const field = (findById(element, "options-detect-open-portals") as TreeNode)
+      .parent as FakeElement;
     expect(badgesOf(field).map((badge) => badge.textContent)).toEqual([
       organizationCopy("ja").administered,
     ]);

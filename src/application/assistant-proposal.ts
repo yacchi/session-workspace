@@ -114,7 +114,6 @@ export const SETTINGS_PATCH_KEYS = {
   lifecycleAutomationEnabled: true,
   locale: true,
   theme: true,
-  autoRefreshIntervalMinutes: true,
   renewalNoticeSeconds: true,
   profileOrder: true,
   sameAccountSwitching: true,

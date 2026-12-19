@@ -258,7 +258,6 @@ describe("the Appearance section", () => {
     for (const elsewhere of [
       "options-lifecycle-automation",
       "options-console-headerTint",
-      "options-auto-refresh",
     ])
       expect(ids).not.toContain(elsewhere);
 
@@ -393,7 +392,6 @@ describe("the Appearance section", () => {
         locale: "ja",
         renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
         lifecycleAutomationEnabled: false,
-        autoRefreshIntervalMinutes: 15,
         renewalNoticeSeconds: 8,
       }),
     ).toBe(true);

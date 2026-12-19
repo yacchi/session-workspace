@@ -44,7 +44,7 @@ const PANEL_ITEMS: { readonly [P in SettingsIniPanel]: PanelItems } = {
     ],
   },
   providers: {
-    settings: ["autoRefreshIntervalMinutes", "detectOpenPortals"],
+    settings: ["detectOpenPortals"],
   },
   tags: {
     settings: ["preferTagColor"],

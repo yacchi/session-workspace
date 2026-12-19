@@ -6,18 +6,6 @@ export const configurationCopyKo: ConfigurationCopy = {
     "세션이 만료되는 시점은 AWS가 정합니다. 그보다 몇 분 전에 갱신할지 선택하세요.",
   renewalNoticeSecondsLabel: "표시할 시간(초)",
   renewalNoticeSecondsHelp: "0으로 두면 닫을 때까지 표시됩니다.",
-  autoRefreshLabel: "자동 가져오기 간격",
-  autoRefreshHelp:
-    "다시 가져오기까지 기다리는 시간입니다. 모든 Provider에 적용됩니다.",
-  autoRefreshDetail:
-    "간격이 지난 Provider만, AWS Console 탭이나 팝업, 설정 페이지를 열 때 가져옵니다. 이 중 아무것도 열려 있지 않은 동안에는 가져오지 않습니다.",
-  autoRefreshNames: {
-    "0": "끄기",
-    "15": "15분",
-    "60": "1시간",
-    "360": "6시간",
-    "1440": "24시간",
-  },
   effectiveIntro:
     "지금 사용 중인 프로필입니다. 활성화된 모든 Provider와 구성 파일을 스크립트로 처리한 결과입니다. 여기에 없는 프로필은 사용되지 않습니다.",
   effectiveRefresh: "새로 고침",

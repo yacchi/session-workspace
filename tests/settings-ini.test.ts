@@ -50,7 +50,7 @@ describe("tagRulesIni", () => {
 });
 
 describe("readSettingsIni settings section", () => {
-  it("reads valid items, booleans case-insensitively and defaults included", () => {
+  it("reads valid items, booleans case-insensitively and defaults included, and ignores a retired key", () => {
     const result = read(
       "[sws-settings]\nlocale = ja\nlifecycle_automation_enabled = FALSE\nconsole_tab_grouping = True\ntheme = system\nauto_refresh_interval_minutes = 15\n",
     );
@@ -59,19 +59,13 @@ describe("readSettingsIni settings section", () => {
         locale: "ja",
         lifecycleAutomationEnabled: false,
         theme: "system",
-        autoRefreshIntervalMinutes: 15,
       },
       consoleEnhancements: { tabGrouping: true },
       tagRules: [],
       problems: [],
       linked: {
         tags: [],
-        settings: [
-          "lifecycleAutomationEnabled",
-          "locale",
-          "theme",
-          "autoRefreshIntervalMinutes",
-        ],
+        settings: ["lifecycleAutomationEnabled", "locale", "theme"],
         consoleEnhancements: ["tabGrouping"],
       },
     });
@@ -167,7 +161,6 @@ describe("readSettingsIni settings section", () => {
     "renew_before_minutes = 0",
     "renew_before_minutes = 1.5",
     "renewal_notice_seconds = 61",
-    "auto_refresh_interval_minutes = 30",
     "lifecycle_automation_enabled = 0",
     "locale = PT-BR",
     "same_account_entry = Add",
@@ -298,11 +291,6 @@ describe("settings ini round trip", () => {
     ["locale", { locale: "pt-BR" }, { locale: "pt-BR" }],
     ["theme", { theme: "dark" }, { theme: "dark" }],
     [
-      "auto refresh",
-      { autoRefreshIntervalMinutes: 1440 },
-      { autoRefreshIntervalMinutes: 1440 },
-    ],
-    [
       "renewal notice",
       { renewalNoticeSeconds: 0 },
       { renewalNoticeSeconds: 0 },
@@ -364,7 +352,6 @@ describe("settings ini round trip", () => {
       lifecycleAutomationEnabled: false,
       locale: "pt-BR",
       theme: "dark",
-      autoRefreshIntervalMinutes: 1440,
       renewalNoticeSeconds: 0,
       sameAccountSwitching: false,
       sameAccountEntry: "replace",
@@ -378,7 +365,6 @@ describe("settings ini round trip", () => {
         lifecycleAutomationEnabled: false,
         locale: "pt-BR",
         theme: "dark",
-        autoRefreshIntervalMinutes: 1440,
         renewalNoticeSeconds: 0,
         sameAccountSwitching: false,
         sameAccountEntry: "replace",
@@ -394,7 +380,6 @@ describe("settings ini round trip", () => {
           "lifecycleAutomationEnabled",
           "locale",
           "theme",
-          "autoRefreshIntervalMinutes",
           "renewalNoticeSeconds",
           "sameAccountSwitching",
           "sameAccountEntry",

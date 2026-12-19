@@ -6,18 +6,6 @@ export const configurationCopyEs: ConfigurationCopy = {
     "AWS decide cuándo caduca una sesión. Elige cuántos minutos antes se renueva.",
   renewalNoticeSecondsLabel: "Segundos de visualización",
   renewalNoticeSecondsHelp: "Con 0 se queda en pantalla hasta que lo cierres.",
-  autoRefreshLabel: "Intervalo de obtención automática",
-  autoRefreshHelp:
-    "Cuánto esperar antes de volver a obtener. Se aplica a todos los Providers.",
-  autoRefreshDetail:
-    "Solo se obtienen los Providers cuyo intervalo ya pasó, al abrir una pestaña de la Consola de AWS, la ventana emergente o la página de configuración. No se obtiene nada mientras ninguna de ellas esté abierta.",
-  autoRefreshNames: {
-    "0": "Desactivado",
-    "15": "15 minutos",
-    "60": "1 hora",
-    "360": "6 horas",
-    "1440": "24 horas",
-  },
   effectiveIntro:
     "Los perfiles que se usan ahora: cada Provider activado y el archivo de configuración, pasados por el script. Un perfil que no aparece aquí no se usa.",
   effectiveRefresh: "Actualizar",

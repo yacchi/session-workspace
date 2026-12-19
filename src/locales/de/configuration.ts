@@ -7,18 +7,6 @@ export const configurationCopyDe: ConfigurationCopy = {
   renewalNoticeSecondsLabel: "Anzeigedauer in Sekunden",
   renewalNoticeSecondsHelp:
     "Bei 0 bleibt der Hinweis sichtbar, bis Sie ihn schließen.",
-  autoRefreshLabel: "Intervall für den automatischen Abruf",
-  autoRefreshHelp:
-    "Wie lange bis zum nächsten Abruf gewartet wird. Gilt für jeden Provider.",
-  autoRefreshDetail:
-    "Abgerufen werden nur Provider, deren Intervall abgelaufen ist, und zwar wenn Sie einen AWS-Console-Tab, das Popup oder die Einstellungsseite öffnen. Solange nichts davon geöffnet ist, wird nichts abgerufen.",
-  autoRefreshNames: {
-    "0": "Aus",
-    "15": "15 Minuten",
-    "60": "1 Stunde",
-    "360": "6 Stunden",
-    "1440": "24 Stunden",
-  },
   effectiveIntro:
     "Die Profile, die jetzt verwendet werden: jeder aktivierte Provider und die Konfigurationsdatei, durch das Skript verarbeitet. Ein Profil, das hier nicht aufgeführt ist, wird nicht verwendet.",
   effectiveRefresh: "Aktualisieren",
