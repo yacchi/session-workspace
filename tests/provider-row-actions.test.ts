@@ -325,7 +325,7 @@ describe("Provider row actions are ranked by consequence", () => {
     ) as FakeElement;
     const danger = findById(element, "provider-details-danger") as FakeElement;
     const add = findById(element, "provider-add") as FakeElement;
-    const name = findById(element, "provider-editor-name") as FakeElement;
+    const kind = findById(element, "provider-editor-kind") as FakeElement;
 
     const view = findById(element, "provider-details-view") as FakeElement;
     const editor = findById(element, "provider-editor") as FakeElement;
@@ -339,7 +339,7 @@ describe("Provider row actions are ranked by consequence", () => {
     expect(summary.hidden).toBe(true);
     expect(danger.hidden).toBe(true);
     expect(summary.children).toHaveLength(0);
-    expect(name.focused).toBeGreaterThan(0);
+    expect(kind.focused).toBeGreaterThan(0);
 
     findById(element, "provider-details-dialog")?.close();
     buttonIn(rowsOf(element)[0], "provider-row-details").dispatch("click");

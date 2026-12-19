@@ -94,6 +94,11 @@ export const providersCopyKo: ProvidersCopy = {
   providerName: "이름",
   providerNameHelp:
     "목록에 표시되는 이름입니다. 이름을 바꿔도 로그인 정보와 가져온 데이터는 유지됩니다.",
+  providerNameFromSession:
+    "구성 파일의 sso-session 이름입니다. 이름을 바꾸려면 구성 파일을 편집하세요.",
+  saveAndConnect: "저장 후 연결",
+  s3ListAfterConnect:
+    "연결하면 계정과 권한 세트를 목록에서 선택할 수 있습니다.",
   providerKind: "종류",
   providerKindHelp:
     "S3는 IAM Identity Center로 로그인합니다. 로컬 서비스는 127.0.0.1의 HTTP 엔드포인트입니다.",

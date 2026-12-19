@@ -163,6 +163,7 @@ const harness = (
   const list = createProviderListSection({
     locale: "en",
     hostPermissions: ledger,
+    permissions: { contains: async () => true, request: async () => true },
     onSave: async (next) => {
       saved.push(next);
       return { ...defaultProviderIntegrationSettings(), providers: next };
@@ -357,19 +358,18 @@ describe("the session note on a linked provider", () => {
 
   it("gives a new provider chosen from a session the session's tags and no tags key", async () => {
     const { element, saved } = openAdd(SESSION_UNUSABLE);
-    byId(element, "provider-editor-name").value = "Team";
     await save(element);
 
     expect(saved).toHaveLength(1);
     expect(saved[0]).toContainEqual(
       expect.objectContaining({
-        name: "Team",
+        name: "example",
         derivedFrom: "example",
         sessionTags: ["team-a"],
         sources: ["identity-center"],
       }),
     );
-    const stored = saved[0].find((entry) => entry.name === "Team");
+    const stored = saved[0].find((entry) => entry.name === "example");
     expect(stored).toBeDefined();
     expect("tags" in stored!).toBe(false);
   });

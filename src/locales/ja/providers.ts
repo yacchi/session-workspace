@@ -93,6 +93,10 @@ export const providersCopyJa: ProvidersCopy = {
   providerName: "名前",
   providerNameHelp:
     "一覧に表示する名前です。変更しても認証状態や取得したデータはそのまま残ります。",
+  providerNameFromSession:
+    "設定ファイルの sso-session の名前です。名前を変えるときは設定ファイルを編集してください。",
+  saveAndConnect: "保存して接続",
+  s3ListAfterConnect: "接続すると、アカウントと許可セットを一覧から選べます。",
   providerKind: "種別",
   providerKindHelp:
     "S3 は IAM Identity Center でサインインして読み込みます。ローカルサービスは 127.0.0.1 で動く HTTP サービスから読み込みます。",

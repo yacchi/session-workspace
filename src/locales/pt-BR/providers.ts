@@ -95,6 +95,11 @@ export const providersCopyPtBR: ProvidersCopy = {
   providerName: "Nome",
   providerNameHelp:
     "O nome mostrado na lista. Renomear mantém o login e os dados buscados.",
+  providerNameFromSession:
+    "O nome do sso-session no arquivo de configuração. Para renomeá-lo, edite o arquivo de configuração.",
+  saveAndConnect: "Salvar e conectar",
+  s3ListAfterConnect:
+    "Depois de conectar, você pode escolher a conta e o conjunto de permissões em uma lista.",
   providerKind: "Tipo",
   providerKindHelp:
     "O S3 faz login com o IAM Identity Center. Um serviço local é um endpoint HTTP em 127.0.0.1.",

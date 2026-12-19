@@ -110,6 +110,7 @@ const harness = (providers: ProviderEntry[] = []): Harness => {
   const saved: ProviderEntry[][] = [];
   const list = createProviderListSection({
     locale: "en",
+    permissions: { contains: async () => true, request: async () => true },
     onSave: async (next) => {
       saved.push(next);
       return { ...defaultProviderIntegrationSettings(), providers: next };
@@ -168,7 +169,6 @@ const note = (element: FakeElement): FakeElement =>
   byId(element, "provider-editor-ic-method-note");
 
 const save = async (element: FakeElement): Promise<void> => {
-  byId(element, "provider-editor-name").value = "Production";
   byId(element, "provider-editor-save").dispatch("click");
   await settled();
 };

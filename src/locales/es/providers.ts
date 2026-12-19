@@ -95,6 +95,11 @@ export const providersCopyEs: ProvidersCopy = {
   providerName: "Nombre",
   providerNameHelp:
     "El nombre que se muestra en la lista. Al cambiarlo se conservan el inicio de sesión y los datos obtenidos.",
+  providerNameFromSession:
+    "El nombre del sso-session en el archivo de configuración. Para cambiarlo, edita el archivo de configuración.",
+  saveAndConnect: "Guardar y conectar",
+  s3ListAfterConnect:
+    "Después de conectar, puedes elegir la cuenta y el conjunto de permisos de una lista.",
   providerKind: "Tipo",
   providerKindHelp:
     "S3 inicia sesión con IAM Identity Center. Un servicio local es un endpoint HTTP en 127.0.0.1.",

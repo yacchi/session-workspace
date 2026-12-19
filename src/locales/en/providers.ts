@@ -92,6 +92,11 @@ export const providersCopyEn = {
   providerName: "Name",
   providerNameHelp:
     "The name shown in the list. Renaming keeps the sign-in and the fetched data.",
+  providerNameFromSession:
+    "The name of the sso-session in the config file. To rename it, edit the config file.",
+  saveAndConnect: "Save and connect",
+  s3ListAfterConnect:
+    "After you connect, you can choose the account and the permission set from a list.",
   providerKind: "Kind",
   providerKindHelp:
     "S3 signs in with IAM Identity Center. Local service is an HTTP endpoint on 127.0.0.1.",

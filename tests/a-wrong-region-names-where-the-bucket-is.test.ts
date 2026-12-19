@@ -197,7 +197,6 @@ const typeUri = (element: FakeElement, uri: string): void => {
 
 const fillNew = (element: FakeElement, uri: string): void => {
   pickSession(element, "oregon");
-  byId(element, "provider-editor-name").value = "Config";
   const s3Source = byId(element, "provider-editor-source-s3");
   s3Source.checked = true;
   s3Source.dispatch("change");
@@ -205,6 +204,11 @@ const fillNew = (element: FakeElement, uri: string): void => {
   byId(element, "provider-editor-ic-fetch-role").value = "ExampleRole";
   typeUri(element, uri);
 };
+
+const s3Asked = (): string[] =>
+  requests.flat().filter((origin) => origin.includes(".s3."));
+const s3Removed = (): string[] =>
+  removed.filter((origin) => origin.includes(".s3."));
 
 const save = async (element: FakeElement): Promise<void> => {
   byId(element, "provider-editor-save").dispatch("click");
@@ -348,8 +352,8 @@ describe("saving an S3 location", () => {
       ),
     ).toBe("true");
     expect(shownRegion(element)).toBe("us-west-2");
-    expect(requests).toEqual([[WEST]]);
-    expect(removed).toEqual([WEST]);
+    expect(s3Asked()).toEqual([WEST]);
+    expect(s3Removed()).toEqual([WEST]);
   });
 
   it("clears the region refusal when the region is edited", async () => {
@@ -429,7 +433,7 @@ describe("saving an S3 location", () => {
     const { element, saved } = openAdd();
     fillNew(element, URI);
     await save(element);
-    expect(requests).toEqual([[WEST]]);
+    expect(s3Asked()).toEqual([WEST]);
     expect(saved.at(-1)?.[0]).toMatchObject({
       bucket: "sanitized-config-bucket",
       key: "config/aws.ini",
@@ -444,7 +448,7 @@ describe("saving an S3 location", () => {
     fillNew(element, EU_URL);
     region(element).value = "us-west-2";
     await save(element);
-    expect(requests).toEqual([[EU]]);
+    expect(s3Asked()).toEqual([EU]);
     expect(saved.at(-1)?.[0]).toMatchObject({ region: "eu-west-1" });
   });
 
@@ -462,7 +466,7 @@ describe("saving an S3 location", () => {
       "",
     );
     expect(region(element).attributes.has("aria-invalid")).toBe(false);
-    expect(removed).toEqual([WEST]);
+    expect(s3Removed()).toEqual([WEST]);
   });
 
   it("stops without checking when the permission is denied", async () => {
@@ -476,23 +480,12 @@ describe("saving an S3 location", () => {
     expect(saved).toEqual([]);
   });
 
-  it("rejects the name, location, region and size before asking", async () => {
+  it("rejects the location, region and size before asking", async () => {
     const expectNothingAsked = (saved: ProviderEntry[][]): void => {
       expect(requests).toEqual([]);
       expect(fetches).toBe(0);
       expect(saved).toEqual([]);
     };
-
-    const unnamed = openAdd();
-    fillNew(unnamed.element, URI);
-    byId(unnamed.element, "provider-editor-name").value = "";
-    await save(unnamed.element);
-    expect(
-      byId(unnamed.element, "provider-editor-name").getAttribute(
-        "aria-invalid",
-      ),
-    ).toBe("true");
-    expectNothingAsked(unnamed.saved);
 
     const global = openAdd();
     fillNew(global.element, GLOBAL_URL);
@@ -535,7 +528,7 @@ describe("saving an S3 location", () => {
     const fresh = openAdd([], true);
     fillNew(fresh.element, URI);
     await save(fresh.element);
-    expect(removed).toEqual([WEST]);
+    expect(s3Removed()).toEqual([WEST]);
 
     requests = [];
     removed = [];
@@ -548,10 +541,9 @@ describe("saving an S3 location", () => {
   it("asks for nothing while the S3 source is off", async () => {
     const fresh = openAdd();
     pickSession(fresh.element, "oregon");
-    byId(fresh.element, "provider-editor-name").value = "Config";
     expect(shownRegion(fresh.element)).toBe("us-west-2");
     await save(fresh.element);
-    expect(requests).toEqual([]);
+    expect(s3Asked()).toEqual([]);
     expect(fetches).toBe(0);
     expect(fresh.saved.at(-1)?.[0]).toMatchObject({
       bucket: "",
@@ -564,7 +556,7 @@ describe("saving an S3 location", () => {
     s3Source.checked = false;
     s3Source.dispatch("change");
     await save(stored.element);
-    expect(requests).toEqual([]);
+    expect(s3Asked()).toEqual([]);
     expect(stored.saved.at(-1)?.[0]).toMatchObject({
       bucket: "sanitized-config-bucket",
       key: "config/aws.ini",

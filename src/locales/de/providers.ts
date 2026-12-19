@@ -98,6 +98,11 @@ export const providersCopyDe: ProvidersCopy = {
   providerName: "Name",
   providerNameHelp:
     "Der Name in der Liste. Beim Umbenennen bleiben die Anmeldung und die abgerufenen Daten erhalten.",
+  providerNameFromSession:
+    "Der Name der sso-session in der Konfigurationsdatei. Zum Umbenennen bearbeiten Sie die Konfigurationsdatei.",
+  saveAndConnect: "Speichern und verbinden",
+  s3ListAfterConnect:
+    "Nach dem Verbinden können Sie das Konto und den Berechtigungssatz aus einer Liste auswählen.",
   providerKind: "Typ",
   providerKindHelp:
     "S3 meldet sich über IAM Identity Center an. Ein lokaler Dienst ist ein HTTP-Endpunkt auf 127.0.0.1.",

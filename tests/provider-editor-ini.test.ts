@@ -148,6 +148,7 @@ const harness = (
   const list = createProviderListSection({
     locale: "en",
     hostPermissions: ledger,
+    permissions: { contains: async () => true, request: async () => true },
     onSave: async (next) => {
       saved.push(next);
       return { ...defaultProviderIntegrationSettings(), providers: next };
@@ -213,14 +214,16 @@ afterEach(() => {
 });
 
 describe("a connection added from the manual configuration", () => {
-  it("saves the session it was chosen from", async () => {
+  it("saves the session it was chosen from, named after it", async () => {
     const { element, saved } = openAdd(PLAIN);
-    byId(element, "provider-editor-name").value = "Plain";
+    expect(byId(element, "provider-editor-name").parent?.parent?.hidden).toBe(
+      true,
+    );
     await save(element);
 
     expect(saved).toHaveLength(1);
     expect(saved[0]).toContainEqual(
-      expect.objectContaining({ name: "Plain", derivedFrom: "plain" }),
+      expect.objectContaining({ name: "plain", derivedFrom: "plain" }),
     );
   });
 

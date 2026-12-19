@@ -322,7 +322,7 @@ describe("Provider details are a modal dialog", () => {
     const dialog = findById(element, "provider-details-dialog");
     const cards = findById(element, "provider-list-entries");
     const add = findById(element, "provider-add");
-    const name = findById(element, "provider-editor-name");
+    const kind = findById(element, "provider-editor-kind");
     expect(dialog?.tagName).toBe("dialog");
     expect(dialog?.open).toBe(false);
     expect(dialog?.getAttribute("aria-labelledby")).toBe(
@@ -338,7 +338,7 @@ describe("Provider details are a modal dialog", () => {
     // The list the entry is being added to stays on screen behind the dialog.
     expect(cards?.hidden).toBe(false);
     expect(cards?.children).toHaveLength(2);
-    expect(name?.focused).toBe(1);
+    expect(kind?.focused).toBe(1);
   });
 
   it("closes on Escape and on Cancel, returning focus to what opened it", () => {
@@ -416,6 +416,9 @@ describe("Provider details are a modal dialog", () => {
     // not merely put a sentence somewhere on the page. The editor has to be
     // open for a save to mean anything.
     (findById(element, "provider-add") as FakeElement).dispatch("click");
+    const kind = findById(element, "provider-editor-kind") as FakeElement;
+    kind.value = "loopback";
+    kind.dispatch("change");
     const name = findById(element, "provider-editor-name") as FakeElement;
     name.value = "";
     (findById(element, "provider-editor-save") as FakeElement).dispatch(
@@ -428,10 +431,6 @@ describe("Provider details are a modal dialog", () => {
     ) as FakeElement;
     expect(error.attributes.get("role")).toBe("alert");
     expect(error.textContent?.length ?? 0).toBeGreaterThan(0);
-    // The kind switch still swaps the field groups, and the form never submits.
-    const kind = findById(element, "provider-editor-kind") as FakeElement;
-    kind.value = "loopback";
-    kind.dispatch("change");
     expect(findById(element, "provider-editor-s3")?.hidden).toBe(true);
     expect(findById(element, "provider-editor-loopback")?.hidden).toBe(false);
     let prevented = false;

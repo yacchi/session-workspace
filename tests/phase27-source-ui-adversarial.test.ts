@@ -93,7 +93,11 @@ const surfaceFor = (
     providers: ProviderIntegrationSettings["providers"],
   ) => Promise<ProviderIntegrationSettings>,
 ): Surface => {
-  const list = createProviderListSection({ locale: "en", onSave });
+  const list = createProviderListSection({
+    locale: "en",
+    onSave,
+    permissions: { contains: async () => true, request: async () => true },
+  });
   const element = asFake(list.element);
   list.setSettings(settings);
   // A connection is CHOSEN out of the reader's static configuration, so the
@@ -126,7 +130,6 @@ const value = (element: FakeElement, id: string, next: string): void => {
 // session's own two values are not among it any more: they are chosen, and the
 // dropdown already holds the only session this configuration describes.
 const fillIdentityCenter = (element: FakeElement): void => {
-  value(element, "provider-editor-name", "Adversarial org");
   expect(
     (findById(element, "provider-editor-ic-session") as FakeElement).value,
   ).toBe("corp");

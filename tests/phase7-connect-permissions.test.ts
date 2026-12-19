@@ -342,7 +342,7 @@ describe("Phase 7 popup-side connect permissions", () => {
     expect(panel).toContain("failureText(copy(), result.code)");
   });
 
-  it("keeps the save-time S3 permission prompt the first await of the options save click", () => {
+  it("keeps the permission prompt before the first await of the options save click", () => {
     const section = readFileSync(
       new URL("../src/application/provider-list-section.ts", import.meta.url),
       "utf8",
@@ -352,7 +352,13 @@ describe("Phase 7 popup-side connect permissions", () => {
       "utf8",
     );
     expect(section).toMatch(
-      /const commitEditor = async \(\): Promise<void> => \{(?:(?!\bawait\b)[\s\S])*?providerSettingsFitSyncBudget(?:(?!\bawait\b)[\s\S])*?\bawait grantS3Location\(/,
+      /const planEditor = \(deferS3: boolean\): EditorPlan \| null => \{(?:(?!\bawait\b)[\s\S])*?providerSettingsFitSyncBudget(?:(?!\bawait\b)[\s\S])*?\n {2}\};/,
+    );
+    expect(section).toMatch(
+      /const commitEditor = async \(\): Promise<void> => \{(?:(?!\bawait\b)[\s\S])*?planEditor\(false\)(?:(?!\bawait\b)[\s\S])*?\bawait grantS3Location\(/,
+    );
+    expect(section).toMatch(
+      /const saveAndConnect = \(\): void => \{(?:(?!\bawait\b)[\s\S])*?planEditor\(deferS3\)(?:(?!\bawait\b)[\s\S])*?ensureConnectPermissions\(/,
     );
     expect(section).toContain('saveEntry.addEventListener("click"');
     expect(section).not.toContain("resolveS3BucketRegion");

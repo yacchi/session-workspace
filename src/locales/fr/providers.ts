@@ -96,6 +96,11 @@ export const providersCopyFr: ProvidersCopy = {
   providerName: "Nom",
   providerNameHelp:
     "Le nom affiché dans la liste. Le renommer conserve la connexion et les données récupérées.",
+  providerNameFromSession:
+    "Le nom de la sso-session dans le fichier de configuration. Pour le renommer, modifiez le fichier de configuration.",
+  saveAndConnect: "Enregistrer et connecter",
+  s3ListAfterConnect:
+    "Une fois connecté, vous pouvez choisir le compte et l'ensemble d'autorisations dans une liste.",
   providerKind: "Type",
   providerKindHelp:
     "S3 se connecte via IAM Identity Center. Un service local est un point de terminaison HTTP sur 127.0.0.1.",

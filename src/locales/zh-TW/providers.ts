@@ -90,6 +90,10 @@ export const providersCopyZhTW: ProvidersCopy = {
   providerName: "名稱",
   providerNameHelp:
     "清單中顯示的名稱。重新命名後，登入資訊與已取得的資料都會保留。",
+  providerNameFromSession:
+    "設定檔中 sso-session 的名稱。若要重新命名，請編輯設定檔。",
+  saveAndConnect: "儲存並連線",
+  s3ListAfterConnect: "連線後，即可從清單中選擇帳戶和許可集。",
   providerKind: "種類",
   providerKindHelp:
     "S3 透過 IAM Identity Center 登入。本機服務是 127.0.0.1 上的 HTTP 端點。",
