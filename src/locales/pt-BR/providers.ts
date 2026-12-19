@@ -434,8 +434,6 @@ export const providersCopyPtBR: ProvidersCopy = {
   },
   consoleEnhancementDetail: {
     renewalNotice: "O aviso existe para você lembrar que as sessões expiram.",
-    japaneseMenuFit:
-      "Desativado por padrão porque altera o menu da própria AWS, não algo que esta extensão adicionou.",
     tabGrouping: "As guias em grupos que você criou não são movidas.",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel:

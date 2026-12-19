@@ -440,8 +440,6 @@ export const providersCopyFr: ProvidersCopy = {
   },
   consoleEnhancementDetail: {
     renewalNotice: "Cet avis vous rappelle que les sessions expirent.",
-    japaneseMenuFit:
-      "Désactivée par défaut, car elle modifie le menu d'AWS lui-même, et non un élément ajouté par cette extension.",
     tabGrouping:
       "Les onglets dans les groupes que vous avez créés vous-même ne sont pas déplacés.",
   } as Record<string, string | undefined>,

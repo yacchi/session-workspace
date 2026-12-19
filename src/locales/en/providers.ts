@@ -425,8 +425,6 @@ export const providersCopyEn = {
   },
   consoleEnhancementDetail: {
     renewalNotice: "The notice is there so you remember that sessions expire.",
-    japaneseMenuFit:
-      "Off by default because it changes AWS's own menu, not something this extension added.",
     tabGrouping: "Tabs in groups you created yourself are not moved.",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "Switch from an open session in the same account",

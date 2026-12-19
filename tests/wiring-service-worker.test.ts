@@ -744,6 +744,13 @@ describe("what the service worker is wired to", () => {
   it("records once per worker that tab grouping is off, however many Console tabs load", async () => {
     stubChrome();
     freshStorage();
+    stores.local["settings.ui"] = {
+      ...DEFAULT_UI_SETTINGS,
+      consoleEnhancements: {
+        ...DEFAULT_UI_SETTINGS.consoleEnhancements,
+        tabGrouping: false,
+      },
+    };
     renewalCalls.length = 0;
     handlers["tabs.onUpdated"] = [];
 

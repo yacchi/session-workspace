@@ -17,8 +17,8 @@ export const DEFAULT_CONSOLE_ENHANCEMENTS: ConsoleEnhancements = {
   quietSignOut: true,
   renewalNotice: true,
   sessionChooserNames: true,
-  japaneseMenuFit: false,
-  tabGrouping: false,
+  japaneseMenuFit: true,
+  tabGrouping: true,
   signedOutDialogGuard: true,
   resumePrompt: true,
 };

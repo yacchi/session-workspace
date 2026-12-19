@@ -6,7 +6,6 @@ import {
   buildSessionSignOutUrl,
   parseConsoleEnhancements,
   validateConsoleEnhancements,
-  type ConsoleEnhancement,
   type ConsoleEnhancements,
 } from "../src/domain/console-enhancements";
 import { SessionListDecorator } from "../src/content/console/session-list-decorator";
@@ -103,23 +102,9 @@ const decoratorFor = (
 };
 
 describe("What the extension may change about the AWS Console", () => {
-  // Every switch that changes something THIS EXTENSION put on the page is on by
-  // default — each exists because it was asked for. The two exceptions are the
-  // point, and they are exceptions for the same reason at different distances:
-  // `japaneseMenuFit` reaches into AWS's own markup, and `tabGrouping` reaches
-  // past the page entirely, into the reader's tab strip. Doing either to
-  // everybody without asking is how the header tint came to erase the reader's
-  // own account name off their screen.
-  const OFF_BY_DEFAULT = new Set<ConsoleEnhancement>([
-    "japaneseMenuFit",
-    "tabGrouping",
-  ]);
-
-  it("is on by default, except where it reaches past what this extension put there", () => {
+  it("is on by default, so the reader finds each one and can turn it off", () => {
     for (const name of CONSOLE_ENHANCEMENTS)
-      expect(DEFAULT_CONSOLE_ENHANCEMENTS[name]).toBe(
-        !OFF_BY_DEFAULT.has(name),
-      );
+      expect(DEFAULT_CONSOLE_ENHANCEMENTS[name]).toBe(true);
   });
 
   it("gives the sign-in guard and the resume prompt their own switches, on by default", () => {

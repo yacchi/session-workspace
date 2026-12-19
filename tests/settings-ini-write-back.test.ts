@@ -16,7 +16,7 @@ import {
 } from "../src/domain/ui-settings";
 
 const HEAD =
-  "[profile example]\nregion = us-east-1\n\n[sws-settings]\n# shared by the team\ntheme = dark\nsame_account_entry = ask\nconsole_tab_grouping = FALSE\n";
+  "[profile example]\nregion = us-east-1\n\n[sws-settings]\n# shared by the team\ntheme = dark\nsame_account_entry = ask\nconsole_tab_grouping = TRUE\n";
 const TAGS =
   "\n[sws-tag prod]\nlisted = always\ncolor = #AABBCC\npriority = 10\n\n[sws-tag Dev]\nlisted = Search\n";
 const BASE = HEAD + TAGS;
@@ -67,15 +67,15 @@ describe("writeSettingsBack: settings", () => {
         ui({
           consoleEnhancements: {
             ...CURRENT.consoleEnhancements,
-            tabGrouping: true,
+            tabGrouping: false,
           },
         }),
       ),
     ).toStrictEqual({
       ok: true,
       text: BASE.replace(
-        "console_tab_grouping = FALSE",
-        "console_tab_grouping = true",
+        "console_tab_grouping = TRUE",
+        "console_tab_grouping = false",
       ),
       sections: ["sws-settings"],
     });
@@ -104,8 +104,8 @@ describe("writeSettingsBack: settings", () => {
     ).toStrictEqual({
       ok: true,
       text: BASE.replace(
-        "console_tab_grouping = FALSE\n",
-        "console_tab_grouping = FALSE\nlocale = ja\n",
+        "console_tab_grouping = TRUE\n",
+        "console_tab_grouping = TRUE\nlocale = ja\n",
       ),
       sections: ["sws-settings"],
     });
@@ -125,14 +125,14 @@ describe("writeSettingsBack: settings", () => {
         ui({
           consoleEnhancements: {
             ...CURRENT.consoleEnhancements,
-            tabGrouping: true,
+            tabGrouping: false,
           },
         }),
         CURRENT,
       ),
     ).toStrictEqual({
       ok: true,
-      text: BASE.replace("console_tab_grouping = FALSE\n", ""),
+      text: BASE.replace("console_tab_grouping = TRUE\n", ""),
       sections: ["sws-settings"],
     });
     expect(
@@ -194,8 +194,8 @@ describe("writeSettingsBack: detect_open_portals", () => {
       ui({ detectOpenPortals: false }),
     );
     const text = BASE.replace(
-      "console_tab_grouping = FALSE\n",
-      "console_tab_grouping = FALSE\ndetect_open_portals = false\n",
+      "console_tab_grouping = TRUE\n",
+      "console_tab_grouping = TRUE\ndetect_open_portals = false\n",
     );
     expect(off).toStrictEqual({ ok: true, text, sections: ["sws-settings"] });
     expect(
@@ -635,14 +635,14 @@ describe("fillSettingsIni", () => {
       renewBeforeMinutes: 20,
       consoleEnhancements: {
         ...CURRENT.consoleEnhancements,
-        japaneseMenuFit: true,
+        japaneseMenuFit: false,
       },
       tagRules: [STG, DEV, PROD, QA],
     });
     const text =
       BASE.replace(
-        "console_tab_grouping = FALSE\n",
-        "console_tab_grouping = FALSE\nlocale = ja\nrenew_before_minutes = 20\nconsole_japanese_menu_fit = true\n",
+        "console_tab_grouping = TRUE\n",
+        "console_tab_grouping = TRUE\nlocale = ja\nrenew_before_minutes = 20\nconsole_japanese_menu_fit = false\n",
       ) +
       "\n[sws-tag stg]\nlisted = always\ncolor = #112233\n\n[sws-tag qa]\nlisted = search\n";
     expect(fillSettingsIni(BASE, settings)).toStrictEqual({

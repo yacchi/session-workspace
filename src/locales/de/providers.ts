@@ -442,8 +442,6 @@ export const providersCopyDe: ProvidersCopy = {
   consoleEnhancementDetail: {
     renewalNotice:
       "Der Hinweis soll Sie daran erinnern, dass Sitzungen ablaufen.",
-    japaneseMenuFit:
-      "Standardmäßig aus, weil es das Menü von AWS selbst ändert und nicht etwas, das diese Erweiterung hinzugefügt hat.",
     tabGrouping:
       "Tabs in Gruppen, die Sie selbst angelegt haben, werden nicht verschoben.",
   } as Record<string, string | undefined>,

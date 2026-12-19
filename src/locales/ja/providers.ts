@@ -431,7 +431,6 @@ export const providersCopyJa: ProvidersCopy = {
   consoleEnhancementDetail: {
     renewalNotice:
       "更新を知らせるのは、セッションに期限があることを忘れないようにするためです。",
-    japaneseMenuFit: "AWS のメニュー自体を変更するため、初期設定ではオフです。",
     tabGrouping: "自分で作ったタブグループのタブは動かしません。",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel:

@@ -416,8 +416,6 @@ export const providersCopyZhTW: ProvidersCopy = {
   },
   consoleEnhancementDetail: {
     renewalNotice: "顯示通知是為了讓您記得工作階段會過期。",
-    japaneseMenuFit:
-      "預設關閉，因為它變更的是 AWS 自己的選單，而非此擴充功能加入的內容。",
     tabGrouping: "您自己建立的分頁群組中的分頁不會被移動。",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "從同一帳戶中已開啟的工作階段切換",

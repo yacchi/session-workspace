@@ -419,8 +419,6 @@ export const providersCopyZhCN: ProvidersCopy = {
   },
   consoleEnhancementDetail: {
     renewalNotice: "提示的作用是让您记住会话会过期。",
-    japaneseMenuFit:
-      "默认关闭，因为它更改的是 AWS 自己的菜单，而不是本扩展程序添加的内容。",
     tabGrouping: "您自己创建的分组中的标签页不会被移动。",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "同一账号内时，从已打开的会话直接切换",

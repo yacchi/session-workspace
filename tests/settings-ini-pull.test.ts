@@ -93,7 +93,7 @@ describe("pullSettingsFromIni", () => {
 
   it("pulls a console enhancement as the complete object", () => {
     const pull = pullSettingsFromIni(
-      readOf({ consoleEnhancements: { tabGrouping: true, headerTint: true } }),
+      readOf({ consoleEnhancements: { tabGrouping: false, headerTint: true } }),
       DEFAULT_UI_SETTINGS,
       NO_ORGANIZATION_MARKS,
     );
@@ -101,7 +101,7 @@ describe("pullSettingsFromIni", () => {
     expect(pull.updated).toBe(1);
     expect(pull.patch.consoleEnhancements).toEqual({
       ...DEFAULT_CONSOLE_ENHANCEMENTS,
-      tabGrouping: true,
+      tabGrouping: false,
     });
     expect(validateUiSettings({ ...DEFAULT_UI_SETTINGS, ...pull.patch })).toBe(
       true,

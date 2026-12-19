@@ -173,14 +173,14 @@ describe("applyOrganizationDocument", () => {
           ...DEFAULT_UI_SETTINGS,
           consoleEnhancements: {
             ...DEFAULT_CONSOLE_ENHANCEMENTS,
-            japaneseMenuFit: true,
+            japaneseMenuFit: false,
           },
         },
         document: {
           version: 1,
           settings: {
             consoleEnhancements: {
-              tabGrouping: { strength: "fixed", value: true },
+              tabGrouping: { strength: "fixed", value: false },
             },
           },
         },
@@ -188,8 +188,8 @@ describe("applyOrganizationDocument", () => {
     );
     expect(result.uiPatch.consoleEnhancements).toEqual({
       ...DEFAULT_CONSOLE_ENHANCEMENTS,
-      japaneseMenuFit: true,
-      tabGrouping: true,
+      japaneseMenuFit: false,
+      tabGrouping: false,
     });
   });
 

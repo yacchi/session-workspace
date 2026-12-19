@@ -430,8 +430,6 @@ export const providersCopyKo: ProvidersCopy = {
   consoleEnhancementDetail: {
     renewalNotice:
       "알림은 세션이 만료된다는 사실을 기억하도록 하기 위해 있습니다.",
-    japaneseMenuFit:
-      "이 확장 프로그램이 추가한 것이 아니라 AWS의 메뉴 자체를 바꾸므로 기본값은 꺼짐입니다.",
     tabGrouping: "직접 만든 그룹의 탭은 옮기지 않습니다.",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "열린 세션 중 같은 계정의 세션에서 전환",

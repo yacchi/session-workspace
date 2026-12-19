@@ -691,10 +691,10 @@ describe("the AWS Console section", () => {
     expect(seconds.disabled).toBe(true);
   });
 
-  it("folds the reasoning away from the two switches that had a page of it", () => {
+  it("folds the reasoning away from the switch that has a page of it", () => {
     const { element } = consoleOf();
 
-    for (const name of ["renewalNotice", "japaneseMenuFit"] as const) {
+    for (const name of ["renewalNotice"] as const) {
       const detail = detailOf(element, `options-console-${name}-help`);
       expect(detail.hidden).toBe(false);
       expect(textOf(detail)).toContain(
@@ -706,8 +706,11 @@ describe("the AWS Console section", () => {
       );
     }
 
-    // The two that need no justification have nothing folded away.
-    for (const name of ["headerTint", "quietSignOut"] as const)
+    for (const name of [
+      "headerTint",
+      "quietSignOut",
+      "japaneseMenuFit",
+    ] as const)
       expect(detailOf(element, `options-console-${name}-help`).hidden).toBe(
         true,
       );
