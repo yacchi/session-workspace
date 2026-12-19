@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>核對已安裝的擴充功能與公開的原始碼是否一致 | Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="將 Chrome 安裝的檔案與 GitHub 上公開的同一版本建置結果比對，用 gh attestation verify 確認建置的來源，並說明這能證明什麼、不能證明什麼。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="核對已安裝的擴充功能與公開的原始碼是否一致 | Session Workspace for AWS">
+<meta property="og:description" content="將 Chrome 安裝的檔案與 GitHub 上公開的同一版本建置結果比對，用 gh attestation verify 確認建置的來源，並說明這能證明什麼、不能證明什麼。">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/zh-TW/verify.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/zh-TW/light/popup.png">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="核對已安裝的擴充功能與公開的原始碼是否一致 | Session Workspace for AWS">
+<meta name="twitter:description" content="將 Chrome 安裝的檔案與 GitHub 上公開的同一版本建置結果比對，用 gh attestation verify 確認建置的來源，並說明這能證明什麼、不能證明什麼。">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/zh-TW/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="zh-TW",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="verify.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=39c903da82">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/zh-TW/verify.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/verify.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/verify.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/verify.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/verify.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/verify.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/verify.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/verify.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/verify.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/verify.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/verify.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">自訂清單</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html">管理員指南</a><a href="privacy.html">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../verify.html" data-lang="en">English</option><option value="../de/verify.html" data-lang="de">Deutsch</option><option value="../es/verify.html" data-lang="es">Español</option><option value="../fr/verify.html" data-lang="fr">Français</option><option value="../ja/verify.html" data-lang="ja">日本語</option><option value="../ko/verify.html" data-lang="ko">한국어</option><option value="../pt-BR/verify.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/verify.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/verify.html" data-lang="zh-TW" selected>繁體中文</option></select>
+    <select class="theme" aria-label="佈景主題" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">淺色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">加到 Chrome</a>
+  </div>
+</header>
+<main class="page-verify">
+<h1 id="_1">核對已安裝的版本</h1>
+<h2 id="_2">為什麼要核對</h2>
+<p>這個擴充功能與您的 AWS 登入執行在同一個瀏覽器中。無論是您自己、所屬組織的資安團隊，還是請來檢視程式碼的 AI，稽核時都需要確認所讀的程式碼就是 Chrome 執行的程式碼。發布到 Chrome 線上應用程式商店的每個版本，在<a href="https://github.com/yacchi/session-workspace">原始碼儲存庫</a>中都有標籤 <code>v&lt;版本&gt;</code>，並在<a href="https://github.com/yacchi/session-workspace/releases">發布頁面</a>提供由該標籤建置出的檔案，可用來與已安裝的檔案比對。</p>
+<h2 id="_3">能證明什麼，不能證明什麼</h2>
+<p>如果一致，代表：</p>
+<ul>
+<li>標籤指向原始碼中唯一的一個提交；</li>
+<li>該儲存庫的 GitHub Actions 工作流程用這個提交建置了發布頁面的 zip，並留下帶簽章的聲明（建置來源）；</li>
+<li>Chrome 安裝的檔案內容與該建置相同。</li>
+</ul>
+<p>這並不代表：</p>
+<ul>
+<li>程式碼是安全的。安全與否要靠閱讀程式碼或稽核來判斷。所用的程式庫以及工作流程使用的 Actions 也屬於稽核範圍；Actions 已在 <code>.github/workflows/actions.lock</code> 中固定版本。</li>
+<li>建置工具、GitHub 或 Chrome 線上應用程式商店沒有被入侵。核對只能說明各部分彼此一致。</li>
+<li>之後的版本也相同。請對您安裝的每個版本分別核對。</li>
+</ul>
+<h2 id="_4">步驟</h2>
+<h3 id="1">1. 找到已安裝的資料夾</h3>
+<p>開啟 <code>chrome://extensions</code>，開啟<strong>開發人員模式</strong>，在擴充功能的<strong>詳細資料</strong>中查看 ID（<code>ebjgfmbkkbcpofhpjhhonahibpplednf</code>）和版本。Chrome 把安裝的檔案放在設定檔（只用一個時是 <code>Default</code>）底下以版本命名的資料夾中：</p>
+<table>
+<thead>
+<tr>
+<th>系統</th>
+<th>資料夾</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Application Support/Google/Chrome/Default/Extensions/&lt;ID&gt;/&lt;版本&gt;_0/</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>%LOCALAPPDATA%\Google\Chrome\User Data\Default\Extensions\&lt;ID&gt;\&lt;版本&gt;_0\</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/.config/google-chrome/Default/Extensions/&lt;ID&gt;/&lt;版本&gt;_0/</code></td>
+</tr>
+</tbody>
+</table>
+<p>其中的 <code>_metadata</code> 資料夾屬於 Chrome 本身，不納入比對。</p>
+<h3 id="2">2. 下載清單</h3>
+<p>在<a href="https://github.com/yacchi/session-workspace/releases">發布頁面</a>開啟您所用版本（<code>v&lt;版本&gt;</code>）的發布，把 <code>FILES.sha256</code> 和 <code>FILES.normalized.sha256</code> 下載到同一個資料夾。<code>FILES.sha256</code> 為建置中的每個檔案寫一行：其 SHA-256 和路徑。<code>session-workspace-&lt;版本&gt;.zip</code> 是建置本身；若要確認來源，也請下載。</p>
+<h3 id="3">3. 比對檔案</h3>
+<p>安裝 <a href="https://nodejs.org/">Node.js</a> 後，下載讀取清單的兩個小指令碼（它們在原始碼儲存庫中，可以先閱讀），並在存放 <code>FILES.sha256</code> 的資料夾中執行：</p>
+<pre><code class="language-sh">curl -O https://raw.githubusercontent.com/yacchi/session-workspace/main/scripts/file-hashes.mjs
+curl -O https://raw.githubusercontent.com/yacchi/session-workspace/main/scripts/verify-installed.mjs
+node verify-installed.mjs &lt;擴充功能資料夾&gt; FILES.sha256
+</code></pre>
+<p>指令碼會逐一列出 <code>EQUIVALENT</code>、<code>MISMATCH</code>、<code>MISSING</code>、<code>EXTRA</code> 的檔案並給出數量，只有在沒有不一致、缺少或多餘的檔案時，才以 <code>OK</code> 結束並回傳結束碼 0。Chrome 線上應用程式商店在發布時會重新編碼少數檔案：JSON 會被重新排版，PNG 圖示會被重新壓縮，<code>manifest.json</code> 會增加 <code>key</code> 和 <code>update_url</code>。內容相同時，指令碼把它們視為 <code>EQUIVALENT</code>，其他差異一概不接受。</p>
+<p>沒有 Node.js 時，在 macOS 或 Linux 上可以用 <code>shasum</code> 核對同一份清單。商店重新編碼過的檔案會顯示 <code>FAILED</code>，其餘檔案都必須是 <code>OK</code>。清單之外的檔案不會被回報。</p>
+<pre><code class="language-sh">cd &lt;擴充功能資料夾&gt;
+shasum -a 256 -c /path/to/FILES.sha256
+</code></pre>
+<p>商店會重新編碼的是 JSON 檔案（<code>manifest.json</code> 和 <code>_locales/*/messages.json</code>）以及 <code>icons/</code> 中的 PNG 檔案。</p>
+<h3 id="4">4. 確認建置的來源</h3>
+<p>用 <a href="https://cli.github.com/">GitHub CLI</a> 把 zip 與它的來源聲明核對：</p>
+<pre><code class="language-sh">gh attestation verify session-workspace-&lt;版本&gt;.zip -R yacchi/session-workspace
+</code></pre>
+<p>這能確認該 zip 由 <code>yacchi/session-workspace</code> 的 <code>release</code> 工作流程建置。該聲明只涵蓋 zip。要把它與您比對過的清單連結起來，請把 zip 解壓縮到空資料夾，執行 <code>node verify-installed.mjs &lt;該資料夾&gt; FILES.sha256</code>，結果必須以 <code>OK</code> 結束。</p>
+<h3 id="5">5. 或者自己建置</h3>
+<p>建置是可重現的：同一個提交會得到相同的檔案。<a href="https://github.com/yacchi/session-workspace#verifying-a-release">README</a> 列出了建置某個標籤並將 <code>dist/</code> 與 <code>FILES.sha256</code> 比對的指令。</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a> · <a href="verify.html">核對已安裝的版本</a> · <a href="changes.html">更新紀錄</a></p>
+  <p class="fine">這是一個獨立專案，與 Amazon Web Services, Inc. 及其關係企業無隸屬、贊助或背書關係。AWS 與 AWS 服務的名稱是 Amazon.com, Inc. 或其關係企業的商標。</p>
+</footer>
+</body>
+</html>

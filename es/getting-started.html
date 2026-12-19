@@ -3,16 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Primeros pasos · Session Workspace for AWS</title>
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>Primeros pasos: cambiar de rol de AWS con multisesión en Chrome | Session Workspace for AWS</title>
 <link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="Instala la extensión, activa la multisesión en la AWS Console, pega tu configuración de AWS o de AESR y abre tu primer rol en una sesión propia.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="Primeros pasos: cambiar de rol de AWS con multisesión en Chrome | Session Workspace for AWS">
+<meta property="og:description" content="Instala la extensión, activa la multisesión en la AWS Console, pega tu configuración de AWS o de AESR y abre tu primer rol en una sesión propia.">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/es/getting-started.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/es/light/popup.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Primeros pasos: cambiar de rol de AWS con multisesión en Chrome | Session Workspace for AWS">
+<meta name="twitter:description" content="Instala la extensión, activa la multisesión en la AWS Console, pega tu configuración de AWS o de AESR y abre tu primer rol en una sesión propia.">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/es/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="es",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="getting-started.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
 <link rel="stylesheet" href="../assets/site.css?v=39c903da82">
-<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/getting-started.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/getting-started.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/getting-started.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/getting-started.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/getting-started.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/getting-started.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/getting-started.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/getting-started.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/getting-started.html">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/es/getting-started.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/getting-started.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/getting-started.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/getting-started.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/getting-started.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/getting-started.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/getting-started.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/getting-started.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/getting-started.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/getting-started.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/getting-started.html">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Inicio</a><a href="getting-started.html" aria-current="page">Primeros pasos</a><a href="providers.html">Providers</a><a href="customize.html">Personalizar la lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Desde AESR</a><a href="privacy.html">Privacidad</a></nav>
+  <nav class="primary"><a href="./">Inicio</a><a href="getting-started.html" aria-current="page">Primeros pasos</a><a href="providers.html">Providers</a><a href="customize.html">Personalizar la lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Desde AESR</a><a href="admin.html">Para administradores</a><a href="privacy.html">Privacidad</a><a href="../setup-code/">Código de configuración</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../getting-started.html" data-lang="en">English</option><option value="../de/getting-started.html" data-lang="de">Deutsch</option><option value="../es/getting-started.html" data-lang="es" selected>Español</option><option value="../fr/getting-started.html" data-lang="fr">Français</option><option value="../ja/getting-started.html" data-lang="ja">日本語</option><option value="../ko/getting-started.html" data-lang="ko">한국어</option><option value="../pt-BR/getting-started.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/getting-started.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/getting-started.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -101,7 +123,7 @@ sws_tags = dev
 <p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/effective.png" alt="La configuración efectiva" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/effective.png" alt="La configuración efectiva" loading="lazy"></span></p>
 </main>
 <footer>
-  <p><a href="https://github.com/yacchi/session-workspace">Código fuente</a> · <a href="privacy.html">Privacidad</a> · <a href="changes.html">Cambios</a></p>
+  <p><a href="https://github.com/yacchi/session-workspace">Código fuente</a> · <a href="privacy.html">Privacidad</a> · <a href="verify.html">Comprobar la versión instalada</a> · <a href="changes.html">Cambios</a></p>
   <p class="fine">Un proyecto independiente, sin afiliación, patrocinio ni respaldo de Amazon Web Services, Inc. ni de sus filiales. AWS y los nombres de los servicios de AWS son marcas comerciales de Amazon.com, Inc. o de sus filiales.</p>
 </footer>
 </body>

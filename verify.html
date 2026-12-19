@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>Check that the installed extension matches the published source | Session Workspace for AWS</title>
+<link rel="icon" href="assets/img/icon.svg">
+<meta name="description" content="Compare the files Chrome installed with the build published for that version on GitHub, check where the build came from with gh attestation verify, and see what this does and does not prove.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="Check that the installed extension matches the published source | Session Workspace for AWS">
+<meta property="og:description" content="Compare the files Chrome installed with the build published for that version on GitHub, check where the build came from with gh attestation verify, and see what this does and does not prove.">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/verify.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/en/light/popup.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Check that the installed extension matches the published source | Session Workspace for AWS">
+<meta name="twitter:description" content="Compare the files Chrome installed with the build published for that version on GitHub, check where the build came from with gh attestation verify, and see what this does and does not prove.">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/en/light/popup.png">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="en",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="",page="verify.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="assets/site.css?v=39c903da82">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/verify.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/verify.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/verify.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/verify.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/verify.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/verify.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/verify.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/verify.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/verify.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/verify.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/verify.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html">Providers</a><a href="customize.html">Customizing the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="admin.html">For administrators</a><a href="privacy.html">Privacy</a><a href="setup-code/">Setup code</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="verify.html" data-lang="en" selected>English</option><option value="de/verify.html" data-lang="de">Deutsch</option><option value="es/verify.html" data-lang="es">Español</option><option value="fr/verify.html" data-lang="fr">Français</option><option value="ja/verify.html" data-lang="ja">日本語</option><option value="ko/verify.html" data-lang="ko">한국어</option><option value="pt-BR/verify.html" data-lang="pt-BR">Português (Brasil)</option><option value="zh-CN/verify.html" data-lang="zh-CN">简体中文</option><option value="zh-TW/verify.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="Theme" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a>
+  </div>
+</header>
+<main class="page-verify">
+<h1 id="verify-the-version-you-installed">Verify the version you installed</h1>
+<h2 id="why">Why</h2>
+<p>The extension runs in your browser next to your AWS sign-in. Anyone who audits it, whether you, your organization's security team or an AI you ask to review the code, needs to know that the code they read is the code Chrome runs. Every version published to the Chrome Web Store has a tag <code>v&lt;version&gt;</code> in the <a href="https://github.com/yacchi/session-workspace">source repository</a> and a <a href="https://github.com/yacchi/session-workspace/releases">release</a> with the files built from that tag, so the installed files can be compared with them.</p>
+<h2 id="what-this-shows-and-what-it-does-not">What this shows and what it does not</h2>
+<p>A match shows that:</p>
+<ul>
+<li>the tag names one commit of the source code,</li>
+<li>a GitHub Actions workflow in that repository built the release's zip from that commit, and signed a statement saying so (the build's provenance), and</li>
+<li>the files Chrome installed have the same content as that build.</li>
+</ul>
+<p>It does not show that:</p>
+<ul>
+<li>the code is safe. Read it, or have it audited. The libraries it uses and the Actions the workflow uses are part of that audit; the Actions are pinned in <code>.github/workflows/actions.lock</code>.</li>
+<li>the build tools, GitHub or the Chrome Web Store were not compromised. The check shows that the pieces agree with each other.</li>
+<li>a later version is the same. Check each version you install.</li>
+</ul>
+<h2 id="steps">Steps</h2>
+<h3 id="1-find-the-installed-folder">1. Find the installed folder</h3>
+<p>Open <code>chrome://extensions</code>, turn on <strong>Developer mode</strong>, and open the extension's <strong>Details</strong> to see its ID (<code>ebjgfmbkkbcpofhpjhhonahibpplednf</code>) and version. Chrome keeps the installed files in a folder named after the version, under your profile (<code>Default</code> unless you use several profiles):</p>
+<table>
+<thead>
+<tr>
+<th>OS</th>
+<th>Folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Application Support/Google/Chrome/Default/Extensions/&lt;ID&gt;/&lt;version&gt;_0/</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>%LOCALAPPDATA%\Google\Chrome\User Data\Default\Extensions\&lt;ID&gt;\&lt;version&gt;_0\</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/.config/google-chrome/Default/Extensions/&lt;ID&gt;/&lt;version&gt;_0/</code></td>
+</tr>
+</tbody>
+</table>
+<p>The <code>_metadata</code> folder inside it is Chrome's own and is left out of the comparison.</p>
+<h3 id="2-download-the-lists">2. Download the lists</h3>
+<p>On the <a href="https://github.com/yacchi/session-workspace/releases">releases page</a>, open the release for your version (<code>v&lt;version&gt;</code>) and download <code>FILES.sha256</code> and <code>FILES.normalized.sha256</code> into one folder. <code>FILES.sha256</code> has one line per file of the build: its SHA-256 and its path. <code>session-workspace-&lt;version&gt;.zip</code> is the build itself; download it too if you want to check its provenance.</p>
+<h3 id="3-compare-the-files">3. Compare the files</h3>
+<p>With <a href="https://nodejs.org/">Node.js</a>, download the two small scripts that read the lists (they are in the source repository, so you can read them first), and run them in the folder that holds <code>FILES.sha256</code>:</p>
+<pre><code class="language-sh">curl -O https://raw.githubusercontent.com/yacchi/session-workspace/main/scripts/file-hashes.mjs
+curl -O https://raw.githubusercontent.com/yacchi/session-workspace/main/scripts/verify-installed.mjs
+node verify-installed.mjs &lt;extension folder&gt; FILES.sha256
+</code></pre>
+<p>The script lists each file that is <code>EQUIVALENT</code>, <code>MISMATCH</code>, <code>MISSING</code> or <code>EXTRA</code>, then counts them, and ends with <code>OK</code> and exit code 0 only when there is no mismatch, missing or extra file. The Chrome Web Store re-encodes a few files when it publishes them: JSON files are reformatted, PNG icons are recompressed, and <code>manifest.json</code> gains <code>key</code> and <code>update_url</code>. The script accepts those as <code>EQUIVALENT</code> when the content is the same, and nothing else.</p>
+<p>Without Node.js, on macOS or Linux, <code>shasum</code> checks the same list. Files the store re-encoded are reported <code>FAILED</code>; every other file must be <code>OK</code>. It does not report files that are not in the list.</p>
+<pre><code class="language-sh">cd &lt;extension folder&gt;
+shasum -a 256 -c /path/to/FILES.sha256
+</code></pre>
+<p>The files the store re-encodes are the JSON files (<code>manifest.json</code> and <code>_locales/*/messages.json</code>) and the PNG files in <code>icons/</code>.</p>
+<h3 id="4-check-where-the-build-came-from">4. Check where the build came from</h3>
+<p>With the <a href="https://cli.github.com/">GitHub CLI</a>, check the zip against its provenance statement:</p>
+<pre><code class="language-sh">gh attestation verify session-workspace-&lt;version&gt;.zip -R yacchi/session-workspace
+</code></pre>
+<p>It confirms that the zip was built by the <code>release</code> workflow of <code>yacchi/session-workspace</code>. The statement covers the zip only. To tie it to the lists you compared, unzip it into an empty folder and run <code>node verify-installed.mjs &lt;that folder&gt; FILES.sha256</code>; it must end with <code>OK</code>.</p>
+<h3 id="5-or-build-it-yourself">5. Or build it yourself</h3>
+<p>The build is reproducible: the same commit gives the same files. The <a href="https://github.com/yacchi/session-workspace#verifying-a-release">README</a> lists the commands to build a tag and compare <code>dist/</code> with <code>FILES.sha256</code>.</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Source code</a> · <a href="privacy.html">Privacy</a> · <a href="verify.html">Verify the version you installed</a> · <a href="changes.html">Changes</a></p>
+  <p class="fine">An independent project, not affiliated with, sponsored by, or endorsed by Amazon Web Services, Inc. or its affiliates. AWS and the names of AWS services are trademarks of Amazon.com, Inc. or its affiliates.</p>
+</footer>
+</body>
+</html>

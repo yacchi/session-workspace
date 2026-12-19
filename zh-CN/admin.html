@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>为组织下发 AWS 角色设置：托管策略与 S3 | Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="让整个团队使用相同的 AWS 角色设置。把 organization.json 放进 S3 存储桶，并通过设置代码、Chrome 托管策略（Google 管理控制台、Intune、macOS）或配置文件下发入口。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="为组织下发 AWS 角色设置：托管策略与 S3 | Session Workspace for AWS">
+<meta property="og:description" content="让整个团队使用相同的 AWS 角色设置。把 organization.json 放进 S3 存储桶，并通过设置代码、Chrome 托管策略（Google 管理控制台、Intune、macOS）或配置文件下发入口。">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/zh-CN/admin.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/zh-CN/light/popup.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="为组织下发 AWS 角色设置：托管策略与 S3 | Session Workspace for AWS">
+<meta name="twitter:description" content="让整个团队使用相同的 AWS 角色设置。把 organization.json 放进 S3 存储桶，并通过设置代码、Chrome 托管策略（Google 管理控制台、Intune、macOS）或配置文件下发入口。">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/zh-CN/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_TW">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="zh-CN",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="admin.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=39c903da82">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/zh-CN/admin.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/admin.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/admin.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/admin.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/admin.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/admin.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/admin.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/admin.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/admin.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/admin.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/admin.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">首页</a><a href="getting-started.html">开始使用</a><a href="providers.html">Provider</a><a href="customize.html">自定义列表</a><a href="ai.html">AI 代理</a><a href="aesr.html">从 AESR 迁移</a><a href="admin.html" aria-current="page">管理员指南</a><a href="privacy.html">隐私</a><a href="../setup-code/">设置代码</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../admin.html" data-lang="en">English</option><option value="../de/admin.html" data-lang="de">Deutsch</option><option value="../es/admin.html" data-lang="es">Español</option><option value="../fr/admin.html" data-lang="fr">Français</option><option value="../ja/admin.html" data-lang="ja">日本語</option><option value="../ko/admin.html" data-lang="ko">한국어</option><option value="../pt-BR/admin.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/admin.html" data-lang="zh-CN" selected>简体中文</option><option value="../zh-TW/admin.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="主题" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自动</option><option value="light">浅色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">添加到 Chrome</a>
+  </div>
+</header>
+<main class="page-admin">
+<h1 id="_1">管理员指南：组织设置</h1>
+<p class="note" markdown="0">本页为机器翻译，以英文版为准。</p>
+
+<p>组织可以给所有成员下发相同的初始配置：设置、标签规则、Provider 和脚本，其中一部分可以固定，成员无法更改。配置是放在某个 AWS 账户 S3 存储桶里的一个 JSON 文件 <code>organization.json</code>。只需要告诉成员它在哪里。</p>
+<h2 id="_2">工作原理</h2>
+<ol>
+<li><strong>入口。</strong> 四个值告诉扩展程序去哪里找：IAM Identity Center 的起始 URL、它的区域、拥有存储桶的账户，以及成员使用的权限集名称（用逗号分隔；<code>*</code> 匹配任意字符；最多 8 个）。可以通过<a href="../setup-code/">设置代码</a>、Chrome 托管策略或 AWS 配置文件中的几行来分发。</li>
+<li><strong>存储桶。</strong> 扩展程序从该账户的存储桶 <code>session-workspace-&lt;账户 ID&gt;-&lt;区域&gt;-an</code> 中读取 <code>organization.json</code>。它使用成员自己的权限集通过 IAM Identity Center 登录，并确认该账户拥有这个存储桶。</li>
+<li><strong>文档。</strong> <code>organization.json</code> 包含设置、标签规则、Provider 和脚本。每项设置要么是 <code>recommended</code>（成员可以更改），要么是 <code>fixed</code>（成员不能更改）。</li>
+<li><strong>确认一次。</strong> 第一次应用从存储桶读取的文档之前，会请成员确认一次。通过 Chrome 托管策略送达的文档无需确认。</li>
+</ol>
+<h2 id="_3">生成这些值</h2>
+<p><a href="../setup-code/">生成器</a>接收这四个值，生成设置代码、托管策略 JSON、配置文件中的几行以及 <code>organization.json</code> 的骨架。所有计算都在您的浏览器中完成。</p>
+<h2 id="1">1. 创建存储桶</h2>
+<p>在账户区域命名空间中创建存储桶，这样名称就为您的账户保留。在 <code>us-east-1</code> 中省略 <code>--create-bucket-configuration</code>。保持“阻止公共访问”开启。</p>
+<pre><code class="language-bash">aws s3api create-bucket \
+    --bucket session-workspace-210987654321-ap-northeast-1-an \
+    --bucket-namespace account-regional \
+    --region ap-northeast-1 \
+    --create-bucket-configuration LocationConstraint=ap-northeast-1
+
+aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-an/organization.json
+</code></pre>
+<p>成员通过权限集读取该文件。只给权限集（或其内联策略）读取这份文档的权限：</p>
+<pre><code class="language-json">{
+    &quot;Version&quot;: &quot;2012-10-17&quot;,
+    &quot;Statement&quot;: [
+        {
+            &quot;Effect&quot;: &quot;Allow&quot;,
+            &quot;Action&quot;: &quot;s3:GetObject&quot;,
+            &quot;Resource&quot;: &quot;arn:aws:s3:::session-workspace-210987654321-ap-northeast-1-an/organization.json&quot;
+        }
+    ]
+}
+</code></pre>
+<h2 id="2-organizationjson">2. 编写 organization.json</h2>
+<p>将文件以这个名称原样上传到存储桶的顶层。下面是一个小例子，包含一项 recommended 和一项 fixed 设置：</p>
+<pre><code class="language-json">{
+    &quot;version&quot;: 1,
+    &quot;settings&quot;: {
+        &quot;sameAccountEntry&quot;: {
+            &quot;strength&quot;: &quot;recommended&quot;,
+            &quot;value&quot;: &quot;ask&quot;
+        },
+        &quot;renewBeforeMinutes&quot;: {
+            &quot;strength&quot;: &quot;fixed&quot;,
+            &quot;value&quot;: 10
+        }
+    }
+}
+</code></pre>
+<p>Provider、标签规则和脚本写在同一个文件里，详见 <a href="providers.html">Provider</a>和<a href="customize.html">整理列表</a>页面。不要写 <code>policy</code> 键：它是保留的，如果其中有扩展程序不认识的键，扩展程序会请成员更新。</p>
+<h2 id="3">3. 把入口交给成员</h2>
+<p>任选其一，它们都指向同一个地方。</p>
+<h3 id="_4">设置代码</h3>
+<p>发送<a href="../setup-code/">生成器</a>生成的代码。成员在扩展程序的<strong>选项 → 组织</strong>中粘贴。所有人使用同一个代码。</p>
+<h3 id="aws">AWS 配置文件</h3>
+<p>在 <code>~/.aws/config</code> 中添加类似下面的一节。不能包含 <code>sws_s3_url</code>、<code>sws_s3_region</code> 和 <code>sws_s3_profile</code>。成员连接该 IAM Identity Center Provider 后，会出现应用组织设置的按钮。</p>
+<pre><code class="language-ini">[sso-session org]
+sso_start_url = https://d-1234567890.awsapps.com/start
+sso_region = ap-northeast-1
+sws_s3_account_id = 210987654321
+sws_s3_role_name = SessionWorkspaceReader
+</code></pre>
+<h3 id="chrome">Chrome 托管策略</h3>
+<p>托管策略成员无法移除。扩展程序读取策略键 <code>organizationLocation</code>（与设置代码相同的四个值组成的对象）。也支持 <code>organizationDocument</code>，即以 JSON 文本形式给出的文档本身。扩展程序 ID 是 <code>ebjgfmbkkbcpofhpjhhonahibpplednf</code>。</p>
+<h4 id="google">Google 管理控制台</h4>
+<p>打开<strong>设备 → Chrome → 应用和扩展程序</strong>，选择该扩展程序，把下面的内容粘贴到<strong>扩展程序政策</strong>中：</p>
+<pre><code class="language-json">{
+    &quot;organizationLocation&quot;: {
+        &quot;Value&quot;: {
+            &quot;sso_start_url&quot;: &quot;https://d-1234567890.awsapps.com/start&quot;,
+            &quot;sso_region&quot;: &quot;ap-northeast-1&quot;,
+            &quot;sso_account_id&quot;: &quot;210987654321&quot;,
+            &quot;sso_role_name&quot;: &quot;SessionWorkspaceReader&quot;
+        }
+    }
+}
+</code></pre>
+<h4 id="windows-intune">Windows 和 Intune</h4>
+<p>把这些值写到扩展程序的 <code>3rdparty</code> 策略路径下。<code>.reg</code> 文件、组策略首选项或 Intune 的 PowerShell 脚本都可以：</p>
+<pre><code class="language-text">Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\3rdparty\extensions\ebjgfmbkkbcpofhpjhhonahibpplednf\policy\organizationLocation]
+&quot;sso_start_url&quot;=&quot;https://d-1234567890.awsapps.com/start&quot;
+&quot;sso_region&quot;=&quot;ap-northeast-1&quot;
+&quot;sso_account_id&quot;=&quot;210987654321&quot;
+&quot;sso_role_name&quot;=&quot;SessionWorkspaceReader&quot;
+</code></pre>
+<h4 id="macos">macOS</h4>
+<p>通过您的 MDM 部署配置描述文件。负载类型是扩展程序的托管偏好设置域：</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;
+&lt;plist version=&quot;1.0&quot;&gt;
+&lt;dict&gt;
+    &lt;key&gt;PayloadType&lt;/key&gt;
+    &lt;string&gt;Configuration&lt;/string&gt;
+    &lt;key&gt;PayloadVersion&lt;/key&gt;
+    &lt;integer&gt;1&lt;/integer&gt;
+    &lt;key&gt;PayloadIdentifier&lt;/key&gt;
+    &lt;string&gt;com.example.session-workspace&lt;/string&gt;
+    &lt;key&gt;PayloadUUID&lt;/key&gt;
+    &lt;string&gt;00000000-0000-0000-0000-000000000001&lt;/string&gt;
+    &lt;key&gt;PayloadDisplayName&lt;/key&gt;
+    &lt;string&gt;Session Workspace for AWS&lt;/string&gt;
+    &lt;key&gt;PayloadContent&lt;/key&gt;
+    &lt;array&gt;
+        &lt;dict&gt;
+            &lt;key&gt;PayloadType&lt;/key&gt;
+            &lt;string&gt;com.google.Chrome.extensions.ebjgfmbkkbcpofhpjhhonahibpplednf&lt;/string&gt;
+            &lt;key&gt;PayloadVersion&lt;/key&gt;
+            &lt;integer&gt;1&lt;/integer&gt;
+            &lt;key&gt;PayloadIdentifier&lt;/key&gt;
+            &lt;string&gt;com.example.session-workspace.chrome&lt;/string&gt;
+            &lt;key&gt;PayloadUUID&lt;/key&gt;
+            &lt;string&gt;00000000-0000-0000-0000-000000000002&lt;/string&gt;
+            &lt;key&gt;organizationLocation&lt;/key&gt;
+            &lt;dict&gt;
+                &lt;key&gt;sso_start_url&lt;/key&gt;
+                &lt;string&gt;https://d-1234567890.awsapps.com/start&lt;/string&gt;
+                &lt;key&gt;sso_region&lt;/key&gt;
+                &lt;string&gt;ap-northeast-1&lt;/string&gt;
+                &lt;key&gt;sso_account_id&lt;/key&gt;
+                &lt;string&gt;210987654321&lt;/string&gt;
+                &lt;key&gt;sso_role_name&lt;/key&gt;
+                &lt;string&gt;SessionWorkspaceReader&lt;/string&gt;
+            &lt;/dict&gt;
+        &lt;/dict&gt;
+    &lt;/array&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
+</code></pre>
+<p>请把标识符和 UUID 换成您自己的。</p>
+<h2 id="_5">成员会看到什么</h2>
+<p>无论入口以哪种方式送达，成员都需要用 IAM Identity Center 登录，扩展程序随后读取文档。第一次会列出这些值，成员确认一次即可应用。之后 <strong>Fixed</strong> 的值不能更改，<strong>Recommended</strong> 的值可以更改。如果入口放在托管策略里，成员无需输入任何内容，也无法移除它。如果成员的权限集与模式不匹配，或找不到文档，设置页面的“组织”部分会提示。</p>
+<p>上面的账户 ID、起始 URL 和权限集名称都是示例值。</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">源代码</a> · <a href="privacy.html">隐私</a> · <a href="verify.html">核对已安装的版本</a> · <a href="changes.html">更新记录</a></p>
+  <p class="fine">这是一个独立项目，与 Amazon Web Services, Inc. 及其关联公司无隶属、赞助或认可关系。AWS 及 AWS 服务的名称是 Amazon.com, Inc. 或其关联公司的商标。</p>
+</footer>
+</body>
+</html>

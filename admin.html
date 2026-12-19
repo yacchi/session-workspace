@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>Organization settings for AWS role switching: managed policy and S3 | Session Workspace for AWS</title>
+<link rel="icon" href="assets/img/icon.svg">
+<meta name="description" content="Give a team the same AWS role settings. Put organization.json in S3 and deliver the entry by setup code, Chrome policy (Google Admin, Intune, macOS) or config file.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="Organization settings for AWS role switching: managed policy and S3 | Session Workspace for AWS">
+<meta property="og:description" content="Give a team the same AWS role settings. Put organization.json in S3 and deliver the entry by setup code, Chrome policy (Google Admin, Intune, macOS) or config file.">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/admin.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/en/light/popup.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Organization settings for AWS role switching: managed policy and S3 | Session Workspace for AWS">
+<meta name="twitter:description" content="Give a team the same AWS role settings. Put organization.json in S3 and deliver the entry by setup code, Chrome policy (Google Admin, Intune, macOS) or config file.">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/en/light/popup.png">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="en",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="",page="admin.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="assets/site.css?v=39c903da82">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/admin.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/admin.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/admin.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/admin.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/admin.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/admin.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/admin.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/admin.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/admin.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/admin.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/admin.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html">Providers</a><a href="customize.html">Customizing the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="admin.html" aria-current="page">For administrators</a><a href="privacy.html">Privacy</a><a href="setup-code/">Setup code</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="admin.html" data-lang="en" selected>English</option><option value="de/admin.html" data-lang="de">Deutsch</option><option value="es/admin.html" data-lang="es">Español</option><option value="fr/admin.html" data-lang="fr">Français</option><option value="ja/admin.html" data-lang="ja">日本語</option><option value="ko/admin.html" data-lang="ko">한국어</option><option value="pt-BR/admin.html" data-lang="pt-BR">Português (Brasil)</option><option value="zh-CN/admin.html" data-lang="zh-CN">简体中文</option><option value="zh-TW/admin.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="Theme" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a>
+  </div>
+</header>
+<main class="page-admin">
+<h1 id="for-administrators-organization-settings">For administrators: organization settings</h1>
+<p>An organization can give every member the same starting configuration: settings, tag rules, providers and a script, with some of them fixed so that members cannot change them. The configuration is one JSON file, <code>organization.json</code>, in an S3 bucket in one AWS account. Members only need to be told where to find it.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Entry.</strong> Four values tell the extension where to look: the IAM Identity Center start URL, its region, the account that owns the bucket, and the permission set names members use (comma-separated; <code>*</code> matches any characters; up to 8). You hand them out as a <a href="setup-code/">setup code</a>, as a Chrome managed policy, or as lines in the AWS config file.</li>
+<li><strong>Bucket.</strong> The extension reads <code>organization.json</code> from the bucket <code>session-workspace-&lt;account id&gt;-&lt;region&gt;-an</code> in that account. It signs in with the member's own permission set through IAM Identity Center and expects the account to own the bucket.</li>
+<li><strong>Document.</strong> <code>organization.json</code> holds settings, tag rules, providers and a script. Each setting is either <code>recommended</code> (members can change it) or <code>fixed</code> (members cannot).</li>
+<li><strong>One confirmation.</strong> Before a document read from a bucket is applied for the first time, the member is asked to confirm once. A document delivered whole through Chrome managed policy (<code>organizationDocument</code>) needs no confirmation.</li>
+</ol>
+<h2 id="generate-the-values">Generate the values</h2>
+<p>The <a href="setup-code/">generator</a> takes the four values and produces the setup code, the managed policy JSON, the config file lines and a skeleton of <code>organization.json</code>. Everything is computed in your browser.</p>
+<h2 id="1-create-the-bucket">1. Create the bucket</h2>
+<p>Create the bucket in the account regional namespace, so that the name is reserved for your account. Omit <code>--create-bucket-configuration</code> in <code>us-east-1</code>. Keep Block Public Access on.</p>
+<pre><code class="language-bash">aws s3api create-bucket \
+    --bucket session-workspace-210987654321-ap-northeast-1-an \
+    --bucket-namespace account-regional \
+    --region ap-northeast-1 \
+    --create-bucket-configuration LocationConstraint=ap-northeast-1
+
+aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-an/organization.json
+</code></pre>
+<p>Members reach the file through a permission set. Give the permission set (or its inline policy) read access to the document and nothing else:</p>
+<pre><code class="language-json">{
+    &quot;Version&quot;: &quot;2012-10-17&quot;,
+    &quot;Statement&quot;: [
+        {
+            &quot;Effect&quot;: &quot;Allow&quot;,
+            &quot;Action&quot;: &quot;s3:GetObject&quot;,
+            &quot;Resource&quot;: &quot;arn:aws:s3:::session-workspace-210987654321-ap-northeast-1-an/organization.json&quot;
+        }
+    ]
+}
+</code></pre>
+<h2 id="2-write-organizationjson">2. Write organization.json</h2>
+<p>Upload the file to the top level of the bucket under exactly this name. A small example with one recommended and one fixed setting:</p>
+<pre><code class="language-json">{
+    &quot;version&quot;: 1,
+    &quot;settings&quot;: {
+        &quot;sameAccountEntry&quot;: {
+            &quot;strength&quot;: &quot;recommended&quot;,
+            &quot;value&quot;: &quot;ask&quot;
+        },
+        &quot;renewBeforeMinutes&quot;: {
+            &quot;strength&quot;: &quot;fixed&quot;,
+            &quot;value&quot;: 10
+        }
+    }
+}
+</code></pre>
+<p>Providers, tag rules and a script go in the same file; the <a href="providers.html">Providers</a> and <a href="customize.html">Shaping the list</a> pages describe them. Do not write a <code>policy</code> key: it is reserved, and an extension that does not know a key inside it asks the member to update.</p>
+<h2 id="3-give-members-the-entry">3. Give members the entry</h2>
+<p>Pick any of these. They all lead to the same place.</p>
+<h3 id="setup-code">Setup code</h3>
+<p>Send the code from the <a href="setup-code/">generator</a>. Members paste it in the extension under <strong>Options → Organization</strong>. The same code works for everyone.</p>
+<h3 id="aws-config-file">AWS config file</h3>
+<p>Add a section like this to <code>~/.aws/config</code>. It must not have <code>sws_s3_url</code>, <code>sws_s3_region</code> or <code>sws_s3_profile</code>. After the member connects to that IAM Identity Center provider, a button to apply the organization settings appears.</p>
+<pre><code class="language-ini">[sso-session org]
+sso_start_url = https://d-1234567890.awsapps.com/start
+sso_region = ap-northeast-1
+sws_s3_account_id = 210987654321
+sws_s3_role_name = SessionWorkspaceReader
+</code></pre>
+<h3 id="chrome-managed-policy">Chrome managed policy</h3>
+<p>Managed policy cannot be removed by the member. The extension reads the policy key <code>organizationLocation</code> (an object with the same four values as the setup code). It also accepts <code>organizationDocument</code>, the document itself as JSON text. In the extension's policy, the extension ID is <code>ebjgfmbkkbcpofhpjhhonahibpplednf</code>.</p>
+<h4 id="google-admin-console">Google Admin console</h4>
+<p>Open <strong>Devices → Chrome → Apps &amp; extensions</strong>, select the extension, and paste this into <strong>Policy for extensions</strong>:</p>
+<pre><code class="language-json">{
+    &quot;organizationLocation&quot;: {
+        &quot;Value&quot;: {
+            &quot;sso_start_url&quot;: &quot;https://d-1234567890.awsapps.com/start&quot;,
+            &quot;sso_region&quot;: &quot;ap-northeast-1&quot;,
+            &quot;sso_account_id&quot;: &quot;210987654321&quot;,
+            &quot;sso_role_name&quot;: &quot;SessionWorkspaceReader&quot;
+        }
+    }
+}
+</code></pre>
+<h4 id="windows-and-intune">Windows and Intune</h4>
+<p>Write the values under the extension's <code>3rdparty</code> policy path. A <code>.reg</code> file, a Group Policy preference or an Intune PowerShell script can all do it:</p>
+<pre><code class="language-text">Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\3rdparty\extensions\ebjgfmbkkbcpofhpjhhonahibpplednf\policy\organizationLocation]
+&quot;sso_start_url&quot;=&quot;https://d-1234567890.awsapps.com/start&quot;
+&quot;sso_region&quot;=&quot;ap-northeast-1&quot;
+&quot;sso_account_id&quot;=&quot;210987654321&quot;
+&quot;sso_role_name&quot;=&quot;SessionWorkspaceReader&quot;
+</code></pre>
+<h4 id="macos">macOS</h4>
+<p>Deploy a configuration profile through your MDM. The payload type is the extension's managed preferences domain:</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;
+&lt;plist version=&quot;1.0&quot;&gt;
+&lt;dict&gt;
+    &lt;key&gt;PayloadType&lt;/key&gt;
+    &lt;string&gt;Configuration&lt;/string&gt;
+    &lt;key&gt;PayloadVersion&lt;/key&gt;
+    &lt;integer&gt;1&lt;/integer&gt;
+    &lt;key&gt;PayloadIdentifier&lt;/key&gt;
+    &lt;string&gt;com.example.session-workspace&lt;/string&gt;
+    &lt;key&gt;PayloadUUID&lt;/key&gt;
+    &lt;string&gt;00000000-0000-0000-0000-000000000001&lt;/string&gt;
+    &lt;key&gt;PayloadDisplayName&lt;/key&gt;
+    &lt;string&gt;Session Workspace for AWS&lt;/string&gt;
+    &lt;key&gt;PayloadContent&lt;/key&gt;
+    &lt;array&gt;
+        &lt;dict&gt;
+            &lt;key&gt;PayloadType&lt;/key&gt;
+            &lt;string&gt;com.google.Chrome.extensions.ebjgfmbkkbcpofhpjhhonahibpplednf&lt;/string&gt;
+            &lt;key&gt;PayloadVersion&lt;/key&gt;
+            &lt;integer&gt;1&lt;/integer&gt;
+            &lt;key&gt;PayloadIdentifier&lt;/key&gt;
+            &lt;string&gt;com.example.session-workspace.chrome&lt;/string&gt;
+            &lt;key&gt;PayloadUUID&lt;/key&gt;
+            &lt;string&gt;00000000-0000-0000-0000-000000000002&lt;/string&gt;
+            &lt;key&gt;organizationLocation&lt;/key&gt;
+            &lt;dict&gt;
+                &lt;key&gt;sso_start_url&lt;/key&gt;
+                &lt;string&gt;https://d-1234567890.awsapps.com/start&lt;/string&gt;
+                &lt;key&gt;sso_region&lt;/key&gt;
+                &lt;string&gt;ap-northeast-1&lt;/string&gt;
+                &lt;key&gt;sso_account_id&lt;/key&gt;
+                &lt;string&gt;210987654321&lt;/string&gt;
+                &lt;key&gt;sso_role_name&lt;/key&gt;
+                &lt;string&gt;SessionWorkspaceReader&lt;/string&gt;
+            &lt;/dict&gt;
+        &lt;/dict&gt;
+    &lt;/array&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
+</code></pre>
+<p>Replace the identifiers and UUIDs with your own.</p>
+<h2 id="what-members-see">What members see</h2>
+<p>However the entry arrives, the member signs in with IAM Identity Center and the extension reads the document. The first time, it lists the values and the member applies them with one confirmation. <strong>Fixed</strong> values then cannot be changed; <strong>Recommended</strong> ones can. With the entry in a managed policy, members enter nothing and cannot remove it. If the member's permission set does not match the patterns, or no document is found, the Organization section of the settings page says so.</p>
+<p>The account ID, start URL and permission set above are placeholders.</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Source code</a> · <a href="privacy.html">Privacy</a> · <a href="verify.html">Verify the version you installed</a> · <a href="changes.html">Changes</a></p>
+  <p class="fine">An independent project, not affiliated with, sponsored by, or endorsed by Amazon Web Services, Inc. or its affiliates. AWS and the names of AWS services are trademarks of Amazon.com, Inc. or its affiliates.</p>
+</footer>
+</body>
+</html>

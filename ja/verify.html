@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>インストールした拡張機能が公開されたソースと一致するか確かめる | Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="Chrome にインストールされたファイルを、GitHub に公開された同じ版のビルドと照合し、gh attestation verify でビルドの出どころを確かめます。何が確かめられ、何が確かめられないかも書きます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="インストールした拡張機能が公開されたソースと一致するか確かめる | Session Workspace for AWS">
+<meta property="og:description" content="Chrome にインストールされたファイルを、GitHub に公開された同じ版のビルドと照合し、gh attestation verify でビルドの出どころを確かめます。何が確かめられ、何が確かめられないかも書きます。">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/ja/verify.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="インストールした拡張機能が公開されたソースと一致するか確かめる | Session Workspace for AWS">
+<meta name="twitter:description" content="Chrome にインストールされたファイルを、GitHub に公開された同じ版のビルドと照合し、gh attestation verify でビルドの出どころを確かめます。何が確かめられ、何が確かめられないかも書きます。">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ja",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="verify.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=39c903da82">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/ja/verify.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/verify.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/verify.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/verify.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/verify.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/verify.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/verify.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/verify.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/verify.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/verify.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/verify.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html">Provider</a><a href="customize.html">一覧のカスタマイズ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="admin.html">管理者向け</a><a href="privacy.html">プライバシー</a><a href="../setup-code/">初期設定のコード</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../verify.html" data-lang="en">English</option><option value="../de/verify.html" data-lang="de">Deutsch</option><option value="../es/verify.html" data-lang="es">Español</option><option value="../fr/verify.html" data-lang="fr">Français</option><option value="../ja/verify.html" data-lang="ja" selected>日本語</option><option value="../ko/verify.html" data-lang="ko">한국어</option><option value="../pt-BR/verify.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/verify.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/verify.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="テーマ" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome に追加</a>
+  </div>
+</header>
+<main class="page-verify">
+<h1 id="_1">インストールした版を確かめる</h1>
+<h2 id="_2">なぜ確かめるのか</h2>
+<p>この拡張機能は、AWS のサインインと同じブラウザの中で動きます。監査する人（あなた、組織のセキュリティ担当、コードの確認を頼んだ AI）は、読んだコードと Chrome が実行しているコードが同じだと分かる必要があります。Chrome ウェブストアに出した版には、<a href="https://github.com/yacchi/session-workspace">ソースのリポジトリ</a>に <code>v&lt;版&gt;</code> のタグがあり、そのタグから作ったファイルが<a href="https://github.com/yacchi/session-workspace/releases">リリース</a>に置いてあります。インストールされたファイルをそれと照合できます。</p>
+<h2 id="_3">確かめられること・確かめられないこと</h2>
+<p>一致すれば、次のことが分かります。</p>
+<ul>
+<li>タグがソースコードの一つのコミットを指していること。</li>
+<li>そのリポジトリの GitHub Actions のワークフローが、そのコミットからリリースの zip を作り、そう述べる署名つきの記録（ビルドの出どころ）を残したこと。</li>
+<li>Chrome がインストールしたファイルの中身が、そのビルドと同じであること。</li>
+</ul>
+<p>次のことは分かりません。</p>
+<ul>
+<li>コードが安全であること。安全かどうかは、コードを読むか監査して確かめます。使っているライブラリとワークフローが使う Actions も監査の対象です。Actions は <code>.github/workflows/actions.lock</code> で版を固定しています。</li>
+<li>ビルドの道具・GitHub・Chrome ウェブストアが侵害されていないこと。確かめるのは、それぞれの部品が互いに食い違わないことです。</li>
+<li>後の版も同じであること。インストールする版ごとに確かめてください。</li>
+</ul>
+<h2 id="_4">手順</h2>
+<h3 id="1">1. インストールされたフォルダを探す</h3>
+<p><code>chrome://extensions</code> を開き、<strong>デベロッパー モード</strong>をオンにして、拡張機能の<strong>詳細</strong>で ID（<code>ebjgfmbkkbcpofhpjhhonahibpplednf</code>）と版を確かめます。Chrome はインストールしたファイルを、プロファイル（複数使っていなければ <code>Default</code>）の下の、版の名前のフォルダに置きます。</p>
+<table>
+<thead>
+<tr>
+<th>OS</th>
+<th>フォルダ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Application Support/Google/Chrome/Default/Extensions/&lt;ID&gt;/&lt;版&gt;_0/</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>%LOCALAPPDATA%\Google\Chrome\User Data\Default\Extensions\&lt;ID&gt;\&lt;版&gt;_0\</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/.config/google-chrome/Default/Extensions/&lt;ID&gt;/&lt;版&gt;_0/</code></td>
+</tr>
+</tbody>
+</table>
+<p>中にある <code>_metadata</code> フォルダは Chrome 自身のもので、照合の対象から外します。</p>
+<h3 id="2">2. 一覧をダウンロードする</h3>
+<p><a href="https://github.com/yacchi/session-workspace/releases">リリースのページ</a>で自分の版（<code>v&lt;版&gt;</code>）のリリースを開き、<code>FILES.sha256</code> と <code>FILES.normalized.sha256</code> を同じフォルダにダウンロードします。<code>FILES.sha256</code> は、ビルドのファイルごとに SHA-256 とパスを 1 行で書いた一覧です。<code>session-workspace-&lt;版&gt;.zip</code> はビルドそのものです。出どころも確かめるなら、これもダウンロードします。</p>
+<h3 id="3">3. ファイルを照合する</h3>
+<p><a href="https://nodejs.org/">Node.js</a> があれば、一覧を読む二つの小さなスクリプトをダウンロードして（ソースのリポジトリにあるので、先に読めます）、<code>FILES.sha256</code> のあるフォルダで実行します。</p>
+<pre><code class="language-sh">curl -O https://raw.githubusercontent.com/yacchi/session-workspace/main/scripts/file-hashes.mjs
+curl -O https://raw.githubusercontent.com/yacchi/session-workspace/main/scripts/verify-installed.mjs
+node verify-installed.mjs &lt;拡張機能のフォルダ&gt; FILES.sha256
+</code></pre>
+<p><code>EQUIVALENT</code>・<code>MISMATCH</code>・<code>MISSING</code>・<code>EXTRA</code> のファイルを一つずつ挙げ、件数を出します。食い違い・不足・余分なファイルが無いときだけ、最後に <code>OK</code> と出て終了コードが 0 になります。Chrome ウェブストアは、公開するときに一部のファイルを作り直します。JSON は整形し直され、PNG のアイコンは圧縮し直され、<code>manifest.json</code> には <code>key</code> と <code>update_url</code> が足されます。スクリプトは、これらを中身が同じなら <code>EQUIVALENT</code> として受け入れ、ほかの違いは受け入れません。</p>
+<p>Node.js が無い macOS・Linux では、<code>shasum</code> で同じ一覧を確かめられます。ストアが作り直したファイルは <code>FAILED</code> と出ますが、ほかのファイルはすべて <code>OK</code> でなければなりません。一覧に無いファイルは報告されません。</p>
+<pre><code class="language-sh">cd &lt;拡張機能のフォルダ&gt;
+shasum -a 256 -c /path/to/FILES.sha256
+</code></pre>
+<p>ストアが作り直すのは、JSON のファイル（<code>manifest.json</code> と <code>_locales/*/messages.json</code>）と <code>icons/</code> の PNG です。</p>
+<h3 id="4">4. ビルドの出どころを確かめる</h3>
+<p><a href="https://cli.github.com/">GitHub CLI</a> で、zip を出どころの記録と照合します。</p>
+<pre><code class="language-sh">gh attestation verify session-workspace-&lt;版&gt;.zip -R yacchi/session-workspace
+</code></pre>
+<p>zip が <code>yacchi/session-workspace</code> の <code>release</code> ワークフローで作られたことが確かめられます。記録が保証するのは zip だけです。照合した一覧と結びつけるには、zip を空のフォルダに展開して <code>node verify-installed.mjs &lt;そのフォルダ&gt; FILES.sha256</code> を実行し、最後に <code>OK</code> と出ることを確かめます。</p>
+<h3 id="5">5. 自分でビルドする</h3>
+<p>ビルドは再現します。同じコミットからは同じファイルができます。タグをビルドして <code>dist/</code> を <code>FILES.sha256</code> と比べる手順は、<a href="https://github.com/yacchi/session-workspace#verifying-a-release">README</a> にあります。</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">ソースコード</a> · <a href="privacy.html">プライバシー</a> · <a href="verify.html">インストールした版を確かめる</a> · <a href="changes.html">更新履歴</a></p>
+  <p class="fine">これは独立したプロジェクトで、Amazon Web Services, Inc. およびその関連会社とは提携・後援・承認の関係にありません。AWS および AWS のサービス名は Amazon.com, Inc. またはその関連会社の商標です。</p>
+</footer>
+</body>
+</html>

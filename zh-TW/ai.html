@@ -3,16 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>用 AI 代理程式設定 · Session Workspace for AWS</title>
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>用 Claude Code 等 AI 代理程式設定 AWS 角色 | Session Workspace for AWS</title>
 <link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="讓 AI 代理程式協助撰寫 AWS 角色設定。說明會傳送哪些內容、AI 能變更什麼，以及為什麼在您採用之前不會生效。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="用 Claude Code 等 AI 代理程式設定 AWS 角色 | Session Workspace for AWS">
+<meta property="og:description" content="讓 AI 代理程式協助撰寫 AWS 角色設定。說明會傳送哪些內容、AI 能變更什麼，以及為什麼在您採用之前不會生效。">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/zh-TW/ai.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/zh-TW/light/popup.png">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="用 Claude Code 等 AI 代理程式設定 AWS 角色 | Session Workspace for AWS">
+<meta name="twitter:description" content="讓 AI 代理程式協助撰寫 AWS 角色設定。說明會傳送哪些內容、AI 能變更什麼，以及為什麼在您採用之前不會生效。">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/zh-TW/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="zh-TW",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="ai.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
 <link rel="stylesheet" href="../assets/site.css?v=39c903da82">
-<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/ai.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/ai.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/ai.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/ai.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/ai.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/ai.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/ai.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/ai.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/ai.html">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/zh-TW/ai.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/ai.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/ai.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/ai.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/ai.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/ai.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/ai.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/ai.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/ai.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/ai.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/ai.html">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">自訂清單</a><a href="ai.html" aria-current="page">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="privacy.html">隱私權</a></nav>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">自訂清單</a><a href="ai.html" aria-current="page">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html">管理員指南</a><a href="privacy.html">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../ai.html" data-lang="en">English</option><option value="../de/ai.html" data-lang="de">Deutsch</option><option value="../es/ai.html" data-lang="es">Español</option><option value="../fr/ai.html" data-lang="fr">Français</option><option value="../ja/ai.html" data-lang="ja">日本語</option><option value="../ko/ai.html" data-lang="ko">한국어</option><option value="../pt-BR/ai.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/ai.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/ai.html" data-lang="zh-TW" selected>繁體中文</option></select>
     <select class="theme" aria-label="佈景主題" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">淺色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -45,7 +67,7 @@
 </ul>
 </main>
 <footer>
-  <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a> · <a href="changes.html">更新紀錄</a></p>
+  <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a> · <a href="verify.html">核對已安裝的版本</a> · <a href="changes.html">更新紀錄</a></p>
   <p class="fine">這是一個獨立專案，與 Amazon Web Services, Inc. 及其關係企業無隸屬、贊助或背書關係。AWS 與 AWS 服務的名稱是 Amazon.com, Inc. 或其關係企業的商標。</p>
 </footer>
 </body>
