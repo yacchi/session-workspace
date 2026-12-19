@@ -52,6 +52,9 @@ const context = () => ({
     },
   ],
   enterable: ["profile-example"],
+  tags: ["dev"],
+  order: "name" as const,
+  tagRules: [{ tag: "dev", listed: "always" as const }],
 });
 
 describe("normalizeControls", () => {

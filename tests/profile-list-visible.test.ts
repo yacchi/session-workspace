@@ -155,7 +155,7 @@ describe("visible profile rendering", () => {
     expect(textOf(section.list)).not.toContain(copy.otherAccountsGroup);
   });
 
-  it("applies search-only tags after visible names are selected", () => {
+  it("lists a hook result carrying a search-only tag without a search", () => {
     const { section } = sectionWith();
     section.setTagRules([{ tag: "rare", listed: "search" }]);
     section.setActive(
@@ -169,12 +169,44 @@ describe("visible profile rendering", () => {
     section.setVisibleProfiles(["b"]);
     section.render();
 
-    expect(rowNames(section)).toEqual([]);
-    expect(textOf(section.list)).toContain(copy.hiddenUntilSearch(1));
-
-    section.setQuery("b");
-    section.render();
     expect(rowNames(section)).toEqual(["b"]);
+    expect(textOf(section.list)).not.toContain(copy.hiddenUntilSearch(1));
+  });
+
+  it("does not apply the tag selection to a hook result, but still applies the search text", () => {
+    const { section } = sectionWith();
+    section.setTagRules([{ tag: "prod", listed: "always" }]);
+    section.setTagFilter(["prod"]);
+    section.setActive(
+      configuration(["alpha", "beta"], {
+        profiles: {
+          alpha: profile("alpha"),
+          beta: profile("beta", { tags: ["prod"] }),
+        },
+      }),
+    );
+    section.setVisibleProfiles(["alpha", "beta"]);
+    section.render();
+
+    expect(rowNames(section)).toEqual(["alpha", "beta"]);
+
+    section.setQuery("alp");
+    section.render();
+    expect(rowNames(section)).toEqual(["alpha"]);
+  });
+
+  it("says nothing about the selected tags when the hook returns nothing", () => {
+    const { section } = sectionWith();
+    section.setTagRules([{ tag: "prod", listed: "always" }]);
+    section.setTagFilter(["prod"]);
+    section.setActive(configuration(["a"]));
+    section.setVisibleProfiles([]);
+    section.render();
+
+    const text = textOf(section.list);
+    expect(rowNames(section)).toEqual([]);
+    expect(text).toContain(copy.noMatchingProfiles);
+    expect(text).not.toContain(copy.noProfileWithAllTags);
   });
 
   it("shows pending only after a configuration exists", () => {
@@ -239,6 +271,28 @@ describe("visible profile hook input", () => {
     expect(section.hookInput()?.context.sessions).toEqual([
       { profileName: "a", accountId: "222222222222", expiresAt: 123 },
     ]);
+  });
+
+  it("passes the selected tags in chip order, the order and the tag rules as plain data", () => {
+    const { section } = sectionWith();
+    section.setOrder("usage");
+    section.setTagRules([
+      { tag: "prod", listed: "always", color: "#cc0000", priority: 5 },
+      { tag: "rare", listed: "search" },
+    ]);
+    section.setTagFilter(["rare", "prod"]);
+    section.setActive(configuration(["a"]));
+
+    const context = section.hookInput()?.context;
+    expect(context?.tags).toEqual(["prod", "rare"]);
+    expect(context?.order).toBe("usage");
+    expect(context?.tagRules).toEqual([
+      { tag: "prod", listed: "always" },
+      { tag: "rare", listed: "search" },
+    ]);
+    expect(Array.isArray(context?.tags)).toBe(true);
+    expect(Array.isArray(context?.tagRules)).toBe(true);
+    expect(structuredClone(context)).toEqual(context);
   });
 
   it("describes current account and session profile independently", () => {

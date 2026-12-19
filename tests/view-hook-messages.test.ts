@@ -29,6 +29,9 @@ const context = {
   current: null,
   sessions: [],
   enterable: ["dev-admin"],
+  tags: ["dev"],
+  order: "name" as const,
+  tagRules: [{ tag: "dev", listed: "always" as const }],
 };
 
 const describeRequest = (functionSource: string) => ({
@@ -143,6 +146,21 @@ describe("view-hook script requests", () => {
         },
       }),
     ).toBeNull();
+    for (const broken of [
+      { tags: [1] },
+      { order: "random" },
+      { tagRules: [{ tag: "dev", listed: "never" }] },
+      { tagRules: [{ tag: "dev", listed: "always", color: "#cc0000" }] },
+    ])
+      expect(
+        validateScriptRequest({
+          ...request,
+          payload: {
+            ...request.payload,
+            context: { ...context, ...broken },
+          },
+        }),
+      ).toBeNull();
 
     const oversizedProfiles = Array.from({ length: 4000 }, () => ({
       ...profile,

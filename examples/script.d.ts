@@ -459,13 +459,19 @@ export interface ListedSession {
  * states by id, differing between the two (see `Controls`, `VisibleProfiles`).
  * `current` is the account and profile of the front tab's session, or `null`.
  * `sessions` is the open sessions. `enterable` is the names of profiles that
- * can be switched to now.
+ * can be switched to now. `tags` is the tags selected with the tag buttons in
+ * the popup's left pane, in the order of the buttons. `order` is the popup's
+ * order setting. `tagRules` is the tag rules, each with its tag and how a
+ * profile carrying it is listed (`"search"`: only while searching).
  */
 export interface PopupViewContext {
   controls: Readonly<Record<string, boolean | string>>;
   current: { accountId: string | null; profileName: string | null } | null;
   sessions: ListedSession[];
   enterable: ReadonlySet<string>;
+  tags: readonly string[];
+  order: "name" | "usage" | "priority";
+  tagRules: ReadonlyArray<{ tag: string; listed: "always" | "search" }>;
 }
 
 /**
@@ -484,12 +490,12 @@ export interface PopupViewContext {
  * `POPUP_VIEW_HOOK_FAILED` with phase `describe`.
  *
  * `controls(context)` runs in the sandbox right before every
- * `visibleProfiles` call: when the popup opens, and when a control, the order
- * setting, the tag rules or the open sessions change. Typing in the search box
- * runs neither. One call at a time: `controls`, then `visibleProfiles`, never
- * overlapping; changes during a call fold into one later call. Each call has
- * its own 500 ms deadline. The controls and the list a call produced are shown
- * together.
+ * `visibleProfiles` call: when the popup opens, and when a control, the tag
+ * selection, the order setting, the tag rules or the open sessions change.
+ * Typing in the search box runs neither. One call at a time: `controls`, then
+ * `visibleProfiles`, never overlapping; changes during a call fold into one
+ * later call. Each call has its own 500 ms deadline. The controls and the list
+ * a call produced are shown together.
  *
  * Here `context.controls` is the states chosen in the popup in this browser by
  * id, including ids no longer returned; an id never changed in the popup is
@@ -521,9 +527,9 @@ export type Controls = (
  * top-level `function visibleProfiles(profiles, context)`; in the expression
  * form, the returned object may carry a `visibleProfiles` key. It runs in the
  * sandbox when the popup opens and whenever a list input changes: a control,
- * the order setting, the tag rules or the open sessions. Typing in the search
- * box does not run it. When `controls` is declared, it runs right after
- * `controls`.
+ * the tag selection, the order setting, the tag rules or the open sessions.
+ * Typing in the search box does not run it. When `controls` is declared, it
+ * runs right after `controls`.
  *
  * `profiles` contains every listed profile of the configuration, in the
  * popup's order setting. Return the profiles to list, in order, as names or
@@ -534,10 +540,13 @@ export type Controls = (
  * when it still fits, its default otherwise. A control returned for the first
  * time, or never changed, has its default.
  *
- * On the result, the popup still applies the reachable-now rule, the search
- * box (matches ranked by the search, as today), the tag button, the tags listed
- * only when searching and the account scope of the front page. It keeps the
- * open sessions above and lists the profiles as one group.
+ * The script decides the list: the popup no longer applies the tag selection
+ * or the tags listed only when searching to the result. Read them from
+ * `context.tags` and `context.tagRules`, as in
+ * `profiles.filter((p) => context.tags.every((t) => p.tags.includes(t)))`.
+ * On the result, the popup still applies the search box (matches ranked by the
+ * search, as today), the reachable-now rule and the account scope of the front
+ * page. It keeps the open sessions above and lists the profiles as one group.
  *
  * Throwing, returning anything else or taking longer than 500 ms makes the
  * popup list its default list, hide the controls for the rest of that opening

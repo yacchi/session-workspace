@@ -26,6 +26,9 @@ const context = {
   current: null,
   sessions: [],
   enterable: ["a", "b"],
+  tags: ["dev"],
+  order: "name" as const,
+  tagRules: [{ tag: "dev", listed: "always" as const }],
 };
 
 const describeHooks = (functionSource: string) =>
@@ -390,6 +393,30 @@ describe("view-hook script runtime", () => {
       });
     }
     expect(Object.isFrozen(context.controls)).toBe(false);
+  });
+
+  it("hands visibleProfiles the selected tags, the order and the tag rules", async () => {
+    await expect(
+      runVisible(
+        `${pipeline}\nfunction visibleProfiles(p, c) { return c.order === "name" && c.tagRules[0].listed === "always" ? p.filter((x) => c.tags.every((t) => x.tags.includes(t))) : []; }`,
+        {
+          profiles: [
+            { ...profile, name: "a", tags: ["dev"] },
+            { ...profile, name: "b", tags: [] },
+          ],
+        },
+      ),
+    ).resolves.toMatchObject({
+      payload: { kind: "visible-profiles", names: ["a"] },
+    });
+    for (const functionSource of [
+      `${pipeline}\nfunction visibleProfiles(p, c) { c.tags.push("x"); return []; }`,
+      `${pipeline}\nfunction visibleProfiles(p, c) { c.tagRules[0].listed = "search"; return []; }`,
+    ]) {
+      const result = await runVisible(functionSource);
+      expect(failure(result)).toMatchObject({ code: "SCRIPT_RESULT_INVALID" });
+    }
+    expect(Object.isFrozen(context.tags)).toBe(false);
   });
 
   it("hands visibleProfiles frozen copies and a Set of enterable names", async () => {

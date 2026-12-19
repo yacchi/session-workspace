@@ -446,6 +446,13 @@ const frozenContextOf = (context: PopupViewContextWire) =>
       context.sessions.map((session) => Object.freeze({ ...session })),
     ),
     enterable: new Set(context.enterable),
+    tags: Object.freeze([...context.tags]),
+    order: context.order,
+    tagRules: Object.freeze(
+      context.tagRules.map((rule) =>
+        Object.freeze({ tag: rule.tag, listed: rule.listed }),
+      ),
+    ),
   });
 
 const describeViewHooks = (

@@ -85,6 +85,9 @@ const input: VisibleProfilesRequestPayload = {
       },
     ],
     enterable: ["dev-admin"],
+    tags: ["dev"],
+    order: "name",
+    tagRules: [{ tag: "dev", listed: "always" }],
   },
 };
 const controlsInput: ControlsRequestPayload = {

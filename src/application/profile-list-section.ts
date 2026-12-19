@@ -161,7 +161,7 @@ export const createProfileListSection = (
   let selected: string | null = null;
   let query = "";
   let order: ProfileOrder = DEFAULT_PROFILE_ORDER;
-  let searchOnlyTags = new Set<string>();
+  let tagRules: readonly Pick<TagRule, "tag" | "listed">[] = [];
   let tagFilter: readonly string[] = [];
   let deadEnd: { accountId: string | null } | null = null;
   let usage: ProfileUsage = EMPTY_PROFILE_USAGE;
@@ -473,12 +473,21 @@ export const createProfileListSection = (
           profilesByName: active.graph.profilesByName,
           usage,
         });
+    const hooked = Array.isArray(visible);
+    const requiredTags = hooked ? [] : tagFilter;
+    const searchOnlyTags = new Set(
+      hooked
+        ? []
+        : tagRules
+            .filter((rule) => rule.listed === "search")
+            .map((rule) => rule.tag),
+    );
     const tokens = queryTokens(query);
-    const narrowed = tokens.length > 0 || tagFilter.length > 0;
+    const narrowed = tokens.length > 0 || requiredTags.length > 0;
     const showSessions = tokens.length === 0 && deadEnd === null;
     const linked = deadEnd?.accountId ?? null;
     const carriesTags = (name: string): boolean =>
-      tagFilter.every(
+      requiredTags.every(
         (tag) => active.graph.profilesByName[name]?.tags.includes(tag) ?? false,
       );
     const accountScope = accountFilterOf(active.graph.profilesByName, linked);
@@ -531,7 +540,7 @@ export const createProfileListSection = (
       });
     }
     const anchor = linked ?? currentAccount;
-    const groups = Array.isArray(visible)
+    const groups = hooked
       ? [names]
       : tokens.length || !anchor
         ? [names]
@@ -551,16 +560,14 @@ export const createProfileListSection = (
       )
       .filter((group) => group.length > 0);
     const sessionRows = showSessions ? orderedSessions() : [];
-    const heads =
-      !Array.isArray(visible) &&
-      grouped.length + (sessionRows.length ? 1 : 0) > 1;
+    const heads = !hooked && grouped.length + (sessionRows.length ? 1 : 0) > 1;
     names = grouped.flat();
     rendered = [
       ...sessionRows.map((row) => sessionKey(row.action.rowId)),
       ...names.map(profileKey),
     ];
     const notice =
-      tagFilter.length === 0
+      requiredTags.length === 0
         ? null
         : tokens.length > 0 && matches.size === 0 && outside > 0
           ? text.matchesOutsideTags(outside)
@@ -666,11 +673,7 @@ export const createProfileListSection = (
       order = value;
     },
     setTagRules(rules) {
-      searchOnlyTags = new Set(
-        rules
-          .filter((rule) => rule.listed === "search")
-          .map((rule) => rule.tag),
-      );
+      tagRules = rules.map((rule) => ({ tag: rule.tag, listed: rule.listed }));
     },
     setTagFilter(tags) {
       tagFilter = tags;
@@ -770,6 +773,14 @@ export const createProfileListSection = (
           enterable: entryProfileNames.filter((name) =>
             enterableNow(active.graph, name, running),
           ),
+          tags: tagRules
+            .map((rule) => rule.tag)
+            .filter((tag) => tagFilter.includes(tag)),
+          order,
+          tagRules: tagRules.map((rule) => ({
+            tag: rule.tag,
+            listed: rule.listed,
+          })),
         },
       };
     },

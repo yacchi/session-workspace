@@ -172,6 +172,14 @@ describe("The popup gives its height to the list", () => {
     expect(block).not.toContain("viewHooks");
   });
 
+  it("asks the script again when the tag selection changes", () => {
+    const block =
+      popup().match(
+        /function applyTagSelection\(tags: readonly string\[\]\): void \{([\s\S]*?)\n\}/,
+      )?.[1] ?? "";
+    expect(block).toContain("void viewHooks.refresh();");
+  });
+
   it("opens the sandbox only for a script that declares hooks", () => {
     const source = popup();
     expect(source).toMatch(/executor: \(\) =>\s*new SandboxScriptAdapter\(/);

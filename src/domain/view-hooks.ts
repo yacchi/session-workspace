@@ -8,6 +8,8 @@ import type { ResolvedRoleProfile } from "./configuration";
 import type { ScriptFailureCode } from "./script";
 import { hasExactKeys, keysOf } from "./exact-keys";
 import { MAX_SCRIPT_NAME_LENGTH, MAX_SCRIPT_PROFILES } from "./script";
+import { validateProfileOrder, type ProfileOrder } from "./profile-order";
+import { TAG_LISTINGS, type TagListing } from "./ui-settings";
 
 export const VIEW_HOOK_TIMEOUT_MS = 500;
 export const MAX_VIEW_CONTROLS = 6;
@@ -30,6 +32,9 @@ export interface PopupViewContextWire {
   current: { accountId: string | null; profileName: string | null } | null;
   sessions: ListedSession[];
   enterable: string[];
+  tags: string[];
+  order: ProfileOrder;
+  tagRules: { tag: string; listed: TagListing }[];
 }
 export interface ViewHookInput {
   profiles: ListedProfile[];
@@ -81,6 +86,13 @@ const CONTEXT_KEYS = keysOf<PopupViewContextWire>({
   current: "required",
   sessions: "required",
   enterable: "required",
+  tags: "required",
+  order: "required",
+  tagRules: "required",
+});
+const TAG_RULE_KEYS = keysOf<PopupViewContextWire["tagRules"][number]>({
+  tag: "required",
+  listed: "required",
 });
 const CURRENT_KEYS = keysOf<NonNullable<PopupViewContextWire["current"]>>({
   accountId: "required",
@@ -381,7 +393,18 @@ export const isPopupViewContextWire = (
   }
   return (
     Array.isArray(value.enterable) &&
-    value.enterable.every((name) => typeof name === "string")
+    value.enterable.every((name) => typeof name === "string") &&
+    Array.isArray(value.tags) &&
+    value.tags.every((tag) => typeof tag === "string") &&
+    validateProfileOrder(value.order) &&
+    Array.isArray(value.tagRules) &&
+    value.tagRules.every(
+      (rule) =>
+        plain(rule) &&
+        hasExactKeys(rule, TAG_RULE_KEYS) &&
+        typeof rule.tag === "string" &&
+        (TAG_LISTINGS as readonly unknown[]).includes(rule.listed),
+    )
   );
 };
 

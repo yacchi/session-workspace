@@ -457,16 +457,23 @@ export interface ListedSession {
 
 /**
  * `controls` と `visibleProfiles` に渡す context。両者に同じ `current`、
- * `sessions`、`enterable` を凍結した copy で渡す。`current` は前面タブの
- * session の account と profile、または `null`。`sessions` は開いている
- * session。`enterable` は今切替可能な profile の名前。`controls` の中身は
- * hook ごとに異なる（`Controls` と `VisibleProfiles` を参照）。
+ * `sessions`、`enterable`、`tags`、`order`、`tagRules` を凍結した copy で
+ * 渡す。`current` は前面タブの session の account と profile、または `null`。
+ * `sessions` は開いている session。`enterable` は今切替可能な profile の名前。
+ * `tags` はポップアップ左欄のタグのボタンで選んだタグで、ボタンの順に並ぶ。
+ * `order` はポップアップの順序設定。`tagRules` は tag rule で、それぞれタグと、
+ * そのタグを持つ profile の載せ方（`"search"` は検索中だけ）を持つ。
+ * `controls` の中身は hook ごとに異なる（`Controls` と `VisibleProfiles` を
+ * 参照）。
  */
 export interface PopupViewContext {
   controls: Readonly<Record<string, boolean | string>>;
   current: { accountId: string | null; profileName: string | null } | null;
   sessions: ListedSession[];
   enterable: ReadonlySet<string>;
+  tags: readonly string[];
+  order: "name" | "usage" | "priority";
+  tagRules: ReadonlyArray<{ tag: string; listed: "always" | "search" }>;
 }
 
 /**
@@ -478,11 +485,11 @@ export interface PopupViewContext {
  * 含む）は不正であり、phase `describe` の診断になる。
  *
  * 毎回の `visibleProfiles` の直前に sandbox で実行される。ポップアップを
- * 開いたときと、control、順序設定、tag rule、開いている session が変わる
- * たびである。検索欄への入力では実行されない。`controls`、`visibleProfiles` の
- * 順に一度に一つずつ呼び、重ならない。呼び出し中の変更は後の 1 回に
- * まとめる。500 ms の期限は呼び出しごとにある。1 回の呼び出しで得た
- * controls と一覧は一緒に表示する。
+ * 開いたときと、control、タグの選択、順序設定、tag rule、開いている
+ * session が変わるたびである。検索欄への入力では実行されない。
+ * `controls`、`visibleProfiles` の順に一度に一つずつ呼び、重ならない。
+ * 呼び出し中の変更は後の 1 回にまとめる。500 ms の期限は呼び出しごとに
+ * ある。1 回の呼び出しで得た controls と一覧は一緒に表示する。
  *
  * `context.controls` は、このブラウザのポップアップで選んだ状態を id ごとに
  * 持ち、今の宣言が返さない id も含む。ポップアップで一度も変えていない id は
@@ -513,18 +520,21 @@ export type Controls = (
  * ポップアップの任意の表示 hook。`pipeline` の隣でトップレベルの
  * `function visibleProfiles(profiles, context)` として宣言する。式の形では返す
  * オブジェクトに `visibleProfiles` キーを持たせられる。ポップアップを開いたとき
- * と、一覧入力（control、順序設定、tag rule、開いている session）が変わるたび
- * sandbox で実行される。`controls` があれば毎回その直後に呼ぶ。検索欄への入力
- * では実行されない。
+ * と、一覧入力（control、タグの選択、順序設定、tag rule、開いている
+ * session）が変わるたび sandbox で実行される。`controls` があれば毎回
+ * その直後に呼ぶ。検索欄への入力では実行されない。
  *
  * `profiles` は設定の全 listed profile をポップアップの順序設定で並べたもの。
  * 表示する profile の名前または Profile オブジェクトを、順番どおり配列で返す。
  * 不明な名前と重複は捨て、空配列も有効である。
  *
- * 結果に対してポップアップは、到達可能なものだけにする規則、検索欄（現在と同じ
- * く検索で順位付け）、tag button、検索中だけ表示する tags、前面ページの account
- * scope を引き続き適用する。開いている session は上に残し、profile は一つの
- * group にする。
+ * 一覧を決めるのはスクリプトである。ポップアップは結果にタグの選択も、検索中
+ * だけ表示する tags も適用しない。`context.tags` と `context.tagRules` から
+ * 読み、たとえば
+ * `profiles.filter((p) => context.tags.every((t) => p.tags.includes(t)))`
+ * のように絞る。結果に対してポップアップは、検索欄（現在と同じく検索で順位
+ * 付け）、到達可能なものだけにする規則、前面ページの account scope を引き続き
+ * 適用する。開いている session は上に残し、profile は一つの group にする。
  *
  * throw、別の値を返すこと、500 ms を超えることのいずれかで、ポップアップは既定
  * の一覧を表示し、その opening の残りは controls を隠し、

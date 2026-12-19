@@ -54,7 +54,14 @@ const profiles: ListedProfile[] = [
   },
 ];
 
-const context = { current: null, sessions: [], enterable: ["a"] };
+const context = {
+  current: null,
+  sessions: [],
+  enterable: ["a"],
+  tags: [],
+  order: "name" as const,
+  tagRules: [],
+};
 
 const deferred = <T>() => {
   let resolve!: (value: T) => void;

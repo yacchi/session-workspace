@@ -148,6 +148,7 @@ function applyTagSelection(tags: readonly string[]): void {
   tagChips.setSelected(tags);
   profiles.setTagFilter(tags);
   profiles.render();
+  void viewHooks.refresh();
   void tagSelectionStore.write(tags);
 }
 const tagChips = createProfileTagFilter({
