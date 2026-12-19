@@ -83,7 +83,7 @@ describe("fillConfigFile skipping", () => {
   it.each([
     ["disabled (null)", async () => null],
     ["disabled (blank)", async () => "  \n"],
-    ["unreadable", async () => "[sso-session corp]\nsso_region = us-east-1\n"],
+    ["unreadable", async () => "not an ini"],
     ["readIni rejects", async () => Promise.reject(new Error("io"))],
   ])(
     "skips and writes no mark when the config file is %s",

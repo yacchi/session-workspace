@@ -65,6 +65,7 @@ const stub = (
   session: Record<string, unknown> = {},
   local: Record<string, unknown> = {},
   providers?: ProviderEntry[],
+  rejection?: readonly Record<string, unknown>[],
 ): void => {
   windows.created.length = 0;
   windows.focused.length = 0;
@@ -88,6 +89,17 @@ const stub = (
               message.type === "GET_ACTIVE_CONFIGURATION" ||
               message.type === "ACTIVATE_MANUAL_CONFIGURATION";
             const answer = (): unknown => {
+              if (
+                rejection !== undefined &&
+                message.type === "ACTIVATE_MANUAL_CONFIGURATION"
+              )
+                return {
+                  protocolVersion: 1,
+                  requestId: message.requestId,
+                  ok: false,
+                  diagnostics: rejection,
+                  active: null,
+                };
               if (configuration)
                 return {
                   protocolVersion: 1,
@@ -484,6 +496,53 @@ describe("what the options page builds", () => {
       (saved.payload as { settings: { providers: ProviderEntry[] } }).settings
         .providers[0],
     ).toEqual({ ...corp, derivedFrom: null });
+  }, 30_000);
+
+  it("lists the reasons of a rejection that name no profile", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(
+      main,
+      {},
+      { "configuration.manualIni": "[sso-session corp]\nregion = us-east-1\n" },
+      undefined,
+      [
+        {
+          severity: "error",
+          code: "CONFIG_PARSE_RECOVERED",
+          message: "Skipped a malformed line.",
+          line: 2,
+        },
+        {
+          severity: "error",
+          code: "CONFIG_PARSE_FAILED",
+          message: "Reason without a profile.",
+        },
+        {
+          severity: "error",
+          code: "PROFILE_INVALID",
+          profile: "elsewhere",
+          message: "Reason for a profile outside the text.",
+        },
+      ],
+    );
+
+    await import("../src/options");
+    await vi.waitFor(() => {
+      expect(findById(main, "config-activate")).not.toBeNull();
+    });
+    findById(main, "config-activate")!.dispatch("click");
+
+    await vi.waitFor(() => {
+      const list = findById(main, "ini-diagnostics")!;
+      const shown = list.children.map(
+        (item) => (item.children[0] as FakeElement).textContent,
+      );
+      expect(shown).toHaveLength(3);
+      expect(shown[0]).toContain("Skipped a malformed line.");
+      expect(shown[1]).toContain("Reason without a profile.");
+      expect(shown[2]).toContain("Reason for a profile outside the text.");
+    });
   }, 30_000);
 
   it("writes an unchecked linked setting back to the manual configuration", async () => {

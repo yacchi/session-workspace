@@ -41,10 +41,16 @@ const parseFailed = (): Diagnostic =>
 export const inspectConfiguration = (
   rawIni: string,
   mode: IniParseMode,
+  allowNoProfiles = false,
 ): ConfigurationInspection => {
   try {
-    const graph = resolveConfiguration(parseIni(rawIni, mode));
-    if (hasUsableSwitchableProfile(graph) || describesIdentityCenter(graph))
+    const parsed = parseIni(rawIni, mode, { allowNoProfiles });
+    const graph = resolveConfiguration(parsed);
+    if (
+      (allowNoProfiles && parsed.profiles.length === 0) ||
+      hasUsableSwitchableProfile(graph) ||
+      describesIdentityCenter(graph)
+    )
       return { ok: true, graph };
     return {
       ok: false,
@@ -117,7 +123,7 @@ export class ConfigurationService {
     return { ...active, graph: await this.applyTagRules(active.graph) };
   }
   activateManual(rawIni: string): Promise<ActivationResult> {
-    return this.activate(rawIni, "strict", false);
+    return this.activate(rawIni, "strict", false, true);
   }
   activateProvided(rawIni: string): Promise<ActivationResult> {
     return this.activate(rawIni, "tolerant", true);
@@ -136,12 +142,13 @@ export class ConfigurationService {
     rawIni: string,
     mode: IniParseMode,
     separate: boolean,
+    allowNoProfiles = false,
   ): Promise<ActivationResult> {
     const operation = async (): Promise<ActivationResult> => {
       const previous = await this.getActive();
       try {
         const text = separate ? await this.separated(rawIni) : rawIni;
-        const inspection = inspectConfiguration(text, mode);
+        const inspection = inspectConfiguration(text, mode, allowNoProfiles);
         if (!inspection.ok)
           return {
             ok: false,

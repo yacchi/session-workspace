@@ -184,6 +184,27 @@ describe("Phase 1 configuration domain", () => {
     expect(writes).toBe(1);
   });
 
+  it("activates a manual configuration that declares no profile", async () => {
+    let stored: ActiveConfiguration | null = null;
+    const service = new ConfigurationService({
+      read: async () => stored,
+      write: async (value) => {
+        stored = value;
+      },
+    });
+    const text =
+      "[sso-session corp]\nsso_start_url = https://example.awsapps.com/start\nsso_region = us-east-1\n\n" +
+      "[sws-settings]\nconsole_tab_grouping = true\n\n[sws-tag admin]\nlisted = always\n";
+    const result = await service.activateManual(text);
+    expect(result.ok).toBe(true);
+    expect((stored as ActiveConfiguration | null)?.rawIni).toBe(text);
+
+    const garbage = await service.activateManual("[broken\nrole_name=x");
+    expect(garbage.ok).toBe(false);
+    const provided = await service.activateProvided(text);
+    expect(provided.ok).toBe(false);
+  });
+
   it("requires explicit aliases and keeps base target defaults separate from source identity", () => {
     const graph = resolveConfiguration(
       parseIni(

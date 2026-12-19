@@ -24,7 +24,7 @@ export const manualConfigurationOf = (rawIni: string): ParsedIni | null => {
   if (rawIni.trim() === "")
     return { profiles: [], sections: [], diagnostics: [] };
   try {
-    return parseIni(rawIni, "tolerant");
+    return parseIni(rawIni, "tolerant", { allowNoProfiles: true });
   } catch {
     return null;
   }

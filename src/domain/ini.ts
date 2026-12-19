@@ -76,9 +76,13 @@ export const classifySection = (
   }
   return { type: null, name: normalizeProfileName(trimmed) };
 };
+export interface IniParseOptions {
+  allowNoProfiles?: boolean;
+}
 export function parseIni(
   input: string,
   mode: IniParseMode = "strict",
+  options: IniParseOptions = {},
 ): ParsedIni {
   const tolerant = mode === "tolerant";
   const text = input.replace(/^\uFEFF/, "");
@@ -252,7 +256,10 @@ export function parseIni(
     if (pending.type) sections.push({ ...common, type: pending.type });
     else profiles.push(common);
   }
-  if (profiles.length === 0)
+  if (
+    profiles.length === 0 &&
+    !(options.allowNoProfiles && sections.length > 0)
+  )
     throw new IniParseError("No profiles", [
       diagnostic(
         "CONFIG_PARSE_FAILED",

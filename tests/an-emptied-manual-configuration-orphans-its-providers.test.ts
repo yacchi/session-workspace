@@ -85,9 +85,14 @@ describe("an emptied manual configuration orphans its providers", () => {
     expect(manualConfigurationOf("# only a comment\n")).toBeNull();
   });
 
-  it("treats text without any profile as unparseable", () => {
+  it("treats text without any section as unparseable", () => {
     expect(manualConfigurationOf("not an ini")).toBeNull();
-    expect(manualConfigurationOf("[sso-session corp]\n")).toBeNull();
+  });
+
+  it("reads a text that declares sections but no profile", () => {
+    const parsed = manualConfigurationOf("[sso-session corp]\n");
+    expect(parsed?.profiles).toEqual([]);
+    expect(parsed?.sections.map((section) => section.name)).toEqual(["corp"]);
   });
 
   it("orphans the stored provider when the manual configuration is blank", async () => {

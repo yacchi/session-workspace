@@ -797,18 +797,27 @@ manualDiagnostics.id = "ini-diagnostics";
 manualDiagnostics.className = "diagnostics-log manual-diagnostics";
 manualDiagnostics.setAttribute("aria-live", "polite");
 manual.append(manualDiagnostics);
-const renderManualDiagnostics = (items: readonly Diagnostic[]): void => {
+const renderManualDiagnostics = (
+  all: readonly Diagnostic[],
+  rejected = false,
+): void => {
   const text = iniEditor.value;
   const declared = new Set(iniProfileNames(text));
-  const mine = items.filter(
-    (item) => item.profile !== undefined && declared.has(item.profile),
-  );
+  const items = rejected
+    ? all
+    : all.filter(
+        (item) => item.profile !== undefined && declared.has(item.profile),
+      );
   manualDiagnostics.replaceChildren(
-    ...mine.map((item) => {
+    ...items.map((item) => {
       const entry = document.createElement("li");
-      const where =
-        item.line === undefined
+      const tied = item.profile !== undefined && declared.has(item.profile);
+      const where = tied
+        ? item.line === undefined
           ? locateIniProfile(text, item.profile ?? "", item.key)
+          : locateIniLine(text, item.line)
+        : item.line === undefined
+          ? null
           : locateIniLine(text, item.line);
       const button = document.createElement("button");
       button.type = "button";
@@ -1248,7 +1257,7 @@ const evaluateProposal = async (proposal: AgentProposal) => {
   const manualIni =
     proposal.manualIni === undefined
       ? null
-      : inspectConfiguration(proposal.manualIni, "strict");
+      : inspectConfiguration(proposal.manualIni, "strict", true);
   const settings =
     proposal.settings === undefined
       ? null
@@ -1854,7 +1863,7 @@ const activateManualConfiguration = async (
           : text.manualRejected,
         true,
       );
-      renderManualDiagnostics(result.diagnostics);
+      renderManualDiagnostics(result.diagnostics, true);
       iniEditor.focus();
     } else report("", false);
     return {
