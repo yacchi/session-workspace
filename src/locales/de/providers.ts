@@ -401,7 +401,7 @@ export const providersCopyDe: ProvidersCopy = {
     resume:
       "Läuft eine Sitzung ab, zeigt die Seite eine Schaltfläche zum Fortsetzen der Rolle. Bis Sie sie drücken, geschieht nichts. Beim Drücken wird die Rolle fortgesetzt und dieselbe Seite erneut geöffnet.",
     sessionsSideBySide: (tabGroupingName: string) =>
-      `Der Wechsel zu einer Rolle in einem anderen Konto öffnet eine neue Sitzung, sodass Produktion und Entwicklung gleichzeitig geöffnet bleiben können. Die Kopfzeile der AWS Console zeigt die Farbe des jeweiligen Profils. Schalten Sie „${tabGroupingName}“ ein, um die Tabs jedes Kontos zu gruppieren.`,
+      `Der Wechsel zu einer Rolle in einem anderen Konto öffnet eine neue Sitzung, sodass Produktion und Entwicklung gleichzeitig geöffnet bleiben können. Die Kopfzeile der AWS Console zeigt die Farbe des jeweiligen Profils. Solange „${tabGroupingName}“ eingeschaltet ist, werden die Tabs jedes Kontos gruppiert.`,
     tagFilter:
       "Tags mit einer Regel erscheinen unten in der linken Spalte des Popups. Drücken Sie welche, um nur die Profile aufzulisten, die alle gedrückten Tags haben; erneutes Drücken nimmt ein Tag wieder heraus. Die Auswahl bleibt auf diesem Gerät erhalten.",
   },

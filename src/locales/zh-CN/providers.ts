@@ -382,7 +382,7 @@ export const providersCopyZhCN: ProvidersCopy = {
     resume:
       "会话过期后，页面会显示恢复角色的按钮。按下之前不会发生任何事。按下后会恢复角色，并重新打开同一页面。",
     sessionsSideBySide: (tabGroupingName: string) =>
-      `切换到其他账号的角色会打开新的会话，因此生产环境和开发环境可以同时保持打开。AWS Console 的标题栏会显示每个配置文件的颜色。开启“${tabGroupingName}”后，每个账号的标签页会归入各自的分组。`,
+      `切换到其他账号的角色会打开新的会话，因此生产环境和开发环境可以同时保持打开。AWS Console 的标题栏会显示每个配置文件的颜色。“${tabGroupingName}”开启时，每个账号的标签页会归入各自的分组。`,
     tagFilter:
       "设有规则的标签会显示在弹出窗口左栏的底部。按下标签，只列出带有所有已按下标签的配置文件；再按一次则取消该标签。选择会保留在此设备上。",
   },

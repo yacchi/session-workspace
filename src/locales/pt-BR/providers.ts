@@ -394,7 +394,7 @@ export const providersCopyPtBR: ProvidersCopy = {
     resume:
       "Quando uma sessão expira, a página mostra um botão para retomar a função. Nada acontece até você clicar nele. Ao clicar, a função é retomada e a mesma página é aberta de novo.",
     sessionsSideBySide: (tabGroupingName: string) =>
-      `Alternar para uma função em outra conta abre uma nova sessão, então produção e desenvolvimento podem ficar abertos ao mesmo tempo. O cabeçalho do AWS Console mostra a cor de cada perfil. Ative “${tabGroupingName}” para manter as guias de cada conta em um grupo de guias próprio.`,
+      `Alternar para uma função em outra conta abre uma nova sessão, então produção e desenvolvimento podem ficar abertos ao mesmo tempo. O cabeçalho do AWS Console mostra a cor de cada perfil. Enquanto “${tabGroupingName}” estiver ativado, as guias de cada conta ficam em um grupo de guias próprio.`,
     tagFilter:
       "As tags que têm uma regra aparecem na parte de baixo da coluna da esquerda do pop-up. Clique em tags para listar só os perfis que têm todas elas e clique de novo em uma para tirá-la. A seleção fica guardada neste dispositivo.",
   },
