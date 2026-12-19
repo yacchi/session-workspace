@@ -182,6 +182,8 @@ const openExisting = (entry: ProviderEntry, refuse = false): Harness => {
 
 const region = (element: FakeElement): FakeElement =>
   byId(element, "provider-editor-s3-region");
+const typedHidden = (field: FakeElement): boolean =>
+  field.parent?.parent?.hidden === true;
 const shownRegion = (element: FakeElement): string => {
   const field = region(element);
   return field.value || String(field.placeholder ?? "");
@@ -274,6 +276,28 @@ describe("the bucket region field", () => {
     expect(region(openExisting(STORED).element).value).toBe("eu-central-1");
   });
 
+  it("offers the known regions and a typed region, and shows the typed field only for the latter", () => {
+    const { element } = openAdd();
+    pickSession(element, "tokyo");
+    const choice = byId(element, "provider-editor-s3-region-choice");
+    const field = byId(element, "provider-editor-s3-region");
+    expect(choice.value).toBe("");
+    expect(typedHidden(field)).toBe(true);
+    choice.value = "eu-west-1";
+    choice.dispatch("change");
+    expect(field.value).toBe("eu-west-1");
+    choice.value = "other";
+    choice.dispatch("change");
+    expect(typedHidden(field)).toBe(false);
+    field.value = "xx-future-1";
+    expect(shownRegion(element)).toBe("xx-future-1");
+    expect(
+      typedHidden(
+        region(openExisting({ ...STORED, region: "xx-future-1" }).element),
+      ),
+    ).toBe(false);
+  });
+
   it("shows an existing entry's stored region, not its session's", () => {
     expect(shownRegion(openExisting(STORED).element)).toBe("eu-central-1");
     const withoutS3 = openExisting({
@@ -315,10 +339,14 @@ describe("saving an S3 location", () => {
     await save(element);
     expect(saved).toEqual([]);
     expect(dialogOpen(element)).toBe(true);
-    expect(byId(element, "provider-editor-s3-region-error").textContent).toBe(
-      copy.bucketRegionElsewhere("ap-northeast-1"),
-    );
-    expect(region(element).getAttribute("aria-invalid")).toBe("true");
+    expect(
+      byId(element, "provider-editor-s3-region-choice-error").textContent,
+    ).toBe(copy.bucketRegionElsewhere("ap-northeast-1"));
+    expect(
+      byId(element, "provider-editor-s3-region-choice").getAttribute(
+        "aria-invalid",
+      ),
+    ).toBe("true");
     expect(shownRegion(element)).toBe("us-west-2");
     expect(requests).toEqual([[WEST]]);
     expect(removed).toEqual([WEST]);
@@ -479,6 +507,9 @@ describe("saving an S3 location", () => {
     for (const value of ["us-gov-west-1", "tokyo"]) {
       const wrong = openAdd();
       fillNew(wrong.element, URI);
+      const choice = byId(wrong.element, "provider-editor-s3-region-choice");
+      choice.value = "other";
+      choice.dispatch("change");
       region(wrong.element).value = value;
       await save(wrong.element);
       expect(region(wrong.element).getAttribute("aria-invalid")).toBe("true");

@@ -112,6 +112,9 @@ export const providersCopyKo: ProvidersCopy = {
   s3Region: "버킷 리전",
   s3RegionHelp:
     "버킷이 있는 리전입니다. 기본값은 sso-session의 sso_region입니다. https://<버킷>.s3.<리전>.amazonaws.com/<키> 형식의 URL이면 URL의 리전을 사용합니다.",
+  s3RegionDefaultChoice: (region: string) => `기본값 (${region})`,
+  s3RegionOther: "리전 입력",
+  s3RegionTyped: "입력할 리전",
   bucketRegionElsewhere: (region: string) =>
     `버킷은 ${region}에 있습니다. 리전을 수정한 뒤 다시 저장하세요.`,
   bucketRegionUnverified:

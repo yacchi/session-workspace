@@ -108,6 +108,9 @@ export const providersCopyZhTW: ProvidersCopy = {
   s3Region: "儲存貯體區域",
   s3RegionHelp:
     "儲存貯體所在的區域。預設為 sso-session 的 sso_region。使用 https://<儲存貯體>.s3.<區域>.amazonaws.com/<金鑰> 形式的 URL 時，會使用 URL 中的區域。",
+  s3RegionDefaultChoice: (region: string) => `預設（${region}）`,
+  s3RegionOther: "輸入區域",
+  s3RegionTyped: "要輸入的區域",
   bucketRegionElsewhere: (region: string) =>
     `儲存貯體位於 ${region}。請更正區域後再次儲存。`,
   bucketRegionUnverified:

@@ -114,6 +114,9 @@ export const providersCopyFr: ProvidersCopy = {
   s3Region: "Région du compartiment",
   s3RegionHelp:
     "La région où se trouve le compartiment. Par défaut, le sso_region de la sso-session. Avec une URL https://<compartiment>.s3.<région>.amazonaws.com/<clé>, c'est la région de l'URL qui est utilisée.",
+  s3RegionDefaultChoice: (region: string) => `Par défaut (${region})`,
+  s3RegionOther: "Saisir une région",
+  s3RegionTyped: "Région",
   bucketRegionElsewhere: (region: string) =>
     `Le compartiment se trouve dans ${region}. Corrigez la région, puis enregistrez à nouveau.`,
   bucketRegionUnverified:

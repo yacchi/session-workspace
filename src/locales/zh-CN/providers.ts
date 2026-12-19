@@ -109,6 +109,9 @@ export const providersCopyZhCN: ProvidersCopy = {
   s3Region: "存储桶区域",
   s3RegionHelp:
     "存储桶所在的区域。默认为 sso-session 的 sso_region。使用 https://<bucket>.s3.<region>.amazonaws.com/<key> 形式的 URL 时，使用 URL 中的区域。",
+  s3RegionDefaultChoice: (region: string) => `默认（${region}）`,
+  s3RegionOther: "输入区域",
+  s3RegionTyped: "要输入的区域",
   bucketRegionElsewhere: (region: string) =>
     `存储桶位于 ${region}。请更正区域后再保存。`,
   bucketRegionUnverified:

@@ -111,6 +111,9 @@ export const providersCopyJa: ProvidersCopy = {
   s3Region: "バケットのリージョン",
   s3RegionHelp:
     "バケットがあるリージョンです。初期値は sso-session の sso_region です。https://<バケット>.s3.<リージョン>.amazonaws.com/<キー> の形の URL を入力したときは、その URL のリージョンを使います。",
+  s3RegionDefaultChoice: (region: string) => `既定（${region}）`,
+  s3RegionOther: "リージョンを入力",
+  s3RegionTyped: "入力するリージョン",
   bucketRegionElsewhere: (region: string) =>
     `バケットは ${region} にあります。リージョンを直して保存してください。`,
   bucketRegionUnverified:

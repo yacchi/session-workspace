@@ -113,6 +113,9 @@ export const providersCopyPtBR: ProvidersCopy = {
   s3Region: "Região do bucket",
   s3RegionHelp:
     "A região em que o bucket está. O padrão é o sso_region do sso-session. Com uma URL https://<bucket>.s3.<região>.amazonaws.com/<chave>, é usada a região da URL.",
+  s3RegionDefaultChoice: (region: string) => `Padrão (${region})`,
+  s3RegionOther: "Inserir uma região",
+  s3RegionTyped: "Região",
   bucketRegionElsewhere: (region: string) =>
     `O bucket está em ${region}. Corrija a região e salve novamente.`,
   bucketRegionUnverified:

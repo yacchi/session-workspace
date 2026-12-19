@@ -488,10 +488,10 @@ export const createProviderListSection = (
     return wrapper;
   };
   let regionRefusal: string | null = null;
-  const showFieldError = (
-    control: HTMLElement,
-    message: string | null,
-  ): void => {
+  const shownControl = (control: HTMLElement): HTMLElement =>
+    control === s3Region && s3RegionField.hidden ? s3RegionChoice : control;
+  const showFieldError = (shown: HTMLElement, message: string | null): void => {
+    const control = shownControl(shown);
     const entry = fields.get(control);
     if (!entry) return;
     entry.error.textContent = message ?? "";
@@ -505,7 +505,8 @@ export const createProviderListSection = (
   };
   const fieldLabelOf = (control: HTMLElement): string =>
     fields.get(control)?.caption.textContent ?? "";
-  const reportFieldError = (control: HTMLElement): void => {
+  const reportFieldError = (shown: HTMLElement): void => {
+    const control = shownControl(shown);
     const message = copy().fieldInvalid(fieldLabelOf(control));
     showFieldError(control, message);
     setStatus(message, true);
@@ -542,30 +543,57 @@ export const createProviderListSection = (
   const s3UriField = field("provider-editor-s3-uri", s3Uri);
   const s3Region = document.createElement("input");
   const s3RegionField = field("provider-editor-s3-region", s3Region);
-  const s3RegionSuggestions = document.createElement("datalist");
-  s3RegionSuggestions.id = "provider-editor-s3-region-suggestions";
-  for (const region of KNOWN_COMMERCIAL_AWS_REGIONS) {
-    const option = document.createElement("option");
-    option.value = region;
-    s3RegionSuggestions.append(option);
-  }
-  s3Region.setAttribute("list", s3RegionSuggestions.id);
-  s3Region.autocomplete = "off";
-  s3RegionField.append(s3RegionSuggestions);
+  const s3RegionChoice = document.createElement("select");
+  const s3RegionChoiceField = field(
+    "provider-editor-s3-region-choice",
+    s3RegionChoice,
+  );
+  let s3RegionManual = false;
+  const OTHER_REGION = "other";
   let s3RegionDefault = "";
+  const showS3RegionChoice = (): void => {
+    const typed = s3Region.value.trim();
+    const manual =
+      s3RegionManual ||
+      (typed !== "" && !KNOWN_COMMERCIAL_AWS_REGIONS.includes(typed));
+    const text = copy();
+    s3RegionChoice.replaceChildren(
+      new Option(text.s3RegionDefaultChoice(s3RegionDefault || "—"), ""),
+      ...KNOWN_COMMERCIAL_AWS_REGIONS.map(
+        (region) => new Option(region, region),
+      ),
+      new Option(text.s3RegionOther, OTHER_REGION),
+    );
+    s3RegionChoice.value = manual ? OTHER_REGION : typed;
+    s3RegionField.hidden = !manual;
+  };
   const showS3RegionDefault = (next: string): void => {
     if (s3Region.value.trim() === next) s3Region.value = "";
     s3RegionDefault = next;
     s3Region.placeholder = next;
+    s3RegionManual = false;
+    showS3RegionChoice();
   };
+  s3RegionChoice.addEventListener("change", () => {
+    clearRegionRefusal();
+    if (s3RegionChoice.value === OTHER_REGION) {
+      s3RegionManual = true;
+      showS3RegionChoice();
+      s3Region.focus();
+      return;
+    }
+    s3RegionManual = false;
+    s3Region.value = s3RegionChoice.value;
+    showS3RegionChoice();
+  });
   const s3Settings = document.createElement("div");
   s3Settings.className = "options-field provider-source-settings";
-  s3Settings.append(s3UriField, s3RegionField);
+  s3Settings.append(s3UriField, s3RegionChoiceField, s3RegionField);
   const clearRegionRefusal = (): void => {
     if (regionRefusal === null) return;
     const refusal = regionRefusal;
     regionRefusal = null;
-    if (fields.get(s3Region)?.error.textContent === refusal)
+    if (fields.get(shownControl(s3Region))?.error.textContent === refusal)
       showFieldError(s3Region, null);
     if (listStatusText === refusal) {
       listStatusText = "";
@@ -578,7 +606,10 @@ export const createProviderListSection = (
   s3Uri.addEventListener("input", () => {
     clearRegionRefusal();
     const region = parseS3Location(s3Uri.value.trim())?.region ?? null;
-    if (region !== null) s3Region.value = region;
+    if (region !== null) {
+      s3Region.value = region;
+      showS3RegionChoice();
+    }
   });
   s3Region.addEventListener("input", clearRegionRefusal);
   const sourceSettings: Partial<
@@ -988,6 +1019,7 @@ export const createProviderListSection = (
     }
     s3Uri.disabled = !(sourceToggles.get("s3")?.input.checked ?? false);
     s3Region.disabled = s3Uri.disabled;
+    s3RegionChoice.disabled = s3Uri.disabled;
     icFetchAccount.disabled = iniS3Locked;
     icFetchAccountChoice.disabled = iniS3Locked;
     icFetchRole.disabled = iniS3Locked;
@@ -995,6 +1027,7 @@ export const createProviderListSection = (
     if (iniS3Locked) {
       s3Uri.disabled = true;
       s3Region.disabled = true;
+      s3RegionChoice.disabled = true;
     }
   };
 
@@ -2372,7 +2405,8 @@ export const createProviderListSection = (
       [nameInput, text.providerName, text.providerNameHelp],
       [kindSelect, text.providerKind, text.providerKindHelp],
       [s3Uri, text.uri, text.uriHelp],
-      [s3Region, text.s3Region, text.s3RegionHelp],
+      [s3RegionChoice, text.s3Region, text.s3RegionHelp],
+      [s3Region, text.s3RegionTyped, ""],
       [icSession, text.identityCenterSession, text.identityCenterSessionHelp],
       [icMethod, text.identityCenterMethod, text.identityCenterMethodHelp],
       [icFetchAccountChoice, text.accountChoice, ""],
