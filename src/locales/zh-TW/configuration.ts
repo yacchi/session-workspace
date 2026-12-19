@@ -190,23 +190,13 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   aiAgentCopyFailed: "無法複製請求，因此沒有代理程式在等候。",
   aiAgentPendingTitle: "AI 的提議（尚未採用）",
   aiAgentPendingNote:
-    "採用時會啟用組態檔案，並儲存設定、Provider 與指令碼，檢查方式與您自行儲存時相同。採用 Provider 時，可能會要求存取其資料來源的權限。「全部採用」會依序採用組態檔案、設定、Provider、指令碼。",
+    "採用時會啟用組態檔案並儲存指令碼，檢查方式與您自行儲存時相同。「全部採用」會先採用組態檔案，再採用指令碼。",
   aiProposalItems: {
     manualIni: "組態檔案",
-    settings: "設定",
-    providers: "Provider",
     script: "指令碼",
   },
   aiProposalDiff: (item: string) =>
     `${item}：與編輯器的差異（+ 為新增，- 為刪除）`,
-  aiPlanDiff: (item: string) =>
-    `${item}：與目前值的差異（+ 為新增，~ 為變更，- 為刪除）`,
-  aiSettingsNone: "沒有任何設定會變更。",
-  aiProvidersNone: "沒有 Provider 被新增、刪除或變更。",
-  aiProvidersEffect:
-    "重新取得 Provider 之後，實際使用的設定才會改變。採用時不會進行取得。",
-  aiPlanFailed: (code: string) => `未通過檢查：${code}`,
-  aiPlanUnavailable: "無法計算與目前值的差異。",
   aiProposalSame: "與編輯器相同。",
   aiEffectiveTitle: "實際使用的設定如何變化",
   aiEffectiveCounts: (
@@ -218,8 +208,6 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   aiEffectiveUnavailable: "無法計算此變化。",
   aiAdoptItem: {
     manualIni: "採用組態檔案",
-    settings: "採用設定",
-    providers: "採用 Provider",
     script: "採用指令碼",
   },
   aiAdoptAll: "全部採用",
@@ -233,12 +221,8 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   aiSignInButton: "登入",
   aiDelegateLabel: "讓 AI 也能採用",
   aiDelegateNote:
-    "開啟期間，AI 可以不經詢問就採用自己的提議。以下內容 AI 不會採用：需要您尚未授予之權限的 Provider、新增或刪除 Provider，以及變更 Provider 的讀取來源（種類、資料來源、S3 URL、IAM Identity Center 執行個體或端點）；這些會保持待處理，直到您採用。連線結束或中斷時會自動關閉，且不會儲存。",
+    "開啟期間，AI 可以不經詢問就採用自己的提議。連線結束或中斷時會自動關閉，且不會儲存。",
   aiAgentActed: (message: string) => `AI 已執行：${message}`,
-  aiAdoptHeld: (item: string) =>
-    `${item}需要您尚未授予的存取權限，因此已保留為待處理。請點選「採用 Provider」以繼續。`,
-  aiAdoptNeedsConfirmation: (item: string) =>
-    `${item}會新增或刪除 Provider，或變更其讀取來源，因此 AI 留給您處理。請點選「採用 Provider」進行採用。`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `AI 已重新取得 Provider（${total} 個中有 ${succeeded} 個成功）。`,
   previewRun: "不儲存先試執行",

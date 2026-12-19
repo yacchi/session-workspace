@@ -11,8 +11,6 @@ import {
   effectiveDeltaReply,
   type AgentProposal,
   type EffectiveDelta,
-  type ProvidersPlan,
-  type SettingsPlan,
 } from "./assistant-proposal";
 import type { ConfigurationInspection } from "./configuration-service";
 import type { ScriptInspectionResult } from "./script-inspection";
@@ -192,49 +190,6 @@ export const providersContext = (
       ...who,
     };
   });
-
-export const settingsReply = (plan: SettingsPlan, includeValues: boolean) => {
-  if (!plan.ok) return { ok: false as const, code: plan.code };
-  return includeValues
-    ? {
-        ok: true as const,
-        changed: plan.changed.map((change) => ({
-          field: change.field,
-          before: change.before,
-          after: change.after,
-        })),
-      }
-    : {
-        ok: true as const,
-        changed: plan.changed.map((change) => change.field),
-      };
-};
-
-export const providersReply = (plan: ProvidersPlan, includeValues: boolean) => {
-  if (!plan.ok) return { ok: false as const, code: plan.code };
-  const effect = { effectiveChangesOnFetch: true as const };
-  return includeValues
-    ? {
-        ok: true as const,
-        added: plan.added.map((entry) => ({ ...entry })),
-        removed: plan.removed.map((entry) => ({ ...entry })),
-        changed: plan.changed.map((entry) => ({
-          id: entry.id,
-          name: entry.name,
-          fields: entry.changes.map((change) => change.field),
-        })),
-        ...effect,
-      }
-    : {
-        ok: true as const,
-        added: plan.added.length,
-        removed: plan.removed.length,
-        changed: plan.changed.map((entry) => ({
-          fields: entry.changes.map((change) => change.field),
-        })),
-        ...effect,
-      };
-};
 
 const signedInContext = (
   base: IdentityCenterBase | null,
@@ -429,24 +384,14 @@ export const buildAssistantPreviewReply = (input: {
   proposal: AgentProposal;
   includeValues: boolean;
   manualIni: ConfigurationInspection | null;
-  settings: SettingsPlan | null;
-  providers: ProvidersPlan | null;
   script: ScriptPreviewResult;
   delta: EffectiveDelta | null;
 }) => ({
   kind: "preview" as const,
   ok:
     (input.manualIni === null || input.manualIni.ok) &&
-    (input.settings === null || input.settings.ok) &&
-    (input.providers === null || input.providers.ok) &&
     (input.proposal.script === undefined || input.script.ok),
   includesValues: input.includeValues,
-  ...(input.settings === null
-    ? {}
-    : { settings: settingsReply(input.settings, input.includeValues) }),
-  ...(input.providers === null
-    ? {}
-    : { providers: providersReply(input.providers, input.includeValues) }),
   ...(input.manualIni === null
     ? {}
     : {

@@ -42,8 +42,6 @@ import {
   providerCopy,
   providerEntryDisplayName,
   providerMessageFailureCode,
-  requestExactS3ObjectHostPermissions,
-  hasExactS3ObjectHostPermissions,
   sendProviderMessage,
   sendProviderMessageWithRetry,
 } from "./application/provider-ui";
@@ -107,7 +105,6 @@ import {
   type TagRuleSettings,
   type UiSettings,
 } from "./domain/ui-settings";
-import { applyTagRules } from "./domain/tag-rules";
 import {
   providerFetchEvent,
   redactAssistantEvent,
@@ -129,7 +126,6 @@ import {
   type ConfigFileFillOutcome,
 } from "./application/config-file-fill";
 import { ChromeStorageConfigFileFillRepository } from "./infrastructure/config-file-fill-repository";
-import { writeProviderListBack } from "./domain/provider-list-write-back";
 import { createSyncStack } from "./infrastructure/sync-stack";
 import { observeSyncChanges } from "./infrastructure/sync-change-watcher";
 import { StorageModeService } from "./application/storage-mode-service";
@@ -174,10 +170,6 @@ import {
 } from "./application/assistant-reply";
 import {
   diffEffectiveConfiguration,
-  planProviders,
-  planSettings,
-  providerAccessTargets,
-  providersPlanNeedsConfirmation,
   type AdoptResult,
   type AgentProposal,
   type EffectiveDelta,
@@ -585,15 +577,6 @@ const aiMessagePanel = createScriptAiMessagePanel({
     manualIni: () => iniEditor.value,
     script: () => scriptEditor.value,
   },
-  gates: {
-    providers: (text) => requestProviderAccess(text),
-  },
-  agentGates: {
-    providers: (text) => checkProviderAccess(text),
-  },
-  agentAdopters: {
-    providers: (text) => adoptProviders(text, true),
-  },
   onEvent: (event) => {
     void announce(event);
   },
@@ -615,23 +598,6 @@ const aiMessagePanel = createScriptAiMessagePanel({
       await refreshEffective();
       return result;
     },
-    settings: async (text) => {
-      const current = await uiSettings.read();
-      const plan = planSettings(text, current.settings);
-      if (!plan.ok) return { ok: false, reason: plan.code };
-      const outcome = await persistSettingsChange(
-        settingsWritePorts,
-        plan.patch,
-      );
-      settingsIniNotes.showChange(plan.patch, changeFailureOf(outcome));
-      if (outcome.kind === "refused")
-        return { ok: false, reason: "SETTINGS_INI_REFUSED" };
-      if (outcome.kind === "not-saved")
-        return { ok: false, reason: "SETTINGS_WRITE_FAILED" };
-      reflectUiSettings(outcome.settings);
-      return { ok: true };
-    },
-    providers: (text) => adoptProviders(text, false),
     script: async (source) => {
       const result = await saveScript(source);
       if (result.ok) {
@@ -1103,14 +1069,9 @@ const projectConfiguration = async (
   graph: WorkflowGraph | null,
   revision: number | null,
   manualIni?: string | null,
-  tagRuleSettings?: TagRuleSettings,
 ): Promise<EffectiveConfiguration> =>
   buildEffectiveConfiguration({
-    graph:
-      graph &&
-      (tagRuleSettings
-        ? applyTagRules(graph, tagRuleSettings)
-        : await configurationService.applyTagRules(graph)),
+    graph: graph && (await configurationService.applyTagRules(graph)),
     revision,
     contributions: await effectiveContributions(graph, manualIni),
     rejections: await rejectionDiagnostics(),
@@ -1245,13 +1206,12 @@ scriptPreviewHost.append(previewPanel.element);
 const effectiveDeltaOf = async (
   graph: WorkflowGraph,
   manualIni: string | undefined,
-  tagRuleSettings?: TagRuleSettings,
 ): Promise<EffectiveDelta | null> => {
   try {
     const active = await configurationService.getActive();
     const [before, after] = await Promise.all([
       projectConfiguration(active?.graph ?? null, active?.revision ?? null),
-      projectConfiguration(graph, null, manualIni, tagRuleSettings),
+      projectConfiguration(graph, null, manualIni),
     ]);
     return diffEffectiveConfiguration(before, after);
   } catch {
@@ -1292,14 +1252,6 @@ const evaluateProposal = async (proposal: AgentProposal) => {
     proposal.manualIni === undefined
       ? null
       : inspectConfiguration(proposal.manualIni, "strict", true);
-  const settings =
-    proposal.settings === undefined
-      ? null
-      : planSettings(proposal.settings, (await uiSettings.read()).settings);
-  const providers =
-    proposal.providers === undefined
-      ? null
-      : planProviders(proposal.providers, currentProviderEntries());
   const script =
     proposal.script ??
     (await scriptStore.read())?.source ??
@@ -1309,16 +1261,10 @@ const evaluateProposal = async (proposal: AgentProposal) => {
     scriptSourcesWith(proposal.manualIni),
   ).run(script);
   const delta = scriptResult.ok
-    ? await effectiveDeltaOf(
-        scriptResult.graph,
-        proposal.manualIni,
-        settings?.ok ? settings.next : undefined,
-      )
+    ? await effectiveDeltaOf(scriptResult.graph, proposal.manualIni)
     : null;
   return {
     manualIni,
-    settings,
-    providers,
     script: scriptResult,
     delta,
   };
@@ -1373,8 +1319,6 @@ const agentSession = createAgentSessionController({
       return aiMessagePanel.applyByAgent({
         proposal,
         delta: evaluated?.delta ?? null,
-        settings: evaluated?.settings ?? null,
-        providers: evaluated?.providers ?? null,
       });
     },
     refresh: async (providerId) => {
@@ -1615,84 +1559,6 @@ const saveProviders = async (
       true,
     );
     return null;
-  }
-};
-
-const requestProviderAccess = async (text: string): Promise<AdoptResult> => {
-  try {
-    const plan = planProviders(text, currentProviderEntries());
-    if (!plan.ok) return { ok: false, reason: plan.code };
-    const targets = providerAccessTargets(plan.providers);
-    if (targets.length === 0) return { ok: true };
-    return (await requestExactS3ObjectHostPermissions(targets))
-      ? { ok: true }
-      : { ok: false, reason: "PERMISSION_DENIED" };
-  } catch {
-    return { ok: false, reason: "PERMISSION_DENIED" };
-  }
-};
-
-const adoptProviders = async (
-  text: string,
-  requireGrantedAccess: boolean,
-): Promise<AdoptResult> => {
-  const plan = planProviders(text, currentProviderEntries());
-  if (!plan.ok) return { ok: false, reason: plan.code };
-  if (requireGrantedAccess) {
-    if (providersPlanNeedsConfirmation(plan))
-      return { ok: false, reason: "CONFIRMATION_REQUIRED" };
-    const targets = providerAccessTargets(plan.providers);
-    const granted =
-      targets.length === 0 ||
-      (await hasExactS3ObjectHostPermissions(targets).catch(() => false));
-    if (!granted) return { ok: false, reason: "PERMISSION_REQUIRED" };
-  }
-  const applied = appliedManualTextOf(await manualIniStore.read());
-  let providers = plan.providers;
-  let write: { text: string; session: string } | null = null;
-  if (applied !== null) {
-    const back = writeProviderListBack(
-      applied,
-      currentProviderEntries() ?? [],
-      plan.providers,
-    );
-    if (!back.ok) {
-      const text = copy();
-      return {
-        ok: false,
-        reason:
-          back.reason === "name-taken"
-            ? text.iniSessionNameTaken(back.sessionName)
-            : back.reason === "name-unusable"
-              ? text.iniSessionNameUnusable
-              : text.iniWriteBackRefused(back.sessionName),
-      };
-    }
-    providers = back.providers;
-    if (back.text !== null)
-      write = { text: back.text, session: back.sessions[0] ?? "" };
-  }
-  const saved = await saveProviders(providers);
-  if (saved === null) return { ok: false, reason: "PROVIDER_SAVE_REFUSED" };
-  adoptSettings(saved);
-  if (write !== null && !(await writeManualBack(write.text)))
-    providerList.setStatus(copy().iniWriteBackFailed(write.session), true);
-  return { ok: true };
-};
-
-const checkProviderAccess = async (text: string): Promise<AdoptResult> => {
-  try {
-    const plan = planProviders(text, currentProviderEntries());
-    if (!plan.ok) return { ok: false, reason: plan.code };
-    if (providersPlanNeedsConfirmation(plan))
-      return { ok: false, reason: "CONFIRMATION_REQUIRED" };
-    const targets = providerAccessTargets(plan.providers);
-    if (targets.length === 0) return { ok: true };
-    return (await hasExactS3ObjectHostPermissions(targets))
-      ? { ok: true }
-      : { ok: false, reason: "PERMISSION_REQUIRED" };
-  } catch {
-    return { ok: false, reason: "PERMISSION_REQUIRED" };
   }
 };
 

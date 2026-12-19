@@ -190,23 +190,13 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   aiAgentCopyFailed: "无法复制请求，因此没有代理在等待。",
   aiAgentPendingTitle: "AI 的提议（尚未采用）",
   aiAgentPendingNote:
-    "采用会启用配置文件，并保存设置、Provider 和脚本，所做的检查与您自己保存时相同。采用 Provider 时，可能会请求访问其数据源的权限。“全部采用”按以下顺序采用：配置文件、设置、Provider、脚本。",
+    "采用会启用配置文件并保存脚本，所做的检查与您自己保存时相同。“全部采用”先采用配置文件，再采用脚本。",
   aiProposalItems: {
     manualIni: "配置文件",
-    settings: "设置",
-    providers: "Provider",
     script: "脚本",
   },
   aiProposalDiff: (item: string) =>
     `${item}：与编辑器相比的更改（+ 新增，- 删除）`,
-  aiPlanDiff: (item: string) =>
-    `${item}：与当前值相比的更改（+ 新增，~ 更改，- 删除）`,
-  aiSettingsNone: "设置没有更改。",
-  aiProvidersNone: "没有新增、删除或更改的 Provider。",
-  aiProvidersEffect:
-    "重新获取 Provider 之后，生效配置才会改变。采用时不会获取。",
-  aiPlanFailed: (code: string) => `未通过检查：${code}`,
-  aiPlanUnavailable: "无法确定与当前值相比的更改。",
   aiProposalSame: "与编辑器中的内容相同。",
   aiEffectiveTitle: "生效配置的更改",
   aiEffectiveCounts: (
@@ -218,8 +208,6 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   aiEffectiveUnavailable: "无法确定这些更改。",
   aiAdoptItem: {
     manualIni: "采用配置文件",
-    settings: "采用设置",
-    providers: "采用 Provider",
     script: "采用脚本",
   },
   aiAdoptAll: "全部采用",
@@ -233,12 +221,8 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   aiSignInButton: "登录",
   aiDelegateLabel: "允许 AI 采用",
   aiDelegateNote:
-    "开启期间，AI 可以不经询问就采用自己的提议。以下内容 AI 不会采用：需要您尚未授予的权限的 Provider、新增或删除 Provider，以及更改 Provider 的读取来源（类型、数据源、S3 URL、IAM Identity Center 实例或端点）；这些内容会保持待定，直到您采用。连接结束或断开时此选项会关闭，且不会保存。",
+    "开启期间，AI 可以不经询问就采用自己的提议。连接结束或断开时此选项会关闭，且不会保存。",
   aiAgentActed: (message: string) => `AI 已执行：${message}`,
-  aiAdoptHeld: (item: string) =>
-    `${item}需要您尚未授予的访问权限，因此保持待定。请点击“采用 Provider”继续。`,
-  aiAdoptNeedsConfirmation: (item: string) =>
-    `${item}会新增或删除 Provider，或更改其读取来源，因此 AI 留给您处理。请点击“采用 Provider”进行采用。`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `AI 已重新获取 Provider（${total} 个中有 ${succeeded} 个成功）。`,
   previewRun: "试运行（不保存）",

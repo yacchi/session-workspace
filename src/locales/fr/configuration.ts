@@ -207,24 +207,13 @@ export const configurationCopyFr: ConfigurationCopy = {
     "La demande n'a pas pu être copiée ; aucun agent n'est en attente.",
   aiAgentPendingTitle: "Proposition de l'IA (pas encore adoptée)",
   aiAgentPendingNote:
-    "L'adoption active le fichier de configuration et enregistre les paramètres, les Providers et le script, avec les mêmes vérifications que lorsque vous les enregistrez vous-même. Adopter des Providers peut demander l'autorisation d'accéder à leurs sources. « Tout adopter » les adopte dans cet ordre : fichier de configuration, paramètres, Providers, script.",
+    "L'adoption active le fichier de configuration et enregistre le script, avec les mêmes vérifications que lorsque vous les enregistrez vous-même. « Tout adopter » adopte d'abord le fichier de configuration, puis le script.",
   aiProposalItems: {
     manualIni: "Fichier de configuration",
-    settings: "Paramètres",
-    providers: "Providers",
     script: "Script",
   },
   aiProposalDiff: (item: string) =>
     `${item} : modifications par rapport à l'éditeur (+ ajouté, - supprimé)`,
-  aiPlanDiff: (item: string) =>
-    `${item} : modifications par rapport aux valeurs actuelles (+ ajouté, ~ modifié, - supprimé)`,
-  aiSettingsNone: "Aucun paramètre ne change.",
-  aiProvidersNone: "Aucun Provider n'est ajouté, supprimé ou modifié.",
-  aiProvidersEffect:
-    "La configuration effective ne change qu'une fois les Providers récupérés à nouveau. L'adoption ne les récupère pas.",
-  aiPlanFailed: (code: string) => `Échec des vérifications : ${code}`,
-  aiPlanUnavailable:
-    "Impossible de calculer les modifications par rapport aux valeurs actuelles.",
   aiProposalSame: "Identique à l'éditeur.",
   aiEffectiveTitle: "Modifications de la configuration effective",
   aiEffectiveCounts: (
@@ -236,8 +225,6 @@ export const configurationCopyFr: ConfigurationCopy = {
   aiEffectiveUnavailable: "Impossible de calculer les modifications.",
   aiAdoptItem: {
     manualIni: "Adopter le fichier de configuration",
-    settings: "Adopter les paramètres",
-    providers: "Adopter les Providers",
     script: "Adopter le script",
   },
   aiAdoptAll: "Tout adopter",
@@ -253,12 +240,8 @@ export const configurationCopyFr: ConfigurationCopy = {
   aiSignInButton: "Se connecter",
   aiDelegateLabel: "Laisser l'IA adopter",
   aiDelegateNote:
-    "Tant que cette option est activée, l'IA peut adopter ses propositions sans vous le demander. Elle n'adopte pas un Provider qui exige une autorisation que vous n'avez pas accordée, l'ajout ou la suppression d'un Provider, ni un changement de l'endroit où un Provider lit (son type, ses sources, l'URL S3, l'instance IAM Identity Center ou le point de terminaison) ; ces éléments restent en attente jusqu'à ce que vous les adoptiez. Cette option se désactive quand la connexion se termine ou se coupe, et n'est pas enregistrée.",
+    "Tant que cette option est activée, l'IA peut adopter ses propositions sans vous le demander. Cette option se désactive quand la connexion se termine ou se coupe, et n'est pas enregistrée.",
   aiAgentActed: (message: string) => `Fait par l'IA : ${message}`,
-  aiAdoptHeld: (item: string) =>
-    `${item} nécessite un accès que vous n'avez pas encore accordé ; il reste donc en attente. Cliquez sur « Adopter les Providers » pour continuer.`,
-  aiAdoptNeedsConfirmation: (item: string) =>
-    `${item} ajoute ou supprime un Provider, ou change l'endroit où il lit ; l'IA vous l'a donc laissé. Cliquez sur « Adopter les Providers » pour l'adopter.`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `L'IA a récupéré les Providers à nouveau (réussis : ${succeeded} sur ${total}).`,
   previewRun: "Essayer sans enregistrer",

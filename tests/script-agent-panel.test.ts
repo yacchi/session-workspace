@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createScriptAiMessagePanel } from "../src/application/script-ai-message-panel";
 import type { AssistantEvent } from "../src/application/assistant-event";
 import type { AgentSessionState } from "../src/application/script-agent-session";
-import { providerCopy } from "../src/application/provider-ui";
 import {
   FakeElement,
   installFakeDocument,
@@ -46,14 +45,6 @@ describe("The agent controls in the AI message panel", () => {
         manualIni: async (text) => {
           adopted.push(["manualIni", text]);
           return refuse === null ? { ok: true } : { ok: false, reason: refuse };
-        },
-        settings: async (text) => {
-          adopted.push(["settings", text]);
-          return { ok: true };
-        },
-        providers: async (text) => {
-          adopted.push(["providers", text]);
-          return { ok: true };
         },
         script: async (text) => {
           adopted.push(["script", text]);
@@ -434,126 +425,11 @@ describe("The agent controls in the AI message panel", () => {
     expect(find("assistant-target").textContent).toBe("Request about: Script");
   });
 
-  it("shows the settings as changed fields and the providers as added, removed and changed lines", () => {
-    const { find, panel } = make();
-
-    panel.showProposal({
-      proposal: { settings: "{}", providers: "[]" },
-      delta: null,
-      settings: {
-        ok: true,
-        patch: { renewBeforeMinutes: 5 },
-        next: {} as never,
-        changed: [{ field: "renewBeforeMinutes", before: 10, after: 5 }],
-      },
-      providers: {
-        ok: true,
-        providers: [],
-        added: [{ id: "s3-new00001", name: "New" }],
-        removed: [{ id: "s3-old00001", name: "Old" }],
-        changed: [
-          {
-            id: "s3-cur00001",
-            name: "Cur",
-            changes: [{ field: "enabled", before: false, after: true }],
-          },
-        ],
-      },
-    });
-
-    expect(find("assistant-pending-settings").hidden).toBe(false);
-    expect(find("assistant-diff-settings").textContent).toBe(
-      "~ renewBeforeMinutes: 10 → 5",
-    );
-    expect(find("assistant-diff-providers").textContent).toBe(
-      "+ New (s3-new00001)\n- Old (s3-old00001)\n~ Cur (s3-cur00001)\n    enabled: false → true\nThe effective configuration changes only after the providers are fetched again. Adopting does not fetch them.",
-    );
-    expect(find("assistant-pending-manual-ini").hidden).toBe(true);
-  });
-
-  it("says why a settings or providers proposal cannot be shown", () => {
-    const { find, panel } = make();
-
-    panel.showProposal({
-      proposal: { settings: "{}", providers: "[]" },
-      delta: null,
-      settings: { ok: false, code: "SETTINGS_INVALID" },
-      providers: { ok: false, code: "PROVIDERS_UNAVAILABLE" },
-    });
-
-    expect(find("assistant-diff-settings").textContent).toBe(
-      "Failed the checks: SETTINGS_INVALID",
-    );
-    expect(find("assistant-diff-providers").textContent).toBe(
-      "Failed the checks: PROVIDERS_UNAVAILABLE",
-    );
-  });
-
-  it("asks the access gate before the providers are adopted, and keeps them pending when it refuses", async () => {
-    const { find, panel, adopted } = make({
-      gates: {
-        providers: async () => ({ ok: false, reason: "PERMISSION_DENIED" }),
-      },
-    });
-    panel.showProposal({
-      proposal: { providers: "[]", settings: "{}" },
-      delta: null,
-      settings: { ok: true, patch: {}, next: {} as never, changed: [] },
-      providers: {
-        ok: true,
-        providers: [],
-        added: [],
-        removed: [],
-        changed: [],
-      },
-    });
-
-    find("assistant-adopt-providers").dispatch("click");
-    await flush();
-
-    expect(adopted).toEqual([]);
-    expect(find("assistant-pending-providers").hidden).toBe(false);
-    expect(find("assistant-adopt-status").textContent).toBe(
-      "Providers was not adopted: PERMISSION_DENIED",
-    );
-  });
-
-  it("adopts the providers through the gate when it is granted", async () => {
-    const granted: string[] = [];
-    const { find, panel, adopted } = make({
-      gates: {
-        providers: async (text) => {
-          granted.push(text);
-          return { ok: true };
-        },
-      },
-    });
-    panel.showProposal({
-      proposal: { providers: "[]" },
-      delta: null,
-      providers: {
-        ok: true,
-        providers: [],
-        added: [],
-        removed: [],
-        changed: [],
-      },
-    });
-
-    find("assistant-adopt-providers").dispatch("click");
-    await flush();
-
-    expect(granted).toEqual(["[]"]);
-    expect(adopted).toEqual([["providers", "[]"]]);
-    expect(find("assistant-pending").hidden).toBe(true);
-  });
-
   describe("events and adoption by the agent", () => {
     const eventsOf = () => {
       const events: AssistantEvent[] = [];
       return { events, onEvent: (event: AssistantEvent) => events.push(event) };
     };
-    const granted = async () => ({ ok: true }) as const;
 
     it("emits one adoption event per item when the user adopts, with the reason of a failure", async () => {
       const { events, onEvent } = eventsOf();
@@ -627,7 +503,7 @@ describe("The agent controls in the AI message panel", () => {
       });
 
       expect(events).toEqual([]);
-      panel.showProposal({ proposal: { settings: "{}" }, delta: null });
+      panel.showProposal(script("const b = 1;\n"));
 
       expect(events).toEqual([
         { type: "discarded", items: ["manualIni", "script"] },
@@ -665,79 +541,11 @@ describe("The agent controls in the AI message panel", () => {
         delta: null,
       });
 
-      await panel.applyByAgent({ proposal: { settings: "{}" }, delta: null });
+      await panel.applyByAgent(script("const b = 1;\n"));
 
       expect(events).toEqual([
         { type: "discarded", items: ["manualIni"] },
-        { type: "adoption", item: "settings", status: "adopted", source: "ai" },
-      ]);
-    });
-
-    it("holds an item the gate says needs confirmation: not failed, kept pending, and announced", async () => {
-      const { events, onEvent } = eventsOf();
-      const { find, panel, adopted } = make({
-        onEvent,
-        agentGates: {
-          providers: async () => ({
-            ok: false,
-            reason: "CONFIRMATION_REQUIRED",
-          }),
-        },
-      });
-      find("assistant-delegate").checked = true;
-
-      const reply = await panel.applyByAgent({
-        proposal: { providers: "[]", settings: "{}" },
-        delta: null,
-      });
-
-      const copy = providerCopy("en");
-      expect(adopted).toEqual([["settings", "{}"]]);
-      expect(reply).toEqual({
-        kind: "apply",
-        ok: true,
-        outcomes: {
-          settings: { status: "adopted" },
-          providers: { status: "needs-confirmation" },
-        },
-        pending: ["providers"],
-      });
-      expect(events).toEqual([
-        { type: "adoption", item: "settings", status: "adopted", source: "ai" },
-        { type: "confirmation-needed", item: "providers" },
-      ]);
-      expect(find("assistant-adopt-status").textContent).toContain(
-        copy.aiAdoptNeedsConfirmation(copy.aiProposalItems.providers),
-      );
-      expect(find("assistant-pending-providers").hidden).toBe(false);
-    });
-
-    it("holds an item the adopter says needs confirmation, instead of reporting a failure", async () => {
-      const { events, onEvent } = eventsOf();
-      const { find, panel } = make({
-        onEvent,
-        agentAdopters: {
-          providers: async () => ({
-            ok: false,
-            reason: "CONFIRMATION_REQUIRED",
-          }),
-        },
-      });
-      find("assistant-delegate").checked = true;
-
-      const reply = await panel.applyByAgent({
-        proposal: { providers: "[]" },
-        delta: null,
-      });
-
-      expect(reply).toEqual({
-        kind: "apply",
-        ok: true,
-        outcomes: { providers: { status: "needs-confirmation" } },
-        pending: ["providers"],
-      });
-      expect(events).toEqual([
-        { type: "confirmation-needed", item: "providers" },
+        { type: "adoption", item: "script", status: "adopted", source: "ai" },
       ]);
     });
 
@@ -765,19 +573,19 @@ describe("The agent controls in the AI message panel", () => {
       find("assistant-delegate").checked = true;
 
       const reply = await panel.applyByAgent({
-        proposal: { settings: "{}", script: "const a = 9;\n" },
+        proposal: { manualIni: "[profile m]\n", script: "const a = 9;\n" },
         delta: null,
       });
 
       expect(adopted).toEqual([
-        ["settings", "{}"],
+        ["manualIni", "[profile m]\n"],
         ["script", "const a = 9;\n"],
       ]);
       expect(reply).toEqual({
         kind: "apply",
         ok: true,
         outcomes: {
-          settings: { status: "adopted" },
+          manualIni: { status: "adopted" },
           script: { status: "adopted" },
         },
         pending: [],
@@ -787,7 +595,7 @@ describe("The agent controls in the AI message panel", () => {
           "adoption",
           {
             type: "adoption",
-            item: "settings",
+            item: "manualIni",
             status: "adopted",
             source: "ai",
           },
@@ -824,87 +632,6 @@ describe("The agent controls in the AI message panel", () => {
           script: { status: "skipped" },
         },
         pending: ["manualIni", "script"],
-      });
-    });
-
-    it("does not adopt a provider item that lacks a granted permission, keeps it pending and says so in an event", async () => {
-      const { events, onEvent } = eventsOf();
-      const requested: string[] = [];
-      const { find, panel, adopted } = make({
-        onEvent,
-        gates: {
-          providers: async (text) => {
-            requested.push(text);
-            return { ok: true };
-          },
-        },
-        agentGates: {
-          providers: async () => ({ ok: false, reason: "PERMISSION_REQUIRED" }),
-        },
-      });
-      find("assistant-delegate").checked = true;
-
-      const reply = await panel.applyByAgent({
-        proposal: { providers: "[]", settings: "{}" },
-        delta: null,
-      });
-
-      expect(adopted).toEqual([["settings", "{}"]]);
-      expect(requested).toEqual([]);
-      expect(reply).toEqual({
-        kind: "apply",
-        ok: true,
-        outcomes: {
-          settings: { status: "adopted" },
-          providers: { status: "needs-permission" },
-        },
-        pending: ["providers"],
-      });
-      expect(events).toContainEqual({
-        type: "permission-needed",
-        item: "providers",
-      });
-      expect(find("assistant-pending-providers").hidden).toBe(false);
-    });
-
-    it("adopts a provider item whose permission is already granted, without asking for it", async () => {
-      const { find, panel, adopted } = make({
-        agentGates: { providers: granted },
-        gates: {
-          providers: async () => {
-            throw new Error("must not request");
-          },
-        },
-      });
-      find("assistant-delegate").checked = true;
-
-      const reply = await panel.applyByAgent({
-        proposal: { providers: "[]" },
-        delta: null,
-      });
-
-      expect(adopted).toEqual([["providers", "[]"]]);
-      expect(reply).toMatchObject({
-        ok: true,
-        outcomes: { providers: { status: "adopted" } },
-      });
-    });
-
-    it("lets a provider plan failure through to the adopter instead of holding it", async () => {
-      const { find, panel } = make({
-        agentGates: {
-          providers: async () => ({ ok: false, reason: "PROVIDERS_INVALID" }),
-        },
-      });
-      find("assistant-delegate").checked = true;
-
-      const reply = await panel.applyByAgent({
-        proposal: { providers: "[]" },
-        delta: null,
-      });
-
-      expect(reply).toMatchObject({
-        outcomes: { providers: { status: "adopted" } },
       });
     });
 
@@ -961,7 +688,7 @@ describe("The agent controls in the AI message panel", () => {
     });
   });
 
-  describe("delegation, redaction and the adoption-time permission check", () => {
+  describe("delegation and redaction", () => {
     it("unchecks the toggle when delegation is revoked after a lost connection", () => {
       const { find, panel } = make();
       find("assistant-delegate").checked = true;
@@ -1011,51 +738,6 @@ describe("The agent controls in the AI message panel", () => {
         },
       });
     });
-
-    it("uses the agent's own providers adopter and holds the item when it reports a missing permission", async () => {
-      const { events, onEvent } = (() => {
-        const list: AssistantEvent[] = [];
-        return { events: list, onEvent: (e: AssistantEvent) => list.push(e) };
-      })();
-      const { find, panel, adopted } = make({
-        onEvent,
-        agentAdopters: {
-          providers: async () => ({ ok: false, reason: "PERMISSION_REQUIRED" }),
-        },
-      });
-      find("assistant-delegate").checked = true;
-
-      const reply = await panel.applyByAgent({
-        proposal: { providers: "[]" },
-        delta: null,
-      });
-
-      expect(adopted).toEqual([]);
-      expect(reply).toEqual({
-        kind: "apply",
-        ok: true,
-        outcomes: { providers: { status: "needs-permission" } },
-        pending: ["providers"],
-      });
-      expect(events).toEqual([
-        { type: "permission-needed", item: "providers" },
-      ]);
-      expect(find("assistant-pending-providers").hidden).toBe(false);
-    });
-
-    it("keeps the user's providers adopter for a click on the page", async () => {
-      const { find, panel, adopted } = make({
-        agentAdopters: {
-          providers: async () => ({ ok: false, reason: "PERMISSION_REQUIRED" }),
-        },
-      });
-      panel.showProposal({ proposal: { providers: "[]" }, delta: null });
-
-      find("assistant-adopt-providers").dispatch("click");
-      await flush();
-
-      expect(adopted).toEqual([["providers", "[]"]]);
-    });
   });
 });
 
@@ -1071,8 +753,6 @@ describe("The proposal-change signal of the AI message panel", () => {
       writeText: async () => undefined,
       adopters: {
         manualIni: async () => ({ ok: true }),
-        settings: async () => ({ ok: true }),
-        providers: async () => ({ ok: true }),
         script: async () => ({ ok: true }),
       },
       onProposalChange: (change) => {

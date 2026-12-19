@@ -37,42 +37,9 @@ describe("Where the options page announces user operations to the AI", () => {
     expect(options).toContain("aiMessagePanel.applyByAgent(");
   });
 
-  it("checks, and does not request, the host permission when the AI adopts providers", () => {
-    expect(options).toContain("agentGates: {");
-    expect(options).toContain("hasExactS3ObjectHostPermissions(targets)");
-  });
-
-  it("asks the user to confirm provider changes the AI adopts, before checking the permission", () => {
-    const bodyOf = (declaration: string): string => {
-      const start = options.indexOf(declaration);
-      expect(start).toBeGreaterThanOrEqual(0);
-      return options.slice(start, options.indexOf("\n};\n", start));
-    };
-    const check = bodyOf("const checkProviderAccess = async");
-    expect(check).toContain("providersPlanNeedsConfirmation(plan)");
-    expect(check.indexOf("providersPlanNeedsConfirmation(plan)")).toBeLessThan(
-      check.indexOf("hasExactS3ObjectHostPermissions(targets)"),
-    );
-    const adopt = bodyOf("const adoptProviders = async");
-    const gate = adopt.indexOf("if (requireGrantedAccess) {");
-    expect(gate).toBeGreaterThanOrEqual(0);
-    expect(
-      adopt.indexOf("providersPlanNeedsConfirmation(plan)"),
-    ).toBeGreaterThan(gate);
-    expect(adopt.indexOf("providersPlanNeedsConfirmation(plan)")).toBeLessThan(
-      adopt.indexOf("hasExactS3ObjectHostPermissions(targets)"),
-    );
-    expect(bodyOf("const requestProviderAccess = async")).not.toContain(
-      "providersPlanNeedsConfirmation",
-    );
-  });
-
-  it("revokes the delegation when the connection is lost and checks the permission against the plan being saved", () => {
+  it("revokes the delegation when the connection is lost", () => {
     expect(options).toContain(
       "onConnectionLost: () => aiMessagePanel.revokeDelegation()",
     );
-    expect(options).toContain("agentAdopters: {");
-    expect(options).toContain("adoptProviders(text, true)");
-    expect(options).toContain("providerAccessTargets(plan.providers)");
   });
 });

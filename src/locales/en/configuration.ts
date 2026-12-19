@@ -194,23 +194,13 @@ export const configurationCopyEn = {
   aiAgentCopyFailed: "Could not copy the request, so no agent is waiting.",
   aiAgentPendingTitle: "A proposal from the AI (not adopted yet)",
   aiAgentPendingNote:
-    'Adopting activates the config file and saves the settings, providers and script, with the same checks as saving them yourself. Adopting providers may ask for permission to access their sources. "Adopt all" adopts them in this order: config file, settings, providers, script.',
+    'Adopting activates the config file and saves the script, with the same checks as saving them yourself. "Adopt all" adopts the config file first, then the script.',
   aiProposalItems: {
     manualIni: "Config file",
-    settings: "Settings",
-    providers: "Providers",
     script: "Script",
   },
   aiProposalDiff: (item: string) =>
     `${item}: changes from the editor (+ added, - removed)`,
-  aiPlanDiff: (item: string) =>
-    `${item}: changes from the current values (+ added, ~ changed, - removed)`,
-  aiSettingsNone: "No settings change.",
-  aiProvidersNone: "No providers are added, removed or changed.",
-  aiProvidersEffect:
-    "The effective configuration changes only after the providers are fetched again. Adopting does not fetch them.",
-  aiPlanFailed: (code: string) => `Failed the checks: ${code}`,
-  aiPlanUnavailable: "Could not work out the changes from the current values.",
   aiProposalSame: "Same as the editor.",
   aiEffectiveTitle: "Changes to the effective configuration",
   aiEffectiveCounts: (
@@ -222,8 +212,6 @@ export const configurationCopyEn = {
   aiEffectiveUnavailable: "Could not work out the changes.",
   aiAdoptItem: {
     manualIni: "Adopt the config file",
-    settings: "Adopt the settings",
-    providers: "Adopt the providers",
     script: "Adopt the script",
   },
   aiAdoptAll: "Adopt all",
@@ -239,12 +227,8 @@ export const configurationCopyEn = {
   aiSignInButton: "Sign in",
   aiDelegateLabel: "Let the AI adopt",
   aiDelegateNote:
-    "While this is on, the AI can adopt its proposals without asking you. It does not adopt a provider that needs a permission you have not granted, adding or deleting a provider, or a change to where a provider reads from (its kind, sources, S3 URL, IAM Identity Center instance or endpoint); those stay pending until you adopt them. This turns off when the connection ends or drops, and is not saved.",
+    "While this is on, the AI can adopt its proposals without asking you. This turns off when the connection ends or drops, and is not saved.",
   aiAgentActed: (message: string) => `Done by the AI: ${message}`,
-  aiAdoptHeld: (item: string) =>
-    `${item} needs access you have not granted yet, so it is pending. Press "Adopt the providers" to continue.`,
-  aiAdoptNeedsConfirmation: (item: string) =>
-    `${item} adds or deletes a provider, or changes where one reads from, so the AI left it for you. Press "Adopt the providers" to adopt it.`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `The AI fetched the providers again (${succeeded} of ${total} succeeded).`,
   previewRun: "Try without saving",

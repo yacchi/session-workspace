@@ -3,6 +3,8 @@ import type { ProviderAuthSummary } from "../shared/provider-integration-message
 
 export type AssistantEventSource = "user" | "ai";
 
+type SavedItem = ProposalItem | "settings" | "providers";
+
 export type AssistantEvent =
   | {
       type: "adoption";
@@ -21,9 +23,7 @@ export type AssistantEvent =
       expectations?: { failures: number; reasons?: string[] };
       source: AssistantEventSource;
     }
-  | { type: "saved"; item: ProposalItem }
-  | { type: "permission-needed"; item: ProposalItem }
-  | { type: "confirmation-needed"; item: ProposalItem }
+  | { type: "saved"; item: SavedItem }
   | {
       type: "sign-in";
       providerId: string;

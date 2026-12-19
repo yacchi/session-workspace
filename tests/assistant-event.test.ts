@@ -68,8 +68,8 @@ describe("Redacting an event for the AI", () => {
 
   it("leaves events that carry only names, ids, codes and counts untouched", () => {
     const events: AssistantEvent[] = [
-      { type: "adoption", item: "settings", status: "adopted", source: "ai" },
-      { type: "discarded", items: ["providers"] },
+      { type: "adoption", item: "script", status: "adopted", source: "ai" },
+      { type: "discarded", items: ["manualIni"] },
       {
         type: "provider-fetch",
         providerId: "provider-1",
@@ -78,7 +78,7 @@ describe("Redacting an event for the AI", () => {
         source: "user",
       },
       { type: "saved", item: "script" },
-      { type: "permission-needed", item: "providers" },
+      { type: "saved", item: "settings" },
     ];
 
     for (const event of events)

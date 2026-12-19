@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  diffEffectiveConfiguration,
-  planProviders,
-  planSettings,
-  type ProvidersPlan,
-} from "../src/application/assistant-proposal";
+import { diffEffectiveConfiguration } from "../src/application/assistant-proposal";
 import {
   buildAgentContextReply,
   buildAssistantPreviewReply,
@@ -127,8 +122,6 @@ const previewReplies = (includeValues: boolean) => {
     proposal: { manualIni: MANUAL_INI, script: "const pipeline = [];" },
     includeValues,
     manualIni: failedInspection,
-    settings: null,
-    providers: null,
     script: {
       ok: true,
       rawIni: AFTER_INI,
@@ -141,8 +134,6 @@ const previewReplies = (includeValues: boolean) => {
     proposal: { script: "const pipeline = [];" },
     includeValues,
     manualIni: null,
-    settings: null,
-    providers: null,
     script: {
       ok: false,
       code: "SCRIPT_RESULT_INVALID",
@@ -321,92 +312,7 @@ describe("What the agent is told with the values included", () => {
   });
 });
 
-const settingsPlan = () =>
-  planSettings(
-    JSON.stringify({ renewBeforeMinutes: 5, theme: "dark" }),
-    DEFAULT_UI_SETTINGS,
-  );
-
-const changedProviders: ProvidersPlan = {
-  ok: true,
-  providers: [{ ...PROVIDER, key: "sentinel~changed-key" }],
-  added: [],
-  removed: [],
-  changed: [
-    {
-      id: PROVIDER.id,
-      name: PROVIDER.name,
-      changes: [
-        { field: "key", before: PROVIDER.key, after: "sentinel~changed-key" },
-      ],
-    },
-  ],
-};
-
-const previewWith = (includeValues: boolean, providers: ProvidersPlan) =>
-  buildAssistantPreviewReply({
-    proposal: { settings: "{}", providers: "[]" },
-    includeValues,
-    manualIni: null,
-    settings: settingsPlan(),
-    providers,
-    script: {
-      ok: false,
-      code: "SCRIPT_RESULT_INVALID",
-      detail: S.detail,
-    },
-    delta: null,
-  });
-
-describe("What the agent is told about the settings and the providers", () => {
-  it("names only the changed fields and the counts of providers with the values left out", () => {
-    const reply = previewWith(false, changedProviders);
-    const text = JSON.stringify(reply);
-
-    expect(reply.settings).toEqual({
-      ok: true,
-      changed: ["renewBeforeMinutes", "theme"],
-    });
-    expect(reply.providers).toEqual({
-      ok: true,
-      added: 0,
-      removed: 0,
-      changed: [{ fields: ["key"] }],
-      effectiveChangesOnFetch: true,
-    });
-    for (const sentinel of sentinels) expect(text).not.toContain(sentinel);
-    expect(text).not.toContain("dark");
-  });
-
-  it("names the changed providers and the settings with their values when the values are included", () => {
-    const reply = previewWith(true, changedProviders);
-
-    expect(reply.settings).toEqual({
-      ok: true,
-      changed: [
-        { field: "renewBeforeMinutes", before: 10, after: 5 },
-        { field: "theme", before: "system", after: "dark" },
-      ],
-    });
-    expect(reply.providers).toEqual({
-      ok: true,
-      added: [],
-      removed: [],
-      changed: [{ id: "s3-sample1", name: S.providerName, fields: ["key"] }],
-      effectiveChangesOnFetch: true,
-    });
-  });
-
-  it("gives only the code when a provider plan cannot be made", () => {
-    const reply = previewWith(true, planProviders("[]", null));
-
-    expect(reply.ok).toBe(false);
-    expect(reply.providers).toEqual({
-      ok: false,
-      code: "PROVIDERS_UNAVAILABLE",
-    });
-  });
-
+describe("What the agent is told about the providers", () => {
   it("carries the providers without names, buckets, keys or accounts in the context when the values are off", () => {
     const reply = contextReply(false);
     const text = JSON.stringify(reply.providers);

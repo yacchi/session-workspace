@@ -205,25 +205,13 @@ export const configurationCopyDe: ConfigurationCopy = {
     "Die Anfrage konnte nicht kopiert werden, daher wartet kein Agent.",
   aiAgentPendingTitle: "Vorschlag der KI (noch nicht übernommen)",
   aiAgentPendingNote:
-    "Beim Übernehmen wird die Konfigurationsdatei aktiviert, und Einstellungen, Provider und Skript werden gespeichert, mit denselben Prüfungen wie beim eigenen Speichern. Beim Übernehmen von Providern kann nach der Erlaubnis gefragt werden, auf ihre Quellen zuzugreifen. „Alle übernehmen“ übernimmt in dieser Reihenfolge: Konfigurationsdatei, Einstellungen, Provider, Skript.",
+    "Beim Übernehmen wird die Konfigurationsdatei aktiviert und das Skript gespeichert, mit denselben Prüfungen wie beim eigenen Speichern. „Alle übernehmen“ übernimmt zuerst die Konfigurationsdatei, dann das Skript.",
   aiProposalItems: {
     manualIni: "Konfigurationsdatei",
-    settings: "Einstellungen",
-    providers: "Provider",
     script: "Skript",
   },
   aiProposalDiff: (item: string) =>
     `${item}: Änderungen gegenüber dem Editor (+ hinzugefügt, - entfernt)`,
-  aiPlanDiff: (item: string) =>
-    `${item}: Änderungen gegenüber den aktuellen Werten (+ hinzugefügt, ~ geändert, - entfernt)`,
-  aiSettingsNone: "Keine Änderung an den Einstellungen.",
-  aiProvidersNone:
-    "Es werden keine Provider hinzugefügt, entfernt oder geändert.",
-  aiProvidersEffect:
-    "Die wirksame Konfiguration ändert sich erst, wenn die Provider erneut abgerufen werden. Beim Übernehmen werden sie nicht abgerufen.",
-  aiPlanFailed: (code: string) => `Prüfungen nicht bestanden: ${code}`,
-  aiPlanUnavailable:
-    "Die Änderungen gegenüber den aktuellen Werten konnten nicht ermittelt werden.",
   aiProposalSame: "Entspricht dem Editor.",
   aiEffectiveTitle: "Änderungen an der wirksamen Konfiguration",
   aiEffectiveCounts: (
@@ -236,8 +224,6 @@ export const configurationCopyDe: ConfigurationCopy = {
   aiEffectiveUnavailable: "Die Änderungen konnten nicht ermittelt werden.",
   aiAdoptItem: {
     manualIni: "Konfigurationsdatei übernehmen",
-    settings: "Einstellungen übernehmen",
-    providers: "Provider übernehmen",
     script: "Skript übernehmen",
   },
   aiAdoptAll: "Alle übernehmen",
@@ -253,12 +239,8 @@ export const configurationCopyDe: ConfigurationCopy = {
   aiSignInButton: "Anmelden",
   aiDelegateLabel: "KI übernehmen lassen",
   aiDelegateNote:
-    "Solange dies eingeschaltet ist, kann die KI ihre Vorschläge übernehmen, ohne Sie zu fragen. Nicht selbst übernommen werden: ein Provider, der eine Erlaubnis braucht, die Sie nicht erteilt haben, das Hinzufügen oder Löschen eines Providers und eine Änderung daran, woher ein Provider liest (Typ, Quellen, S3-URL, IAM-Identity-Center-Instanz oder Endpunkt). Diese bleiben ausstehend, bis Sie sie übernehmen. Die Option schaltet sich aus, wenn die Verbindung endet oder abbricht, und wird nicht gespeichert.",
+    "Solange dies eingeschaltet ist, kann die KI ihre Vorschläge übernehmen, ohne Sie zu fragen. Die Option schaltet sich aus, wenn die Verbindung endet oder abbricht, und wird nicht gespeichert.",
   aiAgentActed: (message: string) => `Von der KI erledigt: ${message}`,
-  aiAdoptHeld: (item: string) =>
-    `${item} braucht einen Zugriff, den Sie noch nicht erteilt haben, und ist deshalb ausstehend. Klicken Sie auf „Provider übernehmen“, um fortzufahren.`,
-  aiAdoptNeedsConfirmation: (item: string) =>
-    `${item} fügt einen Provider hinzu, löscht einen oder ändert, woher einer liest, deshalb hat die KI es Ihnen überlassen. Klicken Sie auf „Provider übernehmen“, um es zu übernehmen.`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `Die KI hat die Provider erneut abgerufen (${succeeded} von ${total} erfolgreich).`,
   previewRun: "Ohne Speichern testen",

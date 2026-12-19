@@ -205,24 +205,13 @@ export const configurationCopyEs: ConfigurationCopy = {
     "No se pudo copiar la solicitud, así que ningún agente está esperando.",
   aiAgentPendingTitle: "Propuesta de la IA (todavía no adoptada)",
   aiAgentPendingNote:
-    "Al adoptar se activa el archivo de configuración y se guardan los ajustes, los Providers y el script, con las mismas comprobaciones que cuando los guardas tú. Al adoptar Providers puede pedirse permiso para acceder a sus Sources. «Adoptar todo» los adopta en este orden: archivo de configuración, ajustes, Providers, script.",
+    "Al adoptar se activa el archivo de configuración y se guarda el script, con las mismas comprobaciones que cuando los guardas tú. «Adoptar todo» adopta primero el archivo de configuración y después el script.",
   aiProposalItems: {
     manualIni: "Archivo de configuración",
-    settings: "Ajustes",
-    providers: "Providers",
     script: "Script",
   },
   aiProposalDiff: (item: string) =>
     `${item}: cambios respecto al editor (+ añadido, - eliminado)`,
-  aiPlanDiff: (item: string) =>
-    `${item}: cambios respecto a los valores actuales (+ añadido, ~ cambiado, - eliminado)`,
-  aiSettingsNone: "No cambia ningún ajuste.",
-  aiProvidersNone: "No se añade, elimina ni cambia ningún Provider.",
-  aiProvidersEffect:
-    "La configuración efectiva solo cambia cuando se vuelven a obtener los Providers. Adoptar no los obtiene.",
-  aiPlanFailed: (code: string) => `No pasó las comprobaciones: ${code}`,
-  aiPlanUnavailable:
-    "No se pudieron calcular los cambios respecto a los valores actuales.",
   aiProposalSame: "Igual que el editor.",
   aiEffectiveTitle: "Cambios en la configuración efectiva",
   aiEffectiveCounts: (
@@ -234,8 +223,6 @@ export const configurationCopyEs: ConfigurationCopy = {
   aiEffectiveUnavailable: "No se pudieron calcular los cambios.",
   aiAdoptItem: {
     manualIni: "Adoptar el archivo de configuración",
-    settings: "Adoptar los ajustes",
-    providers: "Adoptar los Providers",
     script: "Adoptar el script",
   },
   aiAdoptAll: "Adoptar todo",
@@ -251,12 +238,8 @@ export const configurationCopyEs: ConfigurationCopy = {
   aiSignInButton: "Iniciar sesión",
   aiDelegateLabel: "Dejar que la IA adopte",
   aiDelegateNote:
-    "Mientras esté activado, la IA puede adoptar sus propuestas sin preguntarte. No adopta un Provider que necesite un permiso que no has concedido, la adición o eliminación de un Provider, ni un cambio de dónde lee un Provider (su tipo, sus Sources, la URL de S3, la instancia de IAM Identity Center o el endpoint); eso queda pendiente hasta que lo adoptes tú. Se desactiva cuando la conexión termina o se corta, y no se guarda.",
+    "Mientras esté activado, la IA puede adoptar sus propuestas sin preguntarte. Se desactiva cuando la conexión termina o se corta, y no se guarda.",
   aiAgentActed: (message: string) => `Hecho por la IA: ${message}`,
-  aiAdoptHeld: (item: string) =>
-    `${item} necesita un acceso que todavía no has concedido, así que está pendiente. Pulsa «Adoptar los Providers» para continuar.`,
-  aiAdoptNeedsConfirmation: (item: string) =>
-    `${item} añade o elimina un Provider, o cambia de dónde lee uno, así que la IA lo dejó para ti. Pulsa «Adoptar los Providers» para adoptarlo.`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `La IA volvió a obtener los Providers (${succeeded} de ${total} correctos).`,
   previewRun: "Probar sin guardar",

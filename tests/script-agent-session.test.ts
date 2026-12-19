@@ -1013,7 +1013,7 @@ describe("The page's polling session: time limit, resume, backoff and idle", () 
       h.setRespond(async (call) => {
         if (call.url.endsWith("/next") && !served) {
           served = true;
-          return job("apply", JSON.stringify({ settings: "{}" }));
+          return job("apply", JSON.stringify({ script: "const a = 1;" }));
         }
         return new Response("", { status: 200 });
       });
@@ -1039,7 +1039,7 @@ describe("The page's polling session: time limit, resume, backoff and idle", () 
 
       await h.advance(0);
 
-      expect(applied).toEqual([{ settings: "{}" }]);
+      expect(applied).toEqual([{ script: "const a = 1;" }]);
       expect(previewed).toEqual([]);
       const result = h.calls.find((call) => call.url.endsWith("/result"));
       expect(JSON.parse(result?.body ?? "null")).toEqual({

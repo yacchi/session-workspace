@@ -7,14 +7,10 @@ import {
   adoptProposal,
   PROPOSAL_ITEMS,
   type AdoptionOutcomes,
-  type AdoptResult,
   type AgentProposal,
   type EffectiveDelta,
   type ProposalAdopters,
-  type ProposalGates,
   type ProposalItem,
-  type ProvidersPlan,
-  type SettingsPlan,
 } from "./assistant-proposal";
 import { redactAdoptionReason, type AssistantEvent } from "./assistant-event";
 import { providerCopy } from "./provider-ui";
@@ -23,8 +19,6 @@ import type { Locale } from "../domain/locale";
 export interface AssistantPendingProposal {
   proposal: AgentProposal;
   delta: EffectiveDelta | null;
-  settings?: SettingsPlan | null;
-  providers?: ProvidersPlan | null;
 }
 
 export interface ScriptAiMessagePanel {
@@ -54,7 +48,6 @@ export type AgentApplyOutcome =
   | { status: "adopted" }
   | { status: "failed"; reason: string }
   | { status: "skipped" }
-  | { status: "needs-permission" }
   | { status: "needs-confirmation" };
 
 export type AgentApplyReply =
@@ -132,14 +125,8 @@ const diffLines = (before: string, after: string): string[] => {
 
 const ITEM_ID: Record<ProposalItem, string> = {
   manualIni: "manual-ini",
-  settings: "settings",
-  providers: "providers",
   script: "script",
 };
-
-const PLAN_ITEMS: readonly ProposalItem[] = ["settings", "providers"];
-
-const showValue = (value: unknown): string => JSON.stringify(value) ?? "null";
 
 const statusLine = (id: string): HTMLParagraphElement => {
   const line = document.createElement("p");
@@ -165,14 +152,7 @@ export const createScriptAiMessagePanel = (options: {
     resume(): void;
   };
   adopters?: ProposalAdopters;
-  gates?: Partial<Record<ProposalItem, (text: string) => Promise<AdoptResult>>>;
   current?: Partial<Record<ProposalItem, () => string>>;
-  agentAdopters?: Partial<
-    Record<ProposalItem, (text: string) => Promise<AdoptResult>>
-  >;
-  agentGates?: Partial<
-    Record<ProposalItem, (text: string) => Promise<AdoptResult>>
-  >;
   onEvent?: (event: AssistantEvent) => void;
   onProposalChange?: (change: "arrived" | "cleared") => void;
   onSignIn?: (providerId: string) => void;
@@ -454,49 +434,6 @@ export const createScriptAiMessagePanel = (options: {
     return lines.join("\n");
   };
 
-  const settingsLines = (plan: SettingsPlan | null | undefined): string => {
-    const copy = text();
-    if (plan === null || plan === undefined) return copy.aiPlanUnavailable;
-    if (!plan.ok) return copy.aiPlanFailed(plan.code);
-    if (plan.changed.length === 0) return copy.aiSettingsNone;
-    return plan.changed
-      .map(
-        (change) =>
-          `~ ${change.field}: ${showValue(change.before)} → ${showValue(change.after)}`,
-      )
-      .join("\n");
-  };
-
-  const providersLines = (plan: ProvidersPlan | null | undefined): string => {
-    const copy = text();
-    if (plan === null || plan === undefined) return copy.aiPlanUnavailable;
-    if (!plan.ok) return copy.aiPlanFailed(plan.code);
-    const addedEntry = (id: string): string[] => {
-      const entry = plan.providers.find((candidate) => candidate.id === id);
-      if (entry === undefined) return [];
-      return Object.entries(entry)
-        .filter(([field]) => field !== "id" && field !== "name")
-        .map(([field, value]) => `    ${field}: ${showValue(value)}`);
-    };
-    const lines = [
-      ...plan.added.flatMap((entry) => [
-        `+ ${entry.name} (${entry.id})`,
-        ...addedEntry(entry.id),
-      ]),
-      ...plan.removed.map((entry) => `- ${entry.name} (${entry.id})`),
-      ...plan.changed.flatMap((entry) => [
-        `~ ${entry.name} (${entry.id})`,
-        ...entry.changes.map(
-          (change) =>
-            `    ${change.field}: ${showValue(change.before)} → ${showValue(change.after)}`,
-        ),
-      ]),
-    ];
-    if (lines.length === 0) lines.push(copy.aiProvidersNone);
-    else lines.push(copy.aiProvidersEffect);
-    return lines.join("\n");
-  };
-
   const renderProposal = (): void => {
     const copy = text();
     pendingBox.hidden = pending === null;
@@ -509,17 +446,11 @@ export const createScriptAiMessagePanel = (options: {
       view.adopt.hidden = proposed === undefined;
       view.adopt.disabled = adopting;
       if (proposed === undefined) continue;
-      if (item === "settings")
-        view.diff.textContent = settingsLines(pending.settings);
-      else if (item === "providers")
-        view.diff.textContent = providersLines(pending.providers);
-      else {
-        const current = options.current?.[item]?.() ?? "";
-        view.diff.textContent =
-          proposed === current
-            ? copy.aiProposalSame
-            : diffLines(current, proposed).join("\n");
-      }
+      const current = options.current?.[item]?.() ?? "";
+      view.diff.textContent =
+        proposed === current
+          ? copy.aiProposalSame
+          : diffLines(current, proposed).join("\n");
     }
     adoptAllButton.hidden =
       PROPOSAL_ITEMS.filter((item) => proposal[item] !== undefined).length < 2;
@@ -550,9 +481,9 @@ export const createScriptAiMessagePanel = (options: {
     pendingTitle.textContent = copy.aiAgentPendingTitle;
     pendingNote.textContent = copy.aiAgentPendingNote;
     for (const item of PROPOSAL_ITEMS) {
-      itemViews[item].label.textContent = PLAN_ITEMS.includes(item)
-        ? copy.aiPlanDiff(copy.aiProposalItems[item])
-        : copy.aiProposalDiff(copy.aiProposalItems[item]);
+      itemViews[item].label.textContent = copy.aiProposalDiff(
+        copy.aiProposalItems[item],
+      );
       itemViews[item].adopt.textContent = copy.aiAdoptItem[item];
     }
     effectiveLabel.textContent = copy.aiEffectiveTitle;
@@ -601,20 +532,8 @@ export const createScriptAiMessagePanel = (options: {
     }).join(" ");
   };
 
-  const startGates = (items: AgentProposal): ProposalGates => {
-    const gates: ProposalGates = {};
-    for (const item of PROPOSAL_ITEMS) {
-      const value = items[item];
-      const gate = options.gates?.[item];
-      if (value !== undefined && gate !== undefined) gates[item] = gate(value);
-    }
-    return gates;
-  };
-
   const announceAdoption = (
     outcomes: AdoptionOutcomes,
-    held: readonly ProposalItem[],
-    confirm: readonly ProposalItem[],
     source: "user" | "ai",
   ): void => {
     for (const item of PROPOSAL_ITEMS) {
@@ -632,76 +551,21 @@ export const createScriptAiMessagePanel = (options: {
           : { type: "adoption", item, status: outcome.status, source },
       );
     }
-    for (const item of held)
-      options.onEvent?.({ type: "permission-needed", item });
-    for (const item of confirm)
-      options.onEvent?.({ type: "confirmation-needed", item });
   };
 
   const adopt = async (
     items: AgentProposal,
     source: "user" | "ai" = "user",
-  ): Promise<{
-    outcomes: AdoptionOutcomes;
-    held: ProposalItem[];
-    confirm: ProposalItem[];
-  } | null> => {
+  ): Promise<AdoptionOutcomes | null> => {
     const adopters = options.adopters;
     const adopted = pending;
     if (adopted === null || adopting || !adopters) return null;
     adopting = true;
     say(pendingStatus, text().aiAdopting, false);
     renderProposal();
-    const held: ProposalItem[] = [];
-    const confirm: ProposalItem[] = [];
     let outcomes: AdoptionOutcomes;
     try {
-      let toAdopt = items;
-      let gates: ProposalGates = {};
-      if (source === "user") gates = startGates(items);
-      else {
-        toAdopt = { ...items };
-        for (const item of PROPOSAL_ITEMS) {
-          const value = toAdopt[item];
-          const check = options.agentGates?.[item];
-          if (value === undefined || check === undefined) continue;
-          const admitted = await check(value).catch(
-            (): AdoptResult => ({ ok: false, reason: "PERMISSION_REQUIRED" }),
-          );
-          if (!admitted.ok && admitted.reason === "PERMISSION_REQUIRED") {
-            held.push(item);
-            delete toAdopt[item];
-          } else if (
-            !admitted.ok &&
-            admitted.reason === "CONFIRMATION_REQUIRED"
-          ) {
-            confirm.push(item);
-            delete toAdopt[item];
-          }
-        }
-      }
-      outcomes = await adoptProposal(
-        toAdopt,
-        source === "ai" ? { ...adopters, ...options.agentAdopters } : adopters,
-        gates,
-      );
-      if (source === "ai")
-        for (const item of PROPOSAL_ITEMS) {
-          const outcome = outcomes[item];
-          if (
-            outcome?.status === "failed" &&
-            outcome.reason === "PERMISSION_REQUIRED"
-          ) {
-            held.push(item);
-            delete outcomes[item];
-          } else if (
-            outcome?.status === "failed" &&
-            outcome.reason === "CONFIRMATION_REQUIRED"
-          ) {
-            confirm.push(item);
-            delete outcomes[item];
-          }
-        }
+      outcomes = await adoptProposal(items, adopters);
     } finally {
       adopting = false;
     }
@@ -709,17 +573,9 @@ export const createScriptAiMessagePanel = (options: {
       (item) =>
         outcomes[item] !== undefined && outcomes[item].status !== "adopted",
     );
-    const copy = text();
-    const described = [
-      describeOutcomes(outcomes),
-      ...held.map((item) => copy.aiAdoptHeld(copy.aiProposalItems[item])),
-      ...confirm.map((item) =>
-        copy.aiAdoptNeedsConfirmation(copy.aiProposalItems[item]),
-      ),
-    ]
-      .filter((line) => line.length > 0)
-      .join(" ");
-    const message = source === "ai" ? copy.aiAgentActed(described) : described;
+    const described = describeOutcomes(outcomes);
+    const message =
+      source === "ai" ? text().aiAgentActed(described) : described;
     if (pending === adopted) {
       for (const item of PROPOSAL_ITEMS)
         if (outcomes[item]?.status === "adopted") delete adopted.proposal[item];
@@ -733,15 +589,10 @@ export const createScriptAiMessagePanel = (options: {
     if (pending === null) {
       say(pendingStatus, "", false);
       say(status, message, failed);
-    } else
-      say(
-        pendingStatus,
-        message,
-        failed || held.length > 0 || confirm.length > 0,
-      );
+    } else say(pendingStatus, message, failed);
     renderProposal();
-    announceAdoption(outcomes, held, confirm, source);
-    return { outcomes, held, confirm };
+    announceAdoption(outcomes, source);
+    return outcomes;
   };
 
   const applyByAgent = async (
@@ -779,7 +630,7 @@ export const createScriptAiMessagePanel = (options: {
       };
     const outcomes: Partial<Record<ProposalItem, AgentApplyOutcome>> = {};
     for (const item of PROPOSAL_ITEMS) {
-      const outcome = report.outcomes[item];
+      const outcome = report[item];
       if (outcome === undefined) continue;
       outcomes[item] =
         outcome.status === "failed"
@@ -789,10 +640,6 @@ export const createScriptAiMessagePanel = (options: {
             }
           : outcome;
     }
-    for (const item of report.held)
-      outcomes[item] = { status: "needs-permission" };
-    for (const item of report.confirm)
-      outcomes[item] = { status: "needs-confirmation" };
     return {
       kind: "apply",
       ok: true,
@@ -810,8 +657,6 @@ export const createScriptAiMessagePanel = (options: {
     pending = {
       proposal: { ...next.proposal },
       delta: next.delta,
-      settings: next.settings ?? null,
-      providers: next.providers ?? null,
     };
     say(pendingStatus, "", false);
     renderProposal();

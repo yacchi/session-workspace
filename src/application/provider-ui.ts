@@ -449,15 +449,6 @@ export const requestExactS3ObjectHostPermissions = async (
     ],
   });
 
-export const hasExactS3ObjectHostPermissions = async (
-  targets: ReadonlyArray<{ bucket: string; region: string }>,
-): Promise<boolean> =>
-  chrome.permissions.contains({
-    origins: [
-      ...new Set(targets.map((target) => exactS3PermissionOrigin(target))),
-    ],
-  });
-
 export const providerKindLabel = (
   copy: ProviderCopy,
   kind: ProviderEntryKind,

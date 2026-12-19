@@ -199,23 +199,13 @@ export const configurationCopyJa: ConfigurationCopy = {
     "依頼文をコピーできなかったため、待ち受けを始めませんでした。",
   aiAgentPendingTitle: "AI の提案（未採用）",
   aiAgentPendingNote:
-    "採用すると、設定ファイルは有効になり、設定・Provider・スクリプトは保存されます。自分で保存するときと同じ検査を通ります。Provider を採用すると、Source へのアクセスの許可を求められることがあります。「まとめて採用」は、設定ファイル・設定・Provider・スクリプトの順に採用します。",
+    "採用すると、設定ファイルは有効になり、スクリプトは保存されます。自分で保存するときと同じ検査を通ります。「まとめて採用」は、設定ファイル・スクリプトの順に採用します。",
   aiProposalItems: {
     manualIni: "設定ファイル",
-    settings: "設定",
-    providers: "Provider",
     script: "スクリプト",
   },
   aiProposalDiff: (item: string) =>
     `${item}: いまのエディタとの違い（追加は +、削除は -）`,
-  aiPlanDiff: (item: string) =>
-    `${item}: いまの値との違い（追加は +、変更は ~、削除は -）`,
-  aiSettingsNone: "変わる設定はありません。",
-  aiProvidersNone: "Provider の追加・削除・変更はありません。",
-  aiProvidersEffect:
-    "採用しても、Provider を取得し直すまで実際に使われる設定は変わりません。",
-  aiPlanFailed: (code: string) => `検査に通りませんでした: ${code}`,
-  aiPlanUnavailable: "いまの値との違いを計算できませんでした。",
   aiProposalSame: "いまのエディタと同じ内容です。",
   aiEffectiveTitle: "実際に使われる設定の変化",
   aiEffectiveCounts: (
@@ -227,8 +217,6 @@ export const configurationCopyJa: ConfigurationCopy = {
   aiEffectiveUnavailable: "変化を計算できませんでした。",
   aiAdoptItem: {
     manualIni: "設定ファイルを採用",
-    settings: "設定を採用",
-    providers: "Provider を採用",
     script: "スクリプトを採用",
   },
   aiAdoptAll: "まとめて採用",
@@ -244,12 +232,8 @@ export const configurationCopyJa: ConfigurationCopy = {
   aiSignInButton: "サインイン",
   aiDelegateLabel: "AI に採用も任せる",
   aiDelegateNote:
-    "オンの間は、AI が確認なしで提案を採用できます。ただし、新しい許可が要る Provider と、Provider の追加・削除・読み込み先（種類・Source・S3 の URL・IAM Identity Center インスタンス・エンドポイント）の変更は採用せず、あなたが採用するまで保留にします。接続が終わるか切れるとオフに戻ります。この設定は保存されません。",
+    "オンの間は、AI が確認なしで提案を採用できます。接続が終わるか切れるとオフに戻ります。この設定は保存されません。",
   aiAgentActed: (message: string) => `AI が実行しました: ${message}`,
-  aiAdoptHeld: (item: string) =>
-    `${item}は、まだ許可していないアクセスが必要なため保留にしました。「Provider を採用」を押してください。`,
-  aiAdoptNeedsConfirmation: (item: string) =>
-    `${item}は、追加・削除・読み込み先の変更を含むため保留にしました。内容を確認して「Provider を採用」を押してください。`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `AI が Provider を取得し直しました（${total} 件中 ${succeeded} 件が成功）。`,
   previewRun: "保存せずに試す",

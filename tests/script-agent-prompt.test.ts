@@ -48,8 +48,9 @@ describe("The prompt the user pastes into an agent", () => {
     expect(prompt).toContain("node arw-bridge.mjs context");
     expect(prompt).toContain("node arw-bridge.mjs preview`");
     expect(prompt).toContain("node arw-bridge.mjs apply`");
-    expect(prompt).toContain("--settings <file>");
-    expect(prompt).toContain("--providers <file>");
+    expect(prompt).toContain("--manual-ini <file>");
+    expect(prompt).not.toContain("--settings <file>");
+    expect(prompt).not.toContain("--providers <file>");
     expect(prompt).not.toMatch(/arw-bridge\.mjs preview <file>/);
     expect(prompt).toContain("synchronously");
     expect(prompt).toContain("background");
@@ -108,8 +109,22 @@ describe("The prompt the user pastes into an agent", () => {
     expect(prompt).toContain("switching multi-session on or off");
     expect(prompt).toContain('the "include actual input values" option is off');
     expect(prompt).toContain("Build the examples from the shapes");
+  });
+
+  it("sends settings, tags and Identity Center providers to the config file and the rest to the pages", () => {
+    const prompt = promptOf("en-US");
+
+    expect(prompt).not.toContain("UiSettingsPatch");
+    expect(prompt).not.toContain("ProviderEntry");
+    expect(prompt).toContain("`renew_before_minutes` (`renewBeforeMinutes`)");
+    expect(prompt).toContain("`console_header_tint` (`headerTint`)");
+    expect(prompt).toContain("`sws_s3_url`");
+    expect(prompt).toContain("'Order' in the popup");
     expect(prompt).toContain(
-      "the settings (general, AWS Console and session), and the providers",
+      "'Columns shown' in the Effective configuration section",
+    );
+    expect(prompt).toContain(
+      "Local service and AWS projects providers in the Providers section",
     );
   });
 
@@ -269,9 +284,6 @@ describe("The rule about a bridge that did not answer", () => {
       "Do not end your turn and do not report to me while you are waiting",
     );
     expect(prompt).toContain("do not tell me you are done yet");
-    expect(prompt).toContain(
-      "keep waiting for the adoption or discard that follows it",
-    );
     expect(prompt).not.toContain("Then tell me you are done");
   });
 

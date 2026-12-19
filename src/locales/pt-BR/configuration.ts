@@ -201,24 +201,13 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     "Não foi possível copiar o pedido, então nenhum agente está aguardando.",
   aiAgentPendingTitle: "Uma proposta da IA (ainda não adotada)",
   aiAgentPendingNote:
-    "Adotar ativa o arquivo de configuração e salva as configurações, os providers e o script, com as mesmas verificações de quando você os salva. Adotar providers pode pedir permissão para acessar as fontes deles. “Adotar tudo” adota nesta ordem: arquivo de configuração, configurações, providers, script.",
+    "Adotar ativa o arquivo de configuração e salva o script, com as mesmas verificações de quando você os salva. “Adotar tudo” adota primeiro o arquivo de configuração e depois o script.",
   aiProposalItems: {
     manualIni: "Arquivo de configuração",
-    settings: "Configurações",
-    providers: "Providers",
     script: "Script",
   },
   aiProposalDiff: (item: string) =>
     `${item}: mudanças em relação ao editor (+ adicionado, - removido)`,
-  aiPlanDiff: (item: string) =>
-    `${item}: mudanças em relação aos valores atuais (+ adicionado, ~ alterado, - removido)`,
-  aiSettingsNone: "Nenhuma configuração muda.",
-  aiProvidersNone: "Nenhum provider é adicionado, removido ou alterado.",
-  aiProvidersEffect:
-    "A configuração efetiva só muda depois que os providers forem buscados de novo. Adotar não os busca.",
-  aiPlanFailed: (code: string) => `Não passou nas verificações: ${code}`,
-  aiPlanUnavailable:
-    "Não foi possível calcular as mudanças em relação aos valores atuais.",
   aiProposalSame: "Igual ao editor.",
   aiEffectiveTitle: "Mudanças na configuração efetiva",
   aiEffectiveCounts: (
@@ -230,8 +219,6 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   aiEffectiveUnavailable: "Não foi possível calcular as mudanças.",
   aiAdoptItem: {
     manualIni: "Adotar o arquivo de configuração",
-    settings: "Adotar as configurações",
-    providers: "Adotar os providers",
     script: "Adotar o script",
   },
   aiAdoptAll: "Adotar tudo",
@@ -247,12 +234,8 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   aiSignInButton: "Fazer login",
   aiDelegateLabel: "Deixar a IA adotar",
   aiDelegateNote:
-    "Enquanto isto estiver ativado, a IA pode adotar as propostas dela sem perguntar a você. Ela não adota um provider que precise de uma permissão que você não concedeu, a adição ou exclusão de um provider, nem uma mudança de onde um provider lê (o tipo, as fontes, a URL do S3, a instância do IAM Identity Center ou o endpoint); isso fica pendente até que você adote. Esta opção é desativada quando a conexão termina ou cai, e não é salva.",
+    "Enquanto isto estiver ativado, a IA pode adotar as propostas dela sem perguntar a você. Esta opção é desativada quando a conexão termina ou cai, e não é salva.",
   aiAgentActed: (message: string) => `Feito pela IA: ${message}`,
-  aiAdoptHeld: (item: string) =>
-    `${item} precisa de um acesso que você ainda não concedeu, então ficou pendente. Clique em “Adotar os providers” para continuar.`,
-  aiAdoptNeedsConfirmation: (item: string) =>
-    `${item} adiciona ou exclui um provider, ou muda de onde um provider lê, então a IA deixou isso para você. Clique em “Adotar os providers” para adotar.`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `A IA buscou os providers de novo (${succeeded} de ${total} tiveram sucesso).`,
   previewRun: "Testar sem salvar",

@@ -12,10 +12,8 @@ import {
   AGENT_CHALLENGE_HEADER,
   AGENT_JOB_HEADER,
   AGENT_PROOF_HEADER,
-  AGENT_PROVIDERS_MAX_BYTES,
   AGENT_SECRET_HEADER,
   AGENT_SESSION_TTL_MS,
-  AGENT_SETTINGS_MAX_BYTES,
   buildAgentBridgeSource,
   type AgentBridgeConfig,
 } from "../src/application/script-agent-bridge";
@@ -267,40 +265,6 @@ describe(
       const second = await handle(["preview", "--manual-ini", iniFile], "{}");
       expect(JSON.parse(second.job.payload)).toEqual({
         manualIni: `${INI_MARKER}\n`,
-      });
-    });
-
-    it("carries the settings and providers files as their JSON text, and limits each by its own size", async () => {
-      const settingsFile = join(dir, "settings.json");
-      const providersFile = join(dir, "providers.json");
-      writeFileSync(settingsFile, '{"renewBeforeMinutes": 5}');
-      writeFileSync(providersFile, "[]");
-
-      const bigSettings = join(dir, "big-settings.json");
-      writeFileSync(bigSettings, "a".repeat(AGENT_SETTINGS_MAX_BYTES + 1));
-      const settingsRun = spawnBridge(["apply", "--settings", bigSettings]);
-      expect(await settingsRun.closed).toBe(1);
-      expect(settingsRun.stderr()).toContain(
-        `larger than ${AGENT_SETTINGS_MAX_BYTES} bytes`,
-      );
-
-      const bigProviders = join(dir, "big-providers.json");
-      writeFileSync(bigProviders, "a".repeat(AGENT_PROVIDERS_MAX_BYTES + 1));
-      const providersRun = spawnBridge(["apply", "--providers", bigProviders]);
-      expect(await providersRun.closed).toBe(1);
-      expect(providersRun.stderr()).toContain(
-        `larger than ${AGENT_PROVIDERS_MAX_BYTES} bytes`,
-      );
-
-      await startServe();
-      const { job } = await handle(
-        ["apply", "--providers", providersFile, "--settings", settingsFile],
-        "{}",
-      );
-      expect(job.kind).toBe("apply");
-      expect(JSON.parse(job.payload)).toEqual({
-        settings: '{"renewBeforeMinutes": 5}',
-        providers: "[]",
       });
     });
 
@@ -588,9 +552,8 @@ describe(
         ["propose", "--script", scriptFile],
         ["preview", "--script"],
         ["preview", "--manual-ini", "--script", scriptFile],
-        ["preview", "--settings"],
-        ["preview", "--providers", "--settings", scriptFile],
-        ["apply", "--providers", scriptFile, "--providers", scriptFile],
+        ["preview", "--settings", scriptFile],
+        ["apply", "--providers", scriptFile],
         ["preview", "--script", scriptFile, "--script", scriptFile],
         ["context", "--script", scriptFile],
         ["context", scriptFile],

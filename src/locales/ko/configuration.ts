@@ -197,23 +197,13 @@ export const configurationCopyKo: ConfigurationCopy = {
   aiAgentCopyFailed: "요청문을 복사하지 못해서 에이전트가 대기하지 않습니다.",
   aiAgentPendingTitle: "AI의 제안 (아직 채택하지 않음)",
   aiAgentPendingNote:
-    "채택하면 구성 파일이 활성화되고 설정, Provider, 스크립트가 저장됩니다. 직접 저장할 때와 같은 검사를 거칩니다. Provider를 채택할 때 소스에 접근할 권한을 요청할 수 있습니다. ‘모두 채택’은 구성 파일, 설정, Provider, 스크립트 순서로 채택합니다.",
+    "채택하면 구성 파일이 활성화되고 스크립트가 저장됩니다. 직접 저장할 때와 같은 검사를 거칩니다. ‘모두 채택’은 구성 파일을 먼저 채택하고 그다음 스크립트를 채택합니다.",
   aiProposalItems: {
     manualIni: "구성 파일",
-    settings: "설정",
-    providers: "Provider",
     script: "스크립트",
   },
   aiProposalDiff: (item: string) =>
     `${item}: 현재 편집기와의 차이 (추가는 +, 삭제는 -)`,
-  aiPlanDiff: (item: string) =>
-    `${item}: 현재 값과의 차이 (추가는 +, 변경은 ~, 삭제는 -)`,
-  aiSettingsNone: "변경되는 설정이 없습니다.",
-  aiProvidersNone: "추가, 삭제 또는 변경되는 Provider가 없습니다.",
-  aiProvidersEffect:
-    "Provider를 다시 가져오기 전까지는 실제 적용되는 설정이 바뀌지 않습니다. 채택해도 가져오기는 실행되지 않습니다.",
-  aiPlanFailed: (code: string) => `검사를 통과하지 못했습니다: ${code}`,
-  aiPlanUnavailable: "현재 값과의 차이를 계산할 수 없었습니다.",
   aiProposalSame: "현재 편집기와 같은 내용입니다.",
   aiEffectiveTitle: "실제 적용되는 설정의 변화",
   aiEffectiveCounts: (
@@ -225,8 +215,6 @@ export const configurationCopyKo: ConfigurationCopy = {
   aiEffectiveUnavailable: "변화를 계산할 수 없었습니다.",
   aiAdoptItem: {
     manualIni: "구성 파일 채택",
-    settings: "설정 채택",
-    providers: "Provider 채택",
     script: "스크립트 채택",
   },
   aiAdoptAll: "모두 채택",
@@ -242,12 +230,8 @@ export const configurationCopyKo: ConfigurationCopy = {
   aiSignInButton: "로그인",
   aiDelegateLabel: "AI의 채택 허용",
   aiDelegateNote:
-    "켜져 있는 동안 AI는 확인 없이 제안을 채택할 수 있습니다. 단, 아직 허용하지 않은 권한이 필요한 Provider, Provider의 추가와 삭제, Provider가 읽어 오는 곳의 변경(종류, 소스, S3 URL, IAM Identity Center 인스턴스 또는 엔드포인트)은 채택하지 않고, 직접 채택할 때까지 보류합니다. 연결이 끝나거나 끊기면 꺼지며, 이 설정은 저장되지 않습니다.",
+    "켜져 있는 동안 AI는 확인 없이 제안을 채택할 수 있습니다. 연결이 끝나거나 끊기면 꺼지며, 이 설정은 저장되지 않습니다.",
   aiAgentActed: (message: string) => `AI가 실행했습니다: ${message}`,
-  aiAdoptHeld: (item: string) =>
-    `${item}: 아직 허용하지 않은 접근 권한이 필요해 보류했습니다. ‘Provider 채택’을 눌러 계속하세요.`,
-  aiAdoptNeedsConfirmation: (item: string) =>
-    `${item}: Provider를 추가 또는 삭제하거나 읽어 오는 곳을 바꾸므로 AI가 채택하지 않고 남겨 두었습니다. ‘Provider 채택’을 눌러 채택하세요.`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `AI가 Provider를 다시 가져왔습니다 (전체 ${total}개 중 ${succeeded}개 성공).`,
   previewRun: "저장하지 않고 실행해 보기",
