@@ -23,7 +23,7 @@ export class ChromeStorageConfigurationRepository
       if (candidate === undefined) return null;
       if (!isStoredShape(candidate)) return null;
       const graph = resolveConfiguration(
-        parseIni(candidate.rawIni, "tolerant"),
+        parseIni(candidate.rawIni, "tolerant", { allowNoProfiles: true }),
       );
       return {
         schemaVersion: 1,

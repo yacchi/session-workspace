@@ -705,7 +705,7 @@ export class ProviderRuntimeController {
     const sources: IssuingSources = {
       revision: active.revision,
       rawIni: active.rawIni,
-      active: parseIni(active.rawIni, "tolerant"),
+      active: parseIni(active.rawIni, "tolerant", { allowNoProfiles: true }),
       sessions: new Map(),
     };
     this.issuingSources = sources;

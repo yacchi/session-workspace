@@ -87,6 +87,16 @@ describe("writeProviderListBack", () => {
     });
   });
 
+  it("removes the sso-session from a manual configuration that declares no profile", () => {
+    const raw = `# kept\n${CORP.split("\n\n")[0]}\n\n[sws-settings]\ntheme = dark\n`;
+    const result = writeProviderListBack(raw, [LINKED], []);
+    if (!result.ok) throw new Error("expected ok");
+    expect(result.sessions).toEqual(["corp"]);
+    expect(result.text).toContain("# kept");
+    expect(result.text).toContain("[sws-settings]\ntheme = dark");
+    expect(result.text).not.toContain("[sso-session corp]");
+  });
+
   it("removes the sso-session of a provider the list dropped and keeps its profile", () => {
     const result = writeProviderListBack(CORP, [LINKED], []);
     if (!result.ok) throw new Error("expected ok");
