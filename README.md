@@ -3,6 +3,7 @@
 English | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/yacchi/session-workspace/badge)](https://scorecard.dev/viewer/?uri=github.com/yacchi/session-workspace)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18397/badge)](https://www.bestpractices.dev/projects/18397)
 
 This repository exists so that you can read the code and audit it. How to set up and use the extension is in [the user guide](https://yacchi.github.io/session-workspace/), in nine languages.
 

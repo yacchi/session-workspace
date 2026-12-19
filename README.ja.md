@@ -3,6 +3,7 @@
 [English](README.md) | 日本語 | [简体中文](README.zh-CN.md)
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/yacchi/session-workspace/badge)](https://scorecard.dev/viewer/?uri=github.com/yacchi/session-workspace)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18397/badge)](https://www.bestpractices.dev/projects/18397)
 
 このリポジトリは、コードを読んで監査できるようにするためにあります。拡張機能の設定と使い方は、9 言語の[使い方のページ](https://yacchi.github.io/session-workspace/ja/)にあります。
 

@@ -3,6 +3,7 @@
 [English](README.md) | [日本語](README.ja.md) | 简体中文
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/yacchi/session-workspace/badge)](https://scorecard.dev/viewer/?uri=github.com/yacchi/session-workspace)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18397/badge)](https://www.bestpractices.dev/projects/18397)
 
 本仓库的目的是让你阅读并审计代码。扩展程序的设置与使用方法见[使用指南](https://yacchi.github.io/session-workspace/zh-CN/)（共 9 种语言）。
 
