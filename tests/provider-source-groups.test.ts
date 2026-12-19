@@ -265,7 +265,8 @@ describe("a data source is one unit: its switch, its words and its own settings"
       "width: 100%",
     );
     const box = cssBlock(popup, 'input[type="checkbox"],\ninput[type="radio"]');
-    expect(box).toContain("width: auto");
+    expect(box).toContain("width: 16px");
+    expect(box).toContain("height: 16px");
     expect(box).toContain("flex: 0 0 auto");
 
     // So no place that grows a checkbox patches the width again.

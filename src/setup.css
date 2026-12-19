@@ -1,0 +1,64 @@
+@import "./popup.css";
+
+body {
+  width: auto;
+  min-width: 320px;
+  height: auto;
+}
+body > main {
+  display: block;
+  height: auto;
+  padding: 0;
+}
+.organization-setup {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 760px;
+  height: auto;
+  padding: 24px 20px;
+}
+.organization-setup h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+}
+.organization-setup .organization-experimental {
+  white-space: nowrap;
+}
+.organization-setup p {
+  max-width: 42em;
+  margin: 0;
+  text-wrap: pretty;
+}
+#organization-setup-details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+#organization-setup-details[hidden] {
+  display: none;
+}
+#organization-setup-details dt {
+  color: var(--arw-text-muted);
+  font-weight: 650;
+}
+#organization-setup-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#organization-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#organization-setup-actions:empty {
+  display: none;
+}
+#organization-setup-actions > button {
+  white-space: nowrap;
+}

@@ -126,3 +126,21 @@
   overflow: auto;
   max-height: 24rem;
 }
+
+#organization-setup-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+#organization-setup-code[hidden] {
+  display: none;
+}
+#organization-setup-code > label,
+#organization-setup-code > p {
+  flex: 1 0 100%;
+}
+#organization-setup-code > input {
+  flex: 0 1 42em;
+  min-width: 0;
+}

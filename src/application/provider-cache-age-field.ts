@@ -48,13 +48,16 @@ export const createProviderCacheAgeField = (options: {
   const manualCaption = document.createElement("span");
   manualLabel.append(manualInput, manualCaption);
   manualRow.append(manualLabel);
+  const row = document.createElement("div");
+  row.className = "options-inline-row";
+  row.append(label, manualRow);
 
   const help = document.createElement("p");
   help.id = "options-provider-cache-max-age-help";
   help.className = "field-help";
   input.setAttribute("aria-describedby", help.id);
   manualInput.setAttribute("aria-describedby", help.id);
-  field.append(label, manualRow, help);
+  field.append(row, help);
 
   const render = (): void => {
     input.value = String(minutes);

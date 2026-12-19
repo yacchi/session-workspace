@@ -18,6 +18,7 @@ import {
 import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
 import { createSyncStack } from "./infrastructure/sync-stack";
 import { sendOrganizationRequest } from "./shared/organization-messages";
+import "./setup.css";
 
 const main = async (): Promise<void> => {
   const theme = createThemeController({
