@@ -248,7 +248,11 @@ describe("Extension baseline invariants with active Phase 1 surfaces", () => {
       check: expect.stringContaining("pnpm run build"),
     });
 
-    expect(read("pnpm-workspace.yaml")).toBe("allowBuilds:\n  esbuild: true\n");
+    const workspace = read("pnpm-workspace.yaml");
+    expect(workspace).toMatch(/^allowBuilds:\n {2}esbuild: true\noverrides:\n/);
+    for (const line of workspace.split("\n").slice(3).filter(Boolean)) {
+      expect(line).toMatch(/^ {2}"[a-z-]+@[^"]+": "\d+\.\d+\.\d+"$/);
+    }
   });
 });
 
