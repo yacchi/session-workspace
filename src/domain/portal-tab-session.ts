@@ -79,8 +79,8 @@ export const portalSessionNameProblem = (
     ) ||
     providers.some(
       (entry) =>
-        entry.kind === "s3" &&
-        (entry.derivedFrom === name || entry.name === name),
+        entry.name === name ||
+        (entry.kind === "s3" && entry.derivedFrom === name),
     );
   return taken ? "taken" : null;
 };

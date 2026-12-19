@@ -37,14 +37,16 @@ const PORTAL_BADGE_COPY: Record<Locale, PortalBadgeCopy> = {
 const showPortalBadge = async (
   action: BadgeAction,
   tabId: number,
+  current: () => boolean,
 ): Promise<void> => {
   try {
+    const title = PORTAL_BADGE_COPY[await readSettingsLocale()].title;
+    if (!current()) return;
     await action.setBadgeBackgroundColor({ tabId, color: PORTAL_BADGE_COLOR });
+    if (!current()) return;
     await action.setBadgeText({ tabId, text: PORTAL_BADGE_TEXT });
-    await action.setTitle({
-      tabId,
-      title: PORTAL_BADGE_COPY[await readSettingsLocale()].title,
-    });
+    if (!current()) return;
+    await action.setTitle({ tabId, title });
   } catch {
     return;
   }
@@ -78,8 +80,9 @@ export const createTabBadges = (
       url !== undefined && deadEndOf(url) === null
         ? await offersPortal(url).catch(() => false)
         : false;
-    if (generations.get(tabId) !== generation) return;
-    if (offered) await showPortalBadge(action, tabId);
+    const current = (): boolean => generations.get(tabId) === generation;
+    if (!current()) return;
+    if (offered) await showPortalBadge(action, tabId, current);
     else await reflectDeadEndBadge(action, tabId, url);
   };
   const reflectEach = (tabs: readonly BadgeTab[]): Promise<void> =>
