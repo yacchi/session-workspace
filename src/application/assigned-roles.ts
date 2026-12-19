@@ -1,5 +1,7 @@
 import {
+  boundedAssignmentText,
   IDENTITY_CENTER_PAGE_SIZE,
+  MAX_IDENTITY_CENTER_ACCOUNTS,
   MAX_IDENTITY_CENTER_PAGES,
   MAX_IDENTITY_CENTER_ROLES_PER_ACCOUNT,
 } from "../domain/identity-center-assignments";
@@ -10,6 +12,17 @@ type OkAccess = Extract<AssignmentsAccess, { ok: true }>;
 export type AssignedRoles =
   | { ok: true; roles: string[] }
   | { ok: false; code: string };
+
+export interface AssignedAccount {
+  accountId: string;
+  accountName: string;
+}
+
+export type AssignedAccounts =
+  | { ok: true; accounts: AssignedAccount[] }
+  | { ok: false; code: string };
+
+const MAX_ACCOUNT_NAME_LENGTH = 128;
 
 const rolesRefOf = async (
   access: OkAccess,
@@ -65,4 +78,34 @@ export const listAssignedRoles = async (
       break;
   }
   return { ok: true, roles };
+};
+
+export const listAssignedAccounts = async (
+  access: OkAccess,
+): Promise<AssignedAccounts> => {
+  const accounts: AssignedAccount[] = [];
+  let nextToken: string | null = null;
+  for (let page = 0; page < MAX_IDENTITY_CENTER_PAGES; page += 1) {
+    const response = await access.listAccounts({
+      maxResults: IDENTITY_CENTER_PAGE_SIZE,
+      nextToken,
+    });
+    if (!response.ok) return { ok: false, code: response.code };
+    for (const account of response.value.accounts) {
+      if (accounts.some((held) => held.accountId === account.accountId))
+        continue;
+      if (accounts.length >= MAX_IDENTITY_CENTER_ACCOUNTS)
+        return { ok: true, accounts };
+      accounts.push({
+        accountId: account.accountId,
+        accountName: boundedAssignmentText(
+          account.accountName ?? "",
+          MAX_ACCOUNT_NAME_LENGTH,
+        ),
+      });
+    }
+    nextToken = response.value.nextToken;
+    if (nextToken === null) break;
+  }
+  return { ok: true, accounts };
 };

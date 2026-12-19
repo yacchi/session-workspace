@@ -96,6 +96,12 @@ export type ProviderIntegrationRequest =
       requestId: string;
       type: "LIST_ASSIGNED_ROLES";
       payload: { providerId: string; accountId: string };
+    }
+  | {
+      protocolVersion: 1;
+      requestId: string;
+      type: "LIST_ASSIGNED_ACCOUNTS";
+      payload: { providerId: string };
     };
 
 export type ProviderIntegrationResponse = {
@@ -111,6 +117,7 @@ export type ProviderIntegrationResponse = {
   diagnostics?: ProviderDiagnosticEvent[] | null;
   configurationDiagnostics?: Diagnostic[] | null;
   assignedRoles?: string[] | null;
+  assignedAccounts?: { accountId: string; accountName: string }[] | null;
 };
 
 const plain = (value: unknown): value is Record<string, unknown> =>
@@ -152,6 +159,7 @@ const RESPONSE_KEYS = keysOf<ProviderIntegrationResponse>({
   diagnostics: "optional",
   configurationDiagnostics: "optional",
   assignedRoles: "optional",
+  assignedAccounts: "optional",
 });
 const requestId = (value: unknown): value is string =>
   typeof value === "string" && /^[\w-]{1,100}$/.test(value);
@@ -259,6 +267,12 @@ export const validateProviderIntegrationRequest = (
       validateIdentityCenterAccountId(value.payload.accountId)
       ? (value as unknown as ProviderIntegrationRequest)
       : null;
+  if (value.type === "LIST_ASSIGNED_ACCOUNTS")
+    return Object.keys(value.payload).length === 1 &&
+      typeof value.payload.providerId === "string" &&
+      /^[a-z][a-z0-9-]{0,79}$/.test(value.payload.providerId)
+      ? (value as unknown as ProviderIntegrationRequest)
+      : null;
   return null;
 };
 
@@ -315,4 +329,16 @@ const validResponseEnvelope = (
       value.assignedRoles.length <= 100 &&
       value.assignedRoles.every(
         (role) => typeof role === "string" && role.length <= 64,
+      ))) &&
+  (value.assignedAccounts === undefined ||
+    value.assignedAccounts === null ||
+    (Array.isArray(value.assignedAccounts) &&
+      value.assignedAccounts.length <= 400 &&
+      value.assignedAccounts.every(
+        (account) =>
+          plain(account) &&
+          Object.keys(account).length === 2 &&
+          validateIdentityCenterAccountId(account.accountId) &&
+          typeof account.accountName === "string" &&
+          account.accountName.length <= 128,
       )));

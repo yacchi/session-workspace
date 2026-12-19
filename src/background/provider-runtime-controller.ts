@@ -11,7 +11,10 @@ import {
   type RolePatternOutcome,
 } from "../domain/fetch-identity-pattern";
 import {
+  listAssignedAccounts,
   listAssignedRoles,
+  type AssignedAccount,
+  type AssignedAccounts,
   type AssignedRoles,
 } from "../application/assigned-roles";
 const ASSIGNED_ROLES_TTL_MS = 60_000;
@@ -598,6 +601,10 @@ export class ProviderRuntimeController {
     string,
     { at: number; roles: Promise<AssignedRoles> }
   >();
+  private assignedAccountLists = new Map<
+    string,
+    { at: number; accounts: Promise<AssignedAccounts> }
+  >();
   private issuingSources: IssuingSources | null = null;
 
   onSignedIn(listener: (providerId: string) => void): void {
@@ -843,6 +850,45 @@ export class ProviderRuntimeController {
     if (entry === null || entry.kind !== "s3") return null;
     const assigned = await this.assignedRolesForEntry(entry, accountId);
     return assigned.ok ? assigned.roles.slice(0, 100) : null;
+  }
+
+  private assignedAccountsForEntry(
+    entry: Extract<ProviderEntry, { kind: "s3" }>,
+  ): Promise<AssignedAccounts> {
+    const held = this.assignedAccountLists.get(entry.id);
+    if (held !== undefined && this.now() - held.at < ASSIGNED_ROLES_TTL_MS) {
+      return held.accounts;
+    }
+    const gateway = this.assignmentGateways.get(entry.id);
+    const accounts: Promise<AssignedAccounts> =
+      gateway === undefined
+        ? Promise.resolve({ ok: false, code: "NO_CONNECTION" })
+        : gateway.assignmentsAccess().then(
+            (access) =>
+              access.ok
+                ? listAssignedAccounts(access)
+                : { ok: false as const, code: access.code },
+            () => ({ ok: false as const, code: "ASSIGNMENTS_FAILED" }),
+          );
+    this.assignedAccountLists.set(entry.id, { at: this.now(), accounts });
+    void accounts.then((result) => {
+      if (
+        !result.ok &&
+        this.assignedAccountLists.get(entry.id)?.accounts === accounts
+      ) {
+        this.assignedAccountLists.delete(entry.id);
+      }
+    });
+    return accounts;
+  }
+
+  async listAssignedAccounts(
+    providerId: string,
+  ): Promise<AssignedAccount[] | null> {
+    const entry = providerEntryOf(this.settings, providerId);
+    if (entry === null || entry.kind !== "s3") return null;
+    const assigned = await this.assignedAccountsForEntry(entry);
+    return assigned.ok ? assigned.accounts : null;
   }
 
   private async resolveFetchIdentity(
@@ -1846,6 +1892,7 @@ export class ProviderRuntimeController {
     this.sessionIssuers = new Map();
     this.organizationRoles = new Map();
     this.assignedRoleLists = new Map();
+    this.assignedAccountLists = new Map();
     for (const entry of enabledProviderEntries(settings)) {
       if (entry.kind === "s3") {
         const connection = this.identityCenterConnection(entry);

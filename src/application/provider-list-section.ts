@@ -21,6 +21,7 @@ import {
   validateAutoRefreshIntervalMinutes,
   type AutoRefreshIntervalMinutes,
 } from "../domain/provider-refresh";
+import type { AssignedAccount } from "./assigned-roles";
 import { createOptionsHelp } from "./options-help";
 import {
   markAdministered,
@@ -161,6 +162,9 @@ export interface ProviderListSectionOptions {
     providerId: string,
     accountId: string,
   ) => Promise<string[] | null>;
+  onListAssignedAccounts?: (
+    providerId: string,
+  ) => Promise<AssignedAccount[] | null>;
 }
 
 export interface ProviderListSection {
@@ -623,9 +627,22 @@ export const createProviderListSection = (
   icFetchAccount.inputMode = "numeric";
   const icFetchRole = document.createElement("input");
   icFetchRole.maxLength = 600;
-  const icFetchRoleList = document.createElement("datalist");
-  icFetchRoleList.id = "provider-editor-ic-fetch-role-options";
-  icFetchRole.setAttribute("list", icFetchRoleList.id);
+  const icFetchAccountChoice = document.createElement("select");
+  const icFetchAccountChoiceField = field(
+    "provider-editor-ic-fetch-account-choice",
+    icFetchAccountChoice,
+  );
+  icFetchAccountChoiceField.hidden = true;
+  const icFetchAccountField = field(
+    "provider-editor-ic-fetch-account",
+    icFetchAccount,
+  );
+  const icFetchRoleChoice = document.createElement("select");
+  const icFetchRoleChoiceField = field(
+    "provider-editor-ic-fetch-role-choice",
+    icFetchRoleChoice,
+  );
+  icFetchRoleChoiceField.hidden = true;
   s3Fields.append(
     identityCenterTitle,
     icSessionField,
@@ -635,9 +652,10 @@ export const createProviderListSection = (
   );
   editor.append(s3Fields, sourcesField);
   s3Settings.append(
-    field("provider-editor-ic-fetch-account", icFetchAccount),
+    icFetchAccountChoiceField,
+    icFetchAccountField,
+    icFetchRoleChoiceField,
     field("provider-editor-ic-fetch-role", icFetchRole),
-    icFetchRoleList,
   );
 
   const loopbackFields = document.createElement("div");
@@ -955,7 +973,9 @@ export const createProviderListSection = (
     s3Uri.disabled = !(sourceToggles.get("s3")?.input.checked ?? false);
     s3Region.disabled = s3Uri.disabled;
     icFetchAccount.disabled = iniS3Locked;
+    icFetchAccountChoice.disabled = iniS3Locked;
     icFetchRole.disabled = iniS3Locked;
+    icFetchRoleChoice.disabled = iniS3Locked;
     if (iniS3Locked) {
       s3Uri.disabled = true;
       s3Region.disabled = true;
@@ -1357,32 +1377,128 @@ export const createProviderListSection = (
     icSession.value = available[0].sessionName;
   };
 
+  const OTHER_ACCOUNT = "other";
   let candidatesFor = "";
-  const fillRoleCandidates = (): void => {
+  let accountsFor = "";
+  let accountChoices: AssignedAccount[] = [];
+  let accountManual = false;
+
+  const connectedEditing = (): string | null => {
     const providerId = editing;
+    return providerId !== null &&
+      providerId.length > 0 &&
+      authStateOf(providerId) === "connected"
+      ? providerId
+      : null;
+  };
+
+  const showAccountChoice = (): void => {
+    const text = copy();
+    const listed = accountChoices.length > 0;
+    icFetchAccountChoiceField.hidden = !listed;
+    if (!listed) {
+      icFetchAccountField.hidden = false;
+      return;
+    }
+    const typed = icFetchAccount.value.trim();
+    const manual =
+      accountManual ||
+      (typed !== "" &&
+        !accountChoices.some((account) => account.accountId === typed));
+    icFetchAccountChoice.replaceChildren(
+      new Option(text.accountChoicePlaceholder, ""),
+      ...accountChoices.map(
+        (account) =>
+          new Option(
+            account.accountName === ""
+              ? account.accountId
+              : `${account.accountName} (${account.accountId})`,
+            account.accountId,
+          ),
+      ),
+      new Option(text.accountChoiceOther, OTHER_ACCOUNT),
+    );
+    icFetchAccountChoice.value = manual ? OTHER_ACCOUNT : typed;
+    icFetchAccountField.hidden = !manual;
+  };
+
+  const showRoleChoices = (roles: readonly string[]): void => {
+    icFetchRoleChoiceField.hidden = roles.length === 0;
+    icFetchRoleChoice.replaceChildren(
+      new Option(copy().roleChoicePlaceholder, ""),
+      ...roles.map((role) => new Option(role, role)),
+    );
+    icFetchRoleChoice.value = "";
+  };
+
+  const fillRoleCandidates = (): void => {
+    const providerId = connectedEditing();
     const accountId = icFetchAccount.value.trim();
     const key = `${providerId ?? ""}|${accountId}`;
-    if (
-      providerId === null ||
-      providerId.length === 0 ||
-      options.onListAssignedRoles === undefined ||
-      authStateOf(providerId) !== "connected" ||
-      !validateIdentityCenterAccountId(accountId) ||
-      key === candidatesFor
-    )
+    if (providerId === null || options.onListAssignedRoles === undefined) {
+      candidatesFor = "";
+      showRoleChoices([]);
       return;
+    }
+    if (!validateIdentityCenterAccountId(accountId)) {
+      candidatesFor = "";
+      showRoleChoices([]);
+      return;
+    }
+    if (key === candidatesFor) return;
     candidatesFor = key;
     void options.onListAssignedRoles(providerId, accountId).then(
       (roles) => {
         if (candidatesFor !== key) return;
-        icFetchRoleList.replaceChildren(
-          ...(roles ?? []).map((role) => new Option(role, role)),
-        );
+        showRoleChoices(roles ?? []);
       },
       () => undefined,
     );
   };
+
+  const fillAccountChoices = (): void => {
+    const providerId = connectedEditing();
+    if (providerId === null || options.onListAssignedAccounts === undefined) {
+      accountsFor = "";
+      accountChoices = [];
+      showAccountChoice();
+      fillRoleCandidates();
+      return;
+    }
+    if (providerId !== accountsFor) {
+      accountsFor = providerId;
+      accountChoices = [];
+      showAccountChoice();
+      void options.onListAssignedAccounts(providerId).then(
+        (accounts) => {
+          if (accountsFor !== providerId) return;
+          accountChoices = accounts ?? [];
+          showAccountChoice();
+        },
+        () => undefined,
+      );
+    }
+    fillRoleCandidates();
+  };
+
   icFetchAccount.addEventListener("input", fillRoleCandidates);
+  icFetchAccountChoice.addEventListener("change", () => {
+    if (icFetchAccountChoice.value === OTHER_ACCOUNT) {
+      accountManual = true;
+      showAccountChoice();
+      icFetchAccount.focus();
+      return;
+    }
+    accountManual = false;
+    icFetchAccount.value = icFetchAccountChoice.value;
+    showAccountChoice();
+    fillRoleCandidates();
+  });
+  icFetchRoleChoice.addEventListener("change", () => {
+    if (icFetchRoleChoice.value === "") return;
+    icFetchRole.value = icFetchRoleChoice.value;
+    icFetchRoleChoice.value = "";
+  });
 
   let methodStartUrl: string | null = null;
 
@@ -1479,8 +1595,10 @@ export const createProviderListSection = (
     icFetchAccount.value = identity?.accountId ?? "";
     icFetchRole.value =
       identity === null ? "" : formatRolePatterns(identity.rolePatterns);
-    icFetchRoleList.replaceChildren();
     candidatesFor = "";
+    accountsFor = "";
+    accountChoices = [];
+    accountManual = false;
     loopbackUrl.value = entry?.kind === "loopback" ? entry.endpoint : "";
     const connection = iniConnectionOf(entry);
     const writeBack = writeBackOf(entry);
@@ -1530,7 +1648,7 @@ export const createProviderListSection = (
     iniS3Note.hidden = sessionNote === "";
     applyDerivedFields(entry);
     showKindFields();
-    fillRoleCandidates();
+    fillAccountChoices();
   };
   const editorSnapshot = (): string =>
     JSON.stringify([
@@ -1973,7 +2091,11 @@ export const createProviderListSection = (
         readsS3: sources.includes("s3"),
       });
       if (!identityCenter.ok) {
-        reportFieldError(identityCenterControls[identityCenter.field]);
+        reportFieldError(
+          identityCenter.field === "accountId" && icFetchAccountField.hidden
+            ? icFetchAccountChoice
+            : identityCenterControls[identityCenter.field],
+        );
         return;
       }
       deployment = withIdentityCenterMethod(
@@ -2240,7 +2362,9 @@ export const createProviderListSection = (
       [s3Region, text.s3Region, text.s3RegionHelp],
       [icSession, text.identityCenterSession, text.identityCenterSessionHelp],
       [icMethod, text.identityCenterMethod, text.identityCenterMethodHelp],
+      [icFetchAccountChoice, text.accountChoice, ""],
       [icFetchAccount, text.accountId, text.accountIdHelp],
+      [icFetchRoleChoice, text.roleChoice, ""],
       [icFetchRole, text.roleName, text.roleNameHelp],
       [loopbackUrl, text.loopback, text.loopbackHelp],
     ];
@@ -2283,6 +2407,7 @@ export const createProviderListSection = (
     setAuths: (next) => {
       auths = next;
       renderList();
+      if (editing !== null) fillAccountChoices();
     },
     setRefreshes: (next) => {
       refreshes = next;

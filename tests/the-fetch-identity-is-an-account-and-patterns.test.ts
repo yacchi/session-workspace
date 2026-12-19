@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { identityCenterDeploymentFromValues } from "../src/application/provider-ui";
 import { literalRolePatternName } from "../src/domain/fetch-identity-pattern";
-import { validateProviderIntegrationRequest } from "../src/shared/provider-integration-messages";
+import {
+  validateProviderIntegrationRequest,
+  validateProviderIntegrationResponse,
+} from "../src/shared/provider-integration-messages";
 
 const values = (accountId: string, roleName: string, readsS3 = true) => ({
   startUrl: "https://example.awsapps.com/start",
@@ -83,5 +86,61 @@ describe("the request that lists the assigned permission sets", () => {
     },
   ])("refuses %j", (payload) => {
     expect(validateProviderIntegrationRequest(request(payload))).toBeNull();
+  });
+});
+
+describe("the request that lists the assigned accounts", () => {
+  const request = (payload: unknown) => ({
+    protocolVersion: 1,
+    requestId: "r1",
+    type: "LIST_ASSIGNED_ACCOUNTS",
+    payload,
+  });
+
+  it("takes a provider only", () => {
+    expect(
+      validateProviderIntegrationRequest(
+        request({ providerId: "s3-entry000" }),
+      ),
+    ).not.toBeNull();
+  });
+
+  it.each([
+    { providerId: "Bad Id" },
+    {},
+    { providerId: "s3-entry000", accountId: "210987654321" },
+  ])("refuses %j", (payload) => {
+    expect(validateProviderIntegrationRequest(request(payload))).toBeNull();
+  });
+
+  const response = (assignedAccounts: unknown) => ({
+    protocolVersion: 1,
+    requestId: "r1",
+    ok: true,
+    code: null,
+    status: null,
+    settings: null,
+    assignedAccounts,
+  });
+
+  it("answers with account ids and names", () => {
+    expect(
+      validateProviderIntegrationResponse(
+        response([{ accountId: "210987654321", accountName: "Example" }]),
+        "r1",
+      ),
+    ).not.toBeNull();
+  });
+
+  it.each([
+    [[{ accountId: "1234", accountName: "Example" }]],
+    [[{ accountId: "210987654321" }]],
+    [[{ accountId: "210987654321", accountName: "x".repeat(129) }]],
+    [[{ accountId: "210987654321", accountName: "Example", extra: 1 }]],
+    ["210987654321"],
+  ])("refuses an answer of %j", (accounts) => {
+    expect(
+      validateProviderIntegrationResponse(response(accounts), "r1"),
+    ).toBeNull();
   });
 });

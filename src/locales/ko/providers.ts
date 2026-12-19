@@ -124,6 +124,11 @@ export const providersCopyKo: ProvidersCopy = {
   accountId: "AWS 계정 ID(12자리)",
   accountIdHelp: "객체를 읽는 역할을 소유한 계정입니다.",
   roleName: "권한 세트",
+  accountChoice: "AWS 계정",
+  accountChoicePlaceholder: "계정 선택",
+  accountChoiceOther: "계정 ID 입력",
+  roleChoice: "할당된 권한 세트",
+  roleChoicePlaceholder: "선택하면 아래 입력란에 채워집니다",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
     `${startUrl}(${region})에 연결합니다.`,

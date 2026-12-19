@@ -125,6 +125,11 @@ export const providersCopyPtBR: ProvidersCopy = {
   accountId: "ID da conta AWS (12 dígitos)",
   accountIdHelp: "A conta que é dona da função que lê o objeto.",
   roleName: "Conjunto de permissões",
+  accountChoice: "Conta da AWS",
+  accountChoicePlaceholder: "Escolher uma conta",
+  accountChoiceOther: "Digitar um ID de conta",
+  roleChoice: "Conjuntos de permissões atribuídos",
+  roleChoicePlaceholder: "Escolher para preencher o campo abaixo",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
     `Conecta a ${startUrl} (${region}).`,

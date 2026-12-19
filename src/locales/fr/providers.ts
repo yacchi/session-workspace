@@ -126,6 +126,11 @@ export const providersCopyFr: ProvidersCopy = {
   accountId: "ID de compte AWS (12 chiffres)",
   accountIdHelp: "Le compte qui possède le rôle lisant l'objet.",
   roleName: "Ensemble d'autorisations",
+  accountChoice: "Compte AWS",
+  accountChoicePlaceholder: "Choisir un compte",
+  accountChoiceOther: "Saisir un ID de compte",
+  roleChoice: "Ensembles d'autorisations attribués",
+  roleChoicePlaceholder: "Choisir pour remplir le champ ci-dessous",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
     `Se connecte à ${startUrl} (${region}).`,

@@ -123,6 +123,11 @@ export const providersCopyJa: ProvidersCopy = {
   accountId: "AWS アカウント ID (12 桁)",
   accountIdHelp: "設定ファイルを読み込むロールがあるアカウントです。",
   roleName: "許可セット",
+  accountChoice: "AWS アカウント",
+  accountChoicePlaceholder: "アカウントを選択",
+  accountChoiceOther: "アカウント ID を入力",
+  roleChoice: "割り当てられた許可セット",
+  roleChoicePlaceholder: "選ぶと下の欄に入ります",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
     `${startUrl}（${region}）に接続します。`,

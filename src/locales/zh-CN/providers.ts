@@ -120,6 +120,11 @@ export const providersCopyZhCN: ProvidersCopy = {
   accountId: "AWS 账号 ID（12 位）",
   accountIdHelp: "拥有读取该对象的角色的账号。",
   roleName: "权限集",
+  accountChoice: "AWS 账号",
+  accountChoicePlaceholder: "选择账号",
+  accountChoiceOther: "输入账号 ID",
+  roleChoice: "已分配的权限集",
+  roleChoicePlaceholder: "选择后填入下方字段",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
     `连接到 ${startUrl}（${region}）。`,

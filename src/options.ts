@@ -398,6 +398,19 @@ const providerList = createProviderListSection({
       return null;
     }
   },
+  onListAssignedAccounts: async (providerId) => {
+    try {
+      const response = await sendProviderMessage({
+        protocolVersion: 1,
+        requestId: crypto.randomUUID(),
+        type: "LIST_ASSIGNED_ACCOUNTS",
+        payload: { providerId },
+      });
+      return response?.assignedAccounts ?? null;
+    } catch {
+      return null;
+    }
+  },
   onSelect: (providerId) => {
     panel.selectProvider(providerId);
   },

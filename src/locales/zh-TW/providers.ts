@@ -119,6 +119,11 @@ export const providersCopyZhTW: ProvidersCopy = {
   accountId: "AWS 帳戶 ID（12 位數）",
   accountIdHelp: "擁有讀取該物件之角色的帳戶。",
   roleName: "許可集",
+  accountChoice: "AWS 帳戶",
+  accountChoicePlaceholder: "選擇帳戶",
+  accountChoiceOther: "輸入帳戶 ID",
+  roleChoice: "已指派的許可集",
+  roleChoicePlaceholder: "選擇後填入下方欄位",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
     `連線至 ${startUrl}（${region}）。`,

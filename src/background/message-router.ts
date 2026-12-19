@@ -2648,12 +2648,19 @@ export const registerMessageRouter = (
                   providerRequest.payload.accountId,
                 )
               : null,
+          assignedAccounts:
+            providerRequest.type === "LIST_ASSIGNED_ACCOUNTS"
+              ? await providerRuntime.listAssignedAccounts(
+                  providerRequest.payload.providerId,
+                )
+              : null,
         };
       };
       const readOnly =
         providerRequest.type === "GET_PROVIDER_STATUS" ||
         providerRequest.type === "GET_PROVIDER_DIAGNOSTICS" ||
-        providerRequest.type === "LIST_ASSIGNED_ROLES";
+        providerRequest.type === "LIST_ASSIGNED_ROLES" ||
+        providerRequest.type === "LIST_ASSIGNED_ACCOUNTS";
       const respond = async (): Promise<ProviderIntegrationResponse> => {
         const ready = await providerRuntime.whenReady();
         if (!ready.ok)
