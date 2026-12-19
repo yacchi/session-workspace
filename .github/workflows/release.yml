@@ -39,6 +39,16 @@ jobs:
           echo "VERSION=${version}" >> "$GITHUB_ENV"
       - name: Working tree is clean
         run: test -z "$(git status --porcelain)"
+      - name: Coverage summary
+        run: |
+          mkdir -p release
+          pnpm run test:coverage | tee release/coverage-summary.txt
+          {
+            echo "## Test coverage"
+            echo '```'
+            sed -n '/Coverage summary/,$p' release/coverage-summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -49,7 +59,7 @@ jobs:
         run: |
           test -f tooling/scripts/file-hashes.mjs || { echo "run this workflow from a ref that has scripts/file-hashes.mjs (main), not from an old tag" >&2; exit 1; }
           export TZ=UTC
-          mkdir release
+          mkdir -p release
           node tooling/scripts/file-hashes.mjs dist > release/FILES.sha256
           node tooling/scripts/file-hashes.mjs dist --normalized > release/FILES.normalized.sha256
           zip_name="session-workspace-${VERSION}.zip"
@@ -62,7 +72,7 @@ jobs:
           subject-path: ${{ env.ZIP }}
       - name: Publish the release
         run: |
-          files=("${ZIP}" release/SHA256SUMS release/FILES.sha256 release/FILES.normalized.sha256)
+          files=("${ZIP}" release/SHA256SUMS release/coverage-summary.txt release/FILES.sha256 release/FILES.normalized.sha256)
           if gh release view "${TAG}" > /dev/null 2>&1; then
             gh release upload "${TAG}" "${files[@]}" --clobber
           else
