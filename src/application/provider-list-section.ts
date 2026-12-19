@@ -114,6 +114,7 @@ import {
   exactS3PermissionOrigin,
   formatS3Uri,
   isCommercialAwsRegion,
+  KNOWN_COMMERCIAL_AWS_REGIONS,
   parseS3Location,
 } from "../domain/s3-configuration";
 import {
@@ -541,6 +542,16 @@ export const createProviderListSection = (
   const s3UriField = field("provider-editor-s3-uri", s3Uri);
   const s3Region = document.createElement("input");
   const s3RegionField = field("provider-editor-s3-region", s3Region);
+  const s3RegionSuggestions = document.createElement("datalist");
+  s3RegionSuggestions.id = "provider-editor-s3-region-suggestions";
+  for (const region of KNOWN_COMMERCIAL_AWS_REGIONS) {
+    const option = document.createElement("option");
+    option.value = region;
+    s3RegionSuggestions.append(option);
+  }
+  s3Region.setAttribute("list", s3RegionSuggestions.id);
+  s3Region.autocomplete = "off";
+  s3RegionField.append(s3RegionSuggestions);
   let s3RegionDefault = "";
   const s3Settings = document.createElement("div");
   s3Settings.className = "options-field provider-source-settings";
