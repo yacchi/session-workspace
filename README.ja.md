@@ -5,7 +5,20 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/yacchi/session-workspace/badge)](https://scorecard.dev/viewer/?uri=github.com/yacchi/session-workspace)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18397/badge)](https://www.bestpractices.dev/projects/18397)
 
-このリポジトリは、コードを読んで監査できるようにするためにあります。拡張機能の設定と使い方は、9 言語の[使い方のページ](https://yacchi.github.io/session-workspace/ja/)にあります。
+ブラウザのツールバーから AWS Console のロールを切り替える拡張機能です。AWS のマルチセッションサインインで、複数のアカウント・ロールの Console を同時に開いておけます。
+
+<img src="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png" alt="拡張機能のポップアップ。検索欄、タグごとに色の付いた AWS のプロファイルの一覧、タグの絞り込み" width="420">
+
+- AWS Extend Switch Roles（AESR）の設定や `~/.aws/config` を、そのまま貼り付けて使えます。
+- 複数のアカウント・ロールの Console を、1 つのウィンドウのタブで並べて開けます。
+- IAM Identity Center・S3・ローカルのサービスからプロファイルを読み込み、チームで 1 つの設定を共有できます。
+- 検索・タグ・色でプロファイルを探せます。画面は 9 言語に対応しています。
+
+**[Chrome に追加](https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf)** · **[使い方のページ](https://yacchi.github.io/session-workspace/ja/)**
+
+### このリポジトリについて
+
+コードは、利用者・組織・AI がその中身を監査できるように公開しています。以下の節では、拡張機能の通信先と保存するもの、ビルドと検査の仕方、Chrome ウェブストアの版がこのコードからビルドされたことの確かめ方を説明します。
 
 ## 概要
 

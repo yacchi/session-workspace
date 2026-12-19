@@ -5,7 +5,20 @@ English | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/yacchi/session-workspace/badge)](https://scorecard.dev/viewer/?uri=github.com/yacchi/session-workspace)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18397/badge)](https://www.bestpractices.dev/projects/18397)
 
-This repository exists so that you can read the code and audit it. How to set up and use the extension is in [the user guide](https://yacchi.github.io/session-workspace/), in nine languages.
+Switch AWS Console roles from the browser toolbar, and keep several accounts and roles open at the same time with AWS multi-session sign-in.
+
+<img src="https://yacchi.github.io/session-workspace/assets/shots/en/light/popup.png" alt="The extension's popup: a search box, AWS profiles colored by tag, and a tag filter" width="420">
+
+- Paste your AWS Extend Switch Roles (AESR) settings or `~/.aws/config` as they are.
+- Open the Console for several accounts and roles side by side, in tabs of one window.
+- Load profiles from IAM Identity Center, S3 or a local service, and share one configuration across a team.
+- Find profiles with search, tags and colors. The interface is available in nine languages.
+
+**[Add to Chrome](https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf)** · **[User guide](https://yacchi.github.io/session-workspace/)**
+
+### About this repository
+
+The code is public so that you, your organization or an AI reviewer can audit it. The sections below cover what the extension connects to, what it keeps, how it is built and checked, and how to verify that the version in the Chrome Web Store was built from this code.
 
 ## What it is
 

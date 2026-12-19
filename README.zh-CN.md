@@ -5,7 +5,20 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/yacchi/session-workspace/badge)](https://scorecard.dev/viewer/?uri=github.com/yacchi/session-workspace)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18397/badge)](https://www.bestpractices.dev/projects/18397)
 
-本仓库的目的是让你阅读并审计代码。扩展程序的设置与使用方法见[使用指南](https://yacchi.github.io/session-workspace/zh-CN/)（共 9 种语言）。
+在浏览器工具栏中切换 AWS 控制台的角色，并借助 AWS 多会话登录同时打开多个账户和角色。
+
+<img src="https://yacchi.github.io/session-workspace/assets/shots/zh-CN/light/popup.png" alt="扩展程序的弹出窗口：搜索框、按标签着色的 AWS 配置文件列表以及标签筛选" width="420">
+
+- 可以直接粘贴 AWS Extend Switch Roles（AESR）的设置或 `~/.aws/config`。
+- 在同一窗口的多个标签页中并排打开多个账户和角色的控制台。
+- 从 IAM Identity Center、S3 或本地服务加载配置文件，并在团队中共享同一份配置。
+- 通过搜索、标签和颜色查找配置文件。界面支持 9 种语言。
+
+**[添加到 Chrome](https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf)** · **[使用指南](https://yacchi.github.io/session-workspace/zh-CN/)**
+
+### 关于本仓库
+
+代码公开是为了让你、你的组织或 AI 审查者能够审计其内容。以下各节说明扩展程序连接哪些地址、保存哪些数据、如何构建与检查，以及如何确认 Chrome 网上应用店中的版本是由这些代码构建的。
 
 ## 简介
 
