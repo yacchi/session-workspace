@@ -410,6 +410,9 @@ elevationBrowser.enableSessionIssuing({
   base: new ChromeStorageIdentityCenterBaseRepository(chrome.storage.local),
   region: (profileName) => providerRuntime.identityCenterRegionFor(profileName),
   portalShortcut: (providerId) => providerRuntime.portalShortcutFor(providerId),
+  roleRefused: (providerId) => {
+    void refreshRecorder.roleRefused(providerId).catch(() => undefined);
+  },
 });
 
 elevationBrowser.observeSessionsWith(() => {

@@ -29,6 +29,11 @@ export const SESSION_ISSUE_FAILURE_CODES = [
 ] as const;
 export type SessionIssueFailureCode =
   (typeof SESSION_ISSUE_FAILURE_CODES)[number];
+export const sessionIssueRoleUnavailable = (
+  code: SessionIssueFailureCode,
+): boolean =>
+  code === "SESSION_ISSUE_NOT_ASSIGNED" ||
+  code === "SESSION_ISSUE_ROLE_REFUSED";
 
 export type SessionIssueResult =
   | { ok: true; loginUrl: string; expiresAt: number }

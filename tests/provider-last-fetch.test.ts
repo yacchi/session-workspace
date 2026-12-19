@@ -507,6 +507,53 @@ describe("opening the popup or the options page fetches a stale provider", () =>
   });
 });
 
+describe("a refused role fetches the provider that supplied it", () => {
+  const NOW = 1_000 * MINUTE;
+  const fresh = {
+    owner: recordProviderRefreshAttempt(null, { at: NOW - MINUTE, ok: true }),
+  };
+
+  it("fetches the owning provider once, however recently it was fetched", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("owner"), entryOf("other")]),
+      NOW,
+      { initial: fresh },
+    );
+
+    await Promise.all([
+      recorder.roleRefused("owner"),
+      recorder.roleRefused("owner"),
+    ]);
+
+    expect(refreshed).toEqual(["owner"]);
+  });
+
+  it("fetches nothing when set to manual", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("owner")]),
+      NOW,
+      { initial: fresh, maxAge: "manual" },
+    );
+
+    await recorder.roleRefused("owner");
+
+    expect(refreshed).toEqual([]);
+  });
+
+  it("fetches nothing for a provider that is not connected or is turned off", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("signed-out"), entryOf("off", false)]),
+      NOW,
+      { connected: (providerId) => providerId !== "signed-out" },
+    );
+
+    await recorder.roleRefused("signed-out");
+    await recorder.roleRefused("off");
+
+    expect(refreshed).toEqual([]);
+  });
+});
+
 describe("the provider definition no longer carries an interval", () => {
   it("refuses a list that still has one, so the field cannot come back", () => {
     expect(

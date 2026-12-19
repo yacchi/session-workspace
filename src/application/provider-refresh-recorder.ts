@@ -26,6 +26,7 @@ export interface ProviderRefreshRecorder {
   ): Promise<void>;
   authorized(providerId: string): Promise<void>;
   refreshStale(): Promise<void>;
+  roleRefused(providerId: string): Promise<void>;
 }
 
 export const createProviderRefreshRecorder = (
@@ -75,6 +76,13 @@ export const createProviderRefreshRecorder = (
     async authorized(providerId) {
       const entry = providerEntryOf(await options.settings(), providerId);
       if (entry === null || !entry.enabled) return;
+      await fetchOnce(providerId);
+    },
+    async roleRefused(providerId) {
+      if ((await options.maxAge()) === "manual") return;
+      const entry = providerEntryOf(await options.settings(), providerId);
+      if (entry === null || !entry.enabled) return;
+      if (!(await options.connected(providerId))) return;
       await fetchOnce(providerId);
     },
     refreshStale() {

@@ -65,9 +65,10 @@ import {
   type ListedSession,
 } from "../domain/console-federation";
 import { roleArnFor } from "../domain/sts-assume-role";
-import type {
-  ConsoleSessionIssuer,
-  SessionIssueFailureCode,
+import {
+  sessionIssueRoleUnavailable,
+  type ConsoleSessionIssuer,
+  type SessionIssueFailureCode,
 } from "../application/identity-center-session-issuer";
 import { withSessionDifferentiator } from "../domain/console-switch";
 import { deadEndOf, type DeadEnd } from "../domain/dead-end";
@@ -374,6 +375,7 @@ export class ChromeElevationBrowser implements ElevationBrowser {
     };
     region?: (profileName: string) => Promise<string | null>;
     portalShortcut?: (providerId: string) => PortalShortcutAccess | null;
+    roleRefused?: (providerId: string) => void;
   } | null = null;
 
   enableSessionIssuing(deps: NonNullable<typeof this.issuing>): void {
@@ -937,6 +939,8 @@ export class ChromeElevationBrowser implements ElevationBrowser {
         );
       case "refused":
         noteIssueFailure(outcome.code, outcome.status);
+        if (sessionIssueRoleUnavailable(outcome.code))
+          issuing.roleRefused?.(choice.providerId);
         return refusal(outcome.code);
       case "target-invalid":
         return { ok: false, code: "CONSOLE_SWITCH_TARGET_INVALID" };

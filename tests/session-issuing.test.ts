@@ -956,12 +956,16 @@ describe("Entering a chained profile by issuing", () => {
     const remembered: { value: unknown } = {
       value: options.remembered ?? null,
     };
+    const refusedBy: string[] = [];
     browser.enableSessionIssuing({
       base: {
         read: async () => remembered.value as never,
         write: async (value) => {
           remembered.value = value;
         },
+      },
+      roleRefused: (providerId) => {
+        refusedBy.push(providerId);
       },
       issuer: async () => ({
         kind: "issuer",
@@ -1006,10 +1010,31 @@ describe("Entering a chained profile by issuing", () => {
       switched,
       noted,
       remembered: remembered.value,
+      refusedBy,
     };
   };
 
   const notAssigned = { ok: false, code: "SESSION_ISSUE_NOT_ASSIGNED" };
+
+  it.each([
+    ["SESSION_ISSUE_NOT_ASSIGNED", ["p1"]],
+    ["SESSION_ISSUE_ROLE_REFUSED", ["p1"]],
+    ["SESSION_ISSUE_UNAUTHORIZED", []],
+    ["SESSION_ISSUE_CREDENTIALS_UNREACHABLE", []],
+    ["SESSION_ISSUE_TOKEN_UNREACHABLE", []],
+  ])(
+    "asks the provider that supplied the profile to fetch again only when the role is refused (%s)",
+    async (code, expected) => {
+      const { dispatch, refusedBy } = await run({
+        sessions: [],
+        shape: "assignment",
+        issue: () => ({ ok: false, code }),
+      });
+
+      expect(dispatch).toMatchObject({ ok: false });
+      expect(refusedBy).toEqual(expected);
+    },
+  );
   const granted = {
     ok: true,
     loginUrl: "https://signin.aws.amazon.com/federation?Action=login&x=1",
