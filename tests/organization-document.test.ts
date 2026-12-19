@@ -264,10 +264,8 @@ describe("parseOrganizationDocument forward compatibility", () => {
   });
 
   it("drops prototype-named keys at every level without polluting objects", () => {
-    const providerText = JSON.stringify(provider).replace(
-      "{",
-      '{"__proto__":{"polluted":true},',
-    );
+    const providerText =
+      '{"__proto__":{"polluted":true},' + JSON.stringify(provider).slice(1);
     const text = `{"version":1,"__proto__":{"polluted":true},"settings":{"__proto__":{"strength":"fixed","value":true},"theme":{"__proto__":{"polluted":true},"strength":"recommended","value":"dark"},"consoleEnhancements":{"__proto__":{"polluted":true},"tabGrouping":{"__proto__":{"polluted":true},"strength":"fixed","value":true}}},"tagRules":[{"__proto__":{"polluted":true},"tag":"prod","listed":"always","color":"#d13212","strength":"fixed"}],"providers":[${providerText}],"script":{"__proto__":{"polluted":true},"source":"return {};"}}`;
     const result = parseText(text);
     expect(result).toStrictEqual({ ok: true, document });

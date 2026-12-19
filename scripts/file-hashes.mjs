@@ -1,7 +1,14 @@
 #!/usr/bin/env node
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
-import { lstatSync, readdirSync, readFileSync } from "node:fs";
+import {
+  closeSync,
+  constants,
+  fstatSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+} from "node:fs";
 import { join, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { inflateSync } from "node:zlib";
@@ -124,9 +131,20 @@ export const hashTree = (root) => {
   paths.sort(byPath);
   return paths.map((path) => {
     const full = join(root, ...path.split("/"));
-    if (!lstatSync(full).isFile())
+    let fd;
+    try {
+      fd = openSync(full, constants.O_RDONLY | constants.O_NOFOLLOW);
+    } catch {
       return { path, sha256: "not-a-regular-file", normalized: null };
-    const data = readFileSync(full);
+    }
+    let data;
+    try {
+      if (!fstatSync(fd).isFile())
+        return { path, sha256: "not-a-regular-file", normalized: null };
+      data = readFileSync(fd);
+    } finally {
+      closeSync(fd);
+    }
     return {
       path,
       sha256: sha256Of(data),
