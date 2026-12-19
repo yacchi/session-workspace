@@ -179,6 +179,9 @@ h1 {
 .options-field > label[hidden] {
   display: none;
 }
+.options-field > label > div:not(.tag-rule-color) {
+  align-self: stretch;
+}
 .options-field input[type="number"] {
   flex: 0 0 auto;
   width: 10ch;
