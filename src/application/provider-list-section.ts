@@ -2730,7 +2730,9 @@ export const createProviderListSection = (
     statusScope.textContent = text.listStatusScope;
     addProvider.textContent = text.providerAdd;
     refreshAllButton.textContent = text.refreshAll;
-    refreshHelp.textContent = `${text.refreshAllHelp} ${text.lastFetchLocal}`;
+    refreshHelp.textContent = /[。！？]$/.test(text.refreshAllHelp)
+      ? `${text.refreshAllHelp}${text.lastFetchLocal}`
+      : `${text.refreshAllHelp} ${text.lastFetchLocal}`;
     cancelEntry.textContent = text.cancel;
     editEntry.textContent = text.detailsEdit;
     closeLabel.textContent = text.detailsClose;
