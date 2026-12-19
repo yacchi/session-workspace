@@ -182,6 +182,10 @@ const openExisting = (entry: ProviderEntry, refuse = false): Harness => {
 
 const region = (element: FakeElement): FakeElement =>
   byId(element, "provider-editor-s3-region");
+const shownRegion = (element: FakeElement): string => {
+  const field = region(element);
+  return field.value || String(field.placeholder ?? "");
+};
 
 const typeUri = (element: FakeElement, uri: string): void => {
   const field = byId(element, "provider-editor-s3-uri");
@@ -240,43 +244,38 @@ describe("the bucket region field", () => {
   it("follows the chosen session until the user types a region", () => {
     const { element } = openAdd();
     pickSession(element, "tokyo");
-    expect(region(element).value).toBe("ap-northeast-1");
+    expect(shownRegion(element)).toBe("ap-northeast-1");
     pickSession(element, "oregon");
-    expect(region(element).value).toBe("us-west-2");
+    expect(shownRegion(element)).toBe("us-west-2");
     region(element).value = "eu-west-1";
     pickSession(element, "tokyo");
-    expect(region(element).value).toBe("eu-west-1");
+    expect(shownRegion(element)).toBe("eu-west-1");
     region(element).value = "";
     pickSession(element, "oregon");
-    expect(region(element).value).toBe("us-west-2");
+    expect(shownRegion(element)).toBe("us-west-2");
   });
 
   it("takes the region of a regional URL and keeps it for an s3:// URI", () => {
     const { element } = openAdd();
     pickSession(element, "oregon");
     typeUri(element, EU_URL);
-    expect(region(element).value).toBe("eu-west-1");
+    expect(shownRegion(element)).toBe("eu-west-1");
     typeUri(element, URI);
-    expect(region(element).value).toBe("eu-west-1");
+    expect(shownRegion(element)).toBe("eu-west-1");
     typeUri(element, GLOBAL_URL);
-    expect(region(element).value).toBe("eu-west-1");
+    expect(shownRegion(element)).toBe("eu-west-1");
   });
 
-  it("empties the field while it has focus so every suggestion shows, and puts the value back", () => {
-    const { element } = openExisting(STORED);
-    region(element).dispatch("focus");
+  it("leaves the field empty and shows the session's region as its placeholder, so every suggestion is offered", () => {
+    const { element } = openAdd();
+    pickSession(element, "tokyo");
     expect(region(element).value).toBe("");
-    expect(region(element).placeholder).toBe("eu-central-1");
-    region(element).dispatch("blur");
-    expect(region(element).value).toBe("eu-central-1");
-    region(element).dispatch("focus");
-    region(element).value = "eu-west-1";
-    region(element).dispatch("blur");
-    expect(region(element).value).toBe("eu-west-1");
+    expect(region(element).placeholder).toBe("ap-northeast-1");
+    expect(region(openExisting(STORED).element).value).toBe("eu-central-1");
   });
 
   it("shows an existing entry's stored region, not its session's", () => {
-    expect(region(openExisting(STORED).element).value).toBe("eu-central-1");
+    expect(shownRegion(openExisting(STORED).element)).toBe("eu-central-1");
     const withoutS3 = openExisting({
       ...STORED,
       sources: ["identity-center"],
@@ -284,7 +283,7 @@ describe("the bucket region field", () => {
       key: "",
       region: "",
     });
-    expect(region(withoutS3.element).value).toBe("us-east-1");
+    expect(shownRegion(withoutS3.element)).toBe("us-east-1");
   });
 
   it("asks before discarding an unsaved region change", () => {
@@ -320,7 +319,7 @@ describe("saving an S3 location", () => {
       copy.bucketRegionElsewhere("ap-northeast-1"),
     );
     expect(region(element).getAttribute("aria-invalid")).toBe("true");
-    expect(region(element).value).toBe("us-west-2");
+    expect(shownRegion(element)).toBe("us-west-2");
     expect(requests).toEqual([[WEST]]);
     expect(removed).toEqual([WEST]);
   });
@@ -477,7 +476,7 @@ describe("saving an S3 location", () => {
     ).toBe("true");
     expectNothingAsked(global.saved);
 
-    for (const value of ["", "us-gov-west-1"]) {
+    for (const value of ["us-gov-west-1", "tokyo"]) {
       const wrong = openAdd();
       fillNew(wrong.element, URI);
       region(wrong.element).value = value;
@@ -519,7 +518,7 @@ describe("saving an S3 location", () => {
     const fresh = openAdd();
     pickSession(fresh.element, "oregon");
     byId(fresh.element, "provider-editor-name").value = "Config";
-    expect(region(fresh.element).value).toBe("us-west-2");
+    expect(shownRegion(fresh.element)).toBe("us-west-2");
     await save(fresh.element);
     expect(requests).toEqual([]);
     expect(fetches).toBe(0);

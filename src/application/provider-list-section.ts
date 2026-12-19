@@ -552,19 +552,12 @@ export const createProviderListSection = (
   s3Region.setAttribute("list", s3RegionSuggestions.id);
   s3Region.autocomplete = "off";
   s3RegionField.append(s3RegionSuggestions);
-  let s3RegionStash = "";
-  s3Region.addEventListener("focus", () => {
-    if (s3Region.value === "") return;
-    s3RegionStash = s3Region.value;
-    s3Region.placeholder = s3RegionStash;
-    s3Region.value = "";
-  });
-  s3Region.addEventListener("blur", () => {
-    if (s3Region.value.trim() === "") s3Region.value = s3RegionStash;
-    s3RegionStash = "";
-    s3Region.placeholder = "";
-  });
   let s3RegionDefault = "";
+  const showS3RegionDefault = (next: string): void => {
+    if (s3Region.value.trim() === next) s3Region.value = "";
+    s3RegionDefault = next;
+    s3Region.placeholder = next;
+  };
   const s3Settings = document.createElement("div");
   s3Settings.className = "options-field provider-source-settings";
   s3Settings.append(s3UriField, s3RegionField);
@@ -1574,11 +1567,8 @@ export const createProviderListSection = (
       chosenSessionDeployment()?.startUrl ?? "",
     );
     showSessionValues(chosenSessionDeployment(), null);
-    const nextDefault = chosenSessionDeployment()?.oidcRegion ?? "";
-    const shown = s3Region.value.trim();
-    if (shown.length === 0 || shown === s3RegionDefault)
-      s3Region.value = nextDefault;
-    s3RegionDefault = nextDefault;
+    if (s3Region.value.trim() === s3RegionDefault) s3Region.value = "";
+    showS3RegionDefault(chosenSessionDeployment()?.oidcRegion ?? "");
   });
 
   const fillEditor = (entry: ProviderEntry | null): void => {
@@ -1597,13 +1587,12 @@ export const createProviderListSection = (
     s3Uri.value =
       entry?.kind === "s3" && entry.bucket.length > 0 ? formatS3Uri(entry) : "";
     fillSessionChoices(entry);
-    s3RegionDefault =
-      (entry?.kind === "s3" ? entry.awsDeployment : chosenSessionDeployment())
-        ?.oidcRegion ?? "";
     s3Region.value =
-      entry?.kind === "s3" && entry.bucket.length > 0
-        ? entry.region
-        : s3RegionDefault;
+      entry?.kind === "s3" && entry.bucket.length > 0 ? entry.region : "";
+    showS3RegionDefault(
+      (entry?.kind === "s3" ? entry.awsDeployment : chosenSessionDeployment())
+        ?.oidcRegion ?? "",
+    );
     icMethod.value =
       entry?.kind === "s3"
         ? identityCenterMethodOf(entry.awsDeployment)
@@ -1648,7 +1637,7 @@ export const createProviderListSection = (
       if (s3Toggle) s3Toggle.input.checked = true;
       s3Uri.value = `s3://${source.bucket}/${source.key}`;
       s3Region.value = source.region;
-      s3RegionDefault = source.region;
+      showS3RegionDefault(source.region);
       icFetchAccount.value = source.accountId;
       icFetchRole.value = formatRolePatterns(source.rolePatterns);
     }
@@ -2143,7 +2132,7 @@ export const createProviderListSection = (
           return;
         }
         const region =
-          located.region ?? (s3Region.value.trim() || s3RegionStash);
+          located.region ?? (s3Region.value.trim() || s3RegionDefault);
         if (!isCommercialAwsRegion(region)) {
           reportFieldError(s3Region);
           return;

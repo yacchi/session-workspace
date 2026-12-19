@@ -242,7 +242,9 @@ describe("an entry whose S3 source an [sso-session] declares", () => {
       "s3://example-config-bucket/users/{sso_attr:localpart}/roles.ini",
     );
     expect(byId(element, "provider-editor-s3-uri").disabled).toBe(true);
-    expect(byId(element, "provider-editor-s3-region").value).toBe("us-east-1");
+    expect(byId(element, "provider-editor-s3-region").placeholder).toBe(
+      "us-east-1",
+    );
     expect(byId(element, "provider-editor-s3-region").disabled).toBe(true);
     expect(byId(element, "provider-editor-ic-fetch-account").value).toBe(
       "210987654321",
