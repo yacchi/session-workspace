@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changes · Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="es",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="changes.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=39c903da82">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/changes.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/changes.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/changes.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/changes.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/changes.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/changes.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/changes.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/changes.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/changes.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Inicio</a><a href="getting-started.html">Primeros pasos</a><a href="providers.html">Providers</a><a href="customize.html">Personalizar la lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Desde AESR</a><a href="privacy.html">Privacidad</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../changes.html" data-lang="en">English</option><option value="../de/changes.html" data-lang="de">Deutsch</option><option value="../es/changes.html" data-lang="es" selected>Español</option><option value="../fr/changes.html" data-lang="fr">Français</option><option value="../ja/changes.html" data-lang="ja">日本語</option><option value="../ko/changes.html" data-lang="ko">한국어</option><option value="../pt-BR/changes.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/changes.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/changes.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a>
+  </div>
+</header>
+<main class="page-changes">
+<p class="note">Esta página solo está disponible en inglés.</p><h1 id="changes">Changes</h1>
+<h2 id="021-2026-12-18">0.2.1 (2026-12-18)</h2>
+<ul>
+<li>When several providers are connected, a <code>source_profile</code> name is now looked up only among the profiles of the provider it came from. Before, a name used by two providers — <code>default</code>, most often — could start a role chain from the other organization's profile, and AWS refused the switch.</li>
+<li>A provider's <code>default</code> that is not written in its own configuration now means the profile the provider reads its configuration with, matched by Identity Center, account and permission set rather than by name.</li>
+<li>Account names guessed from profile names are worked out for each provider separately, so one provider's names no longer appear on another's profiles.</li>
+</ul>
+<h2 id="020-2026-12-18">0.2.0 (2026-12-18)</h2>
+<ul>
+<li><strong>Tags colour the list.</strong> The default script tags each profile <code>admin</code>, <code>poweruser</code> or <code>readonly</code> from its role name, and the Tags section of the settings gives these tags a colour. The rules are added once and are yours to change. A colour can be typed as a code (<code>#c0392b</code>). One setting decides whether a tag's colour wins over a <code>color</code> the profile itself says, for configurations pasted from AESR.</li>
+<li><strong>Every profile carries its provider's name as a tag.</strong></li>
+<li><strong>Choose several tags in the popup.</strong> The list shows the profiles that have all of them, and the choice stays when the popup is opened again. It is kept on this device only, so a work computer and a personal one can each start from their own tags.</li>
+<li><strong>Help beside each setting.</strong> A "?" next to a setting opens a short explanation with an animation of what it does.</li>
+<li><strong>Providers in the config file.</strong> A provider can be declared in an <code>[sso-session]</code> section, and tag rules and settings are kept in the configuration as INI, so one file describes the whole setup.</li>
+<li><strong>S3 keys with variables.</strong> An S3 URL can contain the signed-in user's name or e-mail (<code>{sso_user_name}</code>, <code>{sso_email}</code>, <code>{sso_attr:localpart}</code>); the provider details show the key with them filled in.</li>
+<li>A failed fetch is now reported instead of keeping the old profiles silently, and S3 objects stored as <code>binary/octet-stream</code> are read.</li>
+<li>Screen text was rewritten in plain wording, using the names AWS uses.</li>
+</ul>
+<h2 id="010-2026-12-14">0.1.0 (2026-12-14)</h2>
+<p>The first release.</p>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Código fuente</a> · <a href="privacy.html">Privacidad</a> · <a href="changes.html">Cambios</a></p>
+  <p class="fine">Un proyecto independiente, sin afiliación, patrocinio ni respaldo de Amazon Web Services, Inc. ni de sus filiales. AWS y los nombres de los servicios de AWS son marcas comerciales de Amazon.com, Inc. o de sus filiales.</p>
+</footer>
+</body>
+</html>
