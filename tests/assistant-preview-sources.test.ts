@@ -253,16 +253,15 @@ sws_source = s3-work0000
     const separated = parseIni(result.rawIni, "tolerant").profiles.find(
       (profile) => profile.name === "Org-Sandbox-Admin",
     );
-    expect(separated?.values.source_profile).toBe("Person");
+    expect(separated?.values.source_profile).toBe("default@s3-work0000");
     expect(result.rawIni).toBe(separateProfileSpacesInIni(OUTPUT, context));
     expect(result.rawIni).not.toBe(OUTPUT);
     expect(
       result.graph.profilesByName["Org-Sandbox-Admin"].sourceProfileName,
-    ).toBe("Person");
+    ).toBe("default@s3-work0000");
     expect(
-      identityCenterRoot(result.graph.profilesByName, "Org-Sandbox-Admin")
-        ?.profileName,
-    ).toBe("Person");
+      identityCenterRoot(result.graph.profilesByName, "Org-Sandbox-Admin"),
+    ).toBeNull();
   });
 
   it("reports an unparsable separated configuration as an invalid result", async () => {

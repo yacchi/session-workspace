@@ -1,5 +1,4 @@
 import { resolveConfiguration } from "./configuration";
-import { providerFetchIdentityOf } from "./identity-center-from-config";
 import {
   formatIni,
   normalizeProfileName,
@@ -10,7 +9,6 @@ import { issuingConnectionOf, issuingProviderIdOf } from "./issuing-connection";
 import { freeSpaceQualifiedName, profileSpaceOf } from "./profile-space-key";
 import {
   MANUAL_PROVIDER_ID,
-  type ProviderEntry,
   type ProviderIntegrationSettings,
 } from "./provider-integration";
 
@@ -18,8 +16,6 @@ export interface ProfileSpaceContext {
   settings: ProviderIntegrationSettings;
   manualIni: string | null;
 }
-
-type SpaceBase = { accountId: string; roleName: string };
 
 const parseOrNull = (
   text: string | null,
@@ -61,7 +57,6 @@ export const separateProfileSpaces = (
   const keys: ReadonlySet<string> = new Set(spaceOf.keys());
   const graph0 = resolveConfiguration(parsed);
   const manualTolerant = parseOrNull(context.manualIni, "tolerant");
-  const manualStrict = parseOrNull(context.manualIni, "strict");
   const sessionSources = new Map([
     [MANUAL_PROVIDER_ID, manualTolerant === null ? [] : [manualTolerant]],
   ]);
@@ -72,51 +67,11 @@ export const separateProfileSpaces = (
       sessionSources,
     ),
   );
-  const base = memoise((space: string): SpaceBase | null => {
-    const entry = context.settings.providers.find(
-      (candidate): candidate is Extract<ProviderEntry, { kind: "s3" }> =>
-        candidate.kind === "s3" && candidate.id === space,
-    );
-    if (entry === undefined) {
-      return null;
-    }
-    const identity = providerFetchIdentityOf(entry, manualStrict);
-    return identity === null
-      ? null
-      : { accountId: identity.accountId, roleName: identity.roleName };
-  });
-  const candidates = memoise((space: string): string[] => {
-    const wanted = base(space);
-    if (wanted === null) {
-      return [];
-    }
-    return parsed.profiles
-      .map((profile) => profile.name)
-      .filter((key) => {
-        const keySpace = spaceOf.get(key);
-        if (keySpace !== space && keySpace !== null) {
-          return false;
-        }
-        const found = graph0.profilesByName[key]?.identityCenterBase;
-        return (
-          found !== null &&
-          found !== undefined &&
-          found.accountId === wanted.accountId &&
-          found.roleName === wanted.roleName &&
-          tie(key) === space
-        );
-      });
-  });
-  const resolvedKeyOf = (key: string, space: string, name: string): string => {
+  const resolvedKeyOf = (space: string, name: string): string => {
     if (keys.has(name) && spaceOf.get(name) === space) {
       return name;
     }
-    if (name === "default" && base(space) !== null) {
-      const match = candidates(space).find((candidate) => candidate !== key);
-      if (match !== undefined) {
-        return match;
-      }
-    } else if (keys.has(name) && spaceOf.get(name) === null) {
+    if (keys.has(name) && spaceOf.get(name) === null) {
       const tiedTo = tie(name);
       if (tiedTo === null || tiedTo === space) {
         return name;
@@ -134,7 +89,7 @@ export const separateProfileSpaces = (
     if (name === "") {
       return profile;
     }
-    const key = resolvedKeyOf(profile.name, space, name);
+    const key = resolvedKeyOf(space, name);
     if (key === name) {
       return profile;
     }

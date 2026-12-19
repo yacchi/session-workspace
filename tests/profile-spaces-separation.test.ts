@@ -2,11 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { resolveConfiguration } from "../src/domain/configuration";
 import { IniParseError, parseIni, type ParsedIni } from "../src/domain/ini";
-import {
-  identityCenterRoot,
-  issuingConnectionOf,
-  issuingProviderIdOf,
-} from "../src/domain/issuing-connection";
+import {} from "../src/domain/issuing-connection";
 import { separateProfileSpacesInIni } from "../src/domain/profile-spaces";
 import {
   defaultProviderIntegrationSettings,
@@ -174,114 +170,6 @@ const MISSING_SET = work({
 });
 
 describe("separateProfileSpacesInIni", () => {
-  it("chains a provider's default from its own base, not the shared default of another provider", () => {
-    const result = run(OUT);
-
-    expect(sourceOf(result, "Org-Sandbox-Admin")).toBe("Person");
-    expect(sourceOf(result, "Org-Dev-ReadOnly")).toBe("Person");
-    const expected = parseIni(
-      outOf([
-        SHARED_DEFAULT,
-        PERSON,
-        HOME_ADMIN,
-        orgSandbox("Person"),
-        orgDev("Person"),
-      ]),
-      "tolerant",
-    );
-    expect(
-      result.profiles.map(({ name, values }) => ({ name, values })),
-    ).toEqual(expected.profiles.map(({ name, values }) => ({ name, values })));
-    expect(result.sections).toEqual([]);
-
-    const graph = resolveConfiguration(result);
-    expect(
-      identityCenterRoot(graph.profilesByName, "Org-Sandbox-Admin")
-        ?.profileName,
-    ).toBe("Person");
-    const sessionSources = new Map([
-      ["manual", [parseIni(MANUAL, "tolerant")]],
-    ]);
-    const tiedTo = (name: string): string | null =>
-      issuingProviderIdOf(
-        SETTINGS,
-        issuingConnectionOf(graph, result, name),
-        sessionSources,
-      );
-    expect(tiedTo("Org-Sandbox-Admin")).toBe("s3-work0000");
-    expect(tiedTo("default")).toBe("s3-home0000");
-  });
-
-  it("matches the base by account and permission set and takes the first in order", () => {
-    const readOnly = row("Person-ReadOnly", "manual", {
-      sso_session: "work",
-      sso_account_id: "222222222222",
-      sso_role_name: "ReadOnly",
-    });
-    const alias = row("Alias", "manual", {
-      sso_session: "work",
-      sso_account_id: "222222222222",
-      sso_role_name: "PersonalBase",
-    });
-    const out = outOf([
-      SHARED_DEFAULT,
-      readOnly,
-      alias,
-      PERSON,
-      HOME_ADMIN,
-      orgSandbox(),
-      orgDev(),
-    ]);
-    const assignment = work({
-      fetchIdentity: {
-        kind: "assignment",
-        accountId: "222222222222",
-        roleName: "PersonalBase",
-      },
-    });
-
-    expect(sourceOf(run(out), "Org-Sandbox-Admin")).toBe("Alias");
-    expect(
-      sourceOf(run(out, settingsOf(HOME, assignment)), "Org-Sandbox-Admin"),
-    ).toBe("Alias");
-  });
-
-  it("skips a profile with the base's assignment on another connection", () => {
-    const decoy = row("Decoy", "manual", {
-      sso_session: "home",
-      sso_account_id: "222222222222",
-      sso_role_name: "PersonalBase",
-    });
-    const out = outOf([
-      SHARED_DEFAULT,
-      decoy,
-      PERSON,
-      HOME_ADMIN,
-      orgSandbox(),
-      orgDev(),
-    ]);
-
-    expect(sourceOf(run(out), "Org-Sandbox-Admin")).toBe("Person");
-  });
-
-  it("ties the base by the session's connection, not by its name", () => {
-    const corpPerson = row("Person", "manual", {
-      ...PERSON.values,
-      sso_session: "corp",
-    });
-    const out = outOf([
-      SHARED_DEFAULT,
-      corpPerson,
-      HOME_ADMIN,
-      orgSandbox(),
-      orgDev(),
-    ]);
-
-    expect(
-      sourceOf(run(out, SETTINGS, manualOf("corp")), "Org-Sandbox-Admin"),
-    ).toBe("Person");
-  });
-
   it.each([
     ["an assignment nobody holds", settingsOf(HOME, MISSING_SET), MANUAL],
     [
@@ -306,18 +194,6 @@ describe("separateProfileSpacesInIni", () => {
       ).toBe(true);
     },
   );
-
-  it("uses an untied shared default only when the provider has no base", () => {
-    expect(
-      sourceOf(run(OUT, settingsOf(MISSING_SET)), "Org-Sandbox-Admin"),
-    ).toBe("default@s3-work0000");
-    expect(
-      sourceOf(
-        run(OUT, settingsOf(work({ fetchIdentity: null }))),
-        "Org-Sandbox-Admin",
-      ),
-    ).toBe("default");
-  });
 
   it("keeps the provider's own default ahead of the identity match", () => {
     const ownDefault = (key: string): Row =>
@@ -376,37 +252,6 @@ describe("separateProfileSpacesInIni", () => {
     ).toBe("Home-AdministratorAccess@s3-work0000");
     expect(sourceOf(run(withSource("Nowhere")), "Org-Sandbox-Admin")).toBe(
       "Nowhere",
-    );
-  });
-
-  it("finds the base among the provider's own listing, not another provider's", () => {
-    const listed = (key: string, source: string): Row =>
-      row(key, source, {
-        sso_account_id: "222222222222",
-        sso_role_name: "PersonalBase",
-      });
-    const out = outOf([
-      SHARED_DEFAULT,
-      listed("Home-PersonalBase", "s3-home0000"),
-      listed("Work-PersonalBase", "s3-work0000"),
-      HOME_ADMIN,
-      orgSandbox(),
-      orgDev(),
-    ]);
-    const settings = settingsOf(
-      HOME,
-      work({
-        sources: ["identity-center", "s3"],
-        fetchIdentity: {
-          kind: "assignment",
-          accountId: "222222222222",
-          roleName: "PersonalBase",
-        },
-      }),
-    );
-
-    expect(sourceOf(run(out, settings), "Org-Sandbox-Admin")).toBe(
-      "Work-PersonalBase",
     );
   });
 

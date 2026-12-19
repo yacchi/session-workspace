@@ -233,7 +233,7 @@ describe("Separating provider spaces before a provided activation is stored", ()
     expect(
       repository.value?.graph.profilesByName["Org-Sandbox-Admin"]
         ?.sourceProfileName,
-    ).toBe("Person");
+    ).toBe("default@s3-work0000");
     expect(result.ok && result.active.rawIni).toBe(repository.value?.rawIni);
   });
 

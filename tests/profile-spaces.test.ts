@@ -204,51 +204,21 @@ const profileNamed = (parsed: ParsedIni, name: string) =>
   parsed.profiles.find((profile) => profile.name === name);
 
 describe("A provider's profiles chain from that provider's base", () => {
-  it("resolves the organisation profiles to the work base and issues them through the work provider", () => {
+  it("leaves a reference to a missing default unresolved instead of falling to another provider or to the fetch identity", () => {
     const configured = configure(MANUAL_INI, WORK_INI, PERSON_FETCH);
 
-    expect(rootOf(configured, "Org-Sandbox-Admin")).toBe("Person");
-    expect(providerOf(configured, "Org-Sandbox-Admin")).toBe(WORK_PROVIDER_ID);
+    expect(rootOf(configured, "Org-Sandbox-Admin")).toBeUndefined();
     expect(configured.graph.profilesByName["Org-Sandbox-Admin"]?.usable).toBe(
-      true,
+      false,
     );
     expect(
       profileNamed(configured.parsed, "Org-Sandbox-Admin")?.values
         .source_profile,
-    ).toBe("Person");
-    expect(rootOf(configured, "Org-Dev-ReadOnly")).toBe("Person");
+    ).not.toBe("default");
 
     expect(rootOf(configured, "default")).toBe("default");
     expect(providerOf(configured, "default")).toBe(HOME_PROVIDER_ID);
   });
-
-  it.each([
-    {
-      row: "profile",
-      manualIni: manualIniOf("WorkBase", "WorkBase"),
-      workFetch: { kind: "profile", profileName: "WorkBase" } as const,
-    },
-    {
-      row: "assignment",
-      manualIni: manualIniOf("WorkBase", null),
-      workFetch: {
-        kind: "assignment",
-        accountId: "222222222222",
-        roleName: "PersonalBase",
-      } as const,
-    },
-  ])(
-    "finds the base by connection, account and permission set when it is renamed ($row)",
-    ({ manualIni, workFetch }) => {
-      const configured = configure(manualIni, WORK_INI, workFetch);
-
-      expect(rootOf(configured, "Org-Sandbox-Admin")).toBe("WorkBase");
-      expect(providerOf(configured, "Org-Sandbox-Admin")).toBe(
-        WORK_PROVIDER_ID,
-      );
-      expect(profileNamed(configured.parsed, "Person")).toBeUndefined();
-    },
-  );
 
   it("keeps a same-named work profile under its own key and leaves the shared default alone", () => {
     const configured = configure(
