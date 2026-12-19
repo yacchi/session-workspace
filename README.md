@@ -162,7 +162,7 @@ pnpm build
 node scripts/file-hashes.mjs dist | diff - FILES.sha256
 ```
 
-Tags made before the release workflow existed do not contain `scripts/file-hashes.mjs`; run it from a newer checkout against that tag's `dist/`.
+To give an old tag a release, run the `release` workflow by hand from `main` and enter the tag. Tags made before the release workflow existed do not contain `scripts/file-hashes.mjs`; run it from a newer checkout against that tag's `dist/`.
 
 **Compare the installed extension.** Chrome keeps the installed files in `<profile>/Extensions/<extension id>/<version>_0/`, where `<profile>` is a folder such as `Default` inside Chrome's user data directory:
 

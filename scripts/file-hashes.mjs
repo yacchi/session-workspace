@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { inflateSync } from "node:zlib";
@@ -20,7 +20,7 @@ const walk = (root, relative, out) => {
       relative === "" ? entry.name : `${relative}${sep}${entry.name}`;
     if (relative === "" && entry.name === EXCLUDED_ROOT) continue;
     if (entry.isDirectory()) walk(root, path, out);
-    else if (entry.isFile()) out.push(path.split(sep).join("/"));
+    else out.push(path.split(sep).join("/"));
   }
 };
 
@@ -31,6 +31,13 @@ const canonicalJson = (value) => {
       .sort(byPath)
       .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`)
       .join(",")}}`;
+  if (typeof value === "number") {
+    if (
+      !Number.isFinite(value) ||
+      (Number.isInteger(value) && !Number.isSafeInteger(value))
+    )
+      throw new Error("Number outside the exact range");
+  }
   return JSON.stringify(value);
 };
 
@@ -116,7 +123,10 @@ export const hashTree = (root) => {
   walk(root, "", paths);
   paths.sort(byPath);
   return paths.map((path) => {
-    const data = readFileSync(join(root, ...path.split("/")));
+    const full = join(root, ...path.split("/"));
+    if (!lstatSync(full).isFile())
+      return { path, sha256: "not-a-regular-file", normalized: null };
+    const data = readFileSync(full);
     return {
       path,
       sha256: sha256Of(data),
@@ -133,7 +143,14 @@ export const formatNormalized = (entries) =>
   );
 
 export const formatHashes = (entries) =>
-  entries.map((entry) => `${entry.sha256}  ${entry.path}\n`).join("");
+  entries
+    .map((entry) => {
+      if (!/^[0-9a-f]{64}$/.test(entry.sha256))
+        throw new Error(`Not a regular file: ${entry.path}`);
+      return entry;
+    })
+    .map((entry) => `${entry.sha256}  ${entry.path}\n`)
+    .join("");
 
 export const parseHashes = (text) => {
   const entries = [];

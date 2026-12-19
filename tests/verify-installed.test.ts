@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  symlinkSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { deflateSync } from "node:zlib";
@@ -167,6 +173,19 @@ describe("verify-installed", () => {
     const result = run(verify, installed, list);
     expect(result.status).toBe(1);
     expect(result.stdout).toContain("MISMATCH  icon.png");
+  });
+
+  it("reports a symlink as extra and rejects numbers outside the exact range", () => {
+    const list = writeLists();
+    symlinkSync("/etc/hosts", join(installed, "link.js"));
+    const linked = run(verify, installed, list);
+    expect(linked.status).toBe(1);
+    expect(linked.stdout).toContain("EXTRA     link.js");
+    put(built, "d.json", '{"x":null}');
+    put(installed, "d.json", '{"x":1e400}');
+    const again = writeLists();
+    rmSync(join(installed, "link.js"));
+    expect(run(verify, installed, again).stdout).toContain("MISMATCH  d.json");
   });
 
   it("refuses a list that is not hash lines", () => {

@@ -47,12 +47,13 @@ jobs:
           persist-credentials: false
       - name: Package
         run: |
+          test -f tooling/scripts/file-hashes.mjs || { echo "run this workflow from a ref that has scripts/file-hashes.mjs (main), not from an old tag" >&2; exit 1; }
           export TZ=UTC
           mkdir release
           node tooling/scripts/file-hashes.mjs dist > release/FILES.sha256
           node tooling/scripts/file-hashes.mjs dist --normalized > release/FILES.normalized.sha256
           zip_name="session-workspace-${VERSION}.zip"
-          (cd dist && cut -d ' ' -f 3- ../release/FILES.sha256 | TZ=UTC xargs -I{} touch -d '2000-01-01 00:00:00' {})
+          (cd dist && cut -d ' ' -f 3- ../release/FILES.sha256 | TZ=UTC xargs -d '\n' -I{} touch -d '2000-01-01 00:00:00' {})
           (cd dist && cut -d ' ' -f 3- ../release/FILES.sha256 | zip -X -9 -@ "../release/${zip_name}")
           (cd release && sha256sum "${zip_name}" > SHA256SUMS)
           echo "ZIP=release/${zip_name}" >> "$GITHUB_ENV"
