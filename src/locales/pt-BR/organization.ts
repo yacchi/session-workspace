@@ -3,8 +3,7 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyPtBR: OrganizationCopy = {
   title: "Organização",
   experimental: "Versão prévia",
-  intro:
-    "Configurações que o administrador da sua organização distribui. Gratuito durante a versão prévia.",
+  intro: "Configurações que o administrador da sua organização distribui.",
   notSetUp:
     "Não configurado. Cole o código de configuração que seu administrador enviou ou peça a ele que o defina pela política do seu navegador.",
   setupCodeLabel: "Código de configuração",

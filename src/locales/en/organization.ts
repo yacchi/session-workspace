@@ -1,8 +1,7 @@
 export const organizationCopyEn = {
   title: "Organization",
   experimental: "Preview",
-  intro:
-    "Settings your organization's administrator distributes. Free during the preview.",
+  intro: "Settings your organization's administrator distributes.",
   notSetUp:
     "Not set up. Paste the setup code your administrator sent you, or ask them to set it through your browser's policy.",
   setupCodeLabel: "Setup code",

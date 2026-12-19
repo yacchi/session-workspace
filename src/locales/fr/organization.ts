@@ -3,8 +3,7 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyFr: OrganizationCopy = {
   title: "Organisation",
   experimental: "Version préliminaire",
-  intro:
-    "Paramètres que l'administrateur de votre organisation diffuse. Gratuit pendant la version préliminaire.",
+  intro: "Paramètres que l'administrateur de votre organisation diffuse.",
   notSetUp:
     "Non configuré. Collez le code de configuration envoyé par votre administrateur, ou demandez-lui de le définir par la politique de votre navigateur.",
   setupCodeLabel: "Code de configuration",

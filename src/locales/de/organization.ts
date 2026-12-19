@@ -3,8 +3,7 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyDe: OrganizationCopy = {
   title: "Organisation",
   experimental: "Vorschau",
-  intro:
-    "Einstellungen, die der Administrator Ihrer Organisation verteilt. Während der Vorschau kostenlos.",
+  intro: "Einstellungen, die der Administrator Ihrer Organisation verteilt.",
   notSetUp:
     "Nicht eingerichtet. Fügen Sie den Einrichtungscode ein, den Ihr Administrator Ihnen gesendet hat, oder bitten Sie ihn, dies über die Browser-Richtlinie festzulegen.",
   setupCodeLabel: "Einrichtungscode",

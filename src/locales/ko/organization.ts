@@ -3,7 +3,7 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyKo: OrganizationCopy = {
   title: "조직",
   experimental: "미리 보기",
-  intro: "조직의 관리자가 배포하는 설정입니다. 미리 보기 기간에는 무료입니다.",
+  intro: "조직의 관리자가 배포하는 설정입니다.",
   notSetUp:
     "설정되지 않았습니다. 관리자가 보낸 설정 코드를 붙여 넣거나, 브라우저 정책으로 설정해 달라고 관리자에게 요청하세요.",
   setupCodeLabel: "설정 코드",

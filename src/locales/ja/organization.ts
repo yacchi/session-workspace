@@ -3,7 +3,7 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyJa: OrganizationCopy = {
   title: "組織の設定",
   experimental: "実験中",
-  intro: "組織の管理者が配る設定です。実験中は無料です。",
+  intro: "組織の管理者が配る設定です。",
   notSetUp:
     "設定されていません。管理者から受け取ったセットアップコードを貼り付けるか、ブラウザのポリシーで設定してもらってください。",
   setupCodeLabel: "セットアップコード",

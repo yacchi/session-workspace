@@ -3,7 +3,7 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyZhCN: OrganizationCopy = {
   title: "组织",
   experimental: "预览",
-  intro: "由组织管理员分发的设置。预览期间免费。",
+  intro: "由组织管理员分发的设置。",
   notSetUp:
     "尚未设置。请粘贴管理员发给您的设置代码，或请管理员通过浏览器策略进行设置。",
   setupCodeLabel: "设置代码",
