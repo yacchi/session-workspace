@@ -55,6 +55,7 @@ export const NEVER_SYNCED_STORAGE_KEYS = [
   "settings.approvalWindow",
   "organization.state",
   "settings.dismissedPortals",
+  "settings.consoleDefaultsMigrated",
 ] as const;
 
 export const SYNCABLE_ITEM_BUDGET_BYTES: Record<SyncableStorageKey, number> = {

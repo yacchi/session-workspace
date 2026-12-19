@@ -4,6 +4,10 @@ import {
   DEFAULT_TAG_RULES_MARK_KEY,
 } from "../application/default-tag-rules";
 import { ChromeStorageLocalFlag } from "../infrastructure/local-flag-repository";
+import {
+  CONSOLE_DEFAULTS_MIGRATION_MARK_KEY,
+  migrateConsoleDefaults,
+} from "../application/console-defaults-migration";
 import type { ConsoleEnhancements } from "../domain/console-enhancements";
 import { diagnosticErrorCategory } from "../domain/diagnostic-error-category";
 import {
@@ -293,8 +297,9 @@ const providerRuntime: ProviderRuntimeController =
     undefined,
     history,
   );
+const organizationRepository = new ChromeStorageOrganizationRepository();
 const organization = new OrganizationCoordinator({
-  repository: new ChromeStorageOrganizationRepository(),
+  repository: organizationRepository,
   ui: uiSettings,
   providers: {
     read: () => providerRuntime.publicSettings(),
@@ -814,6 +819,21 @@ chrome.runtime.onInstalled.addListener(() => {
         activate,
       },
       mark: new ChromeStorageLocalFlag(DEFAULT_TAG_RULES_MARK_KEY),
+    }),
+  );
+});
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason !== "update") return;
+  void startup.then(() =>
+    migrateConsoleDefaults(details.previousVersion, {
+      settings: uiSettings,
+      write: {
+        store: uiSettings,
+        appliedIni: () => manualIni.read(),
+        activate,
+      },
+      organization: () => organizationRepository.read(),
+      mark: new ChromeStorageLocalFlag(CONSOLE_DEFAULTS_MIGRATION_MARK_KEY),
     }),
   );
 });
