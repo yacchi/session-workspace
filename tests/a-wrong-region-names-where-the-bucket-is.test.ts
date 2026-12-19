@@ -262,6 +262,19 @@ describe("the bucket region field", () => {
     expect(region(element).value).toBe("eu-west-1");
   });
 
+  it("empties the field while it has focus so every suggestion shows, and puts the value back", () => {
+    const { element } = openExisting(STORED);
+    region(element).dispatch("focus");
+    expect(region(element).value).toBe("");
+    expect(region(element).placeholder).toBe("eu-central-1");
+    region(element).dispatch("blur");
+    expect(region(element).value).toBe("eu-central-1");
+    region(element).dispatch("focus");
+    region(element).value = "eu-west-1";
+    region(element).dispatch("blur");
+    expect(region(element).value).toBe("eu-west-1");
+  });
+
   it("shows an existing entry's stored region, not its session's", () => {
     expect(region(openExisting(STORED).element).value).toBe("eu-central-1");
     const withoutS3 = openExisting({

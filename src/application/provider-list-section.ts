@@ -552,6 +552,18 @@ export const createProviderListSection = (
   s3Region.setAttribute("list", s3RegionSuggestions.id);
   s3Region.autocomplete = "off";
   s3RegionField.append(s3RegionSuggestions);
+  let s3RegionStash = "";
+  s3Region.addEventListener("focus", () => {
+    if (s3Region.value === "") return;
+    s3RegionStash = s3Region.value;
+    s3Region.placeholder = s3RegionStash;
+    s3Region.value = "";
+  });
+  s3Region.addEventListener("blur", () => {
+    if (s3Region.value.trim() === "") s3Region.value = s3RegionStash;
+    s3RegionStash = "";
+    s3Region.placeholder = "";
+  });
   let s3RegionDefault = "";
   const s3Settings = document.createElement("div");
   s3Settings.className = "options-field provider-source-settings";
@@ -2130,7 +2142,8 @@ export const createProviderListSection = (
           reportFieldError(s3Uri);
           return;
         }
-        const region = located.region ?? s3Region.value.trim();
+        const region =
+          located.region ?? (s3Region.value.trim() || s3RegionStash);
         if (!isCommercialAwsRegion(region)) {
           reportFieldError(s3Region);
           return;
