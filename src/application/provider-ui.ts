@@ -1,3 +1,8 @@
+import {
+  fetchIdentitySignature,
+  formatRolePatterns,
+  type FetchIdentityResolution,
+} from "../domain/fetch-identity-pattern";
 import { networkDeadline } from "../domain/network-deadline";
 import {
   PROJECT_PROVIDER_NAME,
@@ -558,6 +563,33 @@ export const describeSignedIn = (
   if (user.name !== null && user.email !== null)
     return providerCopy(locale).signedInNameEmail(user.name, user.email);
   return user.name ?? user.email;
+};
+
+export const patternResolutionLine = (
+  copy: ProviderCopy,
+  identity: { accountId: string; rolePatterns: readonly string[] },
+  resolution: FetchIdentityResolution | null,
+): string | null => {
+  if (
+    resolution === null ||
+    resolution.signature !==
+      fetchIdentitySignature(identity.accountId, identity.rolePatterns)
+  )
+    return null;
+  const { outcome } = resolution;
+  const list = (candidates: readonly string[]): string =>
+    candidates.length === 0 ? copy.fetchNoneAssigned : candidates.join(", ");
+  switch (outcome.kind) {
+    case "resolved":
+      return copy.fetchResolved(outcome.roleName, outcome.pattern);
+    case "no-match":
+      return copy.fetchNoMatch(
+        formatRolePatterns(identity.rolePatterns),
+        list(outcome.candidates),
+      );
+    case "ambiguous":
+      return copy.fetchAmbiguous(outcome.pattern, list(outcome.candidates));
+  }
 };
 
 export const describeProviderLastFetch = (

@@ -219,5 +219,7 @@ export const S3_SOURCE_INI_KEYS = {
   url: "sws_s3_url",
   region: "sws_s3_region",
   profile: "sws_s3_profile",
+  accountId: "sws_s3_account_id",
+  roleName: "sws_s3_role_name",
 } as const;
 export const S3_SOURCE_INI_KEY_PREFIX = "sws_s3_";

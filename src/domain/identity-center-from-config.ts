@@ -7,7 +7,9 @@ import {
   validateIdentityCenterStartUrl,
   validateProviderFetchIdentity,
   withIdentityCenterMethod,
+  type ProviderFetchIdentity,
 } from "./identity-center-authorization";
+import { parseRolePatterns } from "./fetch-identity-pattern";
 import { readProfileTags } from "./configuration";
 import type { IniSection, ParsedIni } from "./ini";
 import {
@@ -24,19 +26,32 @@ import {
   S3_SOURCE_INI_KEYS,
 } from "./s3-configuration";
 
-export interface DerivedS3Source {
+export type DerivedS3Source = {
   region: string;
   bucket: string;
   key: string;
-  profileName: string;
-}
+} & ({ profileName: string } | { accountId: string; rolePatterns: string[] });
+
+export const derivedS3FetchIdentity = (
+  source: DerivedS3Source,
+): ProviderFetchIdentity =>
+  "profileName" in source
+    ? { kind: "profile", profileName: source.profileName }
+    : {
+        kind: "pattern",
+        accountId: source.accountId,
+        rolePatterns: [...source.rolePatterns],
+      };
 export type DerivedS3SourceProblem =
   | "key-unknown"
   | "url-invalid"
   | "key-variable-invalid"
   | "region-invalid"
   | "profile-missing"
-  | "profile-unresolved";
+  | "profile-unresolved"
+  | "identity-both"
+  | "pattern-incomplete"
+  | "pattern-invalid";
 export type DerivedS3Invalid =
   | { kind: "invalid"; problem: "key-variable-invalid"; token: string }
   | {
@@ -141,7 +156,27 @@ const s3DeclarationOf = (
   if (!isCommercialAwsRegion(region)) {
     return invalid("region-invalid");
   }
+  const base = { region, bucket: location.bucket, key: location.key };
   const profileName = text(section.values, S3_SOURCE_INI_KEYS.profile);
+  const accountId = text(section.values, S3_SOURCE_INI_KEYS.accountId);
+  const roleName = text(section.values, S3_SOURCE_INI_KEYS.roleName);
+  const hasPattern = accountId !== "" || roleName !== "";
+  if (profileName !== "" && hasPattern) {
+    return invalid("identity-both");
+  }
+  if (hasPattern) {
+    if (accountId === "" || roleName === "") {
+      return invalid("pattern-incomplete");
+    }
+    const rolePatterns = parseRolePatterns(roleName);
+    if (!validateIdentityCenterAccountId(accountId) || rolePatterns === null) {
+      return invalid("pattern-invalid");
+    }
+    return {
+      kind: "declared",
+      source: { ...base, accountId, rolePatterns },
+    };
+  }
   if (profileName === "") {
     return invalid("profile-missing");
   }
@@ -151,10 +186,7 @@ const s3DeclarationOf = (
   ) {
     return invalid("profile-unresolved");
   }
-  return {
-    kind: "declared",
-    source: { region, bucket: location.bucket, key: location.key, profileName },
-  };
+  return { kind: "declared", source: { ...base, profileName } };
 };
 
 const clip40 = (text: string): string => {
@@ -413,7 +445,11 @@ export const providerFetchIdentityOf = (
   entry: Extract<ProviderEntry, { kind: "s3" }>,
   manual: ParsedIni | null,
 ): ResolvedFetchIdentity | null => {
-  if (!entry.sources.includes("s3") || entry.fetchIdentity === null) {
+  if (
+    !entry.sources.includes("s3") ||
+    entry.fetchIdentity === null ||
+    entry.fetchIdentity.kind === "pattern"
+  ) {
     return null;
   }
   if (entry.fetchIdentity.kind === "assignment") {

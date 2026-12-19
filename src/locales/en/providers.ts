@@ -178,7 +178,22 @@ export const providersCopyEn = {
     "profile-missing": "sws_s3_profile is missing.",
     "profile-unresolved":
       "sws_s3_profile does not name a profile that reaches a permission set.",
+    "identity-both":
+      "sws_s3_profile and sws_s3_account_id / sws_s3_role_name are both set. Use only one of them.",
+    "pattern-incomplete":
+      "sws_s3_account_id and sws_s3_role_name must be set together.",
+    "pattern-invalid":
+      "sws_s3_account_id is not a 12-digit account ID, or sws_s3_role_name is not a comma-separated list of up to 8 permission set names that may contain *.",
   },
+  fetchPatternNote: (accountId: string, patterns: string) =>
+    `Reads as the permission set in account ${accountId} that matches ${patterns}. Set in the config file.`,
+  fetchResolved: (roleName: string, pattern: string) =>
+    `${roleName} (matched ${pattern})`,
+  fetchNoMatch: (patterns: string, candidates: string) =>
+    `No assigned permission set matches ${patterns}. Assigned: ${candidates}. The S3 object is not fetched.`,
+  fetchAmbiguous: (pattern: string, candidates: string) =>
+    `${pattern} matches more than one permission set: ${candidates}. The S3 object is not fetched.`,
+  fetchNoneAssigned: "none",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url has ${token}, which is not one of the variables {sso_user_name}, {sso_email} and {sso_attr:<key>}.`,
   iniSourcesProblem: (session: string, problem: string) =>

@@ -180,7 +180,22 @@ export const providersCopyKo: ProvidersCopy = {
     "profile-missing": "sws_s3_profile이 없습니다.",
     "profile-unresolved":
       "sws_s3_profile이 권한 세트에 닿는 프로필을 가리키지 않습니다.",
+    "identity-both":
+      "sws_s3_profile과 sws_s3_account_id / sws_s3_role_name이 모두 설정되어 있습니다. 하나만 사용하세요.",
+    "pattern-incomplete":
+      "sws_s3_account_id와 sws_s3_role_name은 함께 설정해야 합니다.",
+    "pattern-invalid":
+      "sws_s3_account_id가 12자리 계정 ID가 아니거나, sws_s3_role_name이 *를 포함할 수 있는 권한 세트 이름을 쉼표로 구분한 최대 8개의 목록이 아닙니다.",
   },
+  fetchPatternNote: (accountId: string, patterns: string) =>
+    `계정 ${accountId}에서 ${patterns}와(과) 일치하는 권한 세트로 읽습니다. 구성 파일에서 설정되었습니다.`,
+  fetchResolved: (roleName: string, pattern: string) =>
+    `${roleName} (${pattern}와(과) 일치)`,
+  fetchNoMatch: (patterns: string, candidates: string) =>
+    `할당된 권한 세트 중 ${patterns}와(과) 일치하는 것이 없습니다. 할당됨: ${candidates}. S3 객체를 가져오지 않습니다.`,
+  fetchAmbiguous: (pattern: string, candidates: string) =>
+    `${pattern}와(과) 일치하는 권한 세트가 여러 개입니다: ${candidates}. S3 객체를 가져오지 않습니다.`,
+  fetchNoneAssigned: "없음",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url의 ${token}은(는) 사용할 수 있는 변수({sso_user_name}, {sso_email}, {sso_attr:<키>})가 아닙니다.`,
   iniSourcesProblem: (session: string, problem: string) =>

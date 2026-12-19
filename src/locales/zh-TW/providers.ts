@@ -173,7 +173,22 @@ export const providersCopyZhTW: ProvidersCopy = {
     "region-invalid": "擴充功能無法從此 S3 區域讀取。",
     "profile-missing": "缺少 sws_s3_profile。",
     "profile-unresolved": "sws_s3_profile 未指定可使用許可集的設定檔。",
+    "identity-both":
+      "同時設定了 sws_s3_profile 和 sws_s3_account_id / sws_s3_role_name。請只使用其中一種。",
+    "pattern-incomplete":
+      "sws_s3_account_id 和 sws_s3_role_name 必須同時設定。",
+    "pattern-invalid":
+      "sws_s3_account_id 不是 12 位帳戶 ID，或 sws_s3_role_name 不是最多 8 個以逗號分隔、可含 * 的許可集名稱。",
   },
+  fetchPatternNote: (accountId: string, patterns: string) =>
+    `以帳戶 ${accountId} 中符合 ${patterns} 的許可集讀取。由設定檔設定。`,
+  fetchResolved: (roleName: string, pattern: string) =>
+    `${roleName}（符合 ${pattern}）`,
+  fetchNoMatch: (patterns: string, candidates: string) =>
+    `已指派的許可集中沒有符合 ${patterns} 的項目。已指派：${candidates}。不會取得 S3 物件。`,
+  fetchAmbiguous: (pattern: string, candidates: string) =>
+    `${pattern} 符合多個許可集：${candidates}。不會取得 S3 物件。`,
+  fetchNoneAssigned: "無",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url 中的 ${token} 不是可用的變數（{sso_user_name}、{sso_email}、{sso_attr:<鍵>}）。`,
   iniSourcesProblem: (session: string, problem: string) =>

@@ -186,7 +186,22 @@ export const providersCopyDe: ProvidersCopy = {
     "profile-missing": "sws_s3_profile fehlt.",
     "profile-unresolved":
       "sws_s3_profile verweist auf kein Profil, das zu einem Berechtigungssatz führt.",
+    "identity-both":
+      "Sowohl sws_s3_profile als auch sws_s3_account_id / sws_s3_role_name sind gesetzt. Verwenden Sie nur eines davon.",
+    "pattern-incomplete":
+      "sws_s3_account_id und sws_s3_role_name müssen zusammen gesetzt werden.",
+    "pattern-invalid":
+      "sws_s3_account_id ist keine 12-stellige Konto-ID, oder sws_s3_role_name ist keine kommagetrennte Liste von bis zu 8 Berechtigungssatznamen, die * enthalten dürfen.",
   },
+  fetchPatternNote: (accountId: string, patterns: string) =>
+    `Liest mit dem Berechtigungssatz im Konto ${accountId}, der zu ${patterns} passt. In der Konfigurationsdatei festgelegt.`,
+  fetchResolved: (roleName: string, pattern: string) =>
+    `${roleName} (passt zu ${pattern})`,
+  fetchNoMatch: (patterns: string, candidates: string) =>
+    `Kein zugewiesener Berechtigungssatz passt zu ${patterns}. Zugewiesen: ${candidates}. Das S3-Objekt wird nicht abgerufen.`,
+  fetchAmbiguous: (pattern: string, candidates: string) =>
+    `${pattern} passt zu mehreren Berechtigungssätzen: ${candidates}. Das S3-Objekt wird nicht abgerufen.`,
+  fetchNoneAssigned: "keine",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url enthält ${token}; das ist keine der Variablen {sso_user_name}, {sso_email} und {sso_attr:<Schlüssel>}.`,
   iniSourcesProblem: (session: string, problem: string) =>

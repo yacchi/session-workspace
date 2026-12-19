@@ -6,12 +6,17 @@ import {
   validateSignedInUser,
   type SignedInUser,
 } from "../domain/identity-center-authorization";
+import {
+  validateFetchIdentityResolution,
+  type FetchIdentityResolution,
+} from "../domain/fetch-identity-pattern";
 import { writeInTurn } from "./write-in-turn";
 import type { LocalOnlyArea } from "./storage-areas";
 
 export const PROVIDER_AUTH_STORAGE_KEY = "configuration.provider.auth";
 export const PROVIDER_ACCESS_TOKENS_KEY = "configuration.provider.accessTokens";
 const SIGNED_IN_STORAGE_KEY = "configuration.provider.signedIn";
+const FETCH_IDENTITY_STORAGE_KEY = "configuration.provider.fetchIdentity";
 const LAST_FAILURE_STORAGE_KEY = "configuration.provider.auth.lastFailure";
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
@@ -43,6 +48,8 @@ export interface ProviderAuthRuntimeRepository {
   clearAccessToken?(): Promise<void>;
   readSignedIn?(): Promise<SignedInUser | null>;
   writeSignedIn?(value: SignedInUser | null): Promise<void>;
+  readFetchIdentity?(): Promise<FetchIdentityResolution | null>;
+  writeFetchIdentity?(value: FetchIdentityResolution | null): Promise<void>;
   readLastFailure(): Promise<ProviderAuthLastFailure | null>;
   writeLastFailure(value: ProviderAuthLastFailure): Promise<void>;
 }
@@ -109,6 +116,7 @@ export class SplitProviderAuthRuntimeRepository
 {
   private readonly recordKey: string;
   private readonly signedInKey: string;
+  private readonly fetchIdentityKey: string;
   private providerId: string | null;
 
   constructor(
@@ -123,6 +131,7 @@ export class SplitProviderAuthRuntimeRepository
   ) {
     this.recordKey = `${PROVIDER_AUTH_STORAGE_KEY}${keySuffix}`;
     this.signedInKey = `${SIGNED_IN_STORAGE_KEY}${keySuffix}`;
+    this.fetchIdentityKey = `${FETCH_IDENTITY_STORAGE_KEY}${keySuffix}`;
     this.providerId = keySuffix.startsWith(".") ? keySuffix.slice(1) : null;
   }
 
@@ -217,6 +226,32 @@ export class SplitProviderAuthRuntimeRepository
     }
   }
 
+  async readFetchIdentity(): Promise<FetchIdentityResolution | null> {
+    try {
+      const value = (await this.session.get(this.fetchIdentityKey))[
+        this.fetchIdentityKey
+      ];
+      return validateFetchIdentityResolution(value) ? clone(value) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async writeFetchIdentity(
+    value: FetchIdentityResolution | null,
+  ): Promise<void> {
+    try {
+      if (value === null) {
+        await this.session.remove(this.fetchIdentityKey);
+        return;
+      }
+      if (!validateFetchIdentityResolution(value)) return;
+      await this.session.set({ [this.fetchIdentityKey]: clone(value) });
+    } catch {
+      return;
+    }
+  }
+
   async readAccessToken(): Promise<ProviderAccessToken | null> {
     const providerId = this.providerId;
     if (providerId === null) return null;
@@ -277,6 +312,7 @@ export class SplitProviderAuthRuntimeRepository
   private async removeSessionQuietly(): Promise<void> {
     try {
       await this.session.remove(this.signedInKey);
+      await this.session.remove(this.fetchIdentityKey);
     } catch {
       return;
     }

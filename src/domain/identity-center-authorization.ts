@@ -1,5 +1,6 @@
 import { hasExactKeys } from "../domain/exact-keys";
 import { RESERVED_PROPERTY_NAMES } from "./ini";
+import { validateRolePatterns } from "./fetch-identity-pattern";
 import {
   validateProviderAuthRuntime,
   type ProviderAuthRuntime,
@@ -165,7 +166,8 @@ export const withIdentityCenterMethod = (
 
 export type ProviderFetchIdentity =
   | { kind: "assignment"; accountId: string; roleName: string }
-  | { kind: "profile"; profileName: string };
+  | { kind: "profile"; profileName: string }
+  | { kind: "pattern"; accountId: string; rolePatterns: string[] };
 
 export const validateProviderFetchIdentity = (
   value: unknown,
@@ -181,6 +183,16 @@ export const validateProviderFetchIdentity = (
       }) &&
       validateIdentityCenterAccountId(value.accountId) &&
       validateIdentityCenterRoleName(value.roleName)
+    );
+  }
+  if (value.kind === "pattern") {
+    return (
+      hasExactKeys(value, {
+        required: ["kind", "accountId", "rolePatterns"],
+        optional: [],
+      }) &&
+      validateIdentityCenterAccountId(value.accountId) &&
+      validateRolePatterns(value.rolePatterns)
     );
   }
   return (

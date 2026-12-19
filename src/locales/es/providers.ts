@@ -182,7 +182,22 @@ export const providersCopyEs: ProvidersCopy = {
     "profile-missing": "Falta sws_s3_profile.",
     "profile-unresolved":
       "sws_s3_profile no nombra ningún perfil que llegue a un conjunto de permisos.",
+    "identity-both":
+      "Se han definido sws_s3_profile y sws_s3_account_id / sws_s3_role_name. Use solo uno de ellos.",
+    "pattern-incomplete":
+      "sws_s3_account_id y sws_s3_role_name deben definirse juntos.",
+    "pattern-invalid":
+      "sws_s3_account_id no es un ID de cuenta de 12 dígitos, o sws_s3_role_name no es una lista separada por comas de hasta 8 nombres de conjuntos de permisos que pueden contener *.",
   },
+  fetchPatternNote: (accountId: string, patterns: string) =>
+    `Lee con el conjunto de permisos de la cuenta ${accountId} que coincide con ${patterns}. Definido en el archivo de configuración.`,
+  fetchResolved: (roleName: string, pattern: string) =>
+    `${roleName} (coincide con ${pattern})`,
+  fetchNoMatch: (patterns: string, candidates: string) =>
+    `Ningún conjunto de permisos asignado coincide con ${patterns}. Asignados: ${candidates}. No se obtiene el objeto de S3.`,
+  fetchAmbiguous: (pattern: string, candidates: string) =>
+    `${pattern} coincide con varios conjuntos de permisos: ${candidates}. No se obtiene el objeto de S3.`,
+  fetchNoneAssigned: "ninguno",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url contiene ${token}, que no es ninguna de las variables {sso_user_name}, {sso_email} y {sso_attr:<clave>}.`,
   iniSourcesProblem: (session: string, problem: string) =>

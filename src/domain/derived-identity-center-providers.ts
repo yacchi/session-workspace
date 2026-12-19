@@ -3,6 +3,7 @@ import {
   withIdentityCenterMethod,
 } from "./identity-center-authorization";
 import {
+  derivedS3FetchIdentity,
   distinctIdentityCenterConnections,
   identityCenterConnectionsOfIni,
   sameIdentityCenterConnection,
@@ -104,7 +105,7 @@ export const applyDeclaredS3Source = (
     region: source.region,
     bucket: source.bucket,
     key: source.key,
-    fetchIdentity: { kind: "profile", profileName: source.profileName },
+    fetchIdentity: derivedS3FetchIdentity(source),
   };
 };
 

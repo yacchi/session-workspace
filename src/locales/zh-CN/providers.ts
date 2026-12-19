@@ -174,7 +174,22 @@ export const providersCopyZhCN: ProvidersCopy = {
     "region-invalid": "该 S3 区域不是扩展可以读取的区域。",
     "profile-missing": "缺少 sws_s3_profile。",
     "profile-unresolved": "sws_s3_profile 未指定可使用权限集的配置文件。",
+    "identity-both":
+      "同时设置了 sws_s3_profile 和 sws_s3_account_id / sws_s3_role_name。请只使用其中一种。",
+    "pattern-incomplete":
+      "sws_s3_account_id 和 sws_s3_role_name 必须同时设置。",
+    "pattern-invalid":
+      "sws_s3_account_id 不是 12 位账户 ID，或 sws_s3_role_name 不是最多 8 个以逗号分隔、可含 * 的权限集名称。",
   },
+  fetchPatternNote: (accountId: string, patterns: string) =>
+    `以账户 ${accountId} 中与 ${patterns} 匹配的权限集读取。由配置文件设置。`,
+  fetchResolved: (roleName: string, pattern: string) =>
+    `${roleName}（匹配 ${pattern}）`,
+  fetchNoMatch: (patterns: string, candidates: string) =>
+    `已分配的权限集中没有与 ${patterns} 匹配的项。已分配：${candidates}。不会获取 S3 对象。`,
+  fetchAmbiguous: (pattern: string, candidates: string) =>
+    `${pattern} 匹配多个权限集：${candidates}。不会获取 S3 对象。`,
+  fetchNoneAssigned: "无",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url 中的 ${token} 不是可用的变量（{sso_user_name}、{sso_email}、{sso_attr:<键>}）。`,
   iniSourcesProblem: (session: string, problem: string) =>

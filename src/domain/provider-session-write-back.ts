@@ -8,7 +8,9 @@ import {
   parseIni,
   type ParsedIni,
 } from "./ini";
+import { formatRolePatterns } from "./fetch-identity-pattern";
 import {
+  derivedS3FetchIdentity,
   identityCenterConnectionsOfIni,
   sameIdentityCenterConnection,
   sessionSourceKinds,
@@ -75,7 +77,8 @@ const sameS3Source = (left: DerivedS3Source, right: DerivedS3Source): boolean =>
   left.region === right.region &&
   left.bucket === right.bucket &&
   left.key === right.key &&
-  left.profileName === right.profileName;
+  JSON.stringify(derivedS3FetchIdentity(left)) ===
+    JSON.stringify(derivedS3FetchIdentity(right));
 
 export const sessionWriteBackable = (
   raw: string | null,
@@ -111,17 +114,21 @@ export const writeProviderEditBack = (
 
   const wantsS3 = entry.sources.includes("s3");
   const fetchIdentity = entry.fetchIdentity;
-  const fetchProfile =
-    fetchIdentity?.kind === "profile" ? fetchIdentity.profileName : null;
+  const s3Location = {
+    region: entry.region,
+    bucket: entry.bucket,
+    key: entry.key,
+  };
   const s3Source: DerivedS3Source | null =
-    wantsS3 && fetchProfile !== null
-      ? {
-          region: entry.region,
-          bucket: entry.bucket,
-          key: entry.key,
-          profileName: fetchProfile,
-        }
-      : null;
+    wantsS3 && fetchIdentity?.kind === "profile"
+      ? { ...s3Location, profileName: fetchIdentity.profileName }
+      : wantsS3 && fetchIdentity?.kind === "pattern"
+        ? {
+            ...s3Location,
+            accountId: fetchIdentity.accountId,
+            rolePatterns: fetchIdentity.rolePatterns,
+          }
+        : null;
   if (wantsS3 && s3Source === null) {
     return failure("not-expressible", from);
   }
@@ -145,9 +152,22 @@ export const writeProviderEditBack = (
       ? {
           [S3_SOURCE_INI_KEYS.url]: formatS3Uri(entry),
           [S3_SOURCE_INI_KEYS.region]: s3Source.region,
-          [S3_SOURCE_INI_KEYS.profile]: s3Source.profileName,
+          ...("profileName" in s3Source
+            ? { [S3_SOURCE_INI_KEYS.profile]: s3Source.profileName }
+            : {
+                [S3_SOURCE_INI_KEYS.accountId]: s3Source.accountId,
+                [S3_SOURCE_INI_KEYS.roleName]: formatRolePatterns(
+                  s3Source.rolePatterns,
+                ),
+              }),
         }
       : {};
+  const s3Unset: string[] =
+    s3Source !== null && !s3Kept
+      ? "profileName" in s3Source
+        ? [S3_SOURCE_INI_KEYS.accountId, S3_SOURCE_INI_KEYS.roleName]
+        : [S3_SOURCE_INI_KEYS.profile]
+      : [];
 
   const s3Declared: DerivedS3Declaration =
     s3Source !== null ? { kind: "declared", source: s3Source } : section.s3;
@@ -163,7 +183,7 @@ export const writeProviderEditBack = (
       : { [SESSION_INI_KEYS.sources]: entry.sources.join(",") }),
     ...s3Keys,
   };
-  const unset: string[] = [];
+  const unset: string[] = [...s3Unset];
 
   if (Object.values(set).some((value) => !isEmittableIniValue(value))) {
     return failure("not-expressible", from);
@@ -227,7 +247,11 @@ export const planProviderSessionAppend = (
   if (parsed === null) return { kind: "skip" };
   if (entry.kind !== "s3") return { kind: "skip" };
   if (entry.derivedFrom !== null) return { kind: "skip" };
-  if (entry.sources.includes("s3") && entry.fetchIdentity?.kind !== "profile") {
+  if (
+    entry.sources.includes("s3") &&
+    entry.fetchIdentity?.kind !== "profile" &&
+    entry.fetchIdentity?.kind !== "pattern"
+  ) {
     return { kind: "skip" };
   }
   const sessionName = entry.name;

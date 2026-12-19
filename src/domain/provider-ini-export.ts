@@ -1,4 +1,5 @@
 import type { IniSection, ParsedIni } from "./ini";
+import { formatRolePatterns } from "./fetch-identity-pattern";
 import { formatIni, isEmittableIniName, isEmittableIniValue } from "./ini";
 import { formatS3Uri, S3_SOURCE_INI_KEYS } from "./s3-configuration";
 import { SESSION_INI_KEYS } from "./identity-center-from-config";
@@ -62,6 +63,11 @@ const sectionFor = (
     values[S3_SOURCE_INI_KEYS.region] = entry.region;
     if (entry.fetchIdentity?.kind === "profile") {
       values[S3_SOURCE_INI_KEYS.profile] = entry.fetchIdentity.profileName;
+    } else if (entry.fetchIdentity?.kind === "pattern") {
+      values[S3_SOURCE_INI_KEYS.accountId] = entry.fetchIdentity.accountId;
+      values[S3_SOURCE_INI_KEYS.roleName] = formatRolePatterns(
+        entry.fetchIdentity.rolePatterns,
+      );
     }
   }
   return {

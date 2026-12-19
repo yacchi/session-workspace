@@ -181,7 +181,22 @@ export const providersCopyJa: ProvidersCopy = {
     "profile-missing": "sws_s3_profile がありません。",
     "profile-unresolved":
       "sws_s3_profile が、許可セットにたどり着く Profile を指していません。",
+    "identity-both":
+      "sws_s3_profile と sws_s3_account_id / sws_s3_role_name の両方が書かれています。どちらか一方にしてください。",
+    "pattern-incomplete":
+      "sws_s3_account_id と sws_s3_role_name は両方そろえて書いてください。",
+    "pattern-invalid":
+      "sws_s3_account_id が 12 桁のアカウント ID でないか、sws_s3_role_name が許可セット名（* を含められる）を 8 個までカンマで並べた形ではありません。",
   },
+  fetchPatternNote: (accountId: string, patterns: string) =>
+    `アカウント ${accountId} で ${patterns} に合う許可セットとして取得します。設定ファイルで指定されています。`,
+  fetchResolved: (roleName: string, pattern: string) =>
+    `${roleName}（${pattern} に一致）`,
+  fetchNoMatch: (patterns: string, candidates: string) =>
+    `割り当てられた許可セットに ${patterns} に合うものがありません。割り当て: ${candidates}。S3 のオブジェクトは取得しません。`,
+  fetchAmbiguous: (pattern: string, candidates: string) =>
+    `${pattern} に合う許可セットが複数あります: ${candidates}。S3 のオブジェクトは取得しません。`,
+  fetchNoneAssigned: "なし",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url の ${token} は使える変数ではありません。使えるのは {sso_user_name}・{sso_email}・{sso_attr:<キー>} です。`,
   iniSourcesProblem: (session: string, problem: string) =>

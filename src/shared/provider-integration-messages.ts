@@ -12,6 +12,10 @@ import {
   validateSignedInUser,
   type SignedInUser,
 } from "../domain/identity-center-authorization";
+import {
+  validateFetchIdentityResolution,
+  type FetchIdentityResolution,
+} from "../domain/fetch-identity-pattern";
 import { hasExactKeys, keysOf } from "../domain/exact-keys";
 import type { ProviderAuthState } from "../domain/configuration-provider";
 import {
@@ -43,6 +47,7 @@ export interface ProviderAuthSummary {
   failureCode: string | null;
   originsGranted?: boolean;
   signedIn?: SignedInUser | null;
+  fetchIdentity?: FetchIdentityResolution | null;
 }
 
 export interface ProviderRefreshSummary {
@@ -116,6 +121,7 @@ const AUTH_SUMMARY_KEYS = keysOf<ProviderAuthSummary>({
   failureCode: "required",
   originsGranted: "optional",
   signedIn: "optional",
+  fetchIdentity: "optional",
 });
 const REFRESH_SUMMARY_KEYS = keysOf<ProviderRefreshSummary>({
   schemaVersion: "required",
@@ -190,6 +196,9 @@ export const validateProviderAuthSummary = (
   (!("signedIn" in value) ||
     value.signedIn === null ||
     validateSignedInUser(value.signedIn)) &&
+  (!("fetchIdentity" in value) ||
+    value.fetchIdentity === null ||
+    validateFetchIdentityResolution(value.fetchIdentity)) &&
   (value.phase !== "awaiting-approval" || value.approval !== null);
 
 export const validateProviderRefreshSummary = (

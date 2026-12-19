@@ -4,6 +4,17 @@ import type {
 } from "../domain/portal-shortcut";
 import { networkDeadline } from "../domain/network-deadline";
 import {
+  fetchIdentitySignature,
+  resolveRolePatterns,
+  shownCandidates,
+  type RolePatternOutcome,
+} from "../domain/fetch-identity-pattern";
+import {
+  listAssignedRoles,
+  type AssignedRoles,
+} from "../application/assigned-roles";
+const ASSIGNED_ROLES_TTL_MS = 60_000;
+import {
   APPROVAL_NOTICE_PAGE,
   encodeApprovalNotice,
   signInReasonOf,
@@ -584,6 +595,11 @@ export class ProviderRuntimeController {
   private readonly signedInListeners: ((providerId: string) => void)[] = [];
   private readonly settingsChangedListeners: (() => void)[] = [];
   private organizationRoles = new Map<string, RoleCredentialsGateway>();
+  private assignmentGateways = new Map<string, AssignmentsGateway>();
+  private assignedRoleLists = new Map<
+    string,
+    { at: number; roles: Promise<AssignedRoles> }
+  >();
   private issuingSources: IssuingSources | null = null;
 
   onSignedIn(listener: (providerId: string) => void): void {
@@ -787,9 +803,80 @@ export class ProviderRuntimeController {
     }
   }
 
+  private assignedRolesOf(
+    entry: Extract<ProviderEntry, { kind: "s3" }>,
+    accountId: string,
+  ): Promise<AssignedRoles> {
+    const key = `${entry.id}|${accountId}`;
+    const held = this.assignedRoleLists.get(key);
+    if (held !== undefined && this.now() - held.at < ASSIGNED_ROLES_TTL_MS) {
+      return held.roles;
+    }
+    const gateway = this.assignmentGateways.get(entry.id);
+    const roles: Promise<AssignedRoles> =
+      gateway === undefined
+        ? Promise.resolve({ ok: false, code: "NO_CONNECTION" })
+        : gateway.assignmentsAccess().then(
+            (access) =>
+              access.ok
+                ? listAssignedRoles(
+                    access,
+                    accountId,
+                    identityCenterMethodOf(entry.awsDeployment) !==
+                      "portal-session",
+                  )
+                : { ok: false as const, code: access.code },
+            () => ({ ok: false as const, code: "ASSIGNMENTS_FAILED" }),
+          );
+    this.assignedRoleLists.set(key, { at: this.now(), roles });
+    void roles.then((result) => {
+      if (!result.ok && this.assignedRoleLists.get(key)?.roles === roles) {
+        this.assignedRoleLists.delete(key);
+      }
+    });
+    return roles;
+  }
+
+  private async resolvePatternIdentity(
+    entry: Extract<ProviderEntry, { kind: "s3" }>,
+    identity: { accountId: string; rolePatterns: string[] },
+  ): Promise<ResolvedFetchIdentity | null> {
+    const assigned = await this.assignedRolesOf(entry, identity.accountId);
+    if (!assigned.ok) return null;
+    const outcome = resolveRolePatterns(identity.rolePatterns, assigned.roles);
+    const shown: RolePatternOutcome =
+      outcome.kind === "resolved"
+        ? outcome
+        : { ...outcome, candidates: shownCandidates(outcome.candidates) };
+    await this.authRuntime
+      .for(entry.id)
+      .writeFetchIdentity?.({
+        signature: fetchIdentitySignature(
+          identity.accountId,
+          identity.rolePatterns,
+        ),
+        accountId: identity.accountId,
+        outcome: shown,
+      })
+      .catch(() => undefined);
+    return outcome.kind === "resolved"
+      ? {
+          accountId: identity.accountId,
+          roleName: outcome.roleName,
+          assumeRoleArn: null,
+        }
+      : null;
+  }
+
   private async resolveFetchIdentity(
     entry: Extract<ProviderEntry, { kind: "s3" }>,
   ): Promise<ResolvedFetchIdentity | null> {
+    if (
+      entry.sources.includes("s3") &&
+      entry.fetchIdentity?.kind === "pattern"
+    ) {
+      return this.resolvePatternIdentity(entry, entry.fetchIdentity);
+    }
     const needsManual =
       entry.sources.includes("s3") && entry.fetchIdentity?.kind === "profile";
     const raw = needsManual ? ((await this.manualIni?.read()) ?? null) : null;
@@ -1168,6 +1255,9 @@ export class ProviderRuntimeController {
         ? {
             signedIn:
               (await this.authRuntime.for(entry.id).readSignedIn?.()) ?? null,
+            fetchIdentity:
+              (await this.authRuntime.for(entry.id).readFetchIdentity?.()) ??
+              null,
           }
         : {}),
     };
@@ -1706,6 +1796,7 @@ export class ProviderRuntimeController {
       );
       this.identityCenters.delete(entry.id);
       this.portalSessions.set(entry.id, portal);
+      this.assignmentGateways.set(entry.id, portal);
       return {
         authorization: portal,
         roles: portal,
@@ -1732,10 +1823,12 @@ export class ProviderRuntimeController {
     );
     this.portalSessions.delete(entry.id);
     this.identityCenters.set(entry.id, identityCenter);
+    const assignments = oidcAssignments(identityCenter, transport);
+    this.assignmentGateways.set(entry.id, assignments);
     return {
       authorization: identityCenter,
       roles: oidcRoleCredentials(identityCenter, transport),
-      assignments: oidcAssignments(identityCenter, transport),
+      assignments,
       signedInUser: async () =>
         (await this.authRuntime.for(entry.id).readSignedIn?.()) ?? null,
     };
@@ -1759,6 +1852,7 @@ export class ProviderRuntimeController {
     );
     this.sessionIssuers = new Map();
     this.organizationRoles = new Map();
+    this.assignedRoleLists = new Map();
     for (const entry of enabledProviderEntries(settings)) {
       if (entry.kind === "s3") {
         const connection = this.identityCenterConnection(entry);

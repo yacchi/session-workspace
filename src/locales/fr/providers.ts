@@ -184,7 +184,22 @@ export const providersCopyFr: ProvidersCopy = {
     "profile-missing": "sws_s3_profile est absent.",
     "profile-unresolved":
       "sws_s3_profile ne désigne aucun profil qui mène à un ensemble d'autorisations.",
+    "identity-both":
+      "sws_s3_profile et sws_s3_account_id / sws_s3_role_name sont tous deux définis. N'utilisez que l'un des deux.",
+    "pattern-incomplete":
+      "sws_s3_account_id et sws_s3_role_name doivent être définis ensemble.",
+    "pattern-invalid":
+      "sws_s3_account_id n'est pas un ID de compte à 12 chiffres, ou sws_s3_role_name n'est pas une liste séparée par des virgules d'au plus 8 noms de jeux d'autorisations pouvant contenir *.",
   },
+  fetchPatternNote: (accountId: string, patterns: string) =>
+    `Lit avec le jeu d'autorisations du compte ${accountId} qui correspond à ${patterns}. Défini dans le fichier de configuration.`,
+  fetchResolved: (roleName: string, pattern: string) =>
+    `${roleName} (correspond à ${pattern})`,
+  fetchNoMatch: (patterns: string, candidates: string) =>
+    `Aucun jeu d'autorisations attribué ne correspond à ${patterns}. Attribués : ${candidates}. L'objet S3 n'est pas récupéré.`,
+  fetchAmbiguous: (pattern: string, candidates: string) =>
+    `${pattern} correspond à plusieurs jeux d'autorisations : ${candidates}. L'objet S3 n'est pas récupéré.`,
+  fetchNoneAssigned: "aucun",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url contient ${token}, qui n'est pas l'une des variables {sso_user_name}, {sso_email} et {sso_attr:<clé>}.`,
   iniSourcesProblem: (session: string, problem: string) =>

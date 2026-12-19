@@ -10,6 +10,10 @@ import {
   type ProviderIntegrationSettings,
   type SelectableProviderSourceKind,
 } from "../domain/provider-integration";
+import {
+  formatRolePatterns,
+  type FetchIdentityResolution,
+} from "../domain/fetch-identity-pattern";
 import { parseExactLoopbackEndpoint } from "../domain/loopback-configuration";
 import {
   AUTO_REFRESH_INTERVAL_MINUTES,
@@ -83,6 +87,7 @@ import {
 import {
   buildProviderEntry,
   describeProviderLastFetch,
+  patternResolutionLine,
   describeSignedIn,
   identityCenterDeploymentFromValues,
   grantS3Location,
@@ -742,6 +747,11 @@ export const createProviderListSection = (
       ? (auth.signedIn ?? null)
       : null;
   };
+  const fetchResolutionOf = (
+    providerId: string,
+  ): FetchIdentityResolution | null =>
+    auths.find((entry) => entry.providerId === providerId)?.fetchIdentity ??
+    null;
   const shownTargets = (entry: ProviderEntry): string[] => {
     const targets = providerEntryTargets(entry);
     if (entry.kind !== "s3" || !s3KeyHasVariables(entry.key)) return targets;
@@ -859,6 +869,12 @@ export const createProviderListSection = (
         summaryRow(text.roleName, entry.fetchIdentity.roleName);
       } else if (entry.fetchIdentity?.kind === "profile") {
         summaryRow(text.fetchProfile, entry.fetchIdentity.profileName);
+      } else if (entry.fetchIdentity?.kind === "pattern") {
+        summaryRow(text.accountId, entry.fetchIdentity.accountId);
+        summaryRow(
+          text.roleName,
+          formatRolePatterns(entry.fetchIdentity.rolePatterns),
+        );
       }
     }
     const rowState = rowStateOf(entry);
@@ -872,7 +888,17 @@ export const createProviderListSection = (
         : providerRowStateLabel(text, rowState);
     summaryRow(text.columnAuth, stateValue);
     if (entry.kind === "s3") {
-      const variables = s3KeyVariablesOf(signedInUserOf(entry.id));
+      const variables = s3KeyVariablesOf(signedInUserOf(entry.id)).map(
+        (variable) => ({ token: variable.token, value: variable.value }),
+      );
+      const identity = entry.fetchIdentity;
+      const shown =
+        identity?.kind === "pattern"
+          ? patternResolutionLine(text, identity, fetchResolutionOf(entry.id))
+          : null;
+      if (shown !== null) {
+        variables.push({ token: "sws_s3_role_name", value: shown });
+      }
       if (variables.length > 0) {
         const list = document.createElement("ul");
         list.id = "provider-details-key-variables";
@@ -1437,11 +1463,17 @@ export const createProviderListSection = (
     const identity = entry?.kind === "s3" ? entry.fetchIdentity : null;
     icFetchProfile.value =
       identity?.kind === "profile" ? identity.profileName : "";
-    icAssignment.hidden = identity?.kind !== "assignment";
+    icAssignment.hidden =
+      identity?.kind !== "assignment" && identity?.kind !== "pattern";
     icAssignment.textContent =
       identity?.kind === "assignment"
         ? copy().fetchAssignmentLegacy(identity.accountId, identity.roleName)
-        : "";
+        : identity?.kind === "pattern"
+          ? copy().fetchPatternNote(
+              identity.accountId,
+              formatRolePatterns(identity.rolePatterns),
+            )
+          : "";
     fillProfileChoices();
     loopbackUrl.value = entry?.kind === "loopback" ? entry.endpoint : "";
     const connection = iniConnectionOf(entry);
@@ -1470,9 +1502,15 @@ export const createProviderListSection = (
       s3Uri.value = `s3://${source.bucket}/${source.key}`;
       s3Region.value = source.region;
       s3RegionDefault = source.region;
-      icFetchProfile.value = source.profileName;
-      icAssignment.hidden = true;
-      icAssignment.textContent = "";
+      icFetchProfile.value = "profileName" in source ? source.profileName : "";
+      icAssignment.hidden = !("rolePatterns" in source);
+      icAssignment.textContent =
+        "rolePatterns" in source
+          ? copy().fetchPatternNote(
+              source.accountId,
+              formatRolePatterns(source.rolePatterns),
+            )
+          : "";
     }
     if (kinds !== null && iniSourcesLocked)
       for (const [kind, toggle] of sourceToggles)
@@ -1940,7 +1978,13 @@ export const createProviderListSection = (
             ? existingEntry.fetchIdentity.roleName
             : "",
         fetchProfile: icFetchProfile.value,
-        readsS3: sources.includes("s3"),
+        readsS3:
+          sources.includes("s3") &&
+          !(
+            existingEntry?.kind === "s3" &&
+            existingEntry.fetchIdentity?.kind === "pattern" &&
+            icFetchProfile.value.trim() === ""
+          ),
       });
       if (!identityCenter.ok) {
         reportFieldError(identityCenterControls[identityCenter.field]);
@@ -1950,7 +1994,12 @@ export const createProviderListSection = (
         identityCenter.deployment,
         chosenMethod(),
       );
-      fetchIdentity = identityCenter.fetchIdentity;
+      fetchIdentity =
+        existingEntry?.kind === "s3" &&
+        existingEntry.fetchIdentity?.kind === "pattern" &&
+        icFetchProfile.value.trim() === ""
+          ? existingEntry.fetchIdentity
+          : identityCenter.fetchIdentity;
       const existing = editingEntry();
       if (!sources.includes("s3")) {
         s3 =
