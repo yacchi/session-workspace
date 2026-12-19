@@ -1,8 +1,4 @@
 import { diagnostic, type Diagnostic } from "../domain/diagnostics";
-import {
-  resolveProfileRolePatterns,
-  type AssignedRolesLookup,
-} from "../domain/profile-role-patterns";
 import { IniParseError, parseIni, type IniParseMode } from "../domain/ini";
 import {
   separateProfileSpacesInIni,
@@ -100,7 +96,6 @@ export class ConfigurationService {
     private readonly repository: ConfigurationRepository,
     private readonly tagRules?: TagRulesReader,
     private readonly profileSpaces?: () => Promise<ProfileSpaceContext>,
-    private readonly assignedRoles?: AssignedRolesLookup,
   ) {}
   async getActive(): Promise<ActiveConfiguration | null> {
     const active = await this.repository.read();
@@ -145,12 +140,7 @@ export class ConfigurationService {
     const operation = async (): Promise<ActivationResult> => {
       const previous = await this.getActive();
       try {
-        const patterns = this.assignedRoles
-          ? await resolveProfileRolePatterns(rawIni, this.assignedRoles)
-          : { text: rawIni, diagnostics: [] };
-        const text = separate
-          ? await this.separated(patterns.text)
-          : patterns.text;
+        const text = separate ? await this.separated(rawIni) : rawIni;
         const inspection = inspectConfiguration(text, mode);
         if (!inspection.ok)
           return {
@@ -162,20 +152,8 @@ export class ConfigurationService {
           schemaVersion: 1,
           rawIni: text,
           revision: (previous?.revision ?? 0) + 1,
-          graph:
-            patterns.diagnostics.length === 0
-              ? inspection.graph
-              : {
-                  ...inspection.graph,
-                  diagnostics: [
-                    ...inspection.graph.diagnostics,
-                    ...patterns.diagnostics,
-                  ],
-                },
-          diagnostics: [
-            ...inspection.graph.diagnostics,
-            ...patterns.diagnostics,
-          ],
+          graph: inspection.graph,
+          diagnostics: inspection.graph.diagnostics,
         };
         await this.repository.write(active);
         return { ok: true, active: await this.withTagRules(active) };

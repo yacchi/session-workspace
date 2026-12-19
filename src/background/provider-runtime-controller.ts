@@ -113,9 +113,7 @@ import { IdentityCenterPortalSessionProvider } from "../application/identity-cen
 import { FetchIdentityCenterPortalTransport } from "../infrastructure/identity-center-portal-transport";
 import { PortalApiAssignmentsListing } from "../application/identity-center-portal-listing";
 import {
-  identityCenterConnectionsOfIni,
   providerFetchIdentityOf,
-  sameIdentityCenterConnection,
   type ResolvedFetchIdentity,
 } from "../domain/identity-center-from-config";
 import { parseIni, type ParsedIni } from "../domain/ini";
@@ -837,38 +835,6 @@ export class ProviderRuntimeController {
       }
     });
     return roles;
-  }
-
-  async assignedRolesForSession(
-    sessionName: string,
-    accountId: string,
-  ): Promise<string[] | null> {
-    const raw = (await this.manualIni?.read()) ?? null;
-    if (raw === null || this.settings === null) return null;
-    let connections;
-    try {
-      connections = identityCenterConnectionsOfIni(parseIni(raw, "tolerant"));
-    } catch {
-      return null;
-    }
-    const connection = connections.find(
-      (candidate) => candidate.sessionName === sessionName,
-    );
-    if (connection === undefined) return null;
-    const entries = enabledProviderEntries(this.settings).filter(
-      (candidate): candidate is Extract<ProviderEntry, { kind: "s3" }> =>
-        candidate.kind === "s3" &&
-        sameIdentityCenterConnection(
-          candidate.awsDeployment,
-          connection.deployment,
-        ),
-    );
-    const entry =
-      entries.find((candidate) => candidate.derivedFrom === sessionName) ??
-      entries[0];
-    if (entry === undefined) return null;
-    const assigned = await this.assignedRolesOf(entry, accountId);
-    return assigned.ok ? assigned.roles : null;
   }
 
   private async resolvePatternIdentity(
