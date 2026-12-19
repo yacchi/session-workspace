@@ -31,13 +31,12 @@ vi.mock("../src/application/organization-reader", () => ({
 }));
 
 const NOW = 1_800_000_000_000;
-const EXPIRES = NOW + 3_600_000;
 
 const location: OrganizationLocation = {
   startUrl: "https://example.awsapps.com/start",
   region: "us-east-1",
   accountId: "111122223333",
-  roleName: "ConfigReader",
+  rolePatterns: ["ConfigReader"],
 };
 const otherLocation: OrganizationLocation = {
   ...location,
@@ -101,12 +100,13 @@ const providerList = (
 
 const validOutcome = () => ({
   status: "valid" as const,
-  certificateExpiresAt: EXPIRES,
   document: structuredClone(D),
 });
 
 let record: OrganizationRecord;
 let managed: string | null;
+let managedLocation: OrganizationLocation | null;
+let assignedCalls: Array<[string, string]>;
 let ui: UiSettings;
 let providers: ProviderIntegrationSettings | null;
 let clock: number;
@@ -137,6 +137,7 @@ const coordinator = () =>
         return structuredClone(next);
       },
       readManagedDocument: async () => managed,
+      readManagedLocation: async () => structuredClone(managedLocation),
     },
     ui: {
       read: async () => {
@@ -174,6 +175,10 @@ const coordinator = () =>
       },
     },
     roles: (id) => (id === "s3-config" ? gateway : null),
+    assignedRoles: async (providerId, accountId) => {
+      assignedCalls.push([providerId, accountId]);
+      return ["ConfigReader"];
+    },
     readObject: vi.fn(),
     now: () => clock,
   });
@@ -210,6 +215,8 @@ beforeEach(() => {
   vi.mocked(readOrganization).mockReset();
   record = setupRecord();
   managed = null;
+  managedLocation = null;
+  assignedCalls = [];
   ui = structuredClone(DEFAULT_UI_SETTINGS);
   providers = providerList(configEntry());
   clock = NOW;
@@ -242,7 +249,6 @@ describe("OrganizationCoordinator", () => {
       source: "setup",
       status: "awaiting-review",
       checkedAt: NOW,
-      certificateExpiresAt: EXPIRES,
       document: D,
     });
     expect(calls).not.toContain("ui.write");
@@ -284,7 +290,6 @@ describe("OrganizationCoordinator", () => {
     const subject = coordinator();
     vi.mocked(readOrganization).mockResolvedValueOnce({
       status: "not-assigned",
-      certificateExpiresAt: null,
       document: null,
     });
     await subject.handle(request("ORGANIZATION_REFRESH"));
@@ -296,29 +301,13 @@ describe("OrganizationCoordinator", () => {
     expect(record).toEqual(before);
   });
 
-  it("stores an expired review as certificate-expired and answers STALE", async () => {
-    const subject = coordinator();
-    vi.mocked(readOrganization).mockResolvedValueOnce(validOutcome());
-    await subject.handle(request("ORGANIZATION_REFRESH"));
-    clock = EXPIRES;
-
-    expect(
-      await subject.handle(request("ORGANIZATION_APPROVE", { checkedAt: NOW })),
-    ).toMatchObject({ ok: false, code: "STALE" });
-    expect(record.status).toBe("certificate-expired");
-    expect(record.document).toBeNull();
-    expect(record.setup?.approved).toBe(false);
-    expect(calls).not.toContain("providers.save");
-  });
-
   it("keeps earlier values when a later read is not valid", async () => {
     const subject = coordinator();
     await appliedState(subject);
     const ledger = structuredClone(record.ledger);
     const savedProviders = structuredClone(providers);
     vi.mocked(readOrganization).mockResolvedValueOnce({
-      status: "not-assigned",
-      certificateExpiresAt: null,
+      status: "permission-set-ambiguous",
       document: null,
     });
     clock = NOW + 10;
@@ -326,7 +315,7 @@ describe("OrganizationCoordinator", () => {
     await subject.handle(request("ORGANIZATION_REFRESH"));
 
     expect(record).toMatchObject({
-      status: "not-assigned",
+      status: "permission-set-ambiguous",
       document: null,
       checkedAt: NOW + 10,
     });
@@ -431,8 +420,13 @@ describe("OrganizationCoordinator", () => {
       expect(vi.mocked(readOrganization).mock.calls[0][0]).toMatchObject({
         location,
         roles: gateway,
-        now: NOW,
       });
+      await expect(
+        vi
+          .mocked(readOrganization)
+          .mock.calls[0][0].assignedRoles("111122223333"),
+      ).resolves.toEqual(["ConfigReader"]);
+      expect(assignedCalls).toEqual([["s3-config", "111122223333"]]);
     });
   });
 
@@ -605,21 +599,6 @@ describe("OrganizationCoordinator", () => {
       expect(readOrganization).toHaveBeenCalledTimes(1);
     });
 
-    it("does not reassert a setup document past its certificate", async () => {
-      const subject = coordinator();
-      await appliedState(subject);
-      ui = { ...ui, theme: "light" };
-      clock = EXPIRES;
-
-      await subject.reassert();
-      await subject.start();
-
-      expect(ui.theme).toBe("light");
-      expect(calls).not.toContain("ui.write");
-      expect(calls).not.toContain("update");
-      expect(readOrganization).toHaveBeenCalledTimes(1);
-    });
-
     it("serializes reassert behind a pending approval", async () => {
       const subject = coordinator();
       vi.mocked(readOrganization).mockResolvedValueOnce(validOutcome());
@@ -684,6 +663,196 @@ describe("OrganizationCoordinator", () => {
       ).toMatchObject({ ok: false, code: "FAILED" });
       expect(record.ledger.providers["s3-org-roles"]).toBeDefined();
       expect(record.ledger.settings).toEqual({});
+    });
+  });
+
+  describe("browser policy location", () => {
+    const held = (): OrganizationRecord => ({
+      ...setupRecord(),
+      policyLocation: location,
+    });
+    const answer = (ok: boolean, code: string | null) => ({
+      protocolVersion: 1,
+      requestId: "r1",
+      ok,
+      code,
+    });
+
+    it("clears the held setup when the policy location is removed and keeps applied values", async () => {
+      record = held();
+      managedLocation = location;
+      const subject = coordinator();
+      await appliedState(subject);
+      managedLocation = null;
+
+      await subject.start();
+
+      expect(record).toEqual(EMPTY_ORGANIZATION_RECORD);
+      expect(ui.theme).toBe("dark");
+      expect(providers?.providers.map((entry) => entry.id)).toContain(
+        "s3-org-roles",
+      );
+    });
+
+    it.each([
+      ["held", held],
+      ["setup code", setupRecord],
+    ])(
+      "clears a %s setup when the policy names another location and waits without reading",
+      async (_, before) => {
+        record = before();
+        managedLocation = record.policyLocation;
+        const subject = coordinator();
+        await appliedState(subject);
+        managedLocation = otherLocation;
+
+        await subject.refresh();
+
+        expect(record).toEqual({
+          ...EMPTY_ORGANIZATION_RECORD,
+          policyLocation: otherLocation,
+        });
+        expect(ui.theme).toBe("dark");
+        expect(providers?.providers.map((entry) => entry.id)).toContain(
+          "s3-org-roles",
+        );
+        expect(readOrganization).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it("keeps a setup-code setup for the same location as the new policy", async () => {
+      const subject = coordinator();
+      await appliedState(subject);
+      managedLocation = structuredClone(location);
+
+      await subject.start();
+
+      expect(record).toMatchObject({
+        setup: { providerId: "s3-config", location, approved: true },
+        status: "applied",
+        policyLocation: location,
+      });
+    });
+
+    it("keeps a setup-code setup when another policy location is removed", async () => {
+      record = { ...setupRecord(), policyLocation: otherLocation };
+
+      await coordinator().start();
+
+      expect(record).toEqual(setupRecord());
+    });
+
+    it("stores a new policy location without setting it up or reading", async () => {
+      record = EMPTY_ORGANIZATION_RECORD;
+      managedLocation = location;
+
+      await coordinator().start();
+
+      expect(record).toEqual({
+        ...EMPTY_ORGANIZATION_RECORD,
+        policyLocation: location,
+      });
+      expect(readOrganization).not.toHaveBeenCalled();
+    });
+
+    it("leaves policyLocation null while a managed document exists", async () => {
+      record = held();
+      managed = JSON.stringify(D);
+      managedLocation = location;
+      const subject = coordinator();
+
+      await subject.start();
+      await subject.refresh();
+
+      expect(record).toMatchObject({
+        source: "managed",
+        policyLocation: null,
+        setup: { providerId: "s3-config", location },
+      });
+      expect(readOrganization).not.toHaveBeenCalled();
+    });
+
+    it("refuses SET_SETUP for another location without writing", async () => {
+      record = { ...EMPTY_ORGANIZATION_RECORD, policyLocation: location };
+      managedLocation = location;
+      const before = structuredClone(record);
+
+      expect(
+        await coordinator().handle(
+          request("ORGANIZATION_SET_SETUP", {
+            providerId: "s3-config",
+            location: otherLocation,
+          }),
+        ),
+      ).toEqual(answer(false, "MANAGED_BY_POLICY"));
+      expect(record).toEqual(before);
+      expect(calls).not.toContain("update");
+      expect(readOrganization).not.toHaveBeenCalled();
+    });
+
+    it("sets up the policy location for review, then applies it on approval", async () => {
+      record = { ...EMPTY_ORGANIZATION_RECORD, policyLocation: location };
+      managedLocation = location;
+      const subject = coordinator();
+      vi.mocked(readOrganization).mockResolvedValueOnce(validOutcome());
+
+      expect(
+        await subject.handle(
+          request("ORGANIZATION_SET_SETUP", {
+            providerId: "s3-config",
+            location: structuredClone(location),
+          }),
+        ),
+      ).toEqual(answer(true, null));
+      expect(record).toMatchObject({
+        setup: { providerId: "s3-config", location, approved: false },
+        status: "awaiting-review",
+        policyLocation: location,
+      });
+
+      expect(
+        await subject.handle(
+          request("ORGANIZATION_APPROVE", { checkedAt: NOW }),
+        ),
+      ).toEqual(answer(true, null));
+      expect(record.status).toBe("applied");
+    });
+
+    it("refuses FORGET for a held setup without writing", async () => {
+      record = held();
+      managedLocation = location;
+
+      expect(
+        await coordinator().handle(request("ORGANIZATION_FORGET")),
+      ).toEqual(answer(false, "MANAGED_BY_POLICY"));
+      expect(calls).not.toContain("update");
+    });
+
+    it("forgets a setup that is not the policy location and keeps policyLocation", async () => {
+      record = { ...setupRecord(), policyLocation: otherLocation };
+      managedLocation = otherLocation;
+
+      expect(
+        await coordinator().handle(request("ORGANIZATION_FORGET")),
+      ).toEqual(answer(true, null));
+      expect(record).toEqual({
+        ...EMPTY_ORGANIZATION_RECORD,
+        policyLocation: otherLocation,
+      });
+    });
+
+    it("drops a held setup whose entry left the list and keeps policyLocation", async () => {
+      record = held();
+      managedLocation = location;
+      providers = providerList();
+
+      await coordinator().handle(request("ORGANIZATION_REFRESH"));
+
+      expect(record).toEqual({
+        ...EMPTY_ORGANIZATION_RECORD,
+        policyLocation: location,
+      });
+      expect(readOrganization).not.toHaveBeenCalled();
     });
   });
 });

@@ -12,7 +12,7 @@ const location = {
   startUrl: "https://example.awsapps.com/start",
   region: "us-east-1",
   accountId: "111122223333",
-  roleName: "SessionWorkspaceReader",
+  rolePatterns: ["ConfigReader"],
 };
 
 const stubChrome = (runtime: Record<string, unknown>) => {
@@ -198,7 +198,7 @@ describe("validateOrganizationRequest", () => {
   });
 
   it("rejects a SET_SETUP location missing a key or with an extra key", () => {
-    const withoutRole = {
+    const withoutPatterns = {
       startUrl: location.startUrl,
       region: location.region,
       accountId: location.accountId,
@@ -206,7 +206,7 @@ describe("validateOrganizationRequest", () => {
     expect(
       validateOrganizationRequest(
         setupRequest({
-          payload: { providerId: "org-config", location: withoutRole },
+          payload: { providerId: "org-config", location: withoutPatterns },
         }),
       ),
     ).toBeNull();
@@ -216,6 +216,32 @@ describe("validateOrganizationRequest", () => {
           payload: {
             providerId: "org-config",
             location: { ...location, extra: "x" },
+          },
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it("rejects a SET_SETUP location that still has roleName", () => {
+    const withRoleName = {
+      startUrl: location.startUrl,
+      region: location.region,
+      accountId: location.accountId,
+      roleName: "ConfigReader",
+    };
+    expect(
+      validateOrganizationRequest(
+        setupRequest({
+          payload: { providerId: "org-config", location: withRoleName },
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      validateOrganizationRequest(
+        setupRequest({
+          payload: {
+            providerId: "org-config",
+            location: { ...location, roleName: "ConfigReader" },
           },
         }),
       ),
@@ -320,6 +346,41 @@ describe("sendOrganizationRequest", () => {
     };
     stubSendMessage((callback) => callback(response));
     await expect(sendOrganizationRequest(request)).resolves.toEqual(response);
+  });
+
+  it("resolves the MANAGED_BY_POLICY response", async () => {
+    const response = {
+      protocolVersion: 1,
+      requestId: "r-1",
+      ok: false,
+      code: "MANAGED_BY_POLICY",
+    };
+    stubSendMessage((callback) => callback(response));
+    await expect(sendOrganizationRequest(request)).resolves.toEqual(response);
+  });
+
+  it("resolves null for ok with MANAGED_BY_POLICY", async () => {
+    stubSendMessage((callback) =>
+      callback({
+        protocolVersion: 1,
+        requestId: "r-1",
+        ok: true,
+        code: "MANAGED_BY_POLICY",
+      }),
+    );
+    await expect(sendOrganizationRequest(request)).resolves.toBeNull();
+  });
+
+  it("resolves null for an unknown response code", async () => {
+    stubSendMessage((callback) =>
+      callback({
+        protocolVersion: 1,
+        requestId: "r-1",
+        ok: false,
+        code: "MANAGED",
+      }),
+    );
+    await expect(sendOrganizationRequest(request)).resolves.toBeNull();
   });
 
   it("resolves null when the transport reports a delivery error", async () => {

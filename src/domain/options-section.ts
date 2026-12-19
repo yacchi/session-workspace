@@ -1,6 +1,4 @@
-import { ORGANIZATION_SETTINGS_OPEN } from "./organization-gate";
-
-const ALL_OPTIONS_SECTION_IDS = [
+export const OPTIONS_SECTION_IDS = [
   "appearance",
   "session",
   "providers",
@@ -14,12 +12,7 @@ const ALL_OPTIONS_SECTION_IDS = [
   "diagnostics",
 ] as const;
 
-export type OptionsSectionId = (typeof ALL_OPTIONS_SECTION_IDS)[number];
-
-export const OPTIONS_SECTION_IDS: readonly OptionsSectionId[] =
-  ALL_OPTIONS_SECTION_IDS.filter(
-    (section) => ORGANIZATION_SETTINGS_OPEN || section !== "organization",
-  );
+export type OptionsSectionId = (typeof OPTIONS_SECTION_IDS)[number];
 
 export const DEFAULT_OPTIONS_SECTION: OptionsSectionId = "providers";
 

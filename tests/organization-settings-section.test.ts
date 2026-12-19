@@ -5,11 +5,16 @@ import {
   type OrganizationSettingsSection,
 } from "../src/application/organization-settings-section";
 import { organizationCopy } from "../src/application/organization-copy";
+import type { IniOrganizationOffer } from "../src/application/organization-offers";
 import {
   EMPTY_ORGANIZATION_RECORD,
   type OrganizationRecord,
   type OrganizationSetup,
 } from "../src/domain/organization-record";
+import {
+  formatSetupPayload,
+  type OrganizationLocation,
+} from "../src/domain/organization-location";
 import type { OrganizationDocument } from "../src/domain/organization-document";
 import type {
   OrganizationRequest,
@@ -22,14 +27,19 @@ import {
 } from "./fake-dom";
 
 const NOW = Date.UTC(2026, 11, 15, 12);
-const DAY = 86_400_000;
 const SCRIPT = "export default () => {}";
 
-const location = {
+const location: OrganizationLocation = {
   startUrl: "https://example.awsapps.com/start",
   region: "us-east-1",
   accountId: "210987654321",
-  roleName: "ConfigReader",
+  rolePatterns: ["ConfigReader"],
+};
+const policy: OrganizationLocation = {
+  startUrl: "https://example.awsapps.com/start",
+  region: "us-east-1",
+  accountId: "111122223333",
+  rolePatterns: ["User*", "GroupReaders"],
 };
 const setup: OrganizationSetup = {
   providerId: "s3-org-roles",
@@ -68,6 +78,14 @@ const reviewOf = (root: FakeElement): FakeElement => {
   if (!found) throw new Error("missing review view");
   return found;
 };
+
+const offerRowsOf = (root: FakeElement): FakeElement[] =>
+  nodesIn(root).filter((node) => node.className === "organization-offer");
+
+const setUpButtonsOf = (root: FakeElement): FakeElement[] =>
+  nodesIn(root).filter(
+    (node) => node.className === "organization-offer-set-up",
+  );
 
 const visible = (node: FakeElement): boolean => !node.hidden;
 
@@ -115,7 +133,6 @@ const awaitingRecord: OrganizationRecord = {
   source: "setup",
   status: "awaiting-review",
   checkedAt: NOW - 1000,
-  certificateExpiresAt: NOW + DAY,
   document,
 };
 
@@ -126,8 +143,15 @@ const managedRecord: OrganizationRecord = {
   document,
 };
 
-const dateText = (value: number, format: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("en", format).format(value);
+const iniOffer = (
+  sessionName: string,
+  offerLocation: OrganizationLocation,
+  providerReady: boolean,
+): IniOrganizationOffer => ({
+  sessionName,
+  location: offerLocation,
+  providerReady,
+});
 
 const copy = organizationCopy("en");
 
@@ -145,7 +169,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: EMPTY_ORGANIZATION_RECORD,
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -161,7 +185,7 @@ describe("the options page's Organization section", () => {
     const { section, root, send, onOpenSetup } = mount();
     section.show({
       record: EMPTY_ORGANIZATION_RECORD,
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -188,7 +212,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: awaitingRecord,
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -199,7 +223,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: { ...EMPTY_ORGANIZATION_RECORD, setup },
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -214,11 +238,11 @@ describe("the options page's Organization section", () => {
     expect(visible(byId(root, "organization-forget"))).toBe(true);
   });
 
-  it("shows an awaiting review record with its certificate, review and Apply", () => {
+  it("shows an awaiting review record with its review and Apply", () => {
     const { section, root } = mount();
     section.show({
       record: awaitingRecord,
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -226,9 +250,9 @@ describe("the options page's Organization section", () => {
     expect(byId(root, "organization-status").textContent).toBe(
       copy.status["awaiting-review"],
     );
-    expect(byId(root, "organization-certificate").textContent).toBe(
-      copy.validUntil(dateText(NOW + DAY, { dateStyle: "medium" })),
-    );
+    expect(
+      nodesIn(root).some((node) => node.id === "organization-certificate"),
+    ).toBe(false);
     expect(visible(byId(root, "organization-apply"))).toBe(true);
     expect(
       nodesIn(root).filter((node) => node.textContent === copy.reviewIntro),
@@ -240,36 +264,30 @@ describe("the options page's Organization section", () => {
     expect(code?.textContent).toBe(SCRIPT);
   });
 
-  it("shows the expired text and no Apply when show is called again with a later now", () => {
+  it("shows the permission set ambiguous status of a setup record", () => {
     const { section, root } = mount();
     section.show({
-      record: awaitingRecord,
-      now: NOW,
-      installedScriptSha256: null,
-      scriptSha256: null,
-    });
-    section.show({
-      record: awaitingRecord,
-      now: NOW + 2 * DAY,
+      record: {
+        ...EMPTY_ORGANIZATION_RECORD,
+        setup,
+        source: "setup",
+        status: "permission-set-ambiguous",
+      },
+      iniOffers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
 
     expect(byId(root, "organization-status").textContent).toBe(
-      copy.status["certificate-expired"],
+      copy.status["permission-set-ambiguous"],
     );
-    expect(byId(root, "organization-certificate").textContent).toBe(
-      copy.expiredOn(dateText(NOW + DAY, { dateStyle: "medium" })),
-    );
-    expect(visible(byId(root, "organization-apply"))).toBe(false);
-    expect(visible(reviewOf(root))).toBe(false);
   });
 
   it("sends the checkedAt of the record shown on Apply", async () => {
     const { section, root, send } = mount();
     section.show({
       record: awaitingRecord,
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -293,7 +311,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount(send);
     section.show({
       record: awaitingRecord,
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -324,7 +342,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount(send);
     section.show({
       record: awaitingRecord,
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -342,7 +360,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: { ...managedRecord, setup },
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: "a",
       scriptSha256: "a",
     });
@@ -357,7 +375,7 @@ describe("the options page's Organization section", () => {
     const { section, root, onOpenScript } = mount();
     section.show({
       record: managedRecord,
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: "a",
       scriptSha256: "b",
     });
@@ -368,7 +386,7 @@ describe("the options page's Organization section", () => {
 
     section.show({
       record: managedRecord,
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: "a",
       scriptSha256: "a",
     });
@@ -376,7 +394,7 @@ describe("the options page's Organization section", () => {
 
     section.show({
       record: managedRecord,
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: "a",
       scriptSha256: null,
     });
@@ -387,7 +405,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: awaitingRecord,
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: "a",
       scriptSha256: "b",
     });
@@ -400,7 +418,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: { ...managedRecord, status: null },
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -417,7 +435,7 @@ describe("the options page's Organization section", () => {
         ...managedRecord,
         skipped: ["provider:roles", "tagRule:prod"],
       },
-      now: NOW,
+      iniOffers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -425,5 +443,155 @@ describe("the options page's Organization section", () => {
     expect(byId(root, "organization-skipped").textContent).toBe(
       copy.skipped(2),
     );
+  });
+
+  it("shows the policy offer alone and hides the setup code field while it shows", () => {
+    const { section, root, send, onOpenSetup } = mount();
+    section.show({
+      record: { ...EMPTY_ORGANIZATION_RECORD, policyLocation: policy },
+      iniOffers: [iniOffer("corp", location, true)],
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    const rows = offerRowsOf(root);
+    expect(rows).toHaveLength(1);
+    expect(visible(byId(root, "organization-offers"))).toBe(true);
+    expect(
+      nodesIn(rows[0] as FakeElement).find(
+        (node) => node.className === "organization-offer-origin",
+      )?.textContent,
+    ).toBe(copy.policyOffer);
+    expect(
+      nodesIn(rows[0] as FakeElement).find(
+        (node) => node.className === "organization-offer-location",
+      )?.textContent,
+    ).toBe(copy.fromSetup("111122223333", "https://example.awsapps.com/start"));
+    expect(
+      nodesIn(rows[0] as FakeElement).find(
+        (node) => node.className === "organization-offer-permission-sets",
+      )?.textContent,
+    ).toBe(copy.permissionSets("User*, GroupReaders"));
+    expect(
+      nodesIn(root).some((node) => node.textContent?.includes("corp")),
+    ).toBe(false);
+    expect(visible(byId(root, "organization-not-set-up"))).toBe(false);
+    expect(visible(byId(root, "organization-setup-code"))).toBe(false);
+
+    const [setUp] = setUpButtonsOf(root);
+    expect(setUp?.textContent).toBe(copy.setUp);
+    setUp?.dispatch("click");
+    expect(onOpenSetup).toHaveBeenCalledExactlyOnceWith(
+      formatSetupPayload(policy),
+    );
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("holds the policy offer and offers no Stop using once the policy's setup is current", () => {
+    const { section, root } = mount();
+    section.show({
+      record: {
+        ...EMPTY_ORGANIZATION_RECORD,
+        setup: { providerId: "p", location: policy, approved: true },
+        source: "setup",
+        policyLocation: policy,
+      },
+      iniOffers: [],
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    expect(offerRowsOf(root)).toHaveLength(0);
+    expect(visible(byId(root, "organization-offers"))).toBe(false);
+    expect(visible(byId(root, "organization-forget"))).toBe(false);
+    expect(visible(byId(root, "organization-forget-help"))).toBe(false);
+    expect(visible(byId(root, "organization-refresh"))).toBe(true);
+  });
+
+  it("lists a config file offer that differs from the setup, without Set up when its provider is not connected", () => {
+    const { section, root } = mount();
+    section.show({
+      record: {
+        ...EMPTY_ORGANIZATION_RECORD,
+        setup,
+        source: "setup",
+        status: "applied",
+        document,
+      },
+      iniOffers: [
+        iniOffer("same", location, true),
+        iniOffer("other", policy, false),
+      ],
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    const rows = offerRowsOf(root);
+    expect(rows).toHaveLength(1);
+    const row = rows[0] as FakeElement;
+    expect(
+      nodesIn(row).find(
+        (node) => node.className === "organization-offer-origin",
+      )?.textContent,
+    ).toBe(copy.iniOffer("other"));
+    expect(
+      nodesIn(row).find(
+        (node) => node.className === "organization-offer-connect-first",
+      )?.textContent,
+    ).toBe(copy.connectFirst("other"));
+    expect(setUpButtonsOf(root)).toHaveLength(0);
+  });
+
+  it("shows a ready config file offer in the not set up state with a Set up button", () => {
+    const { section, root, onOpenSetup } = mount();
+    section.show({
+      record: EMPTY_ORGANIZATION_RECORD,
+      iniOffers: [iniOffer("corp", policy, true)],
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    expect(visible(byId(root, "organization-not-set-up"))).toBe(true);
+    expect(visible(byId(root, "organization-setup-code"))).toBe(true);
+    expect(offerRowsOf(root)).toHaveLength(1);
+    const [setUp] = setUpButtonsOf(root);
+    setUp?.dispatch("click");
+    expect(onOpenSetup).toHaveBeenCalledExactlyOnceWith(
+      formatSetupPayload(policy),
+    );
+  });
+
+  it("shows no offers for a managed record even when offers are given", () => {
+    const { section, root } = mount();
+    section.show({
+      record: { ...managedRecord, policyLocation: policy },
+      iniOffers: [iniOffer("corp", location, true)],
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    expect(offerRowsOf(root)).toHaveLength(0);
+    expect(visible(byId(root, "organization-offers"))).toBe(false);
+  });
+
+  it("replaces the offers on every show, leaving none once the last show has none", () => {
+    const { section, root } = mount();
+    const shown = (iniOffers: IniOrganizationOffer[]) =>
+      section.show({
+        record: EMPTY_ORGANIZATION_RECORD,
+        iniOffers,
+        installedScriptSha256: null,
+        scriptSha256: null,
+      });
+
+    shown([iniOffer("one", location, true), iniOffer("two", policy, true)]);
+    expect(offerRowsOf(root)).toHaveLength(2);
+
+    shown([iniOffer("one", location, true)]);
+    expect(offerRowsOf(root)).toHaveLength(1);
+
+    shown([]);
+    expect(offerRowsOf(root)).toHaveLength(0);
+    expect(visible(byId(root, "organization-offers"))).toBe(false);
   });
 });

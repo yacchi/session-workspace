@@ -10,18 +10,22 @@ export const organizationCopyEn = {
   fromSetup: (accountId: string, startUrl: string) =>
     `Reads from account ${accountId} after you sign in at ${startUrl}`,
   fromPolicy: "From your browser's policy",
+  policyOffer:
+    "Your browser's policy names where your organization's settings are.",
+  iniOffer: (sessionName: string) =>
+    `The [sso-session ${sessionName}] section of your config file names where your organization's settings are.`,
+  permissionSets: (patterns: string) => `Permission set: ${patterns}`,
+  setUp: "Set up",
+  connectFirst: (sessionName: string) =>
+    `Connect the provider ${sessionName} first, then set up.`,
   status: {
     "waiting-for-sign-in":
       "Sign in to the provider to read your organization's settings.",
     "not-assigned":
       "The settings account is not assigned to you, so its settings are not read.",
+    "permission-set-ambiguous":
+      "More than one of your permission sets in the settings account matches, so its settings are not read.",
     unreadable: "Could not read your organization's settings.",
-    "no-certificate":
-      "Your organization has no certificate, so its settings are not applied. The provider stays.",
-    "certificate-invalid":
-      "Your organization's certificate is not valid, so its settings are not applied.",
-    "certificate-expired":
-      "Your organization's certificate has expired, so its settings are no longer applied.",
     "no-document": "Your organization has not published settings.",
     "document-invalid":
       "Your organization's settings are not in a valid format. Nothing was applied.",
@@ -31,8 +35,6 @@ export const organizationCopyEn = {
       "Your organization's settings are waiting for your review.",
     applied: "Applied.",
   },
-  validUntil: (date: string) => `Certificate valid until ${date}`,
-  expiredOn: (date: string) => `Certificate expired on ${date}`,
   checkedAt: (time: string) => `Last checked ${time}`,
   refresh: "Check again",
   forget: "Stop using",
@@ -62,7 +64,7 @@ export const organizationCopyEn = {
     startUrl: "Start URL",
     region: "Region",
     account: "Settings account",
-    role: "Read as",
+    role: "Permission set",
     bucket: "Bucket",
     existing: "A provider for this start URL already exists and will be used.",
     approve: "Approve and sign in",

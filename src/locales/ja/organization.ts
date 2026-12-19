@@ -11,18 +11,21 @@ export const organizationCopyJa: OrganizationCopy = {
   fromSetup: (accountId: string, startUrl: string) =>
     `${startUrl} でサインインし、アカウント ${accountId} から読み取ります`,
   fromPolicy: "ブラウザのポリシーから",
+  policyOffer: "ブラウザのポリシーに、組織の設定の場所が書かれています。",
+  iniOffer: (sessionName: string) =>
+    `設定ファイルの [sso-session ${sessionName}] セクションに、組織の設定の場所が書かれています。`,
+  permissionSets: (patterns: string) => `許可セット: ${patterns}`,
+  setUp: "セットアップ",
+  connectFirst: (sessionName: string) =>
+    `先に Provider ${sessionName} に接続してから、セットアップしてください。`,
   status: {
     "waiting-for-sign-in":
       "Provider にサインインすると、組織の設定を読み取ります。",
     "not-assigned":
       "設定用のアカウントがあなたに割り当てられていないため、その設定は読み取りません。",
+    "permission-set-ambiguous":
+      "設定用のアカウントで、あなたの許可セットのうち複数が一致するため、その設定は読み取りません。",
     unreadable: "組織の設定を読み取れませんでした。",
-    "no-certificate":
-      "組織に証明書がないため、組織の設定は適用しません。Provider は残ります。",
-    "certificate-invalid":
-      "組織の証明書が有効ではないため、組織の設定は適用しません。",
-    "certificate-expired":
-      "組織の証明書が期限切れのため、組織の設定はもう適用していません。",
     "no-document": "組織は設定をまだ公開していません。",
     "document-invalid":
       "組織の設定の形式が正しくありません。何も適用していません。",
@@ -31,8 +34,6 @@ export const organizationCopyJa: OrganizationCopy = {
     "awaiting-review": "組織の設定は、あなたの確認を待っています。",
     applied: "適用済みです。",
   },
-  validUntil: (date: string) => `証明書の有効期限: ${date}`,
-  expiredOn: (date: string) => `証明書は ${date} に期限切れになりました`,
   checkedAt: (time: string) => `最終確認: ${time}`,
   refresh: "もう一度確認",
   forget: "使うのをやめる",
@@ -63,7 +64,7 @@ export const organizationCopyJa: OrganizationCopy = {
     startUrl: "start URL",
     region: "リージョン",
     account: "設定用のアカウント",
-    role: "読み取りに使うロール",
+    role: "許可セット",
     bucket: "バケット",
     existing: "この start URL の Provider がすでにあるため、それを使います。",
     approve: "承認してサインイン",

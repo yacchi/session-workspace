@@ -111,6 +111,14 @@ const PROVIDER_KEYS = keysOf<OrganizationProvider>({
   fetchIdentity: "required",
 });
 const SCRIPT_KEYS = keysOf<{ source: string }>({ source: "required" });
+export const ORGANIZATION_POLICY_KEYS: readonly string[] = [];
+const TAG_RULE_ITEM_KEYS = keysOf<OrganizationTagRule>({
+  tag: "required",
+  listed: "required",
+  color: "optional",
+  priority: "optional",
+  strength: "required",
+});
 const PROVIDER_ID_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
 
 const plain = (value: unknown): value is Record<string, unknown> =>
@@ -217,6 +225,53 @@ const MALFORMED: OrganizationDocumentParse = {
   code: "DOCUMENT_MALFORMED",
 };
 
+const pickKnown = (value: unknown, keys: KeyList): unknown => {
+  if (!plain(value)) return value;
+  const out: Record<string, unknown> = {};
+  for (const key of [...keys.required, ...keys.optional])
+    if (Object.hasOwn(value, key)) out[key] = value[key];
+  return out;
+};
+
+const compatibleConsoleEnhancements = (value: unknown): unknown => {
+  if (!plain(value)) return value;
+  const enhancements = pickKnown(value, CONSOLE_ENHANCEMENT_KEYS) as Record<
+    string,
+    unknown
+  >;
+  for (const key of Object.keys(enhancements))
+    enhancements[key] = pickKnown(enhancements[key], VALUE_KEYS);
+  return enhancements;
+};
+
+const compatibleSettings = (value: unknown): unknown => {
+  if (!plain(value)) return value;
+  const settings = pickKnown(value, SETTINGS_KEYS) as Record<string, unknown>;
+  for (const key of Object.keys(settings))
+    settings[key] =
+      key === "consoleEnhancements"
+        ? compatibleConsoleEnhancements(settings[key])
+        : pickKnown(settings[key], VALUE_KEYS);
+  return settings;
+};
+
+const compatibleDocument = (parsed: Record<string, unknown>): unknown => {
+  const document = pickKnown(parsed, DOCUMENT_KEYS) as Record<string, unknown>;
+  if (Object.hasOwn(document, "settings"))
+    document.settings = compatibleSettings(document.settings);
+  if (Array.isArray(document.tagRules))
+    document.tagRules = document.tagRules.map((element) =>
+      pickKnown(element, TAG_RULE_ITEM_KEYS),
+    );
+  if (Array.isArray(document.providers))
+    document.providers = document.providers.map((element) =>
+      pickKnown(element, PROVIDER_KEYS),
+    );
+  if (Object.hasOwn(document, "script"))
+    document.script = pickKnown(document.script, SCRIPT_KEYS);
+  return document;
+};
+
 export const parseOrganizationDocument = (
   text: string,
 ): OrganizationDocumentParse => {
@@ -232,7 +287,17 @@ export const parseOrganizationDocument = (
   if (Number.isInteger(parsed.version) && (parsed.version as number) > 1)
     return { ok: false, code: "DOCUMENT_NEWER" };
   if (parsed.version !== ORGANIZATION_DOCUMENT_VERSION) return MALFORMED;
-  return validateOrganizationDocument(parsed)
-    ? { ok: true, document: parsed }
+  if (Object.hasOwn(parsed, "policy")) {
+    if (!plain(parsed.policy)) return MALFORMED;
+    if (
+      Object.keys(parsed.policy).some(
+        (key) => !ORGANIZATION_POLICY_KEYS.includes(key),
+      )
+    )
+      return { ok: false, code: "DOCUMENT_NEWER" };
+  }
+  const document = compatibleDocument(parsed);
+  return validateOrganizationDocument(document)
+    ? { ok: true, document }
     : MALFORMED;
 };

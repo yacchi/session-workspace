@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatSetupPayload,
   ORGANIZATION_DOCUMENT_KEY,
   organizationBucketName,
   organizationBucketOrigin,
   organizationObjectUrl,
+  parseManagedLocation,
   parseSetupPayload,
   sameOrganizationLocation,
   validateOrganizationLocation,
@@ -17,7 +19,28 @@ const LOCATION: OrganizationLocation = {
   startUrl: "https://example.awsapps.com/start",
   region: "us-east-1",
   accountId: "111122223333",
-  roleName: "ConfigReader",
+  rolePatterns: ["ConfigReader"],
+};
+
+const TWO_PATTERN_LOCATION: OrganizationLocation = {
+  ...LOCATION,
+  rolePatterns: ["ConfigReader", "User*"],
+};
+
+const MAX_LOCATION: OrganizationLocation = {
+  startUrl: `https://example.awsapps.com/${"~".repeat(512 - "https://example.awsapps.com/".length)}`,
+  region: "us-east-1",
+  accountId: "111122223333",
+  rolePatterns: Array.from({ length: 8 }, (_, index) =>
+    "+=@".charAt(index % 3).repeat(64),
+  ),
+};
+
+const MANAGED_OBJECT = {
+  sso_start_url: "https://example.awsapps.com/start",
+  sso_region: "us-east-1",
+  sso_account_id: "111122223333",
+  sso_role_name: "ConfigReader, User*",
 };
 
 const invalid = { ok: false, code: "SETUP_LINK_INVALID" };
@@ -33,6 +56,31 @@ describe("parseSetupPayload", () => {
       ok: true,
       location: LOCATION,
     });
+  });
+
+  it("reads a comma separated list of permission set patterns", () => {
+    expect(
+      parseSetupPayload(
+        PAYLOAD.replace(
+          "sso_role_name=ConfigReader",
+          "sso_role_name=ConfigReader%2C%20%20User*",
+        ),
+      ),
+    ).toEqual({ ok: true, location: TWO_PATTERN_LOCATION });
+  });
+
+  it("rejects an empty pattern, an empty list, too many patterns, long or spaced patterns", () => {
+    const withRoleName = (value: string) =>
+      parseSetupPayload(
+        PAYLOAD.replace("sso_role_name=ConfigReader", `sso_role_name=${value}`),
+      );
+    expect(withRoleName("A%2C%2C%20B")).toEqual(invalid);
+    expect(withRoleName("")).toEqual(invalid);
+    expect(
+      withRoleName("A%2C%20B%2C%20C%2C%20D%2C%20E%2C%20F%2C%20G%2C%20H%2C%20I"),
+    ).toEqual(invalid);
+    expect(withRoleName("a".repeat(65))).toEqual(invalid);
+    expect(withRoleName("Config%20Reader")).toEqual(invalid);
   });
 
   it("rejects a repeated key even when the values are equal", () => {
@@ -93,10 +141,83 @@ describe("parseSetupPayload", () => {
     expect(parseSetupPayload(`##${PAYLOAD}`)).toEqual(invalid);
   });
 
-  it("rejects text longer than 2048 characters, even when it would read as a newer version", () => {
-    const padded = `v=2&pad=${"x".repeat(2049 - "v=2&pad=".length)}`;
-    expect(padded.length).toBe(2049);
-    expect(parseSetupPayload(padded)).toEqual(invalid);
+  it("accepts text up to 8192 characters and rejects longer text, even when it would read as a newer version", () => {
+    const padding = "v=2&pad=";
+    const atLimit = `${padding}${"x".repeat(8192 - padding.length)}`;
+    expect(atLimit.length).toBe(8192);
+    expect(parseSetupPayload(atLimit)).toEqual(newer);
+
+    const overLimit = `${padding}${"x".repeat(8193 - padding.length)}`;
+    expect(overLimit.length).toBe(8193);
+    expect(parseSetupPayload(overLimit)).toEqual(invalid);
+  });
+
+  it("reads the longest location that formatSetupPayload can produce", () => {
+    const payload = formatSetupPayload(MAX_LOCATION);
+    expect(payload.length).toBeGreaterThan(2048);
+    expect(parseSetupPayload(payload)).toEqual({
+      ok: true,
+      location: MAX_LOCATION,
+    });
+  });
+});
+
+describe("formatSetupPayload", () => {
+  it("writes the four values in the setup payload order", () => {
+    expect(formatSetupPayload(TWO_PATTERN_LOCATION)).toBe(
+      "v=1&sso_start_url=https%3A%2F%2Fexample.awsapps.com%2Fstart&sso_region=us-east-1&sso_account_id=111122223333&sso_role_name=ConfigReader%2C+User*",
+    );
+  });
+
+  it("round-trips through parseSetupPayload", () => {
+    for (const location of [LOCATION, TWO_PATTERN_LOCATION, MAX_LOCATION]) {
+      expect(parseSetupPayload(formatSetupPayload(location))).toEqual({
+        ok: true,
+        location,
+      });
+    }
+  });
+});
+
+describe("parseManagedLocation", () => {
+  it("reads the four managed string values", () => {
+    expect(parseManagedLocation(MANAGED_OBJECT)).toEqual(TWO_PATTERN_LOCATION);
+  });
+
+  it("returns null for values that are not exactly the four string keys", () => {
+    expect(parseManagedLocation(null)).toBeNull();
+    expect(parseManagedLocation(undefined)).toBeNull();
+    expect(parseManagedLocation("text")).toBeNull();
+    expect(parseManagedLocation([])).toBeNull();
+
+    const missing: Record<string, unknown> = { ...MANAGED_OBJECT };
+    delete missing.sso_role_name;
+    expect(parseManagedLocation(missing)).toBeNull();
+    expect(parseManagedLocation({ ...MANAGED_OBJECT, v: "1" })).toBeNull();
+    expect(
+      parseManagedLocation({ ...MANAGED_OBJECT, sso_account_id: 111122223333 }),
+    ).toBeNull();
+    expect(
+      parseManagedLocation({
+        ...MANAGED_OBJECT,
+        sso_role_name: ["ConfigReader"],
+      }),
+    ).toBeNull();
+  });
+
+  it("applies the same field checks as the setup payload", () => {
+    expect(
+      parseManagedLocation({ ...MANAGED_OBJECT, sso_region: "cn-north-1" }),
+    ).toBeNull();
+    expect(
+      parseManagedLocation({
+        ...MANAGED_OBJECT,
+        sso_region: "ap-northeast-southwest-central-1",
+      }),
+    ).toBeNull();
+    expect(
+      parseManagedLocation({ ...MANAGED_OBJECT, sso_role_name: "A,,B" }),
+    ).toBeNull();
   });
 });
 
@@ -110,8 +231,23 @@ describe("validateOrganizationLocation", () => {
       false,
     );
     const missing: Record<string, unknown> = { ...LOCATION };
-    delete missing.roleName;
+    delete missing.rolePatterns;
     expect(validateOrganizationLocation(missing)).toBe(false);
+    expect(validateOrganizationLocation({ ...LOCATION, roleName: "x" })).toBe(
+      false,
+    );
+  });
+
+  it("rejects empty or non-array permission set patterns", () => {
+    expect(
+      validateOrganizationLocation({ ...LOCATION, rolePatterns: [] }),
+    ).toBe(false);
+    expect(
+      validateOrganizationLocation({
+        ...LOCATION,
+        rolePatterns: "ConfigReader",
+      }),
+    ).toBe(false);
   });
 });
 
@@ -134,7 +270,31 @@ describe("sameOrganizationLocation", () => {
       }),
     ).toBe(false);
     expect(
-      sameOrganizationLocation(LOCATION, { ...LOCATION, roleName: "Other" }),
+      sameOrganizationLocation(LOCATION, {
+        ...LOCATION,
+        rolePatterns: ["Other"],
+      }),
+    ).toBe(false);
+  });
+
+  it("compares permission set patterns by order and length", () => {
+    expect(
+      sameOrganizationLocation(TWO_PATTERN_LOCATION, {
+        ...TWO_PATTERN_LOCATION,
+        rolePatterns: [...TWO_PATTERN_LOCATION.rolePatterns],
+      }),
+    ).toBe(true);
+    expect(
+      sameOrganizationLocation(TWO_PATTERN_LOCATION, {
+        ...TWO_PATTERN_LOCATION,
+        rolePatterns: ["User*", "ConfigReader"],
+      }),
+    ).toBe(false);
+    expect(
+      sameOrganizationLocation(TWO_PATTERN_LOCATION, {
+        ...TWO_PATTERN_LOCATION,
+        rolePatterns: ["ConfigReader"],
+      }),
     ).toBe(false);
   });
 });

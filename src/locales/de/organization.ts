@@ -12,19 +12,23 @@ export const organizationCopyDe: OrganizationCopy = {
   fromSetup: (accountId: string, startUrl: string) =>
     `Liest aus Konto ${accountId}, nachdem Sie sich unter ${startUrl} angemeldet haben`,
   fromPolicy: "Aus der Browser-Richtlinie",
+  policyOffer:
+    "Die Browser-Richtlinie gibt an, wo die Einstellungen Ihrer Organisation liegen.",
+  iniOffer: (sessionName: string) =>
+    `Der Abschnitt [sso-session ${sessionName}] der Konfigurationsdatei gibt an, wo die Einstellungen Ihrer Organisation liegen.`,
+  permissionSets: (patterns: string) => `Berechtigungssatz: ${patterns}`,
+  setUp: "Einrichten",
+  connectFirst: (sessionName: string) =>
+    `Verbinden Sie zuerst den Provider ${sessionName} und richten Sie dann die Organisation ein.`,
   status: {
     "waiting-for-sign-in":
       "Melden Sie sich beim Provider an, um die Einstellungen Ihrer Organisation zu lesen.",
     "not-assigned":
       "Das Einstellungskonto ist Ihnen nicht zugewiesen, daher werden seine Einstellungen nicht gelesen.",
+    "permission-set-ambiguous":
+      "Mehr als einer Ihrer Berechtigungssätze im Einstellungskonto passt, daher werden seine Einstellungen nicht gelesen.",
     unreadable:
       "Die Einstellungen Ihrer Organisation konnten nicht gelesen werden.",
-    "no-certificate":
-      "Ihre Organisation hat kein Zertifikat, daher werden ihre Einstellungen nicht angewendet. Der Provider bleibt bestehen.",
-    "certificate-invalid":
-      "Das Zertifikat Ihrer Organisation ist nicht gültig, daher werden ihre Einstellungen nicht angewendet.",
-    "certificate-expired":
-      "Das Zertifikat Ihrer Organisation ist abgelaufen, daher werden ihre Einstellungen nicht mehr angewendet.",
     "no-document": "Ihre Organisation hat keine Einstellungen veröffentlicht.",
     "document-invalid":
       "Die Einstellungen Ihrer Organisation haben kein gültiges Format. Es wurde nichts angewendet.",
@@ -34,8 +38,6 @@ export const organizationCopyDe: OrganizationCopy = {
       "Die Einstellungen Ihrer Organisation warten auf Ihre Prüfung.",
     applied: "Angewendet.",
   },
-  validUntil: (date: string) => `Zertifikat gültig bis ${date}`,
-  expiredOn: (date: string) => `Zertifikat abgelaufen am ${date}`,
   checkedAt: (time: string) => `Zuletzt geprüft ${time}`,
   refresh: "Erneut prüfen",
   forget: "Nicht mehr verwenden",
@@ -67,7 +69,7 @@ export const organizationCopyDe: OrganizationCopy = {
     startUrl: "Start-URL",
     region: "Region",
     account: "Einstellungskonto",
-    role: "Gelesen als",
+    role: "Berechtigungssatz",
     bucket: "Bucket",
     existing:
       "Für diese Start-URL gibt es bereits einen Provider. Er wird verwendet.",

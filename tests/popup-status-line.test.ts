@@ -6,7 +6,6 @@ import {
   type ProviderStatusRead,
 } from "../src/application/popup-status-line";
 import { popupCopy } from "../src/application/popup-localization";
-import { ORGANIZATION_SETTINGS_OPEN } from "../src/domain/organization-gate";
 import {
   EMPTY_ORGANIZATION_RECORD,
   ORGANIZATION_STORAGE_KEY,
@@ -256,7 +255,6 @@ const awaiting: OrganizationRecord = {
   ...EMPTY_ORGANIZATION_RECORD,
   source: "setup",
   status: "awaiting-review",
-  certificateExpiresAt: NOW + 60_000,
 };
 const reviewOf = (
   state: ReturnType<typeof read>,
@@ -287,14 +285,6 @@ describe("the review line", () => {
 
   it.each([
     ["an applied record", { ...awaiting, status: "applied" as const }],
-    [
-      "a setup record whose certificate expires now",
-      { ...awaiting, certificateExpiresAt: NOW },
-    ],
-    [
-      "a setup record with no certificate expiry",
-      { ...awaiting, certificateExpiresAt: null },
-    ],
     ["a record with no organization", undefined],
   ])("never shows the review line for %s", (_name, organization) => {
     expect(reviewOf(healthy(), organization)).toEqual({
@@ -303,14 +293,60 @@ describe("the review line", () => {
     });
   });
 
-  it("shows the review line for a managed record, which never expires", () => {
+  it("shows the review line for a managed record", () => {
     expect(
       reviewOf(healthy(), {
         ...awaiting,
         source: "managed",
-        certificateExpiresAt: null,
       }).review,
     ).toBe(true);
+  });
+
+  const policyLocation = {
+    startUrl: "https://example.awsapps.com/start",
+    region: "us-east-1",
+    accountId: "111122223333",
+    rolePatterns: ["ConfigReader"],
+  };
+  const pendingPolicy: OrganizationRecord = {
+    ...EMPTY_ORGANIZATION_RECORD,
+    policyLocation,
+  };
+
+  it("shows the review line for a pending browser-policy entry, whatever the providers", () => {
+    const expected = {
+      text: organizationCopy("en").popupReview,
+      problem: false,
+      review: true,
+    };
+    expect(reviewOf(healthy(), pendingPolicy)).toEqual(expected);
+    expect(reviewOf(read([], []), pendingPolicy)).toEqual(expected);
+  });
+
+  it("shows nothing once the browser-policy entry is held", () => {
+    expect(
+      reviewOf(healthy(), {
+        ...pendingPolicy,
+        setup: { providerId: "a", location: policyLocation, approved: false },
+        status: "applied",
+      }),
+    ).toEqual({ text: "", problem: false });
+  });
+
+  it.each([
+    [
+      "an applied record with no policy entry",
+      { ...EMPTY_ORGANIZATION_RECORD, status: "applied" as const },
+    ],
+    [
+      "an unreadable record with no policy entry",
+      { ...EMPTY_ORGANIZATION_RECORD, status: "unreadable" as const },
+    ],
+  ])("never shows the review line for %s", (_name, organization) => {
+    expect(reviewOf(healthy(), organization)).toEqual({
+      text: "",
+      problem: false,
+    });
   });
 
   it.each([
@@ -459,11 +495,6 @@ describe("the mounted line", () => {
       auths: [auth("a", "connected")],
       refreshes: [refresh("a", "ok")],
     }) as never;
-  const awaitingNow: OrganizationRecord = {
-    ...awaiting,
-    certificateExpiresAt: Date.now() + 3_600_000,
-  };
-
   it("opens the options page from a review line by click or Enter, and nothing else", async () => {
     const sent: string[] = [];
     let opened = 0;
@@ -474,7 +505,7 @@ describe("the mounted line", () => {
         sent.push(message.type);
         return connected();
       },
-      readOrganization: async () => awaitingNow,
+      readOrganization: async () => awaiting,
       openOptions: () => {
         opened += 1;
       },
@@ -516,7 +547,7 @@ describe("the mounted line", () => {
           auths: [auth("a", "expired")],
           refreshes: [],
         }) as never,
-      readOrganization: async () => awaitingNow,
+      readOrganization: async () => awaiting,
       openOptions: () => {
         opened += 1;
       },
@@ -554,7 +585,7 @@ describe("the mounted line", () => {
       },
       readOrganization: async () => {
         organizationReads += 1;
-        return awaitingNow;
+        return awaiting;
       },
     });
 
@@ -598,66 +629,53 @@ describe("the mounted line", () => {
   });
 });
 
-void FakeElement;
+describe("the default organization reader", () => {
+  let original: unknown;
 
-describe.runIf(!ORGANIZATION_SETTINGS_OPEN)(
-  "the closed organization gate",
-  () => {
-    let original: unknown;
+  beforeEach(() => {
+    original = (globalThis as { chrome?: unknown }).chrome;
+    installFakeDocument();
+  });
 
-    beforeEach(() => {
-      original = (globalThis as { chrome?: unknown }).chrome;
-      installFakeDocument();
+  afterEach(() => {
+    removeFakeDocument();
+    if (original === undefined)
+      delete (globalThis as { chrome?: unknown }).chrome;
+    else (globalThis as { chrome?: unknown }).chrome = original;
+  });
+
+  it("reads the stored organization record and shows its review line", async () => {
+    const get = vi.fn(async () => ({
+      [ORGANIZATION_STORAGE_KEY]: awaiting,
+    }));
+    (globalThis as { chrome?: unknown }).chrome = {
+      storage: { local: { get } },
+    } as never;
+
+    const line = createPopupStatusLine({
+      document: globalThis.document,
+      locale: () => "en",
+      send: async () =>
+        ({
+          protocolVersion: 1,
+          requestId: "r",
+          ok: true,
+          code: null,
+          status: null,
+          settings: {
+            ...defaultProviderIntegrationSettings(),
+            providers: [entry("a")],
+          },
+          auths: [auth("a", "connected")],
+          refreshes: [refresh("a", "ok")],
+        }) as never,
     });
 
-    afterEach(() => {
-      removeFakeDocument();
-      if (original === undefined)
-        delete (globalThis as { chrome?: unknown }).chrome;
-      else (globalThis as { chrome?: unknown }).chrome = original;
-    });
+    await line.load();
 
-    it("shows no review line and reads no stored organization record", async () => {
-      const awaitingNow: OrganizationRecord = {
-        ...EMPTY_ORGANIZATION_RECORD,
-        source: "setup",
-        status: "awaiting-review",
-        certificateExpiresAt: Date.now() + 3_600_000,
-      };
-      const get = vi.fn(async () => ({
-        [ORGANIZATION_STORAGE_KEY]: awaitingNow,
-      }));
-      (globalThis as { chrome?: unknown }).chrome = {
-        storage: { local: { get } },
-      } as never;
-
-      const line = createPopupStatusLine({
-        document: globalThis.document,
-        locale: () => "en",
-        send: async () =>
-          ({
-            protocolVersion: 1,
-            requestId: "r",
-            ok: true,
-            code: null,
-            status: null,
-            settings: {
-              ...defaultProviderIntegrationSettings(),
-              providers: [],
-            },
-            auths: [],
-            refreshes: [],
-          }) as never,
-      });
-
-      await line.load();
-
-      const element = line.element as unknown as FakeElement;
-      expect(element.hidden).toBe(true);
-      expect(element.textContent).toBe("");
-      expect(element.classList.contains("review")).toBe(false);
-      expect(element.getAttribute("tabindex")).toBeNull();
-      expect(get).not.toHaveBeenCalled();
-    });
-  },
-);
+    const element = line.element as unknown as FakeElement;
+    expect(get).toHaveBeenCalled();
+    expect(element.textContent).toBe(organizationCopy("en").popupReview);
+    expect(element.classList.contains("review")).toBe(true);
+  });
+});

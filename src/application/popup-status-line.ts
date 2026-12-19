@@ -7,7 +7,7 @@ import type { Locale } from "../domain/locale";
 import { isProjectSignedOut } from "../domain/project-entry";
 import {
   EMPTY_ORGANIZATION_RECORD,
-  organizationDisplayStatus,
+  organizationPolicyPending,
   type OrganizationRecord,
 } from "../domain/organization-record";
 import type {
@@ -20,7 +20,6 @@ import {
   unread,
   type ReadState,
 } from "../domain/read-state";
-import { ORGANIZATION_SETTINGS_OPEN } from "../domain/organization-gate";
 import { ChromeStorageOrganizationRepository } from "../infrastructure/organization-repository";
 import { organizationCopy } from "./organization-copy";
 import { popupCopy } from "./popup-localization";
@@ -92,7 +91,8 @@ export const describePopupStatus = (input: {
   });
   const review =
     input.organization !== undefined &&
-    organizationDisplayStatus(input.organization, now) === "awaiting-review";
+    (input.organization.status === "awaiting-review" ||
+      organizationPolicyPending(input.organization));
   const reviewLine: PopupStatus = {
     text: organizationCopy(locale).popupReview,
     problem: false,
@@ -210,9 +210,7 @@ export const createPopupStatusLine = (options: {
   const send = options.send ?? sendProviderMessageWithRetry;
   const readOrganization =
     options.readOrganization ??
-    (ORGANIZATION_SETTINGS_OPEN
-      ? () => new ChromeStorageOrganizationRepository().read()
-      : async () => EMPTY_ORGANIZATION_RECORD);
+    (() => new ChromeStorageOrganizationRepository().read());
   const openOptions =
     options.openOptions ??
     (() => {

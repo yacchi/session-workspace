@@ -5,11 +5,8 @@ import {
   sameOrganizationLocation,
   type OrganizationLocation,
 } from "../domain/organization-location";
-import {
-  organizationDisplayStatus,
-  organizationExpiryDelay,
-  type OrganizationRecord,
-} from "../domain/organization-record";
+import { formatRolePatterns } from "../domain/fetch-identity-pattern";
+import type { OrganizationRecord } from "../domain/organization-record";
 import type { ProviderIntegrationSettings } from "../domain/provider-integration";
 import { sha256Hex } from "../domain/script";
 import { organizationCopy } from "./organization-copy";
@@ -47,10 +44,8 @@ export const createOrganizationSetupView = (options: {
   locale: Locale;
   fragment: string;
   ports: SetupPorts;
-  now?: () => number;
 }): { readonly element: HTMLElement; start(): Promise<void> } => {
   const { locale, fragment, ports } = options;
-  const now = options.now ?? Date.now;
   const copy = organizationCopy(locale);
 
   let location: OrganizationLocation | null = null;
@@ -62,7 +57,6 @@ export const createOrganizationSetupView = (options: {
   let watched = false;
   let latest: OrganizationRecord | null = null;
   let shown: OrganizationRecord | null = null;
-  let expiry: ReturnType<typeof setTimeout> | null = null;
 
   const root = document.createElement("main");
   root.id = "organization-setup";
@@ -132,17 +126,12 @@ export const createOrganizationSetupView = (options: {
   };
 
   const show = async (record: OrganizationRecord): Promise<void> => {
-    if (expiry !== null) {
-      clearTimeout(expiry);
-      expiry = null;
-    }
     const current = ++generation;
     shown = record;
     hideReview();
     setActions([]);
 
-    const at = now();
-    const status = organizationDisplayStatus(record, at);
+    const status = record.status;
     if (status === null) {
       setMessage(copy.setup.reading);
     } else if (status === "waiting-for-sign-in") {
@@ -176,15 +165,6 @@ export const createOrganizationSetupView = (options: {
     } else {
       setMessage(copy.status[status]);
     }
-
-    const delay = organizationExpiryDelay(record, at);
-    if (delay !== null)
-      expiry = setTimeout(
-        () => {
-          void show(record);
-        },
-        Math.max(0, delay),
-      );
   };
 
   const onRecord = (record: OrganizationRecord): void => {
@@ -304,7 +284,7 @@ export const createOrganizationSetupView = (options: {
     startUrl.textContent = location.startUrl;
     region.textContent = location.region;
     account.textContent = location.accountId;
-    role.textContent = location.roleName;
+    role.textContent = formatRolePatterns(location.rolePatterns);
     bucket.textContent = organizationBucketName(location);
 
     let settings: ProviderIntegrationSettings | null;

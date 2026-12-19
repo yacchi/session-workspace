@@ -95,9 +95,186 @@ describe("parseOrganizationDocument", () => {
       '{"version":"1"}',
       '{"version":0}',
       '{"version":1.5}',
-      '{"version":1,"extra":1}',
     ])
       expect(parseText(text), text).toEqual(malformed);
+  });
+});
+
+describe("parseOrganizationDocument forward compatibility", () => {
+  it("drops unknown items outside policy and keeps the known ones", () => {
+    expect(parseText('{"version":1,"extra":1}')).toStrictEqual({
+      ok: true,
+      document: { version: 1 },
+    });
+    expect(parseText('{"version":1,"policy":{}}')).toStrictEqual({
+      ok: true,
+      document: { version: 1 },
+    });
+    expect(
+      parseText(
+        JSON.stringify({ version: 1, settings: { futureSetting: "anything" } }),
+      ),
+    ).toStrictEqual({ ok: true, document: { version: 1, settings: {} } });
+    expect(
+      parseText(
+        JSON.stringify({
+          ...document,
+          future: { a: 1 },
+          settings: {
+            ...document.settings,
+            futureSetting: { strength: "fixed", value: 3 },
+            theme: { strength: "recommended", value: "dark", note: "x" },
+            consoleEnhancements: {
+              tabGrouping: { strength: "fixed", value: true, why: "x" },
+              futureEnhancement: { strength: "fixed", value: true },
+            },
+          },
+          tagRules: [
+            {
+              tag: "prod",
+              listed: "always",
+              color: "#d13212",
+              strength: "fixed",
+              label: "x",
+            },
+          ],
+          providers: [{ ...provider, description: "x" }],
+          script: { source: "return {};", language: "js" },
+        }),
+      ),
+    ).toStrictEqual({ ok: true, document });
+  });
+
+  it("rejects an unknown policy key as newer and a non-object policy as malformed", () => {
+    expect(
+      parseText('{"version":1,"policy":{"requireApproval":true}}'),
+    ).toEqual({
+      ok: false,
+      code: "DOCUMENT_NEWER",
+    });
+    for (const policy of ["[]", "null", '"x"', "1"])
+      expect(parseText(`{"version":1,"policy":${policy}}`), policy).toEqual(
+        malformed,
+      );
+  });
+
+  it("checks the version before the policy", () => {
+    expect(parseText('{"version":2,"policy":{"a":1}}')).toEqual({
+      ok: false,
+      code: "DOCUMENT_NEWER",
+    });
+    expect(parseText('{"version":2,"policy":[]}')).toEqual({
+      ok: false,
+      code: "DOCUMENT_NEWER",
+    });
+    expect(parseText('{"version":"x","policy":{"a":1}}')).toEqual(malformed);
+    expect(parseText('{"policy":{"a":1}}')).toEqual(malformed);
+  });
+
+  it("checks the policy before the rest of the document", () => {
+    expect(
+      parseText('{"version":1,"policy":{"a":1},"settings":"bad"}'),
+    ).toEqual({ ok: false, code: "DOCUMENT_NEWER" });
+  });
+
+  it("keeps known keys with invalid values malformed", () => {
+    for (const text of [
+      JSON.stringify({
+        version: 1,
+        settings: { theme: { strength: "recommended", value: "purple" } },
+      }),
+      JSON.stringify({ version: 1, settings: { theme: "dark" } }),
+      JSON.stringify({ version: 1, settings: "x" }),
+      JSON.stringify({ version: 1, script: { source: "" } }),
+      JSON.stringify({
+        version: 1,
+        settings: { theme: { strength: "mandatory", value: "dark" } },
+      }),
+      JSON.stringify({
+        version: 1,
+        tagRules: [{ tag: "prod", listed: "always", strength: "mandatory" }],
+      }),
+      JSON.stringify({
+        version: 1,
+        providers: [{ ...provider, strength: "mandatory" }],
+      }),
+      JSON.stringify({
+        version: 1,
+        providers: [{ ...provider, kind: "loopback" }],
+      }),
+    ])
+      expect(parseText(text), text).toEqual(malformed);
+  });
+
+  it("keeps unknown keys and values inside structures malformed", () => {
+    expect(
+      parseText(
+        JSON.stringify({
+          version: 1,
+          providers: [
+            {
+              ...provider,
+              awsDeployment: { ...provider.awsDeployment, extra: 1 },
+            },
+          ],
+        }),
+      ),
+    ).toEqual(malformed);
+    expect(
+      parseText(
+        JSON.stringify({
+          version: 1,
+          providers: [
+            {
+              ...provider,
+              fetchIdentity: {
+                accountId: "111122223333",
+                rolePatterns: ["ConfigReader"],
+                extra: 1,
+              },
+            },
+          ],
+        }),
+      ),
+    ).toEqual(malformed);
+    for (const fetchIdentity of [
+      { accountId: "111122223333", roleName: "ConfigReader" },
+      { kind: "identity-center" },
+    ])
+      expect(
+        parseText(
+          JSON.stringify({
+            version: 1,
+            providers: [{ ...provider, fetchIdentity }],
+          }),
+        ),
+      ).toEqual(malformed);
+  });
+
+  it("rejects non-object tag rule and provider elements instead of dropping them", () => {
+    for (const text of [
+      '{"version":1,"tagRules":[1]}',
+      '{"version":1,"tagRules":[null]}',
+      '{"version":1,"providers":["roles"]}',
+      '{"version":1,"providers":[null]}',
+      '{"version":1,"tagRules":{}}',
+      '{"version":1,"providers":"x"}',
+    ])
+      expect(parseText(text), text).toEqual(malformed);
+  });
+
+  it("drops prototype-named keys at every level without polluting objects", () => {
+    const providerText = JSON.stringify(provider).replace(
+      "{",
+      '{"__proto__":{"polluted":true},',
+    );
+    const text = `{"version":1,"__proto__":{"polluted":true},"settings":{"__proto__":{"strength":"fixed","value":true},"theme":{"__proto__":{"polluted":true},"strength":"recommended","value":"dark"},"consoleEnhancements":{"__proto__":{"polluted":true},"tabGrouping":{"__proto__":{"polluted":true},"strength":"fixed","value":true}}},"tagRules":[{"__proto__":{"polluted":true},"tag":"prod","listed":"always","color":"#d13212","strength":"fixed"}],"providers":[${providerText}],"script":{"__proto__":{"polluted":true},"source":"return {};"}}`;
+    const result = parseText(text);
+    expect(result).toStrictEqual({ ok: true, document });
+    if (!result.ok) throw new Error(result.code);
+    expect(Object.getPrototypeOf(result.document)).toBe(Object.prototype);
+    expect(JSON.stringify(result.document)).not.toContain("__proto__");
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
 });
 

@@ -8,6 +8,7 @@ import {
 import {
   ChromeStorageOrganizationRepository,
   MANAGED_ORGANIZATION_DOCUMENT_KEY,
+  MANAGED_ORGANIZATION_LOCATION_KEY,
   watchManagedOrganization,
   watchOrganizationRecord,
   type ManagedArea,
@@ -125,6 +126,49 @@ describe("ChromeStorageOrganizationRepository.readManagedDocument", () => {
       managedWith(new Error("not set")),
     );
     await expect(repository.readManagedDocument()).resolves.toBeNull();
+  });
+});
+
+describe("ChromeStorageOrganizationRepository.readManagedLocation", () => {
+  it("returns the parsed organization location from the managed policy", async () => {
+    const repository = new ChromeStorageOrganizationRepository(
+      new MemoryArea(),
+      managedWith({
+        [MANAGED_ORGANIZATION_LOCATION_KEY]: {
+          sso_start_url: "https://example.awsapps.com/start",
+          sso_region: "us-east-1",
+          sso_account_id: "111122223333",
+          sso_role_name: "ConfigReader",
+        },
+      }),
+    );
+    await expect(repository.readManagedLocation()).resolves.toEqual({
+      startUrl: "https://example.awsapps.com/start",
+      region: "us-east-1",
+      accountId: "111122223333",
+      rolePatterns: ["ConfigReader"],
+    });
+  });
+
+  it("returns null for a malformed managed location", async () => {
+    const repository = new ChromeStorageOrganizationRepository(
+      new MemoryArea(),
+      managedWith({
+        [MANAGED_ORGANIZATION_LOCATION_KEY]: {
+          sso_start_url: "https://example.awsapps.com/start",
+          sso_region: "us-east-1",
+        },
+      }),
+    );
+    await expect(repository.readManagedLocation()).resolves.toBeNull();
+  });
+
+  it("returns null when the managed read rejects", async () => {
+    const repository = new ChromeStorageOrganizationRepository(
+      new MemoryArea(),
+      managedWith(new Error("not set")),
+    );
+    await expect(repository.readManagedLocation()).resolves.toBeNull();
   });
 });
 
@@ -269,18 +313,38 @@ describe("watchOrganizationRecord", () => {
 });
 
 describe("watchManagedOrganization", () => {
-  it("fires once when the managed document changes", () => {
+  it.each([
+    MANAGED_ORGANIZATION_DOCUMENT_KEY,
+    MANAGED_ORGANIZATION_LOCATION_KEY,
+  ])("fires once when the managed key %s changes", (key) => {
     const events = new CapturingEvents();
     const onChange = vi.fn();
     watchManagedOrganization(onChange, events);
 
-    events.fire({ [MANAGED_ORGANIZATION_DOCUMENT_KEY]: {} }, "managed");
+    events.fire({ [key]: {} }, "managed");
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("fires once when both managed keys change together", () => {
+    const events = new CapturingEvents();
+    const onChange = vi.fn();
+    watchManagedOrganization(onChange, events);
+
+    events.fire(
+      {
+        [MANAGED_ORGANIZATION_DOCUMENT_KEY]: {},
+        [MANAGED_ORGANIZATION_LOCATION_KEY]: {},
+      },
+      "managed",
+    );
 
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
   it.each([
     ["local", MANAGED_ORGANIZATION_DOCUMENT_KEY],
+    ["local", MANAGED_ORGANIZATION_LOCATION_KEY],
     ["managed", "otherKey"],
   ])("ignores a change in area %s for key %s", (areaName, key) => {
     const events = new CapturingEvents();

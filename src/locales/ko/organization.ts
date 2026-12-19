@@ -11,17 +11,20 @@ export const organizationCopyKo: OrganizationCopy = {
   fromSetup: (accountId: string, startUrl: string) =>
     `${startUrl}에서 로그인한 후 계정 ${accountId}에서 읽습니다`,
   fromPolicy: "브라우저 정책에서 가져옴",
+  policyOffer: "브라우저 정책에 조직의 설정 위치가 지정되어 있습니다.",
+  iniOffer: (sessionName: string) =>
+    `구성 파일의 [sso-session ${sessionName}] 섹션에 조직의 설정 위치가 지정되어 있습니다.`,
+  permissionSets: (patterns: string) => `권한 세트: ${patterns}`,
+  setUp: "설정하기",
+  connectFirst: (sessionName: string) =>
+    `먼저 Provider ${sessionName}에 연결한 뒤 설정하세요.`,
   status: {
     "waiting-for-sign-in": "Provider에 로그인하여 조직의 설정을 읽으세요.",
     "not-assigned":
       "설정 계정이 사용자에게 할당되어 있지 않아 설정을 읽지 않습니다.",
+    "permission-set-ambiguous":
+      "설정 계정에서 사용자의 권한 세트 중 둘 이상이 일치하여 설정을 읽지 않습니다.",
     unreadable: "조직의 설정을 읽을 수 없습니다.",
-    "no-certificate":
-      "조직에 인증서가 없어 설정을 적용하지 않습니다. Provider는 유지됩니다.",
-    "certificate-invalid":
-      "조직의 인증서가 유효하지 않아 설정을 적용하지 않습니다.",
-    "certificate-expired":
-      "조직의 인증서가 만료되어 설정을 더 이상 적용하지 않습니다.",
     "no-document": "조직이 설정을 게시하지 않았습니다.",
     "document-invalid":
       "조직의 설정 형식이 올바르지 않습니다. 아무것도 적용되지 않았습니다.",
@@ -30,8 +33,6 @@ export const organizationCopyKo: OrganizationCopy = {
     "awaiting-review": "조직의 설정이 검토를 기다리고 있습니다.",
     applied: "적용됨.",
   },
-  validUntil: (date: string) => `인증서 유효 기간: ${date}`,
-  expiredOn: (date: string) => `인증서가 ${date}에 만료됨`,
   checkedAt: (time: string) => `마지막 확인 ${time}`,
   refresh: "다시 확인",
   forget: "사용 중지",
@@ -61,7 +62,7 @@ export const organizationCopyKo: OrganizationCopy = {
     startUrl: "시작 URL",
     region: "리전",
     account: "설정 계정",
-    role: "읽기 역할",
+    role: "권한 세트",
     bucket: "버킷",
     existing: "이 시작 URL의 Provider가 이미 있으며, 그대로 사용됩니다.",
     approve: "승인하고 로그인",

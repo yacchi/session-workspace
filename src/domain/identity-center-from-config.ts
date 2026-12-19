@@ -55,6 +55,7 @@ export type DerivedS3Invalid =
 export type DerivedS3Declaration =
   | { kind: "none" }
   | { kind: "declared"; source: DerivedS3Source }
+  | { kind: "organization"; accountId: string; rolePatterns: string[] }
   | DerivedS3Invalid;
 export type DerivedS3Problem =
   | { sessionName: string; problem: "key-variable-invalid"; token: string }
@@ -130,6 +131,32 @@ const s3DeclarationOf = (section: IniSection): DerivedS3Declaration => {
   if (keys.some((key) => !KNOWN_S3_SOURCE_KEYS.has(key))) {
     return invalid("key-unknown");
   }
+  const fetchIdentityOf = (
+    section: IniSection,
+  ): { accountId: string; rolePatterns: string[] } | DerivedS3Invalid => {
+    const accountId = text(section.values, S3_SOURCE_INI_KEYS.accountId);
+    const roleName = text(section.values, S3_SOURCE_INI_KEYS.roleName);
+    if (accountId === "" || roleName === "") {
+      return invalid("pattern-incomplete");
+    }
+    const rolePatterns = parseRolePatterns(roleName);
+    if (!validateIdentityCenterAccountId(accountId) || rolePatterns === null) {
+      return invalid("pattern-invalid");
+    }
+    return { accountId, rolePatterns };
+  };
+  const hasLocationKey = keys.some(
+    (key) =>
+      key === S3_SOURCE_INI_KEYS.url ||
+      key === S3_SOURCE_INI_KEYS.region ||
+      key === RETIRED_S3_PROFILE_KEY,
+  );
+  if (!hasLocationKey) {
+    const identity = fetchIdentityOf(section);
+    return "kind" in identity
+      ? identity
+      : { kind: "organization", ...identity };
+  }
   const location = parseS3Location(
     text(section.values, S3_SOURCE_INI_KEYS.url),
   );
@@ -152,19 +179,10 @@ const s3DeclarationOf = (section: IniSection): DerivedS3Declaration => {
   if (section.values[RETIRED_S3_PROFILE_KEY] !== undefined) {
     return invalid("profile-retired");
   }
-  const accountId = text(section.values, S3_SOURCE_INI_KEYS.accountId);
-  const roleName = text(section.values, S3_SOURCE_INI_KEYS.roleName);
-  if (accountId === "" || roleName === "") {
-    return invalid("pattern-incomplete");
-  }
-  const rolePatterns = parseRolePatterns(roleName);
-  if (!validateIdentityCenterAccountId(accountId) || rolePatterns === null) {
-    return invalid("pattern-invalid");
-  }
-  return {
-    kind: "declared",
-    source: { ...base, accountId, rolePatterns },
-  };
+  const identity = fetchIdentityOf(section);
+  return "kind" in identity
+    ? identity
+    : { kind: "declared", source: { ...base, ...identity } };
 };
 
 const clip40 = (text: string): string => {
@@ -201,7 +219,10 @@ const sourcesDeclarationOf = (
     };
   }
   const sources = canonicalProviderSourceKinds(elements);
-  if (sources.includes("s3") && s3.kind === "none") {
+  if (
+    sources.includes("s3") &&
+    (s3.kind === "none" || s3.kind === "organization")
+  ) {
     return { kind: "invalid", problem: "sources-s3-without-url" };
   }
   return { kind: "declared", sources };
@@ -259,7 +280,9 @@ export const sessionSourceKinds = (
   if (sources.kind === "declared") {
     return sources.sources;
   }
-  return s3.kind === "none" ? ["identity-center"] : ["identity-center", "s3"];
+  return s3.kind === "none" || s3.kind === "organization"
+    ? ["identity-center"]
+    : ["identity-center", "s3"];
 };
 
 export const sessionUsable = (

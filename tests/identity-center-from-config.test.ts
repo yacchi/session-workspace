@@ -305,7 +305,6 @@ describe("an S3 source declared in an [sso-session]", () => {
       undefined,
       "key-unknown",
     ],
-    ["no URL", P, undefined, "url-invalid"],
     ["an empty URL", ["sws_s3_url =", ...P], undefined, "url-invalid"],
     [
       "a URL that is not S3",
@@ -379,6 +378,77 @@ describe("an S3 source declared in an [sso-session]", () => {
       kind: "declared",
       source: { ...source, rolePatterns: ["User*", "GroupExample"] },
     });
+  });
+
+  it("is an organization entry when it has an account and permission set but no URL", () => {
+    expect(s3Of([...P])).toEqual({
+      kind: "organization",
+      accountId: "210987654321",
+      rolePatterns: ["ExampleReader"],
+    });
+  });
+
+  it("reads several patterns of an organization entry, left to right", () => {
+    expect(s3Of([A, "sws_s3_role_name = User*, GroupExample"])).toEqual({
+      kind: "organization",
+      accountId: "210987654321",
+      rolePatterns: ["User*", "GroupExample"],
+    });
+  });
+
+  it("reads the key names of an organization entry regardless of case", () => {
+    expect(
+      s3Of([
+        "SWS_S3_ACCOUNT_ID = 210987654321",
+        "SWS_S3_ROLE_NAME = ExampleReader",
+      ]),
+    ).toEqual({
+      kind: "organization",
+      accountId: "210987654321",
+      rolePatterns: ["ExampleReader"],
+    });
+  });
+
+  it.each([
+    ["only the account, with no URL", [A], "pattern-incomplete"],
+    ["only the permission set, with no URL", [R], "pattern-incomplete"],
+    [
+      "an empty account, with no URL",
+      ["sws_s3_account_id =", R],
+      "pattern-incomplete",
+    ],
+    [
+      "an account that is not 12 digits, with no URL",
+      ["sws_s3_account_id = 12345", R],
+      "pattern-invalid",
+    ],
+    [
+      "a pattern with a character a permission set name cannot have, with no URL",
+      [A, "sws_s3_role_name = Example/Reader"],
+      "pattern-invalid",
+    ],
+    [
+      "an unknown sws_s3_ key beside the account and permission set",
+      ["sws_s3_bucket = x", A, R],
+      "key-unknown",
+    ],
+    [
+      "an empty sws_s3_url beside the account and permission set",
+      ["sws_s3_url =", A, R],
+      "url-invalid",
+    ],
+    [
+      "an sws_s3_region beside the account and permission set",
+      ["sws_s3_region = eu-west-1", A, R],
+      "url-invalid",
+    ],
+    [
+      "an sws_s3_profile beside the account and permission set",
+      ["sws_s3_profile = reader", A, R],
+      "url-invalid",
+    ],
+  ] as const)("is invalid with %s", (_label, extra, problem) => {
+    expect(s3Of([...extra])).toEqual({ kind: "invalid", problem });
   });
 
   it("is not reported at all when the session itself is skipped", () => {
@@ -710,6 +780,11 @@ describe("sws_sources and sws_tags on an [sso-session]", () => {
         ["sws_sources = s3", "sws_s3_region = eu-west-1"],
         { kind: "declared", sources: ["s3"] },
       ],
+      [
+        "s3 with an account and permission set but no URL",
+        ["sws_sources = s3", P],
+        { kind: "invalid", problem: "sources-s3-without-url" },
+      ],
     ] as const)("sources: %s", (_label, extra, expected) => {
       expect(connectionOf([...extra]).sources).toEqual(expected);
     });
@@ -824,6 +899,30 @@ describe("sws_sources and sws_tags on an [sso-session]", () => {
         false,
         true,
         [{ sessionName: "corp", problem: "sources-unknown", token: "bogus" }],
+      ],
+      [
+        "an account and permission set with no URL, an organization entry",
+        [P],
+        ["identity-center"],
+        true,
+        true,
+        [],
+      ],
+      [
+        "sources that leave S3 out, over an organization entry",
+        ["sws_sources = identity-center", P],
+        ["identity-center"],
+        true,
+        true,
+        [],
+      ],
+      [
+        "s3 chosen over an organization entry",
+        ["sws_sources = s3", P],
+        null,
+        false,
+        true,
+        [{ sessionName: "corp", problem: "sources-s3-without-url" }],
       ],
       ["tags alone", ["sws_tags = prod"], ["identity-center"], true, true, []],
     ] as const)("%s", (_label, extra, kinds, usable, declares, problems) => {

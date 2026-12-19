@@ -1,13 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { providerCopy } from "../src/application/provider-ui";
 import { AGENT_PORT_MIN } from "../src/application/script-agent-bridge";
+import { organizationCopy } from "../src/application/organization-copy";
 import type { OrganizationDocument } from "../src/domain/organization-document";
-import { ORGANIZATION_SETTINGS_OPEN } from "../src/domain/organization-gate";
+import { formatSetupPayload } from "../src/domain/organization-location";
 import {
   EMPTY_ORGANIZATION_RECORD,
   ORGANIZATION_STORAGE_KEY,
-  organizationMarks,
-  validateOrganizationRecord,
   type OrganizationRecord,
 } from "../src/domain/organization-record";
 import {
@@ -678,157 +677,220 @@ describe("what the options page builds", () => {
   }, 30_000);
 });
 
-describe.runIf(!ORGANIZATION_SETTINGS_OPEN)(
-  "the settings page while organization settings are closed",
-  () => {
-    const organizationDocument: OrganizationDocument = {
-      version: 1,
-      settings: {
-        theme: { strength: "fixed", value: "dark" },
-        consoleEnhancements: {
-          tabGrouping: { strength: "fixed", value: true },
-        },
-      },
-      tagRules: [
-        { tag: "prod", listed: "always", color: "#d13212", strength: "fixed" },
-      ],
-      providers: [
-        {
-          id: "roles",
-          strength: "recommended",
-          kind: "s3",
-          name: "Team roles",
-          sources: ["identity-center", "s3"],
-          region: "us-east-1",
-          bucket: "example-config",
-          key: "roles.ini",
-          awsDeployment: {
-            kind: "identity-center",
-            startUrl: "https://example.awsapps.com/start",
-            oidcRegion: "us-east-1",
-          },
-          fetchIdentity: {
-            accountId: "111122223333",
-            rolePatterns: ["ConfigReader"],
-          },
-        },
-      ],
-    };
+describe("the settings page's Organization section", () => {
+  const ORG_LOCATION = {
+    startUrl: "https://example.awsapps.com/start",
+    region: "us-east-1",
+    accountId: "111122223333",
+    rolePatterns: ["ConfigReader"],
+  };
+  const SAVED_ORG =
+    "[profile example]\nregion = us-east-1\n\n[sso-session corp]\nsso_start_url = https://example.awsapps.com/start\nsso_region = us-east-1\nsws_s3_account_id = 111122223333\nsws_s3_role_name = ConfigReader\n";
+  const SAVED_PLAIN = "[profile example]\nregion = us-east-1\n";
+  const linkedCorp: ProviderEntry = { ...corp, derivedFrom: "corp" };
+  const readyCorp: ProviderEntry = { ...linkedCorp, enabled: true };
 
-    const record: OrganizationRecord = {
-      ...EMPTY_ORGANIZATION_RECORD,
-      setup: {
-        providerId: "identity-center-1",
-        approved: true,
-        location: {
+  const organizationDocument: OrganizationDocument = {
+    version: 1,
+    settings: {
+      theme: { strength: "fixed", value: "dark" },
+      consoleEnhancements: {
+        tabGrouping: { strength: "fixed", value: true },
+      },
+    },
+    tagRules: [
+      { tag: "prod", listed: "always", color: "#d13212", strength: "fixed" },
+    ],
+    providers: [
+      {
+        id: "roles",
+        strength: "recommended",
+        kind: "s3",
+        name: "Team roles",
+        sources: ["identity-center", "s3"],
+        region: "us-east-1",
+        bucket: "example-config",
+        key: "roles.ini",
+        awsDeployment: {
+          kind: "identity-center",
           startUrl: "https://example.awsapps.com/start",
-          region: "us-east-1",
+          oidcRegion: "us-east-1",
+        },
+        fetchIdentity: {
           accountId: "111122223333",
-          roleName: "ConfigReader",
+          rolePatterns: ["ConfigReader"],
         },
       },
-      source: "setup",
-      status: "applied",
-      checkedAt: Date.now() - 60_000,
-      certificateExpiresAt: Date.now() + 30 * 86_400_000,
-      document: organizationDocument,
-      skipped: [],
-    };
+    ],
+  };
 
-    const walk = (node: FakeElement, visit: (found: FakeElement) => void) => {
-      visit(node);
-      for (const child of node.children) walk(child as FakeElement, visit);
-    };
+  const record: OrganizationRecord = {
+    ...EMPTY_ORGANIZATION_RECORD,
+    setup: {
+      providerId: "identity-center-1",
+      approved: true,
+      location: ORG_LOCATION,
+    },
+    source: "setup",
+    status: "applied",
+    checkedAt: Date.now() - 60_000,
+    document: organizationDocument,
+    skipped: [],
+  };
 
-    const expectOrganizationAbsent = (main: FakeElement): void => {
-      const all: FakeElement[] = [];
-      walk(main, (found) => all.push(found));
-      const ids = all.map((found) => found.id);
-      expect(ids).not.toContain("options-tab-organization");
-      expect(ids).not.toContain("options-panel-organization");
-      expect(ids.filter((id) => id.startsWith("organization-"))).toEqual([]);
-      const organizationClasses = [
-        "organization-badge",
-        "organization-administered",
-        "organization-item",
-      ];
+  const hasClass = (node: FakeElement, name: string): boolean =>
+    node.className.split(" ").includes(name) || node.classList.contains(name);
+
+  const findByClass = (root: FakeElement, name: string): FakeElement | null => {
+    if (hasClass(root, name)) return root;
+    for (const child of root.children) {
+      const hit = findByClass(child as FakeElement, name);
+      if (hit) return hit;
+    }
+    return null;
+  };
+
+  const descendants = (root: FakeElement): FakeElement[] => [
+    root,
+    ...root.children.flatMap((child) => descendants(child as FakeElement)),
+  ];
+
+  const textOf = (node: FakeElement): string =>
+    node.children.length > 0
+      ? node.children.map((child) => textOf(child as FakeElement)).join("")
+      : (node.textContent ?? "");
+
+  const pause = (): Promise<void> =>
+    new Promise((done) => setTimeout(done, 50));
+
+  const settle = async (): Promise<void> => {
+    await vi.waitFor(() => {
       expect(
-        all.filter((found) =>
-          organizationClasses.some((name) => found.classList.contains(name)),
+        messagesSeen.sent.some((m) => m.type === "GET_ACTIVE_CONFIGURATION"),
+      ).toBe(true);
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_PROVIDER_STATUS"),
+      ).toBe(true);
+    });
+    await pause();
+  };
+
+  const load = async (
+    local: Record<string, unknown>,
+    providers: ProviderEntry[],
+  ): Promise<FakeElement> => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(main, {}, { "settings.configFileFilled": true, ...local }, providers);
+    await import("../src/options");
+    await settle();
+    return main;
+  };
+
+  const rowsOf = (main: FakeElement): FakeElement[] =>
+    descendants(findById(main, "options-panel-organization")!).filter((found) =>
+      hasClass(found, "organization-offer"),
+    );
+
+  it("mounts the organization tab and shows the stored record, then its change", async () => {
+    const main = await load(
+      {
+        "settings.optionsSection": "organization",
+        [ORGANIZATION_STORAGE_KEY]: record,
+      },
+      [],
+    );
+    await vi.waitFor(() => {
+      expect(
+        findById(main, "options-tab-organization")?.getAttribute(
+          "aria-selected",
         ),
-      ).toEqual([]);
-      expect(
-        all
-          .find((found) => found.id === "options-tab-providers")
-          ?.getAttribute("aria-selected"),
       ).toBe("true");
-    };
-
-    const macrotask = () => new Promise((done) => setTimeout(done, 0));
-
-    it("mounts on the providers tab and ignores a stored record, now and when it changes", async () => {
-      expect(validateOrganizationRecord(record)).toBe(true);
-      expect(organizationMarks(record, Date.now()).settings.has("theme")).toBe(
-        true,
+      expect(textOf(findById(main, "organization-status")!)).toBe(
+        organizationCopy("en").status.applied,
       );
+    });
 
-      installFakeDocument();
-      const main = new FakeElement("main");
-      stub(
-        main,
-        {},
+    for (const listener of storageSeen.listeners)
+      listener(
         {
-          "settings.optionsSection": "organization",
-          [ORGANIZATION_STORAGE_KEY]: record,
-        },
-      );
-      (
-        globalThis as unknown as {
-          chrome: {
-            runtime: {
-              sendMessage: (
-                message: unknown,
-                callback: (raw: unknown) => void,
-              ) => void;
-            };
-          };
-        }
-      ).chrome.runtime.sendMessage = (_message, callback) => {
-        queueMicrotask(() => callback(undefined));
-      };
-
-      await import("../src/options");
-      await vi.waitFor(() => {
-        const tab = (function find(node: FakeElement): FakeElement | null {
-          if (node.id === "options-tab-providers") return node;
-          for (const child of node.children) {
-            const hit = find(child as FakeElement);
-            if (hit) return hit;
-          }
-          return null;
-        })(main);
-        expect(tab?.getAttribute("aria-selected")).toBe("true");
-      });
-      await macrotask();
-      await macrotask();
-      expectOrganizationAbsent(main);
-
-      for (const listener of storageSeen.listeners)
-        listener(
-          {
-            [ORGANIZATION_STORAGE_KEY]: {
-              oldValue: undefined,
-              newValue: record,
-            },
+          [ORGANIZATION_STORAGE_KEY]: {
+            oldValue: record,
+            newValue: { ...record, status: "awaiting-review" },
           },
-          "local",
-        );
-      await macrotask();
-      await macrotask();
-      expectOrganizationAbsent(main);
-    }, 30_000);
-  },
-);
+        },
+        "local",
+      );
+
+    await vi.waitFor(() => {
+      expect(textOf(findById(main, "organization-status")!)).toBe(
+        organizationCopy("en").status["awaiting-review"],
+      );
+    });
+  }, 30_000);
+
+  it("offers Set up for a saved config file whose provider is ready, and opens the setup page", async () => {
+    const main = await load({ "configuration.manualIni": SAVED_ORG }, [
+      readyCorp,
+    ]);
+    await vi.waitFor(() => expect(rowsOf(main)).toHaveLength(1));
+    const setUp = findByClass(rowsOf(main)[0], "organization-offer-set-up");
+    expect(setUp).not.toBeNull();
+
+    const chromeApi = globalThis as unknown as {
+      chrome: { tabs: { create: unknown } };
+    };
+    chromeApi.chrome.tabs.create = vi.fn(async () => ({ id: 1 }));
+    setUp!.dispatch("click");
+
+    await vi.waitFor(() => {
+      expect(chromeApi.chrome.tabs.create).toHaveBeenCalledTimes(1);
+    });
+    expect(chromeApi.chrome.tabs.create).toHaveBeenCalledWith({
+      url: `chrome-extension://test/setup.html#${formatSetupPayload(ORG_LOCATION)}`,
+    });
+  }, 30_000);
+
+  it("shows Connect first until the provider is ready, then Set up", async () => {
+    const providers = [linkedCorp];
+    const main = await load(
+      { "configuration.manualIni": SAVED_ORG },
+      providers,
+    );
+    await vi.waitFor(() => expect(rowsOf(main)).toHaveLength(1));
+    const notReady = rowsOf(main)[0];
+    expect(findByClass(notReady, "organization-offer-set-up")).toBeNull();
+    expect(
+      textOf(findByClass(notReady, "organization-offer-connect-first")!),
+    ).toBe(organizationCopy("en").connectFirst("corp"));
+
+    providers[0] = readyCorp;
+    for (const listener of storageSeen.listeners)
+      listener({ "configuration.provider.settings": { newValue: {} } }, "sync");
+
+    await vi.waitFor(() => {
+      expect(
+        findByClass(rowsOf(main)[0], "organization-offer-set-up"),
+      ).not.toBeNull();
+    });
+  }, 30_000);
+
+  it("offers nothing for text in the editor until the config file is activated", async () => {
+    const main = await load({ "configuration.manualIni": SAVED_PLAIN }, [
+      readyCorp,
+    ]);
+    expect(rowsOf(main)).toHaveLength(0);
+
+    const editor = findById(main, "ini")!;
+    editor.value = SAVED_ORG;
+    editor.dispatch("input");
+    await pause();
+    expect(rowsOf(main)).toHaveLength(0);
+
+    findById(main, "config-activate")!.dispatch("click");
+    await vi.waitFor(() => expect(rowsOf(main)).toHaveLength(1));
+  }, 30_000);
+});
 
 describe("the config file editor's synced sections", () => {
   const findByClass = (root: FakeElement, name: string): FakeElement | null => {

@@ -12,6 +12,7 @@ import {
   type OrganizationStrength,
 } from "./organization-document";
 import {
+  sameOrganizationLocation,
   validateOrganizationLocation,
   type OrganizationLocation,
 } from "./organization-location";
@@ -32,10 +33,8 @@ export const ORGANIZATION_STORAGE_KEY = "organization.state";
 const ORGANIZATION_STATUSES = [
   "waiting-for-sign-in",
   "not-assigned",
+  "permission-set-ambiguous",
   "unreadable",
-  "no-certificate",
-  "certificate-invalid",
-  "certificate-expired",
   "no-document",
   "document-invalid",
   "document-newer",
@@ -63,7 +62,7 @@ export interface OrganizationRecord {
   source: "setup" | "managed" | null;
   status: OrganizationStatus | null;
   checkedAt: number | null;
-  certificateExpiresAt: number | null;
+  policyLocation: OrganizationLocation | null;
   document: OrganizationDocument | null;
   ledger: OrganizationLedger;
   skipped: string[];
@@ -82,7 +81,7 @@ export const EMPTY_ORGANIZATION_RECORD: OrganizationRecord = {
   source: null,
   status: null,
   checkedAt: null,
-  certificateExpiresAt: null,
+  policyLocation: null,
   document: null,
   ledger: EMPTY_ORGANIZATION_LEDGER,
   skipped: [],
@@ -94,7 +93,7 @@ const RECORD_KEYS = keysOf<OrganizationRecord>({
   source: "required",
   status: "required",
   checkedAt: "required",
-  certificateExpiresAt: "required",
+  policyLocation: "required",
   document: "required",
   ledger: "required",
   skipped: "required",
@@ -111,8 +110,6 @@ const LEDGER_KEYS = keysOf<OrganizationLedger>({
   providers: "required",
 });
 const SKIPPED_PATTERN = /^(provider|tagRule):.+$/;
-
-export const MAX_TIMER_DELAY_MS = 2_147_483_647;
 
 const plain = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -199,7 +196,8 @@ export const validateOrganizationRecord = (
     value.source === "managed") &&
   (value.status === null || isOrganizationStatus(value.status)) &&
   isTimestampOrNull(value.checkedAt) &&
-  isTimestampOrNull(value.certificateExpiresAt) &&
+  (value.policyLocation === null ||
+    validateOrganizationLocation(value.policyLocation)) &&
   (value.document === null || validateOrganizationDocument(value.document)) &&
   validateLedger(value.ledger) &&
   validateSkipped(value.skipped);
@@ -207,44 +205,8 @@ export const validateOrganizationRecord = (
 export const parseOrganizationRecord = (value: unknown): OrganizationRecord =>
   validateOrganizationRecord(value) ? value : EMPTY_ORGANIZATION_RECORD;
 
-const certificateExpired = (record: OrganizationRecord, now: number): boolean =>
-  record.certificateExpiresAt === null || record.certificateExpiresAt <= now;
-
-export const organizationDisplayStatus = (
-  record: OrganizationRecord,
-  now: number,
-): OrganizationStatus | null => {
-  if (
-    record.source === "setup" &&
-    (record.status === "applied" || record.status === "awaiting-review") &&
-    certificateExpired(record, now)
-  )
-    return "certificate-expired";
-  return record.status;
-};
-
-export const organizationActive = (
-  record: OrganizationRecord,
-  now: number,
-): boolean =>
-  organizationDisplayStatus(record, now) === "applied" &&
-  record.document !== null;
-
-export const organizationExpiryDelay = (
-  record: OrganizationRecord,
-  now: number,
-): number | null => {
-  const expiresAt = record.certificateExpiresAt;
-  if (
-    record.source !== "setup" ||
-    record.document === null ||
-    expiresAt === null
-  )
-    return null;
-  const status = organizationDisplayStatus(record, now);
-  if (status !== "applied" && status !== "awaiting-review") return null;
-  return Math.min(expiresAt - now, MAX_TIMER_DELAY_MS);
-};
+export const organizationActive = (record: OrganizationRecord): boolean =>
+  record.status === "applied" && record.document !== null;
 
 export interface OrganizationMarks {
   settings: ReadonlySet<OrganizationSettingKey>;
@@ -262,10 +224,9 @@ export const NO_ORGANIZATION_MARKS: OrganizationMarks = {
 
 export const organizationMarks = (
   record: OrganizationRecord,
-  now: number,
 ): OrganizationMarks => {
   const document = record.document;
-  if (document === null || !organizationActive(record, now))
+  if (document === null || !organizationActive(record))
     return NO_ORGANIZATION_MARKS;
   const settings = new Set<OrganizationSettingKey>();
   for (const key of ORGANIZATION_SETTING_KEYS)
@@ -293,3 +254,15 @@ export const organizationMarks = (
     ),
   };
 };
+
+export const organizationPolicyPending = (
+  record: OrganizationRecord,
+): boolean =>
+  record.policyLocation !== null &&
+  (record.setup === null ||
+    !sameOrganizationLocation(record.setup.location, record.policyLocation));
+
+export const organizationPolicyHeld = (record: OrganizationRecord): boolean =>
+  record.policyLocation !== null &&
+  record.setup !== null &&
+  sameOrganizationLocation(record.setup.location, record.policyLocation);

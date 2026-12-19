@@ -12,18 +12,22 @@ export const organizationCopyPtBR: OrganizationCopy = {
   fromSetup: (accountId: string, startUrl: string) =>
     `Lido da conta ${accountId} após o login em ${startUrl}`,
   fromPolicy: "Da política do seu navegador",
+  policyOffer:
+    "A política do seu navegador indica onde estão as configurações da sua organização.",
+  iniOffer: (sessionName: string) =>
+    `A seção [sso-session ${sessionName}] do seu arquivo de configuração indica onde estão as configurações da sua organização.`,
+  permissionSets: (patterns: string) => `Conjunto de permissões: ${patterns}`,
+  setUp: "Configurar",
+  connectFirst: (sessionName: string) =>
+    `Conecte primeiro o provider ${sessionName} e depois configure.`,
   status: {
     "waiting-for-sign-in":
       "Faça login no provider para ler as configurações da sua organização.",
     "not-assigned":
       "A conta de configurações não está atribuída a você, então as configurações dela não são lidas.",
+    "permission-set-ambiguous":
+      "Mais de um dos seus conjuntos de permissões na conta de configurações corresponde, então as configurações dela não são lidas.",
     unreadable: "Não foi possível ler as configurações da sua organização.",
-    "no-certificate":
-      "Sua organização não tem certificado, então as configurações dela não são aplicadas. O provider permanece.",
-    "certificate-invalid":
-      "O certificado da sua organização não é válido, então as configurações dela não são aplicadas.",
-    "certificate-expired":
-      "O certificado da sua organização expirou, então as configurações dela não são mais aplicadas.",
     "no-document": "Sua organização não publicou configurações.",
     "document-invalid":
       "As configurações da sua organização não estão em um formato válido. Nada foi aplicado.",
@@ -33,8 +37,6 @@ export const organizationCopyPtBR: OrganizationCopy = {
       "As configurações da sua organização estão aguardando a sua revisão.",
     applied: "Aplicado.",
   },
-  validUntil: (date: string) => `Certificado válido até ${date}`,
-  expiredOn: (date: string) => `Certificado expirou em ${date}`,
   checkedAt: (time: string) => `Última verificação ${time}`,
   refresh: "Verificar novamente",
   forget: "Parar de usar",
@@ -67,7 +69,7 @@ export const organizationCopyPtBR: OrganizationCopy = {
     startUrl: "URL de início",
     region: "Região",
     account: "Conta de configurações",
-    role: "Ler como",
+    role: "Conjunto de permissões",
     bucket: "Bucket",
     existing:
       "Já existe um provider para esta URL de início, e ele será usado.",

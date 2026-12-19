@@ -19,7 +19,7 @@ const location: OrganizationLocation = {
   startUrl: "https://example.awsapps.com/start",
   region: "us-east-1",
   accountId: "111122223333",
-  roleName: "ConfigReader",
+  rolePatterns: ["ConfigReader"],
 };
 
 const random = () => 0;

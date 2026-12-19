@@ -1,10 +1,8 @@
-import {
-  organizationDisplayStatus,
-  type OrganizationRecord,
-  type OrganizationStatus,
+import type {
+  OrganizationRecord,
+  OrganizationStatus,
 } from "./organization-record";
 import type { OrganizationStrength } from "./organization-document";
-import { ORGANIZATION_SETTINGS_OPEN } from "./organization-gate";
 import type { ProviderDiagnosticEvent } from "./provider-diagnostics";
 import type { EntryDecisionFreshness } from "./entry-decision-log";
 import type {
@@ -42,7 +40,7 @@ export interface OrganizationReport {
   source: "setup" | "managed" | null;
   status: OrganizationStatus | null;
   approved: boolean | null;
-  certificateExpiresAt: number | null;
+  policyLocation: boolean;
   checkedAt: number | null;
   document: {
     settings: OrganizationStrengthCount;
@@ -169,16 +167,20 @@ const strengthCount = (
 
 export const organizationReportOf = (
   record: OrganizationRecord,
-  now: number,
 ): OrganizationReport | null => {
-  if (record.setup === null && record.status === null) return null;
+  if (
+    record.setup === null &&
+    record.status === null &&
+    record.policyLocation === null
+  )
+    return null;
   const document = record.document;
   const { consoleEnhancements = {}, ...settings } = document?.settings ?? {};
   return {
     source: record.source,
-    status: organizationDisplayStatus(record, now),
+    status: record.status,
     approved: record.setup?.approved ?? null,
-    certificateExpiresAt: record.certificateExpiresAt,
+    policyLocation: record.policyLocation !== null,
     checkedAt: record.checkedAt,
     document:
       document === null
@@ -293,41 +295,39 @@ export const renderStateReport = (report: StateReport): string => {
     }
   }
   out.push("");
-  if (ORGANIZATION_SETTINGS_OPEN) {
-    const organization = report.organization;
-    out.push("organization");
-    if (organization === undefined || organization === null)
-      out.push("  not set up");
+  const organization = report.organization;
+  out.push("organization");
+  if (organization === undefined || organization === null)
+    out.push("  not set up");
+  else {
+    out.push(
+      `  source ${organization.source ?? "—"}  status ${
+        organization.status ?? "not read"
+      }  approved ${
+        organization.approved === null
+          ? "—"
+          : organization.approved
+            ? "yes"
+            : "no"
+      }`,
+    );
+    out.push(
+      `  policy location ${organization.policyLocation ? "yes" : "no"}  checked ${when(organization.checkedAt, now)}`,
+    );
+    const document = organization.document;
+    if (document === null) out.push("  document —");
     else {
+      const { settings, tagRules, providers, script } = document;
       out.push(
-        `  source ${organization.source ?? "—"}  status ${
-          organization.status ?? "not read"
-        }  approved ${
-          organization.approved === null
-            ? "—"
-            : organization.approved
-              ? "yes"
-              : "no"
-        }`,
+        `  settings ${settings.fixed} fixed ${settings.recommended} recommended` +
+          `  tag rules ${tagRules.fixed} fixed ${tagRules.recommended} recommended` +
+          `  providers ${providers.fixed} fixed ${providers.recommended} recommended` +
+          `  script ${script ? "yes" : "no"}`,
       );
-      out.push(
-        `  certificate expires ${when(organization.certificateExpiresAt, now)}  checked ${when(organization.checkedAt, now)}`,
-      );
-      const document = organization.document;
-      if (document === null) out.push("  document —");
-      else {
-        const { settings, tagRules, providers, script } = document;
-        out.push(
-          `  settings ${settings.fixed} fixed ${settings.recommended} recommended` +
-            `  tag rules ${tagRules.fixed} fixed ${tagRules.recommended} recommended` +
-            `  providers ${providers.fixed} fixed ${providers.recommended} recommended` +
-            `  script ${script ? "yes" : "no"}`,
-        );
-      }
-      out.push(`  skipped ${organization.skipped}`);
     }
-    out.push("");
+    out.push(`  skipped ${organization.skipped}`);
   }
+  out.push("");
   const store = report.store;
   const surface = (name: string, value: (typeof store)["a"]): string =>
     `  ${name}  ${

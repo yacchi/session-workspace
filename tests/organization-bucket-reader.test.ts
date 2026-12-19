@@ -6,7 +6,7 @@ import {
 } from "../src/infrastructure/organization-bucket-reader";
 
 const url = new URL(
-  "https://example-org-settings.s3.us-east-1.amazonaws.com/certificate.jws",
+  "https://example-org-settings.s3.us-east-1.amazonaws.com/organization.json",
 );
 const now = Date.UTC(2025, 0, 2, 3, 4, 5);
 const credentials = {
@@ -58,7 +58,7 @@ describe("signS3Get with an expected bucket owner", () => {
     expect(signed.canonicalRequest).toBe(
       [
         "GET",
-        "/certificate.jws",
+        "/organization.json",
         "",
         "host:example-org-settings.s3.us-east-1.amazonaws.com",
         `x-amz-content-sha256:${emptyHash}`,
@@ -147,7 +147,7 @@ describe("createOrganizationObjectReader", () => {
       "an http URL",
       {
         url: new URL(
-          "http://example-org-settings.s3.us-east-1.amazonaws.com/certificate.jws",
+          "http://example-org-settings.s3.us-east-1.amazonaws.com/organization.json",
         ),
       },
     ],

@@ -44,7 +44,7 @@ const LOCATION: OrganizationLocation = {
   startUrl: "https://example.awsapps.com/start",
   region: "us-east-1",
   accountId: "111122223333",
-  roleName: "ConfigReader",
+  rolePatterns: ["ConfigReader"],
 };
 const FRAGMENT =
   "#v=1&sso_start_url=https%3A%2F%2Fexample.awsapps.com%2Fstart&sso_region=us-east-1&sso_account_id=111122223333&sso_role_name=ConfigReader";
@@ -104,7 +104,6 @@ const mount = (ports: Ports, fragment = FRAGMENT) =>
     locale: "en",
     fragment,
     ports: ports as unknown as SetupPorts,
-    now: () => 5_000,
   });
 
 const byId = (root: FakeElement, id: string): FakeElement | undefined => {
@@ -144,7 +143,6 @@ const recordFor = (
   source: "setup",
   status: "awaiting-review",
   checkedAt: 1_234,
-  certificateExpiresAt: 9_000,
   document: { version: 1, script: { source: "x" } },
   ...overrides,
 });
@@ -200,6 +198,20 @@ describe("organization setup view", () => {
     );
     expect(el(view, "organization-setup-bucket").textContent).toBe(
       "session-workspace-111122223333-us-east-1-an",
+    );
+  });
+
+  it("shows every permission set pattern of the link", async () => {
+    const view = mount(
+      makePorts(),
+      FRAGMENT.replace(
+        "sso_role_name=ConfigReader",
+        "sso_role_name=User*,GroupReaders",
+      ),
+    );
+    await view.start();
+    expect(el(view, "organization-setup-role").textContent).toBe(
+      "User*, GroupReaders",
     );
   });
 
@@ -338,12 +350,12 @@ describe("organization setup view", () => {
     );
   });
 
-  it("does not offer Apply once the certificate has expired", async () => {
+  it("shows the reason and offers no button for an ambiguous permission set", async () => {
     const ports = makePorts();
     const { view, onRecord } = await approveAndWatch(ports);
-    onRecord(recordFor({ certificateExpiresAt: 4_000 }));
+    onRecord(recordFor({ status: "permission-set-ambiguous", document: null }));
     await flush();
-    expect(message(view)).toBe(copy.status["certificate-expired"]);
+    expect(message(view)).toBe(copy.status["permission-set-ambiguous"]);
     expect(buttonLabels(view)).toEqual([]);
     expect(review.show).not.toHaveBeenCalled();
   });
@@ -357,7 +369,9 @@ describe("organization setup view", () => {
         { ...LOCATION, accountId: "210987654321" },
       ),
     );
-    onRecord(recordFor({ status: null }, { ...LOCATION, roleName: "Other" }));
+    onRecord(
+      recordFor({ status: null }, { ...LOCATION, rolePatterns: ["Other"] }),
+    );
     await flush();
     expect(message(view)).toBe(copy.setup.signingIn);
     expect(buttonLabels(view)).toEqual([copy.setup.signInAgain]);

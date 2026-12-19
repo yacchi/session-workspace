@@ -1,4 +1,8 @@
 import {
+  parseManagedLocation,
+  type OrganizationLocation,
+} from "../domain/organization-location";
+import {
   EMPTY_ORGANIZATION_RECORD,
   ORGANIZATION_STORAGE_KEY,
   parseOrganizationRecord,
@@ -8,6 +12,7 @@ import {
 import { localOnlyArea, type KeyValueArea } from "./storage-areas";
 
 export const MANAGED_ORGANIZATION_DOCUMENT_KEY = "organizationDocument";
+export const MANAGED_ORGANIZATION_LOCATION_KEY = "organizationLocation";
 
 export interface ManagedArea {
   get(keys: string[]): Promise<Record<string, unknown>>;
@@ -64,6 +69,17 @@ export class ChromeStorageOrganizationRepository {
       return null;
     }
   }
+
+  async readManagedLocation(): Promise<OrganizationLocation | null> {
+    try {
+      const value = (
+        await this.managed.get([MANAGED_ORGANIZATION_LOCATION_KEY])
+      )[MANAGED_ORGANIZATION_LOCATION_KEY];
+      return parseManagedLocation(value);
+    } catch {
+      return null;
+    }
+  }
 }
 
 export interface OrganizationChangeEvents {
@@ -94,7 +110,11 @@ export const watchManagedOrganization = (
 ): void => {
   events.addListener((changes, areaName) => {
     if (areaName !== "managed") return;
-    if (!Object.hasOwn(changes, MANAGED_ORGANIZATION_DOCUMENT_KEY)) return;
+    if (
+      !Object.hasOwn(changes, MANAGED_ORGANIZATION_DOCUMENT_KEY) &&
+      !Object.hasOwn(changes, MANAGED_ORGANIZATION_LOCATION_KEY)
+    )
+      return;
     onChange();
   });
 };

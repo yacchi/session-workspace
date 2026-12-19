@@ -12,7 +12,6 @@ import {
   validateOptionsSectionId,
   type OptionsSectionId,
 } from "../src/domain/options-section";
-import { ORGANIZATION_SETTINGS_OPEN } from "../src/domain/organization-gate";
 import { ChromeStorageOptionsSectionRepository } from "../src/infrastructure/options-section-repository";
 import type { KeyValueArea } from "../src/infrastructure/storage-areas";
 import {
@@ -108,7 +107,7 @@ describe("Options side menu shell", () => {
       "effective",
       "tags",
       "storage",
-      ...(ORGANIZATION_SETTINGS_OPEN ? ["organization"] : []),
+      "organization",
       "diagnostics",
     ]);
     expect(menu.children.map((tab) => tab.id)).toEqual(
@@ -374,57 +373,3 @@ describe("Options page layout", () => {
     expect(narrow).not.toContain("visibility: hidden");
   });
 });
-
-describe.runIf(!ORGANIZATION_SETTINGS_OPEN)(
-  "Organization section is closed",
-  () => {
-    beforeEach(() => {
-      installFakeDocument();
-    });
-    afterEach(() => {
-      removeFakeDocument();
-    });
-
-    it("leaves the organization out of the section list and the validator", () => {
-      expect(OPTIONS_SECTION_IDS).not.toContain("organization");
-      expect(OPTIONS_SECTION_IDS).toHaveLength(10);
-      expect(validateOptionsSectionId("organization")).toBe(false);
-    });
-
-    it("reads a remembered organization section back as the default", async () => {
-      const area = new MemoryLocalArea();
-      await area.set({ "settings.optionsSection": "organization" });
-      const store = new ChromeStorageOptionsSectionRepository(area);
-
-      expect(await store.read()).toBe(DEFAULT_OPTIONS_SECTION);
-    });
-
-    it("mounts no organization tab or panel in the real shell", () => {
-      const shell = shellOf();
-      const menu = asFake(shell.menu);
-
-      expect(menu.children.map((tab) => tab.id)).not.toContain(
-        "options-tab-organization",
-      );
-      const panelIds = OPTIONS_SECTION_IDS.map(
-        (section) => asFake(shell.panelOf(section)).id,
-      );
-      expect(panelIds).not.toContain("options-panel-organization");
-      expect(shell.panelOf("organization")).toBeUndefined();
-      expect(shell.tabOf("organization")).toBeUndefined();
-    });
-
-    it("skips the organization position when moving with the keyboard", () => {
-      const shell = shellOf();
-
-      asFake(shell.tabOf("storage")).dispatch("keydown", keydown("End").event);
-      expect(shell.selected()).toBe("diagnostics");
-
-      asFake(shell.tabOf("storage")).dispatch(
-        "keydown",
-        keydown("ArrowDown").event,
-      );
-      expect(shell.selected()).toBe("diagnostics");
-    });
-  },
-);

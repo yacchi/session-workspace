@@ -7,7 +7,6 @@ import {
   ORGANIZATION_STORAGE_KEY,
   parseOrganizationRecord,
 } from "../domain/organization-record";
-import { ORGANIZATION_SETTINGS_OPEN } from "../domain/organization-gate";
 import type { ProviderDiagnosticEvent } from "../domain/provider-diagnostics";
 import {
   sessionRouteLabel,
@@ -78,10 +77,7 @@ export const collectStateReport = async (input: {
   const empty: Record<string, unknown> = {};
   const [localRead, session, store] = await Promise.all([
     input.local
-      .get([
-        ...Object.values(LOCAL_KEYS),
-        ...(ORGANIZATION_SETTINGS_OPEN ? [ORGANIZATION_STORAGE_KEY] : []),
-      ])
+      .get([...Object.values(LOCAL_KEYS), ORGANIZATION_STORAGE_KEY])
       .catch(() => null),
     input.session.get(Object.values(SESSION_KEYS)).catch(() => empty),
     input.inspectStore.inspect(input.now()),
@@ -231,14 +227,9 @@ export const collectStateReport = async (input: {
       : null,
     providers,
     ...(input.iniLinks ? { iniLinks } : {}),
-    ...(ORGANIZATION_SETTINGS_OPEN
-      ? {
-          organization: organizationReportOf(
-            parseOrganizationRecord(local[ORGANIZATION_STORAGE_KEY]),
-            input.now(),
-          ),
-        }
-      : {}),
+    organization: organizationReportOf(
+      parseOrganizationRecord(local[ORGANIZATION_STORAGE_KEY]),
+    ),
     tabs,
     profilesOfInterest: named.map((name) => {
       const profile = profiles[name];

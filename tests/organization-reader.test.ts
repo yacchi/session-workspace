@@ -3,7 +3,6 @@ import type {
   RoleCredentialsAccess,
   RoleCredentialsGateway,
 } from "../src/domain/identity-center-access";
-import type { CertificateVerdict } from "../src/domain/organization-certificate";
 import type { OrganizationLocation } from "../src/domain/organization-location";
 import type {
   OrganizationObjectRead,
@@ -17,10 +16,8 @@ const location: OrganizationLocation = {
   startUrl: "https://example.awsapps.com/start",
   region: "us-east-1",
   accountId: "111122223333",
-  roleName: "ConfigReader",
+  rolePatterns: ["ConfigReader"],
 };
-const now = Date.parse("2026-12-15T00:00:00Z");
-const expiresAt = Date.parse("2027-12-15T00:00:00Z");
 const credentialsResult = {
   ok: true as const,
   value: {
@@ -37,7 +34,6 @@ const credentials = {
   secretAccessKey: "secret",
   sessionToken: "token",
 };
-const validVerdict: CertificateVerdict = { ok: true, expiresAt };
 
 const roles = (read: RoleRead = vi.fn(async () => credentialsResult)) => {
   const gateway: RoleCredentialsGateway = {
@@ -59,55 +55,37 @@ const objectReader = (
     ): Promise<OrganizationObjectRead> => {
       const path = request.url.pathname;
       if (overrides[path]) return overrides[path];
-      if (path === "/certificate.jws") return { ok: true, text: "certificate" };
       if (path === "/organization.json")
         return { ok: true, text: '{"version":1}' };
       return { ok: false, code: "NOT_FOUND" };
     },
   );
 
-const verifier = (verdict: CertificateVerdict = validVerdict) =>
-  vi.fn(async () => verdict);
+const assigned = (roleNames: string[] | null = []) =>
+  vi.fn<(accountId: string) => Promise<string[] | null>>(async () => roleNames);
 
 describe("readOrganization", () => {
-  it("reads the certificate and document with the role credentials of the link", async () => {
+  it("reads the document with the role credentials of the link", async () => {
     const { gateway, read } = roles();
     const readObject = objectReader();
-    const verify = verifier();
+    const assignedRoles = assigned();
 
     const outcome = await readOrganization({
       location,
       roles: gateway,
+      assignedRoles,
       readObject,
-      now,
-      verify,
     });
 
-    expect(outcome).toEqual({
-      status: "valid",
-      certificateExpiresAt: expiresAt,
-      document: { version: 1 },
-    });
+    expect(outcome).toEqual({ status: "valid", document: { version: 1 } });
+    expect(assignedRoles).not.toHaveBeenCalled();
     expect(read).toHaveBeenCalledWith({
       accountId: "111122223333",
       roleName: "ConfigReader",
     });
-    expect(verify).toHaveBeenCalledWith("certificate", {
-      accountId: "111122223333",
-      now,
-    });
-    expect(readObject).toHaveBeenCalledTimes(2);
-    const [certificateRequest] = readObject.mock.calls[0];
-    expect(certificateRequest.url.href).toBe(
-      "https://session-workspace-111122223333-us-east-1-an.s3.us-east-1.amazonaws.com/certificate.jws",
-    );
-    expect(certificateRequest).toMatchObject({
-      region: "us-east-1",
-      expectedBucketOwner: "111122223333",
-      maxBytes: 8192,
-    });
-    expect(certificateRequest.credentials).toEqual(credentials);
-    const [documentRequest] = readObject.mock.calls[1];
+    expect(readObject).toHaveBeenCalledTimes(1);
+    const [documentRequest] = readObject.mock.calls[0];
+    expect(documentRequest.url.pathname).toBe("/organization.json");
     expect(documentRequest.url.href).toBe(
       "https://session-workspace-111122223333-us-east-1-an.s3.us-east-1.amazonaws.com/organization.json",
     );
@@ -119,42 +97,167 @@ describe("readOrganization", () => {
     expect(documentRequest.credentials).toEqual(credentials);
   });
 
-  it("waits for sign-in without any read when there is no session", async () => {
+  it("does not list the assigned roles when the pattern is a single literal name", async () => {
+    const { gateway, read } = roles();
+    const assignedRoles = assigned(["Admin"]);
+
+    await readOrganization({
+      location,
+      roles: gateway,
+      assignedRoles,
+      readObject: objectReader(),
+    });
+
+    expect(assignedRoles).not.toHaveBeenCalled();
+    expect(read).toHaveBeenCalledWith({
+      accountId: "111122223333",
+      roleName: "ConfigReader",
+    });
+  });
+
+  it("reads with the single assigned role that matches a wildcard pattern", async () => {
+    const { gateway, read } = roles();
+    const assignedRoles = assigned(["ConfigReader", "Admin"]);
+
+    const outcome = await readOrganization({
+      location: { ...location, rolePatterns: ["Config*"] },
+      roles: gateway,
+      assignedRoles,
+      readObject: objectReader(),
+    });
+
+    expect(outcome.status).toBe("valid");
+    expect(assignedRoles).toHaveBeenCalledWith("111122223333");
+    expect(read).toHaveBeenCalledWith({
+      accountId: "111122223333",
+      roleName: "ConfigReader",
+    });
+  });
+
+  it("uses the first pattern that resolves", async () => {
+    const { gateway, read } = roles();
+
+    const outcome = await readOrganization({
+      location: { ...location, rolePatterns: ["GroupReaders", "User*"] },
+      roles: gateway,
+      assignedRoles: assigned(["UserB", "GroupReaders"]),
+      readObject: objectReader(),
+    });
+
+    expect(outcome.status).toBe("valid");
+    expect(read).toHaveBeenCalledWith({
+      accountId: "111122223333",
+      roleName: "GroupReaders",
+    });
+  });
+
+  it("lists the assigned roles when two literal patterns are given", async () => {
+    const { gateway, read } = roles();
+    const assignedRoles = assigned(["GroupReaders"]);
+
+    const outcome = await readOrganization({
+      location: {
+        ...location,
+        rolePatterns: ["ConfigReader", "GroupReaders"],
+      },
+      roles: gateway,
+      assignedRoles,
+      readObject: objectReader(),
+    });
+
+    expect(outcome.status).toBe("valid");
+    expect(assignedRoles).toHaveBeenCalledWith("111122223333");
+    expect(read).toHaveBeenCalledWith({
+      accountId: "111122223333",
+      roleName: "GroupReaders",
+    });
+  });
+
+  it("reports an ambiguous wildcard pattern without reading", async () => {
+    const { gateway, read } = roles();
     const readObject = objectReader();
 
     const outcome = await readOrganization({
-      location,
-      roles: null,
+      location: { ...location, rolePatterns: ["User*"] },
+      roles: gateway,
+      assignedRoles: assigned(["UserA", "UserB"]),
       readObject,
-      now,
-      verify: verifier(),
     });
 
     expect(outcome).toEqual({
-      status: "waiting-for-sign-in",
-      certificateExpiresAt: null,
+      status: "permission-set-ambiguous",
       document: null,
     });
+    expect(read).not.toHaveBeenCalled();
+    expect(readObject).not.toHaveBeenCalled();
+  });
+
+  it("reports a wildcard pattern with no assigned match as not assigned", async () => {
+    const { gateway, read } = roles();
+    const readObject = objectReader();
+
+    const outcome = await readOrganization({
+      location: { ...location, rolePatterns: ["User*"] },
+      roles: gateway,
+      assignedRoles: assigned(["Admin"]),
+      readObject,
+    });
+
+    expect(outcome).toEqual({ status: "not-assigned", document: null });
+    expect(read).not.toHaveBeenCalled();
+    expect(readObject).not.toHaveBeenCalled();
+  });
+
+  it("reports an unreadable assignment list as unreadable, not as not assigned", async () => {
+    const { gateway, read } = roles();
+    const readObject = objectReader();
+
+    const outcome = await readOrganization({
+      location: { ...location, rolePatterns: ["User*"] },
+      roles: gateway,
+      assignedRoles: assigned(null),
+      readObject,
+    });
+
+    expect(outcome).toEqual({ status: "unreadable", document: null });
+    expect(read).not.toHaveBeenCalled();
+    expect(readObject).not.toHaveBeenCalled();
+  });
+
+  it("waits for sign-in without any read when there is no session", async () => {
+    const assignedRoles = assigned();
+    const readObject = objectReader();
+
+    const outcome = await readOrganization({
+      location: { ...location, rolePatterns: ["User*"] },
+      roles: null,
+      assignedRoles,
+      readObject,
+    });
+
+    expect(outcome).toEqual({ status: "waiting-for-sign-in", document: null });
+    expect(assignedRoles).not.toHaveBeenCalled();
     expect(readObject).not.toHaveBeenCalled();
   });
 
   it("waits for sign-in when the identity provider is not connected", async () => {
+    const assignedRoles = assigned();
     const readObject = objectReader();
 
     const outcome = await readOrganization({
-      location,
+      location: { ...location, rolePatterns: ["User*"] },
       roles: {
         roleCredentialsAccess: async () => ({
           ok: false,
           code: "NOT_CONNECTED",
         }),
       },
+      assignedRoles,
       readObject,
-      now,
-      verify: verifier(),
     });
 
-    expect(outcome.status).toBe("waiting-for-sign-in");
+    expect(outcome).toEqual({ status: "waiting-for-sign-in", document: null });
+    expect(assignedRoles).not.toHaveBeenCalled();
     expect(readObject).not.toHaveBeenCalled();
   });
 
@@ -173,96 +276,12 @@ describe("readOrganization", () => {
       const outcome = await readOrganization({
         location,
         roles: gateway,
+        assignedRoles: assigned(),
         readObject,
-        now,
-        verify: verifier(),
       });
 
-      expect(outcome).toEqual({
-        status,
-        certificateExpiresAt: null,
-        document: null,
-      });
+      expect(outcome).toEqual({ status, document: null });
       expect(readObject).not.toHaveBeenCalled();
-    },
-  );
-
-  it.each([
-    [{ ok: false as const, code: "NOT_FOUND" as const }, "no-certificate"],
-    [{ ok: false as const, code: "TOO_LARGE" as const }, "certificate-invalid"],
-    [{ ok: false as const, code: "ACCESS_DENIED" as const }, "unreadable"],
-  ])(
-    "maps a certificate read failure to %s and never reads the document",
-    async (failure, status) => {
-      const { gateway } = roles();
-      const readObject = objectReader({ "/certificate.jws": failure });
-      const verify = verifier();
-
-      const outcome = await readOrganization({
-        location,
-        roles: gateway,
-        readObject,
-        now,
-        verify,
-      });
-
-      expect(outcome).toEqual({
-        status,
-        certificateExpiresAt: null,
-        document: null,
-      });
-      expect(readObject).toHaveBeenCalledTimes(1);
-      expect(verify).not.toHaveBeenCalled();
-    },
-  );
-
-  it("reports an expired certificate with its expiry and never reads the document", async () => {
-    const { gateway } = roles();
-    const readObject = objectReader();
-
-    const outcome = await readOrganization({
-      location,
-      roles: gateway,
-      readObject,
-      now,
-      verify: verifier({
-        ok: false,
-        code: "CERTIFICATE_EXPIRED",
-        expiresAt: 5,
-      }),
-    });
-
-    expect(outcome).toEqual({
-      status: "certificate-expired",
-      certificateExpiresAt: 5,
-      document: null,
-    });
-    expect(readObject).toHaveBeenCalledTimes(1);
-  });
-
-  it.each([
-    ["CERTIFICATE_ACCOUNT_MISMATCH", expiresAt],
-    ["CERTIFICATE_MALFORMED", null],
-  ] as const)(
-    "reports a %s certificate as invalid and keeps its expiry",
-    async (code, carried) => {
-      const { gateway } = roles();
-      const readObject = objectReader();
-
-      const outcome = await readOrganization({
-        location,
-        roles: gateway,
-        readObject,
-        now,
-        verify: verifier({ ok: false, code, expiresAt: carried }),
-      });
-
-      expect(outcome).toEqual({
-        status: "certificate-invalid",
-        certificateExpiresAt: carried,
-        document: null,
-      });
-      expect(readObject).toHaveBeenCalledTimes(1);
     },
   );
 
@@ -270,53 +289,37 @@ describe("readOrganization", () => {
     [{ ok: false as const, code: "NOT_FOUND" as const }, "no-document"],
     [{ ok: false as const, code: "TOO_LARGE" as const }, "document-invalid"],
     [{ ok: false as const, code: "ACCESS_DENIED" as const }, "unreadable"],
-  ])(
-    "maps a document read failure to %s and keeps the certificate expiry",
-    async (failure, status) => {
-      const { gateway } = roles();
-      const readObject = objectReader({ "/organization.json": failure });
+  ])("maps a document read failure to %s", async (failure, status) => {
+    const { gateway } = roles();
+    const readObject = objectReader({ "/organization.json": failure });
 
-      const outcome = await readOrganization({
-        location,
-        roles: gateway,
-        readObject,
-        now,
-        verify: verifier(),
-      });
+    const outcome = await readOrganization({
+      location,
+      roles: gateway,
+      assignedRoles: assigned(),
+      readObject,
+    });
 
-      expect(outcome).toEqual({
-        status,
-        certificateExpiresAt: expiresAt,
-        document: null,
-      });
-      expect(readObject).toHaveBeenCalledTimes(2);
-    },
-  );
+    expect(outcome).toEqual({ status, document: null });
+    expect(readObject).toHaveBeenCalledTimes(1);
+  });
 
   it.each([
     ['{"version":2}', "document-newer"],
     ["not json", "document-invalid"],
-  ])(
-    "maps document text %s to %s and keeps the certificate expiry",
-    async (text, status) => {
-      const { gateway } = roles();
-      const readObject = objectReader({
-        "/organization.json": { ok: true, text },
-      });
+  ])("maps document text %s to %s", async (text, status) => {
+    const { gateway } = roles();
+    const readObject = objectReader({
+      "/organization.json": { ok: true, text },
+    });
 
-      const outcome = await readOrganization({
-        location,
-        roles: gateway,
-        readObject,
-        now,
-        verify: verifier(),
-      });
+    const outcome = await readOrganization({
+      location,
+      roles: gateway,
+      assignedRoles: assigned(),
+      readObject,
+    });
 
-      expect(outcome).toEqual({
-        status,
-        certificateExpiresAt: expiresAt,
-        document: null,
-      });
-    },
-  );
+    expect(outcome).toEqual({ status, document: null });
+  });
 });

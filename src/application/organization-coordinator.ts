@@ -1,13 +1,16 @@
 import type { RoleCredentialsGateway } from "../domain/identity-center-access";
 import { applyOrganizationDocument } from "../domain/organization-apply";
 import { parseOrganizationDocument } from "../domain/organization-document";
-import { sameOrganizationLocation } from "../domain/organization-location";
+import {
+  sameOrganizationLocation,
+  type OrganizationLocation,
+} from "../domain/organization-location";
 import { sameValue } from "../domain/organization-merge";
 import {
   EMPTY_ORGANIZATION_LEDGER,
   EMPTY_ORGANIZATION_RECORD,
   organizationActive,
-  organizationDisplayStatus,
+  organizationPolicyHeld,
   type OrganizationRecord,
   type OrganizationStatus,
 } from "../domain/organization-record";
@@ -32,7 +35,7 @@ import {
 export interface OrganizationCoordinatorPorts {
   repository: Pick<
     ChromeStorageOrganizationRepository,
-    "read" | "update" | "readManagedDocument"
+    "read" | "update" | "readManagedDocument" | "readManagedLocation"
   >;
   ui: UiSettingsStore;
   providers: {
@@ -40,9 +43,37 @@ export interface OrganizationCoordinatorPorts {
     save(settings: ProviderIntegrationSettings): Promise<void>;
   };
   roles(providerId: string): RoleCredentialsGateway | null;
+  assignedRoles(
+    providerId: string,
+    accountId: string,
+  ): Promise<string[] | null>;
   readObject: OrganizationObjectReader;
   now: () => number;
 }
+
+const withoutSetup = (r: OrganizationRecord): OrganizationRecord =>
+  r.source === "managed"
+    ? { ...r, setup: null, ledger: EMPTY_ORGANIZATION_LEDGER }
+    : { ...EMPTY_ORGANIZATION_RECORD, policyLocation: r.policyLocation };
+
+const withPolicyLocation = (
+  r: OrganizationRecord,
+  next: OrganizationLocation | null,
+): OrganizationRecord | null => {
+  const { policyLocation: old, setup } = r;
+  const clear =
+    setup !== null &&
+    (next === null
+      ? old !== null && sameOrganizationLocation(setup.location, old)
+      : !sameOrganizationLocation(setup.location, next));
+  const same =
+    old === null || next === null
+      ? old === next
+      : sameOrganizationLocation(old, next);
+  return clear || !same
+    ? { ...(clear ? withoutSetup(r) : r), policyLocation: next }
+    : null;
+};
 
 export class OrganizationCoordinator implements OrganizationRequestHandler {
   private queue: Promise<void> = Promise.resolve();
@@ -51,7 +82,9 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
 
   start(): Promise<void> {
     return this.enqueue(async () => {
-      if (!(await this.managed())) await this.reassertUnlocked();
+      if (await this.managed()) return;
+      await this.syncPolicyLocation();
+      await this.reassertUnlocked();
     });
   }
 
@@ -108,6 +141,8 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
         await this.refreshUnlocked();
         return null;
       case "ORGANIZATION_FORGET":
+        if (organizationPolicyHeld(await this.ports.repository.read()))
+          return "MANAGED_BY_POLICY";
         await this.forget();
         return null;
     }
@@ -120,6 +155,12 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
     >["payload"],
   ): Promise<OrganizationResponseCode | null> {
     const { providerId, location } = payload;
+    const { policyLocation } = await this.ports.repository.read();
+    if (
+      policyLocation !== null &&
+      !sameOrganizationLocation(location, policyLocation)
+    )
+      return "MANAGED_BY_POLICY";
     const entry = this.ports.providers
       .read()
       ?.providers.find((candidate) => candidate.id === providerId);
@@ -138,9 +179,8 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
             setup: { providerId, location, approved: r.setup.approved },
           }
         : {
-            ...(r.source === "managed" ? r : EMPTY_ORGANIZATION_RECORD),
+            ...withoutSetup(r),
             setup: { providerId, location, approved: false },
-            ledger: EMPTY_ORGANIZATION_LEDGER,
           },
     );
     await this.refreshUnlocked();
@@ -152,20 +192,8 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
   ): Promise<OrganizationResponseCode | null> {
     const record = await this.ports.repository.read();
     const setup = record.setup;
-    const shown = organizationDisplayStatus(record, this.ports.now());
     if (
-      record.status === "awaiting-review" &&
-      shown === "certificate-expired"
-    ) {
-      await this.ports.repository.update((r) => ({
-        ...r,
-        status: "certificate-expired",
-        document: null,
-      }));
-      return "STALE";
-    }
-    if (
-      shown !== "awaiting-review" ||
+      record.status !== "awaiting-review" ||
       setup === null ||
       record.checkedAt !== checkedAt
     )
@@ -203,7 +231,7 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
             ? "document-newer"
             : "document-invalid",
         checkedAt,
-        certificateExpiresAt: null,
+        policyLocation: null,
         document: null,
       }));
       return true;
@@ -213,7 +241,7 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
       source: "managed",
       status: "applied",
       checkedAt,
-      certificateExpiresAt: null,
+      policyLocation: null,
       document: parsed.document,
     }));
     await this.apply(stored);
@@ -222,6 +250,7 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
 
   private async refreshUnlocked(): Promise<void> {
     if (await this.managed()) return;
+    await this.syncPolicyLocation();
     const setup = (await this.ports.repository.read()).setup;
     if (setup === null) return;
     const current = this.ports.providers.read();
@@ -238,8 +267,9 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
     const outcome = await readOrganization({
       location: setup.location,
       roles: this.ports.roles(setup.providerId),
+      assignedRoles: (accountId) =>
+        this.ports.assignedRoles(setup.providerId, accountId),
       readObject: this.ports.readObject,
-      now,
     });
     const valid = outcome.status === "valid";
     const status: OrganizationStatus = valid
@@ -251,7 +281,6 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
       ...r,
       source: "setup",
       checkedAt: now,
-      certificateExpiresAt: outcome.certificateExpiresAt,
       status,
       document: outcome.document,
     }));
@@ -260,15 +289,18 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
 
   private async reassertUnlocked(): Promise<void> {
     const record = await this.ports.repository.read();
-    if (organizationActive(record, this.ports.now())) await this.apply(record);
+    if (organizationActive(record)) await this.apply(record);
+  }
+
+  private async syncPolicyLocation(): Promise<void> {
+    const { repository } = this.ports;
+    const next = await repository.readManagedLocation();
+    if (withPolicyLocation(await repository.read(), next) === null) return;
+    await repository.update((r) => withPolicyLocation(r, next) ?? r);
   }
 
   private async forget(): Promise<void> {
-    await this.ports.repository.update((r) =>
-      r.source === "managed"
-        ? { ...r, setup: null, ledger: EMPTY_ORGANIZATION_LEDGER }
-        : EMPTY_ORGANIZATION_RECORD,
-    );
+    await this.ports.repository.update(withoutSetup);
   }
 
   private async apply(record: OrganizationRecord): Promise<void> {

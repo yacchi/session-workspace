@@ -49,6 +49,7 @@ export type OrganizationResponseCode =
   | "UNSUPPORTED_SENDER"
   | "PROVIDER_MISSING"
   | "STALE"
+  | "MANAGED_BY_POLICY"
   | "FAILED";
 
 export interface OrganizationResponse {
@@ -152,6 +153,7 @@ const RESPONSE_CODES = new Set<string>([
   "UNSUPPORTED_SENDER",
   "PROVIDER_MISSING",
   "STALE",
+  "MANAGED_BY_POLICY",
   "FAILED",
 ]);
 const RESPONSE_KEYS = keysOf<{

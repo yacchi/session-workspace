@@ -1,9 +1,16 @@
 import type { Locale } from "../domain/locale";
 import {
   organizationActive,
-  organizationDisplayStatus,
+  organizationPolicyHeld,
+  organizationPolicyPending,
   type OrganizationRecord,
 } from "../domain/organization-record";
+import {
+  formatSetupPayload,
+  sameOrganizationLocation,
+  type OrganizationLocation,
+} from "../domain/organization-location";
+import { formatRolePatterns } from "../domain/fetch-identity-pattern";
 import type {
   OrganizationRequest,
   OrganizationResponse,
@@ -15,13 +22,14 @@ import {
   createOrganizationReviewView,
   type OrganizationReviewView,
 } from "./organization-review-view";
+import type { IniOrganizationOffer } from "./organization-offers";
 
 export interface OrganizationSettingsSection {
   readonly element: HTMLElement;
   setLocale(locale: Locale): void;
   show(input: {
     record: OrganizationRecord;
-    now: number;
+    iniOffers: IniOrganizationOffer[];
     installedScriptSha256: string | null;
     scriptSha256: string | null;
   }): void;
@@ -29,7 +37,7 @@ export interface OrganizationSettingsSection {
 
 interface SectionInput {
   record: OrganizationRecord;
-  now: number;
+  iniOffers: IniOrganizationOffer[];
   installedScriptSha256: string | null;
   scriptSha256: string | null;
 }
@@ -93,11 +101,12 @@ export const createOrganizationSettingsSection = (options: {
   );
   let setupCodeFailure: "SETUP_LINK_INVALID" | "SETUP_LINK_NEWER" | null = null;
 
+  const offers = element("div", "organization-offers");
+
   const details = element("div", "organization-details");
   const source = element("p", "organization-source");
   const status = element("p", "organization-status");
   status.setAttribute("role", "status");
-  const certificate = element("p", "organization-certificate");
   const checked = element("p", "organization-checked");
   const skipped = element("p", "organization-skipped");
   const refresh = button("organization-refresh");
@@ -110,7 +119,6 @@ export const createOrganizationSettingsSection = (options: {
   details.append(
     source,
     status,
-    certificate,
     checked,
     skipped,
     refresh,
@@ -122,7 +130,7 @@ export const createOrganizationSettingsSection = (options: {
     error,
   );
 
-  section.append(title, intro, notSetUp, setupForm, details);
+  section.append(title, intro, notSetUp, setupForm, offers, details);
 
   const setText = (node: HTMLElement, text: string | null): void => {
     node.hidden = text === null;
@@ -134,12 +142,78 @@ export const createOrganizationSettingsSection = (options: {
     format: Intl.DateTimeFormatOptions,
   ): string => new Intl.DateTimeFormat(locale, format).format(value);
 
+  const offerRow = (
+    origin: string,
+    location: OrganizationLocation,
+    sessionName: string | null,
+    ready: boolean,
+    copy: OrganizationCopy,
+  ): HTMLElement => {
+    const row = element("div");
+    row.className = "organization-offer";
+    const originText = element("p");
+    originText.className = "organization-offer-origin";
+    originText.textContent = origin;
+    const where = element("p");
+    where.className = "organization-offer-location";
+    where.textContent = copy.fromSetup(location.accountId, location.startUrl);
+    const permissionSets = element("p");
+    permissionSets.className = "organization-offer-permission-sets";
+    permissionSets.textContent = copy.permissionSets(
+      formatRolePatterns(location.rolePatterns),
+    );
+    row.append(originText, where, permissionSets);
+    if (ready) {
+      const setUp = element("button");
+      setUp.type = "button";
+      setUp.className = "organization-offer-set-up";
+      setUp.textContent = copy.setUp;
+      setUp.addEventListener("click", () => {
+        options.onOpenSetup(formatSetupPayload(location));
+      });
+      row.append(setUp);
+    } else {
+      const connectFirst = element("p");
+      connectFirst.className = "organization-offer-connect-first";
+      connectFirst.textContent = copy.connectFirst(sessionName ?? "");
+      row.append(connectFirst);
+    }
+    return row;
+  };
+
+  const offerRowsOf = (
+    current: SectionInput,
+    copy: OrganizationCopy,
+  ): HTMLElement[] => {
+    const { record, iniOffers } = current;
+    if (record.source === "managed") return [];
+    if (organizationPolicyPending(record)) {
+      return record.policyLocation === null
+        ? []
+        : [offerRow(copy.policyOffer, record.policyLocation, null, true, copy)];
+    }
+    return iniOffers
+      .filter(
+        (offer) =>
+          record.setup === null ||
+          !sameOrganizationLocation(offer.location, record.setup.location),
+      )
+      .map((offer) =>
+        offerRow(
+          copy.iniOffer(offer.sessionName),
+          offer.location,
+          offer.sessionName,
+          offer.providerReady,
+          copy,
+        ),
+      );
+  };
+
   const renderDetails = (
     current: SectionInput,
     copy: OrganizationCopy,
   ): void => {
-    const { record, now } = current;
-    const display = organizationDisplayStatus(record, now);
+    const { record } = current;
 
     setText(
       source,
@@ -152,17 +226,8 @@ export const createOrganizationSettingsSection = (options: {
             )
           : null,
     );
-    setText(status, display === null ? null : copy.status[display]);
+    setText(status, record.status === null ? null : copy.status[record.status]);
 
-    const expiresAt = record.certificateExpiresAt;
-    setText(
-      certificate,
-      record.source === "setup" && expiresAt !== null
-        ? expiresAt > now
-          ? copy.validUntil(formatDate(expiresAt, { dateStyle: "medium" }))
-          : copy.expiredOn(formatDate(expiresAt, { dateStyle: "medium" }))
-        : null,
-    );
     setText(
       checked,
       record.checkedAt === null
@@ -180,21 +245,22 @@ export const createOrganizationSettingsSection = (options: {
     );
 
     const setupOnly = record.source !== "managed" && record.setup !== null;
+    const held = organizationPolicyHeld(record);
     refresh.hidden = !setupOnly;
     refresh.textContent = copy.refresh;
-    forget.hidden = !setupOnly;
+    forget.hidden = !setupOnly || held;
     forget.textContent = copy.forget;
-    setText(forgetHelp, setupOnly ? copy.forgetHelp : null);
+    setText(forgetHelp, setupOnly && !held ? copy.forgetHelp : null);
 
     const doc = record.document;
     const awaiting =
-      display === "awaiting-review" &&
+      record.status === "awaiting-review" &&
       doc !== null &&
       record.checkedAt !== null;
     const script = doc?.script;
     const offer =
       script !== undefined &&
-      organizationActive(record, now) &&
+      organizationActive(record) &&
       current.scriptSha256 !== null &&
       current.scriptSha256 !== current.installedScriptSha256;
 
@@ -246,6 +312,10 @@ export const createOrganizationSettingsSection = (options: {
           : copy.setup.invalid,
     );
 
+    const rows = input === null ? [] : offerRowsOf(input, copy);
+    offers.replaceChildren(...rows);
+    offers.hidden = rows.length === 0;
+
     if (input === null) {
       notSetUp.hidden = true;
       setupForm.hidden = true;
@@ -256,9 +326,10 @@ export const createOrganizationSettingsSection = (options: {
     const current = input;
     const { record } = current;
     if (record.source === null && record.setup === null) {
-      notSetUp.hidden = false;
+      const pending = organizationPolicyPending(record);
+      notSetUp.hidden = pending;
       notSetUp.textContent = copy.notSetUp;
-      setupForm.hidden = false;
+      setupForm.hidden = pending;
       details.hidden = true;
       review.clear();
       return;

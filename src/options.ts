@@ -17,11 +17,11 @@ import {
 } from "./infrastructure/organization-repository";
 import {
   EMPTY_ORGANIZATION_RECORD,
-  organizationExpiryDelay,
   organizationMarks,
   type OrganizationRecord,
 } from "./domain/organization-record";
-import { ORGANIZATION_SETTINGS_OPEN } from "./domain/organization-gate";
+import { iniOrganizationOffers } from "./application/organization-offers";
+import type { ParsedIni } from "./domain/ini";
 import "./options.css";
 import {
   createProviderDiagnosticsSection,
@@ -448,8 +448,7 @@ const organizationSection = createOrganizationSettingsSection({
     });
   },
 });
-if (ORGANIZATION_SETTINGS_OPEN)
-  shell.panelOf("organization").append(organizationSection.element);
+shell.panelOf("organization").append(organizationSection.element);
 
 const panelHost = document.createElement("div");
 providerList.element.append(panelHost);
@@ -1472,11 +1471,13 @@ const panel = createProviderStatusPanel({
 panelHost.append(panel.element);
 
 let latestSettings: ProviderIntegrationSettings | null = null;
+let savedManualConfiguration: ParsedIni | null = null;
 function adoptSettings(settings: ProviderIntegrationSettings): void {
   latestSettings = settings;
   providerList.setSettings(settings);
   hostAccess.setSettings(settings);
   void iniLinks.refresh();
+  renderOrganization();
 }
 
 const applyLocale = (): void => {
@@ -1753,6 +1754,7 @@ const loadActiveConfiguration = async (): Promise<void> => {
     setIniEditorText(stored ?? result.active?.rawIni ?? "");
     const parsed = manualConfigurationOf(iniEditor.value);
     const applied = appliedManualTextOf(stored);
+    adoptSavedManualIni(stored);
     providerList.setManualConfiguration(parsed, applied);
     if (applied !== null) await linkManualProviders(parsed);
     await pullManualSettings(stored);
@@ -1801,6 +1803,7 @@ const showConfigFileFill = (outcome: ConfigFileFillOutcome): void => {
 const refreshProvidersFromManualConfiguration = async (
   rawIni: string,
 ): Promise<void> => {
+  adoptSavedManualIni(rawIni);
   const parsed = manualConfigurationOf(rawIni);
   providerList.setManualConfiguration(parsed, appliedManualTextOf(rawIni));
   await refreshManualProviders(parsed, appliedManualTextOf(rawIni) !== null);
@@ -1875,6 +1878,7 @@ observeSyncChanges(syncStack.ledger, () => {
       const parsed = manualConfigurationOf(rawIni);
       providerList.setManualConfiguration(parsed, appliedManualTextOf(rawIni));
     }
+    adoptSavedManualIni(rawIni);
     await pullManualSettings(rawIni);
     void iniLinks.refresh();
     await panel.refreshAuth();
@@ -1951,7 +1955,7 @@ const pullManualSettings = async (rawIni: string | null): Promise<void> => {
   const outcome = await pullSettingsIni(
     {
       store: uiSettings,
-      marks: () => organizationMarks(organizationRecord, Date.now()),
+      marks: () => organizationMarks(organizationRecord),
     },
     rawIni,
   );
@@ -1960,26 +1964,27 @@ const pullManualSettings = async (rawIni: string | null): Promise<void> => {
 };
 let organizationScriptSha256: string | null = null;
 let installedScriptSha256: string | null = null;
-let organizationTimer: ReturnType<typeof setTimeout> | null = null;
 let organizationTurn = 0;
 const renderOrganization = (): void => {
-  const now = Date.now();
   organizationSection.show({
     record: organizationRecord,
-    now,
+    iniOffers: iniOrganizationOffers(savedManualConfiguration, latestSettings),
     installedScriptSha256,
     scriptSha256: organizationScriptSha256,
   });
-  const marks = organizationMarks(organizationRecord, now);
+  const marks = organizationMarks(organizationRecord);
   appearance.setAdministered(marks);
   session.setAdministered(marks);
   consoleSettings.setAdministered(marks);
   tags.setAdministered(marks);
   providerList.setAdministered(marks);
-  if (organizationTimer !== null) clearTimeout(organizationTimer);
-  organizationTimer = null;
-  const delay = organizationExpiryDelay(organizationRecord, now);
-  if (delay !== null) organizationTimer = setTimeout(renderOrganization, delay);
+};
+const adoptSavedManualIni = (rawIni: string | null): void => {
+  savedManualConfiguration =
+    appliedManualTextOf(rawIni) === null
+      ? null
+      : manualConfigurationOf(rawIni ?? "");
+  renderOrganization();
 };
 const adoptOrganizationRecord = async (
   record: OrganizationRecord,
@@ -2002,10 +2007,9 @@ const loadOrganizationRecord = async (): Promise<void> => {
   const record = await organizationRepository.read();
   if (turn === organizationTurn) await adoptOrganizationRecord(record);
 };
-if (ORGANIZATION_SETTINGS_OPEN)
-  watchOrganizationRecord((record) => {
-    void adoptOrganizationRecord(record);
-  });
+watchOrganizationRecord((record) => {
+  void adoptOrganizationRecord(record);
+});
 
 void (async () => {
   const { settings } = await uiSettings.read();
@@ -2015,7 +2019,7 @@ void (async () => {
   await Promise.allSettled([
     loadActiveConfiguration(),
     loadInstalledScript(),
-    ...(ORGANIZATION_SETTINGS_OPEN ? [loadOrganizationRecord()] : []),
+    loadOrganizationRecord(),
     diagnostics.refresh(),
     stateReport.refresh(),
     refreshEffective(),

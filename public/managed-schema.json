@@ -1,4 +1,21 @@
 {
   "type": "object",
-  "properties": {}
+  "properties": {
+    "organizationDocument": {
+      "type": "string",
+      "title": "Organization settings",
+      "description": "The organization document as JSON text."
+    },
+    "organizationLocation": {
+      "type": "object",
+      "title": "Organization settings location",
+      "description": "Where the organization document is read: the IAM Identity Center start URL and region, the account that owns the bucket, and the permission set names or patterns.",
+      "properties": {
+        "sso_start_url": { "type": "string" },
+        "sso_region": { "type": "string" },
+        "sso_account_id": { "type": "string" },
+        "sso_role_name": { "type": "string" }
+      }
+    }
+  }
 }

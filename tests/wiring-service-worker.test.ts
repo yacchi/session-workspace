@@ -17,14 +17,7 @@ import {
   defaultProviderIntegrationSettings,
   type ProviderIntegrationSettings,
 } from "../src/domain/provider-integration";
-import { ORGANIZATION_SETTINGS_OPEN } from "../src/domain/organization-gate";
-import {
-  EMPTY_ORGANIZATION_RECORD,
-  ORGANIZATION_STORAGE_KEY,
-  organizationActive,
-  validateOrganizationRecord,
-  type OrganizationRecord,
-} from "../src/domain/organization-record";
+import type { OrganizationCoordinatorPorts } from "../src/application/organization-coordinator";
 import { MANAGED_ORGANIZATION_DOCUMENT_KEY } from "../src/infrastructure/organization-repository";
 import {
   DEFAULT_TAG_RULES_MARK_KEY,
@@ -173,6 +166,11 @@ const purges: Array<{
 }> = [];
 const runtimes: ProviderRuntimeController[] = [];
 const organizationCoordinators: unknown[] = [];
+const organizationPorts: unknown[] = [];
+const organizationCalls: Array<{ method: string; arg?: unknown }> = [];
+const signedInListeners: Array<(providerId: string) => void> = [];
+const settingsListeners: Array<() => void> = [];
+const startupOrder: string[] = [];
 const initializations: Promise<unknown>[] = [];
 
 vi.mock(
@@ -198,8 +196,22 @@ vi.mock(
         >
       ) {
         const pending = super.initialize(...args);
+        void pending.then(
+          () => {
+            startupOrder.push("initialized");
+          },
+          () => undefined,
+        );
         initializations.push(pending);
         return pending;
+      }
+      onSignedIn(listener: (providerId: string) => void): void {
+        signedInListeners.push(listener);
+        super.onSignedIn(listener);
+      }
+      onSettingsChanged(listener: () => void): void {
+        settingsListeners.push(listener);
+        super.onSettingsChanged(listener);
       }
     }
     return { ...original, ProviderRuntimeController: RecordingProviderRuntime };
@@ -219,6 +231,24 @@ vi.mock(
       ) {
         super(...args);
         organizationCoordinators.push(this);
+        organizationPorts.push(args[0]);
+      }
+      start(): Promise<void> {
+        organizationCalls.push({ method: "start" });
+        startupOrder.push("start");
+        return super.start();
+      }
+      refresh(): Promise<void> {
+        organizationCalls.push({ method: "refresh" });
+        return super.refresh();
+      }
+      reassert(): Promise<void> {
+        organizationCalls.push({ method: "reassert" });
+        return super.reassert();
+      }
+      signedIn(providerId: string): Promise<void> {
+        organizationCalls.push({ method: "signedIn", arg: providerId });
+        return super.signedIn(providerId);
       }
     }
     return {
@@ -343,6 +373,11 @@ const resetRecorders = (): void => {
   purges.length = 0;
   runtimes.length = 0;
   organizationCoordinators.length = 0;
+  organizationPorts.length = 0;
+  organizationCalls.length = 0;
+  signedInListeners.length = 0;
+  settingsListeners.length = 0;
+  startupOrder.length = 0;
   initializations.length = 0;
 };
 
@@ -963,116 +998,129 @@ describe("what the service worker is wired to", () => {
   }, 30_000);
 });
 
-describe.runIf(!ORGANIZATION_SETTINGS_OPEN)(
-  "the closed organization gate in the service worker",
-  () => {
-    const applied: OrganizationRecord = {
-      ...EMPTY_ORGANIZATION_RECORD,
-      setup: {
-        providerId: "identity-center-1",
-        approved: true,
-        location: {
-          startUrl: "https://example.awsapps.com/start",
-          region: "us-east-1",
-          accountId: "111122223333",
-          roleName: "ConfigReader",
-        },
-      },
-      source: "setup",
-      status: "applied",
-      checkedAt: Date.now() - 1_000,
-      certificateExpiresAt: Date.now() + 86_400_000,
-      document: {
-        version: 1,
-        settings: { theme: { strength: "fixed", value: "dark" } },
-      },
-    };
+describe("the organization coordinator in the service worker", () => {
+  const bootWorker = async (): Promise<void> => {
+    freshWorker();
+    handlers["storage.onChanged"] = [];
+    handlers["runtime.onMessage"] = [];
+    const managedGet = vi.fn(async () => ({}));
+    Object.assign(chrome.storage, { managed: { get: managedGet } });
+    stores.local["settings.ui"] = { ...DEFAULT_UI_SETTINGS };
+    await import("../src/background/service-worker");
+    await Promise.allSettled(initializations);
+    await new Promise((done) => setTimeout(done, 50));
+  };
 
-    const bootWorker = async () => {
-      freshWorker();
-      handlers["storage.onChanged"] = [];
-      handlers["runtime.onMessage"] = [];
-      const managedGet = vi.fn(async () => ({
-        [MANAGED_ORGANIZATION_DOCUMENT_KEY]: JSON.stringify({
-          version: 1,
-          settings: { theme: { strength: "fixed", value: "dark" } },
-        }),
-      }));
-      Object.assign(chrome.storage, { managed: { get: managedGet } });
-      stores.local[ORGANIZATION_STORAGE_KEY] = applied;
-      stores.local["settings.ui"] = { ...DEFAULT_UI_SETTINGS };
-      const seededUi = { ...DEFAULT_UI_SETTINGS };
-      await import("../src/background/service-worker");
-      await Promise.allSettled(initializations);
-      await new Promise((done) => setTimeout(done, 50));
-      return { managedGet, seededUi };
-    };
+  it("builds one coordinator and hands it to the message router", async () => {
+    await bootWorker();
 
-    it("builds no coordinator and reads no organization source", async () => {
-      expect(validateOrganizationRecord(applied)).toBe(true);
-      expect(organizationActive(applied, Date.now())).toBe(true);
+    expect(organizationCoordinators).toHaveLength(1);
+    const routerArgs = constructed.router as unknown[];
+    expect((routerArgs[2] as { organization?: unknown }).organization).toBe(
+      organizationCoordinators[0],
+    );
+  }, 30_000);
 
-      const { managedGet, seededUi } = await bootWorker();
+  it("starts the coordinator once, after the provider runtime initialized", async () => {
+    await bootWorker();
 
-      expect(initializations).toHaveLength(1);
-      expect(organizationCoordinators).toHaveLength(0);
-      expect(managedGet).not.toHaveBeenCalled();
-      expect((constructed.router as unknown[])[2]).toHaveProperty(
-        "organization",
-        undefined,
+    expect(startupOrder).toEqual(["initialized", "start"]);
+    expect(
+      organizationCalls.filter((call) => call.method === "start"),
+    ).toHaveLength(1);
+  }, 30_000);
+
+  it("routes assignedRoles to the provider runtime", async () => {
+    await bootWorker();
+    const spy = vi
+      .spyOn(runtimes[0]!, "listAssignedRoles")
+      .mockResolvedValue(["ConfigReader"]);
+
+    const roles = await (
+      organizationPorts[0] as OrganizationCoordinatorPorts
+    ).assignedRoles("identity-center-1", "111122223333");
+
+    expect(roles).toEqual(["ConfigReader"]);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledWith("identity-center-1", "111122223333");
+  }, 30_000);
+
+  it("tells the coordinator about a sign-in", async () => {
+    await bootWorker();
+
+    for (const listener of signedInListeners) listener("identity-center-1");
+    await new Promise((done) => setTimeout(done, 0));
+
+    expect(organizationCalls).toContainEqual({
+      method: "signedIn",
+      arg: "identity-center-1",
+    });
+  }, 30_000);
+
+  it("reasserts on provider settings changes and on settings.ui changes", async () => {
+    await bootWorker();
+    organizationCalls.length = 0;
+
+    for (const listener of settingsListeners) listener();
+    expect(organizationCalls).toContainEqual({ method: "reassert" });
+
+    organizationCalls.length = 0;
+    fire(
+      { ...DEFAULT_UI_SETTINGS },
+      { ...DEFAULT_UI_SETTINGS, theme: "light" },
+    );
+    expect(organizationCalls).toContainEqual({ method: "reassert" });
+  }, 30_000);
+
+  it("refreshes when the browser policy document changes", async () => {
+    await bootWorker();
+    organizationCalls.length = 0;
+
+    for (const handler of handlers["storage.onChanged"] ?? [])
+      handler(
+        { [MANAGED_ORGANIZATION_DOCUMENT_KEY]: { newValue: "{}" } },
+        "managed",
       );
-      expect(stores.local["settings.ui"]).toEqual(seededUi);
-      expect(stores.local[ORGANIZATION_STORAGE_KEY]).toEqual(applied);
-    }, 30_000);
+    expect(organizationCalls).toContainEqual({ method: "refresh" });
 
-    it("answers an organization request from the options page with UNSUPPORTED_SENDER", async () => {
-      await bootWorker();
-      const sendResponse = vi.fn();
+    organizationCalls.length = 0;
+    for (const handler of handlers["storage.onChanged"] ?? [])
+      handler(
+        { [MANAGED_ORGANIZATION_DOCUMENT_KEY]: { newValue: "{}" } },
+        "local",
+      );
+    expect(organizationCalls).not.toContainEqual({ method: "refresh" });
+  }, 30_000);
 
-      for (const handler of handlers["runtime.onMessage"] ?? [])
-        handler(
-          {
-            protocolVersion: 1,
-            requestId: "refresh-1",
-            type: "ORGANIZATION_REFRESH",
-            payload: {},
-          },
-          {
-            id: "test-extension",
-            url: "chrome-extension://test-extension/options.html",
-          },
-          sendResponse,
-        );
-      await new Promise((done) => setTimeout(done, 50));
+  it("answers an organization request from the options page", async () => {
+    await bootWorker();
+    const sendResponse = vi.fn();
 
-      expect(sendResponse).toHaveBeenCalledWith({
+    for (const handler of handlers["runtime.onMessage"] ?? [])
+      handler(
+        {
+          protocolVersion: 1,
+          requestId: "refresh-1",
+          type: "ORGANIZATION_REFRESH",
+          payload: {},
+        },
+        {
+          id: "test-extension",
+          url: "chrome-extension://test-extension/options.html",
+        },
+        sendResponse,
+      );
+    await new Promise((done) => setTimeout(done, 50));
+
+    expect(sendResponse).toHaveBeenCalledWith(
+      expect.objectContaining({
         protocolVersion: 1,
         requestId: "refresh-1",
-        ok: false,
-        code: "UNSUPPORTED_SENDER",
-      });
-      expect(sendResponse).not.toHaveBeenCalledWith(
-        expect.objectContaining({ ok: true }),
-      );
-    }, 30_000);
-
-    it("reacts to no managed or settings.ui change", async () => {
-      const { managedGet } = await bootWorker();
-
-      for (const handler of handlers["storage.onChanged"] ?? [])
-        handler(
-          { [MANAGED_ORGANIZATION_DOCUMENT_KEY]: { newValue: "{}" } },
-          "managed",
-        );
-      fire(
-        { ...DEFAULT_UI_SETTINGS },
-        { ...DEFAULT_UI_SETTINGS, theme: "light" },
-      );
-      await new Promise((done) => setTimeout(done, 50));
-
-      expect(organizationCoordinators).toHaveLength(0);
-      expect(managedGet).not.toHaveBeenCalled();
-      expect(stores.local[ORGANIZATION_STORAGE_KEY]).toEqual(applied);
-    }, 30_000);
-  },
-);
+        ok: true,
+      }),
+    );
+    expect(sendResponse).not.toHaveBeenCalledWith(
+      expect.objectContaining({ code: "UNSUPPORTED_SENDER" }),
+    );
+  }, 30_000);
+});

@@ -12,18 +12,23 @@ export const organizationCopyFr: OrganizationCopy = {
   fromSetup: (accountId: string, startUrl: string) =>
     `Lit depuis le compte ${accountId} après votre connexion à ${startUrl}`,
   fromPolicy: "Depuis la politique de votre navigateur",
+  policyOffer:
+    "La politique de votre navigateur indique où se trouvent les paramètres de votre organisation.",
+  iniOffer: (sessionName: string) =>
+    `La section [sso-session ${sessionName}] du fichier de configuration indique où se trouvent les paramètres de votre organisation.`,
+  permissionSets: (patterns: string) =>
+    `Ensemble d'autorisations : ${patterns}`,
+  setUp: "Configurer",
+  connectFirst: (sessionName: string) =>
+    `Connectez d'abord le Provider ${sessionName}, puis configurez votre organisation.`,
   status: {
     "waiting-for-sign-in":
       "Connectez-vous au Provider pour lire les paramètres de votre organisation.",
     "not-assigned":
       "Le compte des paramètres ne vous est pas attribué, donc ses paramètres ne sont pas lus.",
+    "permission-set-ambiguous":
+      "Plusieurs de vos ensembles d'autorisations correspondent dans le compte des paramètres, donc ses paramètres ne sont pas lus.",
     unreadable: "Impossible de lire les paramètres de votre organisation.",
-    "no-certificate":
-      "Votre organisation n'a pas de certificat, donc ses paramètres ne sont pas appliqués. Le Provider reste en place.",
-    "certificate-invalid":
-      "Le certificat de votre organisation n'est pas valide, donc ses paramètres ne sont pas appliqués.",
-    "certificate-expired":
-      "Le certificat de votre organisation a expiré, donc ses paramètres ne sont plus appliqués.",
     "no-document": "Votre organisation n'a publié aucun paramètre.",
     "document-invalid":
       "Les paramètres de votre organisation ne sont pas dans un format valide. Rien n'a été appliqué.",
@@ -33,8 +38,6 @@ export const organizationCopyFr: OrganizationCopy = {
       "Les paramètres de votre organisation attendent votre validation.",
     applied: "Appliqués.",
   },
-  validUntil: (date: string) => `Certificat valide jusqu'au ${date}`,
-  expiredOn: (date: string) => `Certificat expiré le ${date}`,
   checkedAt: (time: string) => `Dernière vérification ${time}`,
   refresh: "Vérifier à nouveau",
   forget: "Cesser d'utiliser",
@@ -65,7 +68,7 @@ export const organizationCopyFr: OrganizationCopy = {
     startUrl: "URL de démarrage",
     region: "Région",
     account: "Compte des paramètres",
-    role: "Lu en tant que",
+    role: "Ensemble d'autorisations",
     bucket: "Compartiment",
     existing:
       "Un Provider pour cette URL de démarrage existe déjà et sera utilisé.",
