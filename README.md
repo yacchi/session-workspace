@@ -1,62 +1,20 @@
 # Session Workspace for AWS
 
-Chrome extension that fetches AWS role-profile configuration from S3 or a local service and lets you switch roles in the AWS Console. It works with the AWS Console's multi-session support, and does nothing useful without it. Paste an AWS shared config file (`~/.aws/config`) or an AESR configuration as is.
+English | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
-While the browser is in use, the extension keeps its background service worker running so the popup opens quickly. When the browser is idle or the screen is locked, it lets the worker stop.
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/yacchi/session-workspace/badge)](https://scorecard.dev/viewer/?uri=github.com/yacchi/session-workspace)
 
-## Install
+This repository exists so that you can read the code and audit it. How to set up and use the extension is in [the user guide](https://yacchi.github.io/session-workspace/), in nine languages.
 
-- From the [Chrome Web Store](https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf).
-- From source: `pnpm install`, `pnpm build`, then load `dist/` with **Load unpacked** on `chrome://extensions` (Developer mode on).
+## What it is
 
-How to set it up and use it, in nine languages: [the user guide](https://yacchi.github.io/session-workspace/).
+A Chrome extension that fetches AWS role-profile configuration from S3 or a local service and lets you switch roles in the AWS Console. It works with the AWS Console's multi-session support, and does nothing useful without it. Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf), or [build it from source](#build-from-source).
 
-## How it uses your AWS sign-in
-
-The configuration comes from providers: S3 with IAM Identity Center (the portal session by default, or OIDC with the authorization code flow and PKCE), a native local service on `127.0.0.1`, and the AWS projects (Builder ID) this browser is signed in to.
-
-With the OIDC method, requests to AWS service APIs (S3, STS, IAM Identity Center) use only credentials from the extension's own sign-in. With the portal session method, the extension calls the AWS access portal with the browser's access portal session. It does not read cookies or tokens, and keeps no credentials. Switching roles in the Console, reading the Console's session list, signing out of a Console session and the quiet Console sign-in run on the browser's AWS Console cookies. With the portal session method, a profile that is the Identity Center permission set itself opens in a new tab through the access portal's Console shortcut, and the extension obtains no credentials for it. Resuming or renewing such a session opens the shortcut in a background tab that closes itself. A role one hop from the permission set is still issued. A Builder ID project's root profile opens in a new tab through https://signin.aws.amazon.com/v1/authenticate. A project's root profile is a profile the AWS projects provider generated (its `sws_source` is `projects`), or a profile whose account and role come from the `login_session` line that `aws login` writes. It is no longer a base that other profiles name as `source_profile`. A profile you write by hand reaches a generated root by naming it in `source_profile`. On each press the extension reads https://signin.aws.amazon.com/sessions/v1/connected-accounts with the browser's AWS sign-in cookies to find the role ARN and the IAM Identity Center instance the entry needs, and stores neither. Resuming or renewing a session opened this way opens the entry in a background tab that closes itself. When that list cannot be read, for example because you are not signed in to AWS, the press is refused.
-
-Organization settings are read from `organization.json` in the bucket `session-workspace-<account>-<region>-an`. Where to read it is four values: the IAM Identity Center start URL and region, the account, and permission set names or patterns. They come from a setup code you paste on the settings page (for example `v=1&sso_start_url=https%3A%2F%2Fexample.awsapps.com%2Fstart&sso_region=us-east-1&sso_account_id=111122223333&sso_role_name=ConfigReader`), from the browser policy key `organizationLocation`, or from an `[sso-session]` section of the manual configuration that has `sws_s3_account_id` and `sws_s3_role_name` and no `sws_s3_url`. Nothing is read until you approve setting them up. After you sign in, the extension reads only `organization.json`, with the credentials of the one permission set in that account that the patterns choose, and only from the bucket that account owns (the expected bucket owner is sent). If none of your permission sets in that account matches, or more than one matches, nothing is read. You review the settings once, and nothing applies until you press **Apply**. The browser policy key `organizationDocument` carries the whole document as JSON text instead, and applies without a review.
-
-## Configuring with an AI agent
-
-The settings page can hand the configuration to an AI. There are two ways:
-
-- **Copy message** copies one message with the types, the current script and the shape of the input. Paste it into a chat such as claude.ai. Nothing comes back to the extension; you copy the AI's answer yourself.
-- **Ask an AI agent** copies a request for a coding agent such as Claude Code. The request holds a small bridge program, which the agent saves as `arw-bridge.mjs` and runs with Node.js on your machine. The settings page then answers the agent's commands through that bridge: read the current configuration, inspect the input, check and preview a draft, send a change, and fetch the providers again. There is no separate command for proposing: a change the AI sends is shown on the settings page and changes nothing until you adopt it, unless **Let the AI adopt** is on (see below). If the settings page is reloaded during a session, press **Resume listening** to continue with the same request.
-
-### What is sent
-
-The switch **Include the actual input values** decides what reaches the AI. For the agent, the switch is read each time the page answers a command, so turning it off keeps values out of every later answer.
-
-- Off: the kinds and counts of the sources, the shape and counts of the manual configuration and of the effective configuration, the names of well-known keys (AWS configuration keys and this extension's own keys), the current script as written, and the extension's settings in full except the tag rules. The tag rules are sent only as counts: how many rules there are, how many list always and how many only when searching, how many have a color and how many have a sort weight. Other keys are sent only as a count, without their names. Profile names and values are not sent. Tag names written in the script, for example in `arw.tag(...)`, are sent with the script.
-- On: the actual values as well, including account IDs, role names, start URLs, profile names and the text of the manual configuration.
-
-A change to the tag rules replaces every rule, so an AI that has only the counts is told to ask you for the current rules before it changes them.
-
-Everything that is sent, a pasted message or an answer to the agent, reaches the AI's service.
-
-### Let the AI adopt
-
-**Let the AI adopt** is off by default. It applies to the current connection only: it turns off again when the connection ends or is lost, or when the settings page is reloaded, and it is never saved. While it is on, the AI can adopt its own proposals for:
-
-- the manual configuration,
-- the settings,
-- the script,
-- an existing provider's name, whether it is enabled, and the identity it fetches with.
-
-The AI never adopts adding a provider, deleting a provider or changing where a provider reads from (its kind, sources, S3 location, IAM Identity Center deployment or endpoint), nor a provider that needs a host permission you have not granted. Those stay pending on the settings page until you adopt them yourself. How settings are synced, Connect and sign-in, and multi-session are out of this feature's reach.
-
-### The local bridge
-
-- The bridge listens on 127.0.0.1 only and refuses every request whose Host header is not `127.0.0.1:<port>`.
-- The request carries a secret, and the saved `arw-bridge.mjs` keeps it. This is by design: the agent needs the secret to talk to the page. The bridge does not check which program uses it; whatever holds the secret is treated as the agent. Treat the copied request and that file like a password.
-- The page sends the secret only after the bridge proves it holds a second secret from the same request. Another program that merely listens on the port never receives the secret.
+Profiles come from providers: S3 with IAM Identity Center, a local service on `127.0.0.1`, and the AWS projects (Builder ID) this browser is signed in to. An optional organization document is read from one S3 bucket after you approve it.
 
 ## Network access and permissions
 
-This extension talks only to AWS hosts and to `127.0.0.1` on your machine. It sends nothing to the author's servers, to analytics, or to advertising. The CSP `connect-src` of the extension pages limits connections to:
+This extension talks only to AWS hosts and to `127.0.0.1` on your machine. It has no server of its own and sends nothing to the author, to analytics, or to advertising. The CSP `connect-src` of the extension pages limits connections to:
 
 `'self'` `https://*.amazonaws.com` `https://console.aws.amazon.com` `https://*.console.aws.amazon.com` `https://signin.aws.amazon.com` `https://*.signin.aws.amazon.com` `https://*.app.aws` `http://127.0.0.1:*`
 
@@ -90,8 +48,6 @@ When a provider is deleted, or its S3 location, region, Start URL or connection 
 
 If a Chrome permission dialog shows a bucket host you do not recognize, decline it.
 
-Host permissions do not stop a hijacked extension from sending data out. Extension pages can fetch any `*.amazonaws.com` host that answers CORS within the CSP `connect-src`, and opening a tab is outside the CSP. Their value is that you can see what is granted and narrow it.
-
 ### API permissions
 
 | Permission                            | Used for                                                                                                 |
@@ -105,34 +61,52 @@ Host permissions do not stop a hijacked extension from sending data out. Extensi
 | `offscreen`                           | Running scripts in the sandbox                                                                           |
 | `declarativeNetRequestWithHostAccess` | Redirecting the OIDC sign-in return address (`127.0.0.1`) to an extension page                           |
 
+## What it keeps, what it does not do, and what it cannot protect against
+
+- **No long-lived secret and no role credentials are kept.** The portal session method holds no token at all. The OIDC method keeps at most an access token that lasts about an hour, in session memory only, never on disk.
+- **It does not read cookies or tokens.** Switching roles, reading the Console's session list and signing in run on the browser's own AWS cookies; the browser attaches them, and the extension never reads them.
+- **No remote code.** Every script it runs is bundled, written by you, proposed by an AI agent you run and adopted by you, or offered by your organization and run only after you adopt it. Scripts run in a sandbox page whose `connect-src` is `'none'`.
+- **No telemetry.** Nothing goes to the author, to analytics or to advertising.
+- **Settings stay on the device** (`chrome.storage.local`) unless you turn on sync. Sign-in state, sessions, diagnostics and the organization record are never synced.
+- **AI features send only what you choose.** **Copy message** puts text on your clipboard for you to paste. **Ask an AI agent** runs a bridge on `127.0.0.1` that accepts only the matching `Host` header and a secret that the page sends only after the bridge proves it holds a second one. What reaches the AI is decided by **Include the actual input values**: off sends only kinds and counts, on adds the actual values. **Let the AI adopt** is off by default and ends with the connection; it never adds or deletes a provider and never changes where one reads from.
+
+What it cannot protect against:
+
+- A hijacked running browser or extension, or malware running as your user, can act within the browser session and use the sessions this extension manages.
+- Host permissions do not stop a hijacked extension from sending data out. Extension pages can fetch any `*.amazonaws.com` host that answers CORS within the CSP `connect-src`, and opening a tab is outside the CSP. Their value is that you can see what is granted and narrow it.
+- Turning **Include the actual input values** off limits what is sent to an AI, but it does not stop an AI that deliberately encodes values in what it gets back, for example a script written to turn values into profile counts.
+
 ## Privacy
 
 This section is the privacy policy of Session Workspace for AWS.
 
-The extension has no server of its own. It collects nothing for the author and sends nothing to analytics or advertising. It has no remote code: every script it runs is bundled with it, written by you on the settings page, or proposed by an AI agent you run and adopted there (see [Let the AI adopt](#let-the-ai-adopt)), or offered by your organization and run only after you adopt it in the script editor. Scripts run in a sandbox page that cannot connect anywhere.
+The extension has no server of its own. It collects nothing for the author and sends nothing to analytics or advertising. It has no remote code (see above).
 
-What it handles, all to provide the features described above:
-
-- **AWS sign-in state.** It uses the browser's AWS Console and access portal sessions to switch roles, list sessions and sign in. It does not read cookies. With the OIDC method it keeps an access token that lasts about an hour, in session memory only. It keeps no role credentials and no long-lived secret.
-- **AWS Console pages and tabs.** The content scripts read the account, role and session list shown on AWS Console and sign-in pages. The `tabs` permission is used to find AWS Console tabs and open sessions in them.
-- **Your configuration.** Profiles, providers, the script, tags and settings are stored by Chrome on this device (`chrome.storage.local`). If you turn on syncing on the settings page, the manual configuration, the script, the provider settings and the UI settings are stored in Chrome sync, which belongs to your Google account. Sign-in state, sessions and diagnostics are never synced.
-- **Organization settings.** The organization record stays on this device (`chrome.storage.local`) and is never synced.
+- **AWS sign-in state.** It uses the browser's AWS Console and access portal sessions to switch roles, list sessions and sign in. It does not read cookies.
+- **AWS Console pages and tabs.** The content scripts read the account, role and session list shown on AWS Console and sign-in pages. The `tabs` permission is used to find Console tabs and open sessions in them.
+- **Your configuration.** Profiles, providers, the script, tags and settings are stored by Chrome on this device. If you turn on syncing on the settings page, the manual configuration, the script, the provider settings and the UI settings are stored in Chrome sync, which belongs to your Google account.
+- **Organization settings.** Read from `organization.json` in one S3 bucket only after you approve where to read it, with the credentials of one permission set, and kept on this device.
 - **Where data is sent.** Only to AWS (the hosts listed under [Network access and permissions](#network-access-and-permissions)), to the S3 bucket or local service you configure, and to `127.0.0.1` on your machine.
-- **AI features.** Data reaches an AI service only when you use **Copy message** and paste it yourself, or run **Ask an AI agent** with an agent you choose. What is included is described under [What is sent](#what-is-sent).
+- **AI features.** Data reaches an AI service only when you paste a copied message yourself, or run **Ask an AI agent** with an agent you choose.
 
 The use and transfer of information received from Chrome APIs adheres to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/), including the Limited Use requirements. No data is sold, used for advertising or creditworthiness, or read by people.
 
 To delete the data, uninstall the extension. Data you chose to sync can also be removed by clearing Chrome sync data in your Google account.
 
-Questions about privacy go to [GitHub Issues](https://github.com/yacchi/session-workspace/issues). Report security problems through [private vulnerability reporting](https://github.com/yacchi/session-workspace/security/advisories/new).
+## Security
 
-## What this extension cannot protect against
+What is done, as facts you can check:
 
-Neither connection method stores a long-lived secret, and neither keeps role credentials. The portal session method holds no token at all. The OIDC method keeps at most an access token that lasts about an hour, in session memory only, never on disk.
+- **CodeQL** (extended query suite) scans every push to `main`. The findings are in the repository's code scanning alerts.
+- **Dependabot** alerts and security updates are on, and Dependabot updates the GitHub Actions.
+- **Zero runtime dependencies.** `package.json` has only development dependencies; the extension bundles its own code.
+- **Secret scanning** with push protection is on.
+- **Reproducible builds.** Building the same commit gives the same files. Each version in the Chrome Web Store has a tag `v<version>` and a GitHub release with the zip, SHA-256 lists and a build provenance attestation. See [Verifying a release](#verifying-a-release).
+- **OpenSSF Scorecard** runs weekly and on every push to `main`; the badge at the top links to the result.
+- **Minimal permissions.** The workflows request only the permissions they need, GitHub Actions are pinned to commit SHAs in `.github/workflows/actions.lock`, and the extension's own permissions are listed above.
+- **No server of its own, no long-term secrets.** The extension has no backend, and the release workflow uses no stored secrets (it signs in with GitHub's short-lived token).
 
-A hijacked running browser or extension, or malware running as your user, can still act within the browser session: anything able to act as you in the browser can use the sessions this extension manages. This extension cannot protect against that.
-
-Turning **Include the actual input values** off limits what is sent to an AI, but it does not stop an AI that deliberately encodes values in what it gets back, for example a script written to turn values into profile counts.
+Report vulnerabilities privately through [GitHub private vulnerability reporting](https://github.com/yacchi/session-workspace/security/advisories/new), not in issues. See [SECURITY.md](./SECURITY.md).
 
 ## Verifying a release
 
@@ -142,6 +116,7 @@ Each version published to the Chrome Web Store has a tag `v<version>` in this re
 - `SHA256SUMS`: the hash of the zip.
 - `FILES.sha256`: the hash of every file in the zip, one `<sha256>  <path>` line per file, sorted, with paths relative to the extension root.
 - `FILES.normalized.sha256`: for JSON and PNG files, the hash of their content independent of how they are encoded (see below).
+- `coverage-summary.txt`: the test coverage summary of that build.
 
 A release proves where a build came from: this repository, this tag, built by this workflow. It does not prove the code is safe; read it for that.
 
@@ -180,13 +155,23 @@ node scripts/verify-installed.mjs <extension-dir> FILES.sha256
 
 The script hashes every file in `<extension-dir>` except `_metadata/`, which Chrome adds, and reports `MISMATCH`, `MISSING` and `EXTRA` files. It exits with 0 only when there are none. The Chrome Web Store re-encodes some files when it publishes them: JSON files are reformatted, PNG files are recompressed, and `manifest.json` gains the `key` and `update_url` entries. The script accepts these as `EQUIVALENT` when the content is the same, using `FILES.normalized.sha256` next to `FILES.sha256`, and does not accept any other change. Without that file, those files show as `MISMATCH`.
 
-## Development commands
+## Contributing
 
-- `pnpm test`
-- `pnpm lint`
-- `pnpm typecheck`
-- `pnpm build`
-- `pnpm check`
+- **Issues are welcome**: bug reports, questions and ideas, at [GitHub Issues](https://github.com/yacchi/session-workspace/issues).
+- **Pull requests are not accepted.** Only the maintainer and Dependabot can open them, which the repository setting enforces. This keeps code from outside out of an extension that handles AWS sign-in.
+- A fix prompted by an issue is written by the maintainer, and the reporter is credited with `Co-authored-by`.
+- Report vulnerabilities privately, not in issues (see [Security](#security)).
+
+See also [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## Build from source
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+Then load `dist/` with **Load unpacked** on `chrome://extensions` (Developer mode on). `pnpm check` runs formatting, lint, types, tests and the build; `pnpm test:coverage` prints a coverage summary.
 
 ## License
 

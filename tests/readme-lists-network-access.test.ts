@@ -28,8 +28,12 @@ const section = (file: string, heading: string): string => {
   return text.slice(start, end === -1 ? undefined : end);
 };
 
-describe("README.md", () => {
-  const text = section("README.md", "Network access and permissions");
+describe.each([
+  ["README.md", "Network access and permissions"],
+  ["README.ja.md", "通信先と権限"],
+  ["README.zh-CN.md", "网络访问与权限"],
+])("%s", (file, heading) => {
+  const text = section(file, heading);
 
   it.each([
     ...manifest.permissions,
