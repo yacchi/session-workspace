@@ -331,6 +331,7 @@ export const providersCopyPtBR: ProvidersCopy = {
   tagHasRule: "Tem regra",
   tagAddRuleFor: (tag: string) => `Adicionar uma regra para ${tag}`,
   optionsMenu: "Seções de configurações",
+  optionsVersion: (version: string) => `Versão ${version}`,
   optionsProposalMark: "Proposta pendente",
   sectionAppearance: "Geral",
   appearanceTitle: "Exibição",

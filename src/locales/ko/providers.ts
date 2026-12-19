@@ -329,6 +329,7 @@ export const providersCopyKo: ProvidersCopy = {
   tagHasRule: "규칙 있음",
   tagAddRuleFor: (tag: string) => `${tag} 규칙 추가`,
   optionsMenu: "설정 섹션",
+  optionsVersion: (version: string) => `버전 ${version}`,
   optionsProposalMark: "제안 대기 중",
   sectionAppearance: "일반",
   appearanceTitle: "화면",

@@ -330,6 +330,7 @@ export const providersCopyJa: ProvidersCopy = {
   tagHasRule: "規則あり",
   tagAddRuleFor: (tag: string) => `${tag} に規則を追加`,
   optionsMenu: "設定の項目",
+  optionsVersion: (version: string) => `バージョン ${version}`,
   optionsProposalMark: "提案があります",
   sectionAppearance: "一般",
   appearanceTitle: "表示設定",

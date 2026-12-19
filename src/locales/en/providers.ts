@@ -325,6 +325,7 @@ export const providersCopyEn = {
   tagHasRule: "Has a rule",
   tagAddRuleFor: (tag: string) => `Add a rule for ${tag}`,
   optionsMenu: "Settings sections",
+  optionsVersion: (version: string) => `Version ${version}`,
   optionsProposalMark: "Proposal pending",
   sectionAppearance: "General",
   appearanceTitle: "Display",

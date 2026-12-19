@@ -336,6 +336,7 @@ export const providersCopyFr: ProvidersCopy = {
   tagHasRule: "A une règle",
   tagAddRuleFor: (tag: string) => `Ajouter une règle pour ${tag}`,
   optionsMenu: "Sections des paramètres",
+  optionsVersion: (version: string) => `Version ${version}`,
   optionsProposalMark: "Proposition en attente",
   sectionAppearance: "Général",
   appearanceTitle: "Affichage",

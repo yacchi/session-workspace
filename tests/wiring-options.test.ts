@@ -76,6 +76,7 @@ const stub = (
     value: {
       runtime: {
         id: "test-extension",
+        getManifest: () => ({ version: "9.8.7" }),
         getURL: (path: string) => `chrome-extension://test/${path}`,
         sendMessage: async (
           message: Record<string, unknown>,

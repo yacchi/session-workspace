@@ -322,6 +322,7 @@ export const providersCopyZhCN: ProvidersCopy = {
   tagHasRule: "已有规则",
   tagAddRuleFor: (tag: string) => `为 ${tag} 添加规则`,
   optionsMenu: "设置项",
+  optionsVersion: (version: string) => `版本 ${version}`,
   optionsProposalMark: "有待处理的建议",
   sectionAppearance: "常规",
   appearanceTitle: "显示",

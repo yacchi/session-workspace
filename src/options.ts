@@ -129,6 +129,7 @@ import { StorageModeService } from "./application/storage-mode-service";
 import { createStorageModePanel } from "./application/storage-mode-panel";
 import { readScriptCacheStatus } from "./application/cached-source-script";
 import { ChromeStorageScriptCacheRepository } from "./infrastructure/script-cache-repository";
+import { releaseUrl } from "./application/release-link";
 import {
   createOptionsSectionShell,
   type OptionsSectionLabels,
@@ -264,6 +265,14 @@ const shell = createOptionsSectionShell({
   },
 });
 root.append(shell.element);
+const versionNote = document.createElement("p");
+versionNote.className = "options-version";
+const versionLink = document.createElement("a");
+versionLink.href = releaseUrl(chrome.runtime.getManifest().version);
+versionLink.target = "_blank";
+versionLink.rel = "noopener noreferrer";
+versionNote.append(versionLink);
+root.append(versionNote);
 if (__ARW_DEV_SURFACE__) {
   void (async () => {
     const { createDevSurface } = await import("./application/dev-surface");
@@ -1486,6 +1495,9 @@ const applyLocale = (): void => {
   document.title = text.optionsTitle;
   heading.textContent = text.optionsTitle;
   intro.textContent = text.optionsIntro;
+  versionLink.textContent = text.optionsVersion(
+    chrome.runtime.getManifest().version,
+  );
   manualTitle.textContent = text.sectionManual;
   manualLabel.textContent = text.manualFieldLabel;
   manualHelp.textContent = text.manualHelp;

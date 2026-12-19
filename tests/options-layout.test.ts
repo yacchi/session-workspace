@@ -274,12 +274,13 @@ describe("Options page layout", () => {
     expect(options).toContain('iniEditor.id = "ini"');
     expect(options).toContain('field("provider-script", scriptEditor)');
     expect(options).toContain("config-activate");
-    // Nothing is appended straight to <main> any more except the header and the
-    // menu/content body.
+    // Nothing is appended straight to <main> any more except the header, the
+    // menu/content body and the version line.
     const rootAppends = options.match(/root\.append\(([^)]*)\)/g) ?? [];
     expect(rootAppends).toEqual([
       "root.append(header)",
       "root.append(shell.element)",
+      "root.append(versionNote)",
     ]);
   });
 

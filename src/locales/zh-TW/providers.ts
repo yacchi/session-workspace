@@ -320,6 +320,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   tagHasRule: "已有規則",
   tagAddRuleFor: (tag: string) => `為 ${tag} 新增規則`,
   optionsMenu: "設定區段",
+  optionsVersion: (version: string) => `版本 ${version}`,
   optionsProposalMark: "提案待處理",
   sectionAppearance: "一般",
   appearanceTitle: "畫面顯示",

@@ -304,6 +304,14 @@ h3 {
   max-width: 42em;
   text-wrap: pretty;
 }
+.options-version {
+  color: var(--arw-text-muted);
+  font-size: 12px;
+  margin: 12px 0 0;
+}
+.options-version a {
+  color: inherit;
+}
 .options-intro {
   color: var(--arw-text-muted);
   margin: 0 0 16px;
