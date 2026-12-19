@@ -13,6 +13,8 @@ export const popupCopyPtBR: PopupCopy = {
   statusFetchFailed: "Falha ao buscar as configurações",
   statusProjectSignedOut: "Sem login nos projetos",
   statusUnreadable: "Status indisponível",
+  statusPortalOffer:
+    "Você pode adicionar o portal aberto na página de configurações",
   searchProfiles: "Pesquisar perfis utilizáveis",
   searchPlaceholder: "Perfil, função ou conta",
   profileOrderLabel: "Ordem",

@@ -170,6 +170,7 @@ export const providersCopyKo: ProvidersCopy = {
   portalTabNotice: (startUrl: string) =>
     `열려 있는 IAM Identity Center 포털(${startUrl})을 추가할 수 있습니다.`,
   portalTabAdd: "추가",
+  portalTabDismiss: "추가 안 함",
   portalTabDialogTitle: "포털 추가",
   portalTabDialogMessage: (startUrl: string) =>
     `구성 파일에 sso_start_url이 ${startUrl}인 [sso-session …] 섹션을 추가한 다음 Provider 추가로 넘어갑니다.`,

@@ -83,16 +83,3 @@ export const clearShownDeadEndBadge = async (
     return;
   }
 };
-
-export const reflectAllDeadEndBadges = async (
-  action: BadgeAction,
-  tabs: ReadonlyArray<{ id?: number; url?: string }>,
-): Promise<void> => {
-  await Promise.all(
-    tabs.map((tab) =>
-      typeof tab.id === "number"
-        ? reflectDeadEndBadge(action, tab.id, tab.url)
-        : Promise.resolve(),
-    ),
-  );
-};

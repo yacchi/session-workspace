@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createProviderListSection } from "../src/application/provider-list-section";
 import { providerCopy } from "../src/application/provider-ui";
+import { offeredPortalOf } from "../src/application/portal-offer";
 import { parseIni } from "../src/domain/ini";
+import {
+  ChromeStorageDismissedPortalRepository,
+  MAX_DISMISSED_PORTALS,
+} from "../src/infrastructure/dismissed-portal-repository";
 import {
   appendPortalSession,
   unknownPortalStartUrls,
@@ -86,15 +91,16 @@ describe("finding an IAM Identity Center portal open in a tab", () => {
         [`${PORTAL}/start/#/?tab=accounts`, `${PORTAL}/`],
         [],
         read(CONFIG),
+        [],
       ),
     ).toEqual([PORTAL]);
   });
 
   it("skips a start URL an sso-session or a provider already has", () => {
     expect(
-      unknownPortalStartUrls([`${OTHER_PORTAL}/start`], [], read(CONFIG)),
+      unknownPortalStartUrls([`${OTHER_PORTAL}/start`], [], read(CONFIG), []),
     ).toEqual([]);
-    expect(unknownPortalStartUrls([PORTAL], [PROVIDER], null)).toEqual([]);
+    expect(unknownPortalStartUrls([PORTAL], [PROVIDER], null, [])).toEqual([]);
   });
 
   it("does not offer an awsapps.com start URL or another page", () => {
@@ -107,8 +113,77 @@ describe("finding an IAM Identity Center portal open in a tab", () => {
         ],
         [],
         null,
+        [],
       ),
     ).toEqual([]);
+  });
+});
+
+describe("not adding the open portal", () => {
+  it("is remembered on this device, newest first and capped", async () => {
+    const stored: Record<string, unknown> = {};
+    const store = new ChromeStorageDismissedPortalRepository({
+      get: async (key) => ({ [key]: stored[key] }),
+      set: async (items) => {
+        Object.assign(stored, items);
+      },
+      remove: async () => undefined,
+    });
+    for (let i = 0; i < MAX_DISMISSED_PORTALS + 5; i++)
+      await store.add(
+        `https://ssoins-example${String(i).padStart(9, "0")}.portal.us-east-1.app.aws/start/#/`,
+      );
+    await store.add(`${PORTAL}/start`);
+    const dismissed = await store.read();
+    expect(dismissed).toHaveLength(MAX_DISMISSED_PORTALS);
+    expect(dismissed[0]).toBe(PORTAL);
+  });
+
+  it("stops offering it to the badge and the popup", async () => {
+    const reads = (dismissed: readonly string[]) => ({
+      providers: async () => [],
+      manualIni: async () => CONFIG,
+      dismissed: async () => dismissed,
+    });
+    expect(await offeredPortalOf(`${PORTAL}/start/#/`, reads([]))).toBe(PORTAL);
+    expect(await offeredPortalOf(`${PORTAL}/start/#/`, reads([PORTAL]))).toBe(
+      null,
+    );
+    expect(await offeredPortalOf(`${OTHER_PORTAL}/`, reads([]))).toBe(null);
+  });
+
+  it("hides the notice and remembers the portal from the options page", async () => {
+    const added: string[] = [];
+    const list = createProviderListSection({
+      locale: "en",
+      onSave: async (providers) => ({
+        ...defaultProviderIntegrationSettings(),
+        providers,
+      }),
+      onListTabUrls: async () => [`${PORTAL}/start/#/`],
+      onManualWriteBack: async () => true,
+      portalDismissals: {
+        read: async () => added,
+        add: async (startUrl) => {
+          added.push(startUrl);
+        },
+      },
+    });
+    list.setManualConfiguration(read(CONFIG), CONFIG);
+    list.setSettings(defaultProviderIntegrationSettings());
+    await settled();
+    const notices = byId(asFake(list.element), "provider-portal-tabs");
+    expect(notices.hidden).toBe(false);
+
+    all(notices)
+      .find((node) => node.className === "provider-portal-dismiss")
+      ?.dispatch("click");
+    await settled();
+    expect(notices.hidden).toBe(true);
+    expect(added).toEqual([PORTAL]);
+
+    await list.refreshPortalTabs();
+    expect(notices.hidden).toBe(true);
   });
 });
 

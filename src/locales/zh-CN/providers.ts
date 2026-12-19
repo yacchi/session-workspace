@@ -165,6 +165,7 @@ export const providersCopyZhCN: ProvidersCopy = {
   portalTabNotice: (startUrl: string) =>
     `可以添加已打开的 IAM Identity Center 门户（${startUrl}）。`,
   portalTabAdd: "添加",
+  portalTabDismiss: "不添加",
   portalTabDialogTitle: "添加门户",
   portalTabDialogMessage: (startUrl: string) =>
     `将在配置文件中添加一个 sso_start_url 为 ${startUrl} 的 [sso-session …] 节，然后继续添加 Provider。`,

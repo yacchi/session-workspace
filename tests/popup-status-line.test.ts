@@ -268,6 +268,83 @@ const reviewOf = (
     nowMs: NOW,
   });
 
+describe("the open portal line", () => {
+  const offerText = (state: ReturnType<typeof read>) =>
+    describePopupStatus({ locale: "ja", read: state, portalOffered: true })
+      .text;
+
+  it("speaks only when nothing else needs attention", () => {
+    expect(
+      offerText(
+        read([entry("a")], [auth("a", "connected")], [refresh("a", "ok")]),
+      ),
+    ).toBe("開いているポータルを設定画面から追加できます");
+    expect(offerText(read([], []))).toBe(
+      "開いているポータルを設定画面から追加できます",
+    );
+  });
+
+  it("keeps a problem, a flow in progress or a portal deadline instead", () => {
+    expect(offerText(read([entry("a")], [auth("a", "expired")]))).toBe(
+      "承認が期限切れ（ロールを押すと承認し直します）",
+    );
+    expect(
+      offerText(
+        read(
+          [entry("a")],
+          [auth("a", "expired", { phase: "awaiting-approval" })],
+        ),
+      ),
+    ).toBe("接続中…");
+    const now = 1_000_000;
+    const deadline = describePopupStatus({
+      locale: "ja",
+      read: read(
+        [portalEntry("a")],
+        [auth("a", "connected", { expiresAt: now + 30 * 60_000 })],
+      ),
+      portalOffered: true,
+      nowMs: now,
+    }).text;
+    expect(deadline).not.toBe("");
+    expect(deadline).not.toBe("開いているポータルを設定画面から追加できます");
+  });
+
+  it("asks about the open portal with the providers it read", async () => {
+    installFakeDocument();
+    try {
+      const asked: unknown[] = [];
+      const line = createPopupStatusLine({
+        document,
+        locale: () => "ja",
+        send: async () =>
+          ({
+            protocolVersion: 1,
+            requestId: "r",
+            ok: true,
+            code: null,
+            status: null,
+            settings: defaultProviderIntegrationSettings(),
+            auths: [],
+            refreshes: [],
+          }) as never,
+        readOrganization: async () => EMPTY_ORGANIZATION_RECORD,
+        offersPortal: async (providers) => {
+          asked.push(providers);
+          return true;
+        },
+      });
+      await line.load();
+      expect(asked).toEqual([[]]);
+      expect((line.element as unknown as FakeElement).textContent).toBe(
+        "開いているポータルを設定画面から追加できます",
+      );
+    } finally {
+      removeFakeDocument();
+    }
+  });
+});
+
 describe("the review line", () => {
   const healthy = () =>
     read([entry("a")], [auth("a", "connected")], [refresh("a", "ok")]);

@@ -14,6 +14,8 @@ export const popupCopyFr: PopupCopy = {
   statusFetchFailed: "Échec de la récupération de la configuration",
   statusProjectSignedOut: "Non connecté aux projets",
   statusUnreadable: "État indisponible",
+  statusPortalOffer:
+    "Vous pouvez ajouter le portail ouvert dans la page des paramètres",
   searchProfiles: "Rechercher les profils utilisables",
   searchPlaceholder: "Profil, rôle ou compte",
   profileOrderLabel: "Ordre",

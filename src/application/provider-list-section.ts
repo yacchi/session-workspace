@@ -72,6 +72,7 @@ import {
   portalSessionNameProblem,
   unknownPortalStartUrls,
 } from "../domain/portal-tab-session";
+import type { DismissedPortalStore } from "../infrastructure/dismissed-portal-repository";
 import {
   connectPendingProvider,
   type ConnectAttempt,
@@ -178,6 +179,7 @@ export interface ProviderListSectionOptions {
     providerId: string,
   ) => Promise<AssignedAccount[] | null>;
   onListTabUrls?: () => Promise<readonly string[]>;
+  portalDismissals?: DismissedPortalStore;
 }
 
 export interface ProviderListSection {
@@ -1211,6 +1213,7 @@ export const createProviderListSection = (
   };
 
   let tabUrls: readonly string[] = [];
+  let dismissedPortals: readonly string[] = [];
   let portalStartUrl: string | null = null;
 
   const renderPortalTabs = (): void => {
@@ -1218,7 +1221,12 @@ export const createProviderListSection = (
     const shown =
       options.onManualWriteBack === undefined || settingsValue() === null
         ? []
-        : unknownPortalStartUrls(tabUrls, entries(), manualConfiguration);
+        : unknownPortalStartUrls(
+            tabUrls,
+            entries(),
+            manualConfiguration,
+            dismissedPortals,
+          );
     portalTabs.replaceChildren(
       ...shown.map((startUrl) => {
         const notice = document.createElement("div");
@@ -1235,20 +1243,39 @@ export const createProviderListSection = (
         add.addEventListener("click", () => {
           openPortalDialog(startUrl, add);
         });
-        notice.append(message, add);
+        const dismiss = document.createElement("button");
+        dismiss.type = "button";
+        dismiss.className = "provider-portal-dismiss";
+        dismiss.textContent = text.portalTabDismiss;
+        dismiss.setAttribute(
+          "aria-label",
+          `${text.portalTabDismiss}: ${startUrl}`,
+        );
+        dismiss.disabled = busy;
+        dismiss.addEventListener("click", () => {
+          dismissPortal(startUrl);
+        });
+        notice.append(message, add, dismiss);
         return notice;
       }),
     );
     portalTabs.hidden = shown.length === 0;
   };
 
+  const dismissPortal = (startUrl: string): void => {
+    dismissedPortals = [startUrl, ...dismissedPortals];
+    renderPortalTabs();
+    void options.portalDismissals?.add(startUrl).catch(() => undefined);
+  };
+
   const refreshPortalTabs = async (): Promise<void> => {
     if (options.onListTabUrls === undefined) return;
-    try {
-      tabUrls = await options.onListTabUrls();
-    } catch {
-      tabUrls = [];
-    }
+    const [urls, dismissed] = await Promise.all([
+      options.onListTabUrls().catch(() => []),
+      options.portalDismissals?.read().catch(() => []) ?? [],
+    ]);
+    tabUrls = urls;
+    dismissedPortals = dismissed;
     renderPortalTabs();
   };
 

@@ -27,10 +27,14 @@ const portalDeploymentOf = (url: string) => {
       };
 };
 
+export const portalStartUrlOf = (url: string): string | null =>
+  portalDeploymentOf(url)?.startUrl ?? null;
+
 export const unknownPortalStartUrls = (
   tabUrls: readonly string[],
   providers: readonly ProviderEntry[],
   manual: ParsedIni | null,
+  dismissed: readonly string[],
 ): string[] => {
   const known = [
     ...(manual === null ? [] : identityCenterConnectionsOfIni(manual)).map(
@@ -46,6 +50,7 @@ export const unknownPortalStartUrls = (
     if (
       deployment !== null &&
       !found.includes(deployment.startUrl) &&
+      !dismissed.includes(deployment.startUrl) &&
       !known.some((other) =>
         sameIdentityCenterConnection(other, {
           ...deployment,

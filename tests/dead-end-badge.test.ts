@@ -4,7 +4,6 @@ import { readSettingsLocale } from "../src/application/settings-locale";
 import {
   type BadgeAction,
   clearShownDeadEndBadge,
-  reflectAllDeadEndBadges,
   reflectDeadEndBadge,
 } from "../src/background/dead-end-badge";
 
@@ -185,34 +184,5 @@ describe("clearShownDeadEndBadge", () => {
     expect(action.getBadgeText).toHaveBeenCalledWith({ tabId: 42 });
     expect(action.setBadgeText).toHaveBeenCalledWith({ tabId: 42, text: "" });
     expect(action.setTitle).toHaveBeenCalledWith({ tabId: 42, title: "" });
-  });
-});
-
-describe("reflectAllDeadEndBadges", () => {
-  it("applies the badge to every tab that has an id", async () => {
-    const action = fakeAction();
-    await reflectAllDeadEndBadges(action, [
-      { id: 1, url: DEAD_END },
-      { id: 2, url: PLAIN },
-    ]);
-    expect(action.setBadgeText).toHaveBeenCalledWith({ tabId: 1, text: "→" });
-    expect(action.setBadgeText).toHaveBeenCalledWith({ tabId: 2, text: "" });
-    expect(action.setTitle).toHaveBeenCalledWith({
-      tabId: 1,
-      title: "Choose a role to open this link",
-    });
-    expect(action.setTitle).toHaveBeenCalledWith({ tabId: 2, title: "" });
-  });
-
-  it("skips tabs without a numeric id without throwing", async () => {
-    const action = fakeAction();
-    await expect(
-      reflectAllDeadEndBadges(action, [
-        { url: DEAD_END },
-        { id: 3, url: DEAD_END },
-      ]),
-    ).resolves.toBe(undefined);
-    expect(action.setBadgeText).toHaveBeenCalledTimes(1);
-    expect(action.setBadgeText).toHaveBeenCalledWith({ tabId: 3, text: "→" });
   });
 });

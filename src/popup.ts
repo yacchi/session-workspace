@@ -43,6 +43,8 @@ import { deadEndNotice, popupCopy } from "./application/popup-localization";
 import { deadEndOf, type DeadEnd } from "./domain/dead-end";
 import { createSyncStack } from "./infrastructure/sync-stack";
 import { createPopupStatusLine } from "./application/popup-status-line";
+import { offeredPortalOf } from "./application/portal-offer";
+import { ChromeStorageDismissedPortalRepository } from "./infrastructure/dismissed-portal-repository";
 import { createDirectSwitchRunner } from "./application/direct-switch-controller";
 import { createSameAccountDialog } from "./application/same-account-dialog";
 import { createShareConsoleUrlControl } from "./application/share-console-url";
@@ -269,6 +271,12 @@ const filters = createProfileFilterBar({
 const statusLine = createPopupStatusLine({
   document,
   locale: () => lifecycleLocale,
+  offersPortal: async (providers) =>
+    (await offeredPortalOf((await currentConsoleTab())?.url, {
+      providers: async () => providers,
+      manualIni: () => manualIniStore.read(),
+      dismissed: () => new ChromeStorageDismissedPortalRepository().read(),
+    })) !== null,
   openOptions: showOptions,
 });
 titleRow.append(openOptions);

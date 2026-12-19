@@ -209,6 +209,7 @@ import {
 import type { WorkflowGraph } from "./domain/configuration";
 import { ChromeStorageConfigurationRepository } from "./infrastructure/storage-repository";
 import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
+import { ChromeStorageDismissedPortalRepository } from "./infrastructure/dismissed-portal-repository";
 import {
   ChromeStorageProfileUsageRepository,
   PROFILE_USAGE_STORAGE_KEY,
@@ -444,6 +445,7 @@ const providerList = createProviderListSection({
     (await chrome.tabs.query({})).flatMap((tab) =>
       typeof tab.url === "string" ? [tab.url] : [],
     ),
+  portalDismissals: new ChromeStorageDismissedPortalRepository(),
 });
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible")

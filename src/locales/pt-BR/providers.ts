@@ -171,6 +171,7 @@ export const providersCopyPtBR: ProvidersCopy = {
   portalTabNotice: (startUrl: string) =>
     `Você pode adicionar o portal do IAM Identity Center que está aberto (${startUrl}).`,
   portalTabAdd: "Adicionar",
+  portalTabDismiss: "Não adicionar",
   portalTabDialogTitle: "Adicionar o portal",
   portalTabDialogMessage: (startUrl: string) =>
     `Adiciona ao arquivo de configuração uma seção [sso-session …] com sso_start_url = ${startUrl} e depois continua para a adição do provider.`,

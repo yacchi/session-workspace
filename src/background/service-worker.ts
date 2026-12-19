@@ -42,11 +42,13 @@ import {
   type TabGroupOutcome,
 } from "../domain/tab-grouping";
 import { adoptOpenTabs } from "./adopt-open-tabs";
+import { createTabBadges } from "./tab-badge";
+import { offeredPortalOf } from "../application/portal-offer";
 import {
-  clearShownDeadEndBadge,
-  reflectAllDeadEndBadges,
-  reflectDeadEndBadge,
-} from "./dead-end-badge";
+  ChromeStorageDismissedPortalRepository,
+  DISMISSED_PORTALS_STORAGE_KEY,
+} from "../infrastructure/dismissed-portal-repository";
+import { portalStartUrlOf } from "../domain/portal-tab-session";
 import {
   chromeTabGroupBrowser,
   placeOpenTabs,
@@ -777,18 +779,40 @@ observeSyncChanges(syncStack.ledger, (keys) => {
   })();
 });
 
-const scanDeadEndBadges = (): void => {
+const dismissedPortals = new ChromeStorageDismissedPortalRepository();
+const tabBadges = createTabBadges(
+  chrome.action,
+  async (url) =>
+    (await offeredPortalOf(url, {
+      providers: async () => (await providerSettings.read()).providers,
+      manualIni: () => manualIni.read(),
+      dismissed: () => dismissedPortals.read(),
+    })) !== null,
+);
+const scanTabBadges = (portalsOnly: boolean): void => {
   void chrome.tabs
     .query({})
-    .then((tabs) =>
-      reflectAllDeadEndBadges(
-        chrome.action,
-        tabs.filter((tab) => tab.incognito === false),
-      ),
-    )
+    .then((tabs) => {
+      const open = tabs.filter((tab) => tab.incognito === false);
+      return portalsOnly
+        ? tabBadges.reflectPortalTabs(open)
+        : tabBadges.reflectAll(open);
+    })
     .catch(() => undefined);
 };
-scanDeadEndBadges();
+scanTabBadges(false);
+const PORTAL_OFFER_KEYS = [
+  DISMISSED_PORTALS_STORAGE_KEY,
+  "configuration.manualIni",
+  "configuration.provider.settings",
+];
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (
+    areaName === "sync" ||
+    (areaName === "local" && PORTAL_OFFER_KEYS.some((key) => key in changes))
+  )
+    scanTabBadges(true);
+});
 chrome.runtime.onInstalled.addListener(() => {
   void chrome.storage.local
     .set({ "extension.loadedAt": Date.now() })
@@ -1072,9 +1096,10 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   const url = changeInfo.url ?? tab.url;
   const elsewhere = isElsewhere(url);
   if (elsewhere && !changeInfo.url) return;
-  if (elsewhere) void clearShownDeadEndBadge(chrome.action, tabId);
-  else if (changeInfo.url || changeInfo.status === "complete")
-    void reflectDeadEndBadge(chrome.action, tabId, tab.url);
+  if (elsewhere && (url === undefined || portalStartUrlOf(url) === null))
+    void tabBadges.clearShown(tabId);
+  else if (elsewhere || changeInfo.url || changeInfo.status === "complete")
+    void tabBadges.reflect(tabId, tab.url);
   if (changeInfo.url) void lifecycle.cleanupTab(tabId, changeInfo.url);
   if (changeInfo.status === "complete" && url) {
     if (isSupportedSwitchRoleUrl(url)) {
@@ -1116,8 +1141,12 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
     .get(tabId)
     .then((tab) => {
       if (tab.incognito !== false) return;
-      if (isElsewhere(tab.url)) return;
-      void reflectDeadEndBadge(chrome.action, tabId, tab.url);
+      if (isElsewhere(tab.url)) {
+        if (typeof tab.url === "string" && portalStartUrlOf(tab.url) !== null)
+          void tabBadges.reflect(tabId, tab.url);
+        return;
+      }
+      void tabBadges.reflect(tabId, tab.url);
       observeIfNeeded(tabId, { kind: "activated", url: tab.url }, () => {
         noteConsolePresence(tab.url);
         void lifecycle
