@@ -158,6 +158,7 @@ import {
   type ProviderAuthState,
 } from "../domain/configuration-provider";
 import type { ProviderRefreshStateRepository } from "../infrastructure/provider-refresh-state-repository";
+import { isProjectSignedOut } from "../domain/project-entry";
 import type { ProviderRefreshRecorder } from "../application/provider-refresh-recorder";
 import type {
   ProviderAuthSummary,
@@ -927,7 +928,10 @@ export class ProviderRuntimeController {
     private readonly diagnosticsRepository: ProviderDiagnosticsRepository = new ChromeSessionProviderDiagnosticsRepository(),
     private readonly activationDiagnosticsRepository: ActivationDiagnosticsRepository = new ChromeSessionActivationDiagnosticsRepository(),
     private readonly now: () => number = Date.now,
-    private readonly refreshRecorder: ProviderRefreshRecorder | null = null,
+    private readonly refreshRecorder: Pick<
+      ProviderRefreshRecorder,
+      "recordFetch" | "authorized"
+    > | null = null,
     private readonly refreshStates: ProviderRefreshStateRepository | null = null,
     private readonly readyTimeoutMs: number = PROVIDER_READY_TIMEOUT_MS,
     private readonly signInHistory: ProviderSignInHistory | null = null,
@@ -1634,6 +1638,18 @@ export class ProviderRuntimeController {
       payload: { providerId },
     } as unknown as TrustedProviderExtensionAction;
     return (await this.fetchOnce(action)).ok;
+  }
+
+  async connectedForRefresh(providerId: string): Promise<boolean> {
+    await this.whenReady();
+    const entry = providerEntryOf(this.settings, providerId);
+    if (entry === null || !entry.enabled) return false;
+    if (entry.kind === "project") {
+      const state = (await this.refreshStates?.read())?.[providerId] ?? null;
+      return state?.lastSuccessAt != null && !isProjectSignedOut(state);
+    }
+    const auth = await this.authSummaryOf(entry);
+    return auth.authState === "connected" && auth.originsGranted !== false;
   }
 
   async refreshSummaries(): Promise<ProviderRefreshSummary[]> {

@@ -82,3 +82,10 @@ export const recordProviderRefreshAttempt = (
   lastSuccessAt: attempt.ok ? attempt.at : (previous?.lastSuccessAt ?? null),
   lastFailureCode: attempt.ok ? null : (attempt.failureCode ?? null),
 });
+
+export const PROVIDER_STALE_AFTER_MS = 60 * 60 * 1_000;
+
+export const providerRefreshStale = (
+  state: ProviderRefreshState | null | undefined,
+  now: number,
+): boolean => !state || now - state.lastAttemptAt >= PROVIDER_STALE_AFTER_MS;

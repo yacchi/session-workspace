@@ -273,6 +273,7 @@ const refreshRecorder = createProviderRefreshRecorder({
     return providerRuntime.publicSettings();
   },
   refresh: (providerId) => providerRuntime.refreshProvider(providerId),
+  connected: (providerId) => providerRuntime.connectedForRefresh(providerId),
   states: refreshStates,
 });
 const providerRuntime: ProviderRuntimeController =
@@ -575,6 +576,9 @@ export const sessionService = registerMessageRouter(
     identityCenterBase: new ChromeStorageIdentityCenterBaseRepository(
       chrome.storage.local,
     ),
+    onProviderObserved: () => {
+      void refreshRecorder.refreshStale().catch(() => undefined);
+    },
     onSwitchAwaitingConfirmation: (tabId) => confirmAfterSwitch(tabId),
     consoleEnhancements,
     lastConsoleSlot,

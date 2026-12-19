@@ -654,6 +654,26 @@ const load = async (): Promise<void> => {
   status.setAttribute("role", "alert");
   profiles.setUnreadable("CONFIGURATION_UNREADABLE");
 };
+const reloadActive = async (): Promise<void> => {
+  try {
+    const answer = await send({
+      protocolVersion: 1,
+      requestId: crypto.randomUUID(),
+      type: "GET_ACTIVE_CONFIGURATION",
+      payload: {},
+    });
+    if (!answer.ok || answer.active === null) return;
+    activeConfiguration = withTagRules(answer.active, tagRuleSettings);
+    profiles.setActive(activeConfiguration);
+    void viewHooks.refresh();
+  } catch {
+    return;
+  }
+};
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !("configuration.active" in changes)) return;
+  void reloadActive();
+});
 const syncStack = createSyncStack();
 const uiSettingsStore = new ChromeStorageUiSettingsRepository(syncStack.area);
 const manualIniStore = new ChromeStorageManualIniRepository(syncStack.area);

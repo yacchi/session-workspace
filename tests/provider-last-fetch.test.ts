@@ -64,18 +64,32 @@ const fakeStates = (
   };
 };
 
-const recorderOf = (settings: ProviderIntegrationSettings, at = 1_000) => {
-  const states = fakeStates();
+const recorderOf = (
+  settings: ProviderIntegrationSettings,
+  at = 1_000,
+  {
+    initial = {},
+    connected = () => true,
+  }: {
+    initial?: ProviderRefreshStates;
+    connected?: (providerId: string) => boolean;
+  } = {},
+) => {
+  const states = fakeStates(initial);
   const refreshed: string[] = [];
-  const recorder = createProviderRefreshRecorder({
-    settings: async () => settings,
-    refresh: async (providerId) => {
-      refreshed.push(providerId);
-      return true;
-    },
-    states,
-    now: () => at,
-  });
+  const recorder: ReturnType<typeof createProviderRefreshRecorder> =
+    createProviderRefreshRecorder({
+      settings: async () => settings,
+      refresh: async (providerId) => {
+        refreshed.push(providerId);
+        await new Promise((done) => setTimeout(done, 0));
+        await recorder.recordFetch(providerId, true, null);
+        return true;
+      },
+      connected: async (providerId) => connected(providerId),
+      states,
+      now: () => at,
+    });
   return { recorder, states, refreshed };
 };
 
@@ -348,6 +362,94 @@ describe("a sign-in fetches once", () => {
 
     await recorder.authorized("loopback-one");
     await recorder.authorized("gone");
+
+    expect(refreshed).toEqual([]);
+  });
+});
+
+describe("opening the popup or the options page fetches a stale provider", () => {
+  const NOW = 1_000 * MINUTE;
+  const fetchedAt = (at: number) =>
+    recordProviderRefreshAttempt(null, { at, ok: true });
+
+  it("fetches a connected provider last fetched over an hour ago, and one never fetched", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("old"), entryOf("never")]),
+      NOW,
+      { initial: { old: fetchedAt(NOW - 61 * MINUTE) } },
+    );
+
+    await recorder.refreshStale();
+
+    expect(refreshed).toEqual(["old", "never"]);
+  });
+
+  it("leaves a provider fetched within the hour alone", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("fresh")]),
+      NOW,
+      { initial: { fresh: fetchedAt(NOW - 59 * MINUTE) } },
+    );
+
+    await recorder.refreshStale();
+
+    expect(refreshed).toEqual([]);
+  });
+
+  it("does not fetch a provider that is not connected or is turned off", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("signed-out"), entryOf("off", false)]),
+      NOW,
+      { connected: (providerId) => providerId !== "signed-out" },
+    );
+
+    await recorder.refreshStale();
+
+    expect(refreshed).toEqual([]);
+  });
+
+  it("fetches once when pages open in quick succession", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("old")]),
+      NOW,
+    );
+
+    await Promise.all([recorder.refreshStale(), recorder.refreshStale()]);
+    await recorder.refreshStale();
+
+    expect(refreshed).toEqual(["old"]);
+  });
+
+  it("does not fetch again during a sign-in fetch of the same provider", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("new")]),
+      NOW,
+    );
+
+    await Promise.all([recorder.authorized("new"), recorder.refreshStale()]);
+
+    expect(refreshed).toEqual(["new"]);
+  });
+
+  it("does not retry on every open after a failed fetch", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("failing")]),
+      NOW,
+      {
+        initial: {
+          failing: recordProviderRefreshAttempt(
+            fetchedAt(NOW - 3 * 60 * MINUTE),
+            {
+              at: NOW - 5 * MINUTE,
+              ok: false,
+              failureCode: "PROVIDER_UNAVAILABLE",
+            },
+          ),
+        },
+      },
+    );
+
+    await recorder.refreshStale();
 
     expect(refreshed).toEqual([]);
   });
