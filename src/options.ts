@@ -7,9 +7,16 @@ import { createIniLinks } from "./application/ini-links";
 import { attachIniHighlight } from "./application/ini-editor-highlight";
 import { attachIniPasteGuard } from "./application/ini-paste-guard-control";
 import { createScriptTypesPanel } from "./application/script-types-panel";
-import { organizationBucketOrigin } from "./domain/organization-location";
+import {
+  organizationBucketOrigin,
+  sameOrganizationLocation,
+} from "./domain/organization-location";
 import { organizationCopy } from "./application/organization-copy";
-import { createOrganizationSettingsSection } from "./application/organization-settings-section";
+import {
+  createOrganizationSettingsSection,
+  organizationSectionAvailable,
+} from "./application/organization-settings-section";
+import { createOrganizationSetupCodeField } from "./application/organization-setup-code-field";
 import { sendOrganizationRequest } from "./shared/organization-messages";
 import {
   ChromeStorageOrganizationRepository,
@@ -265,6 +272,7 @@ const shell = createOptionsSectionShell({
     if (section === "tags") void tags.refresh();
   },
 });
+shell.setAvailable("organization", false);
 root.append(shell.element);
 const versionNote = document.createElement("p");
 versionNote.className = "options-version";
@@ -467,12 +475,23 @@ const organizationSection = createOrganizationSettingsSection({
     shell.select("script");
   },
   onOpenSetup: (payload) => {
-    void chrome.tabs.create({
-      url: `${chrome.runtime.getURL("setup.html")}#${payload}`,
-    });
+    openOrganizationSetup(payload);
   },
 });
 shell.panelOf("organization").append(organizationSection.element);
+const openOrganizationSetup = (payload: string): void => {
+  void chrome.tabs.create({
+    url: `${chrome.runtime.getURL("setup.html")}#${payload}`,
+  });
+};
+let followOrganizationSetup = false;
+const setupCodeField = createOrganizationSetupCodeField({
+  locale,
+  onOpenSetup: (payload) => {
+    followOrganizationSetup = true;
+    openOrganizationSetup(payload);
+  },
+});
 
 const panelHost = document.createElement("div");
 providerList.element.append(panelHost);
@@ -1553,6 +1572,7 @@ const applyLocale = (): void => {
   providerList.setLocale(locale);
   settingsIniNotes.setLocale(locale);
   organizationSection.setLocale(locale);
+  setupCodeField.setLocale(locale);
   hostAccess.setLocale(locale);
   diagnostics.setLocale(locale);
   stateReport.setLocale(locale);
@@ -1958,6 +1978,7 @@ const persistUiSettings = async (patch: Partial<UiSettings>): Promise<void> => {
     void announce({ type: "saved", item: "settings" });
 };
 manual.append(settingsIniNotes.element("manual"));
+manual.append(setupCodeField.element);
 
 observeThemePreference((preference) => {
   if (preference === theme.preference()) return;
@@ -2003,12 +2024,20 @@ let organizationScriptSha256: string | null = null;
 let installedScriptSha256: string | null = null;
 let organizationTurn = 0;
 const renderOrganization = (): void => {
+  const iniOffers = iniOrganizationOffers(
+    savedManualConfiguration,
+    latestSettings,
+  );
   organizationSection.show({
     record: organizationRecord,
-    iniOffers: iniOrganizationOffers(savedManualConfiguration, latestSettings),
+    iniOffers,
     installedScriptSha256,
     scriptSha256: organizationScriptSha256,
   });
+  shell.setAvailable(
+    "organization",
+    organizationSectionAvailable(organizationRecord, iniOffers),
+  );
   const marks = organizationMarks(organizationRecord);
   appearance.setAdministered(marks);
   session.setAdministered(marks);
@@ -2030,6 +2059,7 @@ const adoptOrganizationRecord = async (
   const source = record.document?.script?.source;
   const hash = source === undefined ? null : await sha256Hex(source);
   if (turn !== organizationTurn) return;
+  const previousSetup = organizationRecord.setup;
   organizationRecord = record;
   organizationScriptSha256 = hash;
   hostAccess.setOrganizationOrigin(
@@ -2038,6 +2068,15 @@ const adoptOrganizationRecord = async (
       : organizationBucketOrigin(record.setup.location),
   );
   renderOrganization();
+  if (
+    followOrganizationSetup &&
+    record.setup !== null &&
+    (previousSetup === null ||
+      !sameOrganizationLocation(previousSetup.location, record.setup.location))
+  ) {
+    followOrganizationSetup = false;
+    shell.select("organization");
+  }
 };
 const loadOrganizationRecord = async (): Promise<void> => {
   const turn = organizationTurn;
@@ -2051,7 +2090,8 @@ watchOrganizationRecord((record) => {
 void (async () => {
   const { settings } = await uiSettings.read();
   reflectUiSettings(settings);
-  shell.select(await rememberedSection.read());
+  const remembered = await rememberedSection.read();
+  if (remembered !== "organization") shell.select(remembered);
   await panel.load();
   await Promise.allSettled([
     loadActiveConfiguration(),
@@ -2062,4 +2102,5 @@ void (async () => {
     refreshEffective(),
     storagePanel.refresh(),
   ]);
+  if (remembered === "organization") shell.select(remembered);
 })();

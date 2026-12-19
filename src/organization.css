@@ -128,19 +128,24 @@
 }
 
 #organization-setup-code {
+  margin-top: 16px;
+}
+.organization-setup-code-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--arw-text);
 }
-#organization-setup-code[hidden] {
-  display: none;
-}
-#organization-setup-code > label,
-#organization-setup-code > p {
-  flex: 1 0 100%;
-}
-#organization-setup-code > input {
+.organization-setup-code-row > input {
   flex: 0 1 42em;
   min-width: 0;
+}
+.organization-setup-code-row > button {
+  white-space: nowrap;
+}
+#organization-setup-code > .field-help {
+  margin: 4px 0 0;
+  color: var(--arw-danger);
 }

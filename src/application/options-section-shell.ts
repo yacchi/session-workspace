@@ -19,6 +19,7 @@ export interface OptionsSectionShell {
   selected(): OptionsSectionId;
   setLabels(labels: OptionsSectionLabels): void;
   setMark(section: OptionsSectionId, on: boolean): void;
+  setAvailable(section: OptionsSectionId, available: boolean): void;
 }
 
 const tabId = (section: OptionsSectionId): string => `options-tab-${section}`;
@@ -32,6 +33,9 @@ export const createOptionsSectionShell = (options: {
   let labels = options.labels;
   let current: OptionsSectionId = DEFAULT_OPTIONS_SECTION;
   const marked = new Set<OptionsSectionId>();
+  const unavailable = new Set<OptionsSectionId>();
+  const availableSections = (): OptionsSectionId[] =>
+    OPTIONS_SECTION_IDS.filter((section) => !unavailable.has(section));
 
   const element = document.createElement("div");
   element.className = "options-body";
@@ -87,18 +91,20 @@ export const createOptionsSectionShell = (options: {
     section: OptionsSectionId,
     selectOptions?: { focus?: boolean },
   ): void => {
-    const changed = section !== current;
-    current = section;
-    marked.delete(section);
-    paintTab(section);
+    const target = unavailable.has(section) ? DEFAULT_OPTIONS_SECTION : section;
+    const changed = target !== current;
+    current = target;
+    marked.delete(target);
+    paintTab(target);
     applySelection(selectOptions?.focus ?? false);
-    if (changed) options.onSelect?.(section);
+    if (changed) options.onSelect?.(target);
   };
 
   const move = (from: OptionsSectionId, step: number): void => {
-    const index = OPTIONS_SECTION_IDS.indexOf(from);
-    const count = OPTIONS_SECTION_IDS.length;
-    const next = OPTIONS_SECTION_IDS[(index + step + count) % count];
+    const sections = availableSections();
+    const index = sections.indexOf(from);
+    const count = sections.length;
+    const next = sections[(index + step + count) % count];
     select(next, { focus: true });
   };
 
@@ -123,12 +129,10 @@ export const createOptionsSectionShell = (options: {
           move(section, -1);
           break;
         case "Home":
-          select(OPTIONS_SECTION_IDS[0], { focus: true });
+          select(availableSections()[0], { focus: true });
           break;
         case "End":
-          select(OPTIONS_SECTION_IDS[OPTIONS_SECTION_IDS.length - 1], {
-            focus: true,
-          });
+          select(availableSections().at(-1)!, { focus: true });
           break;
         default:
           return;
@@ -169,6 +173,13 @@ export const createOptionsSectionShell = (options: {
       if (on) marked.add(section);
       else marked.delete(section);
       paintTab(section);
+    },
+    setAvailable: (section, available) => {
+      if (available === !unavailable.has(section)) return;
+      if (available) unavailable.delete(section);
+      else unavailable.add(section);
+      tabs.get(section)!.hidden = !available;
+      if (!available && section === current) select(DEFAULT_OPTIONS_SECTION);
     },
   };
 };

@@ -158,6 +158,31 @@ describe("Options side menu shell", () => {
     }
   });
 
+  it("hides an unavailable section from the menu, the keys and selection", () => {
+    const shell = shellOf();
+    const press = (from: OptionsSectionId, key: string): void => {
+      asFake(shell.tabOf(from)).dispatch("keydown", keydown(key).event);
+    };
+    shell.select("organization");
+    shell.setAvailable("organization", false);
+    expect(asFake(shell.tabOf("organization")).hidden).toBe(true);
+    expect(shell.selected()).toBe(DEFAULT_OPTIONS_SECTION);
+
+    shell.select("organization");
+    expect(shell.selected()).toBe(DEFAULT_OPTIONS_SECTION);
+    expect(asFake(shell.panelOf("organization")).hidden).toBe(true);
+
+    press("storage", "ArrowDown");
+    expect(shell.selected()).toBe("diagnostics");
+    press("diagnostics", "ArrowUp");
+    expect(shell.selected()).toBe("storage");
+
+    shell.setAvailable("organization", true);
+    expect(asFake(shell.tabOf("organization")).hidden).toBe(false);
+    press("storage", "ArrowDown");
+    expect(shell.selected()).toBe("organization");
+  });
+
   it("moves between sections with the arrow keys, wrapping, and keeps focus on the menu", () => {
     const selected: OptionsSectionId[] = [];
     const shell = shellOf((section) => selected.push(section));

@@ -16,13 +16,22 @@ import type {
   OrganizationResponse,
 } from "../shared/organization-messages";
 import type { OrganizationCopy } from "../locales/en/organization";
-import { parseSetupCode } from "../domain/setup-code";
 import { organizationCopy } from "./organization-copy";
 import {
   createOrganizationReviewView,
   type OrganizationReviewView,
 } from "./organization-review-view";
 import type { IniOrganizationOffer } from "./organization-offers";
+
+export const organizationSectionAvailable = (
+  record: OrganizationRecord,
+  iniOffers: readonly IniOrganizationOffer[],
+): boolean =>
+  record.source !== null ||
+  record.setup !== null ||
+  record.policyLocation !== null ||
+  record.document !== null ||
+  iniOffers.length > 0;
 
 export interface OrganizationSettingsSection {
   readonly element: HTMLElement;
@@ -83,24 +92,6 @@ export const createOrganizationSettingsSection = (options: {
   title.append(titleText, experimental);
   const intro = element("p");
   intro.className = "options-intro";
-  const notSetUp = element("p", "organization-not-set-up");
-  const setupForm = element("div", "organization-setup-code");
-  const setupCodeLabel = element("label", "organization-setup-code-label");
-  const setupCodeInput = element("input", "organization-setup-code-input");
-  setupCodeInput.type = "text";
-  setupCodeInput.autocomplete = "off";
-  setupCodeLabel.htmlFor = setupCodeInput.id;
-  const setupCodeContinue = button("organization-setup-code-continue");
-  const setupCodeError = element("p", "organization-setup-code-error");
-  setupCodeError.setAttribute("role", "alert");
-  setupForm.append(
-    setupCodeLabel,
-    setupCodeInput,
-    setupCodeContinue,
-    setupCodeError,
-  );
-  let setupCodeFailure: "SETUP_LINK_INVALID" | "SETUP_LINK_NEWER" | null = null;
-
   const offers = element("div", "organization-offers");
 
   const details = element("div", "organization-details");
@@ -130,7 +121,7 @@ export const createOrganizationSettingsSection = (options: {
     error,
   );
 
-  section.append(title, intro, notSetUp, setupForm, offers, details);
+  section.append(title, intro, offers, details);
 
   const setText = (node: HTMLElement, text: string | null): void => {
     node.hidden = text === null;
@@ -301,43 +292,20 @@ export const createOrganizationSettingsSection = (options: {
     error.hidden = !failed;
     error.textContent = failed ? copy.status.unreadable : "";
 
-    setupCodeLabel.textContent = copy.setupCodeLabel;
-    setupCodeContinue.textContent = copy.setupCodeContinue;
-    setText(
-      setupCodeError,
-      setupCodeFailure === null
-        ? null
-        : setupCodeFailure === "SETUP_LINK_NEWER"
-          ? copy.setup.newer
-          : copy.setup.invalid,
-    );
-
     const rows = input === null ? [] : offerRowsOf(input, copy);
     offers.replaceChildren(...rows);
     offers.hidden = rows.length === 0;
 
-    if (input === null) {
-      notSetUp.hidden = true;
-      setupForm.hidden = true;
+    if (
+      input === null ||
+      (input.record.source === null && input.record.setup === null)
+    ) {
       details.hidden = true;
       review.clear();
       return;
     }
-    const current = input;
-    const { record } = current;
-    if (record.source === null && record.setup === null) {
-      const pending = organizationPolicyPending(record);
-      notSetUp.hidden = pending;
-      notSetUp.textContent = copy.notSetUp;
-      setupForm.hidden = pending;
-      details.hidden = true;
-      review.clear();
-      return;
-    }
-    notSetUp.hidden = true;
-    setupForm.hidden = true;
     details.hidden = false;
-    renderDetails(current, copy);
+    renderDetails(input, copy);
   };
 
   const request = async (message: OrganizationRequest): Promise<void> => {
@@ -382,12 +350,6 @@ export const createOrganizationSettingsSection = (options: {
       type: "ORGANIZATION_APPROVE",
       payload: { checkedAt: current.record.checkedAt },
     });
-  });
-  setupCodeContinue.addEventListener("click", () => {
-    const parsed = parseSetupCode(setupCodeInput.value);
-    setupCodeFailure = parsed.ok ? null : parsed.code;
-    render();
-    if (parsed.ok) options.onOpenSetup(parsed.payload);
   });
   openScript.addEventListener("click", () => {
     const script = input?.record.document?.script;

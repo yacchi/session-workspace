@@ -4,8 +4,7 @@ export const organizationCopyFr: OrganizationCopy = {
   title: "Organisation",
   experimental: "Version préliminaire",
   intro: "Paramètres que l'administrateur de votre organisation diffuse.",
-  notSetUp:
-    "Non configuré. Collez le code de configuration envoyé par votre administrateur, ou demandez-lui de le définir par la politique de votre navigateur.",
+  setupCodeSummary: "Saisir un code de configuration de votre organisation",
   setupCodeLabel: "Code de configuration",
   setupCodeContinue: "Continuer",
   fromSetup: (accountId: string, startUrl: string) =>

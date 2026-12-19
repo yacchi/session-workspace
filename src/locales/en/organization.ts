@@ -2,8 +2,7 @@ export const organizationCopyEn = {
   title: "Organization",
   experimental: "Preview",
   intro: "Settings your organization's administrator distributes.",
-  notSetUp:
-    "Not set up. Paste the setup code your administrator sent you, or ask them to set it through your browser's policy.",
+  setupCodeSummary: "Enter a setup code from your organization",
   setupCodeLabel: "Setup code",
   setupCodeContinue: "Continue",
   fromSetup: (accountId: string, startUrl: string) =>

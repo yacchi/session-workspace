@@ -4,8 +4,7 @@ export const organizationCopyKo: OrganizationCopy = {
   title: "조직",
   experimental: "미리 보기",
   intro: "조직의 관리자가 배포하는 설정입니다.",
-  notSetUp:
-    "설정되지 않았습니다. 관리자가 보낸 설정 코드를 붙여 넣거나, 브라우저 정책으로 설정해 달라고 관리자에게 요청하세요.",
+  setupCodeSummary: "조직에서 받은 설정 코드 입력",
   setupCodeLabel: "설정 코드",
   setupCodeContinue: "계속",
   fromSetup: (accountId: string, startUrl: string) =>

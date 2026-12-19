@@ -847,6 +847,9 @@ describe("the settings page's Organization section", () => {
     return main;
   };
 
+  const tabOf = (main: FakeElement): FakeElement =>
+    findById(main, "options-tab-organization")!;
+
   const rowsOf = (main: FakeElement): FakeElement[] =>
     descendants(findById(main, "options-panel-organization")!).filter((found) =>
       hasClass(found, "organization-offer"),
@@ -947,8 +950,87 @@ describe("the settings page's Organization section", () => {
     await pause();
     expect(rowsOf(main)).toHaveLength(0);
 
+    expect(tabOf(main).hidden).toBe(true);
+
     findById(main, "config-activate")!.dispatch("click");
     await vi.waitFor(() => expect(rowsOf(main)).toHaveLength(1));
+    expect(tabOf(main).hidden).toBe(false);
+  }, 30_000);
+
+  it("hides the organization tab and falls back from it while nothing names an organization", async () => {
+    const main = await load(
+      {
+        "settings.optionsSection": "organization",
+        "configuration.manualIni": SAVED_PLAIN,
+      },
+      [],
+    );
+    expect(tabOf(main).hidden).toBe(true);
+    expect(findById(main, "options-panel-organization")!.hidden).toBe(true);
+    expect(
+      findById(main, "options-tab-providers")?.getAttribute("aria-selected"),
+    ).toBe("true");
+  }, 30_000);
+
+  it("shows the organization tab for a browser policy", async () => {
+    const main = await load(
+      {
+        [ORGANIZATION_STORAGE_KEY]: {
+          ...EMPTY_ORGANIZATION_RECORD,
+          policyLocation: ORG_LOCATION,
+        },
+      },
+      [],
+    );
+    await vi.waitFor(() => expect(tabOf(main).hidden).toBe(false));
+  }, 30_000);
+
+  it("takes a setup code in the config file panel and opens the organization once it is set up", async () => {
+    const main = await load({}, []);
+    expect(tabOf(main).hidden).toBe(true);
+    const field = findById(main, "organization-setup-code")!;
+    expect(
+      descendants(findById(main, "options-panel-manual")!).includes(field),
+    ).toBe(true);
+
+    const chromeApi = globalThis as unknown as {
+      chrome: { tabs: { create: unknown } };
+    };
+    chromeApi.chrome.tabs.create = vi.fn(async () => ({ id: 1 }));
+    const payload = formatSetupPayload(ORG_LOCATION);
+    findById(main, "organization-setup-code-input")!.value = payload;
+    findById(main, "organization-setup-code-continue")!.dispatch("click");
+    expect(chromeApi.chrome.tabs.create).toHaveBeenCalledWith({
+      url: `chrome-extension://test/setup.html#${payload}`,
+    });
+
+    const awaiting: OrganizationRecord = {
+      ...EMPTY_ORGANIZATION_RECORD,
+      setup: {
+        providerId: "identity-center-1",
+        approved: true,
+        location: ORG_LOCATION,
+      },
+      source: "setup",
+      status: "awaiting-review",
+      checkedAt: Date.now(),
+      document: organizationDocument,
+    };
+    for (const listener of storageSeen.listeners)
+      listener(
+        {
+          [ORGANIZATION_STORAGE_KEY]: {
+            oldValue: EMPTY_ORGANIZATION_RECORD,
+            newValue: awaiting,
+          },
+        },
+        "local",
+      );
+
+    await vi.waitFor(() => {
+      expect(tabOf(main).hidden).toBe(false);
+      expect(tabOf(main).getAttribute("aria-selected")).toBe("true");
+    });
   }, 30_000);
 });
 
