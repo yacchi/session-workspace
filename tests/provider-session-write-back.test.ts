@@ -70,6 +70,18 @@ const S3_TEXT = [
   ...PROFILE_LINES,
 ].join("\n");
 
+const NO_PROFILE_TEXT = [
+  "# kept",
+  "[sso-session corp]",
+  "sso_start_url = https://example.awsapps.com/start/",
+  "sso_region = us-east-1",
+  "sws_tags = home",
+  "",
+  "[sws-settings]",
+  "theme = dark",
+  "",
+].join("\n");
+
 const UNTAGGED = BASE.replace("sws_tags = home\n", "");
 const EMPTY_TAGS = BASE.replace("sws_tags = home", "sws_tags =");
 
@@ -293,14 +305,7 @@ describe("writing a linked provider's edit back to the manual configuration", ()
 
   it.each([
     ["a blank text", "  \n"],
-    [
-      "a text without a profile",
-      [
-        "[sso-session corp]",
-        "sso_start_url = https://example.awsapps.com/start/",
-        "sso_region = us-east-1",
-      ].join("\n"),
-    ],
+    ["a text without a section", "# only a comment\n"],
   ])("reports %s as unreadable", (_, raw) => {
     expect(writeProviderEditBack(raw, CURRENT, CURRENT)).toEqual({
       ok: false,
@@ -350,20 +355,34 @@ describe("writing a linked provider's edit back to the manual configuration", ()
   });
 });
 
+describe("writing a linked provider's edit back to a manual configuration without a profile", () => {
+  it("rewrites the session and keeps the other lines and comments", () => {
+    const edited: S3ProviderEntry = { ...CURRENT, name: "main" };
+    const result = writeProviderEditBack(NO_PROFILE_TEXT, CURRENT, edited);
+    expect(result.ok).toBe(true);
+    if (!result.ok || result.text === null) return;
+    expect(result.text).toContain("# kept");
+    expect(result.text).toContain("[sws-settings]\ntheme = dark");
+    expect(result.text).toContain("[sso-session main]");
+    expect(result.text).not.toContain("[sso-session corp]");
+    expect(result.text).toContain("sws_tags = home");
+  });
+});
+
 describe("deciding whether a linked provider can be written back", () => {
   it("accepts a text whose session can take an edit", () => {
     expect(sessionWriteBackable(BASE, "corp")).toBe(true);
+  });
+
+  it("accepts a manual configuration that declares no profile", () => {
+    expect(sessionWriteBackable(NO_PROFILE_TEXT, "corp")).toBe(true);
   });
 
   it.each([
     ["no text", null, "corp"],
     ["an empty text", "", "corp"],
     ["a blank text", "  \n", "corp"],
-    [
-      "a text without a profile",
-      "[sso-session corp]\nsso_start_url = https://example.awsapps.com/start/\nsso_region = us-east-1",
-      "corp",
-    ],
+    ["a text without a section", "# only a comment\n", "corp"],
     ["a session the text does not have", BASE, "other"],
     [
       "a repeated session header",

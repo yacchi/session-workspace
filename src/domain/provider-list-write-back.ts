@@ -18,7 +18,7 @@ export type ProviderListWriteBack =
 const readable = (raw: string): boolean => {
   if (raw.trim() === "") return false;
   try {
-    parseIni(raw, "tolerant");
+    parseIni(raw, "tolerant", { allowNoProfiles: true });
     return true;
   } catch {
     return false;

@@ -87,7 +87,7 @@ const NO_FILL: SettingsFill = { ok: true, text: null, count: 0 };
 const readIni = (raw: string): ParsedIni | null => {
   if (raw.trim() === "") return null;
   try {
-    return parseIni(raw, "tolerant");
+    return parseIni(raw, "tolerant", { allowNoProfiles: true });
   } catch {
     return null;
   }

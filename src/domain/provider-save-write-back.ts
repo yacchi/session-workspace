@@ -23,7 +23,7 @@ export type ProviderSave =
 const readIni = (raw: string): ParsedIni | null => {
   if (raw.trim() === "") return null;
   try {
-    return parseIni(raw, "tolerant");
+    return parseIni(raw, "tolerant", { allowNoProfiles: true });
   } catch {
     return null;
   }

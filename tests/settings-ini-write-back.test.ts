@@ -376,7 +376,7 @@ describe("writeSettingsBack: tag rules", () => {
 });
 
 describe("writeSettingsBack: no manual configuration", () => {
-  it.each(["", "  \n", "[sws-settings]\ntheme = dark\n"])(
+  it.each(["", "  \n", "# only a comment\n"])(
     "writes nothing for %j",
     (raw) => {
       expect(
@@ -384,6 +384,54 @@ describe("writeSettingsBack: no manual configuration", () => {
       ).toStrictEqual(NONE);
     },
   );
+});
+
+describe("a manual configuration that declares no profile", () => {
+  const RAW =
+    "# keep me\n[sso-session corp]\nsso_start_url = https://example.awsapps.com/start\nsso_region = us-east-1\n\n[sws-settings]\n# shared\ntheme = dark\nsame_account_entry = ask\n\n[sws-tag dev]\nlisted = search\n";
+
+  it("writes a changed setting back and keeps the other lines", () => {
+    expect(
+      writeSettingsBack(RAW, CURRENT, ui({ sameAccountEntry: "replace" })),
+    ).toStrictEqual({
+      ok: true,
+      text: RAW.replace(
+        "same_account_entry = ask",
+        "same_account_entry = replace",
+      ),
+      sections: ["sws-settings"],
+    });
+  });
+
+  it("writes a changed tag rule back and keeps the other lines", () => {
+    expect(
+      writeSettingsBack(
+        RAW,
+        CURRENT,
+        ui({ tagRules: [{ ...DEV, listed: "always" }, PROD] }),
+      ),
+    ).toMatchObject({
+      ok: true,
+      text: expect.stringContaining("listed = always"),
+    });
+    const result = writeSettingsBack(
+      RAW,
+      CURRENT,
+      ui({ tagRules: [{ ...DEV, listed: "always" }, PROD] }),
+    );
+    if (!result.ok || result.text === null) throw new Error("not written");
+    expect(result.text).toContain("# keep me");
+    expect(result.text).toContain("# shared");
+    expect(result.text).toContain("[sso-session corp]");
+  });
+
+  it("fills a setting the text lacks", () => {
+    const fill = fillSettingsIni(RAW, ui({ renewBeforeMinutes: 20 }));
+    expect(fill.ok).toBe(true);
+    if (!fill.ok || fill.text === null) throw new Error("not filled");
+    expect(fill.text).toContain("# keep me");
+    expect(fill.text).toContain("# shared");
+  });
 });
 
 describe("writeSettingsBack: refusals", () => {
@@ -624,10 +672,7 @@ describe("fillSettingsIni", () => {
     });
   });
 
-  it.each(["", "  \n", "[sws-settings]\ntheme = dark\n"])(
-    "adds nothing for %j",
-    (raw) => {
-      expect(fillSettingsIni(raw, CURRENT)).toStrictEqual(NO_FILL);
-    },
-  );
+  it.each(["", "  \n", "# only a comment\n"])("adds nothing for %j", (raw) => {
+    expect(fillSettingsIni(raw, CURRENT)).toStrictEqual(NO_FILL);
+  });
 });

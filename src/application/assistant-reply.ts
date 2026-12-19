@@ -64,7 +64,7 @@ const keyNamesWithCounts = (profiles: ParsedIni["profiles"]) => {
 
 const readIni = (text: string): ParsedIni | null => {
   try {
-    return parseIni(text, "tolerant");
+    return parseIni(text, "tolerant", { allowNoProfiles: true });
   } catch {
     return null;
   }

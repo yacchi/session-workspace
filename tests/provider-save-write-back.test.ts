@@ -84,7 +84,7 @@ const LOOP: ProviderEntry = {
 };
 
 const sessionNames = (text: string): string[] =>
-  parseIni(text, "tolerant")
+  parseIni(text, "tolerant", { allowNoProfiles: true })
     .sections.filter((section) => section.type === "sso-session")
     .map((section) => section.name);
 
@@ -98,12 +98,24 @@ describe("planProviderSave", () => {
 
   it("keeps a linked provider when the config file is blank or unreadable", () => {
     const next = { ...LINKED, enabled: false };
-    for (const raw of ["", "  \n", NO_PROFILES]) {
+    for (const raw of ["", "  \n", "# only a comment\n"]) {
       expect(planProviderSave(raw, [next], LINKED, next)).toEqual({
         kind: "keep",
         entry: next,
       });
     }
+  });
+
+  it("writes a rename into a manual configuration that declares no profile", () => {
+    const raw = `# kept\n${NO_PROFILES}\n\n[sws-settings]\ntheme = dark\n`;
+    const next = { ...UNTAGGED, name: "main" };
+    const result = planProviderSave(raw, [next], UNTAGGED, next);
+    expect(result.kind).toBe("write");
+    if (result.kind !== "write") return;
+    expect(result.sessionName).toBe("main");
+    expect(sessionNames(result.text)).toEqual(["main"]);
+    expect(result.text).toContain("# kept");
+    expect(result.text).toContain("[sws-settings]\ntheme = dark");
   });
 
   it("leaves the linked session's sws_tags as it is", () => {

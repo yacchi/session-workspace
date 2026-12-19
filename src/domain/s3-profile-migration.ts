@@ -47,7 +47,7 @@ export const migrateS3ProfileKeys = (raw: string): string => {
   if (!raw.includes(RETIRED_S3_PROFILE_KEY)) return raw;
   let parsed: ParsedIni;
   try {
-    parsed = parseIni(raw, "tolerant");
+    parsed = parseIni(raw, "tolerant", { allowNoProfiles: true });
   } catch {
     return raw;
   }
