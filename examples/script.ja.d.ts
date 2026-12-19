@@ -790,6 +790,13 @@ export interface UiSettingsPatch {
    * 既定は false です。
    */
   preferTagColor?: boolean;
+  /**
+   * false にすると、まだ設定していない IAM Identity Center のポータルを
+   * 開いていても、設定ページ・ツールバーのアイコン・ポップアップで
+   * 追加を案内しません。
+   * 既定は true です。
+   */
+  detectOpenPortals?: boolean;
 }
 
 export interface ConsoleEnhancements {

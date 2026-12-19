@@ -50,6 +50,7 @@ export interface UiSettings {
   renewBeforeMinutes: number;
   tagRules: readonly TagRule[];
   preferTagColor: boolean;
+  detectOpenPortals: boolean;
 }
 
 export const TAG_LISTINGS = ["always", "search"] as const;
@@ -114,6 +115,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
   tagRules: DEFAULT_TAG_RULES,
   preferTagColor: false,
+  detectOpenPortals: true,
 };
 
 const UI_SETTINGS_KEYS = keysOf<UiSettings>({
@@ -131,6 +133,7 @@ const UI_SETTINGS_KEYS = keysOf<UiSettings>({
   renewBeforeMinutes: "required",
   tagRules: "required",
   preferTagColor: "required",
+  detectOpenPortals: "required",
 });
 export const validateEffectiveColumns = (
   value: unknown,
@@ -165,7 +168,8 @@ export const validateUiSettings = (value: unknown): value is UiSettings =>
   (value as UiSettings).renewalNoticeSeconds <= MAX_RENEWAL_NOTICE_SECONDS &&
   isRenewBeforeMinutes((value as UiSettings).renewBeforeMinutes) &&
   validateTagRules((value as UiSettings).tagRules) &&
-  typeof (value as UiSettings).preferTagColor === "boolean";
+  typeof (value as UiSettings).preferTagColor === "boolean" &&
+  typeof (value as UiSettings).detectOpenPortals === "boolean";
 
 const LATER_ADDITIONS: Readonly<Record<string, unknown>> = {
   theme: DEFAULT_THEME_PREFERENCE,
@@ -179,6 +183,7 @@ const LATER_ADDITIONS: Readonly<Record<string, unknown>> = {
   renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
   tagRules: DEFAULT_TAG_RULES,
   preferTagColor: false,
+  detectOpenPortals: true,
 };
 
 const RETIRED_KEYS = [

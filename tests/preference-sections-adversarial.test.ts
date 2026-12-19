@@ -319,6 +319,7 @@ describe("the preference sections, after the split (adversarial)", () => {
         "renewalNoticeSeconds",
         "tagRules",
         "preferTagColor",
+        "detectOpenPortals",
       ].sort(),
     );
 
@@ -356,6 +357,7 @@ describe("the preference sections, after the split (adversarial)", () => {
       renewalNoticeSeconds: "options-renewal-notice-seconds",
       tagRules: "options-tag-rules",
       preferTagColor: "options-tag-prefer-color",
+      detectOpenPortals: "options-detect-open-portals",
     };
     for (const key of preferenceKeys)
       expect(

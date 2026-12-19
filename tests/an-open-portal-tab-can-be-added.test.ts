@@ -141,6 +141,7 @@ describe("not adding the open portal", () => {
 
   it("stops offering it to the badge and the popup", async () => {
     const reads = (dismissed: readonly string[]) => ({
+      detecting: async () => true,
       providers: async () => [],
       manualIni: async () => CONFIG,
       dismissed: async () => dismissed,
@@ -150,6 +151,17 @@ describe("not adding the open portal", () => {
       null,
     );
     expect(await offeredPortalOf(`${OTHER_PORTAL}/`, reads([]))).toBe(null);
+  });
+
+  it("offers nothing to the badge and the popup while detection is off", async () => {
+    expect(
+      await offeredPortalOf(`${PORTAL}/start/#/`, {
+        detecting: async () => false,
+        providers: async () => [],
+        manualIni: async () => CONFIG,
+        dismissed: async () => [],
+      }),
+    ).toBe(null);
   });
 
   it("hides the notice and remembers the portal from the options page", async () => {
@@ -181,6 +193,61 @@ describe("not adding the open portal", () => {
     await settled();
     expect(notices.hidden).toBe(true);
     expect(added).toEqual([PORTAL]);
+
+    await list.refreshPortalTabs();
+    expect(notices.hidden).toBe(true);
+  });
+});
+
+describe("turning portal detection off", () => {
+  const section = (
+    onDetectOpenPortalsChange?: (detect: boolean) => void,
+    detectOpenPortals?: boolean,
+  ) => {
+    const list = createProviderListSection({
+      locale: "en",
+      onSave: async (providers) => ({
+        ...defaultProviderIntegrationSettings(),
+        providers,
+      }),
+      onListTabUrls: async () => [`${PORTAL}/start/#/`],
+      onManualWriteBack: async () => true,
+      detectOpenPortals,
+      onDetectOpenPortalsChange,
+    });
+    list.setManualConfiguration(read(CONFIG), CONFIG);
+    list.setSettings(defaultProviderIntegrationSettings());
+    return list;
+  };
+
+  it("shows no notice while the setting is off", async () => {
+    const list = section(undefined, false);
+    await settled();
+    const notices = byId(asFake(list.element), "provider-portal-tabs");
+    expect(notices.hidden).toBe(true);
+
+    list.setDetectOpenPortals(true);
+    await settled();
+    expect(notices.hidden).toBe(false);
+
+    list.setDetectOpenPortals(false);
+    expect(notices.hidden).toBe(true);
+  });
+
+  it("turns the setting off from the notice", async () => {
+    const changes: boolean[] = [];
+    const list = section((detect) => changes.push(detect));
+    await settled();
+    const element = asFake(list.element);
+    const notices = byId(element, "provider-portal-tabs");
+    expect(byId(element, "options-detect-open-portals").checked).toBe(true);
+
+    all(notices)
+      .find((node) => node.className === "provider-portal-stop")
+      ?.dispatch("click");
+    expect(changes).toEqual([false]);
+    expect(notices.hidden).toBe(true);
+    expect(byId(element, "options-detect-open-portals").checked).toBe(false);
 
     await list.refreshPortalTabs();
     expect(notices.hidden).toBe(true);

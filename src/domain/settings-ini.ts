@@ -34,6 +34,7 @@ export const SETTINGS_INI_KEYS: {
   sameAccountEntry: "same_account_entry",
   renewBeforeMinutes: "renew_before_minutes",
   preferTagColor: "prefer_tag_color",
+  detectOpenPortals: "detect_open_portals",
 };
 export const CONSOLE_ENHANCEMENT_INI_KEYS: {
   readonly [N in ConsoleEnhancement]: string;

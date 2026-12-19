@@ -218,6 +218,7 @@ describe("theme storage", () => {
       renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
       tagRules: [],
       preferTagColor: false,
+      detectOpenPortals: true,
     });
     expect(parseUiSettings({ ...legacy, theme: "sepia" })).toBeNull();
 
@@ -252,6 +253,7 @@ describe("theme storage", () => {
       renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
       tagRules: [],
       preferTagColor: false,
+      detectOpenPortals: true,
     });
   });
 

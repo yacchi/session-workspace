@@ -273,6 +273,8 @@ const statusLine = createPopupStatusLine({
   locale: () => lifecycleLocale,
   offersPortal: async (providers) =>
     (await offeredPortalOf((await currentConsoleTab())?.url, {
+      detecting: async () =>
+        (await uiSettingsStore.read()).settings.detectOpenPortals,
       providers: async () => providers,
       manualIni: () => manualIniStore.read(),
       dismissed: () => new ChromeStorageDismissedPortalRepository().read(),

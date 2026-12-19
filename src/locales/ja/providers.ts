@@ -169,6 +169,10 @@ export const providersCopyJa: ProvidersCopy = {
     `開いている IAM Identity Center のポータル（${startUrl}）を追加できます。`,
   portalTabAdd: "追加",
   portalTabDismiss: "追加しない",
+  portalTabStop: "今後は表示しない",
+  detectOpenPortalsLabel: "開いている IAM Identity Center のポータルを検出する",
+  detectOpenPortalsHelp:
+    "まだ設定していない IAM Identity Center のポータルをタブで開いているとき、ここ・ツールバーのアイコン・ポップアップで追加を案内します。",
   portalTabDialogTitle: "ポータルの追加",
   portalTabDialogMessage: (startUrl: string) =>
     `設定ファイルに [sso-session …] を追加し、sso_start_url に ${startUrl} を書きます。そのあと Provider の追加に進みます。`,

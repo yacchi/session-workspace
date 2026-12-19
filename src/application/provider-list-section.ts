@@ -158,6 +158,8 @@ export interface ProviderListSectionOptions {
   locale: Locale;
   autoRefreshIntervalMinutes?: AutoRefreshIntervalMinutes;
   onAutoRefreshIntervalChange?: (minutes: AutoRefreshIntervalMinutes) => void;
+  detectOpenPortals?: boolean;
+  onDetectOpenPortalsChange?: (detect: boolean) => void;
   onSave: (
     providers: ProviderEntry[],
   ) => Promise<ProviderIntegrationSettings | null>;
@@ -186,6 +188,7 @@ export interface ProviderListSection {
   readonly element: HTMLElement;
   setLocale(locale: Locale): void;
   setAutoRefreshInterval(minutes: AutoRefreshIntervalMinutes): void;
+  setDetectOpenPortals(detect: boolean): void;
   setAdministered(marks: OrganizationMarks): void;
   setManualConfiguration(
     parsed: ParsedIni | null,
@@ -319,6 +322,22 @@ export const createProviderListSection = (
       validateAutoRefreshIntervalMinutes(minutes) ? minutes : AUTO_REFRESH_OFF,
     );
   });
+
+  const detectField = document.createElement("div");
+  detectField.className = "options-field options-check";
+  const detectLabel = document.createElement("label");
+  detectLabel.htmlFor = "options-detect-open-portals";
+  const detectToggle = document.createElement("input");
+  detectToggle.id = detectLabel.htmlFor;
+  detectToggle.type = "checkbox";
+  const detectCaption = document.createElement("span");
+  const detectHelp = document.createElement("p");
+  detectHelp.id = "options-detect-open-portals-help";
+  detectHelp.className = "field-help";
+  detectToggle.setAttribute("aria-describedby", detectHelp.id);
+  detectLabel.append(detectToggle, detectCaption);
+  detectField.append(detectLabel, detectHelp);
+  section.append(detectField);
 
   const listHead = document.createElement("div");
   section.append(listHead);
@@ -1214,12 +1233,17 @@ export const createProviderListSection = (
 
   let tabUrls: readonly string[] = [];
   let dismissedPortals: readonly string[] = [];
+  let detectOpenPortals =
+    options.detectOpenPortals ?? DEFAULT_UI_SETTINGS.detectOpenPortals;
+  detectToggle.checked = detectOpenPortals;
   let portalStartUrl: string | null = null;
 
   const renderPortalTabs = (): void => {
     const text = copy();
     const shown =
-      options.onManualWriteBack === undefined || settingsValue() === null
+      !detectOpenPortals ||
+      options.onManualWriteBack === undefined ||
+      settingsValue() === null
         ? []
         : unknownPortalStartUrls(
             tabUrls,
@@ -1256,6 +1280,18 @@ export const createProviderListSection = (
           dismissPortal(startUrl);
         });
         notice.append(message, add, dismiss);
+        if (!marks.settings.has("detectOpenPortals")) {
+          const stop = document.createElement("button");
+          stop.type = "button";
+          stop.className = "provider-portal-stop";
+          stop.textContent = text.portalTabStop;
+          stop.disabled = busy;
+          stop.addEventListener("click", () => {
+            changeDetectOpenPortals(false);
+            detectToggle.focus();
+          });
+          notice.append(stop);
+        }
         return notice;
       }),
     );
@@ -1268,12 +1304,30 @@ export const createProviderListSection = (
     void options.portalDismissals?.add(startUrl).catch(() => undefined);
   };
 
+  const adoptDetectOpenPortals = (detect: boolean): void => {
+    const turnedOn = detect && !detectOpenPortals;
+    detectOpenPortals = detect;
+    detectToggle.checked = detect;
+    if (!detect) tabUrls = [];
+    renderPortalTabs();
+    if (turnedOn) void refreshPortalTabs();
+  };
+
+  const changeDetectOpenPortals = (detect: boolean): void => {
+    adoptDetectOpenPortals(detect);
+    options.onDetectOpenPortalsChange?.(detect);
+  };
+  detectToggle.addEventListener("change", () => {
+    changeDetectOpenPortals(detectToggle.checked);
+  });
+
   const refreshPortalTabs = async (): Promise<void> => {
-    if (options.onListTabUrls === undefined) return;
+    if (options.onListTabUrls === undefined || !detectOpenPortals) return;
     const [urls, dismissed] = await Promise.all([
       options.onListTabUrls().catch(() => []),
       options.portalDismissals?.read().catch(() => []) ?? [],
     ]);
+    if (!detectOpenPortals) return;
     tabUrls = urls;
     dismissedPortals = dismissed;
     renderPortalTabs();
@@ -1525,6 +1579,13 @@ export const createProviderListSection = (
       refreshIntervalField,
       [refreshIntervalSelect],
       marks.settings.has("autoRefreshIntervalMinutes")
+        ? organizationCopy(locale).administered
+        : null,
+    );
+    markAdministered(
+      detectLabel,
+      [detectToggle],
+      marks.settings.has("detectOpenPortals")
         ? organizationCopy(locale).administered
         : null,
     );
@@ -2716,6 +2777,8 @@ export const createProviderListSection = (
     );
     for (const [minutes, item] of refreshIntervalItems)
       item.textContent = autoRefreshIntervalLabel(text, minutes);
+    detectCaption.textContent = text.detectOpenPortalsLabel;
+    detectHelp.textContent = text.detectOpenPortalsHelp;
     statusScope.textContent = text.listStatusScope;
     addProvider.textContent = text.providerAdd;
     refreshAllButton.textContent = text.refreshAll;
@@ -2807,6 +2870,7 @@ export const createProviderListSection = (
     setAutoRefreshInterval: (minutes) => {
       refreshIntervalSelect.value = String(minutes);
     },
+    setDetectOpenPortals: adoptDetectOpenPortals,
     setAdministered: (next) => {
       marks = next;
       applyAutoRefreshMark();

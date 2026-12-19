@@ -524,6 +524,7 @@ describe("Phase 4 repositories", () => {
         renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
         tagRules: [],
         preferTagColor: false,
+        detectOpenPortals: true,
       },
       malformed: false,
     });
@@ -570,6 +571,7 @@ describe("Phase 4 repositories", () => {
         renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
         tagRules: [],
         preferTagColor: false,
+        detectOpenPortals: true,
       },
       malformed: true,
     });

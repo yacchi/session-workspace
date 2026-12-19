@@ -186,6 +186,28 @@ describe("writeSettingsBack: settings", () => {
   });
 });
 
+describe("writeSettingsBack: detect_open_portals", () => {
+  it("writes false and removes the line when turned back on", () => {
+    const off = writeSettingsBack(
+      BASE,
+      CURRENT,
+      ui({ detectOpenPortals: false }),
+    );
+    const text = BASE.replace(
+      "console_tab_grouping = FALSE\n",
+      "console_tab_grouping = FALSE\ndetect_open_portals = false\n",
+    );
+    expect(off).toStrictEqual({ ok: true, text, sections: ["sws-settings"] });
+    expect(
+      readSettingsIni(parseIni(text, "tolerant", { allowNoProfiles: true }))
+        .settings.detectOpenPortals,
+    ).toBe(false);
+    expect(
+      writeSettingsBack(text, ui({ detectOpenPortals: false }), CURRENT),
+    ).toStrictEqual({ ok: true, text: BASE, sections: ["sws-settings"] });
+  });
+});
+
 describe("writeSettingsBack: values the INI already holds", () => {
   it("writes nothing", () => {
     expect(

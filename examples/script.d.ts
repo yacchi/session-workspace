@@ -816,6 +816,12 @@ export interface UiSettingsPatch {
    * `priority`. False by default.
    */
   preferTagColor?: boolean;
+  /**
+   * When false, an open IAM Identity Center portal that is not configured yet
+   * is not offered on the options page, the toolbar icon or the popup. True
+   * by default.
+   */
+  detectOpenPortals?: boolean;
 }
 
 export interface ConsoleEnhancements {

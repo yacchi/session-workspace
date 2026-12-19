@@ -389,6 +389,10 @@ const providerList = createProviderListSection({
   onAutoRefreshIntervalChange: (minutes) => {
     void persistUiSettings({ autoRefreshIntervalMinutes: minutes });
   },
+  detectOpenPortals: DEFAULT_UI_SETTINGS.detectOpenPortals,
+  onDetectOpenPortalsChange: (detect) => {
+    void persistUiSettings({ detectOpenPortals: detect });
+  },
   onSave: async (providers) => {
     const saved = await saveProviders(providers);
     if (saved !== null) void announce({ type: "saved", item: "providers" });
@@ -1976,6 +1980,7 @@ const reflectUiSettings = (settings: UiSettings): void => {
   tags.setPreferTagColor(settings.preferTagColor);
   rememberTagRuleSettings(settings);
   providerList.setAutoRefreshInterval(settings.autoRefreshIntervalMinutes);
+  providerList.setDetectOpenPortals(settings.detectOpenPortals);
   applyLocale();
   renderOrganization();
 };

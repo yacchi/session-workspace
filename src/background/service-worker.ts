@@ -784,6 +784,8 @@ const tabBadges = createTabBadges(
   chrome.action,
   async (url) =>
     (await offeredPortalOf(url, {
+      detecting: async () =>
+        (await uiSettings.read()).settings.detectOpenPortals,
       providers: async () => (await providerSettings.read()).providers,
       manualIni: () => manualIni.read(),
       dismissed: () => dismissedPortals.read(),
@@ -803,6 +805,7 @@ const scanTabBadges = (portalsOnly: boolean): void => {
 scanTabBadges(false);
 const PORTAL_OFFER_KEYS = [
   DISMISSED_PORTALS_STORAGE_KEY,
+  UI_SETTINGS_STORAGE_KEY,
   "configuration.manualIni",
   "configuration.provider.settings",
 ];

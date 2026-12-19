@@ -25,6 +25,7 @@ const SETTING_LABELS: {
   sameAccountEntry: (copy) => copy.sameAccountEntryLegend,
   renewBeforeMinutes: (copy) => copy.renewBeforeMinutesLabel,
   preferTagColor: (copy) => copy.tagPreferColorLabel,
+  detectOpenPortals: (copy) => copy.detectOpenPortalsLabel,
 };
 
 export const settingLabel = (
@@ -51,6 +52,7 @@ const SETTING_VALUES: {
   sameAccountEntry: (_locale, copy, value) => copy.sameAccountEntryNames[value],
   renewBeforeMinutes: (_locale, _copy, value) => String(value),
   preferTagColor: (locale, _copy, value) => onOffText(locale, value),
+  detectOpenPortals: (locale, _copy, value) => onOffText(locale, value),
 };
 
 export const settingValueText = <K extends OrganizationSettingKey>(
