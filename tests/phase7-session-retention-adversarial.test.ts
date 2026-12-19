@@ -316,7 +316,7 @@ describe("Phase 7 session retention — adversarial", () => {
     // Diagnostics are observability, not a leak channel: no startUrl,
     // accountId, roleName, region, tokens or credentials.
     expect(detail).not.toMatch(/sanitized/i);
-    expect(detail).not.toMatch(/awsapps\.com/);
+    expect(detail).not.toContain("awsapps.com");
     expect(detail).not.toMatch(/000000000000/);
     expect(JSON.stringify(events[0])).not.toMatch(/sanitized/i);
   });

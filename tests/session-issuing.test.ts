@@ -1897,7 +1897,7 @@ describe("Connecting a provider that reads only the Identity Center", () => {
     expect(
       asked[0].every(
         (origin) =>
-          origin.includes("amazonaws.com") ||
+          /(^|\.)amazonaws\.com\//.test(origin) ||
           origin === IDENTITY_CENTER_REDIRECT_PERMISSION_ORIGIN,
       ),
     ).toBe(true);

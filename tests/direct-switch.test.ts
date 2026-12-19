@@ -1561,7 +1561,9 @@ describe("A press that issues while the list is read", () => {
       opened,
       noted,
       issueTabs: () =>
-        opened.filter((url) => url.startsWith("https://signin.aws.amazon.com")),
+        opened.filter(
+          (url) => new URL(url).origin === "https://signin.aws.amazon.com",
+        ),
       count: (event: string) => events.filter((e) => e === event).length,
     };
   };

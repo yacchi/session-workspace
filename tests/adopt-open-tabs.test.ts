@@ -35,7 +35,13 @@ const tabsFor = (
   };
 };
 
-const isConsole = (url: string) => url.includes("console.aws.amazon.com");
+const isConsole = (url: string) => {
+  try {
+    return new URL(url).hostname.endsWith(".console.aws.amazon.com");
+  } catch {
+    return false;
+  }
+};
 
 describe("Adopting the Console tabs that were already open", () => {
   it("gives the script to the tabs nobody is listening in", async () => {

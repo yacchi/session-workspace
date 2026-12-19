@@ -10,13 +10,13 @@ export const SINGLE_CONSOLE_SESSION_KEY =
 export const isSingleSessionKey = (key: IdentitySlotKey): boolean =>
   key === SINGLE_CONSOLE_SESSION_KEY;
 
+const SLOT_KEY_PREFIX = `${SUPPORTED_CONSOLE_DOMAIN}|`;
+
 export const isIdentitySlotKey = (value: unknown): value is IdentitySlotKey =>
   typeof value === "string" &&
   (value === SINGLE_CONSOLE_SESSION_KEY ||
-    new RegExp(
-      `^${SUPPORTED_CONSOLE_DOMAIN.replace(/\./g, "\\.")}\\|[a-z0-9-]{1,253}$`,
-      "i",
-    ).test(value));
+    (value.slice(0, SLOT_KEY_PREFIX.length).toLowerCase() === SLOT_KEY_PREFIX &&
+      /^[a-z0-9-]{1,253}$/i.test(value.slice(SLOT_KEY_PREFIX.length))));
 
 export const isConsoleUrl = (value: string | URL): boolean => {
   let url: URL;

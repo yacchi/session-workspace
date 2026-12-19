@@ -521,7 +521,7 @@ describe("themed surfaces", () => {
       const html = read(page);
       // No inline script may come back: it would load in dev and fail only
       // once packed.
-      expect(/<script>/.test(html), page).toBe(false);
+      expect(/<script\b(?![^>]*\bsrc\s*=)/i.test(html), page).toBe(false);
       // Referenced without `type="module"`, so it runs while the document is
       // still parsing rather than being deferred past the first paint.
       const tag = /<script([^>]*)src="\/theme-init\.js"([^>]*)>/.exec(html);

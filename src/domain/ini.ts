@@ -88,8 +88,8 @@ export function parseIni(
   type Pending = {
     type: IniSectionType | null;
     name: string;
-    values: Record<string, string>;
-    subsections: Record<string, Record<string, string>>;
+    values: Map<string, string>;
+    subsections: Map<string, Map<string, string>>;
     order: number;
     line: number;
   };
@@ -130,22 +130,22 @@ export function parseIni(
     if (continuing && /^\s/.test(line)) {
       const held = continuing;
       const equals = trimmed.search(/[=:]/);
-      const nested = Object.hasOwn(held.section.subsections, held.key)
-        ? held.section.subsections[held.key]
-        : undefined;
+      const nested = held.section.subsections.get(held.key);
       if (nested !== undefined && equals > 0) {
         const nestedKey = trimmed.slice(0, equals).trim().toLowerCase();
         if (
           keyPattern.test(nestedKey) &&
           !RESERVED_PROPERTY_NAMES.has(nestedKey)
         )
-          nested[nestedKey] = scalar(trimmed.slice(equals + 1));
+          nested.set(nestedKey, scalar(trimmed.slice(equals + 1)));
         else
           recover(lineNumber, "Skipped a malformed line.", held.section.name);
         return;
       }
-      held.section.values[held.key] =
-        (held.section.values[held.key] ?? "") + "\n" + trimmed;
+      held.section.values.set(
+        held.key,
+        (held.section.values.get(held.key) ?? "") + "\n" + trimmed,
+      );
       return;
     }
     continuing = null;
@@ -186,8 +186,8 @@ export function parseIni(
       const pending: Pending = {
         type,
         name,
-        values: {},
-        subsections: {},
+        values: new Map(),
+        subsections: new Map(),
         order: type ? sectionCount : profileCount,
         line: lineNumber,
       };
@@ -217,10 +217,7 @@ export function parseIni(
       recover(lineNumber, "Skipped a malformed line.", section.name);
       return;
     }
-    if (
-      Object.prototype.hasOwnProperty.call(section.values, key) ||
-      Object.prototype.hasOwnProperty.call(section.subsections, key)
-    ) {
+    if (section.values.has(key) || section.subsections.has(key)) {
       recover(
         lineNumber,
         "Duplicate key kept the first value.",
@@ -230,20 +227,25 @@ export function parseIni(
       return;
     }
     const value = scalar(line.slice(separator + 1));
-    if (value === "") section.subsections[key] = {};
-    else section.values[key] = value;
+    if (value === "") section.subsections.set(key, new Map());
+    else section.values.set(key, value);
     continuing = { key, section };
   });
   for (const pending of ordered) {
-    for (const [key, nested] of Object.entries(pending.subsections))
-      if (Object.keys(nested).length === 0) {
-        delete pending.subsections[key];
-        pending.values[key] = "";
+    for (const [key, nested] of pending.subsections)
+      if (nested.size === 0) {
+        pending.subsections.delete(key);
+        pending.values.set(key, "");
       }
     const common = {
       name: pending.name,
-      values: pending.values,
-      subsections: pending.subsections,
+      values: Object.fromEntries(pending.values),
+      subsections: Object.fromEntries(
+        [...pending.subsections].map(([key, nested]) => [
+          key,
+          Object.fromEntries(nested),
+        ]),
+      ),
       order: pending.order,
       line: pending.line,
     };
