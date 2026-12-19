@@ -68,6 +68,11 @@ import {
 } from "../domain/provider-session-write-back";
 import { planProviderSave } from "../domain/provider-save-write-back";
 import {
+  appendPortalSession,
+  portalSessionNameProblem,
+  unknownPortalStartUrls,
+} from "../domain/portal-tab-session";
+import {
   connectPendingProvider,
   type ConnectAttempt,
 } from "./pending-provider-connect";
@@ -172,6 +177,7 @@ export interface ProviderListSectionOptions {
   onListAssignedAccounts?: (
     providerId: string,
   ) => Promise<AssignedAccount[] | null>;
+  onListTabUrls?: () => Promise<readonly string[]>;
 }
 
 export interface ProviderListSection {
@@ -189,6 +195,7 @@ export interface ProviderListSection {
   setRefreshes(refreshes: readonly ProviderRefreshSummary[]): void;
   setBusy(busy: boolean): void;
   setStatus(text: string, alert?: boolean): void;
+  refreshPortalTabs(): Promise<void>;
 }
 
 interface EditorField {
@@ -313,6 +320,11 @@ export const createProviderListSection = (
 
   const listHead = document.createElement("div");
   section.append(listHead);
+
+  const portalTabs = document.createElement("div");
+  portalTabs.id = "provider-portal-tabs";
+  portalTabs.hidden = true;
+  section.append(portalTabs);
 
   const list = document.createElement("ul");
   list.id = "provider-list-entries";
@@ -805,6 +817,36 @@ export const createProviderListSection = (
   removeDialog.append(removeTitle, removeMessage, removeActions);
   section.append(removeDialog);
 
+  const portalDialog = document.createElement("dialog");
+  portalDialog.id = "provider-portal-dialog";
+  portalDialog.className = "provider-remove-dialog";
+  portalDialog.setAttribute("aria-labelledby", "provider-portal-title");
+  portalDialog.setAttribute("aria-describedby", "provider-portal-message");
+  const portalTitle = document.createElement("h3");
+  portalTitle.id = "provider-portal-title";
+  const portalMessage = document.createElement("p");
+  portalMessage.id = "provider-portal-message";
+  portalMessage.className = "provider-remove-message";
+  const portalName = document.createElement("input");
+  portalName.maxLength = 64;
+  const portalNameField = field("provider-portal-name", portalName);
+  const portalActions = document.createElement("div");
+  portalActions.className = "options-actions";
+  const confirmPortal = document.createElement("button");
+  confirmPortal.id = "provider-portal-confirm";
+  confirmPortal.type = "button";
+  const cancelPortal = document.createElement("button");
+  cancelPortal.id = "provider-portal-cancel";
+  cancelPortal.type = "button";
+  portalActions.append(confirmPortal, cancelPortal);
+  portalDialog.append(
+    portalTitle,
+    portalMessage,
+    portalNameField,
+    portalActions,
+  );
+  section.append(portalDialog);
+
   const identityCenterControls: Record<string, HTMLElement> = {
     startUrl: icSession,
     oidcRegion: icSession,
@@ -1168,6 +1210,48 @@ export const createProviderListSection = (
     return row;
   };
 
+  let tabUrls: readonly string[] = [];
+  let portalStartUrl: string | null = null;
+
+  const renderPortalTabs = (): void => {
+    const text = copy();
+    const shown =
+      options.onManualWriteBack === undefined || settingsValue() === null
+        ? []
+        : unknownPortalStartUrls(tabUrls, entries(), manualConfiguration);
+    portalTabs.replaceChildren(
+      ...shown.map((startUrl) => {
+        const notice = document.createElement("div");
+        notice.className = "provider-portal-tab";
+        const message = document.createElement("p");
+        message.className = "field-help";
+        message.textContent = text.portalTabNotice(startUrl);
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "provider-portal-add";
+        add.textContent = text.portalTabAdd;
+        add.setAttribute("aria-label", `${text.portalTabAdd}: ${startUrl}`);
+        add.disabled = busy;
+        add.addEventListener("click", () => {
+          openPortalDialog(startUrl, add);
+        });
+        notice.append(message, add);
+        return notice;
+      }),
+    );
+    portalTabs.hidden = shown.length === 0;
+  };
+
+  const refreshPortalTabs = async (): Promise<void> => {
+    if (options.onListTabUrls === undefined) return;
+    try {
+      tabUrls = await options.onListTabUrls();
+    } catch {
+      tabUrls = [];
+    }
+    renderPortalTabs();
+  };
+
   const renderList = (): void => {
     const text = copy();
     const shown = settingsValue();
@@ -1379,6 +1463,7 @@ export const createProviderListSection = (
       list.append(row);
     }
     for (const connection of pending) list.append(pendingRow(connection, text));
+    renderPortalTabs();
     for (const providerId of [...rowStatus.keys()])
       if (!rowStatuses.has(providerId)) rowStatus.delete(providerId);
     renderSummary();
@@ -1632,14 +1717,15 @@ export const createProviderListSection = (
     showMethodNote();
   };
 
-  icSession.addEventListener("change", () => {
+  const applyChosenSession = (): void => {
     icMethod.value = defaultIdentityCenterMethod(
       chosenSessionDeployment()?.startUrl ?? "",
     );
     showSessionValues(chosenSessionDeployment(), null);
     if (s3Region.value.trim() === s3RegionDefault) s3Region.value = "";
     showS3RegionDefault(chosenSessionDeployment()?.oidcRegion ?? "");
-  });
+  };
+  icSession.addEventListener("change", applyChosenSession);
 
   const fillEditor = (entry: ProviderEntry | null): void => {
     nameInput.value = entry?.name ?? "";
@@ -1879,6 +1965,11 @@ export const createProviderListSection = (
       list.querySelectorAll<HTMLButtonElement>("button"),
     ))
       button.disabled = next || lockedRowButtons.has(button);
+    for (const button of Array.from(
+      portalTabs.querySelectorAll<HTMLButtonElement>("button"),
+    ))
+      button.disabled = next;
+    confirmPortal.disabled = next;
   };
 
   const publish = async (providers: ProviderEntry[]): Promise<boolean> => {
@@ -2483,6 +2574,85 @@ export const createProviderListSection = (
   addProvider.addEventListener("click", () => {
     openEditor("", addProvider);
   });
+
+  let portalReturnFocus: HTMLElement | null = null;
+  const openPortalDialog = (startUrl: string, trigger: HTMLElement): void => {
+    portalStartUrl = startUrl;
+    portalReturnFocus = trigger;
+    portalMessage.textContent = copy().portalTabDialogMessage(startUrl);
+    portalName.value = "";
+    showFieldError(portalName, null);
+    if (typeof portalDialog.showModal === "function") portalDialog.showModal();
+    else portalDialog.open = true;
+    portalName.focus();
+  };
+  const closePortalDialog = (): void => {
+    if (typeof portalDialog.close === "function") portalDialog.close();
+    else portalDialog.open = false;
+  };
+  portalDialog.addEventListener("close", () => {
+    if (portalStartUrl === null) return;
+    portalStartUrl = null;
+    portalReturnFocus?.focus();
+    portalReturnFocus = null;
+  });
+  cancelPortal.addEventListener("click", closePortalDialog);
+
+  const addPortalSession = async (): Promise<void> => {
+    const startUrl = portalStartUrl;
+    const write = options.onManualWriteBack;
+    if (startUrl === null || write === undefined) return;
+    const text = copy();
+    const name = portalName.value.trim();
+    const refuse = (message: string): void => {
+      showFieldError(portalName, message);
+      portalName.focus();
+    };
+    const problem = portalSessionNameProblem(
+      name,
+      entries(),
+      manualConfiguration,
+    );
+    if (problem === "empty") {
+      refuse(text.fieldInvalid(text.portalTabSessionName));
+      return;
+    }
+    if (problem === "unusable") {
+      refuse(text.iniSessionNameUnusable);
+      return;
+    }
+    if (problem === "taken") {
+      refuse(text.iniSessionNameTaken(name));
+      return;
+    }
+    const written = appendPortalSession(appliedText ?? "", name, startUrl);
+    if (written === null) {
+      refuse(text.iniSessionNameTaken(name));
+      return;
+    }
+    setBusy(true);
+    const applied = await Promise.resolve()
+      .then(() => write(written))
+      .then(
+        (result) => result === true,
+        () => false,
+      );
+    setBusy(false);
+    if (!applied) {
+      refuse(text.portalTabAddFailed(name));
+      return;
+    }
+    portalReturnFocus = null;
+    closePortalDialog();
+    openEditor("", addProvider);
+    if (Array.from(icSession.options).some((item) => item.value === name)) {
+      icSession.value = name;
+      applyChosenSession();
+    }
+  };
+  confirmPortal.addEventListener("click", () => {
+    void addPortalSession();
+  });
   editEntry.addEventListener("click", () => {
     enterEdit();
   });
@@ -2584,6 +2754,12 @@ export const createProviderListSection = (
       entry.help.textContent = help;
     }
     noSessionNote.textContent = text.identityCenterNoSession;
+    portalTitle.textContent = text.portalTabDialogTitle;
+    confirmPortal.textContent = text.portalTabAdd;
+    cancelPortal.textContent = text.cancel;
+    const portalNameCaption = fields.get(portalName);
+    if (portalNameCaption)
+      portalNameCaption.caption.textContent = text.portalTabSessionName;
     listAfterConnect.textContent = text.s3ListAfterConnect;
     showNameAndAction();
     showMethodNote();
@@ -2591,6 +2767,7 @@ export const createProviderListSection = (
     renderList();
   };
   setLocale(locale);
+  void refreshPortalTabs();
 
   return {
     element: section,
@@ -2627,5 +2804,6 @@ export const createProviderListSection = (
     },
     setBusy,
     setStatus,
+    refreshPortalTabs,
   };
 };

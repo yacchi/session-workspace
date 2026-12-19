@@ -165,6 +165,15 @@ export const providersCopyJa: ProvidersCopy = {
     "OIDC に切り替えました。Connect でサインインしてください。ポータルのセッションに戻すには、「設定を編集」で「接続の方式」を選び直してください。",
   identityCenterNoSession:
     "追加できる sso-session がありません。先に設定ファイルに [sso-session …] を書いて有効にしてください。",
+  portalTabNotice: (startUrl: string) =>
+    `開いている IAM Identity Center のポータル（${startUrl}）を追加できます。`,
+  portalTabAdd: "追加",
+  portalTabDialogTitle: "ポータルの追加",
+  portalTabDialogMessage: (startUrl: string) =>
+    `設定ファイルに [sso-session …] を追加し、sso_start_url に ${startUrl} を書きます。そのあと Provider の追加に進みます。`,
+  portalTabSessionName: "sso-session の名前",
+  portalTabAddFailed: (name: string) =>
+    `設定ファイルに [sso-session ${name}] を追加できませんでした。`,
   providersRefreshed: (updated: string) =>
     `設定ファイルに合わせて Provider を ${updated} 件更新しました。`,
   providersOrphaned: (orphaned: string) =>

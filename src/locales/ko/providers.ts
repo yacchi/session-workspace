@@ -167,6 +167,15 @@ export const providersCopyKo: ProvidersCopy = {
     "OIDC로 전환했습니다. ‘연결’로 로그인하세요. 포털 세션으로 되돌리려면 ‘설정 편집’에서 ‘연결 방식’을 바꾸세요.",
   identityCenterNoSession:
     "추가할 수 있는 sso-session이 없습니다. 구성 파일에 [sso-session …] 섹션을 추가하고 먼저 활성화하세요.",
+  portalTabNotice: (startUrl: string) =>
+    `열려 있는 IAM Identity Center 포털(${startUrl})을 추가할 수 있습니다.`,
+  portalTabAdd: "추가",
+  portalTabDialogTitle: "포털 추가",
+  portalTabDialogMessage: (startUrl: string) =>
+    `구성 파일에 sso_start_url이 ${startUrl}인 [sso-session …] 섹션을 추가한 다음 Provider 추가로 넘어갑니다.`,
+  portalTabSessionName: "sso-session 이름",
+  portalTabAddFailed: (name: string) =>
+    `구성 파일에 [sso-session ${name}]을(를) 추가하지 못했습니다.`,
   providersRefreshed: (updated: string) =>
     `구성 파일에 맞춰 Provider ${updated}개를 업데이트했습니다.`,
   providersOrphaned: (orphaned: string) =>

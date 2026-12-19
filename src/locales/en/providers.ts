@@ -165,6 +165,15 @@ export const providersCopyEn = {
     'Switched to OIDC. Sign in with Connect. To go back to the portal session, change "Connection method" in "Edit settings".',
   identityCenterNoSession:
     "No sso-session is left to add. Add an [sso-session …] section to the config file and activate it first.",
+  portalTabNotice: (startUrl: string) =>
+    `You can add the IAM Identity Center portal that is open in a tab (${startUrl}).`,
+  portalTabAdd: "Add",
+  portalTabDialogTitle: "Add the portal",
+  portalTabDialogMessage: (startUrl: string) =>
+    `Adds an [sso-session …] section with sso_start_url = ${startUrl} to the config file, then continues to adding the provider.`,
+  portalTabSessionName: "sso-session name",
+  portalTabAddFailed: (name: string) =>
+    `[sso-session ${name}] could not be added to the config file.`,
   providersRefreshed: (updated: string) =>
     `Updated ${updated} provider(s) from the config file.`,
   providersOrphaned: (orphaned: string) =>

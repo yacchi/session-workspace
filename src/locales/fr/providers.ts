@@ -169,6 +169,15 @@ export const providersCopyFr: ProvidersCopy = {
     "Passage à OIDC effectué. Connectez-vous avec « Connecter ». Pour revenir à la session du portail, modifiez « Méthode de connexion » dans « Modifier les paramètres ».",
   identityCenterNoSession:
     "Il ne reste aucune sso-session à ajouter. Ajoutez d'abord une section [sso-session …] au fichier de configuration et activez-le.",
+  portalTabNotice: (startUrl: string) =>
+    `Vous pouvez ajouter le portail IAM Identity Center ouvert dans un onglet (${startUrl}).`,
+  portalTabAdd: "Ajouter",
+  portalTabDialogTitle: "Ajouter le portail",
+  portalTabDialogMessage: (startUrl: string) =>
+    `Ajoute au fichier de configuration une section [sso-session …] avec sso_start_url = ${startUrl}, puis passe à l'ajout du Provider.`,
+  portalTabSessionName: "Nom de la sso-session",
+  portalTabAddFailed: (name: string) =>
+    `Impossible d'ajouter [sso-session ${name}] au fichier de configuration.`,
   providersRefreshed: (updated: string) =>
     `${updated} Provider(s) mis à jour depuis le fichier de configuration.`,
   providersOrphaned: (orphaned: string) =>

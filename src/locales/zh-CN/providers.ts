@@ -162,6 +162,15 @@ export const providersCopyZhCN: ProvidersCopy = {
     "已切换为 OIDC。请点击“连接”登录。要恢复为门户会话，请在“编辑设置”中更改“连接方式”。",
   identityCenterNoSession:
     "没有可添加的 sso-session。请先在配置文件中添加一个 [sso-session …] 节并启用。",
+  portalTabNotice: (startUrl: string) =>
+    `可以添加已打开的 IAM Identity Center 门户（${startUrl}）。`,
+  portalTabAdd: "添加",
+  portalTabDialogTitle: "添加门户",
+  portalTabDialogMessage: (startUrl: string) =>
+    `将在配置文件中添加一个 sso_start_url 为 ${startUrl} 的 [sso-session …] 节，然后继续添加 Provider。`,
+  portalTabSessionName: "sso-session 名称",
+  portalTabAddFailed: (name: string) =>
+    `无法将 [sso-session ${name}] 添加到配置文件。`,
   providersRefreshed: (updated: string) =>
     `已按配置文件更新 ${updated} 个 Provider。`,
   providersOrphaned: (orphaned: string) =>

@@ -67,7 +67,7 @@ If a Chrome permission dialog shows a bucket host you do not recognize, decline 
 | Permission                            | Used for                                                                                                 |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `storage`                             | Saving settings and state                                                                                |
-| `tabs`                                | Finding Console tabs and opening sessions in new tabs. Chrome shows this as "Read your browsing history" |
+| `tabs`                                | Finding Console tabs and opening sessions in new tabs, and finding an open IAM Identity Center portal (`*.portal.*.app.aws`) on the options page. Chrome shows this as "Read your browsing history" |
 | `tabGroups`                           | Grouping Console tabs by account, only while that setting is on (off by default)                         |
 | `scripting`                           | Injecting the content scripts into Console tabs that are already open, only within the hosts above       |
 | `alarms`                              | Periodic fetches and expiry checks                                                                       |
@@ -97,7 +97,7 @@ This section is the privacy policy of Session Workspace for AWS.
 The extension has no server of its own. It collects nothing for the author and sends nothing to analytics or advertising. It has no remote code (see above).
 
 - **AWS sign-in state.** It uses the browser's AWS Console and access portal sessions to switch roles, list sessions and sign in. It does not read cookies.
-- **AWS Console pages and tabs.** The content scripts read the account, role and session list shown on AWS Console and sign-in pages. The `tabs` permission is used to find Console tabs and open sessions in them.
+- **AWS Console pages and tabs.** The content scripts read the account, role and session list shown on AWS Console and sign-in pages. The `tabs` permission is used to find Console tabs and open sessions in them. The options page also reads the addresses of open tabs, only to offer adding an IAM Identity Center portal (`https://ssoins-….portal.<region>.app.aws`) that is not configured yet; nothing is sent anywhere.
 - **Your configuration.** Profiles, providers, the script, tags and settings are stored by Chrome on this device. If you turn on syncing on the settings page, the manual configuration, the script, the provider settings and the UI settings are stored in Chrome sync, which belongs to your Google account.
 - **Organization settings.** Read from `organization.json` in one S3 bucket only after you approve where to read it, with the credentials of one permission set, and kept on this device.
 - **Where data is sent.** Only to AWS (the hosts listed under [Network access and permissions](#network-access-and-permissions)), to the S3 bucket or local service you configure, and to `127.0.0.1` on your machine.

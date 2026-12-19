@@ -161,6 +161,15 @@ export const providersCopyZhTW: ProvidersCopy = {
     "已切換為 OIDC。請按「連線」登入。若要返回入口網站工作階段，請在「編輯設定」中變更「連線方式」。",
   identityCenterNoSession:
     "沒有可新增的 sso-session。請先在組態檔案中新增一個 [sso-session …] 區段並啟用。",
+  portalTabNotice: (startUrl: string) =>
+    `可以新增已開啟的 IAM Identity Center 入口網站（${startUrl}）。`,
+  portalTabAdd: "新增",
+  portalTabDialogTitle: "新增入口網站",
+  portalTabDialogMessage: (startUrl: string) =>
+    `將在設定檔中新增一個 sso_start_url 為 ${startUrl} 的 [sso-session …] 區段，然後繼續新增 Provider。`,
+  portalTabSessionName: "sso-session 名稱",
+  portalTabAddFailed: (name: string) =>
+    `無法將 [sso-session ${name}] 新增到設定檔。`,
   providersRefreshed: (updated: string) =>
     `已依組態檔案更新 ${updated} 個 Provider。`,
   providersOrphaned: (orphaned: string) =>

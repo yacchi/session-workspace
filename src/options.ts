@@ -440,6 +440,14 @@ const providerList = createProviderListSection({
   onRetryLoad: () => {
     void panel.load();
   },
+  onListTabUrls: async () =>
+    (await chrome.tabs.query({})).flatMap((tab) =>
+      typeof tab.url === "string" ? [tab.url] : [],
+    ),
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible")
+    void providerList.refreshPortalTabs();
 });
 shell.panelOf("providers").append(providerList.element);
 shell.panelOf("providers").append(settingsIniNotes.element("providers"));
