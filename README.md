@@ -68,7 +68,7 @@ If a Chrome permission dialog shows a bucket host you do not recognize, decline 
 - **No remote code.** Every script it runs is bundled, written by you, proposed by an AI agent you run and adopted by you, or offered by your organization and run only after you adopt it. Scripts run in a sandbox page whose `connect-src` is `'none'`.
 - **No telemetry.** Nothing goes to the author, to analytics or to advertising.
 - **Settings stay on the device** (`chrome.storage.local`) unless you turn on sync. Sign-in state, sessions, diagnostics and the organization record are never synced.
-- **AI features send only what you choose.** **Copy message** puts text on your clipboard for you to paste. **Ask an AI agent** runs a bridge on `127.0.0.1` that accepts only the matching `Host` header and a secret that the page sends only after the bridge proves it holds a second one. What reaches the AI is decided by **Include the actual input values**: off sends only kinds and counts, on adds the actual values. **Let the AI adopt** is off by default and ends with the connection; it never adds or deletes a provider and never changes where one reads from.
+- **AI features send only what you choose.** **Copy message** puts text on your clipboard for you to paste. **Ask an AI agent** runs a bridge on `127.0.0.1` that accepts only the matching `Host` header and a secret that the page sends only after the bridge proves it holds a second one. What reaches the AI is decided by **Include the actual input values**: off sends only kinds and counts, on adds the actual values. **Let the AI adopt** is off by default and ends with the connection; it never adds or deletes a provider and never changes where one reads from. The bridge secret is kept in the saved `arw-bridge.mjs` by design and the bridge does not check which program holds it, so treat that file like a password. The browser policy key `organizationDocument` applies an organization document without a review.
 
 What it cannot protect against:
 
@@ -91,7 +91,7 @@ The extension has no server of its own. It collects nothing for the author and s
 
 The use and transfer of information received from Chrome APIs adheres to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/), including the Limited Use requirements. No data is sold, used for advertising or creditworthiness, or read by people.
 
-To delete the data, uninstall the extension. Data you chose to sync can also be removed by clearing Chrome sync data in your Google account.
+Questions about privacy go to [GitHub Issues](https://github.com/yacchi/session-workspace/issues). To delete the data, uninstall the extension. Data you chose to sync can also be removed by clearing Chrome sync data in your Google account.
 
 ## Security
 
@@ -103,7 +103,7 @@ What is done, as facts you can check:
 - **Secret scanning** with push protection is on.
 - **Reproducible builds.** Building the same commit gives the same files. Each version in the Chrome Web Store has a tag `v<version>` and a GitHub release with the zip, SHA-256 lists and a build provenance attestation. See [Verifying a release](#verifying-a-release).
 - **OpenSSF Scorecard** runs weekly and on every push to `main`; the badge at the top links to the result.
-- **Minimal permissions.** The workflows request only the permissions they need, GitHub Actions are pinned to commit SHAs in `.github/workflows/actions.lock`, and the extension's own permissions are listed above.
+- **Minimal permissions.** The workflows grant permissions per job and default to read-only, GitHub Actions are pinned to commit SHAs in `.github/workflows/actions.lock`, and the extension's own permissions are listed above.
 - **No server of its own, no long-term secrets.** The extension has no backend, and the release workflow uses no stored secrets (it signs in with GitHub's short-lived token).
 
 Report vulnerabilities privately through [GitHub private vulnerability reporting](https://github.com/yacchi/session-workspace/security/advisories/new), not in issues. See [SECURITY.md](./SECURITY.md).

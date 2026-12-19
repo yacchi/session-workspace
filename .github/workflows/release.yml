@@ -11,13 +11,15 @@ on:
         type: string
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
@@ -41,6 +43,7 @@ jobs:
         run: test -z "$(git status --porcelain)"
       - name: Coverage summary
         run: |
+          set -o pipefail
           mkdir -p release
           pnpm run test:coverage | tee release/coverage-summary.txt
           {
