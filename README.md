@@ -134,6 +134,52 @@ A hijacked running browser or extension, or malware running as your user, can st
 
 Turning **Include the actual input values** off limits what is sent to an AI, but it does not stop an AI that deliberately encodes values in what it gets back, for example a script written to turn values into profile counts.
 
+## Verifying a release
+
+Each version published to the Chrome Web Store has a tag `v<version>` in this repository (for example `v0.2.1`), and a [GitHub release](https://github.com/yacchi/session-workspace/releases) with the build made by the `release` workflow from that tag:
+
+- `session-workspace-<version>.zip`: the built extension, zipped in a fixed order with fixed timestamps.
+- `SHA256SUMS`: the hash of the zip.
+- `FILES.sha256`: the hash of every file in the zip, one `<sha256>  <path>` line per file, sorted, with paths relative to the extension root.
+- `FILES.normalized.sha256`: for JSON and PNG files, the hash of their content independent of how they are encoded (see below).
+
+A release proves where a build came from: this repository, this tag, built by this workflow. It does not prove the code is safe; read it for that.
+
+**Check the build's provenance.** With the [GitHub CLI](https://cli.github.com/), in the folder holding the downloaded zip:
+
+```sh
+gh attestation verify session-workspace-<version>.zip -R yacchi/session-workspace
+```
+
+**Rebuild it yourself.** The build is reproducible: building the same commit gives the same files.
+
+```sh
+git clone https://github.com/yacchi/session-workspace.git
+cd session-workspace
+git checkout v<version>
+pnpm install --frozen-lockfile
+pnpm build
+node scripts/file-hashes.mjs dist | diff - FILES.sha256
+```
+
+Tags made before the release workflow existed do not contain `scripts/file-hashes.mjs`; run it from a newer checkout against that tag's `dist/`.
+
+**Compare the installed extension.** Chrome keeps the installed files in `<profile>/Extensions/<extension id>/<version>_0/`, where `<profile>` is a folder such as `Default` inside Chrome's user data directory:
+
+| OS      | User data directory                           |
+| ------- | --------------------------------------------- |
+| macOS   | `~/Library/Application Support/Google/Chrome` |
+| Windows | `%LOCALAPPDATA%\Google\Chrome\User Data`      |
+| Linux   | `~/.config/google-chrome`                     |
+
+The extension id is the last part of the Chrome Web Store address, and `chrome://extensions` shows it too. Download `FILES.sha256` and `FILES.normalized.sha256` from the release into one folder, then run, with Node.js:
+
+```sh
+node scripts/verify-installed.mjs <extension-dir> FILES.sha256
+```
+
+The script hashes every file in `<extension-dir>` except `_metadata/`, which Chrome adds, and reports `MISMATCH`, `MISSING` and `EXTRA` files. It exits with 0 only when there are none. The Chrome Web Store re-encodes some files when it publishes them: JSON files are reformatted, PNG files are recompressed, and `manifest.json` gains the `key` and `update_url` entries. The script accepts these as `EQUIVALENT` when the content is the same, using `FILES.normalized.sha256` next to `FILES.sha256`, and does not accept any other change. Without that file, those files show as `MISMATCH`.
+
 ## Development commands
 
 - `pnpm test`
