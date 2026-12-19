@@ -216,6 +216,7 @@ describe("theme storage", () => {
       tagRules: [],
       preferTagColor: false,
       detectOpenPortals: true,
+      providerCacheMaxAgeMinutes: 60,
     });
     expect(parseUiSettings({ ...legacy, theme: "sepia" })).toBeNull();
 
@@ -250,6 +251,7 @@ describe("theme storage", () => {
       tagRules: [],
       preferTagColor: false,
       detectOpenPortals: true,
+      providerCacheMaxAgeMinutes: 60,
     });
   });
 

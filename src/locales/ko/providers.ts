@@ -175,6 +175,10 @@ export const providersCopyKo: ProvidersCopy = {
   detectOpenPortalsLabel: "열려 있는 IAM Identity Center 포털 감지",
   detectOpenPortalsHelp:
     "아직 설정하지 않은 IAM Identity Center 포털이 탭에 열려 있으면 여기, 도구 모음 아이콘, 팝업에서 추가를 안내합니다.",
+  providerCacheMaxAgeLabel: "목록을 다시 가져오기까지의 시간(분)",
+  providerCacheManual: "수동으로만",
+  providerCacheMaxAgeHelp:
+    "팝업이나 설정 페이지를 열 때, 마지막으로 가져온 뒤 이 시간이 지난 Provider는 다시 가져옵니다. 로그인이나 연결 직후와 수동으로 가져올 때는 항상 가져옵니다.",
   portalTabDialogTitle: "포털 추가",
   portalTabDialogMessage: (startUrl: string) =>
     `구성 파일에 sso_start_url이 ${startUrl}인 [sso-session …] 섹션을 추가한 다음 Provider 추가로 넘어갑니다.`,

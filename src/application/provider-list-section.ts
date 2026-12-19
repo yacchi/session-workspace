@@ -25,7 +25,11 @@ import {
   NO_ORGANIZATION_MARKS,
   type OrganizationMarks,
 } from "../domain/organization-record";
-import { DEFAULT_UI_SETTINGS } from "../domain/ui-settings";
+import {
+  DEFAULT_UI_SETTINGS,
+  type ProviderCacheMaxAge,
+} from "../domain/ui-settings";
+import { createProviderCacheAgeField } from "./provider-cache-age-field";
 import {
   defaultIdentityCenterMethod,
   identityCenterMethodOf,
@@ -150,6 +154,8 @@ export interface ProviderListSectionOptions {
   locale: Locale;
   detectOpenPortals?: boolean;
   onDetectOpenPortalsChange?: (detect: boolean) => void;
+  providerCacheMaxAge?: ProviderCacheMaxAge;
+  onProviderCacheMaxAgeChange?: (value: ProviderCacheMaxAge) => void;
   onSave: (
     providers: ProviderEntry[],
   ) => Promise<ProviderIntegrationSettings | null>;
@@ -178,6 +184,7 @@ export interface ProviderListSection {
   readonly element: HTMLElement;
   setLocale(locale: Locale): void;
   setDetectOpenPortals(detect: boolean): void;
+  setProviderCacheMaxAge(value: ProviderCacheMaxAge): void;
   setAdministered(marks: OrganizationMarks): void;
   setManualConfiguration(
     parsed: ParsedIni | null,
@@ -337,6 +344,13 @@ export const createProviderListSection = (
   refreshHelp.className = "field-help";
   refreshAllButton.setAttribute("aria-describedby", refreshHelp.id);
   listHead.append(refreshHelp);
+  const cacheAge = createProviderCacheAgeField({
+    value:
+      options.providerCacheMaxAge ??
+      DEFAULT_UI_SETTINGS.providerCacheMaxAgeMinutes,
+    onChange: (value) => options.onProviderCacheMaxAgeChange?.(value),
+  });
+  listHead.append(cacheAge.element);
 
   const dialog = document.createElement("dialog");
   dialog.id = "provider-details-dialog";
@@ -1525,6 +1539,11 @@ export const createProviderListSection = (
         ? organizationCopy(locale).administered
         : null,
     );
+    cacheAge.setAdministered(
+      marks.settings.has("providerCacheMaxAgeMinutes")
+        ? organizationCopy(locale).administered
+        : null,
+    );
   };
 
   const applyEntryLocks = (): void => {
@@ -2707,6 +2726,7 @@ export const createProviderListSection = (
     intro.textContent = text.providersIntro;
     detectCaption.textContent = text.detectOpenPortalsLabel;
     detectHelp.textContent = text.detectOpenPortalsHelp;
+    cacheAge.setLocale(locale);
     statusScope.textContent = text.listStatusScope;
     addProvider.textContent = text.providerAdd;
     refreshAllButton.textContent = text.refreshAll;
@@ -2796,6 +2816,7 @@ export const createProviderListSection = (
       renderList();
     },
     setDetectOpenPortals: adoptDetectOpenPortals,
+    setProviderCacheMaxAge: (value) => cacheAge.setValue(value),
     setAdministered: (next) => {
       marks = next;
       applyDetectOpenPortalsMark();

@@ -820,6 +820,12 @@ export interface UiSettingsPatch {
    * by default.
    */
   detectOpenPortals?: boolean;
+  /**
+   * Minutes, 10 to 1440. When the popup or the options page opens, a provider
+   * last fetched longer ago than this is fetched again. `"manual"` turns this
+   * off; a sign-in, a connect and a manual refresh still fetch. 60 by default.
+   */
+  providerCacheMaxAgeMinutes?: number | "manual";
 }
 
 export interface ConsoleEnhancements {

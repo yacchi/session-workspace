@@ -314,6 +314,7 @@ describe("the preference sections, after the split (adversarial)", () => {
         "tagRules",
         "preferTagColor",
         "detectOpenPortals",
+        "providerCacheMaxAgeMinutes",
       ].sort(),
     );
 
@@ -351,6 +352,7 @@ describe("the preference sections, after the split (adversarial)", () => {
       tagRules: "options-tag-rules",
       preferTagColor: "options-tag-prefer-color",
       detectOpenPortals: "options-detect-open-portals",
+      providerCacheMaxAgeMinutes: "options-provider-cache-max-age",
     };
     for (const key of preferenceKeys)
       expect(

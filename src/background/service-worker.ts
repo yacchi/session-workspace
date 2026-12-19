@@ -278,6 +278,8 @@ const refreshRecorder = createProviderRefreshRecorder({
   },
   refresh: (providerId) => providerRuntime.refreshProvider(providerId),
   connected: (providerId) => providerRuntime.connectedForRefresh(providerId),
+  maxAge: async () =>
+    (await uiSettings.read()).settings.providerCacheMaxAgeMinutes,
   states: refreshStates,
 });
 const providerRuntime: ProviderRuntimeController =

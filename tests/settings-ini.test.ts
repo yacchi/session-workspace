@@ -160,6 +160,11 @@ describe("readSettingsIni settings section", () => {
   it.each([
     "renew_before_minutes = 0",
     "renew_before_minutes = 1.5",
+    "renew_before_minutes = manual",
+    "provider_cache_max_age_minutes = 9",
+    "provider_cache_max_age_minutes = 1441",
+    "provider_cache_max_age_minutes = 30.5",
+    "provider_cache_max_age_minutes = never",
     "renewal_notice_seconds = 61",
     "lifecycle_automation_enabled = 0",
     "locale = PT-BR",
@@ -174,6 +179,19 @@ describe("readSettingsIni settings section", () => {
     expect(read("[sws-settings]\n" + line + "\n").problems).toStrictEqual([
       { section: "sws-settings", key },
     ]);
+  });
+
+  it.each([
+    ["10", 10],
+    ["1440", 1440],
+    ["manual", "manual"],
+    ["Manual", "manual"],
+  ])("reads provider_cache_max_age_minutes = %s", (raw, value) => {
+    const got = read(
+      `[sws-settings]\nprovider_cache_max_age_minutes = ${raw}\n`,
+    );
+    expect(got.problems).toStrictEqual([]);
+    expect(got.settings.providerCacheMaxAgeMinutes).toBe(value);
   });
 
   it("reports a subsection as a problem on its key", () => {

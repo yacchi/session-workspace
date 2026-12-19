@@ -522,6 +522,7 @@ describe("Phase 4 repositories", () => {
         tagRules: [],
         preferTagColor: false,
         detectOpenPortals: true,
+        providerCacheMaxAgeMinutes: 60,
       },
       malformed: false,
     });
@@ -566,6 +567,7 @@ describe("Phase 4 repositories", () => {
         tagRules: [],
         preferTagColor: false,
         detectOpenPortals: true,
+        providerCacheMaxAgeMinutes: 60,
       },
       malformed: true,
     });

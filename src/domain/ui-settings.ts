@@ -45,6 +45,7 @@ export interface UiSettings {
   tagRules: readonly TagRule[];
   preferTagColor: boolean;
   detectOpenPortals: boolean;
+  providerCacheMaxAgeMinutes: ProviderCacheMaxAge;
 }
 
 export const TAG_LISTINGS = ["always", "search"] as const;
@@ -92,6 +93,19 @@ export const isRenewBeforeMinutes = (value: unknown): value is number =>
   Number.isSafeInteger(value) &&
   (value as number) >= 1 &&
   (value as number) <= MAX_RENEW_BEFORE_MINUTES;
+export const MIN_PROVIDER_CACHE_MAX_AGE_MINUTES = 10;
+export const MAX_PROVIDER_CACHE_MAX_AGE_MINUTES = 1440;
+export const DEFAULT_PROVIDER_CACHE_MAX_AGE_MINUTES = 60;
+export type ProviderCacheMaxAge = number | "manual";
+export const isProviderCacheMaxAgeMinutes = (value: unknown): value is number =>
+  Number.isSafeInteger(value) &&
+  (value as number) >= MIN_PROVIDER_CACHE_MAX_AGE_MINUTES &&
+  (value as number) <= MAX_PROVIDER_CACHE_MAX_AGE_MINUTES;
+export const isProviderCacheMaxAge = (
+  value: unknown,
+): value is ProviderCacheMaxAge =>
+  value === "manual" || isProviderCacheMaxAgeMinutes(value);
+
 export const renewBeforeMs = (minutes: number): number => minutes * 60 * 1000;
 
 export const DEFAULT_UI_SETTINGS: UiSettings = {
@@ -109,6 +123,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   tagRules: DEFAULT_TAG_RULES,
   preferTagColor: false,
   detectOpenPortals: true,
+  providerCacheMaxAgeMinutes: DEFAULT_PROVIDER_CACHE_MAX_AGE_MINUTES,
 };
 
 const UI_SETTINGS_KEYS = keysOf<UiSettings>({
@@ -126,6 +141,7 @@ const UI_SETTINGS_KEYS = keysOf<UiSettings>({
   tagRules: "required",
   preferTagColor: "required",
   detectOpenPortals: "required",
+  providerCacheMaxAgeMinutes: "required",
 });
 export const validateEffectiveColumns = (
   value: unknown,
@@ -158,7 +174,8 @@ export const validateUiSettings = (value: unknown): value is UiSettings =>
   isRenewBeforeMinutes((value as UiSettings).renewBeforeMinutes) &&
   validateTagRules((value as UiSettings).tagRules) &&
   typeof (value as UiSettings).preferTagColor === "boolean" &&
-  typeof (value as UiSettings).detectOpenPortals === "boolean";
+  typeof (value as UiSettings).detectOpenPortals === "boolean" &&
+  isProviderCacheMaxAge((value as UiSettings).providerCacheMaxAgeMinutes);
 
 const LATER_ADDITIONS: Readonly<Record<string, unknown>> = {
   theme: DEFAULT_THEME_PREFERENCE,
@@ -172,6 +189,7 @@ const LATER_ADDITIONS: Readonly<Record<string, unknown>> = {
   tagRules: DEFAULT_TAG_RULES,
   preferTagColor: false,
   detectOpenPortals: true,
+  providerCacheMaxAgeMinutes: DEFAULT_PROVIDER_CACHE_MAX_AGE_MINUTES,
 };
 
 const RETIRED_KEYS = [

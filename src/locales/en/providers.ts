@@ -173,6 +173,10 @@ export const providersCopyEn = {
   detectOpenPortalsLabel: "Detect open IAM Identity Center portals",
   detectOpenPortalsHelp:
     "When a tab shows an IAM Identity Center portal that is not configured yet, offer to add it here, on the toolbar icon and in the popup.",
+  providerCacheMaxAgeLabel: "Minutes before the list is fetched again",
+  providerCacheManual: "Manual only",
+  providerCacheMaxAgeHelp:
+    "When the popup or the options page opens, a provider last fetched longer ago than this is fetched again. Right after a sign-in or a connect, and on a manual refresh, providers are always fetched.",
   portalTabDialogTitle: "Add the portal",
   portalTabDialogMessage: (startUrl: string) =>
     `Adds an [sso-session …] section with sso_start_url = ${startUrl} to the config file, then continues to adding the provider.`,

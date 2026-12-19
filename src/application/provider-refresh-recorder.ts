@@ -6,12 +6,14 @@ import {
   providerEntryOf,
   type ProviderIntegrationSettings,
 } from "../domain/provider-integration";
+import type { ProviderCacheMaxAge } from "../domain/ui-settings";
 import type { ProviderRefreshStateRepository } from "../infrastructure/provider-refresh-state-repository";
 
 export interface ProviderRefreshRecorderOptions {
   settings(): Promise<ProviderIntegrationSettings | null>;
   refresh(providerId: string): Promise<boolean>;
   connected(providerId: string): Promise<boolean>;
+  maxAge(): Promise<ProviderCacheMaxAge>;
   states: ProviderRefreshStateRepository;
   now?: () => number;
 }
@@ -46,12 +48,14 @@ export const createProviderRefreshRecorder = (
     return started;
   };
   const sweep = async (): Promise<void> => {
+    const maxAge = await options.maxAge();
+    if (maxAge === "manual") return;
     const settings = await options.settings();
     if (settings === null) return;
     const states = await options.states.read();
     for (const entry of settings.providers) {
       if (!entry.enabled || fetching.has(entry.id)) continue;
-      if (!providerRefreshStale(states[entry.id], now())) continue;
+      if (!providerRefreshStale(states[entry.id], now(), maxAge)) continue;
       if (!(await options.connected(entry.id))) continue;
       await fetchOnce(entry.id);
     }

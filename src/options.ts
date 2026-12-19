@@ -390,6 +390,10 @@ const providerList = createProviderListSection({
   onDetectOpenPortalsChange: (detect) => {
     void persistUiSettings({ detectOpenPortals: detect });
   },
+  providerCacheMaxAge: DEFAULT_UI_SETTINGS.providerCacheMaxAgeMinutes,
+  onProviderCacheMaxAgeChange: (value) => {
+    void persistUiSettings({ providerCacheMaxAgeMinutes: value });
+  },
   onSave: async (providers) => {
     const saved = await saveProviders(providers);
     if (saved !== null) void announce({ type: "saved", item: "providers" });
@@ -1977,6 +1981,7 @@ const reflectUiSettings = (settings: UiSettings): void => {
   tags.setPreferTagColor(settings.preferTagColor);
   rememberTagRuleSettings(settings);
   providerList.setDetectOpenPortals(settings.detectOpenPortals);
+  providerList.setProviderCacheMaxAge(settings.providerCacheMaxAgeMinutes);
   applyLocale();
   renderOrganization();
 };

@@ -21,6 +21,10 @@ import {
   type ProviderRefreshStates,
 } from "../src/domain/provider-refresh";
 import { SYNCABLE_ITEM_BUDGET_BYTES } from "../src/domain/sync-storage";
+import {
+  DEFAULT_PROVIDER_CACHE_MAX_AGE_MINUTES,
+  type ProviderCacheMaxAge,
+} from "../src/domain/ui-settings";
 import type { ProviderRefreshStateRepository } from "../src/infrastructure/provider-refresh-state-repository";
 import type { ProviderRefreshSummary } from "../src/shared/provider-integration-messages";
 import {
@@ -70,9 +74,11 @@ const recorderOf = (
   {
     initial = {},
     connected = () => true,
+    maxAge = DEFAULT_PROVIDER_CACHE_MAX_AGE_MINUTES,
   }: {
     initial?: ProviderRefreshStates;
     connected?: (providerId: string) => boolean;
+    maxAge?: ProviderCacheMaxAge;
   } = {},
 ) => {
   const states = fakeStates(initial);
@@ -87,6 +93,7 @@ const recorderOf = (
         return true;
       },
       connected: async (providerId) => connected(providerId),
+      maxAge: async () => maxAge,
       states,
       now: () => at,
     });
@@ -429,6 +436,51 @@ describe("opening the popup or the options page fetches a stale provider", () =>
     await Promise.all([recorder.authorized("new"), recorder.refreshStale()]);
 
     expect(refreshed).toEqual(["new"]);
+  });
+
+  it("uses the configured age instead of an hour", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("recent"), entryOf("older")]),
+      NOW,
+      {
+        initial: {
+          recent: fetchedAt(NOW - 25 * MINUTE),
+          older: fetchedAt(NOW - 31 * MINUTE),
+        },
+        maxAge: 30,
+      },
+    );
+
+    await recorder.refreshStale();
+
+    expect(refreshed).toEqual(["older"]);
+  });
+
+  it("fetches nothing on open when set to manual, not even a provider never fetched", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("old"), entryOf("never")]),
+      NOW,
+      {
+        initial: { old: fetchedAt(NOW - 3 * 24 * 60 * MINUTE) },
+        maxAge: "manual",
+      },
+    );
+
+    await recorder.refreshStale();
+
+    expect(refreshed).toEqual([]);
+  });
+
+  it("still fetches after a sign-in when set to manual", async () => {
+    const { recorder, refreshed } = recorderOf(
+      settingsOf([entryOf("signed-in")]),
+      NOW,
+      { maxAge: "manual" },
+    );
+
+    await recorder.authorized("signed-in");
+
+    expect(refreshed).toEqual(["signed-in"]);
   });
 
   it("does not retry on every open after a failed fetch", async () => {

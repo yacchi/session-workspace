@@ -44,7 +44,7 @@ const PANEL_ITEMS: { readonly [P in SettingsIniPanel]: PanelItems } = {
     ],
   },
   providers: {
-    settings: ["detectOpenPortals"],
+    settings: ["detectOpenPortals", "providerCacheMaxAgeMinutes"],
   },
   tags: {
     settings: ["preferTagColor"],

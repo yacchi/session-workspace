@@ -795,6 +795,14 @@ export interface UiSettingsPatch {
    * 既定は true です。
    */
   detectOpenPortals?: boolean;
+  /**
+   * 分単位で 10 から 1440。ポップアップか設定ページを開いたとき、
+   * 取得からこの時間を過ぎた Provider を取り直します。
+   * `"manual"` にすると取り直しません。サインインや接続の直後と手動の
+   * Fetch では取り直します。
+   * 既定は 60 です。
+   */
+  providerCacheMaxAgeMinutes?: number | "manual";
 }
 
 export interface ConsoleEnhancements {

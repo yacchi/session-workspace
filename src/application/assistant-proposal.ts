@@ -124,6 +124,7 @@ export const SETTINGS_PATCH_KEYS = {
   tagRules: true,
   preferTagColor: true,
   detectOpenPortals: true,
+  providerCacheMaxAgeMinutes: true,
 } satisfies Record<Exclude<keyof UiSettings, "schemaVersion">, true>;
 
 export type SettingsPatch = Partial<Omit<UiSettings, "schemaVersion">>;

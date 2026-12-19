@@ -21,6 +21,7 @@ const SETTING_LABELS: {
   renewBeforeMinutes: (copy) => copy.renewBeforeMinutesLabel,
   preferTagColor: (copy) => copy.tagPreferColorLabel,
   detectOpenPortals: (copy) => copy.detectOpenPortalsLabel,
+  providerCacheMaxAgeMinutes: (copy) => copy.providerCacheMaxAgeLabel,
 };
 
 export const settingLabel = (
@@ -46,6 +47,8 @@ const SETTING_VALUES: {
   renewBeforeMinutes: (_locale, _copy, value) => String(value),
   preferTagColor: (locale, _copy, value) => onOffText(locale, value),
   detectOpenPortals: (locale, _copy, value) => onOffText(locale, value),
+  providerCacheMaxAgeMinutes: (_locale, copy, value) =>
+    value === "manual" ? copy.providerCacheManual : String(value),
 };
 
 export const settingValueText = <K extends OrganizationSettingKey>(

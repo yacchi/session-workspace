@@ -34,6 +34,7 @@ export const SETTINGS_INI_KEYS: {
   renewBeforeMinutes: "renew_before_minutes",
   preferTagColor: "prefer_tag_color",
   detectOpenPortals: "detect_open_portals",
+  providerCacheMaxAgeMinutes: "provider_cache_max_age_minutes",
 };
 export const CONSOLE_ENHANCEMENT_INI_KEYS: {
   readonly [N in ConsoleEnhancement]: string;
@@ -100,7 +101,8 @@ const parseBoolean = (raw: string): boolean | undefined => {
 
 const parseSettingValue = (raw: string, template: unknown): unknown => {
   if (typeof template === "boolean") return parseBoolean(raw);
-  if (typeof template === "number") return parseInteger(raw);
+  if (typeof template === "number")
+    return parseInteger(raw) ?? raw.toLowerCase();
   return raw;
 };
 

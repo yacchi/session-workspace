@@ -173,6 +173,10 @@ export const providersCopyJa: ProvidersCopy = {
   detectOpenPortalsLabel: "開いている IAM Identity Center のポータルを検出する",
   detectOpenPortalsHelp:
     "まだ設定していない IAM Identity Center のポータルをタブで開いているとき、ここ・ツールバーのアイコン・ポップアップで追加を案内します。",
+  providerCacheMaxAgeLabel: "一覧を取り直すまでの時間（分）",
+  providerCacheManual: "手動のみ",
+  providerCacheMaxAgeHelp:
+    "ポップアップか設定画面を開いたとき、取得からこの時間を過ぎていれば取り直します。サインインや接続の直後と手動の Fetch はいつでも取り直します。",
   portalTabDialogTitle: "ポータルの追加",
   portalTabDialogMessage: (startUrl: string) =>
     `設定ファイルに [sso-session …] を追加し、sso_start_url に ${startUrl} を書きます。そのあと Provider の追加に進みます。`,

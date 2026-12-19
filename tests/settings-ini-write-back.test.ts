@@ -208,6 +208,51 @@ describe("writeSettingsBack: detect_open_portals", () => {
   });
 });
 
+describe("writeSettingsBack: provider_cache_max_age_minutes", () => {
+  const withLine = (value: string): string =>
+    BASE.replace(
+      "console_tab_grouping = TRUE\n",
+      `console_tab_grouping = TRUE\nprovider_cache_max_age_minutes = ${value}\n`,
+    );
+
+  it("writes manual and minutes, and removes the line at the default", () => {
+    const manual = writeSettingsBack(
+      BASE,
+      CURRENT,
+      ui({ providerCacheMaxAgeMinutes: "manual" }),
+    );
+    expect(manual).toStrictEqual({
+      ok: true,
+      text: withLine("manual"),
+      sections: ["sws-settings"],
+    });
+    expect(
+      writeSettingsBack(
+        withLine("manual"),
+        ui({ providerCacheMaxAgeMinutes: "manual" }),
+        ui({ providerCacheMaxAgeMinutes: 120 }),
+      ),
+    ).toStrictEqual({
+      ok: true,
+      text: withLine("120"),
+      sections: ["sws-settings"],
+    });
+    expect(
+      writeSettingsBack(
+        withLine("120"),
+        ui({ providerCacheMaxAgeMinutes: 120 }),
+        CURRENT,
+      ),
+    ).toStrictEqual({ ok: true, text: BASE, sections: ["sws-settings"] });
+  });
+
+  it("does not write the default into a file that lacks it", () => {
+    expect(
+      fillSettingsIni(BASE, ui({ providerCacheMaxAgeMinutes: 60 })),
+    ).toStrictEqual(NO_FILL);
+  });
+});
+
 describe("writeSettingsBack: values the INI already holds", () => {
   it("writes nothing", () => {
     expect(

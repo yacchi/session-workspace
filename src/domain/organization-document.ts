@@ -40,6 +40,7 @@ export const ORGANIZATION_SETTING_KEYS = [
   "renewBeforeMinutes",
   "preferTagColor",
   "detectOpenPortals",
+  "providerCacheMaxAgeMinutes",
 ] as const;
 export type OrganizationSettingKey = (typeof ORGANIZATION_SETTING_KEYS)[number];
 export type OrganizationSettings = {

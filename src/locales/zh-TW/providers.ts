@@ -169,6 +169,10 @@ export const providersCopyZhTW: ProvidersCopy = {
   detectOpenPortalsLabel: "偵測已開啟的 IAM Identity Center 入口網站",
   detectOpenPortalsHelp:
     "分頁中開啟了尚未設定的 IAM Identity Center 入口網站時，在此處、工具列圖示和彈出視窗中提示新增。",
+  providerCacheMaxAgeLabel: "重新取得清單前的時間（分鐘）",
+  providerCacheManual: "僅手動",
+  providerCacheMaxAgeHelp:
+    "開啟彈出式視窗或設定頁面時，如果距上次取得已超過此時間，就會重新取得。登入或連線之後以及手動重新整理時一律會取得。",
   portalTabDialogTitle: "新增入口網站",
   portalTabDialogMessage: (startUrl: string) =>
     `將在設定檔中新增一個 sso_start_url 為 ${startUrl} 的 [sso-session …] 區段，然後繼續新增 Provider。`,
