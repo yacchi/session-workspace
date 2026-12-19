@@ -101,6 +101,12 @@ export const parsePortalStartUrl = (value: unknown): PortalStartUrl | null => {
   return { origin: `https://${parsed.hostname}`, instanceId, region };
 };
 
+export const identityCenterRegionOf = (
+  startUrl: string,
+  given: string,
+): string =>
+  given !== "" ? given : (parsePortalStartUrl(startUrl)?.region ?? "");
+
 export const isAwsappsStartUrl = (value: unknown): boolean =>
   validateIdentityCenterStartUrl(value) &&
   new URL(value).hostname.endsWith(".awsapps.com");

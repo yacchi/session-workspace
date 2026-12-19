@@ -1,6 +1,7 @@
 import type { AwsCredentialDeployment } from "./identity-center-authorization";
 import {
   defaultIdentityCenterMethod,
+  identityCenterRegionOf,
   validateIdentityCenterAccountId,
   validateIdentityCenterRegion,
   validateIdentityCenterStartUrl,
@@ -171,7 +172,13 @@ const s3DeclarationOf = (section: IniSection): DerivedS3Declaration => {
   if (given !== undefined && !isCommercialAwsRegion(given)) {
     return invalid("region-invalid");
   }
-  const region = location.region ?? given ?? text(section.values, "sso_region");
+  const region =
+    location.region ??
+    given ??
+    identityCenterRegionOf(
+      text(section.values, "sso_start_url"),
+      text(section.values, "sso_region"),
+    );
   if (!isCommercialAwsRegion(region)) {
     return invalid("region-invalid");
   }
@@ -244,10 +251,14 @@ export const identityCenterConnectionsOfIni = (
     if (section.type !== "sso-session") {
       continue;
     }
+    const startUrl = text(section.values, "sso_start_url");
     const deployment = {
       kind: "identity-center",
-      startUrl: text(section.values, "sso_start_url"),
-      oidcRegion: text(section.values, "sso_region"),
+      startUrl,
+      oidcRegion: identityCenterRegionOf(
+        startUrl,
+        text(section.values, "sso_region"),
+      ),
     } as const;
     if (
       !validateIdentityCenterStartUrl(deployment.startUrl) ||

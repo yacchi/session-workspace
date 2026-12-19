@@ -5,6 +5,7 @@ import {
 } from "./identity-center-from-config";
 import type { AwsCredentialDeployment } from "./identity-center-authorization";
 import {
+  identityCenterRegionOf,
   validateIdentityCenterRegion,
   validateIdentityCenterStartUrl,
 } from "./identity-center-authorization";
@@ -69,7 +70,7 @@ export const issuingConnectionOf = (
   }
   const startUrl = text(values, "sso_start_url");
   if (startUrl !== "") {
-    const region = text(values, "sso_region");
+    const region = identityCenterRegionOf(startUrl, text(values, "sso_region"));
     return validateIdentityCenterStartUrl(startUrl) &&
       validateIdentityCenterRegion(region)
       ? { kind: "start-url", startUrl, region }
