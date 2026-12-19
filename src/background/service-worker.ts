@@ -1,3 +1,4 @@
+import type { AssignedRolesLookup } from "../domain/profile-role-patterns";
 import { browserUiLanguage } from "../infrastructure/browser-language";
 import {
   addDefaultTagRules,
@@ -218,7 +219,9 @@ const configuration = new ConfigurationService(
     settings: await providerSettings.read(),
     manualIni: await manualIni.read(),
   }),
+  (session, account) => assignedRolesLookup(session, account),
 );
+let assignedRolesLookup: AssignedRolesLookup = async () => null;
 let reconcile: (tabId?: number) => void = () => {};
 let usesPortalSession: (providerId: string) => boolean = () => false;
 
@@ -317,6 +320,8 @@ const providerRuntime: ProviderRuntimeController =
     undefined,
     history,
   );
+assignedRolesLookup = (session, account) =>
+  providerRuntime.assignedRolesForSession(session, account);
 const organization: OrganizationCoordinator | undefined =
   ORGANIZATION_SETTINGS_OPEN
     ? new OrganizationCoordinator({
