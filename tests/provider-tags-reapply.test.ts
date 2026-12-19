@@ -39,9 +39,8 @@ const alpha = (): Extract<ProviderEntry, { kind: "s3" }> => ({
   key: "workspace/config.json",
   awsDeployment: deployment(),
   fetchIdentity: {
-    kind: "assignment",
     accountId: "210987654321",
-    roleName: "ReadOnly",
+    rolePatterns: ["ReadOnly"],
   },
   derivedFrom: null,
 });
@@ -60,9 +59,8 @@ const beta = (): Extract<ProviderEntry, { kind: "s3" }> => ({
     oidcRegion: "us-east-1",
   }),
   fetchIdentity: {
-    kind: "assignment",
     accountId: "210987654321",
-    roleName: "ReadOnly",
+    rolePatterns: ["ReadOnly"],
   },
   derivedFrom: null,
 });

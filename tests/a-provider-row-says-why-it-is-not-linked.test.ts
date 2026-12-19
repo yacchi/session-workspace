@@ -21,7 +21,7 @@ const DECLARING = [
   "sso_region = us-east-1",
   "sws_s3_url = s3://example-config-bucket/users/{sso_attr:localpart}/roles.ini",
   "sws_s3_region = us-east-1",
-  "sws_s3_profile = default",
+  "sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleRole",
   "",
   "[profile default]",
   "sso_session = example",

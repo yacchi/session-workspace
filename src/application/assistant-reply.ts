@@ -187,7 +187,7 @@ export const providersContext = (
       kind: entry.kind,
       enabled: entry.enabled,
       sources: [...entry.sources],
-      fetchIdentity: entry.fetchIdentity?.kind ?? null,
+      fetchIdentity: entry.fetchIdentity === null ? null : "patterns",
       derivedFrom: entry.derivedFrom !== null,
       ...who,
     };

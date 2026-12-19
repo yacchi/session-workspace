@@ -130,7 +130,8 @@ const fillIdentityCenter = (element: FakeElement): void => {
   expect(
     (findById(element, "provider-editor-ic-session") as FakeElement).value,
   ).toBe("corp");
-  value(element, "provider-editor-ic-fetch-profile", "reader");
+  value(element, "provider-editor-ic-fetch-account", "210987654321");
+  value(element, "provider-editor-ic-fetch-role", "ExampleRole");
 };
 
 describe("phase27 provider source UI adversarial", () => {

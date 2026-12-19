@@ -67,9 +67,8 @@ const fullDocument = (
         oidcRegion: "us-east-1",
       },
       fetchIdentity: {
-        kind: "assignment",
         accountId: "111122223333",
-        roleName: "ConfigReader",
+        rolePatterns: ["ConfigReader"],
       },
     },
   ],

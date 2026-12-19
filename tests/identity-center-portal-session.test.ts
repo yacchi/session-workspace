@@ -37,7 +37,6 @@ const DEPLOYMENT: AwsCredentialDeployment = {
 const IDENTITY: ResolvedFetchIdentity = {
   accountId: "210987654321",
   roleName: "ExampleRole",
-  assumeRoleArn: null,
 };
 const ROLE_CREDENTIALS: GetRoleCredentialsResponse = {
   roleCredentials: {
@@ -310,7 +309,6 @@ const setup = (
       authRuntime,
       diagnostics,
       fetchIdentity: () => identity.get(),
-      assumeRole: null,
       listsAssignments: options.listsAssignments ?? false,
       now: () => clock.now(),
       wait: (ms) => clock.wait(ms),

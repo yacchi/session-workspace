@@ -188,7 +188,7 @@ describe("a data source is one unit: its switch, its words and its own settings"
     expect(
       contains(
         deployment,
-        findById(ui.element, "provider-editor-ic-fetch-profile") as FakeElement,
+        findById(ui.element, "provider-editor-ic-fetch-role") as FakeElement,
       ),
     ).toBe(false);
     // The Identity Center source has no settings of its own, so its group is
@@ -230,7 +230,8 @@ describe("a data source is one unit: its switch, its words and its own settings"
     expect(
       (findById(ui.element, "provider-editor-ic-session") as FakeElement).value,
     ).toBe("corp");
-    value("provider-editor-ic-fetch-profile", "reader");
+    value("provider-editor-ic-fetch-account", "210987654321");
+    value("provider-editor-ic-fetch-role", "ExampleRole");
     ui.s3Toggle.checked = true;
     ui.s3Toggle.dispatch("change");
     value("provider-editor-s3-uri", "not-an-s3-uri");

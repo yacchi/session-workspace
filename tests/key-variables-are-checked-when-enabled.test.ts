@@ -49,7 +49,9 @@ describe("a bad variable in the S3 key is reported when the manual configuration
     ],
   ])("%s is key-variable-invalid with token %s", (url, token) => {
     const parsed = parsedOf(
-      manualOf(`sws_s3_url = ${url}`, ["sws_s3_profile = reader"]),
+      manualOf(`sws_s3_url = ${url}`, [
+        "sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleRole",
+      ]),
     );
 
     expect(identityCenterConnectionsOfIni(parsed)[0].s3).toStrictEqual({
@@ -79,7 +81,7 @@ describe("a bad variable in the S3 key is reported when the manual configuration
 
     const badRegion = parsedOf(
       manualOf("sws_s3_url = s3://example-config-bucket/users/{bogus}/a.ini", [
-        "sws_s3_profile = reader",
+        "sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleRole",
         "sws_s3_region = us-gov-west-1",
       ]),
     );
@@ -105,7 +107,7 @@ describe("a bad variable in the S3 key is reported when the manual configuration
     });
   });
 
-  it("reports a missing profile when the key has no bad variable", () => {
+  it("reports a missing identity when the key has no bad variable", () => {
     const parsed = parsedOf(
       manualOf(
         "sws_s3_url = s3://example-config-bucket/users/{sso_attr:localpart}/a.ini",
@@ -113,7 +115,7 @@ describe("a bad variable in the S3 key is reported when the manual configuration
     );
 
     expect(refreshDerivedProviders(settings, parsed).problems).toStrictEqual([
-      { sessionName: "corp", problem: "profile-missing" },
+      { sessionName: "corp", problem: "pattern-incomplete" },
     ]);
   });
 
@@ -121,7 +123,7 @@ describe("a bad variable in the S3 key is reported when the manual configuration
     const parsed = parsedOf(
       manualOf(
         "sws_s3_url = s3://example-config-bucket/users/{sso_attr:Zzz}/roles.ini",
-        ["sws_s3_profile = reader"],
+        ["sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleRole"],
       ),
     );
 

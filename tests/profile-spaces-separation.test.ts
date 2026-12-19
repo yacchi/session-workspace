@@ -52,7 +52,7 @@ const work = (overrides: Partial<ProviderEntry> = {}): ProviderEntry =>
     sources: ["s3"],
     bucket: "example-bucket",
     key: "users/{sso_attr:localpart}/extend-switch-roles",
-    fetchIdentity: { kind: "profile", profileName: "Person" },
+    fetchIdentity: { accountId: "210987654321", rolePatterns: ["ExampleRole"] },
     derivedFrom: "work",
     ...overrides,
   } as Partial<ProviderEntry>);
@@ -77,7 +77,7 @@ const manualOf = (workSession = "work"): string =>
     "sws_sources = s3",
     "sws_s3_url = s3://example-bucket/users/{sso_attr:localpart}/extend-switch-roles",
     `sws_s3_region = ${REGION}`,
-    "sws_s3_profile = Person",
+    "sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleRole",
     "",
     "[profile Person]",
     `sso_session = ${workSession}`,
@@ -163,9 +163,8 @@ const sourceOf = (result: ParsedIni, name: string): string | undefined =>
 
 const MISSING_SET = work({
   fetchIdentity: {
-    kind: "assignment",
     accountId: "222222222222",
-    roleName: "MissingSet",
+    rolePatterns: ["MissingSet"],
   },
 });
 

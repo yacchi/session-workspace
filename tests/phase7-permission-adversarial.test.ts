@@ -58,9 +58,8 @@ const s3Settings = (
       key: "workspace/config.ini",
       awsDeployment: identityCenterDeployment(),
       fetchIdentity: {
-        kind: "assignment",
         accountId: "000000000000",
-        roleName: "SanitizedRole",
+        rolePatterns: ["SanitizedRole"],
       },
       derivedFrom: null,
     },

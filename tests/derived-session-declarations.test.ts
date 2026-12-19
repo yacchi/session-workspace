@@ -34,7 +34,7 @@ const PROFILE_LINES = [
 
 const S3_LINES = [
   "sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini",
-  "sws_s3_profile = prod",
+  "sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleRole",
 ];
 
 const ini = (sessionExtra: string[] = []): ParsedIni =>
@@ -105,7 +105,10 @@ describe("derivedProviderEntry follows the session declarations", () => {
       region: "ap-northeast-1",
       bucket: "example-config-bucket",
       key: "users/{sso_user_name}/roles.ini",
-      fetchIdentity: { kind: "profile", profileName: "prod" },
+      fetchIdentity: {
+        accountId: "210987654321",
+        rolePatterns: ["ExampleRole"],
+      },
     });
   });
 
@@ -120,7 +123,10 @@ describe("derivedProviderEntry follows the session declarations", () => {
       region: "ap-northeast-1",
       bucket: "example-config-bucket",
       key: "users/{sso_user_name}/roles.ini",
-      fetchIdentity: { kind: "profile", profileName: "prod" },
+      fetchIdentity: {
+        accountId: "210987654321",
+        rolePatterns: ["ExampleRole"],
+      },
     });
     expect(validateProviderEntry(entry)).toBe(true);
   });

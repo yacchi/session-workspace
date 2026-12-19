@@ -30,9 +30,8 @@ const S3: ProviderEntry = {
     oidcRegion: "us-east-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "111122223333",
-    roleName: "ReaderRole",
+    rolePatterns: ["ReaderRole"],
   },
   derivedFrom: null,
 };
@@ -181,7 +180,7 @@ describe("Describing the providers to the assistant", () => {
         kind: "s3",
         enabled: true,
         sources: ["identity-center", "s3"],
-        fetchIdentity: "assignment",
+        fetchIdentity: "patterns",
         derivedFrom: false,
         signedIn: { observed: true },
       },

@@ -44,9 +44,8 @@ const s3Settings = (): ProviderIntegrationSettings => ({
       key: "workspace/config.ini",
       awsDeployment: identityCenterDeployment(),
       fetchIdentity: {
-        kind: "assignment",
         accountId: "000000000000",
-        roleName: "SanitizedRole",
+        rolePatterns: ["SanitizedRole"],
       },
       derivedFrom: null,
     },
@@ -282,9 +281,8 @@ describe("Phase 7 settings saves keep the authenticated session", () => {
           {
             ...base.providers[0],
             fetchIdentity: {
-              kind: "assignment" as const,
               accountId: "000000000001",
-              roleName: "SanitizedRole",
+              rolePatterns: ["SanitizedRole"],
             },
           },
         ],
@@ -298,9 +296,8 @@ describe("Phase 7 settings saves keep the authenticated session", () => {
           {
             ...base.providers[0],
             fetchIdentity: {
-              kind: "assignment" as const,
               accountId: "000000000000",
-              roleName: "OtherRole",
+              rolePatterns: ["OtherRole"],
             },
           },
         ],

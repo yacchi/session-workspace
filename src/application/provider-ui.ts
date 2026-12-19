@@ -1,6 +1,7 @@
 import {
   fetchIdentitySignature,
   formatRolePatterns,
+  parseRolePatterns,
   type FetchIdentityResolution,
 } from "../domain/fetch-identity-pattern";
 import { networkDeadline } from "../domain/network-deadline";
@@ -33,7 +34,6 @@ import type { Diagnostic } from "../domain/diagnostics";
 import {
   validateIdentityCenterAccountId,
   validateIdentityCenterRegion,
-  validateIdentityCenterRoleName,
   validateIdentityCenterStartUrl,
   type AwsCredentialDeployment,
   type ProviderFetchIdentity,
@@ -333,8 +333,7 @@ export type IdentityCenterField =
   | "startUrl"
   | "oidcRegion"
   | "accountId"
-  | "roleName"
-  | "fetchProfile";
+  | "roleName";
 
 export type IdentityCenterFormValues = Record<IdentityCenterField, string> & {
   readsS3: boolean;
@@ -355,20 +354,17 @@ export const identityCenterDeploymentFromValues = (
   const oidcRegion = values.oidcRegion.trim();
   const accountId = values.accountId.trim();
   const roleName = values.roleName.trim();
-  const fetchProfile = values.fetchProfile.trim();
   if (!validateIdentityCenterStartUrl(startUrl))
     return { ok: false, field: "startUrl" };
   if (!validateIdentityCenterRegion(oidcRegion))
     return { ok: false, field: "oidcRegion" };
   let identity: ProviderFetchIdentity | null = null;
-  if (fetchProfile.length > 0) {
-    identity = { kind: "profile", profileName: fetchProfile };
-  } else if (accountId.length > 0 || roleName.length > 0 || values.readsS3) {
+  if (accountId.length > 0 || roleName.length > 0 || values.readsS3) {
     if (!validateIdentityCenterAccountId(accountId))
       return { ok: false, field: "accountId" };
-    if (!validateIdentityCenterRoleName(roleName))
-      return { ok: false, field: "roleName" };
-    identity = { kind: "assignment", accountId, roleName };
+    const rolePatterns = parseRolePatterns(roleName);
+    if (rolePatterns === null) return { ok: false, field: "roleName" };
+    identity = { accountId, rolePatterns };
   }
   return {
     ok: true,

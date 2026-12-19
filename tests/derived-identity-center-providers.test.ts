@@ -84,9 +84,8 @@ const handMade: ProviderEntry = {
     oidcRegion: "us-east-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "999999999999",
-    roleName: "Reader",
+    rolePatterns: ["Reader"],
   },
   derivedFrom: null,
 };
@@ -482,10 +481,10 @@ describe("the sign-in method of a session", () => {
 
 const S3_URL = "s3://example-config-bucket/users/{sso_user_name}/roles.ini";
 
-const declaring = (base: string, url: string, profile = "prod"): string =>
+const declaring = (base: string, url: string): string =>
   base.replace(
     "[sso-session corp]",
-    `[sso-session corp]\nsws_s3_url = ${url}\nsws_s3_profile = ${profile}`,
+    `[sso-session corp]\nsws_s3_url = ${url}\nsws_s3_account_id = 111111111111\nsws_s3_role_name = Admin`,
   );
 
 const DECLARED = declaring(CONFIG, S3_URL);
@@ -521,7 +520,7 @@ describe("the S3 source an INI declares", () => {
       region: "ap-northeast-1",
       bucket: "example-config-bucket",
       key: "users/{sso_user_name}/roles.ini",
-      fetchIdentity: { kind: "profile", profileName: "prod" },
+      fetchIdentity: { accountId: "111111111111", rolePatterns: ["Admin"] },
       derivedFrom: "corp",
     });
     expect(validateProviderIntegrationSettings(settingsOf([entry]))).toBe(true);
@@ -576,7 +575,7 @@ describe("the S3 source an INI declares", () => {
       bucket: "example-config-bucket",
       key: "users/{sso_user_name}/roles.ini",
       sources: ["identity-center", "s3"],
-      fetchIdentity: { kind: "profile", profileName: "prod" },
+      fetchIdentity: { accountId: "111111111111", rolePatterns: ["Admin"] },
     });
   });
 
@@ -689,7 +688,7 @@ describe("the S3 source an INI declares", () => {
   });
 
   it("finds an entry under the session it derives from, even when a twin session was collapsed", () => {
-    const twins = `${DECLARED}\n\n[sso-session corp-again]\nsso_region = ap-northeast-1\nsso_start_url = https://example.awsapps.com/start\nsws_s3_url = s3://example-config-bucket/again.ini\nsws_s3_profile = prod\n`;
+    const twins = `${DECLARED}\n\n[sso-session corp-again]\nsso_region = ap-northeast-1\nsso_start_url = https://example.awsapps.com/start\nsws_s3_url = s3://example-config-bucket/again.ini\nsws_s3_account_id = 111111111111\nsws_s3_role_name = Admin\n`;
     const stored = settingsOf([
       derivedProviderEntry(connectionOf(twins, "corp-again"), [], fixedRandom),
     ]);
@@ -715,7 +714,7 @@ describe("the S3 source an INI declares", () => {
     expect(synced.settings.providers).toEqual([]);
     expect(synced.problems).toEqual([
       { sessionName: "corp", problem: "url-invalid" },
-      { sessionName: "corp-again", problem: "profile-missing" },
+      { sessionName: "corp-again", problem: "pattern-incomplete" },
     ]);
   });
 

@@ -20,7 +20,6 @@ const NOW = 1_000_000;
 const IDENTITY: ResolvedFetchIdentity = {
   accountId: "210987654321",
   roleName: "ExampleRole",
-  assumeRoleArn: "arn:aws:iam::210987654321:role/ExampleRole",
 };
 const CREDENTIALS = {
   roleCredentials: {

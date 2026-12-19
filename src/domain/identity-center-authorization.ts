@@ -164,46 +164,21 @@ export const withIdentityCenterMethod = (
   return result;
 };
 
-export type ProviderFetchIdentity =
-  | { kind: "assignment"; accountId: string; roleName: string }
-  | { kind: "profile"; profileName: string }
-  | { kind: "pattern"; accountId: string; rolePatterns: string[] };
+export interface ProviderFetchIdentity {
+  accountId: string;
+  rolePatterns: string[];
+}
 
 export const validateProviderFetchIdentity = (
   value: unknown,
-): value is ProviderFetchIdentity => {
-  if (!plain(value)) {
-    return false;
-  }
-  if (value.kind === "assignment") {
-    return (
-      hasExactKeys(value, {
-        required: ["kind", "accountId", "roleName"],
-        optional: [],
-      }) &&
-      validateIdentityCenterAccountId(value.accountId) &&
-      validateIdentityCenterRoleName(value.roleName)
-    );
-  }
-  if (value.kind === "pattern") {
-    return (
-      hasExactKeys(value, {
-        required: ["kind", "accountId", "rolePatterns"],
-        optional: [],
-      }) &&
-      validateIdentityCenterAccountId(value.accountId) &&
-      validateRolePatterns(value.rolePatterns)
-    );
-  }
-  return (
-    value.kind === "profile" &&
-    hasExactKeys(value, { required: ["kind", "profileName"], optional: [] }) &&
-    typeof value.profileName === "string" &&
-    value.profileName.length > 0 &&
-    value.profileName.length <= 255 &&
-    value.profileName.trim() === value.profileName
-  );
-};
+): value is ProviderFetchIdentity =>
+  plain(value) &&
+  hasExactKeys(value, {
+    required: ["accountId", "rolePatterns"],
+    optional: [],
+  }) &&
+  validateIdentityCenterAccountId(value.accountId) &&
+  validateRolePatterns(value.rolePatterns);
 
 export const sameAwsCredentialDeployment = (
   a: AwsCredentialDeployment | null | undefined,

@@ -45,7 +45,8 @@ const editorFieldIds = [
   // announce them on. The account and the role went the same way — they are a
   // property of the identity now, and it is named by profile.
   "provider-editor-ic-session",
-  "provider-editor-ic-fetch-profile",
+  "provider-editor-ic-fetch-account",
+  "provider-editor-ic-fetch-role",
   "provider-editor-endpoint",
 ];
 

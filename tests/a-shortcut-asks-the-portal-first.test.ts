@@ -118,7 +118,6 @@ const setup = (options: {
         },
       },
       fetchIdentity: refuse("fetchIdentity"),
-      assumeRole: null,
       listsAssignments: false,
       now: () => NOW,
       wait: () => Promise.resolve(),

@@ -50,9 +50,8 @@ const s3Entry = (
     oidcRegion: region,
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "210987654321",
-    roleName: "ExampleRole",
+    rolePatterns: ["ExampleRole"],
   },
   derivedFrom: null,
 });

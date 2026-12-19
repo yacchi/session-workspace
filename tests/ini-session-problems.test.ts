@@ -60,12 +60,12 @@ describe("describeIniS3Problems", () => {
     expect(
       describeIniS3Problems(copy, [
         { sessionName: "a", problem: "url-invalid" },
-        { sessionName: "b", problem: "profile-missing" },
+        { sessionName: "b", problem: "profile-retired" },
       ]),
     ).toBe(
       [
         copy.iniS3Problem("a", copy.iniS3ProblemNames["url-invalid"]),
-        copy.iniS3Problem("b", copy.iniS3ProblemNames["profile-missing"]),
+        copy.iniS3Problem("b", copy.iniS3ProblemNames["profile-retired"]),
       ].join(" "),
     );
     expect(describeIniS3Problems(copy, [])).toBe("");

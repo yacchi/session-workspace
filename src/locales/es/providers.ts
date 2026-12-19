@@ -124,7 +124,7 @@ export const providersCopyEs: ProvidersCopy = {
     "Región de la instancia de IAM Identity Center, por ejemplo ap-northeast-1.",
   accountId: "ID de cuenta de AWS (12 dígitos)",
   accountIdHelp: "La cuenta que contiene el rol que lee el objeto.",
-  roleName: "Nombre del rol",
+  roleName: "Conjunto de permisos",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
     `Se conecta a ${startUrl} (${region}).`,
@@ -155,19 +155,14 @@ export const providersCopyEs: ProvidersCopy = {
     "Se ha cambiado a OIDC. Inicia sesión con Conectar. Para volver a la sesión del portal, cambia «Método de conexión» en «Editar ajustes».",
   identityCenterNoSession:
     "No queda ningún sso-session que añadir. Añade primero una sección [sso-session …] al archivo de configuración y actívala.",
-  fetchAssignmentLegacy: (accountId: string, roleName: string) =>
-    `Un ajuste anterior usa directamente la cuenta ${accountId} y el rol ${roleName}. Al elegir un perfil, se sustituye.`,
   providersRefreshed: (updated: string) =>
     `Se actualizaron ${updated} Provider(s) desde el archivo de configuración.`,
   providersOrphaned: (orphaned: string) =>
     `${orphaned} Provider(s) usan un sso-session que ya no está en el archivo de configuración. No se borró nada. Vuelve a añadir la sesión o quita el Provider.`,
   providersUnlinked: (unlinked: string) =>
     `${unlinked} Provider(s) ya no tienen un [sso-session] en el archivo de configuración. Se conservan, y al guardar uno se vuelve a añadir.`,
-  fetchProfile: "Perfil desde el que leer",
-  fetchProfileHelp:
-    "El nombre de un [profile …] del archivo de configuración. El perfil puede usar un rol que no sea un conjunto de permisos. Es obligatorio para leer de S3. Mientras esté vacío, un Provider cuya cuenta y rol se definieron con una versión anterior sigue usándolos.",
   roleNameHelp:
-    "Nombre del conjunto de permisos de IAM Identity Center. Necesita acceso de lectura al objeto.",
+    "Nombre del conjunto de permisos de IAM Identity Center que lee el objeto. Puede contener * y se pueden indicar varios separados por comas. Se usa el primer patrón que coincide exactamente con un conjunto de permisos asignado.",
   signedInAs: "Sesión iniciada como",
   keyVariables: "Variables para la clave de S3",
   keyVariablesHelp:
@@ -179,18 +174,13 @@ export const providersCopyEs: ProvidersCopy = {
     "url-invalid": "sws_s3_url no es una URL de S3 (s3://bucket/key).",
     "region-invalid":
       "La región de S3 no es una desde la que la extensión pueda leer.",
-    "profile-missing": "Falta sws_s3_profile.",
-    "profile-unresolved":
-      "sws_s3_profile no nombra ningún perfil que llegue a un conjunto de permisos.",
-    "identity-both":
-      "Se han definido sws_s3_profile y sws_s3_account_id / sws_s3_role_name. Use solo uno de ellos.",
+    "profile-retired":
+      "sws_s3_profile ya no se lee. Use sws_s3_account_id y sws_s3_role_name en su lugar.",
     "pattern-incomplete":
       "sws_s3_account_id y sws_s3_role_name deben definirse juntos.",
     "pattern-invalid":
       "sws_s3_account_id no es un ID de cuenta de 12 dígitos, o sws_s3_role_name no es una lista separada por comas de hasta 8 nombres de conjuntos de permisos que pueden contener *.",
   },
-  fetchPatternNote: (accountId: string, patterns: string) =>
-    `Lee con el conjunto de permisos de la cuenta ${accountId} que coincide con ${patterns}. Definido en el archivo de configuración.`,
   fetchResolved: (roleName: string, pattern: string) =>
     `${roleName} (coincide con ${pattern})`,
   fetchNoMatch: (patterns: string, candidates: string) =>
@@ -198,6 +188,8 @@ export const providersCopyEs: ProvidersCopy = {
   fetchAmbiguous: (pattern: string, candidates: string) =>
     `${pattern} coincide con varios conjuntos de permisos: ${candidates}. No se obtiene el objeto de S3.`,
   fetchNoneAssigned: "ninguno",
+  fetchNotSet:
+    "Sin definir. Edite el proveedor y defina la cuenta y el conjunto de permisos. Hasta entonces no se obtiene el objeto de S3.",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url contiene ${token}, que no es ninguna de las variables {sso_user_name}, {sso_email} y {sso_attr:<clave>}.`,
   iniSourcesProblem: (session: string, problem: string) =>

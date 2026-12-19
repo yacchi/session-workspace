@@ -2641,11 +2641,19 @@ export const registerMessageRouter = (
             providerRequest.type === "GET_PROVIDER_DIAGNOSTICS"
               ? await providerRuntime.activationDiagnostics()
               : null,
+          assignedRoles:
+            providerRequest.type === "LIST_ASSIGNED_ROLES"
+              ? await providerRuntime.listAssignedRoles(
+                  providerRequest.payload.providerId,
+                  providerRequest.payload.accountId,
+                )
+              : null,
         };
       };
       const readOnly =
         providerRequest.type === "GET_PROVIDER_STATUS" ||
-        providerRequest.type === "GET_PROVIDER_DIAGNOSTICS";
+        providerRequest.type === "GET_PROVIDER_DIAGNOSTICS" ||
+        providerRequest.type === "LIST_ASSIGNED_ROLES";
       const respond = async (): Promise<ProviderIntegrationResponse> => {
         const ready = await providerRuntime.whenReady();
         if (!ready.ok)

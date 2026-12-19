@@ -223,13 +223,11 @@ describe("reading an Identity Center connection out of a pasted .aws/config", ()
 describe("an S3 source declared in an [sso-session]", () => {
   const U =
     "sws_s3_url = s3://example-config-bucket/users/{sso_attr:localpart}/roles.ini";
-  const P = "sws_s3_profile = reader";
+  const A = "sws_s3_account_id = 210987654321";
+  const R = "sws_s3_role_name = ExampleReader";
+  const P = [A, R];
 
-  const corp = (
-    extra: string[],
-    region = "us-east-1",
-    more: string[] = [],
-  ): string =>
+  const corp = (extra: string[], region = "us-east-1"): string =>
     [
       "[sso-session corp]",
       "sso_start_url = https://example.awsapps.com/start",
@@ -240,37 +238,31 @@ describe("an S3 source declared in an [sso-session]", () => {
       "sso_session = corp",
       "sso_account_id = 210987654321",
       "sso_role_name = ExampleReader",
-      ...more,
     ].join("\n");
 
-  const s3Of = (extra: string[], region?: string, more?: string[]) =>
-    connectionsOf(corp(extra, region, more))[0]?.s3;
+  const s3Of = (extra: string[], region?: string) =>
+    connectionsOf(corp(extra, region))[0]?.s3;
+
+  const source = {
+    region: "us-east-1",
+    bucket: "example-config-bucket",
+    key: "users/{sso_attr:localpart}/roles.ini",
+    accountId: "210987654321",
+    rolePatterns: ["ExampleReader"],
+  };
 
   it("is none when the session declares no S3 key", () => {
     expect(s3Of([])).toEqual({ kind: "none" });
   });
 
-  it("reads the bucket and key, with the region of the session and the profile", () => {
-    expect(s3Of([U, P])).toEqual({
-      kind: "declared",
-      source: {
-        region: "us-east-1",
-        bucket: "example-config-bucket",
-        key: "users/{sso_attr:localpart}/roles.ini",
-        profileName: "reader",
-      },
-    });
+  it("reads the bucket and key, with the region of the session and the account and patterns", () => {
+    expect(s3Of([U, ...P])).toEqual({ kind: "declared", source });
   });
 
   it("prefers sws_s3_region over the session's region", () => {
-    expect(s3Of([U, P, "sws_s3_region = eu-west-1"])).toEqual({
+    expect(s3Of([U, ...P, "sws_s3_region = eu-west-1"])).toEqual({
       kind: "declared",
-      source: {
-        region: "eu-west-1",
-        bucket: "example-config-bucket",
-        key: "users/{sso_attr:localpart}/roles.ini",
-        profileName: "reader",
-      },
+      source: { ...source, region: "eu-west-1" },
     });
   });
 
@@ -279,16 +271,11 @@ describe("an S3 source declared in an [sso-session]", () => {
       s3Of([
         "sws_s3_url = https://example-config-bucket.s3.ap-northeast-1.amazonaws.com/roles.ini",
         "sws_s3_region = eu-west-1",
-        P,
+        ...P,
       ]),
     ).toEqual({
       kind: "declared",
-      source: {
-        region: "ap-northeast-1",
-        bucket: "example-config-bucket",
-        key: "roles.ini",
-        profileName: "reader",
-      },
+      source: { ...source, region: "ap-northeast-1", key: "roles.ini" },
     });
   });
 
@@ -296,42 +283,19 @@ describe("an S3 source declared in an [sso-session]", () => {
     expect(
       s3Of([
         "SWS_S3_URL = s3://example-config-bucket/roles.ini",
-        "SWS_S3_PROFILE = reader",
+        "SWS_S3_ACCOUNT_ID = 210987654321",
+        "SWS_S3_ROLE_NAME = ExampleReader",
       ]),
     ).toEqual({
       kind: "declared",
-      source: {
-        region: "us-east-1",
-        bucket: "example-config-bucket",
-        key: "roles.ini",
-        profileName: "reader",
-      },
-    });
-  });
-
-  it("accepts a profile that reaches its credentials through source_profile", () => {
-    expect(
-      s3Of([U, "sws_s3_profile = hop"], "us-east-1", [
-        "",
-        "[profile hop]",
-        "source_profile = reader",
-        "role_arn = arn:aws:iam::210987654321:role/ExampleReader",
-      ]),
-    ).toEqual({
-      kind: "declared",
-      source: {
-        region: "us-east-1",
-        bucket: "example-config-bucket",
-        key: "users/{sso_attr:localpart}/roles.ini",
-        profileName: "hop",
-      },
+      source: { ...source, key: "roles.ini" },
     });
   });
 
   it.each([
     [
       "an unknown sws_s3_ key",
-      [U, P, "sws_s3_bucket = x"],
+      [U, ...P, "sws_s3_bucket = x"],
       undefined,
       "key-unknown",
     ],
@@ -341,62 +305,84 @@ describe("an S3 source declared in an [sso-session]", () => {
       undefined,
       "key-unknown",
     ],
-    ["no URL", [P], undefined, "url-invalid"],
-    ["an empty URL", ["sws_s3_url =", P], undefined, "url-invalid"],
+    ["no URL", P, undefined, "url-invalid"],
+    ["an empty URL", ["sws_s3_url =", ...P], undefined, "url-invalid"],
     [
       "a URL that is not S3",
-      ["sws_s3_url = https://example.com/roles.ini", P],
+      ["sws_s3_url = https://example.com/roles.ini", ...P],
       undefined,
       "url-invalid",
     ],
     [
       "a non-commercial sws_s3_region",
-      [U, P, "sws_s3_region = us-gov-west-1"],
+      [U, ...P, "sws_s3_region = us-gov-west-1"],
       undefined,
       "region-invalid",
     ],
     [
       "an invalid sws_s3_region",
-      [U, P, "sws_s3_region = Not-A-Region"],
+      [U, ...P, "sws_s3_region = Not-A-Region"],
       undefined,
       "region-invalid",
     ],
     [
       "an empty sws_s3_region",
-      [U, P, "sws_s3_region ="],
+      [U, ...P, "sws_s3_region ="],
       undefined,
       "region-invalid",
     ],
     [
       "a non-commercial session region",
-      [U, P],
+      [U, ...P],
       "us-gov-west-1",
       "region-invalid",
     ],
-    ["no profile", [U], undefined, "profile-missing"],
-    ["an empty profile", [U, "sws_s3_profile ="], undefined, "profile-missing"],
+    ["no account and no permission set", [U], undefined, "pattern-incomplete"],
+    ["only the account", [U, A], undefined, "pattern-incomplete"],
+    ["only the permission set", [U, R], undefined, "pattern-incomplete"],
     [
-      "a profile that does not exist",
-      [U, "sws_s3_profile = nobody"],
+      "an account that is not 12 digits",
+      [U, "sws_s3_account_id = 12345", R],
       undefined,
-      "profile-unresolved",
+      "pattern-invalid",
+    ],
+    [
+      "a pattern with a character a permission set name cannot have",
+      [U, A, "sws_s3_role_name = Example/Reader"],
+      undefined,
+      "pattern-invalid",
+    ],
+    [
+      "more patterns than the limit",
+      [U, A, `sws_s3_role_name = ${"A,".repeat(8)}A`],
+      undefined,
+      "pattern-invalid",
+    ],
+    [
+      "the retired sws_s3_profile",
+      [U, "sws_s3_profile = reader"],
+      undefined,
+      "profile-retired",
+    ],
+    [
+      "the retired sws_s3_profile beside the new keys",
+      [U, ...P, "sws_s3_profile = reader"],
+      undefined,
+      "profile-retired",
     ],
   ] as const)("is invalid with %s", (_label, extra, region, problem) => {
     expect(s3Of([...extra], region)).toEqual({ kind: "invalid", problem });
   });
 
-  it("is invalid when the profile holds a region but no way to sign in", () => {
-    expect(
-      s3Of([U, "sws_s3_profile = half"], "us-east-1", [
-        "",
-        "[profile half]",
-        "region = us-east-1",
-      ]),
-    ).toEqual({ kind: "invalid", problem: "profile-unresolved" });
+  it("reads several patterns, left to right", () => {
+    expect(s3Of([U, A, "sws_s3_role_name = User*, GroupExample"])).toEqual({
+      kind: "declared",
+      source: { ...source, rolePatterns: ["User*", "GroupExample"] },
+    });
   });
 
   it("is not reported at all when the session itself is skipped", () => {
-    expect(connectionsOf(corp([U, P], "Us-East-1!"))).toEqual([]);
+    expect(connectionsOf(corp([U, ...P], "Us-East-1!"))).toEqual([]);
   });
 });
 
@@ -635,7 +621,8 @@ describe("two start URLs that name one Identity Center", () => {
 
 describe("sws_sources and sws_tags on an [sso-session]", () => {
   const U = "sws_s3_url = s3://example-config-bucket/roles.ini";
-  const P = "sws_s3_profile = reader";
+  const P =
+    "sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleReader";
 
   const session = (extra: string[], region = "us-east-1"): string =>
     [

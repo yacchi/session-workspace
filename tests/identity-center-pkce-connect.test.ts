@@ -83,7 +83,6 @@ const roleCredentials = () => ({
 const identity = async () => ({
   accountId: "000000000000",
   roleName: "example-role",
-  assumeRoleArn: null,
 });
 
 const pendingRecord = (): PendingIdentityCenterAuthorization => ({
@@ -325,7 +324,6 @@ const harnessFor = (script: Script = {}, clients = memoryClients()) => {
       sink,
       { clients, pending, redirect },
       identity,
-      null,
       () => now,
     );
   return {

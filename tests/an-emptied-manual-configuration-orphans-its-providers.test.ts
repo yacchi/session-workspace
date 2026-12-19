@@ -21,7 +21,7 @@ const A = [
   "sso_start_url = https://example.awsapps.com/start",
   "sso_region = us-east-1",
   "sws_s3_url = s3://example-bucket/shared/roles.ini",
-  "sws_s3_profile = reader",
+  "sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleRole",
   "",
   "[profile reader]",
   "sso_session = corp",

@@ -3,9 +3,7 @@ import {
   defaultIdentityCenterMethod,
   validateIdentityCenterAccountId,
   validateIdentityCenterRegion,
-  validateIdentityCenterRoleName,
   validateIdentityCenterStartUrl,
-  validateProviderFetchIdentity,
   withIdentityCenterMethod,
   type ProviderFetchIdentity,
 } from "./identity-center-authorization";
@@ -14,7 +12,6 @@ import { readProfileTags } from "./configuration";
 import type { IniSection, ParsedIni } from "./ini";
 import {
   canonicalProviderSourceKinds,
-  type ProviderEntry,
   SELECTABLE_PROVIDER_SOURCE_KINDS,
   type SelectableProviderSourceKind,
 } from "./provider-integration";
@@ -22,6 +19,7 @@ import { invalidS3KeyVariable } from "./s3-key-template";
 import {
   isCommercialAwsRegion,
   parseS3Location,
+  RETIRED_S3_PROFILE_KEY,
   S3_SOURCE_INI_KEY_PREFIX,
   S3_SOURCE_INI_KEYS,
 } from "./s3-configuration";
@@ -30,26 +28,22 @@ export type DerivedS3Source = {
   region: string;
   bucket: string;
   key: string;
-} & ({ profileName: string } | { accountId: string; rolePatterns: string[] });
+  accountId: string;
+  rolePatterns: string[];
+};
 
 export const derivedS3FetchIdentity = (
   source: DerivedS3Source,
-): ProviderFetchIdentity =>
-  "profileName" in source
-    ? { kind: "profile", profileName: source.profileName }
-    : {
-        kind: "pattern",
-        accountId: source.accountId,
-        rolePatterns: [...source.rolePatterns],
-      };
+): ProviderFetchIdentity => ({
+  accountId: source.accountId,
+  rolePatterns: [...source.rolePatterns],
+});
 export type DerivedS3SourceProblem =
   | "key-unknown"
   | "url-invalid"
   | "key-variable-invalid"
   | "region-invalid"
-  | "profile-missing"
-  | "profile-unresolved"
-  | "identity-both"
+  | "profile-retired"
   | "pattern-incomplete"
   | "pattern-invalid";
 export type DerivedS3Invalid =
@@ -114,14 +108,12 @@ export type DerivedSessionProblem =
 const text = (values: Readonly<Record<string, string>>, key: string): string =>
   values[key] ?? "";
 
-const KNOWN_S3_SOURCE_KEYS: ReadonlySet<string> = new Set(
-  Object.values(S3_SOURCE_INI_KEYS),
-);
+const KNOWN_S3_SOURCE_KEYS: ReadonlySet<string> = new Set([
+  ...Object.values(S3_SOURCE_INI_KEYS),
+  RETIRED_S3_PROFILE_KEY,
+]);
 
-const s3DeclarationOf = (
-  parsed: ParsedIni,
-  section: IniSection,
-): DerivedS3Declaration => {
+const s3DeclarationOf = (section: IniSection): DerivedS3Declaration => {
   const keys = [
     ...Object.keys(section.values),
     ...Object.keys(section.subsections),
@@ -157,36 +149,22 @@ const s3DeclarationOf = (
     return invalid("region-invalid");
   }
   const base = { region, bucket: location.bucket, key: location.key };
-  const profileName = text(section.values, S3_SOURCE_INI_KEYS.profile);
+  if (section.values[RETIRED_S3_PROFILE_KEY] !== undefined) {
+    return invalid("profile-retired");
+  }
   const accountId = text(section.values, S3_SOURCE_INI_KEYS.accountId);
   const roleName = text(section.values, S3_SOURCE_INI_KEYS.roleName);
-  const hasPattern = accountId !== "" || roleName !== "";
-  if (profileName !== "" && hasPattern) {
-    return invalid("identity-both");
+  if (accountId === "" || roleName === "") {
+    return invalid("pattern-incomplete");
   }
-  if (hasPattern) {
-    if (accountId === "" || roleName === "") {
-      return invalid("pattern-incomplete");
-    }
-    const rolePatterns = parseRolePatterns(roleName);
-    if (!validateIdentityCenterAccountId(accountId) || rolePatterns === null) {
-      return invalid("pattern-invalid");
-    }
-    return {
-      kind: "declared",
-      source: { ...base, accountId, rolePatterns },
-    };
+  const rolePatterns = parseRolePatterns(roleName);
+  if (!validateIdentityCenterAccountId(accountId) || rolePatterns === null) {
+    return invalid("pattern-invalid");
   }
-  if (profileName === "") {
-    return invalid("profile-missing");
-  }
-  if (
-    !validateProviderFetchIdentity({ kind: "profile", profileName }) ||
-    resolveFetchIdentityProfile(parsed, profileName) === null
-  ) {
-    return invalid("profile-unresolved");
-  }
-  return { kind: "declared", source: { ...base, profileName } };
+  return {
+    kind: "declared",
+    source: { ...base, accountId, rolePatterns },
+  };
 };
 
 const clip40 = (text: string): string => {
@@ -256,7 +234,7 @@ export const identityCenterConnectionsOfIni = (
     ) {
       continue;
     }
-    const s3 = s3DeclarationOf(parsed, section);
+    const s3 = s3DeclarationOf(section);
     found.push({
       deployment: withIdentityCenterMethod(
         deployment,
@@ -332,34 +310,6 @@ export const sessionProblems = (
   return problems;
 };
 
-export interface DerivedPermissionSetChoice {
-  profileName: string;
-  accountId: string;
-  roleName: string;
-}
-
-export const permissionSetChoicesOfIni = (
-  parsed: ParsedIni,
-  sessionName: string,
-): DerivedPermissionSetChoice[] => {
-  const found: DerivedPermissionSetChoice[] = [];
-  for (const profile of parsed.profiles) {
-    if (text(profile.values, "sso_session") !== sessionName) {
-      continue;
-    }
-    const accountId = text(profile.values, "sso_account_id");
-    const roleName = text(profile.values, "sso_role_name");
-    if (
-      !validateIdentityCenterAccountId(accountId) ||
-      !validateIdentityCenterRoleName(roleName)
-    ) {
-      continue;
-    }
-    found.push({ profileName: profile.name, accountId, roleName });
-  }
-  return found;
-};
-
 const normalizedStartUrl = (value: string): string => {
   try {
     const url = new URL(value);
@@ -396,67 +346,4 @@ export const distinctIdentityCenterConnections = (
 export interface ResolvedFetchIdentity {
   accountId: string;
   roleName: string;
-  assumeRoleArn: string | null;
 }
-
-const MAX_SOURCE_PROFILE_HOPS = 8;
-
-export const resolveFetchIdentityProfile = (
-  parsed: ParsedIni,
-  profileName: string,
-): ResolvedFetchIdentity | null => {
-  const byName = new Map(
-    parsed.profiles.map((profile) => [profile.name, profile.values]),
-  );
-  let current = byName.get(profileName);
-  let assumeRoleArn: string | null = null;
-  const seen = new Set<string>([profileName]);
-  for (
-    let hop = 0;
-    current !== undefined && hop < MAX_SOURCE_PROFILE_HOPS;
-    hop += 1
-  ) {
-    const accountId = text(current, "sso_account_id");
-    const roleName = text(current, "sso_role_name");
-    if (
-      validateIdentityCenterAccountId(accountId) &&
-      validateIdentityCenterRoleName(roleName)
-    ) {
-      return { accountId, roleName, assumeRoleArn };
-    }
-    const roleArn = text(current, "role_arn");
-    if (roleArn.length > 0) {
-      if (assumeRoleArn !== null) {
-        return null;
-      }
-      assumeRoleArn = roleArn;
-    }
-    const source = text(current, "source_profile");
-    if (source.length === 0 || seen.has(source)) {
-      return null;
-    }
-    seen.add(source);
-    current = byName.get(source);
-  }
-  return null;
-};
-
-export const providerFetchIdentityOf = (
-  entry: Extract<ProviderEntry, { kind: "s3" }>,
-  manual: ParsedIni | null,
-): ResolvedFetchIdentity | null => {
-  if (
-    !entry.sources.includes("s3") ||
-    entry.fetchIdentity === null ||
-    entry.fetchIdentity.kind === "pattern"
-  ) {
-    return null;
-  }
-  if (entry.fetchIdentity.kind === "assignment") {
-    const { accountId, roleName } = entry.fetchIdentity;
-    return { accountId, roleName, assumeRoleArn: null };
-  }
-  return manual === null
-    ? null
-    : resolveFetchIdentityProfile(manual, entry.fetchIdentity.profileName);
-};

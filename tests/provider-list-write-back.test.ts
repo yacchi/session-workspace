@@ -129,7 +129,10 @@ describe("writeProviderListBack", () => {
       region: "us-east-1",
       bucket: "example-config-bucket",
       key: "roles.ini",
-      fetchIdentity: { kind: "profile" as const, profileName: "dev" },
+      fetchIdentity: {
+        accountId: "210987654321",
+        rolePatterns: ["ExampleRole"],
+      },
     };
     const result = writeProviderListBack(BARE, [], [adopted]);
     if (!result.ok) throw new Error("expected ok");

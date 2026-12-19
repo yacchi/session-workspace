@@ -31,6 +31,13 @@ export const roleMatchesPattern = (
       .join(".*")}$`,
   ).test(roleName);
 
+export const literalRolePatternName = (
+  patterns: readonly string[],
+): string | null =>
+  patterns.length === 1 && !(patterns[0] as string).includes("*")
+    ? (patterns[0] as string)
+    : null;
+
 export type RolePatternOutcome =
   | { kind: "resolved"; roleName: string; pattern: string }
   | { kind: "no-match"; candidates: string[] }

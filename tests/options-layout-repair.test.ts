@@ -72,9 +72,8 @@ const alpha = (): ProviderEntry => ({
     oidcRegion: "ap-northeast-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "000000000000",
-    roleName: "AlphaRole",
+    rolePatterns: ["AlphaRole"],
   },
   derivedFrom: null,
 });
@@ -403,7 +402,8 @@ describe("Provider details are a modal dialog", () => {
       "provider-editor-ic-summary",
       // The identity the object is read as belongs to the S3 source, with the
       // address of the thing it reads.
-      "provider-editor-ic-fetch-profile",
+      "provider-editor-ic-fetch-account",
+      "provider-editor-ic-fetch-role",
       "provider-editor-loopback",
       "provider-editor-endpoint",
       "provider-editor-save",

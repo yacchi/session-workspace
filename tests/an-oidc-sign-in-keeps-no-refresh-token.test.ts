@@ -48,7 +48,6 @@ const user: SignedInUser = {
 const identity = async () => ({
   accountId: "210987654321",
   roleName: "example-role",
-  assumeRoleArn: null,
 });
 let clock = now;
 
@@ -214,7 +213,6 @@ const harness = (
     sink,
     { clients, pending, redirect },
     identity,
-    null,
     () => clock,
   );
   return { provider, transport, auth, browser, events, ...areas };

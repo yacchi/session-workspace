@@ -57,7 +57,7 @@ const PROVIDER: ProviderEntry = {
     startUrl: S.startUrl,
     oidcRegion: "us-east-1",
   },
-  fetchIdentity: { kind: "assignment", accountId: S.account, roleName: S.role },
+  fetchIdentity: { accountId: S.account, rolePatterns: [S.role] },
   derivedFrom: S.providerName,
 };
 
@@ -417,7 +417,7 @@ describe("What the agent is told about the settings and the providers", () => {
         kind: "s3",
         enabled: true,
         sources: ["identity-center", "s3"],
-        fetchIdentity: "assignment",
+        fetchIdentity: "patterns",
         derivedFrom: true,
       },
     ]);

@@ -147,7 +147,6 @@ const setup = (options: { accessTokens?: boolean } = {}) => {
   const fetchIdentity = vi.fn(async () => ({
     accountId: "210987654321",
     roleName: "ExampleRole",
-    assumeRoleArn: null,
   }));
   const events: ProviderDiagnosticEvent[] = [];
   const provider = new IdentityCenterAuthorizationProvider(
@@ -163,7 +162,6 @@ const setup = (options: { accessTokens?: boolean } = {}) => {
     },
     ports as unknown as IdentityCenterAuthorizationPorts,
     fetchIdentity,
-    null,
     () => clock,
   );
   return { auth, transport, browser, provider };

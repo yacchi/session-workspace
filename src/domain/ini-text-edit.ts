@@ -265,6 +265,52 @@ export const editSsoSession = (
   return { ok: true, text: textOf(raw, rows, removed) };
 };
 
+export const replaceSsoSessionKey = (
+  raw: string,
+  sessionName: string,
+  key: string,
+  replacements: Readonly<Record<string, string>>,
+): SsoSessionEditResult => {
+  const lines = scanIniLines(raw);
+  const target: IniSectionTarget = { type: "sso-session", name: sessionName };
+  const header = locate(lines, target);
+  if (header === "section-missing") return fail("session-missing");
+  if (header === "section-repeated") return fail("session-repeated");
+  const body = lines
+    .map((_, index) => index)
+    .filter((i) => i !== header && inSection(lines[i].section, target));
+  const taken = new Set(Object.keys(replacements));
+  const at = body.filter(
+    (i) => lines[i].kind === "key" && lines[i].key === key,
+  );
+  if (
+    at.length !== 1 ||
+    body.some((i) => {
+      const { kind, key: name } = lines[i];
+      return (
+        name !== null &&
+        (kind === "key" || kind === "repeated-key") &&
+        (name === key || taken.has(name)) &&
+        i !== at[0]
+      );
+    })
+  )
+    return fail("layout-unsupported");
+  const index = at[0];
+  let end = index;
+  while (end + 1 < lines.length && lines[end + 1].owner === index) end++;
+  const rows = rowsOf(raw, lines);
+  const removed = new Set<number>();
+  const written = Object.entries(replacements).map(
+    ([name, value]) => name + " = " + value,
+  );
+  rows[index].text = written[0] as string;
+  rows[index].after = written.slice(1);
+  rows[index].eol = rows[end].eol;
+  for (let j = index + 1; j <= end; j++) removed.add(j);
+  return { ok: true, text: textOf(raw, rows, removed) };
+};
+
 export const removeIniSection = (
   raw: string,
   target: IniSectionTarget,

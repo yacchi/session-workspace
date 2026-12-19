@@ -70,9 +70,8 @@ const alpha = (id: string, name: string): ProviderEntry => ({
     oidcRegion: "ap-northeast-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "111122223333",
-    roleName: "ConfigReader",
+    rolePatterns: ["ConfigReader"],
   },
   derivedFrom: null,
 });

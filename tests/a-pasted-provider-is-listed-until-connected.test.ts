@@ -52,7 +52,7 @@ sso_start_url = https://example.awsapps.com/start
 sso_region = us-east-1
 sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini
 sws_s3_region = us-east-1
-sws_s3_profile = prod
+sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleRole
 
 [profile prod]
 sso_session = corp
@@ -75,9 +75,8 @@ const otherStartUrlEntry = (index: number): ProviderEntry => ({
     oidcRegion: "ap-northeast-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "111111111111",
-    roleName: "Admin",
+    rolePatterns: ["Admin"],
   },
   derivedFrom: null,
 });

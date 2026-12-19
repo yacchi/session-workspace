@@ -799,6 +799,7 @@ chrome.runtime.onInstalled.addListener(() => {
     .catch(() => undefined);
 });
 chrome.runtime.onInstalled.addListener(() => void redirectCapture.ensure());
+chrome.runtime.onInstalled.addListener(() => void manualIni.read());
 chrome.runtime.onStartup.addListener(() => void redirectCapture.ensure());
 const activate = async (text: string): Promise<boolean> => {
   const result = await configuration.activateManual(text);

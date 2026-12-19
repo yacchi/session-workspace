@@ -312,9 +312,8 @@ const PROVIDER: ProviderEntry = {
     oidcRegion: "us-east-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "111122223333",
-    roleName: "ReaderRole",
+    rolePatterns: ["ReaderRole"],
   },
   derivedFrom: null,
 };
@@ -713,9 +712,8 @@ describe("Deciding whether a provider plan waits for the user", () => {
     { enabled: false },
     {
       fetchIdentity: {
-        kind: "assignment",
         accountId: "111122223333",
-        roleName: "OtherRole",
+        rolePatterns: ["OtherRole"],
       },
     },
   ])("does not wait when only a delegated field changes: %j", (change) => {

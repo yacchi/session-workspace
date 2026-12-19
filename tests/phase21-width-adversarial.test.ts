@@ -63,9 +63,8 @@ const withLongNameAndStatus = (): ProviderEntry => ({
     oidcRegion: "ap-northeast-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "000000000000",
-    roleName: "LongOneRole",
+    rolePatterns: ["LongOneRole"],
   },
   derivedFrom: null,
 });

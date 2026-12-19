@@ -71,9 +71,8 @@ const s3Provider = (
     oidcRegion: "ap-northeast-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "000000000000",
-    roleName: `${id}Role`,
+    rolePatterns: [`${id}Role`],
   },
   derivedFrom: null,
   ...overrides,

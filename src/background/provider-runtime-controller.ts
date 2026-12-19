@@ -5,6 +5,7 @@ import type {
 import { networkDeadline } from "../domain/network-deadline";
 import {
   fetchIdentitySignature,
+  literalRolePatternName,
   resolveRolePatterns,
   shownCandidates,
   type RolePatternOutcome,
@@ -112,10 +113,7 @@ import type {
 import { IdentityCenterPortalSessionProvider } from "../application/identity-center-portal-session";
 import { FetchIdentityCenterPortalTransport } from "../infrastructure/identity-center-portal-transport";
 import { PortalApiAssignmentsListing } from "../application/identity-center-portal-listing";
-import {
-  providerFetchIdentityOf,
-  type ResolvedFetchIdentity,
-} from "../domain/identity-center-from-config";
+import type { ResolvedFetchIdentity } from "../domain/identity-center-from-config";
 import { parseIni, type ParsedIni } from "../domain/ini";
 import type { ManualIniRepository } from "../infrastructure/manual-ini-repository";
 import {
@@ -803,7 +801,7 @@ export class ProviderRuntimeController {
     }
   }
 
-  private assignedRolesOf(
+  private assignedRolesForEntry(
     entry: Extract<ProviderEntry, { kind: "s3" }>,
     accountId: string,
   ): Promise<AssignedRoles> {
@@ -837,11 +835,28 @@ export class ProviderRuntimeController {
     return roles;
   }
 
-  private async resolvePatternIdentity(
+  async listAssignedRoles(
+    providerId: string,
+    accountId: string,
+  ): Promise<string[] | null> {
+    const entry = providerEntryOf(this.settings, providerId);
+    if (entry === null || entry.kind !== "s3") return null;
+    const assigned = await this.assignedRolesForEntry(entry, accountId);
+    return assigned.ok ? assigned.roles.slice(0, 100) : null;
+  }
+
+  private async resolveFetchIdentity(
     entry: Extract<ProviderEntry, { kind: "s3" }>,
-    identity: { accountId: string; rolePatterns: string[] },
   ): Promise<ResolvedFetchIdentity | null> {
-    const assigned = await this.assignedRolesOf(entry, identity.accountId);
+    const identity = entry.sources.includes("s3") ? entry.fetchIdentity : null;
+    if (identity === null) return null;
+    const literal = literalRolePatternName(identity.rolePatterns);
+    if (literal !== null)
+      return { accountId: identity.accountId, roleName: literal };
+    const assigned = await this.assignedRolesForEntry(
+      entry,
+      identity.accountId,
+    );
     if (!assigned.ok) return null;
     const outcome = resolveRolePatterns(identity.rolePatterns, assigned.roles);
     const shown: RolePatternOutcome =
@@ -860,28 +875,8 @@ export class ProviderRuntimeController {
       })
       .catch(() => undefined);
     return outcome.kind === "resolved"
-      ? {
-          accountId: identity.accountId,
-          roleName: outcome.roleName,
-          assumeRoleArn: null,
-        }
+      ? { accountId: identity.accountId, roleName: outcome.roleName }
       : null;
-  }
-
-  private async resolveFetchIdentity(
-    entry: Extract<ProviderEntry, { kind: "s3" }>,
-  ): Promise<ResolvedFetchIdentity | null> {
-    if (
-      entry.sources.includes("s3") &&
-      entry.fetchIdentity?.kind === "pattern"
-    ) {
-      return this.resolvePatternIdentity(entry, entry.fetchIdentity);
-    }
-    const needsManual =
-      entry.sources.includes("s3") && entry.fetchIdentity?.kind === "profile";
-    const raw = needsManual ? ((await this.manualIni?.read()) ?? null) : null;
-    const manual = raw === null ? null : parseIni(raw, "strict");
-    return providerFetchIdentityOf(entry, manual);
   }
 
   constructor(
@@ -1789,7 +1784,6 @@ export class ProviderRuntimeController {
           authRuntime: this.authRuntime.for(entry.id),
           diagnostics: this.diagnosticsRepository,
           fetchIdentity: () => this.resolveFetchIdentity(entry),
-          assumeRole: new FetchAssumeRoleGateway(),
           listsAssignments: entry.sources.includes("identity-center"),
           now: this.now,
         },
@@ -1818,7 +1812,6 @@ export class ProviderRuntimeController {
         redirect: this.redirectCapture,
       },
       () => this.resolveFetchIdentity(entry),
-      new FetchAssumeRoleGateway(),
       this.now,
     );
     this.portalSessions.delete(entry.id);

@@ -40,9 +40,8 @@ const alpha = (): Extract<ProviderEntry, { kind: "s3" }> => ({
     oidcRegion: "ap-northeast-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "000000000000",
-    roleName: "AlphaRole",
+    rolePatterns: ["AlphaRole"],
   },
   derivedFrom: null,
 });

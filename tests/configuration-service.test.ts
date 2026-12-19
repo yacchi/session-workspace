@@ -147,7 +147,7 @@ const MANUAL_INI = [
   "sws_sources = s3",
   "sws_s3_url = s3://example-bucket/users/{sso_attr:localpart}/extend-switch-roles",
   "sws_s3_region = ap-northeast-1",
-  "sws_s3_profile = Person",
+  "sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleRole",
   "[profile Person]",
   "sso_session = work",
   "sso_account_id = 222222222222",
@@ -197,7 +197,7 @@ const providerEntries = (): ProviderEntry[] => [
       startUrl: "https://other.awsapps.com/start",
       oidcRegion: "ap-northeast-1",
     },
-    fetchIdentity: { kind: "profile", profileName: "Person" },
+    fetchIdentity: { accountId: "210987654321", rolePatterns: ["ExampleRole"] },
     derivedFrom: "work",
   },
 ];

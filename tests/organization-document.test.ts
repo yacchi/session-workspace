@@ -24,9 +24,8 @@ const provider: OrganizationProvider = {
     oidcRegion: "us-east-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "111122223333",
-    roleName: "ConfigReader",
+    rolePatterns: ["ConfigReader"],
   },
 };
 
@@ -239,7 +238,11 @@ describe("validateOrganizationDocument providers", () => {
   });
 
   it("runs the provider entry validator on the organization entry", () => {
-    expect(providers([{ ...provider, fetchIdentity: null }])).toBe(false);
+    expect(
+      providers([
+        { ...provider, fetchIdentity: { accountId: "1", rolePatterns: ["X"] } },
+      ]),
+    ).toBe(false);
   });
 
   it("maps a provider to a prefixed, enabled S3 entry without strength", () => {

@@ -406,9 +406,8 @@ describe("Phase 7 diagnostics and auth summary messages", () => {
           key: "workspace/config.ini",
           awsDeployment: identityCenterDeployment(),
           fetchIdentity: {
-            kind: "assignment" as const,
             accountId: "000000000000",
-            roleName: "SanitizedRole",
+            rolePatterns: ["SanitizedRole"],
           },
           derivedFrom: null,
         },

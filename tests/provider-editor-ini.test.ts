@@ -26,7 +26,7 @@ const DECLARING = [
   "sso_region = us-east-1",
   "sws_s3_url = s3://example-config-bucket/users/{sso_attr:localpart}/roles.ini",
   "sws_s3_region = us-east-1",
-  "sws_s3_profile = default",
+  "sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleRole",
   "",
   "[profile default]",
   "sso_session = example",
@@ -76,7 +76,7 @@ const S3_ENTRY: S3ProviderEntry = {
   bucket: "example-config-bucket",
   key: "users/{sso_attr:localpart}/roles.ini",
   region: "us-east-1",
-  fetchIdentity: { kind: "profile", profileName: "default" },
+  fetchIdentity: { accountId: "210987654321", rolePatterns: ["ExampleRole"] },
 };
 
 let requests: string[][] = [];
@@ -244,12 +244,13 @@ describe("an entry whose S3 source an [sso-session] declares", () => {
     expect(byId(element, "provider-editor-s3-uri").disabled).toBe(true);
     expect(byId(element, "provider-editor-s3-region").value).toBe("us-east-1");
     expect(byId(element, "provider-editor-s3-region").disabled).toBe(true);
-    expect(byId(element, "provider-editor-ic-fetch-profile").value).toBe(
-      "default",
+    expect(byId(element, "provider-editor-ic-fetch-account").value).toBe(
+      "210987654321",
     );
-    expect(byId(element, "provider-editor-ic-fetch-profile").disabled).toBe(
-      true,
+    expect(byId(element, "provider-editor-ic-fetch-role").value).toBe(
+      "ExampleRole",
     );
+    expect(byId(element, "provider-editor-ic-fetch-role").disabled).toBe(true);
     expect(note(element).hidden).toBe(false);
     expect(note(element).textContent).toBe(copy.iniS3Declared("example"));
   });
@@ -279,7 +280,10 @@ describe("an entry whose S3 source an [sso-session] declares", () => {
       bucket: "example-config-bucket",
       key: "users/{sso_attr:localpart}/roles.ini",
       region: "us-east-1",
-      fetchIdentity: { kind: "profile", profileName: "default" },
+      fetchIdentity: {
+        accountId: "210987654321",
+        rolePatterns: ["ExampleRole"],
+      },
       derivedFrom: "example",
     });
     const declaration = identityCenterConnectionsOfIni(
@@ -295,9 +299,7 @@ describe("an entry whose S3 source an [sso-session] declares", () => {
     expect(s3Source(element).disabled).toBe(false);
     expect(byId(element, "provider-editor-s3-uri").disabled).toBe(false);
     expect(byId(element, "provider-editor-s3-region").disabled).toBe(false);
-    expect(byId(element, "provider-editor-ic-fetch-profile").disabled).toBe(
-      false,
-    );
+    expect(byId(element, "provider-editor-ic-fetch-role").disabled).toBe(false);
     expect(note(element).hidden).toBe(false);
     expect(note(element).textContent).toBe(
       describeIniS3Problems(copy, [
@@ -313,9 +315,7 @@ describe("an entry whose S3 source an [sso-session] declares", () => {
     );
 
     expect(byId(element, "provider-editor-s3-uri").disabled).toBe(false);
-    expect(byId(element, "provider-editor-ic-fetch-profile").disabled).toBe(
-      false,
-    );
+    expect(byId(element, "provider-editor-ic-fetch-role").disabled).toBe(false);
     expect(note(element).hidden).toBe(true);
   });
 

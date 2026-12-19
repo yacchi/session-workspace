@@ -78,9 +78,8 @@ const s3Entry = (id: string): ProviderEntry => ({
     oidcRegion: "us-east-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "123456789012",
-    roleName: "ReadOnly",
+    rolePatterns: ["ReadOnly"],
   },
   derivedFrom: null,
 });

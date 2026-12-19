@@ -36,9 +36,8 @@ const s3Entry = (
       oidcRegion: "ap-northeast-1",
     },
     fetchIdentity: {
-      kind: "assignment",
       accountId: "210987654321",
-      roleName: "ReadOnly",
+      rolePatterns: ["ReadOnly"],
     },
     derivedFrom: null,
     ...overrides,

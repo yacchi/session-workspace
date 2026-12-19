@@ -50,9 +50,8 @@ const entryOf = (derivedFrom: string | null): ProviderEntry => ({
     oidcRegion: "ap-northeast-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "111111111111",
-    roleName: "Admin",
+    rolePatterns: ["Admin"],
   },
   derivedFrom,
 });
@@ -150,16 +149,6 @@ describe("a connection read out of the manual configuration", () => {
       0,
     );
   });
-
-  it("shows a permission set it names directly, as the older setting it is", () => {
-    const element = openedOn(entryOf("prod"));
-
-    const note = byId(element, "provider-editor-ic-assignment");
-    expect(note.hidden).toBe(false);
-    expect(note.textContent).toBe(
-      providerCopy("en").fetchAssignmentLegacy("111111111111", "Admin"),
-    );
-  });
 });
 
 describe("a connection somebody typed", () => {
@@ -183,16 +172,21 @@ describe("a connection somebody typed", () => {
     );
   });
 
-  it("names the profile it is read as, when it has one", () => {
+  it("shows the account and permission set patterns it is read as", () => {
     const element = openedOn({
       ...entryOf(null),
       kind: "s3",
-      fetchIdentity: { kind: "profile", profileName: "reader" },
+      fetchIdentity: {
+        accountId: "210987654321",
+        rolePatterns: ["Example*", "ExampleRole"],
+      },
     } as ProviderEntry);
 
-    expect(byId(element, "provider-editor-ic-fetch-profile").value).toBe(
-      "reader",
+    expect(byId(element, "provider-editor-ic-fetch-account").value).toBe(
+      "210987654321",
     );
-    expect(byId(element, "provider-editor-ic-assignment").hidden).toBe(true);
+    expect(byId(element, "provider-editor-ic-fetch-role").value).toBe(
+      "Example*, ExampleRole",
+    );
   });
 });

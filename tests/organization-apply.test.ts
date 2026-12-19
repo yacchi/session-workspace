@@ -43,9 +43,8 @@ const mine: ProviderEntry = {
   key: "roles.ini",
   awsDeployment: deployment,
   fetchIdentity: {
-    kind: "assignment",
     accountId: "111122223333",
-    roleName: "ConfigReader",
+    rolePatterns: ["ConfigReader"],
   },
   derivedFrom: null,
 };
@@ -61,9 +60,8 @@ const roles: OrganizationProvider = {
   key: "roles.ini",
   awsDeployment: deployment,
   fetchIdentity: {
-    kind: "assignment",
     accountId: "111122223333",
-    roleName: "ConfigReader",
+    rolePatterns: ["ConfigReader"],
   },
 };
 
@@ -276,7 +274,7 @@ describe("applyOrganizationDocument", () => {
         ...mine,
         id: `s3-user000${index}`,
         bucket: `example-user-${index}`,
-        key: "k".repeat(740),
+        key: "k".repeat(770),
       }),
     );
     const user: ProviderIntegrationSettings = {

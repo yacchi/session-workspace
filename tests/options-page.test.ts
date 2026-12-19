@@ -223,7 +223,6 @@ describe("Shared provider UI helpers", () => {
       oidcRegion: "ap-northeast-1",
       accountId: "123456789012",
       roleName: "ConfigReader",
-      fetchProfile: "",
       // The S3 source is on, so an identity is required and a blank one is an
       // error rather than an allowed "nothing needs one".
       readsS3: true,
@@ -237,9 +236,8 @@ describe("Shared provider UI helpers", () => {
         oidcRegion: valid.oidcRegion,
       },
       fetchIdentity: {
-        kind: "assignment",
         accountId: valid.accountId,
-        roleName: valid.roleName,
+        rolePatterns: [valid.roleName],
       },
     });
     expect(
@@ -283,9 +281,8 @@ describe("Shared provider UI helpers", () => {
           oidcRegion: "ap-northeast-1",
         },
         fetchIdentity: {
-          kind: "assignment",
           accountId: "123456789012",
-          roleName: "ConfigReader",
+          rolePatterns: ["ConfigReader"],
         },
         s3: {
           bucket: "config-bucket",

@@ -27,7 +27,8 @@ const session = (
     ? [
         "sws_s3_url = s3://example-config-bucket/roles.ini",
         "sws_s3_region = us-east-1",
-        `sws_s3_profile = reader-${name}`,
+        "sws_s3_account_id = 210987654321",
+        "sws_s3_role_name = Reader",
       ]
     : []),
   "",
@@ -66,9 +67,8 @@ const storedS3 = (
     oidcRegion: "us-east-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "210987654321",
-    roleName: "Reader",
+    rolePatterns: ["Reader"],
   },
   derivedFrom,
 });

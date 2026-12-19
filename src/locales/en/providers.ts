@@ -121,7 +121,7 @@ export const providersCopyEn = {
     "Region of the IAM Identity Center instance, for example ap-northeast-1.",
   accountId: "AWS account ID (12 digits)",
   accountIdHelp: "The account that owns the role reading the object.",
-  roleName: "Role name",
+  roleName: "Permission set",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
     `Connects to ${startUrl} (${region}).`,
@@ -152,19 +152,14 @@ export const providersCopyEn = {
     'Switched to OIDC. Sign in with Connect. To go back to the portal session, change "Connection method" in "Edit settings".',
   identityCenterNoSession:
     "No sso-session is left to add. Add an [sso-session …] section to the config file and activate it first.",
-  fetchAssignmentLegacy: (accountId: string, roleName: string) =>
-    `An older setting uses account ${accountId} and role ${roleName} directly. Choosing a profile replaces it.`,
   providersRefreshed: (updated: string) =>
     `Updated ${updated} provider(s) from the config file.`,
   providersOrphaned: (orphaned: string) =>
     `${orphaned} provider(s) use an sso-session that is no longer in the config file. Nothing was deleted. Add the session back or remove the provider.`,
   providersUnlinked: (unlinked: string) =>
     `${unlinked} provider(s) no longer have an [sso-session] in the config file. They are kept, and saving one adds it back.`,
-  fetchProfile: "Profile to read as",
-  fetchProfileHelp:
-    "The name of a [profile …] in the config file. The profile can use a role that is not a permission set. Required when reading from S3. While it is empty, a provider whose account and role were set by an earlier version keeps using them.",
   roleNameHelp:
-    "IAM Identity Center permission set name. It needs read access to the object.",
+    "Name of the IAM Identity Center permission set that reads the object. It can contain *, and you can list several separated by commas. The first pattern that matches exactly one assigned permission set is used.",
   signedInAs: "Signed in as",
   keyVariables: "Variables for the S3 key",
   keyVariablesHelp:
@@ -175,18 +170,13 @@ export const providersCopyEn = {
     "key-unknown": "It has an sws_s3_ key the extension does not know.",
     "url-invalid": "sws_s3_url is not an S3 URL (s3://bucket/key).",
     "region-invalid": "The S3 region is not one the extension can read from.",
-    "profile-missing": "sws_s3_profile is missing.",
-    "profile-unresolved":
-      "sws_s3_profile does not name a profile that reaches a permission set.",
-    "identity-both":
-      "sws_s3_profile and sws_s3_account_id / sws_s3_role_name are both set. Use only one of them.",
+    "profile-retired":
+      "sws_s3_profile is no longer read. Use sws_s3_account_id and sws_s3_role_name instead.",
     "pattern-incomplete":
       "sws_s3_account_id and sws_s3_role_name must be set together.",
     "pattern-invalid":
       "sws_s3_account_id is not a 12-digit account ID, or sws_s3_role_name is not a comma-separated list of up to 8 permission set names that may contain *.",
   },
-  fetchPatternNote: (accountId: string, patterns: string) =>
-    `Reads as the permission set in account ${accountId} that matches ${patterns}. Set in the config file.`,
   fetchResolved: (roleName: string, pattern: string) =>
     `${roleName} (matched ${pattern})`,
   fetchNoMatch: (patterns: string, candidates: string) =>
@@ -194,6 +184,8 @@ export const providersCopyEn = {
   fetchAmbiguous: (pattern: string, candidates: string) =>
     `${pattern} matches more than one permission set: ${candidates}. The S3 object is not fetched.`,
   fetchNoneAssigned: "none",
+  fetchNotSet:
+    "Not set. Edit the provider and set the account and permission set. The S3 object is not fetched until then.",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url has ${token}, which is not one of the variables {sso_user_name}, {sso_email} and {sso_attr:<key>}.`,
   iniSourcesProblem: (session: string, problem: string) =>

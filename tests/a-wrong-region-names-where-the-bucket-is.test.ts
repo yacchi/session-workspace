@@ -61,7 +61,7 @@ const STORED: ProviderEntry = {
     startUrl: "https://example.awsapps.com/start",
     oidcRegion: "us-east-1",
   },
-  fetchIdentity: { kind: "profile", profileName: "reader" },
+  fetchIdentity: { accountId: "210987654321", rolePatterns: ["ExampleRole"] },
   derivedFrom: null,
 };
 
@@ -195,7 +195,8 @@ const fillNew = (element: FakeElement, uri: string): void => {
   const s3Source = byId(element, "provider-editor-source-s3");
   s3Source.checked = true;
   s3Source.dispatch("change");
-  byId(element, "provider-editor-ic-fetch-profile").value = "reader";
+  byId(element, "provider-editor-ic-fetch-account").value = "210987654321";
+  byId(element, "provider-editor-ic-fetch-role").value = "ExampleRole";
   typeUri(element, uri);
 };
 

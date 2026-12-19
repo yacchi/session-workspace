@@ -64,7 +64,7 @@ const DECLARING = [
   "sso_region = us-east-1",
   "sws_s3_url = s3://example-config-bucket/users/{sso_attr:localpart}/roles.ini",
   "sws_s3_region = us-east-1",
-  "sws_s3_profile = default",
+  "sws_s3_account_id = 210987654321\nsws_s3_role_name = ExampleRole",
   "",
   "[profile default]",
   "sso_session = example",
@@ -307,7 +307,7 @@ describe("the editor of a linked provider", () => {
     expect(field(element, "source-s3").checked).toBe(false);
     expect(field(element, "source-s3").disabled).toBe(false);
     expect(field(element, "s3-uri").value).toBe("");
-    expect(field(element, "ic-fetch-profile").disabled).toBe(false);
+    expect(field(element, "ic-fetch-role").disabled).toBe(false);
     expect(field(element, "ini-s3").textContent).toBe(
       copy.iniWriteBack("example"),
     );
@@ -429,21 +429,6 @@ describe("saving a linked provider", () => {
     );
   });
 
-  it("refuses an edit the session cannot hold", async () => {
-    const ui = openExisting(LINKED, CORP);
-    const s3 = field(ui.element, "source-s3");
-    s3.checked = true;
-    s3.dispatch("change");
-    type(ui.element, "s3-uri", "s3://example-config-bucket/users/roles.ini");
-    type(ui.element, "ic-fetch-profile", "nowhere");
-    await save(ui.element);
-
-    nothingHappened(ui);
-    expect(rowStatus(ui.element, LINKED.id)).toBe(
-      copy.iniWriteBackRefused("corp"),
-    );
-  });
-
   it("writes nothing when the providers were not saved", async () => {
     const ui = openExisting(LINKED, CORP, { refuseSave: true });
     await save(ui.element);
@@ -527,7 +512,10 @@ describe("an unlinked provider renamed to a session of its IAM Identity Center",
         bucket: "example-other-bucket",
         key: "roles.ini",
         region: "us-east-1",
-        fetchIdentity: { kind: "profile", profileName: "default" },
+        fetchIdentity: {
+          accountId: "210987654321",
+          rolePatterns: ["ExampleRole"],
+        },
       },
       DECLARING,
     );

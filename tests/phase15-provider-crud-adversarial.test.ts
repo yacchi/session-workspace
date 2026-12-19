@@ -57,9 +57,8 @@ const alpha = (): Extract<ProviderEntry, { kind: "s3" }> => ({
   key: "workspace/config.json",
   awsDeployment: deployment(),
   fetchIdentity: {
-    kind: "assignment",
     accountId: "000000000000",
-    roleName: "AlphaRole",
+    rolePatterns: ["AlphaRole"],
   },
   derivedFrom: null,
 });
@@ -78,9 +77,8 @@ const beta = (): Extract<ProviderEntry, { kind: "s3" }> => ({
     oidcRegion: "us-east-1",
   }),
   fetchIdentity: {
-    kind: "assignment",
     accountId: "000000000001",
-    roleName: "BetaRole",
+    rolePatterns: ["BetaRole"],
   },
   derivedFrom: null,
 });
@@ -424,9 +422,8 @@ describe("Phase 15 provider CRUD adversarial", () => {
           oidcRegion: "ap-northeast-1",
         },
         fetchIdentity: {
-          kind: "assignment",
           accountId: "000000000000",
-          roleName: "R".repeat(64),
+          rolePatterns: ["R".repeat(64)],
         },
         derivedFrom: null,
       }),

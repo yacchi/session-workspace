@@ -98,20 +98,9 @@ describe("sws_s3_account_id and sws_s3_role_name", () => {
     expect(s3?.kind).toBe("declared");
     if (s3?.kind !== "declared") return;
     expect(derivedS3FetchIdentity(s3.source)).toEqual({
-      kind: "pattern",
       accountId: "210987654321",
       rolePatterns: ["User*", "ExampleGroup"],
     });
-  });
-
-  it("are refused together with sws_s3_profile", () => {
-    expect(
-      s3Of([
-        "sws_s3_profile = reader",
-        "sws_s3_account_id = 210987654321",
-        "sws_s3_role_name = User*",
-      ]),
-    ).toEqual({ kind: "invalid", problem: "identity-both" });
   });
 
   it.each([["sws_s3_account_id = 210987654321"], ["sws_s3_role_name = User*"]])(
@@ -145,7 +134,6 @@ describe("sws_s3_account_id and sws_s3_role_name", () => {
     if (connection === undefined) throw new Error("no connection");
     const entry = derivedProviderEntry(connection, []);
     expect(entry.fetchIdentity).toEqual({
-      kind: "pattern",
       accountId: "210987654321",
       rolePatterns: ["User*", "ExampleGroup"],
     });
@@ -171,7 +159,8 @@ describe("writing a pattern fetch identity back to the sso-session", () => {
     "sws_sources = s3",
     "sws_s3_url = s3://example-config-bucket/roles.ini",
     "sws_s3_region = us-east-1",
-    "sws_s3_profile = reader",
+    "sws_s3_account_id = 210987654321",
+    "sws_s3_role_name = ExampleReader",
     "",
     "[profile reader]",
     "sso_session = corp",
@@ -192,22 +181,23 @@ describe("writing a pattern fetch identity back to the sso-session", () => {
       startUrl: "https://example.awsapps.com/start",
       oidcRegion: "us-east-1",
     },
-    fetchIdentity: { kind: "profile", profileName: "reader" },
+    fetchIdentity: {
+      accountId: "210987654321",
+      rolePatterns: ["ExampleReader"],
+    },
     derivedFrom: "corp",
   };
 
-  it("replaces sws_s3_profile with the account and the patterns", () => {
+  it("replaces the account and the patterns", () => {
     const result = writeProviderEditBack(raw, current, {
       ...current,
       fetchIdentity: {
-        kind: "pattern",
         accountId: "210987654321",
         rolePatterns: ["User*", "ExampleGroup"],
       },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.text).not.toContain("sws_s3_profile");
     expect(result.text).toContain("sws_s3_account_id = 210987654321");
     expect(result.text).toContain("sws_s3_role_name = User*, ExampleGroup");
   });

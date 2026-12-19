@@ -43,9 +43,8 @@ const s3Settings = (): ProviderIntegrationSettings => ({
       key: "workspace/config.ini",
       awsDeployment: identityCenterDeployment(),
       fetchIdentity: {
-        kind: "assignment",
         accountId: "000000000000",
-        roleName: "SanitizedRole",
+        rolePatterns: ["SanitizedRole"],
       },
       derivedFrom: null,
     },
@@ -248,9 +247,8 @@ describe("Phase 7 session retention — adversarial", () => {
         {
           ...base.providers[0],
           fetchIdentity: {
-            kind: "assignment" as const,
             accountId: "000000000000",
-            roleName: "SanitizedRolf",
+            rolePatterns: ["SanitizedRolf"],
           },
         },
       ],

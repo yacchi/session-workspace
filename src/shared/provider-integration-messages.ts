@@ -9,6 +9,7 @@ import {
 } from "../domain/provider-diagnostics";
 import { validateDiagnostics, type Diagnostic } from "../domain/diagnostics";
 import {
+  validateIdentityCenterAccountId,
   validateSignedInUser,
   type SignedInUser,
 } from "../domain/identity-center-authorization";
@@ -89,6 +90,12 @@ export type ProviderIntegrationRequest =
       requestId: string;
       type: "SAVE_PROVIDER_SETTINGS";
       payload: { settings: ProviderIntegrationSettings };
+    }
+  | {
+      protocolVersion: 1;
+      requestId: string;
+      type: "LIST_ASSIGNED_ROLES";
+      payload: { providerId: string; accountId: string };
     };
 
 export type ProviderIntegrationResponse = {
@@ -103,6 +110,7 @@ export type ProviderIntegrationResponse = {
   refreshes?: ProviderRefreshSummary[] | null;
   diagnostics?: ProviderDiagnosticEvent[] | null;
   configurationDiagnostics?: Diagnostic[] | null;
+  assignedRoles?: string[] | null;
 };
 
 const plain = (value: unknown): value is Record<string, unknown> =>
@@ -143,6 +151,7 @@ const RESPONSE_KEYS = keysOf<ProviderIntegrationResponse>({
   refreshes: "optional",
   diagnostics: "optional",
   configurationDiagnostics: "optional",
+  assignedRoles: "optional",
 });
 const requestId = (value: unknown): value is string =>
   typeof value === "string" && /^[\w-]{1,100}$/.test(value);
@@ -243,6 +252,13 @@ export const validateProviderIntegrationRequest = (
       validateProviderIntegrationSettings(value.payload.settings)
       ? (value as unknown as ProviderIntegrationRequest)
       : null;
+  if (value.type === "LIST_ASSIGNED_ROLES")
+    return Object.keys(value.payload).length === 2 &&
+      typeof value.payload.providerId === "string" &&
+      /^[a-z][a-z0-9-]{0,79}$/.test(value.payload.providerId) &&
+      validateIdentityCenterAccountId(value.payload.accountId)
+      ? (value as unknown as ProviderIntegrationRequest)
+      : null;
   return null;
 };
 
@@ -292,4 +308,11 @@ const validResponseEnvelope = (
     validateProviderDiagnosticEvents(value.diagnostics)) &&
   (value.configurationDiagnostics === undefined ||
     value.configurationDiagnostics === null ||
-    validateDiagnostics(value.configurationDiagnostics));
+    validateDiagnostics(value.configurationDiagnostics)) &&
+  (value.assignedRoles === undefined ||
+    value.assignedRoles === null ||
+    (Array.isArray(value.assignedRoles) &&
+      value.assignedRoles.length <= 100 &&
+      value.assignedRoles.every(
+        (role) => typeof role === "string" && role.length <= 64,
+      )));

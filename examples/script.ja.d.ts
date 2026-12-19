@@ -835,10 +835,7 @@ export interface S3ProviderEntry extends ProviderEntryBase {
     oidcRegion: string;
   };
   /** sources に "s3" があれば必須。無ければ null でかまいません。 */
-  fetchIdentity:
-    | { kind: "assignment"; accountId: string; roleName: string }
-    | { kind: "profile"; profileName: string }
-    | null;
+  fetchIdentity: { accountId: string; rolePatterns: string[] } | null;
   derivedFrom?: string | null;
 }
 

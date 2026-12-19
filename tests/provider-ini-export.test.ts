@@ -22,7 +22,10 @@ const s3Entry = (
     startUrl: "https://example.awsapps.com/start",
     oidcRegion: "us-east-1",
   },
-  fetchIdentity: { kind: "profile", profileName: "config-reader" },
+  fetchIdentity: {
+    accountId: "210987654321",
+    rolePatterns: ["User*", "ExampleGroup"],
+  },
   derivedFrom: null,
   ...overrides,
 });
@@ -55,7 +58,8 @@ describe("providerIniExport", () => {
         "sso_region = us-east-1",
         "sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini",
         "sws_s3_region = ap-northeast-1",
-        "sws_s3_profile = config-reader",
+        "sws_s3_account_id = 210987654321",
+        "sws_s3_role_name = User*, ExampleGroup",
         "",
       ].join("\n"),
     );
@@ -106,7 +110,8 @@ describe("providerIniExport", () => {
         "sso_registration_scopes = sso:account:access",
         "sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini",
         "sws_s3_region = ap-northeast-1",
-        "sws_s3_profile = config-reader",
+        "sws_s3_account_id = 210987654321",
+        "sws_s3_role_name = User*, ExampleGroup",
         "",
       ].join("\n"),
     );
@@ -121,24 +126,11 @@ describe("providerIniExport", () => {
     expect(result).not.toContain("sso_registration_scopes");
   });
 
-  it("writes no sws_s3_profile for assignment and null identities", () => {
-    const assignment = providerIniExport(
-      [
-        s3Entry({
-          fetchIdentity: {
-            kind: "assignment",
-            accountId: "210987654321",
-            roleName: "ReadOnly",
-          },
-        }),
-      ],
-      null,
-    );
+  it("writes no identity keys for a null identity", () => {
     const absent = providerIniExport([s3Entry({ fetchIdentity: null })], null);
 
-    for (const result of [assignment, absent]) {
-      expect(result).not.toContain("sws_s3_profile");
-    }
+    expect(absent).not.toContain("sws_s3_account_id");
+    expect(absent).not.toContain("sws_s3_role_name");
   });
 
   it("writes only the S3 keys for an s3-only source and only the identity center keys for an identity-center-only source", () => {
@@ -156,7 +148,8 @@ describe("providerIniExport", () => {
         "sws_sources = s3",
         "sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini",
         "sws_s3_region = ap-northeast-1",
-        "sws_s3_profile = config-reader",
+        "sws_s3_account_id = 210987654321",
+        "sws_s3_role_name = User*, ExampleGroup",
         "",
       ].join("\n"),
     );
@@ -206,7 +199,8 @@ describe("providerIniExport", () => {
         "sso_region = us-east-1",
         "sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini",
         "sws_s3_region = ap-northeast-1",
-        "sws_s3_profile = config-reader",
+        "sws_s3_account_id = 210987654321",
+        "sws_s3_role_name = User*, ExampleGroup",
         "",
       ].join("\n"),
     );
@@ -234,7 +228,8 @@ describe("providerIniExport", () => {
         "sws_sources = s3",
         "sws_s3_url = s3://example-config-bucket/users/{sso_user_name}/roles.ini",
         "sws_s3_region = ap-northeast-1",
-        "sws_s3_profile = config-reader",
+        "sws_s3_account_id = 210987654321",
+        "sws_s3_role_name = User*, ExampleGroup",
         "",
       ].join("\n"),
     );

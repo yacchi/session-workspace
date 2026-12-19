@@ -42,10 +42,10 @@ import {
   type IdentityCenterMethod,
   type ProviderFetchIdentity,
   type SignedInUser,
+  validateIdentityCenterAccountId,
 } from "../domain/identity-center-authorization";
 import {
   identityCenterConnectionsOfIni,
-  resolveFetchIdentityProfile,
   sessionProblems,
   sessionSourceKinds,
   sessionUsable,
@@ -157,6 +157,10 @@ export interface ProviderListSectionOptions {
   permissions?: OptionalHostPermissionGateway;
   onConnectGranted?: (providerId: string) => Promise<ConnectAttempt>;
   onManualWriteBack?: (text: string) => Promise<boolean>;
+  onListAssignedRoles?: (
+    providerId: string,
+    accountId: string,
+  ) => Promise<string[] | null>;
 }
 
 export interface ProviderListSection {
@@ -614,15 +618,14 @@ export const createProviderListSection = (
   icMethodNote.id = "provider-editor-ic-method-note";
   icMethodNote.className = "field-help";
   icMethodNote.hidden = true;
-  const icFetchProfile = document.createElement("input");
-  icFetchProfile.maxLength = 255;
-  const icFetchProfileList = document.createElement("datalist");
-  icFetchProfileList.id = "provider-editor-ic-fetch-profile-options";
-  icFetchProfile.setAttribute("list", icFetchProfileList.id);
-  const icAssignment = document.createElement("p");
-  icAssignment.id = "provider-editor-ic-assignment";
-  icAssignment.className = "field-help";
-  icAssignment.hidden = true;
+  const icFetchAccount = document.createElement("input");
+  icFetchAccount.maxLength = 12;
+  icFetchAccount.inputMode = "numeric";
+  const icFetchRole = document.createElement("input");
+  icFetchRole.maxLength = 600;
+  const icFetchRoleList = document.createElement("datalist");
+  icFetchRoleList.id = "provider-editor-ic-fetch-role-options";
+  icFetchRole.setAttribute("list", icFetchRoleList.id);
   s3Fields.append(
     identityCenterTitle,
     icSessionField,
@@ -632,9 +635,9 @@ export const createProviderListSection = (
   );
   editor.append(s3Fields, sourcesField);
   s3Settings.append(
-    field("provider-editor-ic-fetch-profile", icFetchProfile),
-    icFetchProfileList,
-    icAssignment,
+    field("provider-editor-ic-fetch-account", icFetchAccount),
+    field("provider-editor-ic-fetch-role", icFetchRole),
+    icFetchRoleList,
   );
 
   const loopbackFields = document.createElement("div");
@@ -721,12 +724,11 @@ export const createProviderListSection = (
   removeDialog.append(removeTitle, removeMessage, removeActions);
   section.append(removeDialog);
 
-  const identityCenterControls: Record<string, HTMLInputElement> = {
-    startUrl: icFetchProfile,
-    oidcRegion: icFetchProfile,
-    accountId: icFetchProfile,
-    roleName: icFetchProfile,
-    fetchProfile: icFetchProfile,
+  const identityCenterControls: Record<string, HTMLElement> = {
+    startUrl: icSession,
+    oidcRegion: icSession,
+    accountId: icFetchAccount,
+    roleName: icFetchRole,
   };
 
   const settingsValue = (): ProviderIntegrationSettings | null =>
@@ -864,12 +866,7 @@ export const createProviderListSection = (
           ? text.identityCenterMethodPortal
           : text.identityCenterMethodOidc,
       );
-      if (entry.fetchIdentity?.kind === "assignment") {
-        summaryRow(text.accountId, entry.fetchIdentity.accountId);
-        summaryRow(text.roleName, entry.fetchIdentity.roleName);
-      } else if (entry.fetchIdentity?.kind === "profile") {
-        summaryRow(text.fetchProfile, entry.fetchIdentity.profileName);
-      } else if (entry.fetchIdentity?.kind === "pattern") {
+      if (entry.fetchIdentity !== null) {
         summaryRow(text.accountId, entry.fetchIdentity.accountId);
         summaryRow(
           text.roleName,
@@ -893,9 +890,11 @@ export const createProviderListSection = (
       );
       const identity = entry.fetchIdentity;
       const shown =
-        identity?.kind === "pattern"
+        identity !== null
           ? patternResolutionLine(text, identity, fetchResolutionOf(entry.id))
-          : null;
+          : entry.sources.includes("s3")
+            ? text.fetchNotSet
+            : null;
       if (shown !== null) {
         variables.push({ token: "sws_s3_role_name", value: shown });
       }
@@ -955,7 +954,8 @@ export const createProviderListSection = (
     }
     s3Uri.disabled = !(sourceToggles.get("s3")?.input.checked ?? false);
     s3Region.disabled = s3Uri.disabled;
-    icFetchProfile.disabled = iniS3Locked;
+    icFetchAccount.disabled = iniS3Locked;
+    icFetchRole.disabled = iniS3Locked;
     if (iniS3Locked) {
       s3Uri.disabled = true;
       s3Region.disabled = true;
@@ -1357,17 +1357,32 @@ export const createProviderListSection = (
     icSession.value = available[0].sessionName;
   };
 
-  const fillProfileChoices = (): void => {
-    icFetchProfileList.replaceChildren();
-    const manual = manualConfiguration;
-    if (manual === null) return;
-    for (const profile of manual.profiles) {
-      if (resolveFetchIdentityProfile(manual, profile.name) === null) continue;
-      const option = document.createElement("option");
-      option.value = profile.name;
-      icFetchProfileList.append(option);
-    }
+  let candidatesFor = "";
+  const fillRoleCandidates = (): void => {
+    const providerId = editing;
+    const accountId = icFetchAccount.value.trim();
+    const key = `${providerId ?? ""}|${accountId}`;
+    if (
+      providerId === null ||
+      providerId.length === 0 ||
+      options.onListAssignedRoles === undefined ||
+      authStateOf(providerId) !== "connected" ||
+      !validateIdentityCenterAccountId(accountId) ||
+      key === candidatesFor
+    )
+      return;
+    candidatesFor = key;
+    void options.onListAssignedRoles(providerId, accountId).then(
+      (roles) => {
+        if (candidatesFor !== key) return;
+        icFetchRoleList.replaceChildren(
+          ...(roles ?? []).map((role) => new Option(role, role)),
+        );
+      },
+      () => undefined,
+    );
   };
+  icFetchAccount.addEventListener("input", fillRoleCandidates);
 
   let methodStartUrl: string | null = null;
 
@@ -1461,20 +1476,11 @@ export const createProviderListSection = (
       entry?.kind === "s3" ? entry.derivedFrom : null,
     );
     const identity = entry?.kind === "s3" ? entry.fetchIdentity : null;
-    icFetchProfile.value =
-      identity?.kind === "profile" ? identity.profileName : "";
-    icAssignment.hidden =
-      identity?.kind !== "assignment" && identity?.kind !== "pattern";
-    icAssignment.textContent =
-      identity?.kind === "assignment"
-        ? copy().fetchAssignmentLegacy(identity.accountId, identity.roleName)
-        : identity?.kind === "pattern"
-          ? copy().fetchPatternNote(
-              identity.accountId,
-              formatRolePatterns(identity.rolePatterns),
-            )
-          : "";
-    fillProfileChoices();
+    icFetchAccount.value = identity?.accountId ?? "";
+    icFetchRole.value =
+      identity === null ? "" : formatRolePatterns(identity.rolePatterns);
+    icFetchRoleList.replaceChildren();
+    candidatesFor = "";
     loopbackUrl.value = entry?.kind === "loopback" ? entry.endpoint : "";
     const connection = iniConnectionOf(entry);
     const writeBack = writeBackOf(entry);
@@ -1502,15 +1508,8 @@ export const createProviderListSection = (
       s3Uri.value = `s3://${source.bucket}/${source.key}`;
       s3Region.value = source.region;
       s3RegionDefault = source.region;
-      icFetchProfile.value = "profileName" in source ? source.profileName : "";
-      icAssignment.hidden = !("rolePatterns" in source);
-      icAssignment.textContent =
-        "rolePatterns" in source
-          ? copy().fetchPatternNote(
-              source.accountId,
-              formatRolePatterns(source.rolePatterns),
-            )
-          : "";
+      icFetchAccount.value = source.accountId;
+      icFetchRole.value = formatRolePatterns(source.rolePatterns);
     }
     if (kinds !== null && iniSourcesLocked)
       for (const [kind, toggle] of sourceToggles)
@@ -1531,6 +1530,7 @@ export const createProviderListSection = (
     iniS3Note.hidden = sessionNote === "";
     applyDerivedFields(entry);
     showKindFields();
+    fillRoleCandidates();
   };
   const editorSnapshot = (): string =>
     JSON.stringify([
@@ -1541,7 +1541,8 @@ export const createProviderListSection = (
       s3Region.value,
       icSession.value,
       icMethod.value,
-      icFetchProfile.value,
+      icFetchAccount.value,
+      icFetchRole.value,
       loopbackUrl.value,
     ]);
   const editorDirty = (): boolean => editorSnapshot() !== editorBaseline;
@@ -1967,24 +1968,9 @@ export const createProviderListSection = (
       const identityCenter = identityCenterDeploymentFromValues({
         startUrl: chosen.startUrl,
         oidcRegion: chosen.oidcRegion,
-        accountId:
-          existingEntry?.kind === "s3" &&
-          existingEntry.fetchIdentity?.kind === "assignment"
-            ? existingEntry.fetchIdentity.accountId
-            : "",
-        roleName:
-          existingEntry?.kind === "s3" &&
-          existingEntry.fetchIdentity?.kind === "assignment"
-            ? existingEntry.fetchIdentity.roleName
-            : "",
-        fetchProfile: icFetchProfile.value,
-        readsS3:
-          sources.includes("s3") &&
-          !(
-            existingEntry?.kind === "s3" &&
-            existingEntry.fetchIdentity?.kind === "pattern" &&
-            icFetchProfile.value.trim() === ""
-          ),
+        accountId: icFetchAccount.value,
+        roleName: icFetchRole.value,
+        readsS3: sources.includes("s3"),
       });
       if (!identityCenter.ok) {
         reportFieldError(identityCenterControls[identityCenter.field]);
@@ -1994,12 +1980,7 @@ export const createProviderListSection = (
         identityCenter.deployment,
         chosenMethod(),
       );
-      fetchIdentity =
-        existingEntry?.kind === "s3" &&
-        existingEntry.fetchIdentity?.kind === "pattern" &&
-        icFetchProfile.value.trim() === ""
-          ? existingEntry.fetchIdentity
-          : identityCenter.fetchIdentity;
+      fetchIdentity = identityCenter.fetchIdentity;
       const existing = editingEntry();
       if (!sources.includes("s3")) {
         s3 =
@@ -2259,7 +2240,8 @@ export const createProviderListSection = (
       [s3Region, text.s3Region, text.s3RegionHelp],
       [icSession, text.identityCenterSession, text.identityCenterSessionHelp],
       [icMethod, text.identityCenterMethod, text.identityCenterMethodHelp],
-      [icFetchProfile, text.fetchProfile, text.fetchProfileHelp],
+      [icFetchAccount, text.accountId, text.accountIdHelp],
+      [icFetchRole, text.roleName, text.roleNameHelp],
       [loopbackUrl, text.loopback, text.loopbackHelp],
     ];
     for (const [control, caption, help] of captions) {
@@ -2280,7 +2262,6 @@ export const createProviderListSection = (
     setManualConfiguration: (parsed, text) => {
       manualConfiguration = parsed;
       appliedText = text ?? null;
-      fillProfileChoices();
       renderList();
     },
     setAutoRefreshInterval: (minutes) => {

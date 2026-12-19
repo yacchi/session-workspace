@@ -116,6 +116,7 @@ import { collectStateReport } from "./application/state-report";
 import { ChromeStorageSessionRegistryReader } from "./infrastructure/session-registry-repository";
 import { consoleSessionKey } from "./domain/session";
 import { ChromeStorageManualIniRepository } from "./infrastructure/manual-ini-repository";
+import { migrateS3ProfileKeys } from "./domain/s3-profile-migration";
 import {
   fillConfigFile,
   type ConfigFileFillOutcome,
@@ -384,6 +385,19 @@ const providerList = createProviderListSection({
     return saved;
   },
   onManualWriteBack: (text) => writeManualBack(text),
+  onListAssignedRoles: async (providerId, accountId) => {
+    try {
+      const response = await sendProviderMessage({
+        protocolVersion: 1,
+        requestId: crypto.randomUUID(),
+        type: "LIST_ASSIGNED_ROLES",
+        payload: { providerId, accountId },
+      });
+      return response?.assignedRoles ?? null;
+    } catch {
+      return null;
+    }
+  },
   onSelect: (providerId) => {
     panel.selectProvider(providerId);
   },
@@ -1797,9 +1811,10 @@ const activateManualConfiguration = async (
       rawIni,
     });
     if (result.ok) {
-      setIniEditorText(rawIni);
+      const kept = migrateS3ProfileKeys(rawIni);
+      setIniEditorText(kept);
       report(text.manualActivated, false);
-      await refreshProvidersFromManualConfiguration(rawIni);
+      await refreshProvidersFromManualConfiguration(kept);
       void iniLinks.refresh();
       renderManualDiagnostics(result.active?.diagnostics ?? []);
       return { ok: true };

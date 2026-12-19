@@ -640,9 +640,8 @@ describe("Provider controller wiring per Identity Center method", () => {
         bucket: "sanitized-config-bucket",
         key: "workspace/config.ini",
         fetchIdentity: {
-          kind: "assignment",
           accountId: "210987654321",
-          roleName: "ExampleRole",
+          rolePatterns: ["ExampleRole"],
         },
       },
       result: { ok: true, status: { phase: "success" } },

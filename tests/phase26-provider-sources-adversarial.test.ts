@@ -50,9 +50,8 @@ const connection = (
   key: "workspace/config.ini",
   awsDeployment: deployment,
   fetchIdentity: {
-    kind: "assignment",
     accountId: "123456789012",
-    roleName: "ConfigReader",
+    rolePatterns: ["ConfigReader"],
   },
   derivedFrom: null,
   ...overrides,

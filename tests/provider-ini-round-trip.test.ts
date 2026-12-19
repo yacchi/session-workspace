@@ -35,7 +35,7 @@ const s3Entry = (overrides: Partial<S3Entry> = {}): S3Entry => ({
     startUrl: "https://example.awsapps.com/start",
     oidcRegion: "us-east-1",
   },
-  fetchIdentity: { kind: "profile", profileName: "reader" },
+  fetchIdentity: { accountId: "210987654321", rolePatterns: ["ExampleRole"] },
   derivedFrom: "corp",
   ...overrides,
 });
@@ -118,7 +118,10 @@ describe("provider INI round trip", () => {
   it("keeps an s3-only source through the sws_sources key", () => {
     const original = s3Entry({
       sources: ["s3"],
-      fetchIdentity: { kind: "profile", profileName: "reader" },
+      fetchIdentity: {
+        accountId: "210987654321",
+        rolePatterns: ["ExampleRole"],
+      },
     });
     const { exported, derived } = roundTrip(original);
 
@@ -145,7 +148,10 @@ describe("provider INI round trip", () => {
       region: "us-east-1",
       bucket: "example-config-bucket",
       key: "users/{sso_attr:localpart}/roles.ini",
-      fetchIdentity: { kind: "profile", profileName: "reader" },
+      fetchIdentity: {
+        accountId: "210987654321",
+        rolePatterns: ["ExampleRole"],
+      },
     });
     const { exported, derived } = roundTrip(original);
 

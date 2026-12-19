@@ -1,4 +1,5 @@
 import { MAX_SCRIPT_INPUT_BYTES } from "../domain/script";
+import { migrateS3ProfileKeys } from "../domain/s3-profile-migration";
 import type { KeyValueArea } from "./storage-areas";
 
 const STORAGE_KEY = "configuration.manualIni";
@@ -15,9 +16,12 @@ export class ChromeStorageManualIniRepository implements ManualIniRepository {
     try {
       const value = (await this.area.get(STORAGE_KEY))[STORAGE_KEY];
       if (typeof value !== "string") return null;
-      return new TextEncoder().encode(value).length <= MAX_SCRIPT_INPUT_BYTES
-        ? value
-        : null;
+      if (new TextEncoder().encode(value).length > MAX_SCRIPT_INPUT_BYTES)
+        return null;
+      const migrated = migrateS3ProfileKeys(value);
+      if (migrated !== value)
+        await this.area.set({ [STORAGE_KEY]: migrated }).catch(() => undefined);
+      return migrated;
     } catch {
       return null;
     }
@@ -25,6 +29,6 @@ export class ChromeStorageManualIniRepository implements ManualIniRepository {
 
   async write(rawIni: string): Promise<void> {
     if (typeof rawIni !== "string") throw new Error("MANUAL_INI_INVALID");
-    await this.area.set({ [STORAGE_KEY]: rawIni });
+    await this.area.set({ [STORAGE_KEY]: migrateS3ProfileKeys(rawIni) });
   }
 }

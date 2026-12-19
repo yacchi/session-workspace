@@ -67,9 +67,8 @@ const alpha = (): ProviderEntry => ({
     oidcRegion: "ap-northeast-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "000000000000",
-    roleName: "AlphaRole",
+    rolePatterns: ["AlphaRole"],
   },
   derivedFrom: null,
 });

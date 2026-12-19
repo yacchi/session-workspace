@@ -122,7 +122,7 @@ export const providersCopyJa: ProvidersCopy = {
     "IAM Identity Center インスタンスのリージョンです。例: ap-northeast-1",
   accountId: "AWS アカウント ID (12 桁)",
   accountIdHelp: "設定ファイルを読み込むロールがあるアカウントです。",
-  roleName: "ロール名",
+  roleName: "許可セット",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
     `${startUrl}（${region}）に接続します。`,
@@ -153,19 +153,14 @@ export const providersCopyJa: ProvidersCopy = {
     "OIDC に切り替えました。Connect でサインインしてください。ポータルのセッションに戻すには、「設定を編集」で「接続の方式」を選び直してください。",
   identityCenterNoSession:
     "追加できる sso-session がありません。先に設定ファイルに [sso-session …] を書いて有効にしてください。",
-  fetchAssignmentLegacy: (accountId: string, roleName: string) =>
-    `以前の設定で、アカウント ${accountId} のロール ${roleName} を直接指定しています。Profile を選ぶと置き換わります。`,
   providersRefreshed: (updated: string) =>
     `設定ファイルに合わせて Provider を ${updated} 件更新しました。`,
   providersOrphaned: (orphaned: string) =>
     `Provider ${orphaned} 件の sso-session が設定ファイルにありません。設定は削除していないので、sso-session を書き戻すか、Provider を削除してください。`,
   providersUnlinked: (unlinked: string) =>
     `Provider ${unlinked} 件の [sso-session] が設定ファイルからなくなりました。Provider は残してあり、保存すると設定ファイルにもう一度追加します。`,
-  fetchProfile: "取得に使う Profile",
-  fetchProfileHelp:
-    "設定ファイルの [profile …] の名前です。S3 を読み込むときは必須です。許可セットではないロールも、その Profile の source_profile をたどって使えます。以前の版でアカウントとロールを設定した Provider は、空欄のままならその設定を使います。",
   roleNameHelp:
-    "IAM Identity Center の許可セット名です。S3 の読み取り権限が必要です。",
+    "S3 の読み取りに使う IAM Identity Center の許可セット名です。* を含められ、カンマで複数並べられます。左から順に、割り当てられた許可セットのうちちょうど 1 件に合った最初のパターンを使います。",
   signedInAs: "サインイン中",
   keyVariables: "キーに使える変数",
   keyVariablesHelp:
@@ -178,18 +173,13 @@ export const providersCopyJa: ProvidersCopy = {
       "sws_s3_url が S3 の URL（s3://bucket/key）になっていません。",
     "region-invalid":
       "S3 のリージョンに、対応していないリージョンが指定されています。",
-    "profile-missing": "sws_s3_profile がありません。",
-    "profile-unresolved":
-      "sws_s3_profile が、許可セットにたどり着く Profile を指していません。",
-    "identity-both":
-      "sws_s3_profile と sws_s3_account_id / sws_s3_role_name の両方が書かれています。どちらか一方にしてください。",
+    "profile-retired":
+      "sws_s3_profile は読まれなくなりました。代わりに sws_s3_account_id と sws_s3_role_name を書いてください。",
     "pattern-incomplete":
       "sws_s3_account_id と sws_s3_role_name は両方そろえて書いてください。",
     "pattern-invalid":
       "sws_s3_account_id が 12 桁のアカウント ID でないか、sws_s3_role_name が許可セット名（* を含められる）を 8 個までカンマで並べた形ではありません。",
   },
-  fetchPatternNote: (accountId: string, patterns: string) =>
-    `アカウント ${accountId} で ${patterns} に合う許可セットとして取得します。設定ファイルで指定されています。`,
   fetchResolved: (roleName: string, pattern: string) =>
     `${roleName}（${pattern} に一致）`,
   fetchNoMatch: (patterns: string, candidates: string) =>
@@ -197,6 +187,8 @@ export const providersCopyJa: ProvidersCopy = {
   fetchAmbiguous: (pattern: string, candidates: string) =>
     `${pattern} に合う許可セットが複数あります: ${candidates}。S3 のオブジェクトは取得しません。`,
   fetchNoneAssigned: "なし",
+  fetchNotSet:
+    "未設定です。Provider を編集してアカウントと許可セットを設定してください。それまで S3 のオブジェクトは取得しません。",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url の ${token} は使える変数ではありません。使えるのは {sso_user_name}・{sso_email}・{sso_attr:<キー>} です。`,
   iniSourcesProblem: (session: string, problem: string) =>

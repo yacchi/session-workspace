@@ -61,9 +61,7 @@ const sectionFor = (
   if (entry.sources.includes("s3")) {
     values[S3_SOURCE_INI_KEYS.url] = formatS3Uri(entry);
     values[S3_SOURCE_INI_KEYS.region] = entry.region;
-    if (entry.fetchIdentity?.kind === "profile") {
-      values[S3_SOURCE_INI_KEYS.profile] = entry.fetchIdentity.profileName;
-    } else if (entry.fetchIdentity?.kind === "pattern") {
+    if (entry.fetchIdentity !== null) {
       values[S3_SOURCE_INI_KEYS.accountId] = entry.fetchIdentity.accountId;
       values[S3_SOURCE_INI_KEYS.roleName] = formatRolePatterns(
         entry.fetchIdentity.rolePatterns,

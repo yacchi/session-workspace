@@ -54,7 +54,7 @@ const S3_CURRENT: S3ProviderEntry = {
   bucket: "example-config-bucket",
   key: "users/roles.ini",
   region: "us-east-1",
-  fetchIdentity: { kind: "profile", profileName: "dev" },
+  fetchIdentity: { accountId: "111111111111", rolePatterns: ["Dev"] },
 };
 
 const S3_TEXT = [
@@ -64,7 +64,8 @@ const S3_TEXT = [
   "sws_tags = home",
   "sws_s3_url = s3://example-config-bucket/users/roles.ini",
   "sws_s3_region = us-east-1",
-  "sws_s3_profile = dev",
+  "sws_s3_account_id = 111111111111",
+  "sws_s3_role_name = Dev",
   "",
   ...PROFILE_LINES,
 ].join("\n");
@@ -237,8 +238,8 @@ describe("writing a linked provider's edit back to the manual configuration", ()
     expect(writeProviderEditBack(S3_TEXT, S3_CURRENT, edited)).toEqual({
       ok: true,
       text: S3_TEXT.replace(
-        "sws_s3_profile = dev\n",
-        "sws_s3_profile = dev\nsws_sources = identity-center\n",
+        "sws_s3_role_name = Dev\n",
+        "sws_s3_role_name = Dev\nsws_sources = identity-center\n",
       ),
       entry: { ...edited, derivedFrom: "corp" },
     });
@@ -263,42 +264,8 @@ describe("writing a linked provider's edit back to the manual configuration", ()
     });
   });
 
-  it("refuses an S3 profile the text cannot resolve", () => {
-    const edited = {
-      ...S3_CURRENT,
-      fetchIdentity: { kind: "profile" as const, profileName: "nowhere" },
-    };
-    expect(writeProviderEditBack(BASE, CURRENT, edited)).toEqual({
-      ok: false,
-      reason: "not-expressible",
-      sessionName: "corp",
-    });
-  });
-
-  it.each([
-    [
-      "an assignment identity",
-      {
-        kind: "assignment" as const,
-        accountId: "210987654321",
-        roleName: "ReadOnly",
-      },
-    ],
-    ["no identity", null],
-  ])("refuses an S3 source with %s", (_, fetchIdentity) => {
-    const edited = { ...S3_CURRENT, fetchIdentity };
-    expect(writeProviderEditBack(BASE, CURRENT, edited)).toEqual({
-      ok: false,
-      reason: "not-expressible",
-      sessionName: "corp",
-    });
-  });
-
-  it("refuses a profile name with a trailing space", () => {
-    const edited = {
-      ...S3_CURRENT,
-      fetchIdentity: { kind: "profile" as const, profileName: "dev " },
-    };
+  it("refuses an S3 source with no identity", () => {
+    const edited = { ...S3_CURRENT, fetchIdentity: null };
     expect(writeProviderEditBack(BASE, CURRENT, edited)).toEqual({
       ok: false,
       reason: "not-expressible",
@@ -444,7 +411,7 @@ describe("appending a provider's session to the config file", () => {
     });
   });
 
-  it("appends an S3 source with its profile", () => {
+  it("appends an S3 source with its account and permission set", () => {
     const result = planProviderSessionAppend(PROFILE_TEXT, [NEW_S3], NEW_S3);
     expect(result).toMatchObject({
       kind: "append",
@@ -455,36 +422,15 @@ describe("appending a provider's session to the config file", () => {
       false,
     );
     expect(result.kind === "append" && result.text).toContain(
-      "sws_s3_profile = dev",
+      "sws_s3_account_id = 111111111111\nsws_s3_role_name = Dev",
     );
   });
 
-  it("skips an S3 source that has no profile to read through", () => {
-    const assignment = {
-      ...NEW_S3,
-      fetchIdentity: {
-        kind: "assignment" as const,
-        accountId: "123456789012",
-        roleName: "ReadOnly",
-      },
-    };
-    expect(
-      planProviderSessionAppend(PROFILE_TEXT, [assignment], assignment),
-    ).toEqual({ kind: "skip" });
+  it("skips an S3 source that has no identity to read as", () => {
     const none = { ...NEW_S3, fetchIdentity: null };
     expect(planProviderSessionAppend(PROFILE_TEXT, [none], none)).toEqual({
       kind: "skip",
     });
-  });
-
-  it("refuses an S3 profile the config file does not have", () => {
-    const missing = {
-      ...NEW_S3,
-      fetchIdentity: { kind: "profile" as const, profileName: "missing" },
-    };
-    expect(planProviderSessionAppend(PROFILE_TEXT, [missing], missing)).toEqual(
-      { kind: "refuse", reason: "not-expressible", sessionName: "corp" },
-    );
   });
 
   it("skips a same-named session of the same identity center", () => {

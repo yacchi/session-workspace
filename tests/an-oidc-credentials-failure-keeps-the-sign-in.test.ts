@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { AssumeRoleGateway } from "../src/application/identity-center-session-issuer";
 import {
   IC_ACCESS_TOKEN_MARGIN_MS,
   type AwsCredentialDeployment,
@@ -162,9 +161,8 @@ const credentialsAuthorizationPorts = (): IdentityCenterAuthorizationPorts => ({
 const harnessFor = async (
   options: {
     script?: CredentialsScript;
-    identity?: "none" | "assume-role";
+    identity?: "none" | "assigned";
     deployment?: Partial<AwsCredentialDeployment>;
-    assumeRole?: AssumeRoleGateway;
   } = {},
 ): Promise<Harness> => {
   const session = new MemoryArea();
@@ -192,12 +190,7 @@ const harnessFor = async (
         : {
             accountId: "000000000000",
             roleName: "SanitizedRole",
-            assumeRoleArn:
-              options.identity === "assume-role"
-                ? "arn:aws:iam::000000000000:role/SanitizedFetch"
-                : null,
           },
-    options.assumeRole ?? null,
     () => now,
   );
   return { identityCenter, auth, session, local, transport, events };
@@ -256,23 +249,5 @@ describe("What a failed fetch identity leaves behind", () => {
     });
     await untouched(harness);
     expect(harness.transport.credentialRequests).toHaveLength(0);
-  });
-
-  it("keeps the authorization when AssumeRole fails, whatever STS answered", async () => {
-    for (const code of ["unreachable", "ServiceUnavailable"]) {
-      const harness = await harnessFor({
-        identity: "assume-role",
-        assumeRole: {
-          assume: async () => ({ ok: false, code }),
-          callerIdentity: async () => null,
-        },
-      });
-
-      expect((await harness.identityCenter.credentials()).kind).toBe(
-        code === "unreachable" ? "retryable" : "denied",
-      );
-      expect(harness.transport.credentialRequests).toHaveLength(1);
-      await untouched(harness);
-    }
   });
 });

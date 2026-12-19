@@ -123,7 +123,7 @@ export const providersCopyKo: ProvidersCopy = {
     "IAM Identity Center 인스턴스의 리전입니다. 예: ap-northeast-1",
   accountId: "AWS 계정 ID(12자리)",
   accountIdHelp: "객체를 읽는 역할을 소유한 계정입니다.",
-  roleName: "역할 이름",
+  roleName: "권한 세트",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
     `${startUrl}(${region})에 연결합니다.`,
@@ -154,19 +154,14 @@ export const providersCopyKo: ProvidersCopy = {
     "OIDC로 전환했습니다. ‘연결’로 로그인하세요. 포털 세션으로 되돌리려면 ‘설정 편집’에서 ‘연결 방식’을 바꾸세요.",
   identityCenterNoSession:
     "추가할 수 있는 sso-session이 없습니다. 구성 파일에 [sso-session …] 섹션을 추가하고 먼저 활성화하세요.",
-  fetchAssignmentLegacy: (accountId: string, roleName: string) =>
-    `이전 설정이 계정 ${accountId}, 역할 ${roleName}을(를) 직접 사용합니다. 프로필을 선택하면 대체됩니다.`,
   providersRefreshed: (updated: string) =>
     `구성 파일에 맞춰 Provider ${updated}개를 업데이트했습니다.`,
   providersOrphaned: (orphaned: string) =>
     `Provider ${orphaned}개가 구성 파일에 더 이상 없는 sso-session을 사용합니다. 아무것도 삭제하지 않았습니다. 세션을 다시 추가하거나 Provider를 제거하세요.`,
   providersUnlinked: (unlinked: string) =>
     `Provider ${unlinked}개의 [sso-session]이 구성 파일에 더 이상 없습니다. Provider는 삭제하지 않고 남겨 두며, 저장하면 구성 파일에 다시 추가합니다.`,
-  fetchProfile: "읽기에 사용할 프로필",
-  fetchProfileHelp:
-    "구성 파일의 [profile …] 이름입니다. 이 프로필은 권한 세트가 아닌 역할을 사용할 수 있습니다. S3를 읽을 때 필요합니다. 비어 있는 동안에는 이전 버전에서 계정과 역할을 설정한 Provider가 그 값을 계속 사용합니다.",
   roleNameHelp:
-    "IAM Identity Center 권한 세트 이름입니다. 객체에 대한 읽기 권한이 필요합니다.",
+    "객체를 읽는 IAM Identity Center 권한 세트의 이름입니다. *를 포함할 수 있고, 쉼표로 구분해 여러 개를 적을 수 있습니다. 할당된 권한 세트 중 정확히 하나와 일치하는 첫 번째 패턴이 사용됩니다.",
   signedInAs: "로그인한 사용자",
   keyVariables: "S3 키에 쓸 수 있는 변수",
   keyVariablesHelp:
@@ -177,18 +172,13 @@ export const providersCopyKo: ProvidersCopy = {
     "key-unknown": "확장 프로그램이 모르는 sws_s3_ 키가 있습니다.",
     "url-invalid": "sws_s3_url이 S3 URL(s3://bucket/key) 형식이 아닙니다.",
     "region-invalid": "확장 프로그램이 읽을 수 없는 S3 리전입니다.",
-    "profile-missing": "sws_s3_profile이 없습니다.",
-    "profile-unresolved":
-      "sws_s3_profile이 권한 세트에 닿는 프로필을 가리키지 않습니다.",
-    "identity-both":
-      "sws_s3_profile과 sws_s3_account_id / sws_s3_role_name이 모두 설정되어 있습니다. 하나만 사용하세요.",
+    "profile-retired":
+      "sws_s3_profile은 더 이상 읽지 않습니다. 대신 sws_s3_account_id와 sws_s3_role_name을 사용하세요.",
     "pattern-incomplete":
       "sws_s3_account_id와 sws_s3_role_name은 함께 설정해야 합니다.",
     "pattern-invalid":
       "sws_s3_account_id가 12자리 계정 ID가 아니거나, sws_s3_role_name이 *를 포함할 수 있는 권한 세트 이름을 쉼표로 구분한 최대 8개의 목록이 아닙니다.",
   },
-  fetchPatternNote: (accountId: string, patterns: string) =>
-    `계정 ${accountId}에서 ${patterns}와(과) 일치하는 권한 세트로 읽습니다. 구성 파일에서 설정되었습니다.`,
   fetchResolved: (roleName: string, pattern: string) =>
     `${roleName} (${pattern}와(과) 일치)`,
   fetchNoMatch: (patterns: string, candidates: string) =>
@@ -196,6 +186,8 @@ export const providersCopyKo: ProvidersCopy = {
   fetchAmbiguous: (pattern: string, candidates: string) =>
     `${pattern}와(과) 일치하는 권한 세트가 여러 개입니다: ${candidates}. S3 객체를 가져오지 않습니다.`,
   fetchNoneAssigned: "없음",
+  fetchNotSet:
+    "설정되지 않았습니다. 공급자를 편집해 계정과 권한 세트를 설정하세요. 그때까지 S3 객체는 가져오지 않습니다.",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url의 ${token}은(는) 사용할 수 있는 변수({sso_user_name}, {sso_email}, {sso_attr:<키>})가 아닙니다.`,
   iniSourcesProblem: (session: string, problem: string) =>

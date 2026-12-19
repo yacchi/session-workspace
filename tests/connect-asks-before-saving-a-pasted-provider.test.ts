@@ -22,7 +22,8 @@ const connection: DerivedIdentityCenterConnection = {
       region: "us-east-1",
       bucket: "example-config-bucket",
       key: "users/{sso_user_name}/roles.ini",
-      profileName: "default",
+      accountId: "210987654321",
+      rolePatterns: ["ExampleRole"],
     },
   },
   sources: { kind: "none" },
@@ -164,7 +165,10 @@ describe("Connect on a pending provider row", () => {
         bucket: "example-config-bucket",
         key: "users/{sso_user_name}/roles.ini",
         awsDeployment: connection.deployment,
-        fetchIdentity: { kind: "profile", profileName: "default" },
+        fetchIdentity: {
+          accountId: "210987654321",
+          rolePatterns: ["ExampleRole"],
+        },
         derivedFrom: "example",
       }),
     ]);

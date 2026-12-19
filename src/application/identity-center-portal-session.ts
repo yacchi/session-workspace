@@ -39,7 +39,6 @@ import type {
   IdentityCenterAuthorizationStatus,
   IdentityCenterFailureCode,
 } from "./identity-center-authorization-provider";
-import type { AssumeRoleGateway } from "./identity-center-session-issuer";
 import type { S3AuthorizationGateway } from "./s3-configuration-provider";
 import {
   checkPortalSession,
@@ -59,7 +58,6 @@ export interface PortalSessionPorts {
   >;
   diagnostics: ProviderDiagnosticsSink;
   fetchIdentity: () => Promise<ResolvedFetchIdentity | null>;
-  assumeRole: AssumeRoleGateway | null;
   listsAssignments: boolean;
   now?: () => number;
   wait?: (ms: number) => Promise<void>;
@@ -174,7 +172,6 @@ export class IdentityCenterPortalSessionProvider
     }
     const outcome = await readFetchIdentityCredentials({
       identity,
-      region: this.deployment.oidcRegion,
       roleCredentials: () =>
         this.observe(
           "portal:federationCredentials",
@@ -185,7 +182,6 @@ export class IdentityCenterPortalSessionProvider
           }),
         ),
       roleEndpoint: "portal:federationCredentials",
-      assumeRole: this.ports.assumeRole,
     });
     if (outcome.ok) {
       return {

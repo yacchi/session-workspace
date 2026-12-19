@@ -56,9 +56,8 @@ const portal = (): ProviderEntry => ({
     method: "portal-session",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "210987654321",
-    roleName: "ExampleRole",
+    rolePatterns: ["ExampleRole"],
   },
   derivedFrom: null,
 });
@@ -78,9 +77,8 @@ const oidc = (): ProviderEntry => ({
     oidcRegion: "us-east-1",
   },
   fetchIdentity: {
-    kind: "assignment",
     accountId: "123456789012",
-    roleName: "ExampleRole",
+    rolePatterns: ["ExampleRole"],
   },
   derivedFrom: null,
 });

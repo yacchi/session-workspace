@@ -218,8 +218,8 @@ export const formatS3Uri = (target: { bucket: string; key: string }): string =>
 export const S3_SOURCE_INI_KEYS = {
   url: "sws_s3_url",
   region: "sws_s3_region",
-  profile: "sws_s3_profile",
   accountId: "sws_s3_account_id",
   roleName: "sws_s3_role_name",
 } as const;
+export const RETIRED_S3_PROFILE_KEY = "sws_s3_profile";
 export const S3_SOURCE_INI_KEY_PREFIX = "sws_s3_";

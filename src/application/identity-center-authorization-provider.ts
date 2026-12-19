@@ -39,7 +39,6 @@ import {
   type FetchIdentityOutcome,
 } from "./fetch-identity-credentials";
 import type { IdentityCenterPendingAuthorizationPort } from "./identity-center-pending-authorization";
-import type { AssumeRoleGateway } from "./identity-center-session-issuer";
 import type { S3AuthorizationGateway } from "./s3-configuration-provider";
 
 export interface IdentityCenterApprovalBrowser {
@@ -129,7 +128,6 @@ export class IdentityCenterAuthorizationProvider
     private readonly authorization: IdentityCenterAuthorizationPorts,
     private readonly fetchIdentity: () => Promise<ResolvedFetchIdentity | null> = async () =>
       null,
-    private readonly assumeRole: AssumeRoleGateway | null = null,
     private readonly now: () => number = Date.now,
   ) {
     this.statusValue = {
@@ -149,7 +147,6 @@ export class IdentityCenterAuthorizationProvider
     if (identity === null) return null;
     return readFetchIdentityCredentials({
       identity,
-      region,
       roleCredentials: () =>
         this.transport.getRoleCredentials({
           region,
@@ -158,7 +155,6 @@ export class IdentityCenterAuthorizationProvider
           roleName: identity.roleName,
         }),
       roleEndpoint: "sso:getRoleCredentials",
-      assumeRole: this.assumeRole,
     });
   }
 

@@ -155,9 +155,8 @@ describe("phase7 wire adversarial", () => {
       bucket: "sanitized-config-bucket",
       key: "workspace/config.ini",
       fetchIdentity: {
-        kind: "assignment" as const,
         accountId: "000000000000",
-        roleName: "SanitizedRole",
+        rolePatterns: ["SanitizedRole"],
       },
       derivedFrom: null,
     };

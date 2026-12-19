@@ -77,7 +77,7 @@ const workProvider = (fetchIdentity: ProviderFetchIdentity): ProviderEntry =>
     derivedFrom: "work",
   });
 
-const manualIniOf = (base: string, s3Profile: string | null): string =>
+const manualIniOf = (base: string): string =>
   `[sso-session home]
 sso_start_url = ${HOME_URL}
 sso_region = ${REGION}
@@ -93,7 +93,9 @@ sso_region = ${REGION}
 sws_sources = s3
 sws_s3_url = s3://example-bucket/users/{sso_attr:localpart}/extend-switch-roles
 sws_s3_region = ${REGION}
-${s3Profile === null ? "" : `sws_s3_profile = ${s3Profile}\n`}
+sws_s3_account_id = 222222222222
+sws_s3_role_name = PersonalBase
+
 [profile ${base}]
 sso_session = work
 sso_account_id = 222222222222
@@ -101,7 +103,7 @@ sso_role_name = PersonalBase
 region = ${REGION}
 `;
 
-const MANUAL_INI = manualIniOf("Person", "Person");
+const MANUAL_INI = manualIniOf("Person");
 
 const ORG_PROFILES = `[profile Org-Sandbox-Admin]
 role_arn = arn:aws:iam::333333333333:role/OrgAdmin
@@ -122,8 +124,8 @@ sso_role_name = OrgBase
 ${ORG_PROFILES}`;
 
 const PERSON_FETCH: ProviderFetchIdentity = {
-  kind: "profile",
-  profileName: "Person",
+  accountId: "222222222222",
+  rolePatterns: ["PersonalBase"],
 };
 
 const sourcesOf = (manualIni: string, workIni: string): ScriptSource[] => [

@@ -185,10 +185,8 @@ export const validateProviderEntry = (
         ? validS3Address(value)
         : validS3Address(value) || emptyS3Address(value)) &&
       validateAwsCredentialDeployment(value.awsDeployment) &&
-      (value.sources.includes("s3")
-        ? validateProviderFetchIdentity(value.fetchIdentity)
-        : value.fetchIdentity === null ||
-          validateProviderFetchIdentity(value.fetchIdentity)) &&
+      (value.fetchIdentity === null ||
+        validateProviderFetchIdentity(value.fetchIdentity)) &&
       (value.derivedFrom === null ||
         (typeof value.derivedFrom === "string" &&
           value.derivedFrom.length > 0 &&
@@ -412,9 +410,8 @@ const connectionOf = (deployment: Record<string, unknown>): unknown => {
 };
 
 const fetchIdentityOf = (deployment: Record<string, unknown>): unknown => ({
-  kind: "assignment",
   accountId: deployment.accountId,
-  roleName: deployment.roleName,
+  rolePatterns: [deployment.roleName],
 });
 
 const withSplitFetchIdentity = (entry: unknown): unknown => {
@@ -435,9 +432,37 @@ const withSplitFetchIdentity = (entry: unknown): unknown => {
   };
 };
 
+const withPatternFetchIdentity = (entry: unknown): unknown => {
+  if (!plain(entry) || entry.kind !== "s3" || !plain(entry.fetchIdentity)) {
+    return entry;
+  }
+  const identity = entry.fetchIdentity;
+  if (identity.kind === "assignment") {
+    return {
+      ...entry,
+      fetchIdentity: {
+        accountId: identity.accountId,
+        rolePatterns: [identity.roleName],
+      },
+    };
+  }
+  if (identity.kind === "pattern") {
+    return {
+      ...entry,
+      fetchIdentity: {
+        accountId: identity.accountId,
+        rolePatterns: identity.rolePatterns,
+      },
+    };
+  }
+  return "kind" in identity ? { ...entry, fetchIdentity: null } : entry;
+};
+
 const normalizeStoredProviderEntry = (entry: unknown): unknown =>
-  withSplitFetchIdentity(
-    withDefaultDerivedFrom(withMigratedSources(withoutRetiredKeys(entry))),
+  withPatternFetchIdentity(
+    withSplitFetchIdentity(
+      withDefaultDerivedFrom(withMigratedSources(withoutRetiredKeys(entry))),
+    ),
   );
 
 export const legacyAutoRefreshIntervalMinutes = (

@@ -61,9 +61,8 @@ const connection = (
   key: "workspace/config.ini",
   awsDeployment: deployment,
   fetchIdentity: {
-    kind: "assignment",
     accountId: "123456789012",
-    roleName: "ConfigReader",
+    rolePatterns: ["ConfigReader"],
   },
   derivedFrom: null,
   ...overrides,
@@ -752,9 +751,8 @@ describe("migrating a stored provider that WAS one source", () => {
     // The account and the role were never part of the connection: they say
     // which identity the object is read as, and that is where they went.
     expect(entry.fetchIdentity).toEqual({
-      kind: "assignment",
       accountId: "123456789012",
-      roleName: "ConfigReader",
+      rolePatterns: ["ConfigReader"],
     });
     // And it still contributes exactly the one source it always did.
     expect(enabledProviderSources(migrated)).toEqual([

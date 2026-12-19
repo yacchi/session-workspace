@@ -118,7 +118,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   oidcRegionHelp: "IAM Identity Center 執行個體的區域，例如 ap-northeast-1。",
   accountId: "AWS 帳戶 ID（12 位數）",
   accountIdHelp: "擁有讀取該物件之角色的帳戶。",
-  roleName: "角色名稱",
+  roleName: "許可集",
   identityCenterSession: "sso-session",
   identityCenterSessionSummary: (startUrl: string, region: string) =>
     `連線至 ${startUrl}（${region}）。`,
@@ -149,18 +149,14 @@ export const providersCopyZhTW: ProvidersCopy = {
     "已切換為 OIDC。請按「連線」登入。若要返回入口網站工作階段，請在「編輯設定」中變更「連線方式」。",
   identityCenterNoSession:
     "沒有可新增的 sso-session。請先在組態檔案中新增一個 [sso-session …] 區段並啟用。",
-  fetchAssignmentLegacy: (accountId: string, roleName: string) =>
-    `較舊的設定直接使用帳戶 ${accountId} 與角色 ${roleName}。選擇設定檔後會取代該設定。`,
   providersRefreshed: (updated: string) =>
     `已依組態檔案更新 ${updated} 個 Provider。`,
   providersOrphaned: (orphaned: string) =>
     `${orphaned} 個 Provider 使用的 sso-session 已不在組態檔案中。未刪除任何項目。請重新加入該 sso-session，或移除該 Provider。`,
   providersUnlinked: (unlinked: string) =>
     `${unlinked} 個 Provider 的 [sso-session] 已不在組態檔案中。這些 Provider 會保留，儲存時會再將其新增至組態檔案。`,
-  fetchProfile: "讀取時使用的設定檔",
-  fetchProfileHelp:
-    "組態檔案中 [profile …] 的名稱。該設定檔可以使用不是許可集的角色。從 S3 讀取時必填。此欄位為空時，由舊版設定了帳戶與角色的 Provider 會繼續使用它們。",
-  roleNameHelp: "IAM Identity Center 許可集的名稱。需要有讀取該物件的權限。",
+  roleNameHelp:
+    "讀取該物件的 IAM Identity Center 許可集名稱。可包含 *，也可用逗號分隔列出多個。使用第一個恰好符合一個已指派許可集的模式。",
   signedInAs: "登入身分",
   keyVariables: "S3 金鑰的變數",
   keyVariablesHelp:
@@ -171,17 +167,13 @@ export const providersCopyZhTW: ProvidersCopy = {
     "key-unknown": "含有擴充功能無法識別的 sws_s3_ 金鑰。",
     "url-invalid": "sws_s3_url 不是 S3 URL（s3://bucket/key）格式。",
     "region-invalid": "擴充功能無法從此 S3 區域讀取。",
-    "profile-missing": "缺少 sws_s3_profile。",
-    "profile-unresolved": "sws_s3_profile 未指定可使用許可集的設定檔。",
-    "identity-both":
-      "同時設定了 sws_s3_profile 和 sws_s3_account_id / sws_s3_role_name。請只使用其中一種。",
+    "profile-retired":
+      "不再讀取 sws_s3_profile。請改用 sws_s3_account_id 和 sws_s3_role_name。",
     "pattern-incomplete":
       "sws_s3_account_id 和 sws_s3_role_name 必須同時設定。",
     "pattern-invalid":
       "sws_s3_account_id 不是 12 位帳戶 ID，或 sws_s3_role_name 不是最多 8 個以逗號分隔、可含 * 的許可集名稱。",
   },
-  fetchPatternNote: (accountId: string, patterns: string) =>
-    `以帳戶 ${accountId} 中符合 ${patterns} 的許可集讀取。由設定檔設定。`,
   fetchResolved: (roleName: string, pattern: string) =>
     `${roleName}（符合 ${pattern}）`,
   fetchNoMatch: (patterns: string, candidates: string) =>
@@ -189,6 +181,8 @@ export const providersCopyZhTW: ProvidersCopy = {
   fetchAmbiguous: (pattern: string, candidates: string) =>
     `${pattern} 符合多個許可集：${candidates}。不會取得 S3 物件。`,
   fetchNoneAssigned: "無",
+  fetchNotSet:
+    "未設定。請編輯提供者並設定帳戶和許可集。在此之前不會擷取 S3 物件。",
   iniS3KeyVariableInvalid: (token: string) =>
     `sws_s3_url 中的 ${token} 不是可用的變數（{sso_user_name}、{sso_email}、{sso_attr:<鍵>}）。`,
   iniSourcesProblem: (session: string, problem: string) =>

@@ -83,7 +83,6 @@ const harness = (reads: Read[] = [user]) => {
     sink,
     ports,
     async () => null,
-    null,
     () => clock,
   );
   const pending = {

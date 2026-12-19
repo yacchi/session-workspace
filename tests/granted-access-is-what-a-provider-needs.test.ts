@@ -48,9 +48,8 @@ const alpha = (): S3Entry => ({
   key: "workspace/config.json",
   awsDeployment: identityCenter(START_URL, "ap-northeast-1"),
   fetchIdentity: {
-    kind: "assignment",
     accountId: "210987654321",
-    roleName: "ExampleRole",
+    rolePatterns: ["ExampleRole"],
   },
   derivedFrom: null,
 });

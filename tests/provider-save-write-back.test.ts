@@ -72,7 +72,7 @@ const WITH_S3_KEYS: S3ProviderEntry = {
   region: "us-east-1",
   bucket: "example-config-bucket",
   key: "roles.ini",
-  fetchIdentity: { kind: "profile", profileName: "dev" },
+  fetchIdentity: { accountId: "210987654321", rolePatterns: ["ExampleRole"] },
 };
 
 const LOOP: ProviderEntry = {
@@ -309,7 +309,8 @@ describe("planProviderSave", () => {
       "s3://example-config-bucket/roles.ini",
     );
     expect(section?.values.sws_s3_region).toBe("us-east-1");
-    expect(section?.values.sws_s3_profile).toBe("dev");
+    expect(section?.values.sws_s3_account_id).toBe("210987654321");
+    expect(section?.values.sws_s3_role_name).toBe("ExampleRole");
     expect(section?.values.sws_tags).toBe("home");
     expect(result.entry.sessionTags).toEqual(["home"]);
     expect(result.text.match(/sws_tags = home/g)).toHaveLength(1);
