@@ -235,7 +235,7 @@ describe("the provider card shows every value it has, whole", () => {
   });
 });
 
-describe("the page uses the window while its prose keeps a measure", () => {
+describe("the page and its short explanations use the window", () => {
   it("caps no content width on the page itself", () => {
     const main = ruleOf(css(), "main");
     // A cap here would have paid for readable prose with a scrollbar under
@@ -244,18 +244,8 @@ describe("the page uses the window while its prose keeps a measure", () => {
     expect(main).not.toContain("margin: 0 auto");
   });
 
-  it("gives the explanatory prose a readable measure of its own", () => {
-    const sheet = css();
-    const prose = ruleOf(sheet, ".options-intro,\n.field-help");
-    // `em`, not `ch`. A `ch` is the width of "0", so a measure in `ch` is a
-    // measure in LATIN characters: the rule that held ~80 characters of English
-    // wrapped Japanese at ~40 and stranded the last two on a line of their own.
-    const measure = /max-width:\s*(\d+)em/.exec(prose);
-    expect(
-      measure,
-      "prose must cap its measure in a unit that is not script-specific",
-    ).not.toBeNull();
-    expect(prose).not.toMatch(/max-width:\s*\d+ch/);
-    expect(Number(measure?.[1])).toBeLessThanOrEqual(50);
+  it("lets the one- or two-sentence explanations run the panel's width", () => {
+    const prose = ruleOf(css(), ".options-intro,\n.field-help");
+    expect(prose).not.toContain("max-width");
   });
 });

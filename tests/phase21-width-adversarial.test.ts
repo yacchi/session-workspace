@@ -202,28 +202,7 @@ describe("phase21 width adversarial: a card with both a long name and a long sta
   });
 });
 
-describe("phase21 width adversarial: prose keeps a readable measure without reintroducing a page cap", () => {
-  it("every prose selector's max-width is expressed in a character- or font-relative unit, never px", () => {
-    const sheet = css();
-    const at = sheet.indexOf(".options-intro,");
-    expect(at).toBeGreaterThan(-1);
-    const body = sheet.slice(at, sheet.indexOf("{", at));
-    // Ensures the selector list under test is the one this test believes it
-    // is, then reads its declaration block.
-    const openBrace = sheet.indexOf("{", at);
-    const closeBrace = sheet.indexOf("}", openBrace);
-    const decl = sheet.slice(openBrace, closeBrace);
-    const measures = [...decl.matchAll(/max-width:\s*([\d.]+)(\w+)/g)];
-    expect(
-      measures.length,
-      "prose rule must declare at least one max-width",
-    ).toBeGreaterThan(0);
-    for (const [, , unit] of measures) {
-      expect(["ch", "rem", "em"]).toContain(unit);
-    }
-    void body;
-  });
-
+describe("phase21 width adversarial: no page cap comes back around the prose or the tables", () => {
   it("does not reintroduce the page cap as a wrapper around the prose or the tables", () => {
     const sheet = css();
     // A wrapper with the same numeric ceiling the top-level cap used to carry
