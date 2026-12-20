@@ -18,8 +18,6 @@ export const SYNC_QUOTA_BYTES_PER_ITEM = 8192;
 export const SYNC_QUOTA_TOTAL_BYTES = 102400;
 export const SYNC_QUOTA_MAX_ITEMS = 512;
 
-export const SYNC_TOTAL_BUDGET_BYTES = 90112;
-
 export const SYNC_CHUNK_KEY_RESERVE_BYTES = 292;
 export const SYNC_CHUNK_PAYLOAD_BYTES =
   SYNC_QUOTA_BYTES_PER_ITEM - SYNC_CHUNK_KEY_RESERVE_BYTES;
@@ -74,6 +72,10 @@ export const SYNCABLE_ITEM_BUDGET_BYTES: Record<SyncableStorageKey, number> = {
   "configuration.manualIni": 40960,
   "configuration.script": 30720,
 };
+
+export const SYNC_TOTAL_BUDGET_BYTES = Object.values(
+  SYNCABLE_ITEM_BUDGET_BYTES,
+).reduce((sum, bytes) => sum + bytes, 0);
 
 export const isSyncableStorageKey = (
   value: string,
