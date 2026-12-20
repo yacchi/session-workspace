@@ -1,9 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   migrateToConfigFile,
   requireConfigFileMigration,
 } from "../src/application/config-file-migration";
+import {
+  createManualProviderLink,
+  manualConfigurationOf,
+} from "../src/application/manual-provider-refresh";
+import { providerCopy } from "../src/application/provider-ui";
 import { parseIni } from "../src/domain/ini";
 import { ChromeStorageConfigFileMigrationState } from "../src/infrastructure/config-file-migration-state";
 import { organizationProviderEntry } from "../src/domain/organization-document";
@@ -198,6 +203,56 @@ describe("moving what used to sync into the config file on update to 0.3.0", () 
     });
     expect(readBack(state.ini).awsProjects).toBe(true);
     expect(state.marked).toBe(true);
+  });
+
+  it("settles without a config file, so the first one pasted later decides the project Provider", async () => {
+    for (const ini of ["", "  \n"]) {
+      const { state, ports } = device(DEFAULT_UI_SETTINGS, [], ini);
+
+      expect(await migrateToConfigFile(ports)).toStrictEqual({
+        kind: "nothing-to-write",
+      });
+      expect(state.marked).toBe(true);
+      expect(state.activations).toStrictEqual([]);
+
+      const save = vi.fn(
+        async (
+          providers: ProviderEntry[],
+        ): Promise<ProviderIntegrationSettings | null> => ({
+          schemaVersion: 2,
+          providers,
+        }),
+      );
+      await createManualProviderLink({
+        settings: () => state.providers,
+        copy: () => providerCopy("en"),
+        setStatus: vi.fn(),
+        save,
+        adopt: vi.fn(),
+        derivesProject: async () => !(await ports.state.pending()),
+      })(
+        manualConfigurationOf(
+          `${PROFILE}\n[sws-settings]\naws_projects = true\n`,
+        ),
+      );
+
+      expect(save).toHaveBeenCalledWith([
+        expect.objectContaining({ kind: "project", enabled: true }),
+      ]);
+    }
+  });
+
+  it("stays pending when it cannot record that it settled", async () => {
+    const { state, ports } = device(DEFAULT_UI_SETTINGS, [project]);
+    ports.state.settle = async () => {
+      throw new Error("quota");
+    };
+
+    expect(await migrateToConfigFile(ports)).toStrictEqual({
+      kind: "not-settled",
+    });
+    expect(await ports.state.pending()).toBe(true);
+    expect(state.activations).toHaveLength(1);
   });
 
   it("does nothing unless an update from before 0.3.0 asked for it", async () => {

@@ -35,13 +35,26 @@ export type ConfigFileMigrationOutcome =
   | { kind: "skipped" }
   | { kind: "nothing-to-write" }
   | { kind: "written"; count: number }
-  | { kind: "not-written" };
+  | { kind: "not-written" }
+  | { kind: "not-settled" };
 
 const guarded = async <T>(run: () => Promise<T>): Promise<T | null> => {
   try {
     return await run();
   } catch {
     return null;
+  }
+};
+
+const settled = async (
+  ports: ConfigFileMigrationPorts,
+  outcome: ConfigFileMigrationOutcome,
+): Promise<ConfigFileMigrationOutcome> => {
+  try {
+    await ports.state.settle();
+    return outcome;
+  } catch {
+    return { kind: "not-settled" };
   }
 };
 
@@ -55,9 +68,10 @@ const migrate = async (
     const pending = await guarded(() => ports.state.pending());
     if (pending !== true) return { kind: "skipped" };
 
-    const applied = appliedManualTextOf(await guarded(() => ports.readIni()));
-    if (applied === null || manualConfigurationOf(applied) === null)
-      return { kind: "skipped" };
+    const applied = appliedManualTextOf(await ports.readIni());
+    if (applied === null)
+      return await settled(ports, { kind: "nothing-to-write" });
+    if (manualConfigurationOf(applied) === null) return { kind: "skipped" };
     const providers = await guarded(() => ports.providers.read());
     const read = await guarded(() => ports.settings.read());
     if (providers === null || read === null) return { kind: "not-written" };
@@ -91,10 +105,7 @@ const migrate = async (
       count += 1;
     }
 
-    if (count === 0) {
-      await guarded(() => ports.state.settle());
-      return { kind: "nothing-to-write" };
-    }
+    if (count === 0) return await settled(ports, { kind: "nothing-to-write" });
 
     const activated = await guarded(() => ports.activate(text));
     if (activated !== true) return { kind: "not-written" };
@@ -103,8 +114,7 @@ const migrate = async (
         ports.providers.save({ ...providers, providers: list }),
       );
 
-    await guarded(() => ports.state.settle());
-    return { kind: "written", count };
+    return await settled(ports, { kind: "written", count });
   } catch {
     return { kind: "not-written" };
   }
