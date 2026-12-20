@@ -70,10 +70,6 @@ export const createOrganizationSetupView = (options: {
   const title = document.createElement("h1");
   title.id = "organization-setup-title";
   title.textContent = copy.setup.title;
-  const experimental = document.createElement("span");
-  experimental.className = "organization-experimental";
-  experimental.textContent = copy.experimental;
-  title.append(experimental);
 
   const intro = document.createElement("p");
   intro.id = "organization-setup-intro";

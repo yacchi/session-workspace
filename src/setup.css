@@ -20,14 +20,7 @@ body > main {
   padding: 24px 20px;
 }
 .organization-setup h1 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
   font-size: 22px;
-}
-.organization-setup .organization-experimental {
-  white-space: nowrap;
 }
 .organization-setup p {
   max-width: 42em;

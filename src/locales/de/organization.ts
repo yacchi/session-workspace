@@ -2,7 +2,6 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyDe: OrganizationCopy = {
   title: "Organisation",
-  experimental: "Vorschau",
   intro: "Einstellungen, die der Administrator Ihrer Organisation verteilt.",
   setupCodeSummary: "Einrichtungscode Ihrer Organisation eingeben",
   setupCodeLabel: "Einrichtungscode",

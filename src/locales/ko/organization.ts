@@ -2,7 +2,6 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyKo: OrganizationCopy = {
   title: "조직",
-  experimental: "미리 보기",
   intro: "조직의 관리자가 배포하는 설정입니다.",
   setupCodeSummary: "조직에서 받은 설정 코드 입력",
   setupCodeLabel: "설정 코드",

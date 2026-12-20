@@ -1,6 +1,5 @@
 export const organizationCopyEn = {
   title: "Organization",
-  experimental: "Preview",
   intro: "Settings your organization's administrator distributes.",
   setupCodeSummary: "Enter a setup code from your organization",
   setupCodeLabel: "Setup code",

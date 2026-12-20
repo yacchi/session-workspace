@@ -94,9 +94,7 @@ export const createOrganizationSettingsSection = (options: {
   section.setAttribute("aria-labelledby", "organization-title");
   const title = element("h2", "organization-title");
   const titleText = element("span", "organization-title-text");
-  const experimental = element("span");
-  experimental.className = "organization-experimental";
-  title.append(titleText, experimental);
+  title.append(titleText);
   const intro = element("p");
   intro.className = "options-intro";
   const offers = element("div", "organization-offers");
@@ -296,7 +294,6 @@ export const createOrganizationSettingsSection = (options: {
   const render = (): void => {
     const copy = organizationCopy(locale);
     titleText.textContent = copy.title;
-    experimental.textContent = copy.experimental;
     intro.textContent = copy.intro;
     error.hidden = !failed;
     error.textContent = failed ? copy.status.unreadable : "";

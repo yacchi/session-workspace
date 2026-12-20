@@ -2,7 +2,6 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyJa: OrganizationCopy = {
   title: "組織の設定",
-  experimental: "実験中",
   intro: "組織の管理者が配る設定です。",
   setupCodeSummary: "組織から受け取ったセットアップコードを入力",
   setupCodeLabel: "セットアップコード",

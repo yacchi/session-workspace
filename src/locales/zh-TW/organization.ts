@@ -2,7 +2,6 @@ import type { OrganizationCopy } from "../en/organization";
 
 export const organizationCopyZhTW: OrganizationCopy = {
   title: "組織",
-  experimental: "預覽",
   intro: "由組織管理員分發的設定。",
   setupCodeSummary: "輸入組織提供的設定代碼",
   setupCodeLabel: "設定代碼",
