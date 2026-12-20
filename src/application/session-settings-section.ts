@@ -52,7 +52,7 @@ export const createSessionSettingsSection = (options: {
   ]);
   const guide = createGuideLink(locale, "settings#same-account");
   const titleRow = document.createElement("div");
-  titleRow.className = "options-help-row";
+  titleRow.className = "options-row";
   titleRow.append(title, sessionOptionsHelp.element, guide.element);
   section.append(titleRow);
 
@@ -74,7 +74,7 @@ export const createSessionSettingsSection = (options: {
   section.append(lifecycleField);
 
   const marginField = document.createElement("div");
-  marginField.className = "options-field";
+  marginField.className = "options-field options-row";
   const marginLabel = document.createElement("label");
   marginLabel.htmlFor = "options-renew-before-minutes";
   const marginCaption = document.createElement("span");
@@ -128,6 +128,7 @@ export const createSessionSettingsSection = (options: {
     "options-help-same-account-entry",
     ["same-account-role"],
   );
+  sameAccountEntryLegend.className = "options-row";
   sameAccountEntryLegend.append(
     sameAccountEntryCaption,
     sameAccountEntryOptionsHelp.element,

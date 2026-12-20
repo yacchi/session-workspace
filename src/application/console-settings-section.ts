@@ -49,7 +49,7 @@ export const createConsoleSettingsSection = (options: {
   title.id = "options-console-title";
   const guide = createGuideLink(locale, "settings#console");
   const titleRow = document.createElement("div");
-  titleRow.className = "options-help-row";
+  titleRow.className = "options-row";
   titleRow.append(title, guide.element);
   section.append(titleRow);
 
@@ -59,7 +59,7 @@ export const createConsoleSettingsSection = (options: {
   const optionsHelps = new Map<ConsoleEnhancement, OptionsHelp>();
   for (const name of CONSOLE_ENHANCEMENTS) {
     const field = document.createElement("div");
-    field.className = "options-field options-check";
+    field.className = "options-field options-check options-row";
     const label = document.createElement("label");
     label.htmlFor = `options-console-${name}`;
     const box = document.createElement("input");

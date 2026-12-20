@@ -142,10 +142,7 @@ describe("the lists take the width the window gives them", () => {
 
   it("keeps the storage mode dropdown as wide as its own options", () => {
     const sheet = css();
-    const select = ruleOf(
-      sheet,
-      "#options-appearance select,\n#options-session select,\n#options-console select,\n#storage-mode select",
-    );
+    const select = ruleOf(sheet, ".options-row select");
     expect(select).toContain("width: auto");
     // It may not exceed its box on a narrow window, but it never claims the
     // whole width of a wide one.

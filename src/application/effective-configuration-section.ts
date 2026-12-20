@@ -124,7 +124,7 @@ export const createEffectiveProfileTable = (
   warning.className = "field-error";
 
   const filterField = document.createElement("div");
-  filterField.className = "options-field effective-filter";
+  filterField.className = "options-field options-row effective-filter";
   const filterLabel = document.createElement("label");
   filterLabel.htmlFor = `${options.idPrefix}-filter`;
   const filterCaption = document.createElement("span");
@@ -664,7 +664,7 @@ export const createEffectiveConfigurationSection = (options: {
   title.id = "effective-configuration-title";
   const guide = createGuideLink(locale, "customize#effective-configuration");
   const titleRow = document.createElement("div");
-  titleRow.className = "options-help-row";
+  titleRow.className = "options-row";
   titleRow.append(title, guide.element);
   const intro = document.createElement("p");
   intro.className = "options-intro";

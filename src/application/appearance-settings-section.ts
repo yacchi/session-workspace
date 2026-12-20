@@ -44,7 +44,7 @@ export const createAppearanceSettingsSection = (options: {
   title.id = "options-appearance-title";
   const guide = createGuideLink(locale, "settings#appearance");
   const titleRow = document.createElement("div");
-  titleRow.className = "options-help-row";
+  titleRow.className = "options-row";
   titleRow.append(title, guide.element);
   section.append(titleRow);
 
@@ -56,7 +56,7 @@ export const createAppearanceSettingsSection = (options: {
   section.append(theme.element);
 
   const localeField = document.createElement("div");
-  localeField.className = "options-field";
+  localeField.className = "options-field options-row";
   const localeLabel = document.createElement("label");
   localeLabel.htmlFor = "options-locale";
   const localeCaption = document.createElement("span");

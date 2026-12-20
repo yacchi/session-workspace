@@ -38,8 +38,6 @@ export const createProviderCacheAgeField = (options: {
   input.step = "5";
   label.append(caption, input);
 
-  const manualRow = document.createElement("div");
-  manualRow.className = "options-check";
   const manualLabel = document.createElement("label");
   manualLabel.htmlFor = "options-provider-cache-manual";
   const manualInput = document.createElement("input");
@@ -47,10 +45,9 @@ export const createProviderCacheAgeField = (options: {
   manualInput.type = "checkbox";
   const manualCaption = document.createElement("span");
   manualLabel.append(manualInput, manualCaption);
-  manualRow.append(manualLabel);
   const row = document.createElement("div");
-  row.className = "options-inline-row";
-  row.append(label, manualRow);
+  row.className = "options-row";
+  row.append(label, manualLabel);
 
   const help = document.createElement("p");
   help.id = "options-provider-cache-max-age-help";

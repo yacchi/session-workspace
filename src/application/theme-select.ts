@@ -16,7 +16,7 @@ export const createThemeSelect = (options: {
   let locale = options.locale;
 
   const element = document.createElement("div");
-  element.className = "options-field";
+  element.className = "options-field options-row";
 
   const label = document.createElement("label");
   label.htmlFor = "options-theme";

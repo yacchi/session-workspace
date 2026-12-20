@@ -414,7 +414,7 @@ describe("the tags section's tag colour setting", () => {
       "div",
       "div",
     ]);
-    expect(root.children[0].className).toBe("options-help-row");
+    expect(root.children[0].className).toBe("options-row");
     expect(root.children[0].children.map((child) => child.tagName)).toEqual([
       "h2",
       "span",
@@ -425,7 +425,7 @@ describe("the tags section's tag colour setting", () => {
         (node) => node.id === "options-tag-prefer-color",
       ),
     ).toBe(true);
-    expect(root.children[3].children[0].className).toBe("options-help-row");
+    expect(root.children[3].children[0].className).toBe("options-row");
     expect(
       root.children[3].children[0].children.map((child) => child.tagName),
     ).toEqual(["h3", "span"]);

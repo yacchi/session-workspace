@@ -23,7 +23,7 @@ export const createScriptTypesPanel = (options: {
   element.setAttribute("aria-labelledby", title.id);
   const help = createOptionsHelp("options-help-script-types", []);
   const titleRow = document.createElement("div");
-  titleRow.className = "options-help-row";
+  titleRow.className = "options-row";
   titleRow.append(title, help.element);
   const file = document.createElement("p");
   file.className = "field-help script-types-file";

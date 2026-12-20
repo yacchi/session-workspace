@@ -120,7 +120,7 @@ export const createHostAccessSection = (options: {
   title.id = "host-access-title";
   const guide = createGuideLink(locale, "privacy");
   const titleRow = document.createElement("div");
-  titleRow.className = "options-help-row";
+  titleRow.className = "options-row";
   titleRow.append(title, guide.element);
   const intro = document.createElement("p");
   intro.className = "options-intro";

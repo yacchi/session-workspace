@@ -115,14 +115,14 @@ export const createTagsSettingsSection = (options: {
   const titleHelp = createOptionsHelp("options-help-tags", ["tag-filter"]);
   const guide = createGuideLink(locale, "customize#tag-rules");
   const titleRow = document.createElement("div");
-  titleRow.className = "options-help-row";
+  titleRow.className = "options-row";
   titleRow.append(title, titleHelp.element, guide.element);
   const intro = document.createElement("p");
   intro.className = "options-intro";
   section.append(titleRow, intro);
 
   const preferField = document.createElement("div");
-  preferField.className = "options-field options-check";
+  preferField.className = "options-field options-check options-row";
   const preferLabel = document.createElement("label");
   preferLabel.htmlFor = "options-tag-prefer-color";
   const preferCaption = document.createElement("span");
@@ -159,7 +159,7 @@ export const createTagsSettingsSection = (options: {
     "tag-color",
   ]);
   const rulesTitleRow = document.createElement("div");
-  rulesTitleRow.className = "options-help-row";
+  rulesTitleRow.className = "options-row";
   rulesTitleRow.append(rulesTitle, rulesHelp.element);
   const rulesList = document.createElement("ul");
   rulesList.id = "options-tag-rules";
@@ -180,7 +180,7 @@ export const createTagsSettingsSection = (options: {
   addInput.setAttribute("aria-labelledby", addCaption.id);
   const addHelp = createOptionsHelp("options-help-tag-add", []);
   const addHead = document.createElement("span");
-  addHead.className = "options-label-head";
+  addHead.className = "options-row";
   addHead.append(addCaption, addHelp.element);
   const addError = document.createElement("p");
   addError.id = "options-tag-add-error";
@@ -205,7 +205,7 @@ export const createTagsSettingsSection = (options: {
   const configTitle = document.createElement("h3");
   const configHelp = createOptionsHelp("options-help-tags-in-config", []);
   const configTitleRow = document.createElement("div");
-  configTitleRow.className = "options-help-row";
+  configTitleRow.className = "options-row";
   configTitleRow.append(configTitle, configHelp.element);
   const configList = document.createElement("ul");
   configList.id = "options-tag-configured";

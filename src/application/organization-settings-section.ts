@@ -98,7 +98,7 @@ export const createOrganizationSettingsSection = (options: {
   title.append(titleText);
   const guide = createGuideLink(locale, "admin#member-view");
   const titleRow = element("div");
-  titleRow.className = "options-help-row";
+  titleRow.className = "options-row";
   titleRow.append(title, guide.element);
   const intro = element("p");
   intro.className = "options-intro";

@@ -176,7 +176,7 @@ export const createScriptAiMessagePanel = (options: {
   title.id = "options-assistant-title";
   const guide = createGuideLink(locale, "ai#what-is-sent");
   const titleRow = document.createElement("div");
-  titleRow.className = "options-help-row";
+  titleRow.className = "options-row";
   titleRow.append(title, guide.element);
   const help = document.createElement("p");
   help.className = "field-help";
@@ -240,7 +240,7 @@ export const createScriptAiMessagePanel = (options: {
   pendingTitle.id = "assistant-pending-title";
   const pendingHelp = createOptionsHelp("options-help-assistant-pending", []);
   const pendingTitleRow = document.createElement("div");
-  pendingTitleRow.className = "options-help-row";
+  pendingTitleRow.className = "options-row";
   pendingTitleRow.append(pendingTitle, pendingHelp.element);
 
   const itemViews = Object.fromEntries(

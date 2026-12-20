@@ -286,7 +286,7 @@ export const createProviderListSection = (
   const titleHelp = createOptionsHelp("options-help-providers", []);
   const listGuide = createGuideLink(locale, "providers");
   const titleRow = document.createElement("div");
-  titleRow.className = "options-help-row";
+  titleRow.className = "options-row";
   titleRow.append(title, titleHelp.element, listGuide.element);
   const intro = document.createElement("p");
   intro.className = "options-intro";
@@ -347,7 +347,7 @@ export const createProviderListSection = (
   const settingsTitle = document.createElement("h2");
   settingsTitle.id = "provider-settings-title";
   const settingsTitleRow = document.createElement("div");
-  settingsTitleRow.className = "options-help-row";
+  settingsTitleRow.className = "options-row";
   settingsTitleRow.append(settingsTitle);
   settingsSection.append(settingsTitleRow);
 
@@ -503,7 +503,7 @@ export const createProviderListSection = (
       caption.id = `${id}-caption`;
       control.setAttribute("aria-labelledby", caption.id);
       const head = document.createElement("span");
-      head.className = "options-label-head";
+      head.className = "options-row";
       head.append(caption, help.element);
       label.append(head, control);
     }
@@ -581,6 +581,7 @@ export const createProviderListSection = (
   const sourcesCaption = document.createElement("span");
   sourcesCaption.id = "provider-editor-sources-caption";
   const sourcesHelp = createOptionsHelp("options-help-provider-sources", []);
+  sourcesLegend.className = "options-row";
   sourcesLegend.append(sourcesCaption, sourcesHelp.element);
   sourcesField.setAttribute("aria-labelledby", sourcesCaption.id);
   sourcesField.setAttribute(
@@ -1082,11 +1083,10 @@ export const createProviderListSection = (
           text.helpButtonLabel(text.keyVariables),
           text.keyVariablesHelp,
         );
-        summaryRow(
-          [document.createTextNode(text.keyVariables), help.element],
-          [list],
-          "provider-details-key-variables-row",
-        );
+        const term = document.createElement("span");
+        term.className = "options-row";
+        term.append(document.createTextNode(text.keyVariables), help.element);
+        summaryRow([term], [list], "provider-details-key-variables-row");
       }
     }
     summaryRow(

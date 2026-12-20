@@ -50,14 +50,14 @@ export const createStorageModePanel = (
   title.id = "storage-mode-title";
   const guide = createGuideLink(locale, "settings#sync");
   const titleRow = document.createElement("div");
-  titleRow.className = "options-help-row";
+  titleRow.className = "options-row";
   titleRow.append(title, guide.element);
   const intro = document.createElement("p");
   intro.className = "options-intro";
   section.append(titleRow, intro);
 
   const modeField = document.createElement("div");
-  modeField.className = "options-field";
+  modeField.className = "options-field options-row";
   const modeLabel = document.createElement("label");
   modeLabel.htmlFor = "storage-mode-select";
   const modeCaption = document.createElement("span");

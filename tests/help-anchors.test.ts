@@ -190,7 +190,7 @@ const expectPlacement = (
   }
   if (placement.rule === 2) {
     const row = parentOf(help);
-    expect(row.className).toBe("options-help-row");
+    expect(row.className).toBe("options-row");
     const [heading, second, ...rest] = row.children;
     expect(second).toBe(help);
     expect(rest.map((node) => node.className)).toEqual(

@@ -27,14 +27,6 @@ h1 {
   flex: 0 0 auto;
   min-width: 0;
 }
-#options-appearance select,
-#options-session select,
-#options-console select,
-#storage-mode select {
-  width: auto;
-  min-width: 18ch;
-  max-width: 100%;
-}
 .options-check label {
   display: flex;
   align-items: center;
@@ -42,19 +34,6 @@ h1 {
 }
 .options-check label[hidden] {
   display: none;
-}
-.options-field label:has(+ .options-help) {
-  display: inline-flex;
-}
-.options-field label[hidden]:has(+ .options-help) {
-  display: none;
-}
-.options-field > label:has(+ .options-help) {
-  vertical-align: top;
-}
-.options-field > label + .options-help {
-  vertical-align: top;
-  margin-block-start: 10px;
 }
 .options-fieldset {
   min-width: 0;
@@ -132,34 +111,12 @@ h1 {
 .options-help-text {
   margin: 0;
 }
-.options-help-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.options-help-row:has(> h2) {
-  margin: 16px 0 6px;
-}
-.options-help-row:has(> h3) {
-  margin: 18px 0 4px;
-}
-.options-help-row > h2,
-.options-help-row > h3 {
-  margin: 0;
-}
-.options-help-row > .options-help {
-  margin-inline-start: 0;
-}
-.options-label-head {
-  display: inline-flex;
-  align-items: center;
-}
 .guide-link {
   font-size: 12px;
   font-weight: 400;
   white-space: nowrap;
 }
-.options-help-row > .guide-link,
+.options-row > .guide-link,
 .provider-details-header > .guide-link {
   margin-inline-start: auto;
 }
@@ -172,15 +129,50 @@ h1 {
   align-items: flex-start;
   gap: 4px;
 }
-.options-field > label:has(> input[type="number"]),
-#options-appearance .options-field > label:has(> select),
-#options-console .options-field > label:has(> select),
-#storage-mode .options-field > label:has(> select),
-.options-field.effective-filter > label:has(> input) {
-  flex-direction: row;
+.options-row {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 8px;
+  gap: 4px 10px;
+  margin: 0;
+}
+.options-row[hidden] {
+  display: none;
+}
+.options-field.options-row,
+.options-field > .options-row {
+  margin: 10px 0 4px;
+}
+.options-row:has(> h2) {
+  margin: 16px 0 6px;
+}
+.options-row:has(> h3) {
+  margin: 18px 0 4px;
+}
+.options-row > h2,
+.options-row > h3 {
+  margin: 0;
+}
+.options-row > label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.options-row > label[hidden] {
+  display: none;
+}
+.options-row > .options-help {
+  margin-inline-start: 0;
+}
+.options-row > .organization-badge {
+  margin-left: 0;
+}
+.options-row select {
+  width: auto;
+  min-width: 18ch;
+  max-width: 100%;
 }
 .options-field > label[hidden] {
   display: none;
@@ -191,17 +183,6 @@ h1 {
 .options-field input[type="number"] {
   flex: 0 0 auto;
   width: 10ch;
-}
-.options-inline-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  margin: 10px 0 4px;
-}
-.options-inline-row > label,
-.options-inline-row > .options-check > label {
-  margin: 0;
 }
 .options-check > .field-help,
 .assistant-values + .field-help {
@@ -449,7 +430,7 @@ select[aria-invalid="true"] {
   min-width: 0;
   margin: 0;
 }
-.script-types > .options-help-row {
+.script-types > .options-row {
   margin: 0 0 4px;
 }
 .script-types > .field-help {
@@ -927,12 +908,16 @@ select[aria-invalid="true"] {
   cursor: default;
   text-decoration: none;
 }
+#options-script-notice {
+  flex-wrap: nowrap;
+}
 #options-script-assistant {
+  flex: none;
+  white-space: nowrap;
   appearance: none;
   background: none;
   border: 0;
   padding: 0;
-  margin-left: 0.5em;
   color: var(--arw-accent);
   font: inherit;
   cursor: pointer;
@@ -1316,10 +1301,10 @@ select[aria-invalid="true"] {
   padding: 8px 12px;
   background: var(--arw-accent-soft);
 }
-.assistant-pending > .options-help-row {
+.assistant-pending > .options-row {
   margin: 0;
 }
-.assistant-pending > .options-help-row > h3 {
+.assistant-pending > .options-row > h3 {
   font-size: 14px;
 }
 .assistant-pending-item {
@@ -1351,7 +1336,7 @@ select[aria-invalid="true"] {
   padding: 6px 8px;
   border-bottom: 1px solid var(--arw-border);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
 }
 .host-access-table th {
   color: var(--arw-text-muted);
