@@ -293,51 +293,56 @@ describe("the tags section's rules list", () => {
   });
 });
 
-describe("the tags section's list of tags in the configuration", () => {
+describe("the tags section's table of rules and tags in the configuration", () => {
   beforeEach(installFakeDocument);
   afterEach(removeFakeDocument);
 
-  it("shows each tag with its profile count, including a tag with no rule, and marks the tags that have one", async () => {
-    const tags = tagCountsOf([
-      { tags: ["admin", "customer-config"] },
-      { tags: ["admin"] },
-      { tags: ["readonly"] },
-      { tags: ["readonly", "zz"] },
-      { tags: ["readonly"] },
-    ]);
+  const rowsOf = (root: FakeElement) =>
+    byId(root, "options-tag-rules").children.map((row) => ({
+      tag: row.children[0].children[0].textContent,
+      count: row.children[1].textContent,
+    }));
+
+  it("lists rule tags in rule order, then tags without a rule by count, with a missing rule tag counted 0", async () => {
     const { section, root, saved } = make(
-      [{ tag: "admin", listed: "search" }],
-      tags,
+      [
+        { tag: "zz-rule", listed: "always" },
+        { tag: "admin", listed: "search" },
+      ],
+      tagCountsOf([
+        { tags: ["admin", "customer-config"] },
+        { tags: ["admin"] },
+        { tags: ["readonly"] },
+        { tags: ["readonly", "zz"] },
+        { tags: ["readonly"] },
+      ]),
     );
     await section.refresh();
 
-    const items = byId(root, "options-tag-configured").children;
-    expect(
-      items.map((item) => ({
-        tag: item.children[0].textContent,
-        count: item.children[1].textContent,
-      })),
-    ).toEqual([
-      { tag: "readonly", count: copy.tagCount(3) },
-      { tag: "admin", count: copy.tagCount(2) },
-      { tag: "customer-config", count: copy.tagCount(1) },
-      { tag: "zz", count: copy.tagCount(1) },
+    expect(rowsOf(root)).toEqual([
+      { tag: "zz-rule", count: "0" },
+      { tag: "admin", count: "2" },
+      { tag: "readonly", count: "3" },
+      { tag: "customer-config", count: "1" },
+      { tag: "zz", count: "1" },
     ]);
-
-    expect(items[1].children[2].textContent).toBe(copy.tagHasRule);
+    const unruled = byId(root, "options-tag-rules").children[2];
     expect(
-      walk(items[1]).some((node) => node.getAttribute("aria-label") !== null),
-    ).toBe(false);
-    expect(byLabel(root, copy.tagAddRuleFor("readonly")).tagName).toBe(
-      "button",
-    );
+      walk(unruled)
+        .filter((node) => ["input", "select", "button"].includes(node.tagName))
+        .map((node) => node.getAttribute("aria-label")),
+    ).toEqual([copy.tagAddRuleFor("readonly")]);
     expect(saved).toEqual([]);
   });
 
-  it("adds a rule for a tag from the list without typing it", async () => {
+  it("turns a tag without a rule into the last rule row when its add button is pressed", async () => {
     const { section, root, saved } = make(
       [{ tag: "admin", listed: "search" }],
-      tagCountsOf([{ tags: ["admin"] }, { tags: ["customer-config"] }]),
+      tagCountsOf([
+        { tags: ["readonly"] },
+        { tags: ["readonly"] },
+        { tags: ["customer-config"] },
+      ]),
     );
     await section.refresh();
 
@@ -349,20 +354,77 @@ describe("the tags section's list of tags in the configuration", () => {
         { tag: "customer-config", listed: "always" },
       ],
     ]);
-    const item = byId(root, "options-tag-configured").children.find(
-      (node) => node.children[0].textContent === "customer-config",
+    expect(rowsOf(root).map((row) => row.tag)).toEqual([
+      "admin",
+      "customer-config",
+      "readonly",
+    ]);
+    expect(
+      byLabel(root, copy.tagRuleMoveDownFor("customer-config")).disabled,
+    ).toBe(true);
+    expect(byLabel(root, copy.tagRuleMoveDownFor("admin")).disabled).toBe(
+      false,
     );
-    expect(item?.children[2].textContent).toBe(copy.tagHasRule);
   });
 
-  it("says so, in words, when the configuration has no tags", async () => {
+  it("keeps moving rules among the rule rows only, never past a tag without a rule", async () => {
+    const { section, root, saved } = make(
+      [
+        { tag: "admin", listed: "always" },
+        { tag: "readonly", listed: "always" },
+      ],
+      tagCountsOf([{ tags: ["ops"] }]),
+    );
+    await section.refresh();
+
+    expect(byLabel(root, copy.tagRuleMoveDownFor("readonly")).disabled).toBe(
+      true,
+    );
+    byLabel(root, copy.tagRuleMoveDownFor("readonly")).dispatch("click");
+    expect(saved).toEqual([]);
+
+    byLabel(root, copy.tagRuleMoveDownFor("admin")).dispatch("click");
+    expect(saved.at(-1)?.map((rule) => rule.tag)).toEqual([
+      "readonly",
+      "admin",
+    ]);
+    expect(rowsOf(root).map((row) => row.tag)).toEqual([
+      "readonly",
+      "admin",
+      "ops",
+    ]);
+  });
+
+  it("updates the counts when the configuration changes", async () => {
+    let tags = tagCountsOf([{ tags: ["admin"] }]);
+    const section = createTagsSettingsSection({
+      locale: "en",
+      rules: [{ tag: "admin", listed: "always" }],
+      preferTagColor: false,
+      loadTags: async () => tags,
+      onRulesChange: () => undefined,
+      onPreferTagColorChange: () => undefined,
+    });
+    const root = asFake(section.element);
+    await section.refresh();
+    expect(rowsOf(root)).toEqual([{ tag: "admin", count: "1" }]);
+
+    tags = tagCountsOf([{ tags: ["admin"] }, { tags: ["admin", "ops"] }]);
+    await section.refresh();
+    expect(rowsOf(root)).toEqual([
+      { tag: "admin", count: "2" },
+      { tag: "ops", count: "1" },
+    ]);
+  });
+
+  it("hides the table and says so, in words, when there are neither rules nor tags", async () => {
     const { section, root } = make();
     await section.refresh();
 
-    expect(byId(root, "options-tag-configured").children).toEqual([]);
+    expect(byId(root, "options-tag-rules").children).toEqual([]);
     expect(
       walk(root).some(
-        (node) => node.textContent === copy.tagsInConfigEmpty && !node.hidden,
+        (node) => node.textContent === copy.tagRulesEmpty && !node.hidden,
       ),
     ).toBe(true);
   });
@@ -427,7 +489,6 @@ describe("the tags section's tag colour setting", () => {
     expect(root.children.map((child) => child.tagName)).toEqual([
       "div",
       "p",
-      "div",
       "div",
       "div",
     ]);

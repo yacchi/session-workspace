@@ -324,12 +324,9 @@ export const providersCopyJa: ProvidersCopy = {
     "タグ名には小文字の英数字と . _ - だけを使い、32 文字以内にしてください。",
   tagAddDuplicate: (tag: string) => `${tag} の規則はすでにあります。`,
   tagAddFull: (limit: number) => `規則は ${limit} 件までです。`,
-  tagsInConfigTitle: "設定にあるタグ",
-  tagsInConfigHelp: "「実際に使われる設定」のタグと件数です。",
-  tagsInConfigEmpty:
-    "タグはまだありません。Profile の sws_tags に書くと、ここに表示されます。",
-  tagCount: (count: number) => `Profile ${count} 件`,
-  tagHasRule: "規則あり",
+  tagProfileCount: "Profile",
+  tagProfileCountHelp:
+    "「実際に使われる設定」で、このタグを持つ Profile の数です。",
   tagAddRuleFor: (tag: string) => `${tag} に規則を追加`,
   optionsMenu: "設定の項目",
   optionsVersion: (version: string) => `バージョン ${version}`,

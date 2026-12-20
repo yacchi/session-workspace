@@ -987,6 +987,16 @@ select[aria-invalid="true"] {
 .tag-rules-table td.tag-rule-actions > .options-row {
   justify-content: flex-end;
 }
+.tag-rules-table .tag-rule-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tag-rules-table th.tag-rule-count > .options-row {
+  justify-content: flex-end;
+}
+.tag-rules-table .tag-rule-count-none {
+  color: var(--arw-text-muted);
+}
 .tag-rules-table th,
 .tag-rules-table td {
   padding: 6px 16px 6px 0;
@@ -1023,35 +1033,10 @@ select[aria-invalid="true"] {
 .tag-rule-priority {
   width: 7ch;
 }
-.tag-rules-table button,
-.tag-list button {
+.tag-rules-table button {
   padding: 4px 10px;
   font-size: 12px;
   white-space: nowrap;
-}
-.tag-list {
-  display: grid;
-  grid-template-columns: repeat(3, max-content);
-  align-items: center;
-  column-gap: 16px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.tag-list-item {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-  border-bottom: 1px solid var(--arw-border-subtle);
-  padding: 4px 0;
-}
-.tag-list-item > .field-help {
-  margin: 0;
-}
-.tag-list-count {
-  color: var(--arw-text-muted);
-  font-size: 12px;
 }
 .tag-add {
   margin-top: 12px;

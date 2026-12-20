@@ -176,11 +176,26 @@ export const createTagsSettingsSection = (options: {
   priorityHeadRow.className = "options-row";
   priorityHeadRow.append(priorityCaption, priorityHelp.element);
   priorityHead.append(priorityHeadRow);
+  const countHead = headCell();
+  const countCaption = document.createElement("span");
+  const countHelp = createOptionsHelp("options-help-tag-profile-count", []);
+  const countHeadRow = document.createElement("div");
+  countHeadRow.className = "options-row";
+  countHeadRow.append(countCaption, countHelp.element);
+  countHead.append(countHeadRow);
   const actionsHead = headCell();
   const headRow = document.createElement("tr");
   tagHead.className = "tag-rule-name";
+  countHead.className = "tag-rule-count";
   actionsHead.className = "tag-rule-actions";
-  headRow.append(tagHead, listedHead, colorHead, priorityHead, actionsHead);
+  headRow.append(
+    tagHead,
+    countHead,
+    listedHead,
+    colorHead,
+    priorityHead,
+    actionsHead,
+  );
   const rulesHead = document.createElement("thead");
   rulesHead.append(headRow);
   const rulesList = document.createElement("tbody");
@@ -221,25 +236,13 @@ export const createTagsSettingsSection = (options: {
 
   rulesBlock.append(rulesTitleRow, rulesScroll, rulesEmpty, addField);
 
-  const configBlock = document.createElement("div");
-  const configTitle = document.createElement("h3");
-  const configHelp = createOptionsHelp("options-help-tags-in-config", []);
-  const configTitleRow = document.createElement("div");
-  configTitleRow.className = "options-row";
-  configTitleRow.append(configTitle, configHelp.element);
-  const configList = document.createElement("ul");
-  configList.id = "options-tag-configured";
-  configList.className = "tag-list";
-  const configEmpty = document.createElement("p");
-  configEmpty.className = "field-help";
-  configBlock.append(configTitleRow, configList, configEmpty);
-
-  section.append(rulesBlock, configBlock);
+  section.append(rulesBlock);
 
   const moveButtons = new Map<
     string,
     { up: HTMLButtonElement; down: HTMLButtonElement }
   >();
+  const listedSelects = new Map<string, HTMLSelectElement>();
 
   const showAddError = (message: string | null): void => {
     addError.textContent = message ?? "";
@@ -288,6 +291,28 @@ export const createTagsSettingsSection = (options: {
     return true;
   };
 
+  const countOf = (tag: string): number =>
+    tags.find((entry) => entry.tag === tag)?.count ?? 0;
+
+  const nameCellOf = (tag: string): HTMLTableCellElement => {
+    const cell = document.createElement("th");
+    cell.setAttribute("scope", "row");
+    cell.className = "tag-rule-name";
+    const name = document.createElement("span");
+    name.textContent = tag;
+    cell.append(name);
+    return cell;
+  };
+
+  const countCellOf = (tag: string): HTMLTableCellElement => {
+    const count = countOf(tag);
+    const cell = document.createElement("td");
+    cell.className =
+      count === 0 ? "tag-rule-count tag-rule-count-none" : "tag-rule-count";
+    cell.textContent = String(count);
+    return cell;
+  };
+
   const deleteRule = (tag: string): void => {
     if (commit(rules.filter((rule) => rule.tag !== tag))) render();
   };
@@ -314,13 +339,7 @@ export const createTagsSettingsSection = (options: {
       text.tagRuleControlFor(control, tag);
 
     const row = document.createElement("tr");
-
-    const nameCell = document.createElement("th");
-    nameCell.setAttribute("scope", "row");
-    nameCell.className = "tag-rule-name";
-    const name = document.createElement("span");
-    name.textContent = tag;
-    nameCell.append(name);
+    const nameCell = nameCellOf(tag);
 
     const listedSelect = document.createElement("select");
     listedSelect.id = `options-tag-rule-${tag}-listed`;
@@ -332,6 +351,7 @@ export const createTagsSettingsSection = (options: {
       listedSelect.append(item);
     }
     listedSelect.value = rule.listed;
+    listedSelects.set(tag, listedSelect);
     listedSelect.addEventListener("change", () => {
       const listing = TAG_LISTINGS.find(
         (value) => value === listedSelect.value,
@@ -491,51 +511,55 @@ export const createTagsSettingsSection = (options: {
       }
     }
 
-    row.append(nameCell, listedCell, colorCell, priorityCell, actionsCell);
+    row.append(
+      nameCell,
+      countCellOf(tag),
+      listedCell,
+      colorCell,
+      priorityCell,
+      actionsCell,
+    );
     return row;
   };
 
-  const configuredItem = (entry: TagCount): HTMLLIElement => {
+  const unruledRow = (tag: string): HTMLTableRowElement => {
     const text = copy();
-    const item = document.createElement("li");
-    item.className = "tag-list-item";
-    const name = document.createElement("strong");
-    name.textContent = entry.tag;
-    const count = document.createElement("span");
-    count.className = "tag-list-count";
-    count.textContent = text.tagCount(entry.count);
-    item.append(name, count);
-    if (currentRule(entry.tag)) {
-      const note = document.createElement("span");
-      note.className = "field-help";
-      note.textContent = text.tagHasRule;
-      item.append(note);
-      return item;
-    }
     const add = document.createElement("button");
     add.type = "button";
     add.textContent = text.tagAddButton;
-    add.setAttribute("aria-label", text.tagAddRuleFor(entry.tag));
+    add.setAttribute("aria-label", text.tagAddRuleFor(tag));
     add.addEventListener("click", () => {
-      addRule(entry.tag);
+      if (addRule(tag)) listedSelects.get(tag)?.focus();
     });
-    item.append(add);
-    return item;
-  };
-
-  const renderConfigured = (): void => {
-    configList.replaceChildren(...tags.map(configuredItem));
-    configEmpty.hidden = tags.length > 0;
+    const actions = document.createElement("div");
+    actions.className = "options-row";
+    actions.append(add);
+    const actionsCell = document.createElement("td");
+    actionsCell.className = "tag-rule-actions";
+    actionsCell.append(actions);
+    const row = document.createElement("tr");
+    row.append(
+      nameCellOf(tag),
+      countCellOf(tag),
+      document.createElement("td"),
+      document.createElement("td"),
+      document.createElement("td"),
+      actionsCell,
+    );
+    return row;
   };
 
   const render = (): void => {
     moveButtons.clear();
+    listedSelects.clear();
+    const unruled = tags.filter((entry) => !currentRule(entry.tag));
     rulesList.replaceChildren(
       ...rules.map((rule, index) => ruleRow(rule, index)),
+      ...unruled.map((entry) => unruledRow(entry.tag)),
     );
-    rulesEmpty.hidden = rules.length > 0;
-    rulesScroll.hidden = rules.length === 0;
-    renderConfigured();
+    const empty = rules.length === 0 && unruled.length === 0;
+    rulesEmpty.hidden = !empty;
+    rulesScroll.hidden = empty;
   };
 
   const applyLocale = (): void => {
@@ -559,6 +583,11 @@ export const createTagsSettingsSection = (options: {
       text.tagsDetail,
     );
     tagHead.textContent = text.tagRuleTag;
+    countCaption.textContent = text.tagProfileCount;
+    countHelp.setText(
+      text.helpButtonLabel(text.tagProfileCount),
+      text.tagProfileCountHelp,
+    );
     listedHead.textContent = text.tagRuleListed;
     colorHead.textContent = text.tagRuleColor;
     priorityCaption.textContent = text.tagRulePriority;
@@ -571,12 +600,6 @@ export const createTagsSettingsSection = (options: {
     addLabel.textContent = text.tagAddLabel;
     addHelp.setText(text.helpButtonLabel(text.tagAddLabel), text.tagAddHelp);
     addButton.textContent = text.tagAddButton;
-    configTitle.textContent = text.tagsInConfigTitle;
-    configHelp.setText(
-      text.helpButtonLabel(text.tagsInConfigTitle),
-      text.tagsInConfigHelp,
-    );
-    configEmpty.textContent = text.tagsInConfigEmpty;
     render();
   };
 
@@ -610,8 +633,15 @@ export const createTagsSettingsSection = (options: {
       render();
     },
     refresh: async () => {
-      tags = await options.loadTags().catch(() => tags);
-      renderConfigured();
+      const next = await options.loadTags().catch(() => tags);
+      const same =
+        next.length === tags.length &&
+        next.every(
+          (entry, index) =>
+            entry.tag === tags[index].tag && entry.count === tags[index].count,
+        );
+      tags = next;
+      if (!same) render();
     },
   };
 };

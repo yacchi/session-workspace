@@ -335,13 +335,9 @@ export const providersCopyDe: ProvidersCopy = {
     "Ein Tag-Name besteht aus Kleinbuchstaben, Ziffern sowie '.', '_' und '-', bis zu 32 Zeichen.",
   tagAddDuplicate: (tag: string) => `Für ${tag} gibt es bereits eine Regel.`,
   tagAddFull: (limit: number) => `Es kann höchstens ${limit} Regeln geben.`,
-  tagsInConfigTitle: "Tags in der Konfiguration",
-  tagsInConfigHelp:
-    "Tags der wirksamen Konfiguration und wie viele Profile sie jeweils haben.",
-  tagsInConfigEmpty:
-    "Noch keine Tags in der Konfiguration. Schreiben Sie sie in sws_tags eines Profils, dann erscheinen sie hier.",
-  tagCount: (count: number) => (count === 1 ? "1 Profil" : `${count} Profile`),
-  tagHasRule: "Hat eine Regel",
+  tagProfileCount: "Profile",
+  tagProfileCountHelp:
+    "Wie viele Profile der wirksamen Konfiguration diesen Tag haben.",
   tagAddRuleFor: (tag: string) => `Regel für ${tag} hinzufügen`,
   optionsMenu: "Einstellungsbereiche",
   optionsVersion: (version: string) => `Version ${version}`,

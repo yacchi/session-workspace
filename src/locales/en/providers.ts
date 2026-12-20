@@ -323,13 +323,9 @@ export const providersCopyEn = {
     "A tag name is lowercase letters, digits, '.', '_' and '-', up to 32 characters.",
   tagAddDuplicate: (tag: string) => `There is already a rule for ${tag}.`,
   tagAddFull: (limit: number) => `There can be at most ${limit} rules.`,
-  tagsInConfigTitle: "Tags in the configuration",
-  tagsInConfigHelp:
-    "Tags in the effective configuration and how many profiles have each.",
-  tagsInConfigEmpty:
-    "No tags in the configuration yet. Write them in a profile's sws_tags and they appear here.",
-  tagCount: (count: number) => `${count} profiles`,
-  tagHasRule: "Has a rule",
+  tagProfileCount: "Profiles",
+  tagProfileCountHelp:
+    "How many profiles in the effective configuration have this tag.",
   tagAddRuleFor: (tag: string) => `Add a rule for ${tag}`,
   optionsMenu: "Settings sections",
   optionsVersion: (version: string) => `Version ${version}`,

@@ -335,14 +335,9 @@ export const providersCopyFr: ProvidersCopy = {
   tagAddDuplicate: (tag: string) => `Il existe déjà une règle pour ${tag}.`,
   tagAddFull: (limit: number) =>
     `Il ne peut y avoir que ${limit} règles au maximum.`,
-  tagsInConfigTitle: "Étiquettes de la configuration",
-  tagsInConfigHelp:
-    "Les étiquettes de la configuration effective et le nombre de profils pour chacune.",
-  tagsInConfigEmpty:
-    "Aucune étiquette dans la configuration pour l'instant. Écrivez-les dans le sws_tags d'un profil et elles apparaîtront ici.",
-  tagCount: (count: number) =>
-    count < 2 ? `${count} profil` : `${count} profils`,
-  tagHasRule: "A une règle",
+  tagProfileCount: "Profils",
+  tagProfileCountHelp:
+    "Nombre de profils de la configuration effective qui ont cette étiquette.",
   tagAddRuleFor: (tag: string) => `Ajouter une règle pour ${tag}`,
   optionsMenu: "Sections des paramètres",
   optionsVersion: (version: string) => `Version ${version}`,

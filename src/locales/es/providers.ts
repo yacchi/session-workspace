@@ -328,14 +328,9 @@ export const providersCopyEs: ProvidersCopy = {
     "El nombre de una etiqueta usa letras minúsculas, dígitos, «.», «_» y «-», hasta 32 caracteres.",
   tagAddDuplicate: (tag: string) => `Ya existe una regla para ${tag}.`,
   tagAddFull: (limit: number) => `Puede haber como máximo ${limit} reglas.`,
-  tagsInConfigTitle: "Etiquetas presentes en la configuración",
-  tagsInConfigHelp:
-    "Las etiquetas de la configuración efectiva y cuántos perfiles tiene cada una.",
-  tagsInConfigEmpty:
-    "Todavía no hay etiquetas en la configuración. Escríbelas en el sws_tags de un perfil y aparecerán aquí.",
-  tagCount: (count: number) =>
-    `${count} ${count === 1 ? "perfil" : "perfiles"}`,
-  tagHasRule: "Tiene regla",
+  tagProfileCount: "Perfiles",
+  tagProfileCountHelp:
+    "Cuántos perfiles de la configuración efectiva tienen esta etiqueta.",
   tagAddRuleFor: (tag: string) => `Añadir una regla para ${tag}`,
   optionsMenu: "Secciones de configuración",
   optionsVersion: (version: string) => `Versión ${version}`,
