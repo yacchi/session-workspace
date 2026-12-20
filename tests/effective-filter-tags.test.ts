@@ -58,3 +58,29 @@ describe("the effective table's filter, searching tags", () => {
     expect(namesFor("111111111111")).toEqual(["alpha", "beta", "gamma"]);
   });
 });
+
+describe("the effective table's tag selection", () => {
+  const tagged = [
+    profile("both", ["admin", "prod"]),
+    profile("admin-only", ["admin"]),
+    profile("prod-only", ["prod"]),
+  ];
+  const selected = (query: string, tags: string[]): string[] =>
+    filterEffectiveProfiles(tagged, query, tags).map(
+      (item) => item.profileName,
+    );
+
+  it("keeps only profiles carrying every selected tag, as the popup does", () => {
+    expect(selected("", ["admin", "prod"])).toEqual(["both"]);
+    expect(selected("", ["admin"])).toEqual(["both", "admin-only"]);
+  });
+
+  it("matches a selected tag exactly, not by a part of it", () => {
+    expect(selected("", ["adm"])).toEqual([]);
+  });
+
+  it("narrows together with the words typed in the search field", () => {
+    expect(selected("both", ["admin"])).toEqual(["both"]);
+    expect(selected("prod-only", ["admin"])).toEqual([]);
+  });
+});

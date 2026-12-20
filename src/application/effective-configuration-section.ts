@@ -21,6 +21,8 @@ import {
   type EffectiveColumnWidthsRepository,
 } from "../infrastructure/effective-column-widths-repository";
 import type { Locale } from "../domain/locale";
+import type { TagRule } from "../domain/ui-settings";
+import { createProfileTagFilter } from "./profile-filter-bar";
 import { createGuideLink } from "./guide-link";
 import {
   formatConfigurationDiagnostic,
@@ -33,6 +35,7 @@ export interface EffectiveProfileTable {
   setLocale(locale: Locale): void;
   render(view: EffectiveConfiguration | null): void;
   setColumns(columns: readonly EffectiveColumn[]): void;
+  setTagRules(rules: readonly TagRule[]): void;
 }
 
 export interface EffectiveProfileTableOptions {
@@ -104,6 +107,8 @@ export const createEffectiveProfileTable = (
   const copy = (): ProviderCopy => providerCopy(locale);
   let view: EffectiveConfiguration | null = null;
   let query = "";
+  let selectedTags: readonly string[] = [];
+  let tagCount = 0;
   let showingAll = false;
   let widths: EffectiveColumnWidths = {};
   let widthsChosen = false;
@@ -123,22 +128,36 @@ export const createEffectiveProfileTable = (
   warning.id = `${options.idPrefix}-warning`;
   warning.className = "field-error";
 
+  const toolbar = document.createElement("div");
+  toolbar.className = "effective-toolbar";
   const filterField = document.createElement("div");
-  filterField.className = "options-field options-row effective-filter";
+  filterField.className = "effective-filter";
   const filterLabel = document.createElement("label");
   filterLabel.htmlFor = `${options.idPrefix}-filter`;
-  const filterCaption = document.createElement("span");
+  filterLabel.className = "visually-hidden";
   const filterInput = document.createElement("input");
   filterInput.id = `${options.idPrefix}-filter`;
   filterInput.type = "search";
-  filterLabel.append(filterCaption, filterInput);
-  filterField.append(filterLabel);
+  filterInput.autocomplete = "off";
+  filterField.append(filterLabel, filterInput);
+
+  const tagChips = createProfileTagFilter({
+    document,
+    locale: () => locale,
+    onSelect: (tags) => {
+      selectedTags = tags;
+      tagChips.setSelected(tags);
+      showingAll = false;
+      paint();
+    },
+  });
+  tagChips.element.classList.add("effective-tags");
 
   let visible: readonly EffectiveColumn[] =
     options.columns ?? EFFECTIVE_COLUMNS;
-  const chooser = document.createElement("fieldset");
+  const chooser = document.createElement("details");
   chooser.className = "effective-columns";
-  const chooserSummary = document.createElement("legend");
+  const chooserSummary = document.createElement("summary");
   chooser.append(chooserSummary);
   const chooserBoxes = new Map<EffectiveColumn, HTMLInputElement>();
   const chooserCaptions = new Map<EffectiveColumn, HTMLSpanElement>();
@@ -333,12 +352,11 @@ export const createEffectiveProfileTable = (
   diagnosticsList.id = `${options.idPrefix}-diagnostics`;
   diagnosticsList.className = "diagnostics-log";
 
+  toolbar.append(filterField, summary, chooser, resetWidths);
   element.append(
-    summary,
+    toolbar,
+    tagChips.element,
     warning,
-    filterField,
-    chooser,
-    resetWidths,
     table,
     showAll,
     emptyLine,
@@ -484,7 +502,7 @@ export const createEffectiveProfileTable = (
 
   const paint = (): void => {
     const text = copy();
-    filterCaption.textContent = text.effectiveFilter;
+    filterLabel.textContent = text.effectiveFilter;
     filterInput.placeholder = text.effectiveFilterPlaceholder;
     const columnNames = [
       text.columnProfile,
@@ -536,6 +554,7 @@ export const createEffectiveProfileTable = (
       summary.textContent = text.effectiveEmpty;
       warning.textContent = "";
       filterField.hidden = true;
+      tagChips.element.hidden = true;
       table.hidden = true;
       emptyLine.textContent = "";
       diagnosticsTitle.hidden = true;
@@ -545,10 +564,11 @@ export const createEffectiveProfileTable = (
       return;
     }
     filterField.hidden = false;
+    tagChips.element.hidden = tagCount === 0;
     table.hidden = false;
 
     const filtered = sortEffectiveProfiles(
-      filterEffectiveProfiles(current.profiles, query),
+      filterEffectiveProfiles(current.profiles, query, selectedTags),
       sortColumn,
       sortDirection,
     );
@@ -613,11 +633,23 @@ export const createEffectiveProfileTable = (
     paint();
   };
 
+  const setTagRules = (rules: readonly TagRule[]): void => {
+    tagCount = rules.length;
+    tagChips.setRules(rules);
+    selectedTags = selectedTags.filter((tag) =>
+      rules.some((rule) => rule.tag === tag),
+    );
+    tagChips.setSelected(selectedTags);
+    paint();
+  };
+
   return {
     setColumns,
+    setTagRules,
     element,
     setLocale: (next) => {
       locale = next;
+      tagChips.applyLocale();
       paint();
     },
     render: (next) => {
@@ -633,6 +665,7 @@ export interface EffectiveConfigurationSection {
   setLocale(locale: Locale): void;
   refresh(): Promise<void>;
   setColumns(columns: readonly EffectiveColumn[]): void;
+  setTagRules(rules: readonly TagRule[]): void;
 }
 
 export const createEffectiveConfigurationSection = (options: {
@@ -653,16 +686,14 @@ export const createEffectiveConfigurationSection = (options: {
   title.id = "effective-configuration-title";
   const guide = createGuideLink(locale, "customize#effective-configuration");
   const titleRow = document.createElement("div");
-  titleRow.className = "options-row";
-  titleRow.append(title, guide.element);
-  const intro = document.createElement("p");
-  intro.className = "options-intro";
-  const actions = document.createElement("div");
-  actions.className = "options-actions";
+  titleRow.className = "options-row effective-title-row";
   const refreshButton = document.createElement("button");
   refreshButton.id = "effective-configuration-refresh";
   refreshButton.type = "button";
-  actions.append(refreshButton);
+  refreshButton.className = "effective-refresh";
+  titleRow.append(title, guide.element, refreshButton);
+  const intro = document.createElement("p");
+  intro.className = "options-intro effective-intro";
   const status = document.createElement("p");
   status.id = "effective-configuration-status";
   status.className = "options-status";
@@ -676,7 +707,7 @@ export const createEffectiveConfigurationSection = (options: {
     sourceLabel: options.sourceLabel,
   });
 
-  section.append(titleRow, intro, actions, status, table.element);
+  section.append(titleRow, intro, status, table.element);
 
   const applyLocale = (): void => {
     const text = copy();
@@ -729,5 +760,6 @@ export const createEffectiveConfigurationSection = (options: {
     },
     refresh,
     setColumns: (columns) => table.setColumns(columns),
+    setTagRules: (rules) => table.setTagRules(rules),
   };
 };

@@ -18,7 +18,7 @@ main {
   height: 100dvh;
   max-height: 100dvh;
   min-height: 0;
-  padding: 20px 20px 24px;
+  padding: 20px 20px 0;
 }
 h1 {
   font-size: 22px;
@@ -191,9 +191,19 @@ h1 {
   gap: 16px;
   min-height: 0;
 }
-.options-menu {
+.options-side {
+  box-sizing: border-box;
   display: flex;
   flex: 0 0 210px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding-bottom: 16px;
+}
+.options-menu {
+  display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
@@ -236,6 +246,7 @@ h1 {
   min-width: 0;
   min-height: 0;
   overflow: auto;
+  padding-bottom: 20px;
 }
 .options-panel[hidden] {
   display: none;
@@ -285,6 +296,13 @@ h1 {
   .options-body {
     flex-direction: column;
   }
+  .options-side {
+    flex: 0 0 auto;
+    padding-bottom: 0;
+  }
+  .options-version {
+    margin: 0;
+  }
   .options-menu {
     flex: 0 0 auto;
     flex-direction: row;
@@ -302,6 +320,7 @@ h1 {
   }
   .options-panel {
     overflow: visible;
+    padding-bottom: 0;
   }
   .options-editor,
   .options-field-grow textarea {
@@ -318,9 +337,10 @@ h3 {
   text-wrap: pretty;
 }
 .options-version {
+  flex: none;
   color: var(--arw-text-muted);
   font-size: 12px;
-  margin: 12px 0 0;
+  margin: auto 0 0;
 }
 .options-version a {
   color: inherit;
@@ -1098,16 +1118,35 @@ select[aria-invalid="true"] {
   display: block;
   margin-top: 8px;
 }
+.effective-intro {
+  margin-bottom: 8px;
+}
+.effective-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
 .effective-summary {
-  margin: 8px 0 0;
+  margin: 0;
+  color: var(--arw-text-muted);
   font-size: 13px;
   font-weight: 650;
 }
 .effective-filter {
-  margin: 10px 0 0;
+  flex: 0 1 42ch;
+  min-width: 20ch;
+}
+.effective-filter[hidden] {
+  display: none;
 }
 .effective-filter input {
-  width: min(100%, 42ch);
+  width: 100%;
+}
+.effective-tags {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: 0;
 }
 .effective-table thead th {
   position: sticky;
@@ -1223,14 +1262,15 @@ select[aria-invalid="true"] {
 
 .effective-columns {
   min-width: 0;
-  border: 0;
-  margin: 12px 0 8px;
-  padding: 0;
+  margin: 0;
 }
-.effective-columns > legend {
-  padding: 0;
+.effective-columns > summary {
+  cursor: pointer;
   font-size: 13px;
   color: var(--arw-text-muted);
+}
+.effective-columns[open] {
+  flex-basis: 100%;
 }
 .effective-columns-option {
   display: inline-flex;
@@ -1411,7 +1451,10 @@ select[aria-invalid="true"] {
   overflow-wrap: anywhere;
 }
 .effective-reset-widths {
-  margin: 0 0 8px;
+  margin: 0;
+}
+.effective-block > .effective-table {
+  margin-top: 8px;
 }
 .effective-reset-widths[hidden] {
   display: none;

@@ -282,7 +282,7 @@ versionLink.href = releaseUrl(chrome.runtime.getManifest().version);
 versionLink.target = "_blank";
 versionLink.rel = "noopener noreferrer";
 versionNote.append(versionLink);
-root.append(versionNote);
+shell.side.append(versionNote);
 if (__ARW_DEV_SURFACE__) {
   void (async () => {
     const { createDevSurface } = await import("./application/dev-surface");
@@ -1170,6 +1170,7 @@ const rememberTagRuleSettings = (next: TagRuleSettings): void => {
     preferTagColor: next.preferTagColor,
   };
   tagRulesCache.set(tagRuleSettings);
+  effective.setTagRules(tagRuleSettings.tagRules);
 };
 const adoptTagRuleSettings = (next: TagRuleSettings): void => {
   rememberTagRuleSettings(next);

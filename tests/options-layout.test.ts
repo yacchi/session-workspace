@@ -312,14 +312,15 @@ describe("Options page layout", () => {
     expect(options).toContain('iniEditor.id = "ini"');
     expect(options).toContain('field("provider-script", scriptEditor)');
     expect(options).toContain("config-activate");
-    // Nothing is appended straight to <main> any more except the header, the
-    // menu/content body and the version line.
+    // Nothing is appended straight to <main> any more except the header and
+    // the menu/content body. The version line sits under the menu, so the
+    // content panel reaches the bottom of the window.
     const rootAppends = options.match(/root\.append\(([^)]*)\)/g) ?? [];
     expect(rootAppends).toEqual([
       "root.append(header)",
       "root.append(shell.element)",
-      "root.append(versionNote)",
     ]);
+    expect(options).toContain("shell.side.append(versionNote)");
   });
 
   // The manual route is meant to be: open options, click Manual, type, save.

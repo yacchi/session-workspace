@@ -12,6 +12,7 @@ export interface OptionsSectionLabels {
 
 export interface OptionsSectionShell {
   element: HTMLDivElement;
+  side: HTMLDivElement;
   menu: HTMLDivElement;
   panelOf(section: OptionsSectionId): HTMLElement;
   tabOf(section: OptionsSectionId): HTMLButtonElement;
@@ -39,6 +40,9 @@ export const createOptionsSectionShell = (options: {
 
   const element = document.createElement("div");
   element.className = "options-body";
+
+  const side = document.createElement("div");
+  side.className = "options-side";
 
   const menu = document.createElement("div");
   menu.id = "options-menu";
@@ -153,11 +157,13 @@ export const createOptionsSectionShell = (options: {
     content.append(panel);
   }
 
-  element.append(menu, content);
+  side.append(menu);
+  element.append(side, content);
   applySelection(false);
 
   return {
     element,
+    side,
     menu,
     panelOf: (section) => panels.get(section)!,
     tabOf: (section) => tabs.get(section)!,

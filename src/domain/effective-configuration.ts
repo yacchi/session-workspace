@@ -261,10 +261,12 @@ export const buildEffectiveConfiguration = (input: {
 export const filterEffectiveProfiles = (
   profiles: readonly EffectiveProfile[],
   query: string,
+  requiredTags: readonly string[] = [],
 ): EffectiveProfile[] => {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [...profiles];
+  if (words.length === 0 && requiredTags.length === 0) return [...profiles];
   return profiles.filter((profile) => {
+    if (!requiredTags.every((tag) => profile.tags.includes(tag))) return false;
     const haystack = [
       profile.profileName,
       profile.accountRef,
