@@ -1133,6 +1133,7 @@ select[aria-invalid="true"] {
   font-weight: 650;
 }
 .effective-filter {
+  position: relative;
   flex: 0 1 42ch;
   min-width: 20ch;
 }

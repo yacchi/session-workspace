@@ -249,3 +249,9 @@ describe("the page and its short explanations use the window", () => {
     expect(prose).not.toContain("max-width");
   });
 });
+
+describe("the effective table's hidden search label", () => {
+  it("stays inside the search field's box instead of stretching the page", () => {
+    expect(ruleOf(css(), ".effective-filter")).toContain("position: relative");
+  });
+});
