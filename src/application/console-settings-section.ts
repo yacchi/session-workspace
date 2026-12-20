@@ -8,10 +8,6 @@ import {
   type OrganizationMarks,
 } from "../domain/organization-record";
 import type { Locale } from "../domain/locale";
-import {
-  DEFAULT_RENEWAL_NOTICE_SECONDS,
-  MAX_RENEWAL_NOTICE_SECONDS,
-} from "../domain/ui-settings";
 import { markAdministered, organizationCopy } from "./organization-copy";
 import { createOptionsDetail } from "./options-detail";
 import {
@@ -41,16 +37,13 @@ export interface ConsoleSettingsSection {
   readonly element: HTMLElement;
   setLocale(locale: Locale): void;
   setConsoleEnhancements(value: ConsoleEnhancements): void;
-  setRenewalNoticeSeconds(seconds: number): void;
   setAdministered(marks: OrganizationMarks): void;
 }
 
 export const createConsoleSettingsSection = (options: {
   locale: Locale;
   consoleEnhancements: ConsoleEnhancements;
-  renewalNoticeSeconds: number;
   onConsoleEnhancementsChange: (value: ConsoleEnhancements) => void;
-  onRenewalNoticeSecondsChange: (seconds: number) => void;
 }): ConsoleSettingsSection => {
   let locale = options.locale;
   let enhancements: ConsoleEnhancements = { ...options.consoleEnhancements };
@@ -66,45 +59,6 @@ export const createConsoleSettingsSection = (options: {
   const intro = document.createElement("p");
   intro.className = "options-intro";
   section.append(title, intro);
-
-  const noticeField = document.createElement("div");
-  noticeField.className = "options-field options-subfield";
-  const noticeLabel = document.createElement("label");
-  noticeLabel.htmlFor = "options-renewal-notice-seconds";
-  const noticeCaption = document.createElement("span");
-  const noticeInput = document.createElement("input");
-  noticeInput.id = "options-renewal-notice-seconds";
-  noticeInput.type = "number";
-  noticeInput.min = "0";
-  noticeInput.max = String(MAX_RENEWAL_NOTICE_SECONDS);
-  noticeInput.step = "1";
-  noticeInput.value = String(options.renewalNoticeSeconds);
-  const noticeHelp = document.createElement("p");
-  noticeHelp.id = "options-renewal-notice-seconds-help";
-  noticeHelp.className = "field-help";
-  noticeInput.setAttribute("aria-describedby", noticeHelp.id);
-  noticeLabel.append(noticeCaption, noticeInput);
-  noticeField.append(noticeLabel, noticeHelp);
-  noticeInput.addEventListener("change", () => {
-    const seconds = Number.parseInt(noticeInput.value, 10);
-    const clamped =
-      Number.isSafeInteger(seconds) &&
-      seconds >= 0 &&
-      seconds <= MAX_RENEWAL_NOTICE_SECONDS
-        ? seconds
-        : DEFAULT_RENEWAL_NOTICE_SECONDS;
-    noticeInput.value = String(clamped);
-    options.onRenewalNoticeSecondsChange(clamped);
-  });
-
-  const applyNoticeAvailability = (): void => {
-    noticeField.classList.toggle(
-      "options-field-inert",
-      !enhancements.renewalNotice,
-    );
-    noticeInput.disabled =
-      !enhancements.renewalNotice || marks.settings.has("renewalNoticeSeconds");
-  };
 
   const boxes = new Map<ConsoleEnhancement, HTMLInputElement>();
   const captions = new Map<ConsoleEnhancement, HTMLSpanElement>();
@@ -132,7 +86,6 @@ export const createConsoleSettingsSection = (options: {
     box.addEventListener("change", () => {
       enhancements = { ...enhancements, [name]: box.checked };
       options.onConsoleEnhancementsChange(enhancements);
-      if (name === "renewalNotice") applyNoticeAvailability();
     });
     boxes.set(name, box);
     labels.set(name, label);
@@ -151,7 +104,6 @@ export const createConsoleSettingsSection = (options: {
       details.set(name, detail);
       field.append(label, help, detail.element);
     }
-    if (name === "renewalNotice") field.append(noticeField);
     section.append(field);
   }
 
@@ -178,8 +130,6 @@ export const createConsoleSettingsSection = (options: {
           entry.body(text),
         );
     }
-    noticeCaption.textContent = text.renewalNoticeSecondsLabel;
-    noticeHelp.textContent = text.renewalNoticeSecondsHelp;
   };
   const applyMarks = (): void => {
     const text = organizationCopy(locale).administered;
@@ -193,16 +143,9 @@ export const createConsoleSettingsSection = (options: {
           marks.consoleEnhancements.has(name) ? text : null,
         );
     }
-    markAdministered(
-      noticeLabel,
-      [noticeInput],
-      marks.settings.has("renewalNoticeSeconds") ? text : null,
-    );
-    applyNoticeAvailability();
   };
 
   applyLocale();
-  applyNoticeAvailability();
 
   return {
     element: section,
@@ -217,10 +160,6 @@ export const createConsoleSettingsSection = (options: {
         const box = boxes.get(name);
         if (box) box.checked = enhancements[name];
       }
-      applyNoticeAvailability();
-    },
-    setRenewalNoticeSeconds: (seconds) => {
-      noticeInput.value = String(seconds);
     },
     setAdministered: (next) => {
       marks = next;

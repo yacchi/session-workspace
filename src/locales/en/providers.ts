@@ -401,7 +401,6 @@ export const providersCopyEn = {
   consoleEnhancementNames: {
     headerTint: "Tint the header with the profile's color",
     quietSignOut: "Keep the tab you are viewing when you sign out",
-    renewalNotice: "Show a notice when a session is renewed in the background",
     japaneseMenuFit: "Fit the account menu in Japanese",
     tabGrouping: "Group Console tabs by account",
     sessionChooserNames: "Show profile names on AWS's session chooser",
@@ -414,8 +413,6 @@ export const providersCopyEn = {
       "If the profile you switch to has a color, the Console header uses it.",
     quietSignOut:
       "AWS opens its session chooser after every sign-out. When on, this happens in a background tab and the page you are on stays open.",
-    renewalNotice:
-      "Renewing a session changes nothing on the page. When on, the page shows a notice that the session was renewed.",
     japaneseMenuFit:
       "In Japanese, AWS's account menu is wider than its box, so the buttons at its edge can't be reached without scrolling. When on, the menu widens to fit.",
     tabGrouping:
@@ -428,7 +425,6 @@ export const providersCopyEn = {
       'Shows a "Resume this role" button on a page whose session has expired. When off, you can still resume from the popup.',
   },
   consoleEnhancementDetail: {
-    renewalNotice: "The notice is there so you remember that sessions expire.",
     tabGrouping: "Tabs in groups you created yourself are not moved.",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "Switch from an open session in the same account",

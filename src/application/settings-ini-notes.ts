@@ -33,7 +33,7 @@ interface PanelItems {
 
 const PANEL_ITEMS: { readonly [P in SettingsIniPanel]: PanelItems } = {
   appearance: {
-    settings: ["theme", "locale", "renewalNoticeSeconds"],
+    settings: ["theme", "locale"],
   },
   session: {
     settings: [

@@ -414,8 +414,6 @@ export const providersCopyFr: ProvidersCopy = {
   consoleEnhancementNames: {
     headerTint: "Colorer l'en-tête avec la couleur du profil",
     quietSignOut: "Garder l'onglet actuel lors de la déconnexion",
-    renewalNotice:
-      "Afficher un avis quand une session est renouvelée en arrière-plan",
     japaneseMenuFit: "Ajuster le menu de compte en japonais",
     tabGrouping: "Regrouper les onglets de la Console par compte",
     sessionChooserNames:
@@ -429,8 +427,6 @@ export const providersCopyFr: ProvidersCopy = {
       "Si le profil vers lequel vous basculez a une couleur, l'en-tête de la Console l'utilise.",
     quietSignOut:
       "AWS ouvre son sélecteur de sessions après chaque déconnexion. Si cette option est activée, cela se passe dans un onglet en arrière-plan et la page où vous êtes reste ouverte.",
-    renewalNotice:
-      "Le renouvellement d'une session ne change rien sur la page. Si cette option est activée, la page affiche un avis indiquant que la session a été renouvelée.",
     japaneseMenuFit:
       "En japonais, le menu de compte d'AWS est plus large que son cadre, si bien que les boutons sur son bord ne sont accessibles qu'en le faisant défiler. Si cette option est activée, le menu s'élargit pour tenir.",
     tabGrouping:
@@ -443,7 +439,6 @@ export const providersCopyFr: ProvidersCopy = {
       "Affiche un bouton « Reprendre ce rôle » sur une page dont la session a expiré. Si cette option est désactivée, vous pouvez toujours reprendre depuis le pop-up.",
   },
   consoleEnhancementDetail: {
-    renewalNotice: "Cet avis vous rappelle que les sessions expirent.",
     tabGrouping:
       "Les onglets dans les groupes que vous avez créés vous-même ne sont pas déplacés.",
   } as Record<string, string | undefined>,

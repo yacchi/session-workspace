@@ -593,7 +593,7 @@ describe("writeSettingsBack: refusals", () => {
   it("names [sws-settings] first when it does not read back", () => {
     const head = HEAD.replace(
       "theme = dark\n",
-      "theme = dark\nrenewal_notice_seconds = 8\n",
+      "theme = dark\nrenew_before_minutes = 8\n",
     );
     const refused = {
       ok: false,
@@ -601,18 +601,14 @@ describe("writeSettingsBack: refusals", () => {
       reason: "not-expressible",
     };
     expect(
-      writeSettingsBack(
-        head + TAGS,
-        CURRENT,
-        ui({ renewalNoticeSeconds: 999 }),
-      ),
+      writeSettingsBack(head + TAGS, CURRENT, ui({ renewBeforeMinutes: 999 })),
     ).toStrictEqual(refused);
     expect(
       writeSettingsBack(
         head + TAGS.replace("priority = 10\n", "priority = 10\nnote = x\n"),
         CURRENT,
         ui({
-          renewalNoticeSeconds: 999,
+          renewBeforeMinutes: 999,
           tagRules: [DEV, { ...PROD, listed: "search" }],
         }),
       ),

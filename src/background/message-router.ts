@@ -1464,10 +1464,6 @@ export class ChromeRenewalBrowser implements RenewalExecutionBrowser {
     private readonly issueAgain: (
       profileName: string,
     ) => Promise<{ ok: boolean; code?: string; expiresAt?: number | null }>,
-    private readonly settings?: () => Promise<{
-      enhancements: ConsoleEnhancements;
-      seconds: number;
-    }>,
     private readonly note?: (code: string) => void,
   ) {}
 
@@ -1489,31 +1485,6 @@ export class ChromeRenewalBrowser implements RenewalExecutionBrowser {
       code: (answered.code ??
         "CONSOLE_SWITCH_ENDPOINT_UNANSWERED") as PendingTransitionFailureCode,
     };
-  }
-
-  async announceRenewal(
-    identitySlotKey: IdentitySlotKey,
-    profileName: string,
-  ): Promise<void> {
-    const settings = await this.settings?.();
-    if (!settings || !settings.enhancements.renewalNotice) return;
-    let tabs: SupportedTab[];
-    try {
-      tabs = await querySupportedTabs();
-    } catch {
-      return;
-    }
-    for (const tab of tabs) {
-      if (consoleSessionKey(tab.url) !== identitySlotKey) continue;
-      await chrome.tabs
-        .sendMessage(tab.id, {
-          protocolVersion: 1,
-          requestId: crypto.randomUUID(),
-          type: "SHOW_CONSOLE_RENEWAL_NOTICE",
-          payload: { profileName, seconds: settings.seconds },
-        })
-        .catch(() => undefined);
-    }
   }
 
   async renewInPlace(input: {

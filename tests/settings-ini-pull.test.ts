@@ -292,7 +292,6 @@ describe("pullSettingsFromIni round trip", () => {
     lifecycleAutomationEnabled: false,
     locale: "ja",
     theme: "dark",
-    renewalNoticeSeconds: 30,
     sameAccountSwitching: false,
     sameAccountEntry: "replace",
     renewBeforeMinutes: 20,

@@ -60,7 +60,6 @@ describe("Changing one preference", () => {
       locale: "ja",
       theme: "dark",
       lifecycleAutomationEnabled: false,
-      renewalNoticeSeconds: 8,
     };
     const { store, written } = storeWith(current);
 

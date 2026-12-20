@@ -406,7 +406,6 @@ export const providersCopyKo: ProvidersCopy = {
   consoleEnhancementNames: {
     headerTint: "헤더를 프로필의 색상으로 표시",
     quietSignOut: "로그아웃할 때 현재 탭 유지",
-    renewalNotice: "백그라운드에서 세션이 갱신되면 알림 표시",
     japaneseMenuFit: "일본어 화면에서 계정 메뉴를 내용에 맞게 넓히기",
     tabGrouping: "계정별로 Console 탭 묶기",
     sessionChooserNames: "AWS 세션 선택 화면에 프로필 이름 표시",
@@ -418,8 +417,6 @@ export const providersCopyKo: ProvidersCopy = {
     headerTint: "프로필에 색상이 있으면 Console 헤더에 그 색상을 사용합니다.",
     quietSignOut:
       "AWS는 로그아웃할 때마다 세션 선택 화면을 엽니다. 켜면 이 화면이 백그라운드 탭에서 열리고 현재 페이지는 그대로 열려 있습니다.",
-    renewalNotice:
-      "세션을 갱신해도 페이지에는 아무 변화가 없습니다. 켜면 세션이 갱신되었다는 알림을 페이지에 표시합니다.",
     japaneseMenuFit:
       "일본어 화면에서는 AWS의 계정 메뉴가 상자보다 넓어서, 가장자리의 버튼은 스크롤하지 않으면 누를 수 없습니다. 켜면 메뉴가 내용에 맞게 넓어집니다.",
     tabGrouping:
@@ -432,8 +429,6 @@ export const providersCopyKo: ProvidersCopy = {
       "세션이 만료된 페이지에 ‘이 역할로 재개’ 버튼을 표시합니다. 꺼도 팝업에서 재개할 수 있습니다.",
   },
   consoleEnhancementDetail: {
-    renewalNotice:
-      "알림은 세션이 만료된다는 사실을 기억하도록 하기 위해 있습니다.",
     tabGrouping: "직접 만든 그룹의 탭은 옮기지 않습니다.",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "열린 세션 중 같은 계정의 세션에서 전환",

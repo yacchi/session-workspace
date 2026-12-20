@@ -4,8 +4,6 @@ export const configurationCopyJa: ConfigurationCopy = {
   renewBeforeMinutesLabel: "期限の何分前に更新するか",
   renewBeforeMinutesHelp:
     "セッションの期限は AWS が決めます。その何分前に更新するかを指定します。",
-  renewalNoticeSecondsLabel: "表示する秒数",
-  renewalNoticeSecondsHelp: "0 にすると、閉じるまで表示します。",
   effectiveIntro:
     "いま使われている Profile の一覧です。有効な Provider と設定ファイルをスクリプトにかけた結果で、ここにない Profile は使われません。",
   effectiveRefresh: "最新の状態に更新",

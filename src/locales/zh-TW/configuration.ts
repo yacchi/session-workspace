@@ -4,8 +4,6 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   renewBeforeMinutesLabel: "到期前幾分鐘自動續期",
   renewBeforeMinutesHelp:
     "工作階段何時到期由 AWS 決定。請選擇要在到期前幾分鐘續期。",
-  renewalNoticeSecondsLabel: "顯示秒數",
-  renewalNoticeSecondsHelp: "設為 0 則會一直顯示，直到您關閉為止。",
   effectiveIntro:
     "目前使用中的設定檔：所有已啟用的 Provider 與組態檔案經指令碼處理後的結果。未列在此處的設定檔不會被使用。",
   effectiveRefresh: "重新整理",

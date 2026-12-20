@@ -124,11 +124,16 @@ describe("parseOrganizationRecord", () => {
         settings: {
           ...document.settings,
           autoRefreshIntervalMinutes: { strength: "fixed", value: 60 },
+          renewalNoticeSeconds: { strength: "fixed", value: 8 },
         },
       },
       ledger: {
         ...ledger,
-        settings: { ...ledger.settings, autoRefreshIntervalMinutes: 0 },
+        settings: {
+          ...ledger.settings,
+          autoRefreshIntervalMinutes: 0,
+          renewalNoticeSeconds: 8,
+        },
       },
     };
     expect(parseOrganizationRecord(stored)).toEqual(record());

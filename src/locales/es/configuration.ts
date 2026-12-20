@@ -4,8 +4,6 @@ export const configurationCopyEs: ConfigurationCopy = {
   renewBeforeMinutesLabel: "Minutos antes de que caduque para renovar",
   renewBeforeMinutesHelp:
     "AWS decide cuándo caduca una sesión. Elige cuántos minutos antes se renueva.",
-  renewalNoticeSecondsLabel: "Segundos de visualización",
-  renewalNoticeSecondsHelp: "Con 0 se queda en pantalla hasta que lo cierres.",
   effectiveIntro:
     "Los perfiles que se usan ahora: cada Provider activado y el archivo de configuración, pasados por el script. Un perfil que no aparece aquí no se usa.",
   effectiveRefresh: "Actualizar",

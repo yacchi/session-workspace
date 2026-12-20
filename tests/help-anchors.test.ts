@@ -12,10 +12,7 @@ import { createSessionSettingsSection } from "../src/application/session-setting
 import { createTagsSettingsSection } from "../src/application/tags-settings-section";
 import { DEFAULT_CONSOLE_ENHANCEMENTS } from "../src/domain/console-enhancements";
 import type { Locale } from "../src/domain/locale";
-import {
-  DEFAULT_RENEW_BEFORE_MINUTES,
-  DEFAULT_UI_SETTINGS,
-} from "../src/domain/ui-settings";
+import { DEFAULT_RENEW_BEFORE_MINUTES } from "../src/domain/ui-settings";
 import {
   FakeElement,
   installFakeDocument,
@@ -92,9 +89,7 @@ const buildConsole = (): Built => {
   const section = createConsoleSettingsSection({
     locale: "en",
     consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
-    renewalNoticeSeconds: DEFAULT_UI_SETTINGS.renewalNoticeSeconds,
     onConsoleEnhancementsChange: noop,
-    onRenewalNoticeSecondsChange: noop,
   });
   return {
     root: asFake(section.element),

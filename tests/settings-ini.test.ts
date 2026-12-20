@@ -50,9 +50,9 @@ describe("tagRulesIni", () => {
 });
 
 describe("readSettingsIni settings section", () => {
-  it("reads valid items, booleans case-insensitively and defaults included, and ignores a retired key", () => {
+  it("reads valid items, booleans case-insensitively and defaults included, and ignores the retired keys", () => {
     const result = read(
-      "[sws-settings]\nlocale = ja\nlifecycle_automation_enabled = FALSE\nconsole_tab_grouping = True\ntheme = system\nauto_refresh_interval_minutes = 15\n",
+      "[sws-settings]\nlocale = ja\nlifecycle_automation_enabled = FALSE\nconsole_tab_grouping = True\ntheme = system\nauto_refresh_interval_minutes = 15\nrenewal_notice_seconds = 8\nconsole_renewal_notice = true\n",
     );
     expect(result).toStrictEqual({
       settings: {
@@ -165,7 +165,6 @@ describe("readSettingsIni settings section", () => {
     "provider_cache_max_age_minutes = 1441",
     "provider_cache_max_age_minutes = 30.5",
     "provider_cache_max_age_minutes = never",
-    "renewal_notice_seconds = 61",
     "lifecycle_automation_enabled = 0",
     "locale = PT-BR",
     "same_account_entry = Add",
@@ -309,11 +308,6 @@ describe("settings ini round trip", () => {
     ["locale", { locale: "pt-BR" }, { locale: "pt-BR" }],
     ["theme", { theme: "dark" }, { theme: "dark" }],
     [
-      "renewal notice",
-      { renewalNoticeSeconds: 0 },
-      { renewalNoticeSeconds: 0 },
-    ],
-    [
       "same account switching",
       { sameAccountSwitching: false },
       { sameAccountSwitching: false },
@@ -370,7 +364,6 @@ describe("settings ini round trip", () => {
       lifecycleAutomationEnabled: false,
       locale: "pt-BR",
       theme: "dark",
-      renewalNoticeSeconds: 0,
       sameAccountSwitching: false,
       sameAccountEntry: "replace",
       renewBeforeMinutes: 60,
@@ -383,7 +376,6 @@ describe("settings ini round trip", () => {
         lifecycleAutomationEnabled: false,
         locale: "pt-BR",
         theme: "dark",
-        renewalNoticeSeconds: 0,
         sameAccountSwitching: false,
         sameAccountEntry: "replace",
         renewBeforeMinutes: 60,
@@ -398,7 +390,6 @@ describe("settings ini round trip", () => {
           "lifecycleAutomationEnabled",
           "locale",
           "theme",
-          "renewalNoticeSeconds",
           "sameAccountSwitching",
           "sameAccountEntry",
           "renewBeforeMinutes",

@@ -206,7 +206,6 @@ describe("theme storage", () => {
     expect(parseUiSettings(legacy)).toEqual({
       ...legacy,
       theme: "system",
-      renewalNoticeSeconds: 8,
       profileOrder: "name",
       sameAccountSwitching: true,
       sameAccountEntry: "ask",
@@ -241,7 +240,6 @@ describe("theme storage", () => {
       lifecycleAutomationEnabled: true,
       locale: "ja",
       theme: "dark",
-      renewalNoticeSeconds: 8,
       profileOrder: "name",
       sameAccountSwitching: true,
       sameAccountEntry: "ask",

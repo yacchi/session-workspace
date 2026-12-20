@@ -102,10 +102,6 @@ export interface RenewalExecutionBrowser {
     payload: AutomaticRenewalPreparation,
   ): Promise<AutomaticRenewalPreparationResult | null>;
   closeTemporaryTab(tabId: number): Promise<void>;
-  announceRenewal?(
-    identitySlotKey: IdentitySlotKey,
-    profileName: string,
-  ): Promise<void>;
 }
 
 export type RenewalExecutionResult =
@@ -1033,10 +1029,6 @@ export class RenewalCoordinator {
     const state = await this.runtime.read();
     await this.cancelEntry(state, entry.alarmName);
     await this.reconcileAllMutation(renewedAt);
-    await this.browser!.announceRenewal?.(
-      entry.target.identitySlotKey,
-      entry.profileName,
-    ).catch(() => undefined);
     return { kind: "confirmed", profileName: entry.profileName };
   }
 

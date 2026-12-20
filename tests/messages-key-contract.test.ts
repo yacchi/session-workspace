@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  validateConsoleRenewalNoticeRequest,
   validateSwitchRoleContentDiagnosticRequest,
   validateConsoleObservationResult,
   validateSessionResponse,
@@ -232,14 +231,6 @@ describe("the request envelopes", () => {
   // Every declared field valid, plus one more. Only the key set sees it.
   it("refuses a page message that carries one field too many", () => {
     expect(
-      validateConsoleRenewalNoticeRequest({
-        protocolVersion: 1,
-        requestId: "r",
-        type: "SHOW_CONSOLE_RENEWAL_NOTICE",
-        payload: { profileName: "target", seconds: 30, message: "hello" },
-      }),
-    ).toBeNull();
-    expect(
       validateSwitchRoleContentDiagnosticRequest({
         protocolVersion: 1,
         requestId: "r",
@@ -304,7 +295,6 @@ describe("the request envelopes", () => {
         enhancements: {
           headerTint: true,
           quietSignOut: true,
-          renewalNotice: true,
           japaneseMenuFit: false,
           tabGrouping: false,
           sessionChooserNames: true,

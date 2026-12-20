@@ -4,8 +4,6 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   renewBeforeMinutesLabel: "到期前多少分钟续期",
   renewBeforeMinutesHelp:
     "会话何时到期由 AWS 决定。请选择在到期前多少分钟续期。",
-  renewalNoticeSecondsLabel: "显示的秒数",
-  renewalNoticeSecondsHelp: "设为 0 则一直显示，直到手动关闭。",
   effectiveIntro:
     "当前正在使用的配置文件：所有已启用的 Provider 和配置文件经脚本处理后的结果。此处未列出的配置文件不会被使用。",
   effectiveRefresh: "刷新",

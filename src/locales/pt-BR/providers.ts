@@ -408,8 +408,6 @@ export const providersCopyPtBR: ProvidersCopy = {
   consoleEnhancementNames: {
     headerTint: "Colorir o cabeçalho com a cor do perfil",
     quietSignOut: "Manter a guia atual ao sair",
-    renewalNotice:
-      "Mostrar um aviso quando uma sessão for renovada em segundo plano",
     japaneseMenuFit:
       "Ajustar o menu da conta em japonês (contorna um problema da AWS)",
     tabGrouping: "Agrupar as guias do Console por conta",
@@ -423,8 +421,6 @@ export const providersCopyPtBR: ProvidersCopy = {
       "Se o perfil para o qual você alterna tiver uma cor, o cabeçalho do Console usa essa cor.",
     quietSignOut:
       "A AWS abre o seletor de sessões dela após cada saída. Quando ativado, isso acontece em uma guia em segundo plano e a página em que você está continua aberta.",
-    renewalNotice:
-      "Renovar uma sessão não muda nada na página. Quando ativado, a página mostra um aviso de que a sessão foi renovada.",
     japaneseMenuFit:
       "Em japonês, o menu da conta da AWS fica mais largo que a própria caixa, e os botões da borda só podem ser alcançados rolando. Quando ativado, o menu se alarga para caber.",
     tabGrouping:
@@ -437,7 +433,6 @@ export const providersCopyPtBR: ProvidersCopy = {
       "Mostra o botão “Retomar esta função” em uma página cuja sessão expirou. Quando desativado, você ainda pode retomar pelo pop-up.",
   },
   consoleEnhancementDetail: {
-    renewalNotice: "O aviso existe para você lembrar que as sessões expiram.",
     tabGrouping: "As guias em grupos que você criou não são movidas.",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel:

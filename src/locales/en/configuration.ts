@@ -2,8 +2,6 @@ export const configurationCopyEn = {
   renewBeforeMinutesLabel: "Minutes before expiry to renew",
   renewBeforeMinutesHelp:
     "AWS sets when a session expires. Choose how many minutes before that to renew it.",
-  renewalNoticeSecondsLabel: "Seconds to show it",
-  renewalNoticeSecondsHelp: "0 keeps it on screen until you close it.",
   effectiveIntro:
     "The profiles in use now: every enabled provider and the config file, run through the script. A profile that is not listed here is not used.",
   effectiveRefresh: "Refresh",

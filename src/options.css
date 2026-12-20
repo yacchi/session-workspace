@@ -152,11 +152,6 @@ h1 {
 .options-help-row > .options-help {
   margin-inline-start: 0;
 }
-.options-subfield {
-  margin-left: 24px;
-  padding-left: 12px;
-  border-left: 2px solid var(--arw-border-subtle);
-}
 .options-field
   > label:where(
     :has(> select, > input:not([type="checkbox"], [type="radio"]), > div)

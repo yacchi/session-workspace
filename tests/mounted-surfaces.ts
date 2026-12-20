@@ -127,9 +127,7 @@ export const mountOptionsSurfaces = (
         createConsoleSettingsSection({
           locale,
           consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
-          renewalNoticeSeconds: 8,
           onConsoleEnhancementsChange: noop,
-          onRenewalNoticeSecondsChange: noop,
         }).element,
       ),
     },

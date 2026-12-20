@@ -294,7 +294,6 @@ describe("Which console switches a message-driven refresh distributes", () => {
     const chosen = {
       headerTint: false,
       quietSignOut: false,
-      renewalNotice: false,
       japaneseMenuFit: true,
       tabGrouping: true,
       sessionChooserNames: false,

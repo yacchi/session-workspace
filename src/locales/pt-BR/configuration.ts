@@ -4,8 +4,6 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   renewBeforeMinutesLabel: "Minutos antes da expiração para renovar",
   renewBeforeMinutesHelp:
     "A AWS define quando uma sessão expira. Escolha quantos minutos antes disso ela é renovada.",
-  renewalNoticeSecondsLabel: "Segundos de exibição",
-  renewalNoticeSecondsHelp: "0 mantém o aviso na tela até você fechá-lo.",
   effectiveIntro:
     "Os perfis em uso agora: cada provider ativado e o arquivo de configuração, passados pelo script. Um perfil que não aparece aqui não é usado.",
   effectiveRefresh: "Atualizar",

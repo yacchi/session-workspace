@@ -1,7 +1,6 @@
 export const CONSOLE_ENHANCEMENTS = [
   "headerTint",
   "quietSignOut",
-  "renewalNotice",
   "japaneseMenuFit",
   "tabGrouping",
   "sessionChooserNames",
@@ -15,7 +14,6 @@ export type ConsoleEnhancements = Readonly<Record<ConsoleEnhancement, boolean>>;
 export const DEFAULT_CONSOLE_ENHANCEMENTS: ConsoleEnhancements = {
   headerTint: true,
   quietSignOut: true,
-  renewalNotice: true,
   sessionChooserNames: true,
   japaneseMenuFit: true,
   tabGrouping: true,
@@ -34,7 +32,10 @@ export const validateConsoleEnhancements = (
     (name) => typeof (value as Record<string, unknown>)[name] === "boolean",
   );
 
-export const RETIRED_CONSOLE_ENHANCEMENTS = ["sessionLabels"] as const;
+export const RETIRED_CONSOLE_ENHANCEMENTS = [
+  "sessionLabels",
+  "renewalNotice",
+] as const;
 
 export const parseConsoleEnhancements = (
   value: unknown,

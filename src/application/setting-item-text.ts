@@ -15,7 +15,6 @@ const SETTING_LABELS: {
   lifecycleAutomationEnabled: (copy) => copy.lifecycleAutomationLabel,
   locale: (copy) => copy.localeLabel,
   theme: (copy) => copy.themeLabel,
-  renewalNoticeSeconds: (copy) => copy.renewalNoticeSecondsLabel,
   sameAccountSwitching: (copy) => copy.sameAccountSwitchingLabel,
   sameAccountEntry: (copy) => copy.sameAccountEntryLegend,
   renewBeforeMinutes: (copy) => copy.renewBeforeMinutesLabel,
@@ -41,7 +40,6 @@ const SETTING_VALUES: {
   locale: (_locale, copy, value) =>
     value === "system" ? copy.localeSystem : LOCALE_NAMES[value],
   theme: (_locale, copy, value) => copy.themeNames[value],
-  renewalNoticeSeconds: (_locale, _copy, value) => String(value),
   sameAccountSwitching: (locale, _copy, value) => onOffText(locale, value),
   sameAccountEntry: (_locale, copy, value) => copy.sameAccountEntryNames[value],
   renewBeforeMinutes: (_locale, _copy, value) => String(value),

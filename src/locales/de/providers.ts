@@ -415,8 +415,6 @@ export const providersCopyDe: ProvidersCopy = {
   consoleEnhancementNames: {
     headerTint: "Kopfzeile in der Farbe des Profils einfärben",
     quietSignOut: "Beim Abmelden im aktuellen Tab bleiben",
-    renewalNotice:
-      "Hinweis anzeigen, wenn eine Sitzung im Hintergrund erneuert wird",
     japaneseMenuFit: "Kontomenü bei japanischer Anzeige passend verbreitern",
     tabGrouping: "Console-Tabs nach Konto gruppieren",
     sessionChooserNames: "Profilnamen in der Sitzungsauswahl von AWS anzeigen",
@@ -430,8 +428,6 @@ export const providersCopyDe: ProvidersCopy = {
       "Hat das Profil eine Farbe, verwendet die Kopfzeile der Console sie.",
     quietSignOut:
       "AWS öffnet nach jeder Abmeldung seine Sitzungsauswahl. Ist dies an, geschieht das in einem Hintergrund-Tab, und die aktuelle Seite bleibt geöffnet.",
-    renewalNotice:
-      "Das Erneuern einer Sitzung ändert nichts auf der Seite. Ist dies an, zeigt die Seite einen Hinweis, dass die Sitzung erneuert wurde.",
     japaneseMenuFit:
       "Auf Japanisch ist das Kontomenü von AWS breiter als sein Rahmen, sodass die Schaltflächen am Rand nur durch Scrollen erreichbar sind. Ist dies an, wird das Menü passend verbreitert.",
     tabGrouping:
@@ -444,8 +440,6 @@ export const providersCopyDe: ProvidersCopy = {
       "Zeigt auf einer Seite mit abgelaufener Sitzung die Schaltfläche „Diese Rolle fortsetzen“. Ist dies aus, können Sie die Sitzung weiterhin über das Popup fortsetzen.",
   },
   consoleEnhancementDetail: {
-    renewalNotice:
-      "Der Hinweis soll Sie daran erinnern, dass Sitzungen ablaufen.",
     tabGrouping:
       "Tabs in Gruppen, die Sie selbst angelegt haben, werden nicht verschoben.",
   } as Record<string, string | undefined>,

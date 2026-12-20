@@ -408,8 +408,6 @@ export const providersCopyEs: ProvidersCopy = {
   consoleEnhancementNames: {
     headerTint: "Teñir la cabecera con el color del perfil",
     quietSignOut: "Conservar la pestaña actual al cerrar sesión",
-    renewalNotice:
-      "Mostrar un aviso cuando una sesión se renueve en segundo plano",
     japaneseMenuFit:
       "Ajustar el menú de cuenta en japonés (soluciona un fallo de AWS)",
     tabGrouping: "Agrupar las pestañas de la Consola por cuenta",
@@ -423,8 +421,6 @@ export const providersCopyEs: ProvidersCopy = {
     headerTint: "Si el perfil tiene color, la cabecera de la Consola lo usa.",
     quietSignOut:
       "AWS abre su selector de sesiones después de cada cierre de sesión. Si está activado, esto ocurre en una pestaña en segundo plano y la página en la que estás sigue abierta.",
-    renewalNotice:
-      "La renovación de una sesión no cambia nada en la página. Si está activado, la página muestra un aviso de que la sesión se ha renovado.",
     japaneseMenuFit:
       "En japonés, el menú de cuenta de AWS es más ancho que su recuadro, así que los botones del borde no se pueden alcanzar sin desplazarse. Si está activado, el menú se ensancha para que quepa.",
     tabGrouping:
@@ -437,7 +433,6 @@ export const providersCopyEs: ProvidersCopy = {
       "Muestra el botón «Reanudar este rol» en una página cuya sesión ha caducado. Si está desactivado, puedes reanudar igualmente desde la ventana emergente.",
   },
   consoleEnhancementDetail: {
-    renewalNotice: "El aviso está para que recuerdes que las sesiones caducan.",
     tabGrouping: "Las pestañas de los grupos que creaste tú no se mueven.",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel:

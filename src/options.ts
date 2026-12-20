@@ -367,12 +367,8 @@ shell.panelOf("session").append(sessionDetails);
 const consoleSettings = createConsoleSettingsSection({
   locale,
   consoleEnhancements: DEFAULT_UI_SETTINGS.consoleEnhancements,
-  renewalNoticeSeconds: DEFAULT_UI_SETTINGS.renewalNoticeSeconds,
   onConsoleEnhancementsChange: (value) => {
     void persistUiSettings({ consoleEnhancements: value });
-  },
-  onRenewalNoticeSecondsChange: (seconds) => {
-    void persistUiSettings({ renewalNoticeSeconds: seconds });
   },
 });
 const hostAccess = createHostAccessSection({
@@ -1862,7 +1858,6 @@ const reflectUiSettings = (settings: UiSettings): void => {
   session.setSameAccountEntry(settings.sameAccountEntry);
   session.setRenewBeforeMinutes(settings.renewBeforeMinutes);
   consoleSettings.setConsoleEnhancements(settings.consoleEnhancements);
-  consoleSettings.setRenewalNoticeSeconds(settings.renewalNoticeSeconds);
   effective.setColumns(settings.effectiveColumns);
   tags.setRules(settings.tagRules);
   tags.setPreferTagColor(settings.preferTagColor);

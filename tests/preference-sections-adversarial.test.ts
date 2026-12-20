@@ -117,9 +117,7 @@ const mountPreferences = () => {
       createConsoleSettingsSection({
         locale: "en",
         consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
-        renewalNoticeSeconds: DEFAULT_UI_SETTINGS.renewalNoticeSeconds,
         onConsoleEnhancementsChange: noop,
-        onRenewalNoticeSecondsChange: noop,
       }).element,
     ),
   );
@@ -192,7 +190,6 @@ describe("the preference sections, after the split (adversarial)", () => {
         seen.set(id, section);
       }
 
-    expect(seen.get("options-renewal-notice-seconds")).toBe("appearance");
     expect(seen.get("options-same-account-entry-ask")).toBe("session");
     expect(seen.get("options-theme")).toBe("appearance");
   });
@@ -310,7 +307,6 @@ describe("the preference sections, after the split (adversarial)", () => {
         "sameAccountSwitching",
         "sameAccountEntry",
         "consoleEnhancements",
-        "renewalNoticeSeconds",
         "tagRules",
         "preferTagColor",
         "detectOpenPortals",
@@ -348,7 +344,6 @@ describe("the preference sections, after the split (adversarial)", () => {
       // A group of switches over one question, so its "control" is the first of
       // them.
       consoleEnhancements: "options-console-headerTint",
-      renewalNoticeSeconds: "options-renewal-notice-seconds",
       tagRules: "options-tag-rules",
       preferTagColor: "options-tag-prefer-color",
       detectOpenPortals: "options-detect-open-portals",

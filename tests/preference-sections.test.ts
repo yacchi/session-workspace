@@ -392,7 +392,6 @@ describe("the Appearance section", () => {
         locale: "ja",
         renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
         lifecycleAutomationEnabled: false,
-        renewalNoticeSeconds: 8,
       }),
     ).toBe(true);
     // Merging rather than replacing is exercised in
@@ -556,22 +555,16 @@ const consoleOf = (
   overrides: Partial<{
     locale: "en" | "ja";
     consoleEnhancements: ConsoleEnhancements;
-    renewalNoticeSeconds: number;
   }> = {},
 ) => {
   const recorded = {
     enhancements: [] as ConsoleEnhancements[],
-    seconds: [] as number[],
   };
   const section = createConsoleSettingsSection({
     locale: overrides.locale ?? "en",
     consoleEnhancements:
       overrides.consoleEnhancements ?? DEFAULT_CONSOLE_ENHANCEMENTS,
-    renewalNoticeSeconds:
-      overrides.renewalNoticeSeconds ??
-      DEFAULT_UI_SETTINGS.renewalNoticeSeconds,
     onConsoleEnhancementsChange: (value) => recorded.enhancements.push(value),
-    onRenewalNoticeSecondsChange: (seconds) => recorded.seconds.push(seconds),
   });
   return { section, element: asFake(section.element), recorded };
 };
@@ -620,89 +613,8 @@ describe("the AWS Console section", () => {
     );
   });
 
-  it("nests the notice duration under the switch that produces the notice", () => {
-    const { section, element, recorded } = consoleOf();
-
-    // Directly after the switch, and before the next one — it is the second
-    // half of that decision, not a setting of its own at the end of the page.
-    precedes(
-      element,
-      "options-console-renewalNotice",
-      "options-renewal-notice-seconds",
-    );
-    precedes(
-      element,
-      "options-renewal-notice-seconds",
-      "options-console-japaneseMenuFit",
-    );
-
-    const seconds = byId(element, "options-renewal-notice-seconds");
-    expect(seconds.type).toBe("number");
-    expect(seconds.value).toBe(
-      String(DEFAULT_UI_SETTINGS.renewalNoticeSeconds),
-    );
-    expect(seconds.disabled).toBe(false);
-
-    seconds.value = "3";
-    seconds.dispatch("change");
-    expect(recorded.seconds).toEqual([3]);
-
-    // A duration that is not one is read as the default rather than stored.
-    seconds.value = "-1";
-    seconds.dispatch("change");
-    expect(seconds.value).toBe(
-      String(DEFAULT_UI_SETTINGS.renewalNoticeSeconds),
-    );
-
-    section.setRenewalNoticeSeconds(12);
-    expect(seconds.value).toBe("12");
-
-    // Its help no longer explains how to turn the notice off: the switch that
-    // does is the one it is nested under.
-    for (const locale of ["en", "ja"] as const)
-      expect(providerCopy(locale).renewalNoticeSecondsHelp).not.toContain(
-        providerCopy(locale).consoleEnhancementNames.renewalNotice,
-      );
-  });
-
-  it("makes the duration inoperable while the notice is off", () => {
-    const { section, element } = consoleOf({
-      consoleEnhancements: {
-        ...DEFAULT_CONSOLE_ENHANCEMENTS,
-        renewalNotice: false,
-      },
-    });
-
-    const seconds = byId(element, "options-renewal-notice-seconds");
-    expect(seconds.disabled).toBe(true);
-
-    const notice = byId(element, "options-console-renewalNotice");
-    notice.checked = true;
-    notice.dispatch("change");
-    expect(seconds.disabled).toBe(false);
-
-    // A record adopted from storage moves it too, not only a click.
-    section.setConsoleEnhancements({
-      ...DEFAULT_CONSOLE_ENHANCEMENTS,
-      renewalNotice: false,
-    });
-    expect(seconds.disabled).toBe(true);
-  });
-
   it("folds the reasoning away from the switch that has a page of it", () => {
     const { element } = consoleOf();
-
-    for (const name of ["renewalNotice"] as const) {
-      const detail = detailOf(element, `options-console-${name}-help`);
-      expect(detail.hidden).toBe(false);
-      expect(textOf(detail)).toContain(
-        providerCopy("en").consoleEnhancementDetail[name],
-      );
-      // What the switch DOES stays visible.
-      expect(byId(element, `options-console-${name}-help`).textContent).toBe(
-        providerCopy("en").consoleEnhancementHelp[name],
-      );
-    }
 
     for (const name of [
       "headerTint",

@@ -4,7 +4,6 @@ import {
   isDiagnosticErrorCategory,
   type DiagnosticErrorCategory,
 } from "../domain/diagnostic-error-category";
-import { MAX_RENEWAL_NOTICE_SECONDS } from "../domain/ui-settings";
 import {
   validateConsoleEnhancements,
   type ConsoleEnhancements,
@@ -253,12 +252,6 @@ export interface SessionChooserOpenPopupResponse {
   protocolVersion: 1;
   requestId: string;
   ok: boolean;
-}
-export interface ConsoleRenewalNoticeRequest {
-  protocolVersion: 1;
-  requestId: string;
-  type: "SHOW_CONSOLE_RENEWAL_NOTICE";
-  payload: { profileName: string; seconds: number };
 }
 export interface SwitchRoleContentDiagnosticRequest {
   protocolVersion: 1;
@@ -537,9 +530,6 @@ const SWITCH_ROLE_PREPARATION_KEYS = keysOf<SwitchRolePreparationPayload>({
   color: "required",
   locale: "required",
 });
-const RENEWAL_NOTICE_PAYLOAD_KEYS = keysOf<
-  ConsoleRenewalNoticeRequest["payload"]
->({ profileName: "required", seconds: "required" });
 const RESUME_PROMPT_PAYLOAD_KEYS = keysOf<
   ConsoleResumePromptRequest["payload"]
 >({ profileName: "required", locale: "required" });
@@ -1077,19 +1067,6 @@ export const validateSessionChooserOpenPopupRequest = (
   value.type === "SESSION_CHOOSER_OPEN_POPUP" &&
   hasExactKeys(value.payload, NO_PAYLOAD_KEYS)
     ? (value as unknown as SessionChooserOpenPopupRequest)
-    : null;
-
-export const validateConsoleRenewalNoticeRequest = (
-  value: unknown,
-): ConsoleRenewalNoticeRequest | null =>
-  validRequestEnvelope(value) &&
-  value.type === "SHOW_CONSOLE_RENEWAL_NOTICE" &&
-  hasExactKeys(value.payload, RENEWAL_NOTICE_PAYLOAD_KEYS) &&
-  validProfileName(value.payload.profileName) &&
-  Number.isSafeInteger(value.payload.seconds) &&
-  (value.payload.seconds as number) >= 0 &&
-  (value.payload.seconds as number) <= MAX_RENEWAL_NOTICE_SECONDS
-    ? (value as unknown as ConsoleRenewalNoticeRequest)
     : null;
 
 export const validateSwitchRoleContentDiagnosticRequest = (

@@ -529,13 +529,6 @@ const renewalBrowser = new ChromeRenewalBrowser(
       ? { ok: true, expiresAt: result.expiresAt }
       : { ok: false, code: result.code };
   },
-  async () => {
-    const settings = (await uiSettings.read()).settings;
-    return {
-      enhancements: settings.consoleEnhancements,
-      seconds: settings.renewalNoticeSeconds,
-    };
-  },
 );
 const renewal = new RenewalCoordinator(
   configuration,

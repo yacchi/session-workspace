@@ -394,7 +394,6 @@ export const providersCopyZhTW: ProvidersCopy = {
   consoleEnhancementNames: {
     headerTint: "以設定檔的顏色為標頭上色",
     quietSignOut: "登出時保留目前的分頁",
-    renewalNotice: "工作階段在背景續期時顯示通知",
     japaneseMenuFit: "在日文介面中調整帳戶選單的寬度",
     tabGrouping: "依帳戶將主控台分頁分組",
     sessionChooserNames: "在 AWS 的工作階段選擇器上顯示設定檔名稱",
@@ -405,8 +404,6 @@ export const providersCopyZhTW: ProvidersCopy = {
     headerTint: "若設定檔有顏色，主控台標頭會使用該顏色。",
     quietSignOut:
       "AWS 每次登出後都會開啟其工作階段選擇器。開啟此項後，這會在背景分頁中進行，目前的頁面保持開啟。",
-    renewalNotice:
-      "續期工作階段不會改變頁面上的任何內容。開啟後，頁面會顯示工作階段已續期的通知。",
     japaneseMenuFit:
       "日文介面中，AWS 的帳戶選單比其外框寬，邊緣的按鈕需捲動才能點選。開啟後，選單會加寬以符合內容。",
     tabGrouping:
@@ -419,7 +416,6 @@ export const providersCopyZhTW: ProvidersCopy = {
       "在工作階段已過期的頁面上顯示「恢復此角色」按鈕。關閉時，仍可從彈出式視窗恢復。",
   },
   consoleEnhancementDetail: {
-    renewalNotice: "顯示通知是為了讓您記得工作階段會過期。",
     tabGrouping: "您自己建立的分頁群組中的分頁不會被移動。",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "從同一帳戶中已開啟的工作階段切換",

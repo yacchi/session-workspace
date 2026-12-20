@@ -2,7 +2,6 @@ import type { SessionDisplayLabel } from "../../application/session-label-servic
 import type { Locale } from "../../domain/locale";
 import { consoleSessionKey, type IdentitySlotKey } from "../../domain/session";
 import {
-  validateConsoleRenewalNoticeRequest,
   validateConsoleReloadingRequest,
   validateConsoleResumedRequest,
   validateConsoleResumePromptRequest,
@@ -11,7 +10,6 @@ import {
   validateContentRequest,
   validateWorkerSender,
 } from "../../shared/messages";
-import { showRenewalNotice } from "./renewal-notice";
 import { guard, guardAsync } from "../report-failure";
 import {
   showResumeAwaitingSignIn,
@@ -336,22 +334,6 @@ export function startConsoleContent(
         sendResponse({
           protocolVersion: 1,
           requestId: resumed.requestId,
-          ok: true,
-        });
-        return false;
-      }
-      const notice = validateConsoleRenewalNoticeRequest(message);
-      if (notice && validateWorkerSender(sender)) {
-        if (enhancements.renewalNotice) ensureTheme();
-        showRenewalNotice(
-          document,
-          notice.payload.profileName,
-          notice.payload.seconds,
-          enhancements.renewalNotice,
-        );
-        sendResponse({
-          protocolVersion: 1,
-          requestId: notice.requestId,
           ok: true,
         });
         return false;

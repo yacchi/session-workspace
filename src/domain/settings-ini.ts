@@ -28,7 +28,6 @@ export const SETTINGS_INI_KEYS: {
   lifecycleAutomationEnabled: "lifecycle_automation_enabled",
   locale: "locale",
   theme: "theme",
-  renewalNoticeSeconds: "renewal_notice_seconds",
   sameAccountSwitching: "same_account_switching",
   sameAccountEntry: "same_account_entry",
   renewBeforeMinutes: "renew_before_minutes",
@@ -41,7 +40,6 @@ export const CONSOLE_ENHANCEMENT_INI_KEYS: {
 } = {
   headerTint: "console_header_tint",
   quietSignOut: "console_quiet_sign_out",
-  renewalNotice: "console_renewal_notice",
   japaneseMenuFit: "console_japanese_menu_fit",
   tabGrouping: "console_tab_grouping",
   sessionChooserNames: "console_session_chooser_names",
@@ -50,6 +48,8 @@ export const CONSOLE_ENHANCEMENT_INI_KEYS: {
 };
 const RETIRED_SETTINGS_INI_KEYS: readonly string[] = [
   "auto_refresh_interval_minutes",
+  "renewal_notice_seconds",
+  "console_renewal_notice",
 ];
 export const TAG_RULE_INI_KEYS = {
   listed: "listed",

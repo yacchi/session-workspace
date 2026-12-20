@@ -396,7 +396,6 @@ export const providersCopyZhCN: ProvidersCopy = {
   consoleEnhancementNames: {
     headerTint: "用配置文件的颜色为标题栏着色",
     quietSignOut: "退出登录时保留当前标签页",
-    renewalNotice: "会话在后台续期时显示提示",
     japaneseMenuFit: "日语显示时调整账号菜单宽度",
     tabGrouping: "按账号为 Console 标签页分组",
     sessionChooserNames: "在 AWS 的会话选择页面上显示配置文件名称",
@@ -408,8 +407,6 @@ export const providersCopyZhCN: ProvidersCopy = {
       "如果切换到的配置文件设置了颜色，Console 的标题栏会使用该颜色。",
     quietSignOut:
       "AWS 每次退出登录后都会打开会话选择页面。开启后，这会在后台标签页中进行，当前页面保持打开。",
-    renewalNotice:
-      "续期不会改变页面上的任何内容。开启后，页面会显示会话已续期的提示。",
     japaneseMenuFit:
       "日语显示时，AWS 的账号菜单比其边框更宽，边缘的按钮需要滚动才能点到。开启后，菜单会加宽以完整显示。",
     tabGrouping:
@@ -422,7 +419,6 @@ export const providersCopyZhCN: ProvidersCopy = {
       "在会话已过期的页面上显示“恢复此角色”按钮。关闭后，仍可从弹出窗口恢复。",
   },
   consoleEnhancementDetail: {
-    renewalNotice: "提示的作用是让您记住会话会过期。",
     tabGrouping: "您自己创建的分组中的标签页不会被移动。",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "同一账号内时，从已打开的会话直接切换",

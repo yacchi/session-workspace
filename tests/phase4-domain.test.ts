@@ -512,7 +512,6 @@ describe("Phase 4 repositories", () => {
         // for a language this extension has no words for.
         locale: "system",
         theme: "system",
-        renewalNoticeSeconds: 8,
         profileOrder: "name",
         sameAccountSwitching: true,
         sameAccountEntry: "ask",
@@ -557,7 +556,6 @@ describe("Phase 4 repositories", () => {
         // A damaged record still says what the surfaces are painted in, and a
         // broken record is no reason to repaint them.
         theme: "dark",
-        renewalNoticeSeconds: 8,
         profileOrder: "name",
         sameAccountSwitching: true,
         sameAccountEntry: "ask",
@@ -614,6 +612,11 @@ describe("Phase 4 repositories", () => {
         ...DEFAULT_UI_SETTINGS,
         locale: "ja",
         autoRefreshIntervalMinutes: value,
+        renewalNoticeSeconds: 8,
+        consoleEnhancements: {
+          ...DEFAULT_UI_SETTINGS.consoleEnhancements,
+          renewalNotice: false,
+        },
       };
       expect(parseUiSettings(stored)).toEqual({
         ...DEFAULT_UI_SETTINGS,
@@ -626,6 +629,10 @@ describe("Phase 4 repositories", () => {
       const read = await repository.read();
       expect(read.malformed).toBe(false);
       expect(read.settings).not.toHaveProperty("autoRefreshIntervalMinutes");
+      expect(read.settings).not.toHaveProperty("renewalNoticeSeconds");
+      expect(read.settings.consoleEnhancements).not.toHaveProperty(
+        "renewalNotice",
+      );
     },
   );
 

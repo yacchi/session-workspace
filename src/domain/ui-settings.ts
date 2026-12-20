@@ -27,15 +27,11 @@ import {
 } from "./theme";
 import { closestLocale, isLocale, type Locale } from "./locale";
 
-export const DEFAULT_RENEWAL_NOTICE_SECONDS = 8;
-export const MAX_RENEWAL_NOTICE_SECONDS = 60;
-
 export interface UiSettings {
   schemaVersion: 1;
   lifecycleAutomationEnabled: boolean;
   locale: Locale | "system";
   theme: ThemePreference;
-  renewalNoticeSeconds: number;
   profileOrder: ProfileOrder;
   sameAccountSwitching: boolean;
   sameAccountEntry: SameAccountEntry;
@@ -113,7 +109,6 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   lifecycleAutomationEnabled: true,
   locale: "system",
   theme: DEFAULT_THEME_PREFERENCE,
-  renewalNoticeSeconds: DEFAULT_RENEWAL_NOTICE_SECONDS,
   profileOrder: DEFAULT_PROFILE_ORDER,
   sameAccountSwitching: true,
   sameAccountEntry: DEFAULT_SAME_ACCOUNT_ENTRY,
@@ -131,7 +126,6 @@ const UI_SETTINGS_KEYS = keysOf<UiSettings>({
   lifecycleAutomationEnabled: "required",
   locale: "required",
   theme: "required",
-  renewalNoticeSeconds: "required",
   profileOrder: "required",
   sameAccountSwitching: "required",
   sameAccountEntry: "required",
@@ -168,9 +162,6 @@ export const validateUiSettings = (value: unknown): value is UiSettings =>
   isSameAccountEntry((value as UiSettings).sameAccountEntry) &&
   validateEffectiveColumns((value as UiSettings).effectiveColumns) &&
   validateConsoleEnhancements((value as UiSettings).consoleEnhancements) &&
-  Number.isSafeInteger((value as UiSettings).renewalNoticeSeconds) &&
-  (value as UiSettings).renewalNoticeSeconds >= 0 &&
-  (value as UiSettings).renewalNoticeSeconds <= MAX_RENEWAL_NOTICE_SECONDS &&
   isRenewBeforeMinutes((value as UiSettings).renewBeforeMinutes) &&
   validateTagRules((value as UiSettings).tagRules) &&
   typeof (value as UiSettings).preferTagColor === "boolean" &&
@@ -179,7 +170,6 @@ export const validateUiSettings = (value: unknown): value is UiSettings =>
 
 const LATER_ADDITIONS: Readonly<Record<string, unknown>> = {
   theme: DEFAULT_THEME_PREFERENCE,
-  renewalNoticeSeconds: DEFAULT_RENEWAL_NOTICE_SECONDS,
   profileOrder: DEFAULT_PROFILE_ORDER,
   sameAccountSwitching: true,
   sameAccountEntry: DEFAULT_SAME_ACCOUNT_ENTRY,
@@ -197,6 +187,7 @@ const RETIRED_KEYS = [
   "identityCenterReauthorizeHours",
   "sessionEntry",
   "autoRefreshIntervalMinutes",
+  "renewalNoticeSeconds",
 ] as const;
 
 export const parseUiSettings = (value: unknown): UiSettings | null => {

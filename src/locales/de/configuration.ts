@@ -4,9 +4,6 @@ export const configurationCopyDe: ConfigurationCopy = {
   renewBeforeMinutesLabel: "Minuten vor Ablauf für die Erneuerung",
   renewBeforeMinutesHelp:
     "AWS legt fest, wann eine Sitzung abläuft. Wählen Sie, wie viele Minuten vorher sie erneuert wird.",
-  renewalNoticeSecondsLabel: "Anzeigedauer in Sekunden",
-  renewalNoticeSecondsHelp:
-    "Bei 0 bleibt der Hinweis sichtbar, bis Sie ihn schließen.",
   effectiveIntro:
     "Die Profile, die jetzt verwendet werden: jeder aktivierte Provider und die Konfigurationsdatei, durch das Skript verarbeitet. Ein Profil, das hier nicht aufgeführt ist, wird nicht verwendet.",
   effectiveRefresh: "Aktualisieren",

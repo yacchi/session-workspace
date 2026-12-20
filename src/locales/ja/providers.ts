@@ -406,7 +406,6 @@ export const providersCopyJa: ProvidersCopy = {
   consoleEnhancementNames: {
     headerTint: "ヘッダーに Profile の色を付ける",
     quietSignOut: "サインアウトしても、見ているタブをそのままにする",
-    renewalNotice: "セッションを自動で更新したら知らせる",
     japaneseMenuFit: "日本語表示でアカウントメニューが見切れないようにする",
     tabGrouping: "AWS Console のタブをアカウントごとにまとめる",
     sessionChooserNames: "AWS のセッション選択ページに Profile 名を表示する",
@@ -419,8 +418,6 @@ export const providersCopyJa: ProvidersCopy = {
       "切り替え先の Profile に色があれば、AWS Console のヘッダーをその色にします。",
     quietSignOut:
       "AWS はサインアウトするとセッション選択ページに移動します。オンにすると、この移動をバックグラウンドのタブで行い、見ていたページはそのまま残ります。",
-    renewalNotice:
-      "セッションを自動で更新しても、画面は何も変わりません。オンにすると、更新したことをページ上で知らせます。",
     japaneseMenuFit:
       "日本語表示では AWS のアカウントメニューが幅に収まらず、端のボタンはスクロールしないと押せません。オンにすると、メニューを内容の幅まで広げます。",
     tabGrouping:
@@ -433,8 +430,6 @@ export const providersCopyJa: ProvidersCopy = {
       "セッションが期限切れになったページに「このロールで再開」ボタンを表示します。オフにしても、ポップアップから再開できます。",
   },
   consoleEnhancementDetail: {
-    renewalNotice:
-      "更新を知らせるのは、セッションに期限があることを忘れないようにするためです。",
     tabGrouping: "自分で作ったタブグループのタブは動かしません。",
   } as Record<string, string | undefined>,
   sameAccountSwitchingLabel:

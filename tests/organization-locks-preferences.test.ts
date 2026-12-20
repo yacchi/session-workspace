@@ -159,10 +159,7 @@ describe("the Appearance section under organization marks", () => {
     const { section, root } = appearanceOf();
     section.setAdministered({
       ...NO_ORGANIZATION_MARKS,
-      settings: new Set<OrganizationSettingKey>([
-        "renewalNoticeSeconds",
-        "detectOpenPortals",
-      ]),
+      settings: new Set<OrganizationSettingKey>(["detectOpenPortals"]),
       consoleEnhancements: new Set([CONSOLE_ENHANCEMENTS[0]]),
       tagRules: new Map([["production", "fixed"]]),
       providers: new Map([["s3-org-example", "fixed"]]),
@@ -239,7 +236,6 @@ describe("the Session section under organization marks", () => {
       settings: new Set<OrganizationSettingKey>([
         "theme",
         "locale",
-        "renewalNoticeSeconds",
         "detectOpenPortals",
       ]),
       tagRules: new Map([["production", "fixed"]]),

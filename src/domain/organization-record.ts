@@ -202,7 +202,10 @@ export const validateOrganizationRecord = (
   validateLedger(value.ledger) &&
   validateSkipped(value.skipped);
 
-const RETIRED_SETTING_KEYS: readonly string[] = ["autoRefreshIntervalMinutes"];
+const RETIRED_SETTING_KEYS: readonly string[] = [
+  "autoRefreshIntervalMinutes",
+  "renewalNoticeSeconds",
+];
 
 const withoutRetiredSettings = (value: unknown): unknown =>
   plain(value) && RETIRED_SETTING_KEYS.some((key) => Object.hasOwn(value, key))
