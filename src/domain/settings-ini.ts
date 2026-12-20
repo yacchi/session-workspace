@@ -105,7 +105,12 @@ const parseBoolean = (raw: string): boolean | undefined => {
 };
 
 const parseSettingValue = (raw: string, template: unknown): unknown => {
-  if (Array.isArray(template)) return raw.split(",").map((part) => part.trim());
+  if (Array.isArray(template))
+    return raw
+      .trim()
+      .replace(/,\s*$/, "")
+      .split(",")
+      .map((part) => part.trim());
   if (typeof template === "boolean") return parseBoolean(raw);
   if (typeof template === "number")
     return parseInteger(raw) ?? raw.toLowerCase();

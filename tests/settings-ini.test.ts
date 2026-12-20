@@ -174,6 +174,8 @@ describe("readSettingsIni settings section", () => {
     "effective_columns = profile,owner",
     "effective_columns = profile,profile",
     "effective_columns = ,",
+    "effective_columns = profile,,uses",
+    "effective_columns = uses,",
     "schema_version = 1",
     "console_tint = true",
     "console_tab_grouping = yes",
@@ -183,6 +185,14 @@ describe("readSettingsIni settings section", () => {
     expect(read("[sws-settings]\n" + line + "\n").problems).toStrictEqual([
       { section: "sws-settings", key },
     ]);
+  });
+
+  it("reads effective_columns with a trailing comma and spaces around the names", () => {
+    const got = read(
+      "[sws-settings]\neffective_columns =  profile , uses ,  \n",
+    );
+    expect(got.problems).toStrictEqual([]);
+    expect(got.settings.effectiveColumns).toStrictEqual(["profile", "uses"]);
   });
 
   it("reads effective_columns in the order written", () => {
