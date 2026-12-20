@@ -371,7 +371,7 @@ export const providersCopyPtBR: ProvidersCopy = {
   localeSystem: "Igual ao navegador",
   lifecycleAutomationLabel: "Automação de sessão",
   lifecycleAutomationHelp:
-    "Continua automaticamente as sessões alternadas e as renova antes de expirarem.",
+    "Permite que a extensão saia da sessão, retome sessões expiradas e atue nas sessões da lista.",
   helpButtonLabel: (name: string) => `Sobre “${name}”`,
   featureHelp: {
     sameAccountRole:

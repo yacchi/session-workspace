@@ -378,7 +378,7 @@ export const providersCopyDe: ProvidersCopy = {
   localeSystem: "An den Browser anpassen",
   lifecycleAutomationLabel: "Automatische Sitzungsverwaltung",
   lifecycleAutomationHelp:
-    "Setzt gewechselte Sitzungen automatisch fort und erneuert sie vor Ablauf.",
+    "Ermöglicht der Erweiterung, abzumelden, abgelaufene Sitzungen fortzusetzen und Sitzungen in der Liste zu bearbeiten.",
   helpButtonLabel: (name: string) => `Info zu „${name}“`,
   featureHelp: {
     sameAccountRole:

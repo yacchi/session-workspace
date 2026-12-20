@@ -348,7 +348,8 @@ export const providersCopyZhTW: ProvidersCopy = {
   localeLabel: "語言",
   localeSystem: "跟隨瀏覽器",
   lifecycleAutomationLabel: "工作階段自動化",
-  lifecycleAutomationHelp: "自動延續已切換的工作階段，並在到期前續期。",
+  lifecycleAutomationHelp:
+    "允許擴充功能登出、繼續已過期的工作階段，以及在工作階段清單中操作。",
   helpButtonLabel: (name: string) => `關於「${name}」`,
   featureHelp: {
     sameAccountRole:

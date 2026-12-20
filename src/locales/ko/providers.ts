@@ -366,7 +366,7 @@ export const providersCopyKo: ProvidersCopy = {
   localeSystem: "브라우저 설정에 맞춤",
   lifecycleAutomationLabel: "세션 자동화",
   lifecycleAutomationHelp:
-    "전환한 세션을 자동으로 이어 가고 만료 전에 갱신합니다.",
+    "확장 프로그램이 로그아웃, 만료된 세션 재개, 세션 목록에서의 작업을 할 수 있게 합니다.",
   helpButtonLabel: (name: string) => `‘${name}’ 설명`,
   featureHelp: {
     sameAccountRole:

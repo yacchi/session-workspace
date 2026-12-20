@@ -379,7 +379,7 @@ export const providersCopyFr: ProvidersCopy = {
   localeSystem: "Langue du navigateur",
   lifecycleAutomationLabel: "Automatisation des sessions",
   lifecycleAutomationHelp:
-    "Poursuit automatiquement les sessions changées et les renouvelle avant leur expiration.",
+    "Permet à l'extension de se déconnecter, de reprendre les sessions expirées et d'agir sur les sessions de la liste.",
   helpButtonLabel: (name: string) => `À propos de « ${name} »`,
   featureHelp: {
     sameAccountRole:

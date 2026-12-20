@@ -364,7 +364,7 @@ export const providersCopyEn = {
   localeSystem: "Match the browser",
   lifecycleAutomationLabel: "Session automation",
   lifecycleAutomationHelp:
-    "Continues switched sessions and renews them before they expire, automatically.",
+    "Lets the extension sign out, resume expired sessions and act on sessions in the list.",
   helpButtonLabel: (name: string) => `About "${name}"`,
   featureHelp: {
     sameAccountRole:

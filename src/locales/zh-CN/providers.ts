@@ -347,7 +347,8 @@ export const providersCopyZhCN: ProvidersCopy = {
   localeLabel: "显示语言",
   localeSystem: "跟随浏览器",
   lifecycleAutomationLabel: "会话自动处理",
-  lifecycleAutomationHelp: "自动延续已切换的会话，并在到期前续期。",
+  lifecycleAutomationHelp:
+    "允许扩展程序注销、恢复已过期的会话，以及在会话列表中操作会话。",
   helpButtonLabel: (name: string) => `关于“${name}”`,
   featureHelp: {
     sameAccountRole:

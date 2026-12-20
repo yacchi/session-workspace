@@ -364,7 +364,7 @@ export const providersCopyJa: ProvidersCopy = {
   localeSystem: "ブラウザに合わせる",
   lifecycleAutomationLabel: "セッションの自動処理",
   lifecycleAutomationHelp:
-    "セッションの引き継ぎと期限前の更新を自動で行います。",
+    "サインアウト、期限切れのセッションの再開、セッションの一覧からの操作を拡張機能で行えるようにします。",
   helpButtonLabel: (name: string) => `「${name}」の説明`,
   featureHelp: {
     sameAccountRole:

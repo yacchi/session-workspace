@@ -371,7 +371,7 @@ export const providersCopyEs: ProvidersCopy = {
   localeSystem: "Igual que el navegador",
   lifecycleAutomationLabel: "Automatización de sesiones",
   lifecycleAutomationHelp:
-    "Continúa automáticamente las sesiones cambiadas y las renueva antes de que caduquen.",
+    "Permite que la extensión cierre sesión, reanude las sesiones caducadas y actúe sobre las sesiones de la lista.",
   helpButtonLabel: (name: string) => `Acerca de «${name}»`,
   featureHelp: {
     sameAccountRole:
