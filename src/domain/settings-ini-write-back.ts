@@ -7,6 +7,7 @@ import {
   appendIniSections,
   editIniSection,
   removeIniSection,
+  reorderIniSections,
   type IniSectionEditFailure,
 } from "./ini-text-edit";
 import { sameValue } from "./organization-merge";
@@ -98,6 +99,14 @@ const readIni = (raw: string): ParsedIni | null => {
 
 const ruleOf = (rules: readonly TagRule[], tag: string): TagRule | undefined =>
   rules.find((rule) => rule.tag === tag);
+
+const tagsOf = (
+  rules: readonly TagRule[],
+  kept: (tag: string) => boolean,
+): string[] => rules.map((rule) => rule.tag).filter(kept);
+
+const sameOrder = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((tag, index) => tag === b[index]);
 
 const writeSettingsSection = (
   text: string,
@@ -232,8 +241,13 @@ export const writeSettingsBack = (
       plans.push({ kind: "append", tag: after.tag, after });
   }
 
+  const moved = !sameOrder(
+    tagsOf(current.tagRules, (tag) => ruleOf(next.tagRules, tag) !== undefined),
+    tagsOf(next.tagRules, (tag) => ruleOf(current.tagRules, tag) !== undefined),
+  );
+
   const settingsChanged = setRows.length > 0 || unsetRows.length > 0;
-  if (!settingsChanged && plans.length === 0) return NONE;
+  if (!settingsChanged && plans.length === 0 && !moved) return NONE;
 
   let text = raw;
   const sections: string[] = [];
@@ -260,10 +274,47 @@ export const writeSettingsBack = (
     sections.push(section);
   }
 
+  let order: string[] = [];
+  if (moved) {
+    const placed = readIni(text);
+    const linked = placed === null ? [] : readSettingsIni(placed).linked.tags;
+    order = tagsOf(next.tagRules, (tag) => linked.includes(tag));
+    const written = linked.filter((tag) => order.includes(tag));
+    if (!sameOrder(written, order)) {
+      const result = reorderIniSections(
+        text,
+        order.map((tag) => ({ type: "sws-tag" as const, name: tag })),
+      );
+      if (!result.ok)
+        return {
+          ok: false,
+          section: "sws-tag " + order[0],
+          reason: result.reason,
+        };
+      text = result.text;
+      for (const [index, tag] of order.entries())
+        if (tag !== written[index] && !sections.includes("sws-tag " + tag))
+          sections.push("sws-tag " + tag);
+    } else order = [];
+  }
+  if (sections.length === 0) return NONE;
+
   const reparsed = readIni(text);
   if (reparsed === null)
     return { ok: false, section: sections[0] ?? "", reason: "not-expressible" };
   const back = readSettingsIni(reparsed);
+  if (
+    order.length > 0 &&
+    !sameOrder(
+      back.linked.tags.filter((tag) => order.includes(tag)),
+      order,
+    )
+  )
+    return {
+      ok: false,
+      section: "sws-tag " + order[0],
+      reason: "not-expressible",
+    };
   const holds = (section: string): boolean => {
     if (section === "sws-settings")
       return (

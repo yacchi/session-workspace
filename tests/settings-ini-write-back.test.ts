@@ -3,6 +3,7 @@ import fc from "fast-check";
 
 import { parseIni } from "../src/domain/ini";
 import { readSettingsIni } from "../src/domain/settings-ini";
+import { changesOnlySettings } from "../src/domain/settings-only-change";
 import {
   fillSettingsIni,
   writeSettingsBack,
@@ -464,6 +465,77 @@ describe("writeSettingsBack: tag rules", () => {
         ui({ tagRules: [QA] }),
       ),
     ).toStrictEqual(NONE);
+  });
+});
+
+describe("writeSettingsBack: tag rule order", () => {
+  const PROD_UNIT =
+    "# production accounts\n[sws-tag prod]\nlisted = always\n; reviewed\n";
+  const DEV_UNIT = "[sws-tag Dev]\nlisted = search\n";
+  const QA_UNIT = "[sws-tag qa]\n# inside\nlisted = search\n";
+  const MIDDLE = "\n[sws-settings]\ntheme = dark\n\n";
+  const PROFILE = "[profile example]\nregion = us-east-1\n\n";
+  const text = (a: string, b: string, c: string): string =>
+    PROFILE + a + MIDDLE + b + "\n" + c;
+  const PRODA: TagRule = { tag: "prod", listed: "always" };
+  const ORDERED = text(PROD_UNIT, DEV_UNIT, QA_UNIT);
+  const before = ui({ tagRules: [PRODA, DEV, QA] });
+  const after = ui({ tagRules: [QA, PRODA, DEV] });
+
+  it("moves the sections into the new order with their lines intact and leaves other sections in place", () => {
+    expect(writeSettingsBack(ORDERED, before, after)).toStrictEqual({
+      ok: true,
+      text: text(QA_UNIT, PROD_UNIT, DEV_UNIT),
+      sections: ["sws-tag qa", "sws-tag prod", "sws-tag dev"],
+    });
+  });
+
+  it("keeps CRLF and a missing final newline when the last section moves", () => {
+    const raw = crlf(ORDERED).slice(0, -2);
+    const out = writeSettingsBack(raw, before, after);
+    expect(out.ok && out.text).toBe(
+      crlf(text(QA_UNIT, PROD_UNIT, DEV_UNIT.slice(0, -1))),
+    );
+  });
+
+  it("orders only the rules the INI holds and skips rules it does not", () => {
+    const org: TagRule = { tag: "org", listed: "always" };
+    expect(
+      writeSettingsBack(
+        ORDERED,
+        ui({ tagRules: [org, PRODA, DEV, QA] }),
+        ui({ tagRules: [DEV, org, QA, PRODA] }),
+      ),
+    ).toStrictEqual({
+      ok: true,
+      text: text(DEV_UNIT, QA_UNIT, PROD_UNIT),
+      sections: ["sws-tag dev", "sws-tag qa", "sws-tag prod"],
+    });
+  });
+
+  it("edits and moves a section in one write", () => {
+    expect(
+      writeSettingsBack(
+        ORDERED,
+        before,
+        ui({ tagRules: [PRODA, { ...QA, color: "#112233" }, DEV] }),
+      ),
+    ).toStrictEqual({
+      ok: true,
+      text: text(PROD_UNIT, QA_UNIT + "color = #112233\n", DEV_UNIT),
+      sections: ["sws-tag qa", "sws-tag dev"],
+    });
+  });
+
+  it("writes nothing when the INI is already in the new order", () => {
+    expect(writeSettingsBack(ORDERED, after, before)).toStrictEqual(NONE);
+  });
+
+  it("is a settings-only change for activation", () => {
+    const out = writeSettingsBack(ORDERED, before, after);
+    expect(out.ok && out.text !== null).toBe(true);
+    if (out.ok && out.text !== null)
+      expect(changesOnlySettings(ORDERED, out.text)).toBe(true);
   });
 });
 

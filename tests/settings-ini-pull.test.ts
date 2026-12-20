@@ -137,7 +137,7 @@ describe("pullSettingsFromIni", () => {
     expect(pull).toEqual({ patch: {}, updated: 0, full: 0 });
   });
 
-  it("replaces a changed tag rule in place and appends a new one in INI order", () => {
+  it("replaces a changed tag rule, appends a new one, and orders them as the INI does", () => {
     const current = settingsOf({
       tagRules: [
         { tag: "prod", listed: "always", color: "#ff0000" },
@@ -155,11 +155,72 @@ describe("pullSettingsFromIni", () => {
       NO_ORGANIZATION_MARKS,
     );
 
-    expect(pull.updated).toBe(2);
+    expect(pull.updated).toBe(3);
     expect(pull.patch.tagRules).toEqual([
-      { tag: "prod", listed: "search" },
-      { tag: "dev", listed: "search" },
       { tag: "stage", listed: "always" },
+      { tag: "dev", listed: "search" },
+      { tag: "prod", listed: "search" },
+    ]);
+  });
+
+  it("reads tag rules in section order and pulls that order into the slots the INI names", () => {
+    const read = readSettingsIni(
+      parseIni(
+        PROFILE +
+          "\n[sws-tag qa]\nlisted = search\n\n[profile other]\nregion = us-west-2\n\n[sws-tag prod]\n\n[sws-tag dev]\nlisted = search\n",
+      ),
+    );
+    expect(read.tagRules.map((rule) => rule.tag)).toEqual([
+      "qa",
+      "prod",
+      "dev",
+    ]);
+
+    const pull = pullSettingsFromIni(
+      read,
+      settingsOf({
+        tagRules: [
+          { tag: "prod", listed: "always" },
+          { tag: "org", listed: "always" },
+          { tag: "dev", listed: "search" },
+          { tag: "qa", listed: "search" },
+        ],
+      }),
+      marksOf({ tagRules: [["org", "recommended"]] }),
+    );
+
+    expect(pull.updated).toBe(1);
+    expect(pull.patch.tagRules).toEqual([
+      { tag: "qa", listed: "search" },
+      { tag: "org", listed: "always" },
+      { tag: "prod", listed: "always" },
+      { tag: "dev", listed: "search" },
+    ]);
+  });
+
+  it("keeps a fixed rule in its slot when the INI names it elsewhere", () => {
+    const pull = pullSettingsFromIni(
+      readOf({
+        tagRules: [
+          { tag: "dev", listed: "always" },
+          { tag: "prod", listed: "always" },
+          { tag: "qa", listed: "always" },
+        ],
+      }),
+      settingsOf({
+        tagRules: [
+          { tag: "prod", listed: "always" },
+          { tag: "qa", listed: "always" },
+          { tag: "dev", listed: "always" },
+        ],
+      }),
+      marksOf({ tagRules: [["prod", "fixed"]] }),
+    );
+
+    expect(pull.patch.tagRules).toEqual([
+      { tag: "prod", listed: "always" },
+      { tag: "dev", listed: "always" },
+      { tag: "qa", listed: "always" },
     ]);
   });
 

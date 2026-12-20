@@ -83,6 +83,21 @@ export const pullSettingsFromIni = (
     applied = true;
     updated += 1;
   }
+  const ordered = read.tagRules
+    .map((rule) => rule.tag)
+    .filter((tag) => marks.tagRules.get(tag) !== "fixed")
+    .map((tag) => list.find((entry) => entry.tag === tag))
+    .filter((entry): entry is TagRule => entry !== undefined);
+  const slots = list
+    .map((entry, index) => (ordered.includes(entry) ? index : -1))
+    .filter((index) => index >= 0);
+  if (slots.some((slot, k) => list[slot] !== ordered[k])) {
+    slots.forEach((slot, k) => {
+      list[slot] = ordered[k];
+    });
+    updated += 1;
+    applied = true;
+  }
   if (applied) patch.tagRules = list;
 
   return { patch, updated, full };

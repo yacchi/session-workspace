@@ -347,3 +347,77 @@ export const appendIniSections = (raw: string, sections: string): string => {
   if ((head.slice(0, -1).split("\n").pop() ?? "").trim() !== "") head += nl;
   return head + converted;
 };
+
+const isCommentLine = (line: IniLine): boolean => {
+  const trimmed = line.text.trim();
+  return (
+    line.kind === "blank" &&
+    (trimmed.startsWith("#") || trimmed.startsWith(";"))
+  );
+};
+
+export const reorderIniSections = (
+  raw: string,
+  order: readonly IniSectionTarget[],
+): IniSectionEditResult => {
+  const lines = scanIniLines(raw);
+  const headers: number[] = [];
+  for (const target of order) {
+    const header = locate(lines, target);
+    if (typeof header !== "number") return sectionFail(header);
+    headers.push(header);
+  }
+  if (new Set(headers).size !== headers.length)
+    return sectionFail("section-repeated");
+
+  const blocks = iniSectionBlocks(lines);
+  const starts = blocks.map((block, i) => {
+    const floor = i === 0 ? 0 : blocks[i - 1].end + 1;
+    let start = block.header;
+    while (start - 1 >= floor && isCommentLine(lines[start - 1])) start--;
+    return start;
+  });
+  const units = new Map<number, { start: number; end: number }>();
+  blocks.forEach((block, i) => {
+    const ceiling = i + 1 < blocks.length ? starts[i + 1] : lines.length;
+    let end = block.end;
+    while (end + 1 < ceiling && isCommentLine(lines[end + 1])) end++;
+    units.set(block.header, { start: starts[i], end });
+  });
+
+  const slots = [...headers].sort((a, b) => a - b);
+  const placed = new Map<
+    number,
+    { skipTo: number; start: number; end: number }
+  >();
+  slots.forEach((slot, k) => {
+    const from = units.get(slot);
+    const to = units.get(headers[k]);
+    if (from !== undefined && to !== undefined)
+      placed.set(from.start, { skipTo: from.end, ...to });
+  });
+
+  const bom = raw.startsWith("﻿") ? "﻿" : "";
+  const elements = raw.slice(bom.length).split("\n");
+  const sequence: number[] = [];
+  for (let i = 0; i < elements.length; i++) {
+    const unit = placed.get(i);
+    if (unit === undefined) {
+      sequence.push(i);
+      continue;
+    }
+    for (let j = unit.start; j <= unit.end; j++) sequence.push(j);
+    i = unit.skipTo;
+  }
+
+  const last = elements.length - 1;
+  const out = sequence.map((index) => elements[index]);
+  if (raw.includes("\r\n") && sequence[out.length - 1] !== last) {
+    const moved = sequence.indexOf(last);
+    if (moved >= 0 && !out[moved].endsWith("\r")) out[moved] += "\r";
+    const tail = out.length - 1;
+    if (out[tail].endsWith("\r") && !elements[last].endsWith("\r"))
+      out[tail] = out[tail].slice(0, -1);
+  }
+  return { ok: true, text: bom + out.join("\n") };
+};
