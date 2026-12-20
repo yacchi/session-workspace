@@ -459,6 +459,13 @@ const legacy = (value: unknown): value is LegacyProviderIntegrationSettings =>
     value.selectedProviderId === "s3-config" ||
     value.selectedProviderId === "loopback-config");
 
+export const parseProviderIntegrationSettings = (
+  value: unknown,
+): ProviderIntegrationSettings | null =>
+  validateProviderIntegrationSettings(value) || current(value) || legacy(value)
+    ? migrateProviderIntegrationSettings(value)
+    : null;
+
 export const migrateProviderIntegrationSettings = (
   value: unknown,
 ): ProviderIntegrationSettings => {

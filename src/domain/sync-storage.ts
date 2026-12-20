@@ -36,6 +36,10 @@ export const RETIRED_SYNC_STORAGE_KEYS = [
 
 export type SyncableStorageKey = (typeof SYNCABLE_STORAGE_KEYS)[number];
 
+export type RetiredSyncStorageKey = (typeof RETIRED_SYNC_STORAGE_KEYS)[number];
+
+export type ChunkedStorageKey = SyncableStorageKey | RetiredSyncStorageKey;
+
 export const NEVER_SYNCED_STORAGE_KEYS = [
   "configuration.active",
   "configuration.provider.settings",
@@ -62,6 +66,8 @@ export const NEVER_SYNCED_STORAGE_KEYS = [
   "settings.dismissedPortals",
   "settings.consoleDefaultsMigrated",
   "settings.configFileMigrated",
+  "settings.configFileMigrationNeeded",
+  "settings.retiredSyncImported",
 ] as const;
 
 export const SYNCABLE_ITEM_BUDGET_BYTES: Record<SyncableStorageKey, number> = {
@@ -87,16 +93,16 @@ export interface SyncChunkIndex {
   checksum: string;
 }
 
-export const syncIndexKeyOf = (key: SyncableStorageKey): string => `${key}#i`;
+export const syncIndexKeyOf = (key: ChunkedStorageKey): string => `${key}#i`;
 
 export const syncChunkKeyOf = (
-  key: SyncableStorageKey,
+  key: ChunkedStorageKey,
   generation: number,
   ordinal: number,
 ): string => `${key}#${generation}#${ordinal}`;
 
 export const syncChunkKeysOf = (
-  key: SyncableStorageKey,
+  key: ChunkedStorageKey,
   index: SyncChunkIndex,
 ): string[] =>
   Array.from({ length: index.chunks }, (_unused, ordinal) =>
@@ -106,14 +112,6 @@ export const syncChunkKeysOf = (
 export const syncBaseKeyOf = (storedKey: string): SyncableStorageKey | null => {
   const base = storedKey.split("#")[0];
   return isSyncableStorageKey(base) ? base : null;
-};
-
-export const isRetiredSyncKey = (storedKey: string): boolean => {
-  const [base, ...rest] = storedKey.split("#");
-  return (
-    rest.length > 0 &&
-    (RETIRED_SYNC_STORAGE_KEYS as readonly string[]).includes(base)
-  );
 };
 
 export const syncChunkGenerationOf = (storedKey: string): number | null => {

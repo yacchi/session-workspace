@@ -133,6 +133,9 @@ import {
   type ConfigFileFillOutcome,
 } from "./application/config-file-fill";
 import { ChromeStorageConfigFileFillRepository } from "./infrastructure/config-file-fill-repository";
+import { ChromeStorageConfigFileMigrationState } from "./infrastructure/config-file-migration-state";
+import { ChromeStorageLocalFlag } from "./infrastructure/local-flag-repository";
+import { RETIRED_SYNC_IMPORT_MARK_KEY } from "./application/retired-sync-import";
 import { createSyncStack } from "./infrastructure/sync-stack";
 import { observeSyncChanges } from "./infrastructure/sync-change-watcher";
 import { StorageModeService } from "./application/storage-mode-service";
@@ -1700,6 +1703,7 @@ const loadActiveConfiguration = async (): Promise<void> => {
     const applied = appliedManualTextOf(stored);
     adoptSavedManualIni(stored);
     providerList.setManualConfiguration(parsed, applied);
+    await retiredSyncImported.whenSet();
     if (applied !== null) await linkManualProviders(parsed);
     await pullManualSettings(stored);
     showConfigFileFill(
@@ -1724,10 +1728,16 @@ const manualProviderPorts: ManualProviderRefreshPorts = {
   setStatus: (text, alert) => providerList.setStatus(text, alert),
   save: saveProviders,
   adopt: adoptSettings,
+  derivesProject: async () =>
+    !(await configFileMigration.pending().catch(() => true)),
 };
 const refreshManualProviders = createManualProviderRefresh(manualProviderPorts);
 const linkManualProviders = createManualProviderLink(manualProviderPorts);
 const configFileFill = new ChromeStorageConfigFileFillRepository();
+const configFileMigration = new ChromeStorageConfigFileMigrationState();
+const retiredSyncImported = new ChromeStorageLocalFlag(
+  RETIRED_SYNC_IMPORT_MARK_KEY,
+);
 const showConfigFileFill = (outcome: ConfigFileFillOutcome): void => {
   const text = copy();
   if (outcome.kind === "filled" && outcome.count > 0) {

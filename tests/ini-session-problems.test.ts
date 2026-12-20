@@ -51,6 +51,7 @@ const harness = () => {
     setStatus,
     save,
     adopt,
+    derivesProject: async () => true,
   });
   return { refresh, setStatus };
 };

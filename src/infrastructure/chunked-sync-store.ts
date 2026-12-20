@@ -1,5 +1,4 @@
 import {
-  isRetiredSyncKey,
   SYNC_CHUNK_PAYLOAD_BYTES,
   SYNC_QUOTA_MAX_ITEMS,
   splitSyncChunks,
@@ -12,6 +11,8 @@ import {
   syncItemBytes,
   syncItemFits,
   validateSyncChunkIndex,
+  type ChunkedStorageKey,
+  type RetiredSyncStorageKey,
   type SyncChunkIndex,
   type SyncItemState,
   type SyncableStorageKey,
@@ -62,7 +63,7 @@ export class ChunkedSyncStore {
 
   private static indexOf(
     snapshot: Record<string, unknown>,
-    key: SyncableStorageKey,
+    key: ChunkedStorageKey,
   ): SyncChunkIndex | null {
     const candidate = snapshot[syncIndexKeyOf(key)];
     return validateSyncChunkIndex(candidate) ? candidate : null;
@@ -70,7 +71,7 @@ export class ChunkedSyncStore {
 
   private static payloadOf(
     snapshot: Record<string, unknown>,
-    key: SyncableStorageKey,
+    key: ChunkedStorageKey,
     index: SyncChunkIndex,
   ): string | null {
     const parts: string[] = [];
@@ -120,21 +121,37 @@ export class ChunkedSyncStore {
     }
   }
 
+  private async decoded(
+    snapshot: Record<string, unknown>,
+    key: ChunkedStorageKey,
+  ): Promise<
+    { kind: "absent" | "corrupt" } | { kind: "value"; value: unknown }
+  > {
+    const index = ChunkedSyncStore.indexOf(snapshot, key);
+    if (!index) return { kind: "absent" };
+    const payload = ChunkedSyncStore.payloadOf(snapshot, key, index);
+    if (payload === null) return { kind: "corrupt" };
+    try {
+      return {
+        kind: "value",
+        value: JSON.parse(await this.codec.decode(payload)) as unknown,
+      };
+    } catch {
+      return { kind: "corrupt" };
+    }
+  }
+
   async readItem(key: SyncableStorageKey): Promise<unknown | null> {
     const snapshot = await this.snapshot();
-    const index = ChunkedSyncStore.indexOf(snapshot, key);
-    if (!index) return null;
-    const payload = ChunkedSyncStore.payloadOf(snapshot, key, index);
-    if (payload === null) {
-      await this.discard(key, snapshot);
-      return null;
-    }
-    try {
-      return JSON.parse(await this.codec.decode(payload)) as unknown;
-    } catch {
-      await this.discard(key, snapshot);
-      return null;
-    }
+    const read = await this.decoded(snapshot, key);
+    if (read.kind === "value") return read.value;
+    if (read.kind === "corrupt") await this.discard(key, snapshot);
+    return null;
+  }
+
+  async readRetired(key: RetiredSyncStorageKey): Promise<unknown | null> {
+    const read = await this.decoded(await this.area.getAll(), key);
+    return read.kind === "value" ? read.value : null;
   }
 
   private async planOf(
@@ -249,16 +266,6 @@ export class ChunkedSyncStore {
 
   async removeItem(key: SyncableStorageKey): Promise<void> {
     await this.discard(key, await this.snapshot());
-  }
-
-  async removeRetired(): Promise<void> {
-    const retired = Object.keys(await this.snapshot()).filter(isRetiredSyncKey);
-    if (retired.length === 0) return;
-    try {
-      await this.area.remove(retired);
-    } catch {
-      return;
-    }
   }
 
   async sweep(): Promise<void> {

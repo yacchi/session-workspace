@@ -71,6 +71,7 @@ const harness = (settings: ProviderIntegrationSettings) => {
     setStatus,
     save,
     adopt,
+    derivesProject: async () => true,
   });
   return { refresh, setStatus, save, adopt };
 };

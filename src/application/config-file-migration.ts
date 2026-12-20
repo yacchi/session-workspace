@@ -3,10 +3,9 @@ import type {
   ProviderIntegrationSettings,
 } from "../domain/provider-integration";
 import { planProviderSessionAppend } from "../domain/provider-session-write-back";
-import { readSettingsIni } from "../domain/settings-ini";
 import {
+  fillAwsProjects,
   fillSettingsIni,
-  writeAwsProjectsBack,
 } from "../domain/settings-ini-write-back";
 import type { UiSettings } from "../domain/ui-settings";
 import { updatedFromBeforeConsoleDefaults } from "./console-defaults-migration";
@@ -16,7 +15,10 @@ import {
 } from "./manual-provider-refresh";
 import { inSettingsTurn } from "./settings-change";
 
-export const CONFIG_FILE_MIGRATION_MARK_KEY = "settings.configFileMigrated";
+export interface ConfigFileMigrationState {
+  pending(): Promise<boolean>;
+  settle(): Promise<void>;
+}
 
 export interface ConfigFileMigrationPorts {
   readIni(): Promise<string | null>;
@@ -26,7 +28,7 @@ export interface ConfigFileMigrationPorts {
     save(settings: ProviderIntegrationSettings): Promise<void>;
   };
   activate(rawIni: string): Promise<boolean>;
-  mark: { read(): Promise<boolean>; write(): Promise<void> };
+  state: ConfigFileMigrationState;
 }
 
 export type ConfigFileMigrationOutcome =
@@ -50,8 +52,8 @@ const migrate = async (
   ports: ConfigFileMigrationPorts,
 ): Promise<ConfigFileMigrationOutcome> => {
   try {
-    const marked = await guarded(() => ports.mark.read());
-    if (marked !== false) return { kind: "skipped" };
+    const pending = await guarded(() => ports.state.pending());
+    if (pending !== true) return { kind: "skipped" };
 
     const applied = appliedManualTextOf(await guarded(() => ports.readIni()));
     if (applied === null || manualConfigurationOf(applied) === null)
@@ -73,19 +75,10 @@ const migrate = async (
       }
     }
 
-    const parsed = manualConfigurationOf(text);
-    if (
-      parsed !== null &&
-      readSettingsIni(parsed).awsProjects === undefined &&
-      providers.providers.some(
-        (entry) => entry.kind === "project" && entry.enabled,
-      )
-    ) {
-      const write = writeAwsProjectsBack(text, true);
-      if (write.ok && write.text !== null) {
-        text = write.text;
-        count += 1;
-      }
+    const projects = fillAwsProjects(text, providers.providers);
+    if (projects.ok && projects.text !== null) {
+      text = projects.text;
+      count += 1;
     }
 
     const list = [...providers.providers];
@@ -99,7 +92,7 @@ const migrate = async (
     }
 
     if (count === 0) {
-      await guarded(() => ports.mark.write());
+      await guarded(() => ports.state.settle());
       return { kind: "nothing-to-write" };
     }
 
@@ -110,17 +103,21 @@ const migrate = async (
         ports.providers.save({ ...providers, providers: list }),
       );
 
-    await guarded(() => ports.mark.write());
+    await guarded(() => ports.state.settle());
     return { kind: "written", count };
   } catch {
     return { kind: "not-written" };
   }
 };
 
-export const migrateToConfigFile = async (
+export const requireConfigFileMigration = async (
   previousVersion: string | undefined,
+  state: { require(): Promise<void> },
+): Promise<void> => {
+  if (updatedFromBeforeConsoleDefaults(previousVersion))
+    await guarded(() => state.require());
+};
+
+export const migrateToConfigFile = (
   ports: ConfigFileMigrationPorts,
-): Promise<ConfigFileMigrationOutcome> =>
-  updatedFromBeforeConsoleDefaults(previousVersion)
-    ? inSettingsTurn(() => migrate(ports))
-    : { kind: "skipped" };
+): Promise<ConfigFileMigrationOutcome> => inSettingsTurn(() => migrate(ports));

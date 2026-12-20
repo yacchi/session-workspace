@@ -40,6 +40,11 @@ import { ChromeStorageManualIniRepository } from "../src/infrastructure/manual-i
 import { ChromeStorageProviderIntegrationSettingsRepository } from "../src/infrastructure/provider-integration-settings-repository";
 import { ChromeStorageScriptRepository } from "../src/infrastructure/script-repository";
 import { StorageModeService } from "../src/application/storage-mode-service";
+import {
+  importRetiredSync,
+  RETIRED_SYNC_IMPORT_MARK_KEY,
+} from "../src/application/retired-sync-import";
+import { ChromeStorageLocalFlag } from "../src/infrastructure/local-flag-repository";
 import { createStorageModePanel } from "../src/application/storage-mode-panel";
 import {
   formatStorageBytes,
@@ -663,26 +668,96 @@ describe("Items an older version synced", () => {
     expect(remoteChangedKeys(changes, new SelfWriteLedger())).toStrictEqual([]);
   });
 
-  it("are removed from the synced area, and the config file stays", async () => {
+  const project = {
+    id: "projects",
+    name: "AWS projects",
+    kind: "project" as const,
+    enabled: true,
+  };
+  const deviceOf = async (mode: "local" | "sync") => {
     const backend = new MemorySyncBackend();
     const store = storeOf(backend);
+    const local = new MemoryLocalArea();
+    await local.set({
+      "settings.storageMode": mode,
+      "settings.ui": { ...DEFAULT_UI_SETTINGS },
+      "configuration.provider.settings": { schemaVersion: 2, providers: [] },
+    });
     await writeAsOlderVersion(backend, "settings.ui", staleUi);
     await writeAsOlderVersion(backend, "configuration.provider.settings", {
       schemaVersion: 2,
-      providers: [],
+      providers: [project],
     });
-    await store.writeItem("configuration.manualIni", "[profile kept]\n");
-
-    await store.removeRetired();
-
-    expect(
-      Object.keys(backend.values).every(
-        (key) => syncBaseKeyOf(key) === "configuration.manualIni",
-      ),
-    ).toBe(true);
-    expect(await store.readItem("configuration.manualIni")).toBe(
-      "[profile kept]\n",
+    const mark = new ChromeStorageLocalFlag(
+      RETIRED_SYNC_IMPORT_MARK_KEY,
+      local,
     );
+    const run = () =>
+      importRetiredSync({
+        mode: () => new ChromeStorageModeRepository(local).read(),
+        readRetired: (key) => store.readRetired(key),
+        providers: new ChromeStorageProviderIntegrationSettingsRepository(
+          local,
+        ),
+        settings: new ChromeStorageUiSettingsRepository(local),
+        mark,
+      });
+    return { backend, store, local, mark, run };
+  };
+
+  it("replace this device's copies once, in sync mode, and stay in the synced area", async () => {
+    const device = await deviceOf("sync");
+    const before = structuredClone(device.backend.values);
+
+    expect(await device.run()).toStrictEqual({
+      kind: "imported",
+      keys: ["configuration.provider.settings", "settings.ui"],
+    });
+
+    expect(device.local.values["settings.ui"]).toStrictEqual(staleUi);
+    expect(
+      device.local.values["configuration.provider.settings"],
+    ).toStrictEqual({ schemaVersion: 2, providers: [project] });
+    expect(await device.mark.read()).toBe(true);
+    expect(device.backend.values).toStrictEqual(before);
+  });
+
+  it("are not brought in when this device keeps its settings locally", async () => {
+    const device = await deviceOf("local");
+
+    expect(await device.run()).toStrictEqual({ kind: "local-mode" });
+
+    expect(device.local.values["settings.ui"]).toStrictEqual(
+      DEFAULT_UI_SETTINGS,
+    );
+    expect(
+      device.local.values["configuration.provider.settings"],
+    ).toStrictEqual({ schemaVersion: 2, providers: [] });
+  });
+
+  it("are not brought in again once this device has taken them", async () => {
+    const device = await deviceOf("sync");
+    await device.mark.write();
+
+    expect(await device.run()).toStrictEqual({ kind: "skipped" });
+
+    expect(device.local.values["settings.ui"]).toStrictEqual(
+      DEFAULT_UI_SETTINGS,
+    );
+  });
+
+  it("leave this device's copies alone when the synced copy is damaged", async () => {
+    const device = await deviceOf("sync");
+    device.backend.values["settings.ui#1#0"] = "damaged";
+    await device.backend.remove(["configuration.provider.settings#i"]);
+
+    expect(await device.run()).toStrictEqual({ kind: "imported", keys: [] });
+
+    expect(device.local.values["settings.ui"]).toStrictEqual(
+      DEFAULT_UI_SETTINGS,
+    );
+    expect(await device.mark.read()).toBe(true);
+    expect(device.backend.values["settings.ui#1#0"]).toBe("damaged");
   });
 });
 

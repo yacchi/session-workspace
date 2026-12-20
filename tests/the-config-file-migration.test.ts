@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { migrateToConfigFile } from "../src/application/config-file-migration";
+import {
+  migrateToConfigFile,
+  requireConfigFileMigration,
+} from "../src/application/config-file-migration";
 import { parseIni } from "../src/domain/ini";
+import { ChromeStorageConfigFileMigrationState } from "../src/infrastructure/config-file-migration-state";
 import { organizationProviderEntry } from "../src/domain/organization-document";
 import type {
   ProviderEntry,
@@ -71,7 +75,9 @@ const device = (
 ) => {
   const state = {
     ini,
+    needed: true,
     marked: false,
+    activates: true,
     activations: [] as string[],
     providers: {
       schemaVersion: 2,
@@ -89,13 +95,15 @@ const device = (
     },
     activate: async (text: string) => {
       state.activations.push(text);
+      if (!state.activates) return false;
       state.ini = text;
       return true;
     },
-    mark: {
-      read: async () => state.marked,
-      write: async () => {
+    state: {
+      pending: async () => state.needed && !state.marked,
+      settle: async () => {
         state.marked = true;
+        state.needed = false;
       },
     },
   };
@@ -116,7 +124,7 @@ describe("moving what used to sync into the config file on update to 0.3.0", () 
       [legacy, project],
     );
 
-    expect(await migrateToConfigFile("0.2.1", ports)).toStrictEqual({
+    expect(await migrateToConfigFile(ports)).toStrictEqual({
       kind: "written",
       count: 4,
     });
@@ -131,11 +139,12 @@ describe("moving what used to sync into the config file on update to 0.3.0", () 
       state.providers.providers.find((entry) => entry.id === legacy.id),
     ).toMatchObject({ derivedFrom: "corp" });
 
-    expect(await migrateToConfigFile("0.2.1", ports)).toStrictEqual({
+    expect(await migrateToConfigFile(ports)).toStrictEqual({
       kind: "skipped",
     });
     state.marked = false;
-    expect(await migrateToConfigFile("0.2.1", ports)).toStrictEqual({
+    state.needed = true;
+    expect(await migrateToConfigFile(ports)).toStrictEqual({
       kind: "nothing-to-write",
     });
     expect(state.activations).toHaveLength(1);
@@ -147,7 +156,7 @@ describe("moving what used to sync into the config file on update to 0.3.0", () 
       [{ ...project, enabled: false }],
     );
 
-    expect(await migrateToConfigFile("0.2.1", ports)).toStrictEqual({
+    expect(await migrateToConfigFile(ports)).toStrictEqual({
       kind: "nothing-to-write",
     });
     expect(state.activations).toStrictEqual([]);
@@ -162,7 +171,7 @@ describe("moving what used to sync into the config file on update to 0.3.0", () 
       legacy,
     ]);
 
-    await migrateToConfigFile("0.2.1", ports);
+    await migrateToConfigFile(ports);
 
     expect(state.ini).toContain("[sso-session corp]");
     expect(state.ini).not.toContain("127.0.0.1");
@@ -173,15 +182,72 @@ describe("moving what used to sync into the config file on update to 0.3.0", () 
     ]);
   });
 
-  it("does nothing when updating from 0.3.0 or later", async () => {
+  it("tries again on the next start when the config file could not be written", async () => {
+    const { state, ports } = device(DEFAULT_UI_SETTINGS, [project]);
+    state.activates = false;
+
+    expect(await migrateToConfigFile(ports)).toStrictEqual({
+      kind: "not-written",
+    });
+    expect(state.marked).toBe(false);
+
+    state.activates = true;
+    expect(await migrateToConfigFile(ports)).toStrictEqual({
+      kind: "written",
+      count: 1,
+    });
+    expect(readBack(state.ini).awsProjects).toBe(true);
+    expect(state.marked).toBe(true);
+  });
+
+  it("does nothing unless an update from before 0.3.0 asked for it", async () => {
     const { state, ports } = device(
       { ...DEFAULT_UI_SETTINGS, profileOrder: "usage" },
       [project],
     );
+    state.needed = false;
 
-    expect(await migrateToConfigFile("0.3.0", ports)).toStrictEqual({
+    expect(await migrateToConfigFile(ports)).toStrictEqual({
       kind: "skipped",
     });
     expect(state.ini).toBe(PROFILE);
+  });
+
+  it("is asked for only by an update from before 0.3.0", async () => {
+    const asked: string[] = [];
+    const require = (version: string | undefined) =>
+      requireConfigFileMigration(version, {
+        require: async () => {
+          asked.push(String(version));
+        },
+      });
+
+    await require("0.2.1");
+    await require("0.3.0");
+    await require("0.4.0");
+    await require(undefined);
+
+    expect(asked).toStrictEqual(["0.2.1"]);
+  });
+
+  it("is pending from the update until it settles, and never on a fresh install", async () => {
+    const values: Record<string, unknown> = {};
+    const migration = new ChromeStorageConfigFileMigrationState({
+      get: async (key) => (key in values ? { [key]: values[key] } : {}),
+      set: async (items) => {
+        Object.assign(values, items);
+      },
+      remove: async (key) => {
+        delete values[key];
+      },
+    });
+
+    expect(await migration.pending()).toBe(false);
+    await migration.require();
+    expect(await migration.pending()).toBe(true);
+    await migration.settle();
+    expect(await migration.pending()).toBe(false);
+    await migration.require();
+    expect(await migration.pending()).toBe(false);
   });
 });

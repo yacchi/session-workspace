@@ -16,6 +16,7 @@ import {
 import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
 import { PROFILE_USAGE_STORAGE_KEY } from "../src/infrastructure/profile-usage-repository";
 import { UI_SETTINGS_STORAGE_KEY } from "../src/infrastructure/ui-settings-repository";
+import { RETIRED_SYNC_IMPORT_MARK_KEY } from "../src/application/retired-sync-import";
 import {
   FakeElement,
   installFakeDocument,
@@ -67,6 +68,7 @@ const stub = (
   providers?: ProviderEntry[],
   rejection?: readonly Record<string, unknown>[],
 ): void => {
+  local[RETIRED_SYNC_IMPORT_MARK_KEY] ??= true;
   windows.created.length = 0;
   windows.focused.length = 0;
   storageSeen.listeners.length = 0;
@@ -152,6 +154,7 @@ const stub = (
           ) => {
             storageSeen.listeners.push(listener);
           },
+          removeListener: () => undefined,
         },
       },
       tabs: {
@@ -380,6 +383,75 @@ describe("what the options page builds", () => {
         messagesSeen.localSets.map((items) => items["settings.ui"]),
       ).toContainEqual(expect.objectContaining({ theme: "dark" }));
     });
+  }, 30_000);
+
+  it("waits until this device has taken what an older version synced before it derives anything", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    const local: Record<string, unknown> = {
+      [RETIRED_SYNC_IMPORT_MARK_KEY]: false,
+      "configuration.manualIni":
+        "[profile example]\nregion = us-east-1\n\n[sws-settings]\ntheme = dark\n",
+    };
+    stub(main, {}, local, [corp]);
+
+    await import("../src/options");
+    await vi.waitFor(() => {
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_ACTIVE_CONFIGURATION"),
+      ).toBe(true);
+    });
+    await new Promise((done) => setTimeout(done, 50));
+
+    expect(messagesSeen.localSets.some((items) => "settings.ui" in items)).toBe(
+      false,
+    );
+    expect(activations()).toHaveLength(0);
+
+    local[RETIRED_SYNC_IMPORT_MARK_KEY] = true;
+    for (const listener of storageSeen.listeners)
+      listener({ [RETIRED_SYNC_IMPORT_MARK_KEY]: { newValue: true } }, "local");
+
+    await vi.waitFor(() => {
+      expect(
+        messagesSeen.localSets.map((items) => items["settings.ui"]),
+      ).toContainEqual(expect.objectContaining({ theme: "dark" }));
+    });
+  }, 30_000);
+
+  it("keeps an enabled project Provider while the config file migration is pending", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(
+      main,
+      {},
+      {
+        "configuration.manualIni": "[profile example]\nregion = us-east-1\n",
+        "settings.configFileFilled": true,
+        "settings.configFileMigrationNeeded": true,
+      },
+      [
+        {
+          id: "projects",
+          name: "AWS projects",
+          kind: "project",
+          enabled: true,
+        },
+      ],
+    );
+
+    await import("../src/options");
+    await vi.waitFor(() => {
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_PROVIDER_STATUS"),
+      ).toBe(true);
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_ACTIVE_CONFIGURATION"),
+      ).toBe(true);
+    });
+    await new Promise((done) => setTimeout(done, 100));
+
+    expect(saves()).toHaveLength(0);
   }, 30_000);
 
   it("fills the config file with saved settings and providers on first open", async () => {

@@ -22,10 +22,12 @@ const ARRIVED = [
   "",
 ].join("\n");
 
-const portsOf = () => {
+const portsOf = (
+  migrated = true,
+  held: ProviderIntegrationSettings = defaultProviderIntegrationSettings(),
+) => {
   let settings: UiSettings = structuredClone(DEFAULT_UI_SETTINGS);
-  let providers: ProviderIntegrationSettings =
-    defaultProviderIntegrationSettings();
+  let providers: ProviderIntegrationSettings = held;
   Object.defineProperty(globalThis, "navigator", {
     configurable: true,
     value: {
@@ -49,6 +51,7 @@ const portsOf = () => {
           providers = next;
         },
       },
+      derivesProject: async () => migrated,
     },
     settings: () => settings,
     providers: () => providers,
@@ -66,6 +69,29 @@ describe("a config file that arrived from another device", () => {
       "profile",
       "uses",
     ]);
+    expect(device.providers().providers.map((entry) => entry.id)).toStrictEqual(
+      ["projects"],
+    );
+  });
+
+  it("keeps the project Provider while the config file migration is pending", async () => {
+    const device = portsOf(false, {
+      schemaVersion: 2,
+      providers: [
+        {
+          id: "projects",
+          name: "AWS projects",
+          kind: "project",
+          enabled: true,
+        },
+      ],
+    });
+
+    await rebuildFromManualIni(
+      device.ports,
+      "[profile example]\nregion = us-east-1\n",
+    );
+
     expect(device.providers().providers.map((entry) => entry.id)).toStrictEqual(
       ["projects"],
     );

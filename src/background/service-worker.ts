@@ -130,9 +130,14 @@ import { ChromeStorageManualIniRepository } from "../infrastructure/manual-ini-r
 import { StorageModeService } from "../application/storage-mode-service";
 import { rebuildFromManualIni } from "../application/manual-ini-rebuild";
 import {
-  CONFIG_FILE_MIGRATION_MARK_KEY,
   migrateToConfigFile,
+  requireConfigFileMigration,
 } from "../application/config-file-migration";
+import { ChromeStorageConfigFileMigrationState } from "../infrastructure/config-file-migration-state";
+import {
+  importRetiredSync,
+  RETIRED_SYNC_IMPORT_MARK_KEY,
+} from "../application/retired-sync-import";
 import { OrganizationCoordinator } from "../application/organization-coordinator";
 import {
   ChromeStorageOrganizationRepository,
@@ -338,7 +343,14 @@ const startOrganization = async (): Promise<void> => {
   await organization.start().catch(() => undefined);
   markStarted();
 };
-void providerRuntime.initialize().then(startOrganization);
+const retiredSyncImport = importRetiredSync({
+  mode: () => syncStack.mode(),
+  readRetired: (key) => syncStack.store.readRetired(key),
+  providers: providerSettings,
+  settings: uiSettings,
+  mark: new ChromeStorageLocalFlag(RETIRED_SYNC_IMPORT_MARK_KEY),
+});
+void providerRuntime.initialize(retiredSyncImport).then(startOrganization);
 const pressesAwaitingSignIn = new PressAwaitingAuthorization(
   (target) => providerRuntime.authorizeIssuing(target),
   providerDiagnostics,
@@ -745,6 +757,9 @@ const claimSignInTab = async (tabId: number, url: string): Promise<void> => {
   }
 };
 
+const configFileMigrationState = new ChromeStorageConfigFileMigrationState();
+const derivesProjectProvider = async (): Promise<boolean> =>
+  !(await configFileMigrationState.pending().catch(() => true));
 observeSyncChanges(syncStack.ledger, (keys) => {
   void (async () => {
     await storageModes.pullAll(keys);
@@ -759,6 +774,7 @@ observeSyncChanges(syncStack.ledger, (keys) => {
             read: () => providerSettings.read(),
             save: (settings) => providerRuntime.saveSettings(settings),
           },
+          derivesProject: derivesProjectProvider,
         },
         rawIni,
       ).catch(() => undefined);
@@ -812,9 +828,6 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 chrome.runtime.onInstalled.addListener(() => void redirectCapture.ensure());
 chrome.runtime.onInstalled.addListener(() => void manualIni.read());
-chrome.runtime.onInstalled.addListener(
-  () => void syncStack.store.removeRetired(),
-);
 chrome.runtime.onStartup.addListener(() => void redirectCapture.ensure());
 const activate = async (text: string): Promise<boolean> => {
   const result = await configuration.activateManual(text);
@@ -824,6 +837,18 @@ const activate = async (text: string): Promise<boolean> => {
   reconcile();
   return true;
 };
+const migrateConfigFile = (): Promise<unknown> =>
+  migrateToConfigFile({
+    readIni: () => manualIni.read(),
+    settings: uiSettings,
+    providers: {
+      read: () => providerSettings.read(),
+      save: (settings) => providerRuntime.saveSettings(settings),
+    },
+    activate,
+    state: configFileMigrationState,
+  });
+void startup.then(migrateConfigFile);
 chrome.runtime.onInstalled.addListener(() => {
   void startup.then(() =>
     addDefaultTagRules({
@@ -851,18 +876,12 @@ chrome.runtime.onInstalled.addListener((details) => {
       mark: new ChromeStorageLocalFlag(CONSOLE_DEFAULTS_MIGRATION_MARK_KEY),
     }),
   );
-  void startup.then(() =>
-    migrateToConfigFile(details.previousVersion, {
-      readIni: () => manualIni.read(),
-      settings: uiSettings,
-      providers: {
-        read: () => providerSettings.read(),
-        save: (settings) => providerRuntime.saveSettings(settings),
-      },
-      activate,
-      mark: new ChromeStorageLocalFlag(CONFIG_FILE_MIGRATION_MARK_KEY),
-    }),
-  );
+  void requireConfigFileMigration(
+    details.previousVersion,
+    configFileMigrationState,
+  )
+    .then(() => startup)
+    .then(migrateConfigFile);
 });
 const listenForPermissionGrants = (): void => {
   try {

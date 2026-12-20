@@ -19,6 +19,7 @@ export interface ManualProviderRefreshPorts {
     providers: ProviderEntry[],
   ) => Promise<ProviderIntegrationSettings | null>;
   adopt: (settings: ProviderIntegrationSettings) => void;
+  derivesProject: () => Promise<boolean>;
 }
 
 export const manualConfigurationOf = (rawIni: string): ParsedIni | null => {
@@ -64,10 +65,10 @@ export const createManualProviderRefresh = (
       warned = false;
     }
     if (refreshed === null) return;
-    const projected = projectProviderFromIni(
-      refreshed.settings,
-      enabled ? parsed : null,
-    );
+    const projected =
+      enabled && (await ports.derivesProject())
+        ? projectProviderFromIni(refreshed.settings, parsed)
+        : null;
     if (
       refreshed.updated.length + refreshed.unlinked.length === 0 &&
       projected === null
@@ -99,7 +100,9 @@ export const createManualProviderLink = (
     const current = ports.settings();
     if (current === null || parsed === null) return;
     const { settings, linked } = linkSameNamedProviders(current, parsed);
-    const projected = projectProviderFromIni(settings, parsed);
+    const projected = (await ports.derivesProject())
+      ? projectProviderFromIni(settings, parsed)
+      : null;
     if (linked.length === 0 && projected === null) return;
     const saved = await ports.save((projected ?? settings).providers);
     if (saved === null) return;

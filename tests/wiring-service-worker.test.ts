@@ -8,6 +8,10 @@ import {
 import type { ConfigurationService } from "../src/application/configuration-service";
 import { resolveConfiguration } from "../src/domain/configuration";
 import { parseIni } from "../src/domain/ini";
+import { syncChecksumOf } from "../src/domain/sync-storage";
+import { GzipTextCodec } from "../src/infrastructure/gzip-text-codec";
+import { ChunkedSyncStore } from "../src/infrastructure/chunked-sync-store";
+import { syncCapableArea } from "../src/infrastructure/storage-areas";
 import { IDENTITY_CENTER_REDIRECT_RULE_ID } from "../src/infrastructure/identity-center-redirect-capture";
 import type { ProviderRuntimeController } from "../src/background/provider-runtime-controller";
 import type { ProviderRefreshRecorder } from "../src/application/provider-refresh-recorder";
@@ -550,6 +554,96 @@ describe("what the service worker is wired to", () => {
     } finally {
       activateManual.mockRestore();
     }
+  }, 30_000);
+
+  it("takes what an older version synced before the update to 0.3.0 moves it into the config file, and leaves it synced", async () => {
+    freshWorker();
+    handlers["storage.onChanged"] = [];
+    const codec = new GzipTextCodec();
+    const olderCopy = async (key: string, value: unknown) => {
+      const payload = await codec.encode(JSON.stringify(value));
+      stores.local[`${key}#1#0`] = payload;
+      stores.local[`${key}#i`] = {
+        schemaVersion: 1,
+        generation: 1,
+        chunks: 1,
+        bytes: payload.length,
+        checksum: syncChecksumOf(payload),
+      };
+    };
+    stores.local["settings.storageMode"] = "sync";
+    stores.local["settings.ui"] = { ...DEFAULT_UI_SETTINGS };
+    stores.local["configuration.provider.settings"] =
+      defaultProviderIntegrationSettings();
+    stores.local["configuration.manualIni"] = INI;
+    await olderCopy("settings.ui", {
+      ...DEFAULT_UI_SETTINGS,
+      profileOrder: "usage",
+    });
+    await olderCopy("configuration.provider.settings", {
+      schemaVersion: 2,
+      providers: [
+        {
+          id: "projects",
+          name: "AWS projects",
+          kind: "project",
+          enabled: true,
+        },
+      ],
+    });
+
+    await import("../src/background/service-worker");
+    for (const handler of handlers["runtime.onInstalled"] ?? [])
+      handler({ reason: "update", previousVersion: "0.2.1" });
+    await vi.waitFor(() =>
+      expect(stores.local["settings.configFileMigrated"]).toBe(true),
+    );
+
+    expect(
+      (stores.local["settings.ui"] as { profileOrder: string }).profileOrder,
+    ).toBe("usage");
+    const synced = new ChunkedSyncStore(
+      syncCapableArea({
+        getAll: async () => ({ ...stores.local }),
+        set: async () => undefined,
+        remove: async () => undefined,
+      }),
+      codec,
+    );
+    const ini = (await synced.readItem("configuration.manualIni")) as string;
+    expect(ini).toContain("profile_order = usage");
+    expect(ini).toContain("aws_projects = true");
+    expect(stores.local["settings.configFileMigrationNeeded"]).toBeUndefined();
+    expect(stores.local["settings.ui#i"]).toBeDefined();
+    expect(stores.local["configuration.provider.settings#i"]).toBeDefined();
+  }, 30_000);
+
+  it("runs a config file migration an earlier start left pending, without an update", async () => {
+    freshWorker();
+    handlers["storage.onChanged"] = [];
+    stores.local["settings.ui"] = { ...DEFAULT_UI_SETTINGS };
+    stores.local["configuration.provider.settings"] = {
+      schemaVersion: 2,
+      providers: [
+        {
+          id: "projects",
+          name: "AWS projects",
+          kind: "project",
+          enabled: true,
+        },
+      ],
+    };
+    stores.local["configuration.manualIni"] = INI;
+    stores.local["settings.configFileMigrationNeeded"] = true;
+
+    await import("../src/background/service-worker");
+    await vi.waitFor(() =>
+      expect(stores.local["settings.configFileMigrated"]).toBe(true),
+    );
+
+    expect(stores.local["configuration.manualIni"]).toContain(
+      "aws_projects = true",
+    );
   }, 30_000);
 
   it("ensures the redirect rule on install, startup and a granted permission", async () => {

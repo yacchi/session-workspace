@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   appliedManualTextOf,
   createManualProviderLink,
+  createManualProviderRefresh,
   manualConfigurationOf,
 } from "../src/application/manual-provider-refresh";
 import { providerCopy } from "../src/application/provider-ui";
@@ -59,6 +60,7 @@ const harness = (settings: ProviderIntegrationSettings | null) => {
     setStatus,
     save,
     adopt,
+    derivesProject: async () => true,
   });
   return { link, setStatus, save, adopt };
 };
@@ -136,6 +138,7 @@ describe("a same-named provider is linked when the manual configuration loads", 
       setStatus,
       save: async () => null,
       adopt,
+      derivesProject: async () => true,
     });
 
     await link(parseIni(INI, "tolerant"));
@@ -165,5 +168,52 @@ describe("the applied manual text is the stored text only", () => {
       sections: [],
       diagnostics: [],
     });
+  });
+});
+
+describe("the project Provider while the config file migration is pending", () => {
+  const project: ProviderEntry = {
+    id: "projects",
+    name: "AWS projects",
+    kind: "project",
+    enabled: true,
+  };
+  const withoutAwsProjects = manualConfigurationOf(
+    "[profile reader]\nregion = us-east-1\n",
+  );
+  const portsOf = (migrated: boolean) => {
+    const save = vi.fn(
+      async (
+        providers: ProviderEntry[],
+      ): Promise<ProviderIntegrationSettings | null> => settingsWith(providers),
+    );
+    return {
+      save,
+      ports: {
+        settings: () => settingsWith([project]),
+        copy: () => providerCopy("en"),
+        setStatus: vi.fn(),
+        save,
+        adopt: vi.fn(),
+        derivesProject: async () => migrated,
+      },
+    };
+  };
+
+  it("is kept when the config file loads or is applied", async () => {
+    const pending = portsOf(false);
+
+    await createManualProviderLink(pending.ports)(withoutAwsProjects);
+    await createManualProviderRefresh(pending.ports)(withoutAwsProjects, true);
+
+    expect(pending.save).not.toHaveBeenCalled();
+  });
+
+  it("follows aws_projects once the migration has settled", async () => {
+    const settled = portsOf(true);
+
+    await createManualProviderLink(settled.ports)(withoutAwsProjects);
+
+    expect(settled.save).toHaveBeenCalledWith([]);
   });
 });

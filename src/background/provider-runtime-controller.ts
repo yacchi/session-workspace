@@ -967,8 +967,9 @@ export class ProviderRuntimeController {
     }
   }
 
-  initialize(): Promise<void> {
-    this.ready = this.load().then(
+  initialize(after?: Promise<unknown>): Promise<void> {
+    const loaded = after ? after.then(() => this.load()) : this.load();
+    this.ready = loaded.then(
       () => ({ ok: true }) as ProviderReadyState,
       async (error: unknown) => {
         await this.recordInitializationFailure(error);

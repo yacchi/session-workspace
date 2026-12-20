@@ -16,6 +16,7 @@ export interface ManualIniRebuildPorts {
     read(): Promise<ProviderIntegrationSettings>;
     save(settings: ProviderIntegrationSettings): Promise<void>;
   };
+  derivesProject: () => Promise<boolean>;
 }
 
 export const rebuildFromManualIni = async (
@@ -29,6 +30,7 @@ export const rebuildFromManualIni = async (
     { store: ports.settings, marks: () => organizationMarks(record) },
     text,
   );
+  if (!(await ports.derivesProject())) return;
   const next = projectProviderFromIni(
     await ports.providers.read(),
     manualConfigurationOf(text),
