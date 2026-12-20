@@ -173,11 +173,13 @@ describe("Organization marks in the provider list", () => {
 
   it("locks the open portal detection switch with one badge", () => {
     const list = listOf();
-    const element = asFake(list.element);
     list.setSettings(three());
     list.setAdministered(marks());
 
-    const select = findById(element, "options-detect-open-portals");
+    const select = findById(
+      asFake(list.settingsElement),
+      "options-detect-open-portals",
+    );
     if (!select) throw new Error("missing open portal detection switch");
     expect(select.disabled).toBe(true);
     const field = (select as TreeNode).parent;
@@ -270,8 +272,12 @@ describe("Organization marks in the provider list", () => {
     list.setSettings(three());
 
     expect(badgesOf(rowOf(element, "s3-org-main"))).toHaveLength(1);
-    const field = (findById(element, "options-detect-open-portals") as TreeNode)
-      .parent as FakeElement;
+    const field = (
+      findById(
+        asFake(list.settingsElement),
+        "options-detect-open-portals",
+      ) as TreeNode
+    ).parent as FakeElement;
     expect(badgesOf(field)).toHaveLength(1);
   });
 
@@ -288,7 +294,10 @@ describe("Organization marks in the provider list", () => {
       expect(row.classList.contains("organization-item")).toBe(false);
       expect(badgesOf(row)).toHaveLength(0);
     }
-    const select = findById(element, "options-detect-open-portals");
+    const select = findById(
+      asFake(list.settingsElement),
+      "options-detect-open-portals",
+    );
     expect(select?.disabled).toBe(false);
     const field = (select as TreeNode).parent as FakeElement;
     expect(field.classList.contains("organization-administered")).toBe(false);
@@ -299,13 +308,16 @@ describe("Organization marks in the provider list", () => {
 
   it("re-labels the badges when the locale changes", () => {
     const list = listOf();
-    const element = asFake(list.element);
     list.setSettings(three());
     list.setAdministered(marks());
     list.setLocale("ja");
 
-    const field = (findById(element, "options-detect-open-portals") as TreeNode)
-      .parent as FakeElement;
+    const field = (
+      findById(
+        asFake(list.settingsElement),
+        "options-detect-open-portals",
+      ) as TreeNode
+    ).parent as FakeElement;
     expect(badgesOf(field).map((badge) => badge.textContent)).toEqual([
       organizationCopy("ja").administered,
     ]);

@@ -450,6 +450,7 @@ document.addEventListener("visibilitychange", () => {
     void providerList.refreshPortalTabs();
 });
 shell.panelOf("providers").append(providerList.element);
+shell.panelOf("providers").append(providerList.settingsElement);
 shell.panelOf("providers").append(settingsIniNotes.element("providers"));
 const organizationHosts = new ChromeOptionalHostPermissionGateway();
 const organizationSection = createOrganizationSettingsSection({

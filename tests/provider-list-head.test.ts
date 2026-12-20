@@ -83,3 +83,35 @@ describe("The controls that act on the whole list", () => {
     expect(withOne).toBe(withMany);
   });
 });
+
+describe("The list header and the Provider settings", () => {
+  it("put the primary action last in the header row and keep settings out of the list", () => {
+    const section = createProviderListSection({
+      locale: "en",
+      onSave: async () => null,
+    });
+    const root = section.element as unknown as FakeElement;
+    const refreshAll = flatten(root).find(
+      (node) => node.id === "provider-refresh-all",
+    );
+    const row = flatten(root).find((node) =>
+      node.children.some((child) => child.id === "provider-refresh-all"),
+    );
+    expect(row?.children.map((child) => child.id)).toEqual([
+      "provider-refresh-all",
+      "provider-add",
+    ]);
+    expect(refreshAll?.getAttribute("aria-describedby")).toBeNull();
+    expect(positionOf(root, "options-help-provider-refresh-all")).toBe(-1);
+
+    for (const id of [
+      "options-detect-open-portals",
+      "options-provider-cache-max-age",
+    ]) {
+      expect(positionOf(root, id)).toBe(-1);
+      expect(
+        positionOf(section.settingsElement as unknown as FakeElement, id),
+      ).toBeGreaterThan(-1);
+    }
+  });
+});

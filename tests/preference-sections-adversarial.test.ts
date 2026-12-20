@@ -321,13 +321,12 @@ describe("the preference sections, after the split (adversarial)", () => {
     const mounted = new Set<string>();
     for (const section of OPTIONS_SECTION_IDS)
       for (const id of idsOf(asFake(shell.panelOf(section)))) mounted.add(id);
-    for (const id of idsOf(
-      asFake(
-        createProviderListSection({ locale: "en", onSave: async () => null })
-          .element,
-      ),
-    ))
-      mounted.add(id);
+    const providerList = createProviderListSection({
+      locale: "en",
+      onSave: async () => null,
+    });
+    for (const element of [providerList.element, providerList.settingsElement])
+      for (const id of idsOf(asFake(element))) mounted.add(id);
 
     // One control per preference, each addressable by an id this test does not
     // have to hand-maintain against the domain type: if UiSettings ever grows a

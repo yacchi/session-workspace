@@ -248,35 +248,23 @@ describe("phase24: the provider card holds together at any width", () => {
     removeFakeDocument();
   });
 
-  it("stops the card content at a readable measure instead of the window edge", () => {
+  it("spans the panel so every card ends at the same right edge as the list actions", () => {
     const sheet = css();
     const cards = ruleOf(sheet, ".provider-cards");
-    // A maximum in a font-relative unit: on a maximized tab the four columns
-    // stay inside one column of content rather than spreading, and the unit
-    // follows the text size rather than a guess about the display.
-    const measure = /max-width:\s*([\d.]+)(ch|rem|em)/.exec(cards);
-    expect(measure, "the list must cap itself at a measure").not.toBeNull();
-    // A cap, not a width: a narrow panel still gets the whole of it.
-    expect(cards).not.toMatch(/(?<![-a-z])width:\s*\d/);
-    // The cap is a measure and not a disguised page cap: it is well under the
-    // width of the maximized tab it was drawn against.
-    expect(Number(measure?.[1] ?? 0)).toBeLessThanOrEqual(120);
-    expect(Number(measure?.[1] ?? 0)).toBeGreaterThanOrEqual(48);
-  });
-
-  it("groups a card's actions with the state they act on rather than with the far edge", () => {
-    const sheet = css();
-    const actions = ruleOf(sheet, ".provider-card .provider-row-primary");
-    // flex-end pushed a narrower pair of buttons away from its own provider,
-    // which is the travel the card was accused of.
-    expect(actions).not.toContain("flex-end");
-    expect(actions).toContain("justify-content: flex-start");
+    expect(cards).not.toContain("max-width");
+    expect(ruleOf(sheet, ".provider-portal-tab")).not.toContain("max-width");
+    expect(ruleOf(sheet, ".provider-card .provider-row-primary")).toContain(
+      "justify-content: flex-end",
+    );
+    expect(ruleOf(sheet, ".provider-list-actions")).toContain(
+      "justify-content: flex-end",
+    );
   });
 
   it("keeps the alignment down the list and adds no scroller of its own", () => {
     const sheet = css();
     // subgrid is what puts the kind, the state and the buttons at the same x
-    // on every card; capping the measure must not have cost that.
+    // on every card.
     expect(ruleOf(sheet, ".provider-card")).toContain(
       "grid-template-columns: subgrid",
     );

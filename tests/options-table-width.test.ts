@@ -120,26 +120,15 @@ describe("the lists take the width the window gives them", () => {
     );
   });
 
-  it("lets the provider list grow with the panel up to a readable measure, never to a width of its own", () => {
+  it("lets the provider list fill the panel, never at a width of its own", () => {
     const sheet = css();
     const cards = ruleOf(sheet, ".provider-cards");
-    // The first column takes whatever is left, so the list fills the panel it
-    // is given; the others are as wide as what they hold.
     expect(cards).toContain("display: grid");
-    expect(cards).toMatch(/grid-template-columns:[^;]*1fr/);
-    // No width of its own: a fixed width would stop the list following a
-    // narrow panel, which is what the block-level table used to do.
+    expect(cards).toMatch(
+      /grid-template-columns:\s*minmax\([^)]*\)\s+max-content\s+max-content\s*;/,
+    );
     expect(cards).not.toMatch(/(?<![-a-z])width:\s*\d/);
-    // A maximum is a different thing from a width. The list stops at a
-    // readable measure rather than running to the edge of a maximized tab,
-    // which is what left a lane of empty space between a provider and its own
-    // controls. It is expressed in a font-relative unit, so it follows the
-    // text size rather than a guess about the display.
-    const measure = /max-width:\s*([\d.]+)(ch|rem|em)/.exec(cards);
-    expect(
-      measure,
-      ".provider-cards must cap itself at a measure",
-    ).not.toBeNull();
+    expect(cards).not.toContain("max-width");
   });
 
   it("keeps one attribute readable straight down the list", () => {

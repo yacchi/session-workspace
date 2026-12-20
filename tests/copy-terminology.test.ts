@@ -80,7 +80,6 @@ describe("the prose is translated in every language", () => {
       for (const key of [
         "providersIntro",
         "manualHelp",
-        "refreshAllHelp",
         "storageIntro",
         "previewNotSaved",
       ] as const)

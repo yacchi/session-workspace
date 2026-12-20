@@ -262,14 +262,15 @@ describe("turning portal detection off", () => {
     await settled();
     const element = asFake(list.element);
     const notices = byId(element, "provider-portal-tabs");
-    expect(byId(element, "options-detect-open-portals").checked).toBe(true);
+    const settings = asFake(list.settingsElement);
+    expect(byId(settings, "options-detect-open-portals").checked).toBe(true);
 
     all(notices)
       .find((node) => node.className === "provider-portal-stop")
       ?.dispatch("click");
     expect(changes).toEqual([false]);
     expect(notices.hidden).toBe(true);
-    expect(byId(element, "options-detect-open-portals").checked).toBe(false);
+    expect(byId(settings, "options-detect-open-portals").checked).toBe(false);
 
     await list.refreshPortalTabs();
     expect(notices.hidden).toBe(true);

@@ -186,6 +186,7 @@ export interface ProviderListSectionOptions {
 
 export interface ProviderListSection {
   readonly element: HTMLElement;
+  readonly settingsElement: HTMLElement;
   setLocale(locale: Locale): void;
   setDetectOpenPortals(detect: boolean): void;
   setProviderCacheMaxAge(value: ProviderCacheMaxAge): void;
@@ -291,29 +292,21 @@ export const createProviderListSection = (
   intro.className = "options-intro";
   section.append(titleRow, intro);
 
-  const detectField = document.createElement("div");
-  detectField.className = "options-field options-check";
-  const detectLabel = document.createElement("label");
-  detectLabel.htmlFor = "options-detect-open-portals";
-  const detectToggle = document.createElement("input");
-  detectToggle.id = detectLabel.htmlFor;
-  detectToggle.type = "checkbox";
-  const detectCaption = document.createElement("span");
-  const detectHelp = document.createElement("p");
-  detectHelp.id = "options-detect-open-portals-help";
-  detectHelp.className = "field-help";
-  detectToggle.setAttribute("aria-describedby", detectHelp.id);
-  detectLabel.append(detectToggle, detectCaption);
-  detectField.append(detectLabel, detectHelp);
-  section.append(detectField);
-
-  const listHead = document.createElement("div");
-  section.append(listHead);
-
   const portalTabs = document.createElement("div");
   portalTabs.id = "provider-portal-tabs";
   portalTabs.hidden = true;
   section.append(portalTabs);
+
+  const listActions = document.createElement("div");
+  listActions.className = "options-actions provider-list-actions";
+  const refreshAllButton = document.createElement("button");
+  refreshAllButton.id = "provider-refresh-all";
+  refreshAllButton.type = "button";
+  const addProvider = document.createElement("button");
+  addProvider.id = "provider-add";
+  addProvider.type = "button";
+  listActions.append(refreshAllButton, addProvider);
+  section.append(listActions);
 
   const list = document.createElement("ul");
   list.id = "provider-list-entries";
@@ -347,31 +340,40 @@ export const createProviderListSection = (
   status.append(statusScope, statusText);
   section.append(status);
 
-  const listActions = document.createElement("div");
-  listActions.className = "options-actions";
-  const refreshAllButton = document.createElement("button");
-  refreshAllButton.id = "provider-refresh-all";
-  refreshAllButton.type = "button";
-  const addProvider = document.createElement("button");
-  addProvider.id = "provider-add";
-  addProvider.type = "button";
-  const refreshHelp = createOptionsHelp(
-    "options-help-provider-refresh-all",
-    [],
-  );
-  refreshAllButton.setAttribute(
-    "aria-describedby",
-    "options-help-provider-refresh-all-text",
-  );
-  listActions.append(refreshAllButton, refreshHelp.element, addProvider);
-  listHead.append(listActions);
+  const settingsSection = document.createElement("section");
+  settingsSection.id = "provider-settings";
+  settingsSection.className = "options-section";
+  settingsSection.setAttribute("aria-labelledby", "provider-settings-title");
+  const settingsTitle = document.createElement("h2");
+  settingsTitle.id = "provider-settings-title";
+  const settingsTitleRow = document.createElement("div");
+  settingsTitleRow.className = "options-help-row";
+  settingsTitleRow.append(settingsTitle);
+  settingsSection.append(settingsTitleRow);
+
+  const detectField = document.createElement("div");
+  detectField.className = "options-field options-check";
+  const detectLabel = document.createElement("label");
+  detectLabel.htmlFor = "options-detect-open-portals";
+  const detectToggle = document.createElement("input");
+  detectToggle.id = detectLabel.htmlFor;
+  detectToggle.type = "checkbox";
+  const detectCaption = document.createElement("span");
+  const detectHelp = document.createElement("p");
+  detectHelp.id = "options-detect-open-portals-help";
+  detectHelp.className = "field-help";
+  detectToggle.setAttribute("aria-describedby", detectHelp.id);
+  detectLabel.append(detectToggle, detectCaption);
+  detectField.append(detectLabel, detectHelp);
+  settingsSection.append(detectField);
+
   const cacheAge = createProviderCacheAgeField({
     value:
       options.providerCacheMaxAge ??
       DEFAULT_UI_SETTINGS.providerCacheMaxAgeMinutes,
     onChange: (value) => options.onProviderCacheMaxAgeChange?.(value),
   });
-  listHead.append(cacheAge.element);
+  settingsSection.append(cacheAge.element);
 
   const dialog = document.createElement("dialog");
   dialog.id = "provider-details-dialog";
@@ -2847,16 +2849,13 @@ export const createProviderListSection = (
     );
     listGuide.setLocale(locale);
     dialogGuide.setLocale(locale);
+    settingsTitle.textContent = text.providerSettingsTitle;
     detectCaption.textContent = text.detectOpenPortalsLabel;
     detectHelp.textContent = text.detectOpenPortalsHelp;
     cacheAge.setLocale(locale);
     statusScope.textContent = text.listStatusScope;
     addProvider.textContent = text.providerAdd;
     refreshAllButton.textContent = text.refreshAll;
-    refreshHelp.setText(
-      text.helpButtonLabel(text.refreshAll),
-      text.refreshAllHelp,
-    );
     cancelEntry.textContent = text.cancel;
     editEntry.textContent = text.detailsEdit;
     closeLabel.textContent = text.detailsClose;
@@ -2942,6 +2941,7 @@ export const createProviderListSection = (
 
   return {
     element: section,
+    settingsElement: settingsSection,
     setLocale,
     setManualConfiguration: (parsed, text) => {
       manualConfiguration = parsed;
