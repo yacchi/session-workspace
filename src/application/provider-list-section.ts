@@ -66,8 +66,9 @@ import {
 import { planProviderSave } from "../domain/provider-save-write-back";
 import {
   appendPortalSession,
+  offeredPortals,
   portalSessionNameProblem,
-  unknownPortalStartUrls,
+  type PortalOffer,
 } from "../domain/portal-tab-session";
 import type { DismissedPortalStore } from "../infrastructure/dismissed-portal-repository";
 import {
@@ -197,6 +198,7 @@ export interface ProviderListSection {
   setBusy(busy: boolean): void;
   setStatus(text: string, alert?: boolean): void;
   refreshPortalTabs(): Promise<void>;
+  openRequestedPortal(startUrl: string): Promise<void>;
 }
 
 interface EditorField {
@@ -1195,21 +1197,22 @@ export const createProviderListSection = (
   detectToggle.checked = detectOpenPortals;
   let portalStartUrl: string | null = null;
 
+  const portalOffersOf = (
+    urls: readonly string[],
+    dismissed: readonly string[],
+  ): PortalOffer[] =>
+    !detectOpenPortals ||
+    options.onManualWriteBack === undefined ||
+    settingsValue() === null
+      ? []
+      : offeredPortals(urls, entries(), manualConfiguration, dismissed);
+
   const renderPortalTabs = (): void => {
     const text = copy();
-    const shown =
-      !detectOpenPortals ||
-      options.onManualWriteBack === undefined ||
-      settingsValue() === null
-        ? []
-        : unknownPortalStartUrls(
-            tabUrls,
-            entries(),
-            manualConfiguration,
-            dismissedPortals,
-          );
+    const shown = portalOffersOf(tabUrls, dismissedPortals);
     portalTabs.replaceChildren(
-      ...shown.map((startUrl) => {
+      ...shown.map((offer) => {
+        const { startUrl } = offer;
         const notice = document.createElement("div");
         notice.className = "provider-portal-tab";
         const message = document.createElement("p");
@@ -1222,7 +1225,7 @@ export const createProviderListSection = (
         add.setAttribute("aria-label", `${text.portalTabAdd}: ${startUrl}`);
         add.disabled = busy;
         add.addEventListener("click", () => {
-          openPortalDialog(startUrl, add);
+          openPortalOffer(offer, add);
         });
         const dismiss = document.createElement("button");
         dismiss.type = "button";
@@ -2618,6 +2621,33 @@ export const createProviderListSection = (
     openEditor("", addProvider);
   });
 
+  const openEditorWithSession = (
+    sessionName: string,
+    trigger: HTMLElement,
+  ): void => {
+    openEditor("", trigger);
+    if (
+      Array.from(icSession.options).some((item) => item.value === sessionName)
+    ) {
+      icSession.value = sessionName;
+      applyChosenSession();
+    }
+  };
+
+  const openPortalOffer = (offer: PortalOffer, trigger: HTMLElement): void => {
+    if (offer.sessionName !== null)
+      openEditorWithSession(offer.sessionName, trigger);
+    else openPortalDialog(offer.startUrl, trigger);
+  };
+
+  const openRequestedPortal = async (startUrl: string): Promise<void> => {
+    const dismissed =
+      (await options.portalDismissals?.read().catch(() => [])) ?? [];
+    const [offer] = portalOffersOf([startUrl], dismissed);
+    if (offer === undefined || offer.startUrl !== startUrl || busy) return;
+    openPortalOffer(offer, addProvider);
+  };
+
   let portalReturnFocus: HTMLElement | null = null;
   const openPortalDialog = (startUrl: string, trigger: HTMLElement): void => {
     portalStartUrl = startUrl;
@@ -2687,11 +2717,7 @@ export const createProviderListSection = (
     }
     portalReturnFocus = null;
     closePortalDialog();
-    openEditor("", addProvider);
-    if (Array.from(icSession.options).some((item) => item.value === name)) {
-      icSession.value = name;
-      applyChosenSession();
-    }
+    openEditorWithSession(name, addProvider);
   };
   confirmPortal.addEventListener("click", () => {
     void addPortalSession();
@@ -2844,5 +2870,6 @@ export const createProviderListSection = (
     setBusy,
     setStatus,
     refreshPortalTabs,
+    openRequestedPortal,
   };
 };

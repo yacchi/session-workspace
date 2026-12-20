@@ -80,21 +80,6 @@ export const describePopupStatus = (input: {
   locale: Locale;
   read: ReadState<ProviderStatusRead>;
   organization?: OrganizationRecord;
-  portalOffered?: boolean;
-  nowMs?: number;
-}): PopupStatus => {
-  const status = describeProviderStatus(input);
-  return status.text === "" &&
-    input.portalOffered === true &&
-    input.read.kind === "loaded"
-    ? { text: popupCopy(input.locale).statusPortalOffer, problem: false }
-    : status;
-};
-
-const describeProviderStatus = (input: {
-  locale: Locale;
-  read: ReadState<ProviderStatusRead>;
-  organization?: OrganizationRecord;
   nowMs?: number;
 }): PopupStatus => {
   const { locale, read } = input;
@@ -220,7 +205,6 @@ export const createPopupStatusLine = (options: {
   send?: typeof sendProviderMessageWithRetry;
   retryDelayMs?: number;
   readOrganization?: () => Promise<OrganizationRecord>;
-  offersPortal?: (providers: readonly ProviderEntry[]) => Promise<boolean>;
   openOptions?: () => void;
 }): PopupStatusLine => {
   const send = options.send ?? sendProviderMessageWithRetry;
@@ -239,7 +223,6 @@ export const createPopupStatusLine = (options: {
   let read: ReadState<ProviderStatusRead> = unread();
   let organization: OrganizationRecord = EMPTY_ORGANIZATION_RECORD;
   let shown: PopupStatus = { text: "", problem: false };
-  let portalOffered = false;
   let retriedAfterStartup = false;
 
   const render = (): void => {
@@ -247,7 +230,6 @@ export const createPopupStatusLine = (options: {
       locale: options.locale(),
       read,
       organization,
-      portalOffered,
     });
     shown = status;
     element.textContent = status.text;
@@ -299,12 +281,6 @@ export const createPopupStatusLine = (options: {
   const load = async (): Promise<void> => {
     const [record] = await Promise.all([readRecord(), loadProviderStatus()]);
     organization = record;
-    portalOffered =
-      read.kind === "loaded" && options.offersPortal !== undefined
-        ? await options
-            .offersPortal(read.value.settings.providers)
-            .catch(() => false)
-        : false;
     render();
   };
   const activate = (): void => {

@@ -63,7 +63,9 @@ describe("The popup gives its height to the list", () => {
     );
     expect(source).toContain("mainPane.append(filters.element, listRegion)");
     // Mode and state belong to the side column; the list column is all list.
-    expect(source).toContain("head.append(statusLine.element)");
+    expect(source).toContain(
+      "head.append(statusLine.element, portalOffer.element)",
+    );
     expect(source).toContain("titleRow.append(openOptions)");
     expect(source.match(/root\.append\(/g) ?? []).toHaveLength(1);
 

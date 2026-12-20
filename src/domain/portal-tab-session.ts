@@ -1,4 +1,11 @@
-import { parsePortalStartUrl } from "./identity-center-authorization";
+import {
+  addableConnections,
+  pendingIniProviders,
+} from "./derived-identity-center-providers";
+import {
+  parsePortalStartUrl,
+  type AwsCredentialDeployment,
+} from "./identity-center-authorization";
 import {
   identityCenterConnectionsOfIni,
   sameIdentityCenterConnection,
@@ -7,6 +14,7 @@ import { formatIni, isEmittableIniName, parseIni, type ParsedIni } from "./ini";
 import { appendIniSections } from "./ini-text-edit";
 import {
   MAX_PROVIDER_NAME_LENGTH,
+  PROVIDER_INTEGRATION_SCHEMA_VERSION,
   type ProviderEntry,
 } from "./provider-integration";
 
@@ -30,37 +38,74 @@ const portalDeploymentOf = (url: string) => {
 export const portalStartUrlOf = (url: string): string | null =>
   portalDeploymentOf(url)?.startUrl ?? null;
 
-export const unknownPortalStartUrls = (
+export interface PortalOffer {
+  startUrl: string;
+  sessionName: string | null;
+}
+
+export const offeredPortals = (
   tabUrls: readonly string[],
   providers: readonly ProviderEntry[],
   manual: ParsedIni | null,
   dismissed: readonly string[],
-): string[] => {
-  const known = [
-    ...(manual === null ? [] : identityCenterConnectionsOfIni(manual)).map(
-      (connection) => connection.deployment,
-    ),
-    ...providers.flatMap((entry) =>
-      entry.kind === "s3" ? [entry.awsDeployment] : [],
-    ),
-  ];
-  const found: string[] = [];
+): PortalOffer[] => {
+  const settings = {
+    schemaVersion: PROVIDER_INTEGRATION_SCHEMA_VERSION,
+    providers: [...providers],
+  };
+  const sessions =
+    manual === null ? [] : identityCenterConnectionsOfIni(manual);
+  const pending = pendingIniProviders(settings, manual);
+  const addable = addableConnections(settings, manual);
+  const provided = providers.flatMap((entry) =>
+    entry.kind === "s3" ? [entry.awsDeployment] : [],
+  );
+  const found: PortalOffer[] = [];
   for (const url of tabUrls) {
     const deployment = portalDeploymentOf(url);
     if (
-      deployment !== null &&
-      !found.includes(deployment.startUrl) &&
-      !dismissed.includes(deployment.startUrl) &&
-      !known.some((other) =>
-        sameIdentityCenterConnection(other, {
-          ...deployment,
-          oidcRegion: other.oidcRegion,
-        }),
-      )
+      deployment === null ||
+      found.some((offer) => offer.startUrl === deployment.startUrl) ||
+      dismissed.includes(deployment.startUrl)
     )
-      found.push(deployment.startUrl);
+      continue;
+    const serves = (other: AwsCredentialDeployment): boolean =>
+      sameIdentityCenterConnection(other, {
+        ...deployment,
+        oidcRegion: other.oidcRegion,
+      });
+    if (
+      provided.some(serves) ||
+      pending.some((connection) => serves(connection.deployment))
+    )
+      continue;
+    const session = addable.find((connection) => serves(connection.deployment));
+    if (session !== undefined)
+      found.push({
+        startUrl: deployment.startUrl,
+        sessionName: session.sessionName,
+      });
+    else if (!sessions.some((connection) => serves(connection.deployment)))
+      found.push({ startUrl: deployment.startUrl, sessionName: null });
   }
   return found;
+};
+
+const PORTAL_LINK_PREFIX = "#providers?portal=";
+
+export const portalOfferLink = (startUrl: string): string =>
+  `options.html${PORTAL_LINK_PREFIX}${encodeURIComponent(startUrl)}`;
+
+export const requestedPortalOf = (hash: string): string | null => {
+  if (!hash.startsWith(PORTAL_LINK_PREFIX)) return null;
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(hash.slice(PORTAL_LINK_PREFIX.length));
+  } catch {
+    return null;
+  }
+  const portal = parsePortalStartUrl(decoded);
+  return portal === null || portal.origin !== decoded ? null : portal.origin;
 };
 
 export type PortalSessionNameProblem = "empty" | "unusable" | "taken";

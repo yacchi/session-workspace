@@ -29,6 +29,7 @@ import {
   type ObservedSessionRow,
 } from "../domain/session";
 import { isSupportedSwitchRoleUrl } from "../domain/aws-url";
+import { extensionPageOf } from "./organization-messages";
 import { isSessionChooserUrl } from "../domain/session-chooser";
 import {
   PENDING_TRANSITION_FAILURE_CODES,
@@ -1332,7 +1333,7 @@ export const validateConfigurationSender = (
   if (!id || sender.id !== id) return null;
   if (!sender.tab && sender.url === `chrome-extension://${id}/popup.html`)
     return "popup";
-  if (sender.url === `chrome-extension://${id}/options.html`) return "options";
+  if (extensionPageOf(sender) === "options") return "options";
   return null;
 };
 export const SESSION_DETAILS_PAGE = "session-details.html";

@@ -10,7 +10,9 @@ import {
 } from "../src/infrastructure/dismissed-portal-repository";
 import {
   appendPortalSession,
-  unknownPortalStartUrls,
+  offeredPortals,
+  portalOfferLink,
+  requestedPortalOf,
 } from "../src/domain/portal-tab-session";
 import {
   defaultProviderIntegrationSettings,
@@ -85,27 +87,45 @@ afterEach(() => {
 });
 
 describe("finding an IAM Identity Center portal open in a tab", () => {
-  it("offers a portal start URL nothing knows yet, once", () => {
+  it("offers a portal no sso-session names, once, with no session", () => {
     expect(
-      unknownPortalStartUrls(
+      offeredPortals(
         [`${PORTAL}/start/#/?tab=accounts`, `${PORTAL}/`],
         [],
         read(CONFIG),
         [],
       ),
-    ).toEqual([PORTAL]);
+    ).toEqual([{ startUrl: PORTAL, sessionName: null }]);
   });
 
-  it("skips a start URL an sso-session or a provider already has", () => {
+  it("offers a portal whose sso-session has no provider, with that session", () => {
     expect(
-      unknownPortalStartUrls([`${OTHER_PORTAL}/start`], [], read(CONFIG), []),
+      offeredPortals([`${OTHER_PORTAL}/start`], [], read(CONFIG), []),
+    ).toEqual([{ startUrl: OTHER_PORTAL, sessionName: "known" }]);
+  });
+
+  it("leaves a session waiting to be imported to the import confirmation", () => {
+    const pending = `${CONFIG}\nsws_sources = identity-center\n`;
+    expect(
+      offeredPortals([`${OTHER_PORTAL}/start`], [], read(pending), []),
     ).toEqual([]);
-    expect(unknownPortalStartUrls([PORTAL], [PROVIDER], null, [])).toEqual([]);
+  });
+
+  it("skips a portal a provider already has", () => {
+    expect(offeredPortals([PORTAL], [PROVIDER], null, [])).toEqual([]);
+  });
+
+  it("skips a dismissed portal", () => {
+    expect(
+      offeredPortals([`${OTHER_PORTAL}/start`], [], read(CONFIG), [
+        OTHER_PORTAL,
+      ]),
+    ).toEqual([]);
   });
 
   it("does not offer an awsapps.com start URL or another page", () => {
     expect(
-      unknownPortalStartUrls(
+      offeredPortals(
         [
           "https://example.awsapps.com/start/#/",
           "https://console.aws.amazon.com/",
@@ -146,11 +166,13 @@ describe("not adding the open portal", () => {
       manualIni: async () => CONFIG,
       dismissed: async () => dismissed,
     });
-    expect(await offeredPortalOf(`${PORTAL}/start/#/`, reads([]))).toBe(PORTAL);
+    expect(await offeredPortalOf(`${PORTAL}/start/#/`, reads([]))).toEqual({
+      startUrl: PORTAL,
+      sessionName: null,
+    });
     expect(await offeredPortalOf(`${PORTAL}/start/#/`, reads([PORTAL]))).toBe(
       null,
     );
-    expect(await offeredPortalOf(`${OTHER_PORTAL}/`, reads([]))).toBe(null);
   });
 
   it("offers nothing to the badge and the popup while detection is off", async () => {
@@ -313,6 +335,45 @@ describe("adding the open portal", () => {
     expect(byId(element, "provider-editor-save").textContent).toBe(
       copy.saveAndConnect,
     );
-    expect(notices.hidden).toBe(true);
+  });
+
+  it("opens the add dialog for a portal linked from the popup, and ignores an invalid link", async () => {
+    const writes: string[] = [];
+    const list = createProviderListSection({
+      locale: "en",
+      onSave: async (providers) => ({
+        ...defaultProviderIntegrationSettings(),
+        providers,
+      }),
+      onListTabUrls: async () => [],
+      onManualWriteBack: async (text) => {
+        writes.push(text);
+        return true;
+      },
+    });
+    list.setManualConfiguration(read(CONFIG), CONFIG);
+    list.setSettings(defaultProviderIntegrationSettings());
+    await settled();
+    const element = asFake(list.element);
+
+    for (const hash of [
+      "#providers?portal=https%3A%2F%2Fexample.com",
+      `#providers?portal=${encodeURIComponent(`${OTHER_PORTAL}/start`)}`,
+      "#providers?portal=%E0%A4%A",
+    ])
+      expect(requestedPortalOf(hash)).toBe(null);
+    await list.openRequestedPortal(`${OTHER_PORTAL}/start`);
+    expect(byId(element, "provider-details-dialog").open).toBe(false);
+    expect(byId(element, "provider-portal-dialog").open).toBe(false);
+
+    const requested = requestedPortalOf(
+      portalOfferLink(OTHER_PORTAL).slice("options.html".length),
+    );
+    expect(requested).toBe(OTHER_PORTAL);
+    await list.openRequestedPortal(requested ?? "");
+    expect(byId(element, "provider-portal-dialog").open).toBe(false);
+    expect(byId(element, "provider-details-dialog").open).toBe(true);
+    expect(byId(element, "provider-editor-ic-session").value).toBe("known");
+    expect(writes).toEqual([]);
   });
 });

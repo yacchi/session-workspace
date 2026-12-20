@@ -1,6 +1,7 @@
 import {
+  offeredPortals,
   portalStartUrlOf,
-  unknownPortalStartUrls,
+  type PortalOffer,
 } from "../domain/portal-tab-session";
 import type { ProviderEntry } from "../domain/provider-integration";
 import { manualConfigurationOf } from "./manual-provider-refresh";
@@ -15,7 +16,7 @@ export interface PortalOfferReads {
 export const offeredPortalOf = async (
   url: string | undefined,
   reads: PortalOfferReads,
-): Promise<string | null> => {
+): Promise<PortalOffer | null> => {
   if (url === undefined || portalStartUrlOf(url) === null) return null;
   try {
     if (!(await reads.detecting())) return null;
@@ -25,7 +26,7 @@ export const offeredPortalOf = async (
       reads.dismissed(),
     ]);
     return (
-      unknownPortalStartUrls(
+      offeredPortals(
         [url],
         providers,
         manualConfigurationOf(rawIni ?? ""),

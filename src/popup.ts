@@ -44,6 +44,8 @@ import { deadEndOf, type DeadEnd } from "./domain/dead-end";
 import { createSyncStack } from "./infrastructure/sync-stack";
 import { createPopupStatusLine } from "./application/popup-status-line";
 import { offeredPortalOf } from "./application/portal-offer";
+import { createPopupPortalOffer } from "./application/popup-portal-offer";
+import { ChromeStorageProviderIntegrationSettingsRepository } from "./infrastructure/provider-integration-settings-repository";
 import { ChromeStorageDismissedPortalRepository } from "./infrastructure/dismissed-portal-repository";
 import { createDirectSwitchRunner } from "./application/direct-switch-controller";
 import { createSameAccountDialog } from "./application/same-account-dialog";
@@ -272,18 +274,32 @@ const filters = createProfileFilterBar({
 const statusLine = createPopupStatusLine({
   document,
   locale: () => lifecycleLocale,
-  offersPortal: async (providers) =>
-    (await offeredPortalOf((await currentConsoleTab())?.url, {
-      detecting: async () =>
-        (await uiSettingsStore.read()).settings.detectOpenPortals,
-      providers: async () => providers,
-      manualIni: () => manualIniStore.read(),
-      dismissed: () => new ChromeStorageDismissedPortalRepository().read(),
-    })) !== null,
   openOptions: showOptions,
 });
+const portalOffer = createPopupPortalOffer({
+  document,
+  locale: () => lifecycleLocale,
+  offer: async () =>
+    offeredPortalOf((await currentConsoleTab())?.url, {
+      detecting: async () =>
+        (await uiSettingsStore.read()).settings.detectOpenPortals,
+      providers: async () =>
+        (
+          await new ChromeStorageProviderIntegrationSettingsRepository(
+            syncStack.area,
+          ).read()
+        ).providers,
+      manualIni: () => manualIniStore.read(),
+      dismissed: () => new ChromeStorageDismissedPortalRepository().read(),
+    }),
+  open: (path) => {
+    void chrome.tabs
+      .create({ url: chrome.runtime.getURL(path) })
+      .catch(() => undefined);
+  },
+});
 titleRow.append(openOptions);
-head.append(statusLine.element);
+head.append(statusLine.element, portalOffer.element);
 mainPane.append(filters.element, listRegion);
 listRegion.append(profiles.list);
 const returnToBasis = createReturnToBasisControl({
@@ -308,6 +324,7 @@ const applyLocale = (): void => {
   document.documentElement.lang = lifecycleLocale;
   openOptions.setAttribute("aria-label", popupText().openSettings);
   statusLine.render();
+  portalOffer.render();
   renderDestination();
   filters.applyLocale();
   tagChips.applyLocale();
@@ -878,6 +895,7 @@ void (async () => {
       sayIssueDecline(firstView);
     }),
     statusLine.load(),
+    portalOffer.load(),
     toolsReady,
   ]);
 })();

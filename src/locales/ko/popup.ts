@@ -12,7 +12,7 @@ export const popupCopyKo: PopupCopy = {
   statusFetchFailed: "설정을 가져오지 못했습니다",
   statusProjectSignedOut: "프로젝트에 로그인되어 있지 않습니다",
   statusUnreadable: "상태를 확인할 수 없습니다",
-  statusPortalOffer: "열려 있는 포털을 설정 페이지에서 추가할 수 있습니다",
+  portalOfferAdd: "이 포털을 Provider로 추가할 수 있습니다",
   searchProfiles: "사용 가능한 프로필 검색",
   searchPlaceholder: "프로필, 역할 또는 계정",
   profileOrderLabel: "정렬",

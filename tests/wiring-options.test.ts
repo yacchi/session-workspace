@@ -185,6 +185,10 @@ const stub = (
       postMessage: () => undefined,
     },
   });
+  Object.defineProperty(globalThis, "location", {
+    configurable: true,
+    value: { hash: "", pathname: "/options.html", search: "" },
+  });
   const surface = document as unknown as {
     querySelector: () => FakeElement;
     body: FakeElement;
@@ -195,6 +199,7 @@ const stub = (
 
 afterEach(() => {
   Reflect.deleteProperty(globalThis, "window");
+  Reflect.deleteProperty(globalThis, "location");
   removeFakeDocument();
   vi.resetModules();
 });

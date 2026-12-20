@@ -47,6 +47,7 @@ import {
 } from "./application/provider-ui";
 import type { Locale } from "./domain/locale";
 import { createProviderListSection } from "./application/provider-list-section";
+import { requestedPortalOf } from "./domain/portal-tab-session";
 import { createHostAccessSection } from "./application/host-access-section";
 import { ChromeHostPermissionLedger } from "./application/host-permission-ledger";
 import {
@@ -1948,10 +1949,15 @@ watchOrganizationRecord((record) => {
   void adoptOrganizationRecord(record);
 });
 
+const requestedPortal = requestedPortalOf(location.hash);
+if (location.hash !== "")
+  history.replaceState(null, "", location.pathname + location.search);
+
 void (async () => {
   const { settings } = await uiSettings.read();
   reflectUiSettings(settings);
-  const remembered = await rememberedSection.read();
+  const remembered =
+    requestedPortal === null ? await rememberedSection.read() : "providers";
   if (remembered !== "organization") shell.select(remembered);
   await panel.load();
   await Promise.allSettled([
@@ -1964,4 +1970,6 @@ void (async () => {
     storagePanel.refresh(),
   ]);
   if (remembered === "organization") shell.select(remembered);
+  if (requestedPortal !== null)
+    await providerList.openRequestedPortal(requestedPortal);
 })();

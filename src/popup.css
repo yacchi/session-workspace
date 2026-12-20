@@ -79,6 +79,25 @@ main[hidden] {
 .popup-status-line.problem {
   color: var(--arw-danger);
 }
+.popup-portal-offer {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  color: var(--arw-text-muted);
+  background: none;
+  font-size: 12px;
+  text-align: left;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.popup-portal-offer:hover {
+  color: var(--arw-accent);
+}
+.popup-portal-offer[hidden] {
+  display: none;
+}
 .popup-attention {
   flex: 0 0 auto;
   display: flex;

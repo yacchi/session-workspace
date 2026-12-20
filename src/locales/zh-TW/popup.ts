@@ -11,7 +11,7 @@ export const popupCopyZhTW: PopupCopy = {
   statusFetchFailed: "取得設定失敗",
   statusProjectSignedOut: "尚未登入專案",
   statusUnreadable: "無法取得狀態",
-  statusPortalOffer: "可以在設定頁面新增已開啟的入口網站",
+  portalOfferAdd: "可以將此入口網站新增為 Provider",
   searchProfiles: "搜尋可用的設定檔",
   searchPlaceholder: "設定檔、角色或帳戶",
   profileOrderLabel: "排序",

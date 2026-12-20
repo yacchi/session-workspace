@@ -246,8 +246,7 @@ export type MessageRouterHooks = {
 export type SupportedTab = { id: number; url: string };
 
 const fromOptionsPage = (sender: chrome.runtime.MessageSender): boolean =>
-  sender.id === chrome.runtime.id &&
-  sender.url === `chrome-extension://${chrome.runtime.id}/options.html`;
+  extensionPageOf(sender) === "options";
 
 const fromDevSurface = (sender: chrome.runtime.MessageSender): boolean =>
   __ARW_DEV_SURFACE__ && fromOptionsPage(sender);
