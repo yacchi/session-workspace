@@ -49,6 +49,13 @@ h1 {
 .options-field label[hidden]:has(+ .options-help) {
   display: none;
 }
+.options-field > label:has(+ .options-help) {
+  vertical-align: top;
+}
+.options-field > label + .options-help {
+  vertical-align: top;
+  margin-block-start: 10px;
+}
 .options-fieldset {
   min-width: 0;
   border: 0;
