@@ -65,6 +65,10 @@ import {
 } from "../domain/provider-session-write-back";
 import { planProviderSave } from "../domain/provider-save-write-back";
 import {
+  writeAwsProjectsBack,
+  type SettingsWriteBack,
+} from "../domain/settings-ini-write-back";
+import {
   appendPortalSession,
   offeredPortals,
   portalSessionNameProblem,
@@ -2036,7 +2040,7 @@ export const createProviderListSection = (
 
   const writeManualBack = async (
     text: string,
-    sessionName: string,
+    failed: (text: ProviderCopy) => string,
   ): Promise<void> => {
     setBusy(true);
     const applied = await Promise.resolve()
@@ -2046,15 +2050,31 @@ export const createProviderListSection = (
         () => false,
       );
     setBusy(false);
-    if (!applied) setStatus(copy().iniWriteBackFailed(sessionName), true);
+    if (!applied) setStatus(failed(copy()), true);
   };
 
+  const projectWriteOf = (enabled: boolean): SettingsWriteBack | null =>
+    options.onManualWriteBack !== undefined && appliedText !== null
+      ? writeAwsProjectsBack(appliedText, enabled)
+      : null;
+  const settingsWriteFailed = (text: ProviderCopy): string =>
+    text.iniSettingsWriteBackFailed("sws-settings");
+
   const enableEntry = async (providerId: string): Promise<boolean> => {
+    const write =
+      entryOf(providerId)?.kind === "project" ? projectWriteOf(true) : null;
+    if (write !== null && !write.ok) {
+      statusProviderId = providerId;
+      setStatus(copy().iniSettingsWriteBackRefused(write.section), true);
+      return false;
+    }
     const next = entries().map((candidate) =>
       candidate.id === providerId ? { ...candidate, enabled: true } : candidate,
     );
     if (!(await publish(next))) return false;
     setStatus(copy().success, false);
+    if (write?.ok && write.text !== null)
+      await writeManualBack(write.text, settingsWriteFailed);
     return true;
   };
 
@@ -2201,6 +2221,13 @@ export const createProviderListSection = (
       setStatus(copy().iniWriteBackRefused(plan.removal.sessionName), true);
       return;
     }
+    const projectWrite =
+      entry.kind === "project" ? projectWriteOf(false) : null;
+    if (projectWrite !== null && !projectWrite.ok) {
+      statusProviderId = providerId;
+      setStatus(copy().iniSettingsWriteBackRefused(projectWrite.section), true);
+      return;
+    }
     if (editing === providerId) closeEditor();
     if (statusProviderId === providerId) statusProviderId = null;
     if (
@@ -2209,8 +2236,14 @@ export const createProviderListSection = (
       ))
     )
       return;
-    if (plan?.removal.ok && plan.removal.text !== null)
-      await writeManualBack(plan.removal.text, plan.session);
+    if (plan?.removal.ok && plan.removal.text !== null) {
+      const session = plan.session;
+      await writeManualBack(plan.removal.text, (text) =>
+        text.iniWriteBackFailed(session),
+      );
+    }
+    if (projectWrite?.ok && projectWrite.text !== null)
+      await writeManualBack(projectWrite.text, settingsWriteFailed);
   };
 
   const closeRemoveDialog = (): void => {
@@ -2275,7 +2308,10 @@ export const createProviderListSection = (
     providerId: string | null;
     saved: ProviderEntry;
     next: ProviderEntry[];
-    manualWrite: { text: string; session: string } | null;
+    manualWrite: {
+      text: string;
+      failed: (text: ProviderCopy) => string;
+    } | null;
     requested: { bucket: string; key: string; region: string } | null;
   }
 
@@ -2400,7 +2436,7 @@ export const createProviderListSection = (
       return null;
     }
     let saved: ProviderEntry = built;
-    let manualWrite: { text: string; session: string } | null = null;
+    let manualWrite: EditorPlan["manualWrite"] = null;
     const refuseName = (message: string): void => {
       showFieldError(nameInput, message);
       setStatus(message, true);
@@ -2422,7 +2458,19 @@ export const createProviderListSection = (
       }
       saved = plan.entry;
       if (plan.kind === "write")
-        manualWrite = { text: plan.text, session: plan.sessionName };
+        manualWrite = {
+          text: plan.text,
+          failed: (text) => text.iniWriteBackFailed(plan.sessionName),
+        };
+    }
+    if (providerId === null && saved.kind === "project") {
+      const write = projectWriteOf(true);
+      if (write !== null && !write.ok) {
+        setStatus(text.iniSettingsWriteBackRefused(write.section), true);
+        return null;
+      }
+      if (write?.ok && write.text !== null)
+        manualWrite = { text: write.text, failed: settingsWriteFailed };
     }
     if (manualWrite === null) {
       const connection =
@@ -2512,7 +2560,7 @@ export const createProviderListSection = (
       if (providerId === null && saved.kind === "project")
         await fetchAdded(saved.id);
       if (manualWrite !== null)
-        await writeManualBack(manualWrite.text, manualWrite.session);
+        await writeManualBack(manualWrite.text, manualWrite.failed);
     } else if (requested !== null)
       await returnHostPermissions(
         [exactS3PermissionOrigin(requested)],
@@ -2608,7 +2656,7 @@ export const createProviderListSection = (
       if (keep !== null) followAdded(saved.id, keep);
       else closeEditor();
       if (manualWrite !== null)
-        await writeManualBack(manualWrite.text, manualWrite.session);
+        await writeManualBack(manualWrite.text, manualWrite.failed);
       const attempt = await connectGranted(saved.id);
       if (!attempt.ok && attempt.text !== "") {
         statusProviderId = saved.id;

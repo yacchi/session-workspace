@@ -7,6 +7,7 @@ import {
   linkSameNamedProviders,
   refreshDerivedProviders,
 } from "../domain/derived-identity-center-providers";
+import { projectProviderFromIni } from "../domain/project-provider-from-ini";
 import { describeIniSessionProblems } from "./ini-session-problems";
 import type { ProviderCopy } from "./provider-ui";
 
@@ -62,12 +63,17 @@ export const createManualProviderRefresh = (
       ports.setStatus("");
       warned = false;
     }
+    if (refreshed === null) return;
+    const projected = projectProviderFromIni(
+      refreshed.settings,
+      enabled ? parsed : null,
+    );
     if (
-      refreshed === null ||
-      refreshed.updated.length + refreshed.unlinked.length === 0
+      refreshed.updated.length + refreshed.unlinked.length === 0 &&
+      projected === null
     )
       return;
-    const saved = await ports.save(refreshed.settings.providers);
+    const saved = await ports.save((projected ?? refreshed.settings).providers);
     if (saved === null) return;
     ports.adopt(saved);
     if (warning === "") {
@@ -93,10 +99,12 @@ export const createManualProviderLink = (
     const current = ports.settings();
     if (current === null || parsed === null) return;
     const { settings, linked } = linkSameNamedProviders(current, parsed);
-    if (linked.length === 0) return;
-    const saved = await ports.save(settings.providers);
+    const projected = projectProviderFromIni(settings, parsed);
+    if (linked.length === 0 && projected === null) return;
+    const saved = await ports.save((projected ?? settings).providers);
     if (saved === null) return;
     ports.adopt(saved);
-    ports.setStatus(ports.copy().providersRefreshed(String(linked.length)));
+    if (linked.length > 0)
+      ports.setStatus(ports.copy().providersRefreshed(String(linked.length)));
   };
 };

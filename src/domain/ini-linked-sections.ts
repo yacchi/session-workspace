@@ -38,13 +38,16 @@ export const iniLinkedSetOf = ({
     if (section.type === "sso-session" && derivedNames.has(section.name))
       ssoSessions.add(section.name);
   }
-  const linked = readSettingsIni(applied).linked;
+  const read = readSettingsIni(applied);
+  const { linked } = read;
   const ruleTags = new Set(tagRules.map((rule) => rule.tag.toLowerCase()));
   return {
     ssoSessions,
     tags: new Set(linked.tags.filter((tag) => ruleTags.has(tag))),
     settings:
-      linked.settings.length > 0 || linked.consoleEnhancements.length > 0,
+      linked.settings.length > 0 ||
+      linked.consoleEnhancements.length > 0 ||
+      read.awsProjects !== undefined,
   };
 };
 

@@ -11,6 +11,7 @@ import {
 } from "./ini-text-edit";
 import { sameValue } from "./organization-merge";
 import {
+  AWS_PROJECTS_INI_KEY,
   CONSOLE_ENHANCEMENT_INI_KEYS,
   INI_SETTING_KEYS,
   readSettingsIni,
@@ -330,4 +331,35 @@ export const fillSettingsIni = (
     };
 
   return { ok: true, text, count };
+};
+
+const awsProjectsWritten = (parsed: ParsedIni): boolean =>
+  parsed.sections.some(
+    (section) =>
+      section.type === "sws-settings" &&
+      (Object.hasOwn(section.values, AWS_PROJECTS_INI_KEY) ||
+        Object.hasOwn(section.subsections, AWS_PROJECTS_INI_KEY)),
+  );
+
+export const writeAwsProjectsBack = (
+  raw: string,
+  enabled: boolean,
+): SettingsWriteBack => {
+  const parsed = readIni(raw);
+  if (parsed === null) return NONE;
+  const written = awsProjectsWritten(parsed);
+  if (enabled ? readSettingsIni(parsed).awsProjects === true : !written)
+    return NONE;
+  const result = enabled
+    ? writeSettingsSection(raw, { [AWS_PROJECTS_INI_KEY]: "true" }, [])
+    : writeSettingsSection(raw, {}, [AWS_PROJECTS_INI_KEY]);
+  if (!result.ok) return result;
+  const back = readIni(result.text);
+  if (
+    back === null ||
+    (readSettingsIni(back).awsProjects === true) !== enabled ||
+    (!enabled && awsProjectsWritten(back))
+  )
+    return { ok: false, section: "sws-settings", reason: "not-expressible" };
+  return { ok: true, text: result.text, sections: ["sws-settings"] };
 };

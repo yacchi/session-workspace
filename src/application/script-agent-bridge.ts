@@ -2,6 +2,7 @@ import { MAX_SCRIPT_SOURCE_BYTES } from "../domain/script";
 import { MAX_MANUAL_INI_CHARS } from "../domain/configuration";
 import {
   CONSOLE_ENHANCEMENT_INI_KEYS,
+  AWS_PROJECTS_INI_KEY,
   SETTINGS_INI_KEYS,
   TAG_RULE_INI_KEYS,
 } from "../domain/settings-ini";
@@ -578,7 +579,7 @@ const pairedKeys = (keys: Readonly<Record<string, string>>): string =>
     .map(([name, key]) => `\`${key}\` (\`${name}\`)`)
     .join(", ");
 
-const CONFIG_FILE_KEYS = `In the config file, \`[sws-settings]\` takes these keys, each holding the setting named in brackets as \`context.settings\` shows it: ${pairedKeys(SETTINGS_INI_KEYS)}; and these, each holding a key of \`consoleEnhancements\`: ${pairedKeys(CONSOLE_ENHANCEMENT_INI_KEYS)}. A boolean is \`true\` or \`false\`, and a list is comma-separated. A \`[sws-tag <tag>]\` section takes ${quotedKeys(Object.values(TAG_RULE_INI_KEYS))}, as a rule in \`tagRules\` does. An \`[sso-session <name>]\` section with \`sso_start_url\` and \`sso_region\` is an IAM Identity Center provider; it may also take ${quotedKeys([...Object.values(SESSION_INI_KEYS), ...Object.values(S3_SOURCE_INI_KEYS)])}.`;
+const CONFIG_FILE_KEYS = `In the config file, \`[sws-settings]\` takes these keys, each holding the setting named in brackets as \`context.settings\` shows it: ${pairedKeys(SETTINGS_INI_KEYS)}; and these, each holding a key of \`consoleEnhancements\`: ${pairedKeys(CONSOLE_ENHANCEMENT_INI_KEYS)}; and \`${AWS_PROJECTS_INI_KEY}\`, which adds the AWS projects provider when \`true\`. A boolean is \`true\` or \`false\`, and a list is comma-separated. A \`[sws-tag <tag>]\` section takes ${quotedKeys(Object.values(TAG_RULE_INI_KEYS))}, as a rule in \`tagRules\` does. An \`[sso-session <name>]\` section with \`sso_start_url\` and \`sso_region\` is an IAM Identity Center provider; it may also take ${quotedKeys([...Object.values(SESSION_INI_KEYS), ...Object.values(S3_SOURCE_INI_KEYS)])}.`;
 
 const PROSE: AgentPrompt = {
   intro:

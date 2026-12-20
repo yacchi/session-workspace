@@ -177,6 +177,7 @@ describe("readSettingsIni settings section", () => {
     "schema_version = 1",
     "console_tint = true",
     "console_tab_grouping = yes",
+    "aws_projects = yes",
   ])("reports %s as a problem on its key", (line) => {
     const key = line.split(" = ")[0];
     expect(read("[sws-settings]\n" + line + "\n").problems).toStrictEqual([

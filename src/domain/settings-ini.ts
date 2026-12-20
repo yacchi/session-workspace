@@ -51,6 +51,7 @@ export const CONSOLE_ENHANCEMENT_INI_KEYS: {
   signedOutDialogGuard: "console_signed_out_dialog_guard",
   resumePrompt: "console_resume_prompt",
 };
+export const AWS_PROJECTS_INI_KEY = "aws_projects";
 const RETIRED_SETTINGS_INI_KEYS: readonly string[] = [
   "auto_refresh_interval_minutes",
   "renewal_notice_seconds",
@@ -74,6 +75,7 @@ export interface SettingsIniLinks {
 }
 export interface SettingsIniRead {
   settings: SharedSettings;
+  awsProjects?: boolean;
   consoleEnhancements: Partial<Record<ConsoleEnhancement, boolean>>;
   tagRules: TagRule[];
   problems: SettingsIniProblem[];
@@ -170,6 +172,7 @@ const readTagSection = (
 
 export const readSettingsIni = (manual: ParsedIni): SettingsIniRead => {
   const settings: Record<string, unknown> = {};
+  let awsProjects: boolean | undefined;
   const consoleEnhancements: Partial<Record<ConsoleEnhancement, boolean>> = {};
   const tagRules: TagRule[] = [];
   const problems: SettingsIniProblem[] = [];
@@ -181,6 +184,13 @@ export const readSettingsIni = (manual: ParsedIni): SettingsIniRead => {
     if (section.type === "sws-settings") {
       for (const [key, raw] of Object.entries(section.values)) {
         if (RETIRED_SETTINGS_INI_KEYS.includes(key)) continue;
+        if (key === AWS_PROJECTS_INI_KEY) {
+          const value = parseBoolean(raw);
+          if (value === undefined)
+            problems.push({ section: "sws-settings", key });
+          else awsProjects = value;
+          continue;
+        }
         const settingKey = SETTING_BY_INI_KEY.get(key);
         if (settingKey !== undefined) {
           linkedSettings.add(settingKey);
@@ -215,6 +225,7 @@ export const readSettingsIni = (manual: ParsedIni): SettingsIniRead => {
   }
   return {
     settings: settings as SharedSettings,
+    ...(awsProjects === undefined ? {} : { awsProjects }),
     consoleEnhancements,
     tagRules,
     problems,
