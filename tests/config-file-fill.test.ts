@@ -11,7 +11,10 @@ import { fillSettingsIni } from "../src/domain/settings-ini-write-back";
 import { planProviderSessionAppend } from "../src/domain/provider-session-write-back";
 import type { KeyValueArea } from "../src/infrastructure/storage-areas";
 
-vi.mock("../src/domain/settings-ini-write-back", () => ({
+vi.mock("../src/domain/settings-ini-write-back", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("../src/domain/settings-ini-write-back")
+  >()),
   fillSettingsIni: vi.fn(),
 }));
 vi.mock("../src/domain/provider-session-write-back", () => ({
@@ -65,6 +68,44 @@ beforeEach(() => {
   vi.mocked(planProviderSessionAppend).mockReset();
   vi.mocked(fillSettingsIni).mockReturnValue(fillOk(null, 0));
   vi.mocked(planProviderSessionAppend).mockReturnValue({ kind: "skip" });
+});
+
+describe("fillConfigFile and the project Provider", () => {
+  const project: ProviderEntry = {
+    id: "projects",
+    name: "AWS projects",
+    kind: "project",
+    enabled: true,
+  };
+
+  it("declares aws_projects for an enabled project Provider the config file does not mention", async () => {
+    const ports = makePorts({ providers: () => [project] });
+
+    expect(await fillConfigFile(ports)).toEqual({ kind: "filled", count: 1 });
+    expect(ports.activate).toHaveBeenCalledWith(
+      expect.stringContaining("aws_projects = true"),
+    );
+  });
+
+  it("leaves a config file that already sets aws_projects alone", async () => {
+    const ports = makePorts({
+      readIni: async () =>
+        `${READABLE}\n[sws-settings]\naws_projects = false\n`,
+      providers: () => [project],
+    });
+
+    expect(await fillConfigFile(ports)).toEqual({ kind: "filled", count: 0 });
+    expect(ports.activate).not.toHaveBeenCalled();
+  });
+
+  it("declares nothing for a disabled project Provider", async () => {
+    const ports = makePorts({
+      providers: () => [{ ...project, enabled: false }],
+    });
+
+    expect(await fillConfigFile(ports)).toEqual({ kind: "filled", count: 0 });
+    expect(ports.activate).not.toHaveBeenCalled();
+  });
 });
 
 describe("fillConfigFile skipping", () => {

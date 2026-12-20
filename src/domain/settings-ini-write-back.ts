@@ -10,6 +10,7 @@ import {
   type IniSectionEditFailure,
 } from "./ini-text-edit";
 import { sameValue } from "./organization-merge";
+import type { ProviderEntry } from "./provider-integration";
 import {
   AWS_PROJECTS_INI_KEY,
   CONSOLE_ENHANCEMENT_INI_KEYS,
@@ -372,4 +373,18 @@ export const writeAwsProjectsBack = (
   )
     return { ok: false, section: "sws-settings", reason: "not-expressible" };
   return { ok: true, text: result.text, sections: ["sws-settings"] };
+};
+
+export const fillAwsProjects = (
+  raw: string,
+  providers: readonly ProviderEntry[],
+): SettingsWriteBack => {
+  const parsed = readIni(raw);
+  if (
+    parsed === null ||
+    readSettingsIni(parsed).awsProjects !== undefined ||
+    !providers.some((entry) => entry.kind === "project" && entry.enabled)
+  )
+    return NONE;
+  return writeAwsProjectsBack(raw, true);
 };

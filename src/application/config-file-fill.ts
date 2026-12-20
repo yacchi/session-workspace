@@ -1,6 +1,9 @@
 import type { UiSettings } from "../domain/ui-settings";
 import type { ProviderEntry } from "../domain/provider-integration";
-import { fillSettingsIni } from "../domain/settings-ini-write-back";
+import {
+  fillAwsProjects,
+  fillSettingsIni,
+} from "../domain/settings-ini-write-back";
 import { planProviderSessionAppend } from "../domain/provider-session-write-back";
 import {
   appliedManualTextOf,
@@ -54,6 +57,12 @@ export const fillConfigFile = async (
 
     let text = fill.text ?? applied;
     let count = fill.count;
+    const projects = fillAwsProjects(text, providers);
+    if (!projects.ok) return { kind: "refused", section: projects.section };
+    if (projects.text !== null) {
+      text = projects.text;
+      count += 1;
+    }
     const list = [...providers];
     for (let i = 0; i < list.length; i++) {
       const plan = planProviderSessionAppend(text, list, list[i]);
