@@ -1029,6 +1029,26 @@ describe("remembering the same-account choice", () => {
     );
   }, 30_000);
 
+  it("writes the sort order chosen in the popup back to the config file", async () => {
+    const sent = await openPopup(
+      manualIniWith("[sws-settings]\nsame_account_entry = ask\n"),
+      (message, reply) =>
+        reply({
+          protocolVersion: 1,
+          requestId: message.requestId,
+          ok: true,
+          active: null,
+        }),
+    );
+
+    const order = byId("profile-order")!;
+    order.value = "usage";
+    order.dispatch("change");
+    await untilAsked("ACTIVATE_MANUAL_CONFIGURATION");
+
+    expect(rawIniSent(sent)).toMatch(/^profile_order = usage$/m);
+  }, 30_000);
+
   it("still switches when the write-back cannot be sent", async () => {
     const sent = await openPopup(
       manualIniWith("[sws-settings]\nsame_account_entry = ask\n"),

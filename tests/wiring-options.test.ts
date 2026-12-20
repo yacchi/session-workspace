@@ -588,6 +588,37 @@ describe("what the options page builds", () => {
     });
   }, 30_000);
 
+  it("writes the effective columns chosen on the page back to the config file", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(
+      main,
+      {},
+      {
+        "configuration.manualIni":
+          "[profile example]\nregion = us-east-1\n\n[sws-settings]\ntheme = dark\n",
+      },
+    );
+
+    await import("../src/options");
+
+    const box = await vi.waitFor(() => {
+      const found = findById(main, "effective-configuration-column-uses");
+      expect(found).not.toBeNull();
+      return found as FakeElement;
+    });
+    box.checked = false;
+    box.dispatch("change");
+
+    await vi.waitFor(() => {
+      expect(activations()).toContainEqual(
+        expect.stringMatching(
+          /^effective_columns = profile,display,target,account,color,tags,origin,renew,usable$/m,
+        ),
+      );
+    });
+  }, 30_000);
+
   it("refreshes the effective table when the profile counts change while the page is open", async () => {
     installFakeDocument();
     const main = new FakeElement("main");

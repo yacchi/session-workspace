@@ -90,7 +90,6 @@ import {
   watchTagRules,
 } from "./infrastructure/ui-settings-repository";
 import { applyTagRules } from "./domain/tag-rules";
-import { persistUiSettingsPatch } from "./application/ui-settings-writer";
 import { persistSettingsChange } from "./application/settings-change";
 import { ChromeStorageManualIniRepository } from "./infrastructure/manual-ini-repository";
 import {
@@ -744,7 +743,14 @@ let sameAccountEntry: SameAccountEntry = DEFAULT_SAME_ACCOUNT_ENTRY;
 let profileOrder: ProfileOrder = DEFAULT_PROFILE_ORDER;
 let profileUsage: ProfileUsage = EMPTY_PROFILE_USAGE;
 const persistProfileOrder = async (order: ProfileOrder): Promise<void> => {
-  await persistUiSettingsPatch(uiSettingsStore, { profileOrder: order });
+  const outcome = await persistSettingsChange(settingsWritePorts, {
+    profileOrder: order,
+  });
+  if (outcome.kind !== "refused") return;
+  profileOrder = outcome.settings.profileOrder;
+  filters.setOrder(profileOrder);
+  profiles.setOrder(profileOrder);
+  profiles.render();
 };
 const warmIssuingToken = (): void => {
   const message: WarmIssuingRequest = {

@@ -2,17 +2,17 @@ import {
   CONSOLE_ENHANCEMENTS,
   type ConsoleEnhancement,
 } from "./console-enhancements";
-import {
-  ORGANIZATION_SETTING_KEYS,
-  type OrganizationSettingKey,
-} from "./organization-document";
 import { sameValue } from "./organization-merge";
 import type { OrganizationMarks } from "./organization-record";
-import type { SettingsIniRead } from "./settings-ini";
+import {
+  INI_SETTING_KEYS,
+  type IniSettingKey,
+  type SettingsIniRead,
+} from "./settings-ini";
 import { MAX_TAG_RULES, type TagRule, type UiSettings } from "./ui-settings";
 
 export type SettingsPullPatch = Partial<
-  Pick<UiSettings, OrganizationSettingKey | "consoleEnhancements" | "tagRules">
+  Pick<UiSettings, IniSettingKey | "consoleEnhancements" | "tagRules">
 >;
 
 export interface SettingsPull {
@@ -21,7 +21,7 @@ export interface SettingsPull {
   full: number;
 }
 
-const settingPull = <K extends OrganizationSettingKey>(
+const settingPull = <K extends IniSettingKey>(
   key: K,
   read: SettingsIniRead,
   current: UiSettings,
@@ -30,7 +30,7 @@ const settingPull = <K extends OrganizationSettingKey>(
 ): boolean => {
   const after = read.settings[key] as UiSettings[K] | undefined;
   if (after === undefined || sameValue(after, current[key])) return false;
-  if (marks.settings.has(key)) return false;
+  if ((marks.settings as ReadonlySet<string>).has(key)) return false;
   patch[key] = after;
   return true;
 };
@@ -44,7 +44,7 @@ export const pullSettingsFromIni = (
   let updated = 0;
   let full = 0;
 
-  for (const key of ORGANIZATION_SETTING_KEYS) {
+  for (const key of INI_SETTING_KEYS) {
     if (settingPull(key, read, current, marks, patch)) updated += 1;
   }
 

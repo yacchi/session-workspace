@@ -3,10 +3,7 @@ import {
   type ConsoleEnhancement,
 } from "./console-enhancements";
 import { formatIni, type IniSection, type ParsedIni } from "./ini";
-import {
-  ORGANIZATION_SETTING_KEYS,
-  type OrganizationSettingKey,
-} from "./organization-document";
+import { ORGANIZATION_SETTING_KEYS } from "./organization-document";
 import {
   isProfileColor,
   isProfilePriority,
@@ -22,8 +19,14 @@ import {
   type UiSettings,
 } from "./ui-settings";
 
+export const INI_SETTING_KEYS = [
+  ...ORGANIZATION_SETTING_KEYS,
+  "profileOrder",
+  "effectiveColumns",
+] as const;
+export type IniSettingKey = (typeof INI_SETTING_KEYS)[number];
 export const SETTINGS_INI_KEYS: {
-  readonly [K in OrganizationSettingKey]: string;
+  readonly [K in IniSettingKey]: string;
 } = {
   lifecycleAutomationEnabled: "lifecycle_automation_enabled",
   locale: "locale",
@@ -34,6 +37,8 @@ export const SETTINGS_INI_KEYS: {
   preferTagColor: "prefer_tag_color",
   detectOpenPortals: "detect_open_portals",
   providerCacheMaxAgeMinutes: "provider_cache_max_age_minutes",
+  profileOrder: "profile_order",
+  effectiveColumns: "effective_columns",
 };
 export const CONSOLE_ENHANCEMENT_INI_KEYS: {
   readonly [N in ConsoleEnhancement]: string;
@@ -57,14 +62,14 @@ export const TAG_RULE_INI_KEYS = {
   priority: "priority",
 } as const;
 
-export type SharedSettings = { [K in OrganizationSettingKey]?: UiSettings[K] };
+export type SharedSettings = { [K in IniSettingKey]?: UiSettings[K] };
 export interface SettingsIniProblem {
   section: string;
   key: string | null;
 }
 export interface SettingsIniLinks {
   tags: readonly string[];
-  settings: readonly OrganizationSettingKey[];
+  settings: readonly IniSettingKey[];
   consoleEnhancements: readonly ConsoleEnhancement[];
 }
 export interface SettingsIniRead {
@@ -75,10 +80,8 @@ export interface SettingsIniRead {
   linked: SettingsIniLinks;
 }
 
-const SETTING_BY_INI_KEY = new Map<string, OrganizationSettingKey>(
-  ORGANIZATION_SETTING_KEYS.map(
-    (key) => [SETTINGS_INI_KEYS[key], key] as const,
-  ),
+const SETTING_BY_INI_KEY = new Map<string, IniSettingKey>(
+  INI_SETTING_KEYS.map((key) => [SETTINGS_INI_KEYS[key], key] as const),
 );
 const CONSOLE_BY_INI_KEY = new Map<string, ConsoleEnhancement>(
   CONSOLE_ENHANCEMENTS.map(
@@ -100,6 +103,7 @@ const parseBoolean = (raw: string): boolean | undefined => {
 };
 
 const parseSettingValue = (raw: string, template: unknown): unknown => {
+  if (Array.isArray(template)) return raw.split(",").map((part) => part.trim());
   if (typeof template === "boolean") return parseBoolean(raw);
   if (typeof template === "number")
     return parseInteger(raw) ?? raw.toLowerCase();
@@ -171,7 +175,7 @@ export const readSettingsIni = (manual: ParsedIni): SettingsIniRead => {
   const problems: SettingsIniProblem[] = [];
   const keptTags = new Set<string>();
   const linkedTags: string[] = [];
-  const linkedSettings = new Set<OrganizationSettingKey>();
+  const linkedSettings = new Set<IniSettingKey>();
   const linkedConsole = new Set<ConsoleEnhancement>();
   for (const section of manual.sections) {
     if (section.type === "sws-settings") {
@@ -216,9 +220,7 @@ export const readSettingsIni = (manual: ParsedIni): SettingsIniRead => {
     problems,
     linked: {
       tags: linkedTags,
-      settings: ORGANIZATION_SETTING_KEYS.filter((key) =>
-        linkedSettings.has(key),
-      ),
+      settings: INI_SETTING_KEYS.filter((key) => linkedSettings.has(key)),
       consoleEnhancements: CONSOLE_ENHANCEMENTS.filter((name) =>
         linkedConsole.has(name),
       ),

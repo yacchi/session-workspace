@@ -120,7 +120,7 @@ describe("readSettingsIni settings section", () => {
   it("links nothing for an unknown key or a subsection", () => {
     expect(
       read(
-        "[sws-settings]\nprofile_order = name\nconsole_tint = true\nconsole =\n    tint = true\n",
+        "[sws-settings]\nschema_version = 1\nconsole_tint = true\nconsole =\n    tint = true\n",
       ).linked,
     ).toStrictEqual({ tags: [], settings: [], consoleEnhancements: [] });
   });
@@ -168,8 +168,12 @@ describe("readSettingsIni settings section", () => {
     "lifecycle_automation_enabled = 0",
     "locale = PT-BR",
     "same_account_entry = Add",
-    "profile_order = name",
-    "effective_columns = profile",
+    "profile_order = Name",
+    "profile_order = recent",
+    "effective_columns = display,target",
+    "effective_columns = profile,owner",
+    "effective_columns = profile,profile",
+    "effective_columns = ,",
     "schema_version = 1",
     "console_tint = true",
     "console_tab_grouping = yes",
@@ -177,6 +181,18 @@ describe("readSettingsIni settings section", () => {
     const key = line.split(" = ")[0];
     expect(read("[sws-settings]\n" + line + "\n").problems).toStrictEqual([
       { section: "sws-settings", key },
+    ]);
+  });
+
+  it("reads effective_columns in the order written", () => {
+    const got = read(
+      "[sws-settings]\neffective_columns = uses, profile,account\n",
+    );
+    expect(got.problems).toStrictEqual([]);
+    expect(got.settings.effectiveColumns).toStrictEqual([
+      "uses",
+      "profile",
+      "account",
     ]);
   });
 

@@ -182,10 +182,9 @@ describe("settings ini notes", () => {
 
   it("ignores keys that belong to no panel", () => {
     const { notes, statusOf } = make();
-    const { effectiveColumns, profileOrder, schemaVersion } =
-      DEFAULT_UI_SETTINGS;
+    const { profileOrder, schemaVersion } = DEFAULT_UI_SETTINGS;
     notes.showChange(
-      { effectiveColumns, profileOrder, schemaVersion },
+      { profileOrder, schemaVersion },
       failure("refused", "sws-settings"),
     );
 

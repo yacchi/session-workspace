@@ -121,7 +121,6 @@ import {
   type AssistantEvent,
   type AssistantEventSource,
 } from "./application/assistant-event";
-import { persistUiSettingsPatch } from "./application/ui-settings-writer";
 import { ChromeSessionProviderDiagnosticsRepository } from "./infrastructure/provider-diagnostics-repository";
 import { createStateReportSection } from "./application/state-report-section";
 import { collectStateReport } from "./application/state-report";
@@ -1128,11 +1127,7 @@ const effective = createEffectiveConfigurationSection({
   },
   columns: DEFAULT_UI_SETTINGS.effectiveColumns,
   onColumnsChange: (columns) => {
-    void persistUiSettingsPatch(uiSettings, { effectiveColumns: columns }).then(
-      (saved) => {
-        if (saved) void announce({ type: "saved", item: "settings" });
-      },
-    );
+    void persistUiSettings({ effectiveColumns: columns });
   },
 });
 shell.panelOf("effective").append(effective.element);

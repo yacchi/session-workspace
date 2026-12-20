@@ -9,10 +9,10 @@ import {
   removeIniSection,
   type IniSectionEditFailure,
 } from "./ini-text-edit";
-import { ORGANIZATION_SETTING_KEYS } from "./organization-document";
 import { sameValue } from "./organization-merge";
 import {
   CONSOLE_ENHANCEMENT_INI_KEYS,
+  INI_SETTING_KEYS,
   readSettingsIni,
   SETTINGS_INI_KEYS,
   TAG_RULE_INI_KEYS,
@@ -61,7 +61,7 @@ interface KeyRow {
 }
 
 const KEY_ROWS: readonly KeyRow[] = [
-  ...ORGANIZATION_SETTING_KEYS.map(
+  ...INI_SETTING_KEYS.map(
     (key): KeyRow => ({
       iniKey: SETTINGS_INI_KEYS[key],
       of: (settings) => settings[key],

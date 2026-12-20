@@ -1,6 +1,5 @@
 import type { Locale } from "../domain/locale";
-import type { OrganizationSettingKey } from "../domain/organization-document";
-import type { SettingsIniProblem } from "../domain/settings-ini";
+import type { IniSettingKey, SettingsIniProblem } from "../domain/settings-ini";
 import { MAX_TAG_RULES, type UiSettings } from "../domain/ui-settings";
 import type { SettingsIniPullOutcome } from "./manual-settings-refresh";
 import { providerCopy } from "./provider-ui";
@@ -28,7 +27,7 @@ export interface SettingsIniNotes {
 }
 
 interface PanelItems {
-  readonly settings: readonly OrganizationSettingKey[];
+  readonly settings: readonly IniSettingKey[];
 }
 
 const PANEL_ITEMS: { readonly [P in SettingsIniPanel]: PanelItems } = {
@@ -50,7 +49,7 @@ const PANEL_ITEMS: { readonly [P in SettingsIniPanel]: PanelItems } = {
     settings: ["preferTagColor"],
   },
   manual: {
-    settings: [],
+    settings: ["effectiveColumns"],
   },
 };
 

@@ -253,6 +253,31 @@ describe("writeSettingsBack: provider_cache_max_age_minutes", () => {
   });
 });
 
+describe("writeSettingsBack: effective_columns", () => {
+  it("writes the columns in the order shown and removes the line at the default", () => {
+    const columns = ui({ effectiveColumns: ["uses", "profile", "account"] });
+    const written = writeSettingsBack(BASE, CURRENT, columns);
+    const text = BASE.replace(
+      "console_tab_grouping = TRUE\n",
+      "console_tab_grouping = TRUE\neffective_columns = uses,profile,account\n",
+    );
+    expect(written).toStrictEqual({
+      ok: true,
+      text,
+      sections: ["sws-settings"],
+    });
+    expect(
+      readSettingsIni(parseIni(text, "tolerant", { allowNoProfiles: true }))
+        .settings.effectiveColumns,
+    ).toStrictEqual(["uses", "profile", "account"]);
+    expect(writeSettingsBack(text, columns, CURRENT)).toStrictEqual({
+      ok: true,
+      text: BASE,
+      sections: ["sws-settings"],
+    });
+  });
+});
+
 describe("writeSettingsBack: values the INI already holds", () => {
   it("writes nothing", () => {
     expect(
