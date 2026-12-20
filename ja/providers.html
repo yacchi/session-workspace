@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html" aria-current="page">Provider</a><a href="customize.html">一覧のカスタマイズ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="admin.html">管理者向け</a><a href="privacy.html">プライバシー</a><a href="../setup-code/">初期設定のコード</a></nav>
+  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html" aria-current="page">Provider</a><a href="customize.html">一覧のカスタマイズ</a><a href="settings.html">設定ページ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="admin.html">管理者向け</a><a href="privacy.html">プライバシー</a><a href="../setup-code/">初期設定のコード</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../providers.html" data-lang="en">English</option><option value="../de/providers.html" data-lang="de">Deutsch</option><option value="../es/providers.html" data-lang="es">Español</option><option value="../fr/providers.html" data-lang="fr">Français</option><option value="../ja/providers.html" data-lang="ja" selected>日本語</option><option value="../ko/providers.html" data-lang="ko">한국어</option><option value="../pt-BR/providers.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/providers.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/providers.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="テーマ" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -43,7 +43,7 @@
 </header>
 <main class="page-providers">
 <h1 id="provider">Provider</h1>
-<p>Provider はプロファイルの取得元です。設定ページの <strong>Provider</strong> から追加します。有効なすべての Provider と手動設定がまとめて<a href="customize.html">スクリプト</a>で処理され、その結果が実際に使われる設定になります。</p>
+<p>Provider はプロファイルの取得元です。設定ページの <strong>Provider</strong> から追加します。有効なすべての Provider と設定ファイルがまとめて<a href="customize.html">スクリプト</a>で処理され、その結果が実際に使われる設定になります。</p>
 <table>
 <thead>
 <tr>
@@ -54,7 +54,7 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="#iam-identity-center">IAM Identity Center</a></td>
+<td><a href="#identity-center">IAM Identity Center</a></td>
 <td>割り当てられたアカウントとロール、S3 オブジェクト、またはその両方</td>
 <td>アクセスポータルのセッションを利用、または OIDC</td>
 </tr>
@@ -70,23 +70,65 @@
 </tr>
 </tbody>
 </table>
+<h2 id="provider_1">Provider の一覧</h2>
+<p>設定ページの <strong>Provider</strong> では、一覧の上に <strong>すべて Fetch</strong> と <strong>Provider を追加</strong> があります。一覧の下の <strong>Provider の設定</strong> で、次の 2 つを決めます。</p>
+<ul>
+<li><strong>開いている IAM Identity Center のポータルを検出する</strong>（<code>detect_open_portals</code>）: まだ設定していない IAM Identity Center のポータルをタブで開いているとき、ツールバーのアイコンのバッジとポップアップの 1 行で、Provider の追加を案内します。<strong>追加</strong>を押すと、sso-session の名前を確認して保存し、そのまま接続します。<strong>追加しない</strong>で、そのポータルの案内を閉じられます。</li>
+<li><strong>一覧を取り直すまでの時間</strong>（<code>provider_cache_max_age_minutes</code>）: <a href="settings.html#cache">Provider の取り直し</a>を参照してください。</li>
+</ul>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/providers.png" alt="Provider の一覧" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/providers.png" alt="Provider の一覧" loading="lazy"></span></p>
 <p>S3 のオブジェクトやローカルサービスに何を置けばよいかは、<a href="#what-to-publish">S3 やローカルサービスに何を置くか</a> を参照してください。</p>
 <p>Chrome へのホスト権限のリクエストは、そのホストを必要とする Provider を保存または接続するときにだけ行われます。ホストと用途の一覧は <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> に記載しています。</p>
-<h2 id="iam-identity-center">IAM Identity Center</h2>
+<h2 id="identity-center"><span id="iam-identity-center"></span>IAM Identity Center</h2>
 <h3 id="_1">設定</h3>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/provider-idc.png" alt="IAM Identity Center の Provider の追加画面" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/provider-idc.png" alt="IAM Identity Center の Provider の追加画面" loading="lazy"></span></p>
 <p><strong>種別</strong>に <strong>IAM Identity Center</strong> を選び、次を入力します。</p>
 <ul>
 <li><strong>名前</strong>: 一覧に表示される名前です。Provider の名前を変えても、認可と取得済みのデータは残ります。</li>
-<li><strong>sso-session</strong>: 手動設定の <code>[sso-session …]</code> のセクションから選びます。start URL（<code>sso_start_url</code>）とリージョン（<code>sso_region</code>）はここから取られます。変えるには手動設定を変えてください。</li>
+<li><strong>sso-session</strong>: 設定ファイルの <code>[sso-session …]</code> のセクションから選びます。start URL（<code>sso_start_url</code>）とリージョン（<code>sso_region</code>）はここから取られます。変えるには設定ファイルを変えてください。</li>
 <li><strong>接続の方式</strong>: <strong>ポータルのセッション</strong>（既定）または <strong>OIDC</strong> を選びます（詳細は後述）。</li>
 <li><strong>データソース</strong>: <strong>Identity Center API（アカウントとロールの一覧）</strong>、<strong>S3 オブジェクト</strong>、またはその両方を選びます。両方を選ぶと、スクリプトはこの Provider から 2 つの Source を受け取ります。</li>
 <li><strong>S3 URI</strong>: <strong>S3 オブジェクト</strong>を使う場合のみ指定します。<code>s3://&lt;bucket&gt;/&lt;key&gt;</code> または <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code> の形式で入力します。</li>
 <li><strong>バケットのリージョン</strong>: <strong>S3 オブジェクト</strong>を使う場合のみ指定します。誤ったリージョンで保存しようとすると、拡張機能がバケットの場所を知らせ、保存は行われません。</li>
-<li><strong>取得に使う profile</strong>: <strong>S3 オブジェクト</strong>を使う場合のみ指定します。手動設定の <code>[profile …]</code> を指定すると、オブジェクトはその profile として読み取られるため、連鎖の先にあるロールでも使えます。</li>
+<li><strong>アカウント ID</strong>・<strong>許可セット</strong>: <strong>S3 オブジェクト</strong>を使う場合のみ指定します。オブジェクトを読み取るロールのアカウントと許可セットです。許可セットにはパターンが使えます（<a href="#permission-set-patterns">許可セットのパターン</a>）。</li>
 </ul>
 <p>Provider の詳細では、start URL は AWS access portal へのリンクになります。</p>
-<h3 id="_2">ポータルのセッション（既定）</h3>
+<h3 id="s3-url">S3 の URL</h3>
+<p><strong>S3 の URL</strong> は <code>s3://&lt;バケット&gt;/&lt;キー&gt;</code> か <code>https://&lt;バケット&gt;.s3.&lt;リージョン&gt;.amazonaws.com/&lt;キー&gt;</code> の形で入力します。保存すると、Chrome はそのバケットのホストへのアクセスだけを求めます。リージョンの初期値は sso-session の <code>sso_region</code> です。URL にリージョンが含まれているときは、その値を使います。</p>
+<p>キーには、サインインしているユーザーの値に置き換わる変数を書けます。取得のたびに置き換えます。</p>
+<table>
+<thead>
+<tr>
+<th>変数</th>
+<th>置き換わる値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{sso_user_name}</code></td>
+<td>IAM Identity Center のユーザー名</td>
+</tr>
+<tr>
+<td><code>{sso_email}</code></td>
+<td>ユーザーのメールアドレス</td>
+</tr>
+<tr>
+<td><code>{sso_attr:&lt;キー&gt;}</code></td>
+<td>IAM Identity Center でユーザーに付いた属性の値</td>
+</tr>
+</tbody>
+</table>
+<p>例: <code>users/{sso_user_name}/roles.ini</code>。ほかの変数は使えません。値が空のとき、または <code>/</code>・<code>{</code>・<code>}</code>・<code>*</code>・<code>?</code> を含むときは、オブジェクトを取得しません。</p>
+<h3 id="permission-set-patterns">許可セットのパターン</h3>
+<p>S3 のオブジェクトは、設定したアカウントの許可セットのロールで読み取ります（sso-session の <code>sws_s3_account_id</code> と <code>sws_s3_role_name</code>）。許可セットはパターンで書きます。</p>
+<ul>
+<li><code>*</code> は任意の文字列に一致します。</li>
+<li>カンマで区切ると、8 個まで並べられます。</li>
+<li>左から順に調べ、あなたに割り当てられた許可セットのうち、ちょうど 1 件に一致した最初のパターンを使います。一致するものがないパターンは飛ばします。</li>
+<li>一致する許可セットが複数あるパターンに当たったときは、曖昧なので S3 のオブジェクトを取得しません。パターンを絞ってください。</li>
+<li>どのパターンにも一致しないときも取得しません。画面には、割り当てられている許可セットが表示されます。</li>
+</ul>
+<h3 id="portal-session">ポータルのセッション（既定）</h3>
 <p>拡張機能は、ブラウザ上の AWS access portal のセッションをそのまま利用します。OIDC クライアントもトークンも持たず、認証情報も保持しません。ロールの認証情報は、使うたびに取得し直します。</p>
 <ul>
 <li>start URL には <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code> のような app.aws 形式が必要です。<code>~/.aws/config</code> の <code>sso_start_url</code> または IAM Identity Center のコンソールで確認できます。<code>awsapps.com</code> 形式の start URL の場合は OIDC を使ってください。</li>
@@ -104,14 +146,14 @@
 <li>設定ページに結果が表示されたら、<strong>Fetch</strong> を押します。</li>
 </ol>
 <p>拡張機能が保持するのは、クライアント登録と約 1 時間有効なアクセストークンだけで、どちらもセッションのメモリ上にのみ置かれます。リフレッシュトークンは保持しません。トークンが切れたら、次に自分で始めた操作で承認ウィンドウが開きます。IAM Identity Center または IdP のサインインが有効であればウィンドウは自動で閉じ、操作が続きます。タイマーによる更新でこのウィンドウが開くことはありません。</p>
-<h3 id="_3">トラブルシューティング</h3>
+<h3 id="_2">トラブルシューティング</h3>
 <p>設定ページの<strong>診断ログ</strong>では、各リクエストのエンドポイント、ステータス、所要時間、および取得した設定が拒否された理由を確認できます。連鎖を拡張機能の外で試すには、<a href="https://github.com/yacchi/session-workspace">ソースコード</a>の <code>scripts/probe-identity-center.ts</code> を使います。</p>
-<h2 id="_4"><span id="native-local-service"></span>ローカルサービス</h2>
+<h2 id="_3"><span id="native-local-service"></span>ローカルサービス</h2>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/provider-local.png" alt="ローカルサービスの Provider の追加画面" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/provider-local.png" alt="ローカルサービスの Provider の追加画面" loading="lazy"></span></p>
 <p>自分のツール（たとえば <code>aws sso login</code> と小さなローカルサービス）が設定を管理しているときに使います。</p>
 <ol>
 <li><strong>Provider</strong> で<strong>ローカルサービス</strong>を選び、その URL を入力します。</li>
-<li><strong>Provider を保存</strong>を押し、続けて <strong>Connect</strong>（Chrome から <code>http://127.0.0.1/*</code> への許可を求められます）、<strong>Fetch</strong> を押します。</li>
+<li><strong>保存して接続</strong>を押します。Chrome から <code>http://127.0.0.1/*</code> への許可を求められます。続けて <strong>Fetch</strong> を押します。</li>
 </ol>
 <p>エンドポイントは次を満たす必要があります。</p>
 <ul>
@@ -123,20 +165,20 @@
 <p>そのまま使える INI を返しても、スクリプトでプロファイルに変換できるデータを返しても構いません。</p>
 <h2 id="what-to-publish">S3 やローカルサービスに何を置くか</h2>
 <h3 id="awsconfig-ini"><code>~/.aws/config</code> と同じ INI</h3>
-<p>いちばん簡単なのは、AWS の共有 config ファイル（<code>~/.aws/config</code>）と同じ形式の INI を置くことです。手動設定に貼り付けられるものと同じ形式で、スクリプトは要りません。</p>
+<p>いちばん簡単なのは、AWS の共有 config ファイル（<code>~/.aws/config</code>）と同じ形式の INI を置くことです。設定ファイルに貼り付けられるものと同じ形式で、スクリプトは要りません。</p>
 <pre><code class="language-ini">[profile prod-readonly]
 role_arn = arn:aws:iam::111122223333:role/ReadOnly
 source_profile = corp-identity
 color = d13212
 sws_tags = prod
 </code></pre>
-<p><code>source_profile</code> には、手動設定など別の取得元で定義したプロファイルも指定できます。すべての取得元は、まとめてスクリプトに渡されるためです。</p>
+<p><code>source_profile</code> には、設定ファイルなど別の取得元で定義したプロファイルも指定できます。すべての取得元は、まとめてスクリプトに渡されるためです。</p>
 <ul>
 <li>UTF-8 で、4 MiB までです。</li>
 <li>S3 では、オブジェクトの Content-Type が <code>text/plain</code>・<code>text/ini</code>・<code>text/x-ini</code>・<code>application/x-ini</code>・<code>application/json</code>・<code>application/octet-stream</code> / <code>binary/octet-stream</code>（種類を指定せずにアップロードしたときに S3 が付けるもの）のどれかなら読めます。例: <code>aws s3 cp aws-config.ini s3://example-bucket/aws-config.ini</code></li>
 <li>ローカルサービスは <code>text/plain</code>・<code>text/ini</code>・<code>text/x-ini</code>・<code>application/x-ini</code>・<code>application/json</code> のどれかで返してください。こちらでは <code>application/octet-stream</code> は受け付けません。</li>
 </ul>
-<h3 id="_5">ほかの形式は、スクリプトで読む</h3>
+<h3 id="_4">ほかの形式は、スクリプトで読む</h3>
 <p>INI として読めなかったものは、<a href="customize.html#the-script">スクリプト</a>に渡されます。<code>parseSource(source)</code> を書いて、プロファイルを返してください。<code>source.text</code> に中身が入り、<code>source.kind</code> と <code>source.identity</code> で取得元が分かります（<code>s3</code> ならバケットとキー、<code>loopback</code> ならエンドポイント）。</p>
 <p>たとえば次のような JSON なら、</p>
 <pre><code class="language-json">{ &quot;roles&quot;: [
@@ -153,7 +195,7 @@ sws_tags = prod
 }
 </code></pre>
 <p>自分の担当でないものには <code>null</code> を返します。保存する前に <strong>保存せずに試す</strong> で結果を確かめられます。</p>
-<h3 id="_6">ローカルサービスの最小の例</h3>
+<h3 id="_5">ローカルサービスの最小の例</h3>
 <p>127.0.0.1 で HTTP を使ってファイルを返すものなら、何でも使えます。Python なら次のとおりです。</p>
 <pre><code class="language-sh">mkdir -p ~/aws-profiles &amp;&amp; cp aws-config.ini ~/aws-profiles/config.txt
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
@@ -165,7 +207,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 <ol>
 <li><strong>Provider</strong> で <strong>AWS のプロジェクト（Builder ID）</strong>を選びます。</li>
 <li>
-<p><strong>Provider を保存</strong>を押します。プロジェクトはすぐに一度取得されます。</p>
+<p><strong>保存して接続</strong>を押します。プロジェクトはすぐに一度取得されます。</p>
 </li>
 <li>
 <p>トークンは持ちません。ブラウザの AWS サインインで <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> を読みます。</p>

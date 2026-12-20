@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Startseite</a><a href="getting-started.html" aria-current="page">Erste Schritte</a><a href="providers.html">Provider</a><a href="customize.html">Die Liste anpassen</a><a href="ai.html">KI-Agent</a><a href="aesr.html">Von AESR</a><a href="admin.html">Für Administratoren</a><a href="privacy.html">Datenschutz</a><a href="../setup-code/">Einrichtungscode</a></nav>
+  <nav class="primary"><a href="./">Startseite</a><a href="getting-started.html" aria-current="page">Erste Schritte</a><a href="providers.html">Provider</a><a href="customize.html">Die Liste anpassen</a><a href="settings.html">Einstellungen</a><a href="ai.html">KI-Agent</a><a href="aesr.html">Von AESR</a><a href="admin.html">Für Administratoren</a><a href="privacy.html">Datenschutz</a><a href="../setup-code/">Einrichtungscode</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../getting-started.html" data-lang="en">English</option><option value="../de/getting-started.html" data-lang="de" selected>Deutsch</option><option value="../es/getting-started.html" data-lang="es">Español</option><option value="../fr/getting-started.html" data-lang="fr">Français</option><option value="../ja/getting-started.html" data-lang="ja">日本語</option><option value="../ko/getting-started.html" data-lang="ko">한국어</option><option value="../pt-BR/getting-started.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/getting-started.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/getting-started.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Design" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -53,7 +53,7 @@
 <p>Am schnellsten gelingt der Einstieg, indem Sie die Konfiguration einfügen, die Sie bereits haben:</p>
 <ol>
 <li>Öffnen Sie die Einstellungsseite: Klicken Sie mit der rechten Maustaste auf das Symbol der Erweiterung und wählen Sie <strong>Optionen</strong>, oder klicken Sie im Popup auf das Zahnradsymbol.</li>
-<li>Öffnen Sie <strong>Manuelle Konfiguration</strong>, fügen Sie sie ein und klicken Sie auf <strong>Konfiguration aktivieren</strong>.</li>
+<li>Öffnen Sie <strong>Konfigurationsdatei</strong>, fügen Sie sie ein und klicken Sie auf <strong>Konfiguration aktivieren</strong>.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -83,40 +83,40 @@ sws_tags = dev
 <td>Design, Sprache, Console-Optionen und die Hosts, die der Erweiterung gewährt wurden</td>
 </tr>
 <tr>
-<td>Sitzungen</td>
-<td>Die Console-Sitzungen, die die Erweiterung kennt</td>
-</tr>
-<tr>
 <td>Provider</td>
 <td>Woher Profile abgerufen werden</td>
 </tr>
 <tr>
-<td>Manuelle Konfiguration</td>
+<td>Konfigurationsdatei</td>
 <td>Die Konfiguration, die Sie einfügen oder schreiben (<code>~/.aws/config</code> oder AESR-Format)</td>
-</tr>
-<tr>
-<td>Skript</td>
-<td>Das JavaScript, das jede Quelle in Profile umwandelt und das Popup gestaltet</td>
-</tr>
-<tr>
-<td>Mit KI einrichten</td>
-<td>Konfigurieren mit einem KI-Agenten</td>
-</tr>
-<tr>
-<td>Wirksame Konfiguration</td>
-<td>Jedes tatsächlich verwendete Profil, nachdem alle Quellen das Skript durchlaufen haben</td>
 </tr>
 <tr>
 <td>Tags</td>
 <td>Regeln für die Tags Ihrer Profile</td>
 </tr>
 <tr>
+<td>Skript</td>
+<td>Das JavaScript, das jede Quelle in Profile umwandelt und das Popup gestaltet</td>
+</tr>
+<tr>
+<td>Wirksame Konfiguration</td>
+<td>Jedes tatsächlich verwendete Profil, nachdem alle Quellen das Skript durchlaufen haben</td>
+</tr>
+<tr>
+<td>Mit KI einrichten</td>
+<td>Konfigurieren mit einem KI-Agenten</td>
+</tr>
+<tr>
 <td>Synchronisierung der Konfiguration</td>
 <td>Ob die Einstellungen auf diesem Gerät bleiben oder per Chrome sync übertragen werden</td>
 </tr>
 <tr>
-<td>Diagnosen</td>
-<td>Details für den Fall, dass ein Abruf oder eine Anmeldung fehlschlägt</td>
+<td>Organisation</td>
+<td>Einstellungen, die Ihre Organisation verteilt (nur sichtbar, wenn es welche gibt)</td>
+</tr>
+<tr>
+<td>Diagnose</td>
+<td>Details für den Fall, dass ein Abruf oder eine Anmeldung fehlschlägt, und die Liste der offenen Sitzungen</td>
 </tr>
 </tbody>
 </table>

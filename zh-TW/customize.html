@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html" aria-current="page">自訂清單</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html">管理員指南</a><a href="privacy.html">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html" aria-current="page">自訂清單</a><a href="settings.html">設定頁面</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html">管理員指南</a><a href="privacy.html">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../customize.html" data-lang="en">English</option><option value="../de/customize.html" data-lang="de">Deutsch</option><option value="../es/customize.html" data-lang="es">Español</option><option value="../fr/customize.html" data-lang="fr">Français</option><option value="../ja/customize.html" data-lang="ja">日本語</option><option value="../ko/customize.html" data-lang="ko">한국어</option><option value="../pt-BR/customize.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/customize.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/customize.html" data-lang="zh-TW" selected>繁體中文</option></select>
     <select class="theme" aria-label="佈景主題" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">淺色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -50,22 +50,24 @@
 <li>在 INI 中，寫在 <code>sws_tags</code> 裡，以逗號分隔。標籤長度為 1 到 32 個字元，可使用小寫字母、數字、<code>.</code>、<code>_</code> 與 <code>-</code>，而且必須以字母或數字開頭。無效的標籤會被捨棄並顯示警告；最多保留 16 個。</li>
 <li>在指令碼中，<code>arw.tag(tag, match)</code> 會把 <code>tag</code> 套用到 <code>match</code> 選中的每個設定檔。<code>match</code> 可以是設定檔名稱、用來測試名稱的 RegExp，或接收設定檔的函式。由其他行設定的標籤會保留。</li>
 </ul>
-<h3 id="_4">標籤規則</h3>
-<p><strong>標籤</strong>區段最多可容納 32 條規則，每個標籤一條，並列出目前設定檔上已有的標籤，方便您為其新增規則。一條規則包含：</p>
+<h3 id="tag-rules">標籤規則</h3>
+<p><strong>標籤</strong>區段是一張表。有規則的標籤依規則順序排在前面，其下是沒有規則的標籤，每個都有<strong>新增規則</strong>按鈕。<strong>設定檔</strong>欄是<a href="#effective-configuration">實際使用的設定</a>中帶有該標籤的設定檔數量。規則最多 32 條。一條規則包含：</p>
 <ul>
 <li><strong>列出方式</strong>：<strong>一律列出</strong>（預設）或<strong>僅在搜尋時列出</strong>。帶有「僅在搜尋時列出」標籤的設定檔，在您搜尋或選取該標籤之前不會出現在彈出式視窗中。</li>
 <li><strong>顏色</strong>：用於帶有該標籤、但自身沒有 <code>color</code> 的設定檔。</li>
 <li><strong>排序權重（sws_priority）</strong>：當彈出式視窗的排序選擇<strong>依 sws_priority 排序</strong>時，作為 <code>sws_priority</code>（−1000000 到 1000000）使用。</li>
 </ul>
-<p>規則由上往下讀取；多條規則同時適用時，排在前面的優先。設定檔自身的 <code>color</code> 與 <code>sws_priority</code> 優先於所有規則。</p>
-<p>在彈出式視窗中，每個有規則的標籤都會有一個按鈕。點選後只列出帶有該標籤的設定檔；再點一次則清除篩選。</p>
+<p>規則由上往下依序讀取；多條規則同時適用時，上面的優先。拖曳列左側的把手（⋮⋮）、使用 <strong>↑</strong> 和 <strong>↓</strong> 按鈕，或在把手取得焦點時按 Alt+↑、Alt+↓，都可以調整順序。這個順序就是組態檔案中 <code>[sws-tag]</code> 區段的順序，並隨組態檔案同步。設定檔本身的 <code>color</code> 和 <code>sws_priority</code> 優先於任何規則。</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/tags.png" alt="標籤規則表" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/tags.png" alt="標籤規則表" loading="lazy"></span></p>
+<p>在彈出式視窗中，每個有規則的標籤都會有一個按鈕。點選後只列出帶有該標籤的設定檔；再點一次則清除篩選。
+開啟 <strong>優先使用標籤顏色而非 Profile 的 color</strong>（<code>prefer_tag_color</code>）後，符合帶顏色規則的 Profile 即使自己有 <code>color</code>，也會使用規則的顏色。適用於所有 Profile 都寫了 <code>color</code> 的設定。排序權重不變。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/popup-tag.png" alt="依標籤篩選" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/popup-tag.png" alt="依標籤篩選" loading="lazy"></span></p>
-<h2 id="the-script">指令碼</h2>
+<h2 id="script"><span id="the-script"></span>指令碼</h2>
 <p>所有來源都會經過同一個 JavaScript 指令碼，由它轉成設定檔，並決定名稱、顏色、標籤與篩選。系統已安裝預設指令碼，您不必去動它。如果想改動什麼，請在<strong>指令碼</strong>下編輯，並先按<strong>不儲存先試執行</strong>，在您真實的設定上預覽結果。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/script.png" alt="指令碼及其試跑" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/script.png" alt="指令碼及其試跑" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>型別定義在 <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> 中，並顯示在編輯器旁邊。把該檔案放在指令碼旁邊，您的編輯器就會幫您檢查。</p>
-<h3 id="_5">調整彈出式視窗</h3>
+<h3 id="_4">調整彈出式視窗</h3>
 <p>除了 <code>pipeline</code>，指令碼還可以宣告兩個選用的函式：</p>
 <ul>
 <li><code>controls(context)</code> 回傳最多 6 個開關與下拉選單，顯示在彈出式視窗的左側欄。它們的狀態只儲存在這個瀏覽器中。</li>
@@ -89,7 +91,7 @@ const pipeline = [
 ];
 </code></pre>
 <p>之後，彈出式視窗仍會套用搜尋、標籤按鈕、「僅在搜尋時列出」的標籤，以及目前頁面的帳戶範圍。</p>
-<h2 id="_6">實際使用的設定</h2>
+<h2 id="effective-configuration">實際使用的設定</h2>
 <p>設定頁上的<strong>實際使用的設定</strong>會顯示彙整所有來源並經指令碼處理後實際使用的全部設定檔：帳戶、角色、顏色、標籤、來源、您的使用頻率，以及現在是否可以開啟。沒有出現在那裡的設定檔不會在任何地方使用。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/effective.png" alt="實際使用的設定" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/effective.png" alt="實際使用的設定" loading="lazy"></span></p>
 </main>

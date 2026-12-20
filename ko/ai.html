@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">홈</a><a href="getting-started.html">시작하기</a><a href="providers.html">Provider</a><a href="customize.html">목록 구성하기</a><a href="ai.html" aria-current="page">AI로 설정하기</a><a href="aesr.html">AESR에서 옮겨 오기</a><a href="admin.html">관리자용</a><a href="privacy.html">개인정보 보호</a><a href="../setup-code/">설정 코드</a></nav>
+  <nav class="primary"><a href="./">홈</a><a href="getting-started.html">시작하기</a><a href="providers.html">Provider</a><a href="customize.html">목록 구성하기</a><a href="settings.html">설정 페이지</a><a href="ai.html" aria-current="page">AI로 설정하기</a><a href="aesr.html">AESR에서 옮겨 오기</a><a href="admin.html">관리자용</a><a href="privacy.html">개인정보 보호</a><a href="../setup-code/">설정 코드</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../ai.html" data-lang="en">English</option><option value="../de/ai.html" data-lang="de">Deutsch</option><option value="../es/ai.html" data-lang="es">Español</option><option value="../fr/ai.html" data-lang="fr">Français</option><option value="../ja/ai.html" data-lang="ja">日本語</option><option value="../ko/ai.html" data-lang="ko" selected>한국어</option><option value="../pt-BR/ai.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/ai.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/ai.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="테마" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">자동</option><option value="light">라이트</option><option value="dark">다크</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -57,7 +57,7 @@
 </ul>
 <p>전송되는 내용은 모두 AI 서비스에 전달됩니다.</p>
 <h2 id="ai_1">AI의 채택 허용</h2>
-<p>기본값은 꺼짐이며, 현재 연결에서만 유효하고 저장되지 않습니다. 켜져 있는 동안 AI는 자신이 제안한 수동 설정, 설정, 스크립트의 변경과 기존 Provider의 이름, 활성 상태, 가져오기 식별 정보의 변경을 직접 채택할 수 있습니다.</p>
+<p>기본값은 꺼짐이며, 현재 연결에서만 유효하고 저장되지 않습니다. 켜져 있는 동안 AI는 자신이 제안한 구성 파일, 설정, 스크립트의 변경과 기존 Provider의 이름, 활성 상태, 가져오기 식별 정보의 변경을 직접 채택할 수 있습니다.</p>
 <p>AI는 Provider를 추가하거나 삭제할 수 없고, Provider가 읽는 위치도 바꿀 수 없으며, 로그인, 동기화, 멀티 세션도 건드리지 않습니다. 이것들은 설정 페이지에서 직접 바꿉니다.</p>
 <h2 id="_1">로컬 브리지</h2>
 <ul>

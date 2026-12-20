@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html" aria-current="page">はじめに</a><a href="providers.html">Provider</a><a href="customize.html">一覧のカスタマイズ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="admin.html">管理者向け</a><a href="privacy.html">プライバシー</a><a href="../setup-code/">初期設定のコード</a></nav>
+  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html" aria-current="page">はじめに</a><a href="providers.html">Provider</a><a href="customize.html">一覧のカスタマイズ</a><a href="settings.html">設定ページ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="admin.html">管理者向け</a><a href="privacy.html">プライバシー</a><a href="../setup-code/">初期設定のコード</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../getting-started.html" data-lang="en">English</option><option value="../de/getting-started.html" data-lang="de">Deutsch</option><option value="../es/getting-started.html" data-lang="es">Español</option><option value="../fr/getting-started.html" data-lang="fr">Français</option><option value="../ja/getting-started.html" data-lang="ja" selected>日本語</option><option value="../ko/getting-started.html" data-lang="ko">한국어</option><option value="../pt-BR/getting-started.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/getting-started.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/getting-started.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="テーマ" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -53,7 +53,7 @@
 <p>いちばん手早いのは、手元にある設定を貼り付ける方法です。</p>
 <ol>
 <li>設定ページを開きます。拡張機能のアイコンを右クリックして<strong>オプション</strong>を選ぶか、ポップアップの歯車アイコンをクリックします。</li>
-<li><strong>手動設定</strong>を開き、設定を貼り付けて<strong>設定を有効化</strong>をクリックします。</li>
+<li><strong>設定ファイル</strong>を開き、設定を貼り付けて<strong>設定を有効化</strong>をクリックします。</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -80,43 +80,43 @@ sws_tags = dev
 <tbody>
 <tr>
 <td>一般</td>
-<td>配色、表示言語、Console のオプション、拡張機能がアクセスを許可されているホスト</td>
-</tr>
-<tr>
-<td>セッション</td>
-<td>拡張機能で開いた Console セッション</td>
+<td>配色、表示言語、セッション、Console のオプション、拡張機能がアクセスを許可されているホスト</td>
 </tr>
 <tr>
 <td>Provider</td>
 <td>プロファイルの取得元</td>
 </tr>
 <tr>
-<td>手動設定</td>
+<td>設定ファイル</td>
 <td>貼り付けたり書いたりした設定（<code>~/.aws/config</code> または AESR の形式）</td>
+</tr>
+<tr>
+<td>タグ</td>
+<td>タグごとの色・並び順・一覧での表示の規則</td>
 </tr>
 <tr>
 <td>スクリプト</td>
 <td>各取得元のデータをプロファイルに変換し、ポップアップの表示を決める JavaScript</td>
 </tr>
 <tr>
-<td>AI と設定する</td>
-<td>AI エージェントでの設定</td>
-</tr>
-<tr>
 <td>実際に使われる設定</td>
 <td>取得元とスクリプトを経て、実際に使われているプロファイルの一覧</td>
 </tr>
 <tr>
-<td>タグ</td>
-<td>プロファイルに付けたタグの規則</td>
+<td>AI と設定する</td>
+<td>AI エージェントでの設定</td>
 </tr>
 <tr>
 <td>設定の同期</td>
 <td>設定をこの端末にだけ保存するか、Chrome の同期で共有するか</td>
 </tr>
 <tr>
-<td>診断ログ</td>
-<td>取得やサインインに失敗したときの詳細</td>
+<td>組織の設定</td>
+<td>組織から配られた設定（組織の設定があるときだけ表示されます）</td>
+</tr>
+<tr>
+<td>診断</td>
+<td>取得やサインインに失敗したときの詳細、開いているセッションの一覧</td>
 </tr>
 </tbody>
 </table>

@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">自訂清單</a><a href="ai.html" aria-current="page">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html">管理員指南</a><a href="privacy.html">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">自訂清單</a><a href="settings.html">設定頁面</a><a href="ai.html" aria-current="page">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html">管理員指南</a><a href="privacy.html">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../ai.html" data-lang="en">English</option><option value="../de/ai.html" data-lang="de">Deutsch</option><option value="../es/ai.html" data-lang="es">Español</option><option value="../fr/ai.html" data-lang="fr">Français</option><option value="../ja/ai.html" data-lang="ja">日本語</option><option value="../ko/ai.html" data-lang="ko">한국어</option><option value="../pt-BR/ai.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/ai.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/ai.html" data-lang="zh-TW" selected>繁體中文</option></select>
     <select class="theme" aria-label="佈景主題" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">淺色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -52,12 +52,12 @@
 <h2 id="what-is-sent">會傳送什麼</h2>
 <p><strong>包含實際的輸入值</strong>決定哪些內容會到達 AI：</p>
 <ul>
-<li><strong>關閉</strong>：來源的種類與數量、手動設定與實際使用的設定的結構、常見的鍵名、目前指令碼的原文，以及除標籤規則之外的設定（標籤規則只傳送數量）。不會傳送設定檔名稱與各項值。</li>
+<li><strong>關閉</strong>：來源的種類與數量、組態檔案與實際使用的設定的結構、常見的鍵名、目前指令碼的原文，以及除標籤規則之外的設定（標籤規則只傳送數量）。不會傳送設定檔名稱與各項值。</li>
 <li><strong>開啟</strong>：同時傳送實際的值，包括帳戶 ID、角色名稱、起始 URL 與設定檔名稱。</li>
 </ul>
 <p>所有傳送出去的內容都會傳輸到 AI 的服務。</p>
 <h2 id="ai_1">讓 AI 直接採用</h2>
-<p>預設關閉，而且只對目前的連線有效，不會被儲存。開啟期間，AI 可以自行採用它對手動設定、設定、指令碼，以及既有 Provider 的名稱、啟用狀態與讀取所用身分所做的變更。</p>
+<p>預設關閉，而且只對目前的連線有效，不會被儲存。開啟期間，AI 可以自行採用它對組態檔案、設定、指令碼，以及既有 Provider 的名稱、啟用狀態與讀取所用身分所做的變更。</p>
 <p>AI 不會新增或刪除 Provider，不會變更 Provider 的讀取來源，也不會碰觸登入、同步或多工作階段。這些仍然留在設定頁，由您自己修改。</p>
 <h2 id="_1">本機橋接</h2>
 <ul>

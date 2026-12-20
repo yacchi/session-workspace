@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Prise en main</a><a href="providers.html">Providers</a><a href="customize.html">Adapter la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="admin.html" aria-current="page">Pour les administrateurs</a><a href="privacy.html">Confidentialité</a><a href="../setup-code/">Code de configuration</a></nav>
+  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Prise en main</a><a href="providers.html">Providers</a><a href="customize.html">Adapter la liste</a><a href="settings.html">Paramètres</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="admin.html" aria-current="page">Pour les administrateurs</a><a href="privacy.html">Confidentialité</a><a href="../setup-code/">Code de configuration</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../admin.html" data-lang="en">English</option><option value="../de/admin.html" data-lang="de">Deutsch</option><option value="../es/admin.html" data-lang="es">Español</option><option value="../fr/admin.html" data-lang="fr" selected>Français</option><option value="../ja/admin.html" data-lang="ja">日本語</option><option value="../ko/admin.html" data-lang="ko">한국어</option><option value="../pt-BR/admin.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/admin.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/admin.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Auto</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -86,11 +86,29 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
             &quot;strength&quot;: &quot;recommended&quot;,
             &quot;value&quot;: &quot;ask&quot;
         },
-        &quot;renewBeforeMinutes&quot;: {
+        &quot;providerCacheMaxAgeMinutes&quot;: {
             &quot;strength&quot;: &quot;fixed&quot;,
-            &quot;value&quot;: 10
+            &quot;value&quot;: 30
         }
     }
+}
+</code></pre>
+<p>Appliquer les paramètres de l'organisation connecte aussi les Providers de l'organisation, en une seule étape. Dans <code>awsDeployment</code> d'un Provider, <code>method</code> peut être omis ; la valeur par défaut est alors <code>portal-session</code>. N'écrivez <code>"method": "oidc"</code> que pour un Provider qui utilise OIDC. Voici un élément de <code>providers</code> dans <code>organization.json</code> :</p>
+<pre><code class="language-json">{
+    &quot;id&quot;: &quot;org-data&quot;,
+    &quot;strength&quot;: &quot;fixed&quot;,
+    &quot;kind&quot;: &quot;s3&quot;,
+    &quot;name&quot;: &quot;Organization&quot;,
+    &quot;sources&quot;: [&quot;s3&quot;],
+    &quot;region&quot;: &quot;ap-northeast-1&quot;,
+    &quot;bucket&quot;: &quot;session-workspace-210987654321-ap-northeast-1-an&quot;,
+    &quot;key&quot;: &quot;profiles.ini&quot;,
+    &quot;awsDeployment&quot;: {
+        &quot;kind&quot;: &quot;identity-center&quot;,
+        &quot;startUrl&quot;: &quot;https://ssoins-example000000000.portal.ap-northeast-1.app.aws&quot;,
+        &quot;oidcRegion&quot;: &quot;ap-northeast-1&quot;
+    },
+    &quot;fetchIdentity&quot;: null
 }
 </code></pre>
 <p>Les fournisseurs, les règles d'étiquettes et un script se placent dans le même fichier ; les pages <a href="providers.html">Fournisseurs</a> et <a href="customize.html">Façonner la liste</a> les décrivent. N'écrivez pas de clé <code>policy</code> : elle est réservée, et si l'extension ne connaît pas une clé qu'elle contient, elle demande au membre de mettre à jour.</p>
@@ -175,7 +193,7 @@ sws_s3_role_name = SessionWorkspaceReader
 &lt;/plist&gt;
 </code></pre>
 <p>Remplacez les identifiants et les UUID par les vôtres.</p>
-<h2 id="ce-que-voient-les-membres">Ce que voient les membres</h2>
+<h2 id="member-view">Ce que voient les membres</h2>
 <p>Quelle que soit la façon dont l'entrée arrive, le membre se connecte avec IAM Identity Center et l'extension lit le document. La première fois, elle liste les valeurs et le membre les applique en confirmant une fois. Les valeurs <strong>Fixed</strong> ne peuvent ensuite plus être modifiées ; les valeurs <strong>Recommended</strong> le peuvent. Quand l'entrée est dans une stratégie gérée, les membres ne saisissent rien et ne peuvent pas la retirer. Si leur ensemble d'autorisations ne correspond pas aux motifs, ou si aucun document n'est trouvé, la section Organisation de la page des paramètres l'indique.</p>
 <p>L'ID de compte, l'URL de démarrage et l'ensemble d'autorisations ci-dessus sont des valeurs d'exemple.</p>
 </main>

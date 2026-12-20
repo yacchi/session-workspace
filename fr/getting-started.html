@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html" aria-current="page">Prise en main</a><a href="providers.html">Providers</a><a href="customize.html">Adapter la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="admin.html">Pour les administrateurs</a><a href="privacy.html">Confidentialité</a><a href="../setup-code/">Code de configuration</a></nav>
+  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html" aria-current="page">Prise en main</a><a href="providers.html">Providers</a><a href="customize.html">Adapter la liste</a><a href="settings.html">Paramètres</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="admin.html">Pour les administrateurs</a><a href="privacy.html">Confidentialité</a><a href="../setup-code/">Code de configuration</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../getting-started.html" data-lang="en">English</option><option value="../de/getting-started.html" data-lang="de">Deutsch</option><option value="../es/getting-started.html" data-lang="es">Español</option><option value="../fr/getting-started.html" data-lang="fr" selected>Français</option><option value="../ja/getting-started.html" data-lang="ja">日本語</option><option value="../ko/getting-started.html" data-lang="ko">한국어</option><option value="../pt-BR/getting-started.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/getting-started.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/getting-started.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Auto</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -53,7 +53,7 @@
 <p>Le plus rapide est de coller la configuration que vous avez déjà :</p>
 <ol>
 <li>Ouvrez la page des paramètres : clic droit sur l'icône de l'extension puis <strong>Options</strong>, ou clic sur l'icône d'engrenage dans le pop-up.</li>
-<li>Ouvrez <strong>Configuration manuelle</strong>, collez la configuration et cliquez sur <strong>Activer la configuration</strong>.</li>
+<li>Ouvrez <strong>Fichier de configuration</strong>, collez la configuration et cliquez sur <strong>Activer la configuration</strong>.</li>
 </ol>
 <pre><code class="language-ini">[profile base]
 aws_account_id = 111122223333
@@ -83,40 +83,40 @@ sws_tags = dev
 <td>Thème, langue, options de la Console et hôtes accordés à l'extension</td>
 </tr>
 <tr>
-<td>Sessions</td>
-<td>Les sessions de la Console que l'extension connaît</td>
-</tr>
-<tr>
 <td>Providers</td>
 <td>Les sources d'où les profils sont récupérés</td>
 </tr>
 <tr>
-<td>Configuration manuelle</td>
+<td>Fichier de configuration</td>
 <td>La configuration que vous collez ou écrivez (<code>~/.aws/config</code> ou format AESR)</td>
-</tr>
-<tr>
-<td>Script</td>
-<td>Le JavaScript qui transforme chaque source en profils et façonne le pop-up</td>
-</tr>
-<tr>
-<td>Configurer avec l'IA</td>
-<td>Configurer avec un agent IA</td>
-</tr>
-<tr>
-<td>Configuration effective</td>
-<td>Tous les profils réellement utilisés, après toutes les sources et le script</td>
 </tr>
 <tr>
 <td>Étiquettes</td>
 <td>Règles pour les étiquettes de vos profils</td>
 </tr>
 <tr>
+<td>Script</td>
+<td>Le JavaScript qui transforme chaque source en profils et façonne le pop-up</td>
+</tr>
+<tr>
+<td>Configuration effective</td>
+<td>Tous les profils réellement utilisés, après toutes les sources et le script</td>
+</tr>
+<tr>
+<td>Configurer avec l'IA</td>
+<td>Configurer avec un agent IA</td>
+</tr>
+<tr>
 <td>Synchronisation de la configuration</td>
 <td>Paramètres conservés sur cet appareil ou envoyés par la synchronisation Chrome</td>
 </tr>
 <tr>
-<td>Diagnostics</td>
-<td>Détails quand une récupération ou une connexion échoue</td>
+<td>Organisation</td>
+<td>Les paramètres distribués par votre organisation (affichés seulement s'il y en a)</td>
+</tr>
+<tr>
+<td>Diagnostic</td>
+<td>Détails quand une récupération ou une connexion échoue, et la liste des sessions ouvertes</td>
 </tr>
 </tbody>
 </table>

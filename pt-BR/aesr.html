@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html">Moldando a lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html" aria-current="page">Do AESR</a><a href="admin.html">Para administradores</a><a href="privacy.html">Privacidade</a><a href="../setup-code/">Código de configuração</a></nav>
+  <nav class="primary"><a href="./">Início</a><a href="getting-started.html">Primeiros passos</a><a href="providers.html">Providers</a><a href="customize.html">Moldando a lista</a><a href="settings.html">Configurações</a><a href="ai.html">Agente de IA</a><a href="aesr.html" aria-current="page">Do AESR</a><a href="admin.html">Para administradores</a><a href="privacy.html">Privacidade</a><a href="../setup-code/">Código de configuração</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../aesr.html" data-lang="en">English</option><option value="../de/aesr.html" data-lang="de">Deutsch</option><option value="../es/aesr.html" data-lang="es">Español</option><option value="../fr/aesr.html" data-lang="fr">Français</option><option value="../ja/aesr.html" data-lang="ja">日本語</option><option value="../ko/aesr.html" data-lang="ko">한국어</option><option value="../pt-BR/aesr.html" data-lang="pt-BR" selected>Português (Brasil)</option><option value="../zh-CN/aesr.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/aesr.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -47,7 +47,7 @@
 <ol>
 <li>Nas opções do AESR, copie a configuração inteira.</li>
 <li><a href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Instale o Session Workspace</a> e abra a página de configurações.</li>
-<li>Abra <strong>Configuração manual</strong>, cole o conteúdo e clique em <strong>Ativar configuração</strong>.</li>
+<li>Abra <strong>Arquivo de configuração</strong>, cole o conteúdo e clique em <strong>Ativar configuração</strong>.</li>
 <li>Abra <strong>Configuração efetiva</strong> para conferir se todos os perfis estão lá e se podem ser abertos.</li>
 </ol>
 <p>As chaves do AESR continuam com o mesmo significado: <code>aws_account_id</code>, <code>role_name</code>, <code>role_arn</code>, <code>source_profile</code>, <code>target_role_name</code>, <code>color</code>, <code>region</code>, <code>image</code> e <code>role_name_display</code>.</p>

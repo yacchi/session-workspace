@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Inicio</a><a href="getting-started.html">Primeros pasos</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Personalizar la lista</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Desde AESR</a><a href="admin.html">Para administradores</a><a href="privacy.html">Privacidad</a><a href="../setup-code/">Código de configuración</a></nav>
+  <nav class="primary"><a href="./">Inicio</a><a href="getting-started.html">Primeros pasos</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Personalizar la lista</a><a href="settings.html">Ajustes</a><a href="ai.html">Agente de IA</a><a href="aesr.html">Desde AESR</a><a href="admin.html">Para administradores</a><a href="privacy.html">Privacidad</a><a href="../setup-code/">Código de configuración</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../customize.html" data-lang="en">English</option><option value="../de/customize.html" data-lang="de">Deutsch</option><option value="../es/customize.html" data-lang="es" selected>Español</option><option value="../fr/customize.html" data-lang="fr">Français</option><option value="../ja/customize.html" data-lang="ja">日本語</option><option value="../ko/customize.html" data-lang="ko">한국어</option><option value="../pt-BR/customize.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/customize.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/customize.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -50,17 +50,19 @@
 <li>En el INI, ponlas en <code>sws_tags</code>, separadas por comas. Una etiqueta tiene de 1 a 32 caracteres entre letras minúsculas, dígitos, <code>.</code>, <code>_</code> y <code>-</code>, y empieza por una letra o un dígito. Una etiqueta no válida se descarta con una advertencia; se conservan como máximo 16.</li>
 <li>En el script, <code>arw.tag(tag, match)</code> aplica <code>tag</code> a cada perfil que <code>match</code> seleccione. <code>match</code> puede ser un nombre de perfil, una RegExp que se prueba contra el nombre, o una función que recibe el perfil. Las etiquetas puestas por otras líneas se conservan.</li>
 </ul>
-<h3 id="reglas-de-etiquetas">Reglas de etiquetas</h3>
-<p>La sección <strong>Etiquetas</strong> admite hasta 32 reglas, una por etiqueta, y lista las etiquetas que tienen ahora tus perfiles para que puedas añadir una regla a cualquiera de ellas. Una regla tiene:</p>
+<h3 id="tag-rules">Reglas de etiquetas</h3>
+<p>La sección <strong>Etiquetas</strong> es una sola tabla. Primero van las etiquetas con regla, en el orden de las reglas. Debajo van las etiquetas sin regla, cada una con un botón <strong>Añadir regla</strong>. La columna <strong>Perfiles</strong> cuenta los perfiles que tienen la etiqueta en la <a href="#effective-configuration">configuración efectiva</a>. Puede haber hasta 32 reglas. Una regla tiene:</p>
 <ul>
 <li><strong>Aparición en la lista</strong>: <strong>Mostrar siempre</strong> (el valor predeterminado) o <strong>Mostrar solo al buscar</strong>. Un perfil con una etiqueta que solo se lista al buscar no aparece en el popup hasta que buscas o eliges la etiqueta.</li>
 <li><strong>Color</strong>: para un perfil con la etiqueta que no tenga <code>color</code> propio.</li>
 <li><strong>Peso de orden (sws_priority)</strong>: se usa como <code>sws_priority</code> (de −1000000 a 1000000) cuando el popup se ordena <strong>Por sws_priority</strong>.</li>
 </ul>
-<p>Las reglas se leen de arriba abajo; cuando se aplican varias, gana la de más arriba. El <code>color</code> y el <code>sws_priority</code> propios de un perfil prevalecen sobre cualquier regla.</p>
-<p>En el popup, cada etiqueta con regla tiene un botón. Al pulsarlo se listan solo los perfiles con esa etiqueta; al pulsarlo de nuevo se quita el filtro.</p>
+<p>Las reglas se leen de arriba abajo; si se aplican varias, gana la de más arriba. Para cambiar el orden, arrastra el asa (⋮⋮) a la izquierda de la fila, usa los botones <strong>↑</strong> y <strong>↓</strong>, o pulsa Alt+↑ y Alt+↓ con el foco en el asa. Este orden es el de las secciones <code>[sws-tag]</code> del archivo de configuración y se sincroniza con él. El <code>color</code> y el <code>sws_priority</code> propios de un perfil prevalecen sobre cualquier regla.</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/tags.png" alt="La tabla de reglas de etiquetas" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/tags.png" alt="La tabla de reglas de etiquetas" loading="lazy"></span></p>
+<p>En el popup, cada etiqueta con regla tiene un botón. Al pulsarlo se listan solo los perfiles con esa etiqueta; al pulsarlo de nuevo se quita el filtro.
+Si activas <strong>Dar prioridad al color de la etiqueta sobre el color del Profile</strong> (<code>prefer_tag_color</code>), un Profile que cumple una regla de etiqueta con color toma el color de la regla aunque tenga su propio <code>color</code>. Úsalo cuando todos los Profiles tienen <code>color</code>. Los pesos de orden no cambian.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/popup-tag.png" alt="Filtrar por etiqueta" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/popup-tag.png" alt="Filtrar por etiqueta" loading="lazy"></span></p>
-<h2 id="the-script">El script</h2>
+<h2 id="script"><span id="the-script"></span>El script</h2>
 <p>Todas las fuentes pasan por un único script de JavaScript que las convierte en perfiles y decide sus nombres, colores, etiquetas y filtrado. Se instala un script predeterminado y nunca tienes que tocarlo. Para cambiar algo, edítalo en <strong>Script</strong> y pulsa <strong>Probar sin guardar</strong> para ver antes el resultado con tu configuración real.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/script.png" alt="El script y su ejecución de prueba" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/script.png" alt="El script y su ejecución de prueba" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/script-result.png" alt="" loading="lazy"></span></p>
@@ -89,7 +91,7 @@ const pipeline = [
 ];
 </code></pre>
 <p>Después, el popup sigue aplicando la búsqueda, los botones de etiqueta, las etiquetas que solo se listan al buscar y el ámbito de cuenta de la página activa.</p>
-<h2 id="la-configuracion-efectiva">La configuración efectiva</h2>
+<h2 id="effective-configuration">La configuración efectiva</h2>
 <p><strong>Configuración efectiva</strong> en la página de configuración muestra cada perfil que realmente se usa, después de todas las fuentes y del script: cuenta, rol, color, etiquetas, origen, con qué frecuencia lo has usado y si se puede abrir ahora. Un perfil que no aparece ahí no se usa en ningún sitio.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/es/light/effective.png" alt="La configuración efectiva" loading="lazy"><img class="shot-dark" src="../assets/shots/es/dark/effective.png" alt="La configuración efectiva" loading="lazy"></span></p>
 </main>

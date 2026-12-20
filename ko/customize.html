@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">홈</a><a href="getting-started.html">시작하기</a><a href="providers.html">Provider</a><a href="customize.html" aria-current="page">목록 구성하기</a><a href="ai.html">AI로 설정하기</a><a href="aesr.html">AESR에서 옮겨 오기</a><a href="admin.html">관리자용</a><a href="privacy.html">개인정보 보호</a><a href="../setup-code/">설정 코드</a></nav>
+  <nav class="primary"><a href="./">홈</a><a href="getting-started.html">시작하기</a><a href="providers.html">Provider</a><a href="customize.html" aria-current="page">목록 구성하기</a><a href="settings.html">설정 페이지</a><a href="ai.html">AI로 설정하기</a><a href="aesr.html">AESR에서 옮겨 오기</a><a href="admin.html">관리자용</a><a href="privacy.html">개인정보 보호</a><a href="../setup-code/">설정 코드</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../customize.html" data-lang="en">English</option><option value="../de/customize.html" data-lang="de">Deutsch</option><option value="../es/customize.html" data-lang="es">Español</option><option value="../fr/customize.html" data-lang="fr">Français</option><option value="../ja/customize.html" data-lang="ja">日本語</option><option value="../ko/customize.html" data-lang="ko" selected>한국어</option><option value="../pt-BR/customize.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/customize.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/customize.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="테마" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">자동</option><option value="light">라이트</option><option value="dark">다크</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -50,22 +50,24 @@
 <li>INI에서는 <code>sws_tags</code>에 쉼표로 구분해 적습니다. 태그는 1~32자의 영문 소문자, 숫자, <code>.</code>, <code>_</code>, <code>-</code>로 이루어지며 영문자나 숫자로 시작해야 합니다. 유효하지 않은 태그는 경고와 함께 버려지며, 최대 16개까지 유지됩니다.</li>
 <li>스크립트에서는 <code>arw.tag(tag, match)</code>가 <code>match</code>로 선택된 모든 프로필에 <code>tag</code>를 적용합니다. <code>match</code>는 프로필 이름, 이름에 대해 검사하는 RegExp, 또는 프로필을 받는 함수일 수 있습니다. 다른 줄에서 지정한 태그는 그대로 유지됩니다.</li>
 </ul>
-<h3 id="_4">태그 규칙</h3>
-<p><strong>태그</strong> 섹션에는 태그당 하나씩, 최대 32개의 규칙을 둘 수 있으며, 현재 프로필에 붙어 있는 태그를 나열해 주므로 그 태그에 대한 규칙을 바로 추가할 수 있습니다. 규칙에는 다음이 있습니다.</p>
+<h3 id="tag-rules">태그 규칙</h3>
+<p><strong>태그</strong> 섹션은 하나의 표입니다. 규칙이 있는 태그가 규칙 순서대로 먼저 나오고, 그 아래에 규칙이 없는 태그가 <strong>규칙 추가</strong> 버튼과 함께 나옵니다. <strong>프로필</strong> 열은 <a href="#effective-configuration">실제 적용되는 설정</a>에서 그 태그를 가진 프로필의 수입니다. 규칙은 최대 32개까지 둘 수 있습니다. 규칙에는 다음 항목이 있습니다.</p>
 <ul>
 <li><strong>표시</strong>: <strong>항상 표시</strong>(기본값) 또는 <strong>검색할 때만 표시</strong>. 검색할 때만 표시되는 태그가 붙은 프로필은 검색하거나 그 태그를 선택하기 전까지 팝업에 나타나지 않습니다.</li>
 <li><strong>색상</strong>: 해당 태그가 있지만 자체 <code>color</code>가 없는 프로필에 적용됩니다.</li>
 <li><strong>정렬 가중치(sws_priority)</strong>: 팝업 정렬을 <strong>sws_priority순</strong>으로 할 때 <code>sws_priority</code>(−1000000~1000000)로 사용됩니다.</li>
 </ul>
-<p>규칙은 위에서부터 읽으며, 여러 규칙이 해당하면 위쪽 규칙이 우선합니다. 프로필 자체의 <code>color</code>와 <code>sws_priority</code>는 모든 규칙보다 우선합니다.</p>
-<p>팝업에서는 규칙이 있는 태그마다 버튼이 생깁니다. 버튼을 클릭하면 그 태그가 붙은 프로필만 표시되고, 다시 클릭하면 필터가 해제됩니다.</p>
+<p>규칙은 위에서부터 차례로 읽으며, 여러 규칙이 해당하면 위쪽 규칙이 우선합니다. 순서는 행 왼쪽의 핸들(⋮⋮)을 드래그하거나 <strong>↑</strong>·<strong>↓</strong> 버튼으로 바꿉니다. 핸들에 포커스를 두고 Alt+↑, Alt+↓를 눌러도 됩니다. 이 순서가 구성 파일의 <code>[sws-tag]</code> 섹션 순서이며, 구성 파일과 함께 동기화됩니다. 프로필 자체의 <code>color</code>와 <code>sws_priority</code>는 어떤 규칙보다 우선합니다.</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/ko/light/tags.png" alt="태그 규칙 표" loading="lazy"><img class="shot-dark" src="../assets/shots/ko/dark/tags.png" alt="태그 규칙 표" loading="lazy"></span></p>
+<p>팝업에서는 규칙이 있는 태그마다 버튼이 생깁니다. 버튼을 클릭하면 그 태그가 붙은 프로필만 표시되고, 다시 클릭하면 필터가 해제됩니다.
+<strong>태그 색을 Profile의 color보다 우선</strong>(<code>prefer_tag_color</code>)을 켜면, 색이 있는 규칙에 해당하는 Profile은 자체 <code>color</code>가 있어도 규칙의 색을 씁니다. 모든 Profile에 <code>color</code>가 적혀 있는 설정에서 씁니다. 정렬 가중치는 바뀌지 않습니다.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ko/light/popup-tag.png" alt="태그로 필터링" loading="lazy"><img class="shot-dark" src="../assets/shots/ko/dark/popup-tag.png" alt="태그로 필터링" loading="lazy"></span></p>
-<h2 id="the-script">스크립트</h2>
+<h2 id="script"><span id="the-script"></span>스크립트</h2>
 <p>모든 소스는 하나의 JavaScript 스크립트를 거치며, 이 스크립트가 소스를 프로필로 바꾸고 이름, 색, 태그, 필터링을 결정합니다. 기본 스크립트가 설치되어 있으므로 손댈 필요는 없습니다. 바꾸고 싶다면 <strong>스크립트</strong>에서 편집하고, 먼저 <strong>저장하지 않고 실행해 보기</strong>를 클릭해 실제 구성에서의 결과를 미리 확인하세요.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ko/light/script.png" alt="스크립트와 시험 실행" loading="lazy"><img class="shot-dark" src="../assets/shots/ko/dark/script.png" alt="스크립트와 시험 실행" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ko/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/ko/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>타입은 <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a>에 있으며 편집기 옆에도 표시됩니다. 이 파일을 스크립트 옆에 두면 사용 중인 편집기가 대신 검사해 줍니다.</p>
-<h3 id="_5">팝업 구성하기</h3>
+<h3 id="_4">팝업 구성하기</h3>
 <p><code>pipeline</code> 외에도 스크립트는 선택 사항인 함수 두 개를 선언할 수 있습니다.</p>
 <ul>
 <li><code>controls(context)</code>는 팝업 왼쪽 창에 표시할 토글과 셀렉트를 최대 6개까지 반환합니다. 이들의 상태는 이 브라우저에만 저장됩니다.</li>
@@ -89,7 +91,7 @@ const pipeline = [
 ];
 </code></pre>
 <p>그 뒤에도 팝업은 검색, 태그 버튼, 검색할 때만 표시되는 태그, 활성 페이지의 계정 범위를 그대로 적용합니다.</p>
-<h2 id="_6">실제 적용되는 설정</h2>
+<h2 id="effective-configuration">실제 적용되는 설정</h2>
 <p>설정 페이지의 <strong>실제 적용되는 설정</strong>에는 모든 소스와 스크립트를 거쳐 실제로 사용 중인 모든 프로필이 표시됩니다. 계정, 역할, 색, 태그, 출처, 사용 빈도, 지금 열 수 있는지 여부입니다. 여기에 나타나지 않는 프로필은 어디에서도 사용되지 않습니다.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ko/light/effective.png" alt="실제 적용되는 설정" loading="lazy"><img class="shot-dark" src="../assets/shots/ko/dark/effective.png" alt="실제 적용되는 설정" loading="lazy"></span></p>
 </main>

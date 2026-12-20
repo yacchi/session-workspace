@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html" aria-current="page">Providers</a><a href="customize.html">Customizing the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="admin.html">For administrators</a><a href="privacy.html">Privacy</a><a href="setup-code/">Setup code</a></nav>
+  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html" aria-current="page">Providers</a><a href="customize.html">Customizing the list</a><a href="settings.html">Settings</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="admin.html">For administrators</a><a href="privacy.html">Privacy</a><a href="setup-code/">Setup code</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="providers.html" data-lang="en" selected>English</option><option value="de/providers.html" data-lang="de">Deutsch</option><option value="es/providers.html" data-lang="es">Español</option><option value="fr/providers.html" data-lang="fr">Français</option><option value="ja/providers.html" data-lang="ja">日本語</option><option value="ko/providers.html" data-lang="ko">한국어</option><option value="pt-BR/providers.html" data-lang="pt-BR">Português (Brasil)</option><option value="zh-CN/providers.html" data-lang="zh-CN">简体中文</option><option value="zh-TW/providers.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Theme" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -54,7 +54,7 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="#iam-identity-center">IAM Identity Center</a></td>
+<td><a href="#identity-center">IAM Identity Center</a></td>
 <td>The accounts and roles assigned to you, an S3 object, or both</td>
 <td>Borrows the access portal session, or OIDC</td>
 </tr>
@@ -70,9 +70,16 @@
 </tr>
 </tbody>
 </table>
+<h2 id="the-providers-list">The Providers list</h2>
+<p>Above the list on the <strong>Providers</strong> page are <strong>Refresh all</strong> and <strong>Add provider</strong>. <strong>Provider settings</strong>, below the list, holds two settings:</p>
+<ul>
+<li><strong>Detect open IAM Identity Center portals</strong> (<code>detect_open_portals</code>): when an IAM Identity Center portal that is not set up yet is open in a tab, a badge on the toolbar icon and a line in the popup offer to add it as a Provider. <strong>Add</strong> asks for the sso-session name, then saves and connects in one step. <strong>Don't add</strong> closes the offer for that portal.</li>
+<li><strong>Minutes before the list is fetched again</strong> (<code>provider_cache_max_age_minutes</code>): see <a href="settings.html#cache">When Providers are fetched again</a>.</li>
+</ul>
+<p><span class="shot"><img class="shot-light" src="assets/shots/en/light/providers.png" alt="The Providers list" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/providers.png" alt="The Providers list" loading="lazy"></span></p>
 <p>For what to put in an S3 object or behind a local service, see <a href="#what-to-publish">What to put in S3 or the local service</a>.</p>
 <p>The extension asks Chrome for a host only when you save or connect a provider that needs it. The hosts and what each is used for are listed in the <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</p>
-<h2 id="iam-identity-center">IAM Identity Center</h2>
+<h2 id="identity-center"><span id="iam-identity-center"></span>IAM Identity Center</h2>
 <h3 id="setup">Setup</h3>
 <p><span class="shot"><img class="shot-light" src="assets/shots/en/light/provider-idc.png" alt="Adding an IAM Identity Center provider" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/provider-idc.png" alt="Adding an IAM Identity Center provider" loading="lazy"></span></p>
 <p>Choose <strong>IAM Identity Center</strong> as the <strong>Kind</strong>, then fill in:</p>
@@ -83,10 +90,45 @@
 <li><strong>Data sources</strong>: <strong>Identity Center API (accounts and roles)</strong>, <strong>S3 object</strong>, or both. With both, the script receives two sources from this provider.</li>
 <li><strong>S3 URI</strong>: with <strong>S3 object</strong> only. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> or <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
 <li><strong>Bucket region</strong>: with <strong>S3 object</strong> only. If you save with the wrong region, the extension tells you where the bucket is and does not save.</li>
-<li><strong>Profile to read as</strong>: with <strong>S3 object</strong> only. A <code>[profile …]</code> of the manual configuration; the object is read as that profile, so a role reached through a chain works too.</li>
+<li><strong>Account ID</strong> and <strong>Permission set</strong>: with <strong>S3 object</strong> only. The account and permission set of the role that reads the object. The permission set can be a pattern (see <a href="#permission-set-patterns">Permission set patterns</a>).</li>
 </ul>
 <p>In the provider's details the start URL is a link to the AWS access portal.</p>
-<h3 id="portal-session-default">Portal session (default)</h3>
+<h3 id="s3-url">S3 URL</h3>
+<p>Write the <strong>S3 URL</strong> as <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> or <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>. When you save, Chrome asks only for access to that bucket's host. The region defaults to the <code>sso_region</code> of the sso-session; if the URL contains a region, that one is used.</p>
+<p>The key can contain variables that are replaced with the values of the signed-in user. They are replaced at every fetch.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Replaced with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{sso_user_name}</code></td>
+<td>The IAM Identity Center user name</td>
+</tr>
+<tr>
+<td><code>{sso_email}</code></td>
+<td>The user's email address</td>
+</tr>
+<tr>
+<td><code>{sso_attr:&lt;key&gt;}</code></td>
+<td>The value of an attribute attached to the user in IAM Identity Center</td>
+</tr>
+</tbody>
+</table>
+<p>Example: <code>users/{sso_user_name}/roles.ini</code>. No other variables are available. If a value is empty, or contains <code>/</code>, <code>{</code>, <code>}</code>, <code>*</code> or <code>?</code>, the object is not fetched.</p>
+<h3 id="permission-set-patterns">Permission set patterns</h3>
+<p>The S3 object is read with the role of a permission set in the account you set (<code>sws_s3_account_id</code> and <code>sws_s3_role_name</code> in the sso-session). The permission set is written as a pattern.</p>
+<ul>
+<li><code>*</code> matches any characters.</li>
+<li>Separate patterns with commas; up to 8 are allowed.</li>
+<li>Patterns are tried from left to right. The first pattern that matches exactly one of the permission sets assigned to you is used. A pattern that matches none is skipped.</li>
+<li>If a pattern matches several permission sets, it is ambiguous and the S3 object is not fetched. Narrow the pattern.</li>
+<li>If no pattern matches, nothing is fetched either. The screen lists the permission sets assigned to you.</li>
+</ul>
+<h3 id="portal-session">Portal session (default)</h3>
 <p>The extension uses the browser's existing AWS access portal session without registering an OIDC client or storing tokens or credentials. Role credentials are fetched fresh on each use.</p>
 <ul>
 <li>The start URL must be the app.aws form: <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. You find it in <code>sso_start_url</code> in <code>~/.aws/config</code> or in the IAM Identity Center console. With an <code>awsapps.com</code> start URL, use OIDC.</li>
@@ -111,7 +153,7 @@
 <p>Use this when your own tooling (for example <code>aws sso login</code> and a small local service) owns the configuration.</p>
 <ol>
 <li>In <strong>Providers</strong>, choose <strong>Native local service</strong> and enter its URL.</li>
-<li>Click <strong>Save provider</strong>, then <strong>Connect</strong> (Chrome asks for <code>http://127.0.0.1/*</code>), then <strong>Fetch / refresh</strong>.</li>
+<li>Click <strong>Save and connect</strong>, then <strong>Connect</strong> (Chrome asks for <code>http://127.0.0.1/*</code>), then <strong>Fetch / refresh</strong>.</li>
 </ol>
 <p>The endpoint must be:</p>
 <ul>
@@ -165,7 +207,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 <ol>
 <li>In <strong>Providers</strong>, choose <strong>AWS projects (Builder ID)</strong>.</li>
 <li>
-<p>Click <strong>Save provider</strong>. The projects are fetched once right away.</p>
+<p>Click <strong>Save and connect</strong>. The projects are fetched once right away.</p>
 </li>
 <li>
 <p>It holds no token. It reads <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> with the browser's AWS sign-in.</p>

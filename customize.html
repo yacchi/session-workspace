@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Customizing the list</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="admin.html">For administrators</a><a href="privacy.html">Privacy</a><a href="setup-code/">Setup code</a></nav>
+  <nav class="primary"><a href="./">Home</a><a href="getting-started.html">Getting started</a><a href="providers.html">Providers</a><a href="customize.html" aria-current="page">Customizing the list</a><a href="settings.html">Settings</a><a href="ai.html">AI agent</a><a href="aesr.html">From AESR</a><a href="admin.html">For administrators</a><a href="privacy.html">Privacy</a><a href="setup-code/">Setup code</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="customize.html" data-lang="en" selected>English</option><option value="de/customize.html" data-lang="de">Deutsch</option><option value="es/customize.html" data-lang="es">Español</option><option value="fr/customize.html" data-lang="fr">Français</option><option value="ja/customize.html" data-lang="ja">日本語</option><option value="ko/customize.html" data-lang="ko">한국어</option><option value="pt-BR/customize.html" data-lang="pt-BR">Português (Brasil)</option><option value="zh-CN/customize.html" data-lang="zh-CN">简体中文</option><option value="zh-TW/customize.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Theme" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -51,16 +51,18 @@
 <li>In the script, <code>arw.tag(tag, match)</code> applies <code>tag</code> to every profile that <code>match</code> selects. <code>match</code> can be a profile name, a RegExp tested against the name, or a function that receives the profile. Tags set by other lines are kept.</li>
 </ul>
 <h3 id="tag-rules">Tag rules</h3>
-<p>The <strong>Tags</strong> section holds up to 32 rules, one per tag, and lists the tags currently on your profiles so you can add a rule for one. A rule has:</p>
+<p>The <strong>Tags</strong> section is one table. Tags with a rule come first, in rule order. Below them are the tags without a rule, each with an <strong>Add rule</strong> button. The <strong>Profiles</strong> column counts the profiles that have the tag in the <a href="#effective-configuration">effective configuration</a>. There can be up to 32 rules. A rule has:</p>
 <ul>
 <li><strong>Listing</strong>: <strong>Always list</strong> (the default) or <strong>List only when searching</strong>. A profile with a tag listed only when searching stays off the popup until you search or pick the tag.</li>
 <li><strong>Color</strong>: for a profile with the tag that has no <code>color</code> of its own.</li>
 <li><strong>Sort weight</strong>: used as <code>sws_priority</code> (−1000000 to 1000000) when the popup is ordered <strong>By sws_priority</strong>.</li>
 </ul>
-<p>Rules are read from the top down; when several apply, the higher one wins. A profile's own <code>color</code> and <code>sws_priority</code> win over every rule.</p>
-<p>In the popup, each tag with a rule gets a button. Clicking it lists only the profiles with that tag; clicking it again clears the filter.</p>
+<p>Rules are read from the top down; when several apply, the higher one wins. Reorder them by dragging the handle (⋮⋮) at the left of a row, with the <strong>↑</strong> and <strong>↓</strong> buttons, or with Alt+↑ and Alt+↓ while the handle has focus. This order is the order of the <code>[sws-tag]</code> sections in the configuration file, and it syncs with the file. A profile's own <code>color</code> and <code>sws_priority</code> win over every rule.</p>
+<p><span class="shot"><img class="shot-light" src="assets/shots/en/light/tags.png" alt="The tag rules table" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/tags.png" alt="The tag rules table" loading="lazy"></span></p>
+<p>In the popup, each tag with a rule gets a button. Clicking it lists only the profiles with that tag; clicking it again clears the filter.
+Turn on <strong>Prefer the tag color over the Profile color</strong> (<code>prefer_tag_color</code>) and a Profile matched by a tag rule with a color takes the rule's color even if it has its own <code>color</code>. Use it when every Profile has a <code>color</code>. Sort weights do not change.</p>
 <p><span class="shot"><img class="shot-light" src="assets/shots/en/light/popup-tag.png" alt="Filter by tag" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/popup-tag.png" alt="Filter by tag" loading="lazy"></span></p>
-<h2 id="the-script">The script</h2>
+<h2 id="script"><span id="the-script"></span>The script</h2>
 <p>Every source passes through a single JavaScript script that turns it into profiles and decides their names, colors, tags and filtering. A default script is installed, and you never have to touch it. To change something, edit it under <strong>Script</strong> and click <strong>Try without saving</strong> to preview the result on your real configuration first.</p>
 <p><span class="shot"><img class="shot-light" src="assets/shots/en/light/script.png" alt="The script and its trial run" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/script.png" alt="The script and its trial run" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="assets/shots/en/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/script-result.png" alt="" loading="lazy"></span></p>
@@ -89,7 +91,7 @@ const pipeline = [
 ];
 </code></pre>
 <p>Afterward, the popup still applies search, the tag buttons, tags listed only when searching, and the account scope of the active page.</p>
-<h2 id="the-effective-configuration">The effective configuration</h2>
+<h2 id="effective-configuration">The effective configuration</h2>
 <p><strong>Effective configuration</strong> on the settings page shows every profile actually in use, after every source and the script: account, role, color, tags, where it came from, how often you used it, and whether it can be opened now. A profile that does not appear there is not used anywhere.</p>
 <p><span class="shot"><img class="shot-light" src="assets/shots/en/light/effective.png" alt="The effective configuration" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/effective.png" alt="The effective configuration" loading="lazy"></span></p>
 </main>

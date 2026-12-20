@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">自訂清單</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html" aria-current="page">管理員指南</a><a href="privacy.html">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">自訂清單</a><a href="settings.html">設定頁面</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html" aria-current="page">管理員指南</a><a href="privacy.html">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../admin.html" data-lang="en">English</option><option value="../de/admin.html" data-lang="de">Deutsch</option><option value="../es/admin.html" data-lang="es">Español</option><option value="../fr/admin.html" data-lang="fr">Français</option><option value="../ja/admin.html" data-lang="ja">日本語</option><option value="../ko/admin.html" data-lang="ko">한국어</option><option value="../pt-BR/admin.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/admin.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/admin.html" data-lang="zh-TW" selected>繁體中文</option></select>
     <select class="theme" aria-label="佈景主題" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">淺色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -86,11 +86,29 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
             &quot;strength&quot;: &quot;recommended&quot;,
             &quot;value&quot;: &quot;ask&quot;
         },
-        &quot;renewBeforeMinutes&quot;: {
+        &quot;providerCacheMaxAgeMinutes&quot;: {
             &quot;strength&quot;: &quot;fixed&quot;,
-            &quot;value&quot;: 10
+            &quot;value&quot;: 30
         }
     }
+}
+</code></pre>
+<p>套用組織設定時，組織的 Provider 會在同一次操作中連線。Provider 的 <code>awsDeployment</code> 中可以省略 <code>method</code>，省略時為 <code>portal-session</code>。只有使用 OIDC 的 Provider 才寫 <code>"method": "oidc"</code>。以下是 <code>organization.json</code> 中 <code>providers</code> 的一個元素：</p>
+<pre><code class="language-json">{
+    &quot;id&quot;: &quot;org-data&quot;,
+    &quot;strength&quot;: &quot;fixed&quot;,
+    &quot;kind&quot;: &quot;s3&quot;,
+    &quot;name&quot;: &quot;Organization&quot;,
+    &quot;sources&quot;: [&quot;s3&quot;],
+    &quot;region&quot;: &quot;ap-northeast-1&quot;,
+    &quot;bucket&quot;: &quot;session-workspace-210987654321-ap-northeast-1-an&quot;,
+    &quot;key&quot;: &quot;profiles.ini&quot;,
+    &quot;awsDeployment&quot;: {
+        &quot;kind&quot;: &quot;identity-center&quot;,
+        &quot;startUrl&quot;: &quot;https://ssoins-example000000000.portal.ap-northeast-1.app.aws&quot;,
+        &quot;oidcRegion&quot;: &quot;ap-northeast-1&quot;
+    },
+    &quot;fetchIdentity&quot;: null
 }
 </code></pre>
 <p>Provider、標籤規則和指令碼寫在同一個檔案中，詳見 <a href="providers.html">Provider</a>和<a href="customize.html">整理清單</a>頁面。請不要寫 <code>policy</code> 鍵：它是保留的，如果其中有擴充功能不認識的鍵，擴充功能會請成員更新。</p>
@@ -175,7 +193,7 @@ sws_s3_role_name = SessionWorkspaceReader
 &lt;/plist&gt;
 </code></pre>
 <p>請將識別碼和 UUID 換成您自己的。</p>
-<h2 id="_5">成員會看到什麼</h2>
+<h2 id="member-view">成員會看到什麼</h2>
 <p>無論入口以哪種方式送達，成員都需要以 IAM Identity Center 登入，擴充功能隨後讀取文件。第一次會列出這些值，成員確認一次即可套用。之後 <strong>Fixed</strong> 的值不能變更，<strong>Recommended</strong> 的值可以變更。如果入口放在受管政策中，成員不需要輸入任何內容，也無法移除它。如果成員的許可集與模式不符，或找不到文件，設定頁面的「組織」區段會提示。</p>
 <p>上面的帳戶 ID、起始 URL 和許可集名稱都是範例值。</p>
 </main>

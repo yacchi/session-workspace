@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html">Provider</a><a href="customize.html" aria-current="page">一覧のカスタマイズ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="admin.html">管理者向け</a><a href="privacy.html">プライバシー</a><a href="../setup-code/">初期設定のコード</a></nav>
+  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html">Provider</a><a href="customize.html" aria-current="page">一覧のカスタマイズ</a><a href="settings.html">設定ページ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="admin.html">管理者向け</a><a href="privacy.html">プライバシー</a><a href="../setup-code/">初期設定のコード</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../customize.html" data-lang="en">English</option><option value="../de/customize.html" data-lang="de">Deutsch</option><option value="../es/customize.html" data-lang="es">Español</option><option value="../fr/customize.html" data-lang="fr">Français</option><option value="../ja/customize.html" data-lang="ja" selected>日本語</option><option value="../ko/customize.html" data-lang="ko">한국어</option><option value="../pt-BR/customize.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/customize.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/customize.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="テーマ" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -50,22 +50,24 @@
 <li>INI では <code>sws_tags</code> にカンマ区切りで書きます。タグは小文字の英字、数字、<code>.</code>、<code>_</code>、<code>-</code> からなる 1 〜 32 文字で、先頭は英字または数字です。無効なタグは警告を出して除外され、保持されるのは最大 16 個です。</li>
 <li>スクリプトでは <code>arw.tag(tag, match)</code> を使って、<code>match</code> で選んだ各プロファイルにタグを付けます。<code>match</code> には、プロファイル名、名前と照合する RegExp、プロファイルを受け取る関数のいずれかを渡せます。ほかの行が付けたタグは残ります。</li>
 </ul>
-<h3 id="_4">タグの規則</h3>
-<p><strong>タグ</strong>のセクションには、タグごとに 1 つずつ、最大 32 個の規則を登録できます。プロファイルが持っているタグも一覧表示され、そこから規則を追加できます。規則には次の項目があります。</p>
+<h3 id="tag-rules">タグの規則</h3>
+<p>設定ページの<strong>タグ</strong>は 1 つの表です。上に規則のあるタグが規則の順に並び、その下に、規則のないタグが <strong>規則を追加</strong> ボタンつきで並びます。<strong>Profile</strong> の列は、<a href="#effective-configuration">実際に使われる設定</a>でそのタグを持つ Profile の数です。規則は最大 32 個です。規則には次の項目があります。</p>
 <ul>
-<li><strong>一覧への出し方</strong>: <strong>いつも一覧に出す</strong>（既定）か<strong>検索したときだけ出す</strong>を選びます。検索したときだけ出すタグを持つプロファイルは、検索するかそのタグを選ぶまでポップアップに表示されません。</li>
+<li><strong>一覧での表示</strong>: <strong>いつも一覧に出す</strong>（既定）か<strong>検索したときだけ出す</strong>を選びます。検索したときだけ出すタグを持つプロファイルは、検索するかそのタグを選ぶまでポップアップに表示されません。</li>
 <li><strong>色</strong>: そのタグを持ち、プロファイル自身に <code>color</code> がない場合に適用されます。</li>
 <li><strong>並び順の重み</strong>: ポップアップの並び順が <strong>sws_priority 順</strong>のとき、<code>sws_priority</code>（−1000000 〜 1000000）として使われます。</li>
 </ul>
-<p>規則は上から順に読まれ、複数が当てはまるときは上のものが優先されます。プロファイル自身の <code>color</code> と <code>sws_priority</code> は、どの規則よりも優先されます。</p>
-<p>ポップアップでは、規則のあるタグごとにボタンが出ます。押すとそのタグを持つプロファイルだけが並び、もう一度押すと絞り込みが解除されます。</p>
+<p>規則は上から順に読まれ、複数が当てはまるときは上のものが優先されます。順番は、行の左のハンドル（⋮⋮）をドラッグするか、<strong>↑</strong>・<strong>↓</strong> ボタンで変えます。ハンドルにフォーカスして Alt + ↑・Alt + ↓ でも動かせます。この順番が、設定ファイルの <code>[sws-tag]</code> セクションの並びで、同期でもそのまま届きます。プロファイル自身の <code>color</code> と <code>sws_priority</code> は、どの規則よりも優先されます。</p>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/tags.png" alt="タグの規則の表" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/tags.png" alt="タグの規則の表" loading="lazy"></span></p>
+<p>ポップアップでは、規則のあるタグごとにボタンが出ます。押すとそのタグを持つプロファイルだけが並び、もう一度押すと絞り込みが解除されます。
+<strong>タグの色を Profile の color より優先する</strong>（<code>prefer_tag_color</code>）をオンにすると、色のある規則に当たる Profile は、自身の <code>color</code> があっても規則の色になります。すべての Profile に <code>color</code> が書いてある設定で使います。並び順の重みは変わりません。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/popup-tag.png" alt="タグで絞る" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/popup-tag.png" alt="タグで絞る" loading="lazy"></span></p>
-<h2 id="the-script">スクリプト</h2>
+<h2 id="script"><span id="the-script"></span>スクリプト</h2>
 <p>すべての Source は 1 本の JavaScript スクリプトで処理されてプロファイルになり、名前、色、タグ、絞り込みもここで決まります。既定のスクリプトがインストールされていて、触る必要はありません。変えたいときは<strong>スクリプト</strong>で編集し、<strong>保存せずに試す</strong>を押して、実際の設定での結果を先に確かめます。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/script.png" alt="スクリプトと試し実行" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/script.png" alt="スクリプトと試し実行" loading="lazy"></span></p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/script-result.png" alt="" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/script-result.png" alt="" loading="lazy"></span></p>
 <p>型は <a href="https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts"><code>examples/script.d.ts</code></a> にあり、エディターの横にも表示されます。このファイルをスクリプトと同じ場所に置いておくと、お使いのエディターで型チェックが効きます。</p>
-<h3 id="_5">ポップアップを整える</h3>
+<h3 id="_4">ポップアップを整える</h3>
 <p><code>pipeline</code> のほかに、スクリプトでは任意で 2 つの関数を宣言できます。</p>
 <ul>
 <li><code>controls(context)</code> は、ポップアップの左側に表示するトグルとセレクトを最大 6 個返します。その状態はこのブラウザにだけ保存されます。</li>
@@ -89,7 +91,7 @@ const pipeline = [
 ];
 </code></pre>
 <p>この処理のあとにも、検索、タグのボタン、検索したときだけ出すタグ、表示中のページのアカウントによる範囲指定がポップアップ側で適用されます。</p>
-<h2 id="_6">実際に使われる設定</h2>
+<h2 id="effective-configuration">実際に使われる設定</h2>
 <p>設定ページの<strong>実際に使われる設定</strong>では、すべての Source とスクリプトを通ったあとの、実際に使われているすべてのプロファイルを確認できます。アカウント、ロール、色、タグ、取得元、利用回数、現在開けるかどうかが表示されます。ここに出ていないプロファイルは、どこでも使われていません。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/effective.png" alt="実際に使われる設定" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/effective.png" alt="実際に使われる設定" loading="lazy"></span></p>
 </main>

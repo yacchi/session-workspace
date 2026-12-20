@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>設定頁面詳解（同步、同一帳戶、Console、擷取時機、外觀） | Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="詳細說明設定頁面的行為 - 設定同步、同一帳戶內切換角色、對 AWS Console 所做的變更、Provider 重新擷取的時機以及外觀設定。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="設定頁面詳解（同步、同一帳戶、Console、擷取時機、外觀） | Session Workspace for AWS">
+<meta property="og:description" content="詳細說明設定頁面的行為 - 設定同步、同一帳戶內切換角色、對 AWS Console 所做的變更、Provider 重新擷取的時機以及外觀設定。">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/zh-TW/settings.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/zh-TW/light/popup.png">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="設定頁面詳解（同步、同一帳戶、Console、擷取時機、外觀） | Session Workspace for AWS">
+<meta name="twitter:description" content="詳細說明設定頁面的行為 - 設定同步、同一帳戶內切換角色、對 AWS Console 所做的變更、Provider 重新擷取的時機以及外觀設定。">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/zh-TW/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="zh-TW",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="settings.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=39c903da82">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/zh-TW/settings.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/settings.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/settings.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/settings.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/settings.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/settings.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/settings.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/settings.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/settings.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/settings.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/settings.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">自訂清單</a><a href="settings.html" aria-current="page">設定頁面</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html">管理員指南</a><a href="privacy.html">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../settings.html" data-lang="en">English</option><option value="../de/settings.html" data-lang="de">Deutsch</option><option value="../es/settings.html" data-lang="es">Español</option><option value="../fr/settings.html" data-lang="fr">Français</option><option value="../ja/settings.html" data-lang="ja">日本語</option><option value="../ko/settings.html" data-lang="ko">한국어</option><option value="../pt-BR/settings.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/settings.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/settings.html" data-lang="zh-TW" selected>繁體中文</option></select>
+    <select class="theme" aria-label="佈景主題" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">淺色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">加到 Chrome</a>
+  </div>
+</header>
+<main class="page-settings">
+<h1 id="_1">設定頁面</h1>
+<p>設定頁面的畫面上只放簡短的說明，詳細的行為都整理在這裡。大多數項目也可以用下方的索引鍵寫在設定檔的 <code>[sws-settings]</code> 區段。</p>
+<h2 id="sync">同步設定</h2>
+<p>儲存位置可以選擇 <strong>僅此瀏覽器</strong> 或 <strong>Chrome sync</strong>。這個選擇本身不會同步。</p>
+<h3 id="_2">會同步的內容</h3>
+<p>Chrome sync 只同步下列兩項：</p>
+<ul>
+<li>設定檔</li>
+<li>指令碼</li>
+</ul>
+<p>設定、標籤規則、顯示設定、IAM Identity Center 的 Provider 與 AWS 專案的 Provider 都寫在設定檔裡。其他裝置會根據收到的設定檔重新建立它們。</p>
+<h3 id="_3">留在本裝置上的內容</h3>
+<ul>
+<li>本機服務的 Provider</li>
+<li>沒有指定讀取所用帳戶與權限集的 S3 Provider</li>
+<li>無法寫入設定檔的 Provider（例如名稱已被使用）</li>
+<li>憑證（存取權杖、OIDC 用戶端密鑰、AWS 臨時憑證）</li>
+<li>診斷記錄、工作階段清單、進行中的切換</li>
+<li>核准視窗的位置、設定頁面上最後開啟的項目</li>
+<li>各 Provider 擷取的內容與 Fetch 的記錄（可用 Fetch 從 Provider 重新擷取）</li>
+</ul>
+<h3 id="_4">容量</h3>
+<p>Chrome sync 有容量上限。設定檔與指令碼共用一個上限，頁面顯示為「合計 已用 / 96 KB」。大小以壓縮後的值計算。</p>
+<p>空間不足時不會同步，該項目只儲存在此瀏覽器中。其他擴充功能與裝置的寫入也會佔用同一份 Chrome sync 容量。</p>
+<h3 id="_5">較新版本寫入的資料</h3>
+<p>如果同步的資料是由比您目前使用的版本更新的擴充功能寫入的，此瀏覽器不會覆寫它。儲存會被拒絕，頁面會提示您更新擴充功能。更新後，將以最新的資料繼續同步。</p>
+<h3 id="_6">舊版本留下的副本</h3>
+<p>0.2.x 以前，設定、標籤規則和 Provider 是分別同步的。更新後，這些舊副本會一次性匯入組態檔案，然後從同步區域中移除。</p>
+<h3 id="_7">改回儲存位置時</h3>
+<p>改回 <strong>僅此瀏覽器</strong> 時，會把已同步的設定複製到此瀏覽器。同步端的設定會保留，讓其他裝置繼續使用。</p>
+<h2 id="same-account">同一帳戶的角色</h2>
+<p>這是您選擇與目前分頁相同帳戶的另一個角色時的行為。選擇其他帳戶的角色時，會一如往常多開一個工作階段。</p>
+<h3 id="_8">從哪裡開始切換</h3>
+<p>預設依 <code>~/.aws/config</code> 的設定，從 <code>source_profile</code> 的工作階段開始切換。開啟 <strong>同一帳戶時從已開啟的工作階段切換</strong>（<code>same_account_switching</code>）後，若 <code>source_profile</code> 的工作階段沒有開啟，而同一帳戶恰好只有一個工作階段開啟，就從那個工作階段切換。</p>
+<p>這不會增加權限。送出的請求與 AWS 的切換角色頁面相同，能否切換由角色的信任政策決定。</p>
+<h3 id="_9">選擇了另一個角色時</h3>
+<p><strong>選擇同一帳戶的另一個角色時</strong>（<code>same_account_entry</code>）用來選擇行為。</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>行為</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ask</code>（預設）</td>
+<td>因為取代會關閉一個工作階段，所以每次都詢問要新增還是取代。</td>
+</tr>
+<tr>
+<td><code>add</code></td>
+<td>AWS 的一般行為。每個角色各自開成獨立的工作階段，因此工作階段多一個。</td>
+</tr>
+<tr>
+<td><code>replace</code></td>
+<td>關閉目前檢視的工作階段後再切換，並在新工作階段中重新開啟原本的頁面。工作階段數量不會增加。</td>
+</tr>
+</tbody>
+</table>
+<p>取代時同樣是從切換來源的工作階段開始切換，所以角色之間不需要互相信任。</p>
+<p>如果在確認對話方塊中選了 <strong>記住這個選擇</strong>，也可以在這裡變更。</p>
+<p><span class="scene"><iframe src="../demo/scene.html?scene=same-account&amp;lang=zh-TW&amp;theme=system" title="選擇同一帳戶的另一個角色" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">選擇同一帳戶的另一個角色</span></span></p>
+<h2 id="console">對 AWS Console 所做的變更</h2>
+<p>這是擴充功能對 AWS Console 頁面所做的變更。每一項都可以單獨關閉。在設定檔中，使用 <code>[sws-settings]</code> 的下列索引鍵來指定。</p>
+<p>七項預設全部開啟。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>索引鍵</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>為頁首加上 Profile 的顏色</td>
+<td><code>console_header_tint</code></td>
+<td>若切換到的 Profile 有顏色，Console 的頁首就使用該顏色。</td>
+</tr>
+<tr>
+<td>登出後保留正在檢視的分頁</td>
+<td><code>console_quiet_sign_out</code></td>
+<td>AWS 在登出後會跳轉到工作階段選擇頁面。這個跳轉改在背景分頁中進行，正在看的頁面維持不變。</td>
+</tr>
+<tr>
+<td>日文顯示時避免帳戶選單被截斷</td>
+<td><code>console_japanese_menu_fit</code></td>
+<td>日文顯示下，AWS 的帳戶選單放不進寬度，邊緣的按鈕需要捲動才能點到。此項會把選單拓寬到內容的寬度。</td>
+</tr>
+<tr>
+<td>依帳戶歸併 Console 的分頁</td>
+<td><code>console_tab_grouping</code></td>
+<td>依帳戶把分頁歸入分頁群組。預設開啟。群組名稱為 <code>aws_account_name</code>，沒有則使用帳戶別名；無法決定名稱的帳戶不歸併。自己建立的分頁群組中的分頁不會移動。</td>
+</tr>
+<tr>
+<td>在工作階段選擇頁面顯示 Profile 名稱</td>
+<td><code>console_session_chooser_names</code></td>
+<td>AWS 的工作階段選擇頁面以帳戶編號與角色名稱顯示工作階段。此項會在每張卡片的開頭加上 Profile 名稱。AWS 自己的顯示不變。</td>
+</tr>
+<tr>
+<td>關閉過期對話方塊時不跳轉到其他工作階段</td>
+<td><code>console_signed_out_dialog_guard</code></td>
+<td>工作階段過期時 AWS 會顯示對話方塊，點擊其外側或按 Esc 鍵會不經確認跳轉到其他工作階段。此項會停用這些操作。按下「重新登入」時，會重新載入同一頁面。</td>
+</tr>
+<tr>
+<td>在已過期的頁面顯示繼續按鈕</td>
+<td><code>console_resume_prompt</code></td>
+<td>在工作階段已過期的頁面顯示「以此角色繼續」按鈕。在按下之前什麼都不會發生。關閉後，仍可從彈出式視窗繼續。</td>
+</tr>
+</tbody>
+</table>
+<p><span class="scene"><iframe src="../demo/scene.html?scene=resume&amp;lang=zh-TW&amp;theme=system" title="已過期頁面上的繼續按鈕" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">已過期頁面上的繼續按鈕</span></span></p>
+<h2 id="cache">Provider 重新擷取的時機</h2>
+<p>Provider 清單（帳戶與角色）會在以下時機重新擷取：</p>
+<ul>
+<li>開啟彈出式視窗或設定頁面時，距上次擷取已超過 <strong>重新擷取清單前的時間</strong></li>
+<li>登入或連線之後</li>
+<li>角色切換因沒有指派而被拒絕之後</li>
+<li>手動按下 <strong>Fetch</strong> 時（隨時都會重新擷取）</li>
+</ul>
+<p>時間由 <strong>重新取得清單前的時間（分鐘）</strong> (<code>provider_cache_max_age_minutes</code>) 指定，預設 60 分鐘，最短 10 分鐘。選擇 <strong>僅手動</strong> 則不進行上述依時間的重新擷取。</p>
+<h2 id="appearance">外觀</h2>
+<ul>
+<li><strong>主題</strong>（<code>theme</code>）：跟隨瀏覽器、淺色、深色。</li>
+<li><strong>顯示語言</strong>（<code>locale</code>）：跟隨瀏覽器，或指定語言。</li>
+<li><strong>排序</strong>（<code>profile_order</code>）：彈出式視窗中 Profile 的排序，可依名稱、使用頻率或 <code>sws_priority</code>。依 <code>sws_priority</code> 排序時，<a href="customize.html#tag-rules">標籤規則</a>中的排序權重生效。</li>
+<li><strong>顯示的欄位</strong>（<code>effective_columns</code>）：<a href="customize.html#effective-configuration">實際使用的設定</a>表格中顯示的欄位。</li>
+<li><strong>優先使用標籤顏色而非 Profile 的 color</strong>（<code>prefer_tag_color</code>）：開啟後，符合帶顏色規則的 Profile 即使自己有 <code>color</code>，也使用規則的顏色。適用於所有 Profile 都寫了 <code>color</code> 的設定。排序權重不變。</li>
+</ul>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">原始碼</a> · <a href="privacy.html">隱私權</a> · <a href="verify.html">核對已安裝的版本</a> · <a href="changes.html">更新紀錄</a></p>
+  <p class="fine">這是一個獨立專案，與 Amazon Web Services, Inc. 及其關係企業無隸屬、贊助或背書關係。AWS 與 AWS 服務的名稱是 Amazon.com, Inc. 或其關係企業的商標。</p>
+</footer>
+</body>
+</html>

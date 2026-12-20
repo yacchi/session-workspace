@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>Page des paramètres en détail (synchronisation, même compte, Console, moment de la récupération, apparence) | Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="Ce que fait en détail la page des paramètres - synchronisation, changement de rôle dans le même compte, modifications de la AWS Console, nouvelle récupération des Providers et apparence.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="Page des paramètres en détail (synchronisation, même compte, Console, moment de la récupération, apparence) | Session Workspace for AWS">
+<meta property="og:description" content="Ce que fait en détail la page des paramètres - synchronisation, changement de rôle dans le même compte, modifications de la AWS Console, nouvelle récupération des Providers et apparence.">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/fr/settings.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/fr/light/popup.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Page des paramètres en détail (synchronisation, même compte, Console, moment de la récupération, apparence) | Session Workspace for AWS">
+<meta name="twitter:description" content="Ce que fait en détail la page des paramètres - synchronisation, changement de rôle dans le même compte, modifications de la AWS Console, nouvelle récupération des Providers et apparence.">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/fr/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="fr",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="settings.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=39c903da82">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/fr/settings.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/settings.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/settings.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/settings.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/settings.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/settings.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/settings.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/settings.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/settings.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/settings.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/settings.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Prise en main</a><a href="providers.html">Providers</a><a href="customize.html">Adapter la liste</a><a href="settings.html" aria-current="page">Paramètres</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="admin.html">Pour les administrateurs</a><a href="privacy.html">Confidentialité</a><a href="../setup-code/">Code de configuration</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../settings.html" data-lang="en">English</option><option value="../de/settings.html" data-lang="de">Deutsch</option><option value="../es/settings.html" data-lang="es">Español</option><option value="../fr/settings.html" data-lang="fr" selected>Français</option><option value="../ja/settings.html" data-lang="ja">日本語</option><option value="../ko/settings.html" data-lang="ko">한국어</option><option value="../pt-BR/settings.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/settings.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/settings.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Auto</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a>
+  </div>
+</header>
+<main class="page-settings">
+<h1 id="page-des-parametres">Page des paramètres</h1>
+<p>La page des paramètres garde ses textes courts. Les détails sont réunis ici. La plupart des éléments peuvent aussi s'écrire dans la section <code>[sws-settings]</code> du fichier de configuration, avec les clés indiquées ci-dessous.</p>
+<h2 id="sync">Synchroniser les paramètres</h2>
+<p>Choisissez où les paramètres sont stockés : <strong>Ce navigateur uniquement</strong> ou <strong>Chrome sync</strong>. Ce choix n'est lui-même pas synchronisé.</p>
+<h3 id="ce-qui-est-synchronise">Ce qui est synchronisé</h3>
+<p>Chrome sync ne transporte que deux éléments :</p>
+<ul>
+<li>le fichier de configuration</li>
+<li>le script</li>
+</ul>
+<p>Les paramètres, les règles d'étiquettes, les réglages d'affichage ainsi que les Providers IAM Identity Center et projets AWS sont écrits dans le fichier de configuration. Les autres appareils les reconstruisent à partir du fichier de configuration reçu.</p>
+<h3 id="ce-qui-reste-sur-lappareil">Ce qui reste sur l'appareil</h3>
+<ul>
+<li>Les Providers de service local</li>
+<li>Les Providers S3 qui n'indiquent ni compte ni ensemble d'autorisations pour la lecture</li>
+<li>Les Providers qui n'ont pas pu être écrits dans le fichier de configuration (par exemple parce que le nom est déjà pris)</li>
+<li>Les identifiants (jetons d'accès, secrets client OIDC, identifiants AWS temporaires)</li>
+<li>Le journal de diagnostic, la liste des sessions et les changements en cours</li>
+<li>La position de la fenêtre d'approbation et le dernier élément ouvert dans la page des paramètres</li>
+<li>Ce que chaque Provider a récupéré et l'enregistrement des récupérations (relancez Fetch pour les reconstruire depuis le Provider)</li>
+</ul>
+<h3 id="taille">Taille</h3>
+<p>Chrome sync a une limite de taille. Le fichier de configuration et le script partagent une seule limite, affichée sous la forme « Total utilisé / 96 Ko ». Les tailles sont mesurées après compression.</p>
+<p>S'il n'y a pas assez de place, l'élément n'est pas synchronisé et reste uniquement dans ce navigateur. Les autres extensions et appareils utilisent aussi le même espace Chrome sync.</p>
+<h3 id="donnees-dune-version-plus-recente">Données d'une version plus récente</h3>
+<p>Si les données synchronisées ont été écrites par une version de l'extension plus récente que celle que vous utilisez, ce navigateur ne les écrase pas. L'enregistrement est refusé et la page vous demande de mettre l'extension à jour. Après la mise à jour, la synchronisation reprend avec les données les plus récentes.</p>
+<h3 id="copies-des-versions-precedentes">Copies des versions précédentes</h3>
+<p>Jusqu'à la 0.2.x, les paramètres, les règles d'étiquettes et les Providers étaient synchronisés séparément. Après la mise à jour, ces anciennes copies sont importées une fois dans le fichier de configuration, puis retirées de l'espace de synchronisation.</p>
+<h3 id="revenir-en-arriere">Revenir en arrière</h3>
+<p>Quand vous revenez à <strong>Ce navigateur uniquement</strong>, les paramètres synchronisés sont copiés dans ce navigateur. La copie synchronisée est conservée pour que les autres appareils puissent continuer à l'utiliser.</p>
+<h2 id="same-account">Rôles du même compte</h2>
+<p>Voici ce qui se passe quand vous choisissez un autre rôle du même compte que l'onglet affiché. Si vous choisissez un rôle d'un autre compte, une session supplémentaire s'ouvre comme d'habitude.</p>
+<h3 id="dou-part-le-changement">D'où part le changement</h3>
+<p>Par défaut, le changement part de la session <code>source_profile</code>, comme dans <code>~/.aws/config</code>. Si vous activez <strong>Changer depuis une session ouverte du même compte</strong> (<code>same_account_switching</code>) et que la session <code>source_profile</code> n'est pas ouverte mais qu'exactement une session du même compte l'est, le changement part de celle-ci.</p>
+<p>Cela n'ajoute aucune autorisation. La requête est la même que celle de la page de changement de rôle d'AWS, et son succès dépend de la politique d'approbation du rôle.</p>
+<h3 id="quand-vous-choisissez-un-autre-role">Quand vous choisissez un autre rôle</h3>
+<p><strong>Quand vous choisissez un autre rôle du même compte</strong> (<code>same_account_entry</code>) détermine le comportement.</p>
+<table>
+<thead>
+<tr>
+<th>Valeur</th>
+<th>Comportement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ask</code> (par défaut)</td>
+<td>Demande à chaque fois s'il faut ajouter ou remplacer, car remplacer ferme une session.</td>
+</tr>
+<tr>
+<td><code>add</code></td>
+<td>Le comportement habituel d'AWS. Chaque rôle s'ouvre dans sa propre session : il y a une session de plus.</td>
+</tr>
+<tr>
+<td><code>replace</code></td>
+<td>Ferme la session affichée, change de rôle et rouvre la page actuelle dans la nouvelle session. Le nombre de sessions n'augmente pas.</td>
+</tr>
+</tbody>
+</table>
+<p>Le remplacement part aussi de la session source, les rôles n'ont donc pas besoin de se faire confiance.</p>
+<p>Si vous avez choisi <strong>Mémoriser ce choix</strong> dans la boîte de confirmation, vous pouvez le modifier ici.</p>
+<p><span class="scene"><iframe src="../demo/scene.html?scene=same-account&amp;lang=fr&amp;theme=system" title="Choisir un autre rôle du même compte" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">Choisir un autre rôle du même compte</span></span></p>
+<h2 id="console">Modifications de la AWS Console</h2>
+<p>Ce sont les modifications que l'extension apporte aux pages de la AWS Console. Chacune peut être désactivée séparément. Dans le fichier de configuration, utilisez ces clés dans <code>[sws-settings]</code>.</p>
+<p>Les sept sont activées par défaut.</p>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Clé</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Teinter l'en-tête avec la couleur du Profile</td>
+<td><code>console_header_tint</code></td>
+<td>Si le Profile vers lequel vous avez basculé a une couleur, l'en-tête de la Console prend cette couleur.</td>
+</tr>
+<tr>
+<td>Garder l'onglet affiché à la déconnexion</td>
+<td><code>console_quiet_sign_out</code></td>
+<td>Après la déconnexion, AWS passe au sélecteur de sessions. Ce passage se fait dans un onglet en arrière-plan et votre page reste telle quelle.</td>
+</tr>
+<tr>
+<td>Éviter que le menu du compte soit tronqué en japonais</td>
+<td><code>console_japanese_menu_fit</code></td>
+<td>En japonais, le menu du compte AWS ne tient pas dans sa largeur et les boutons du bord obligent à faire défiler. Le menu est élargi à son contenu.</td>
+</tr>
+<tr>
+<td>Grouper les onglets de la Console par compte</td>
+<td><code>console_tab_grouping</code></td>
+<td>Place les onglets de chaque compte dans un groupe d'onglets. Activé par défaut. Le nom du groupe est <code>aws_account_name</code> ou, à défaut, l'alias du compte ; les comptes sans nom ne sont pas groupés. Les onglets des groupes que vous avez créés ne sont pas déplacés.</td>
+</tr>
+<tr>
+<td>Afficher les noms de Profile dans le sélecteur de sessions</td>
+<td><code>console_session_chooser_names</code></td>
+<td>Le sélecteur de sessions d'AWS affiche les sessions sous la forme numéro de compte et nom de rôle. Cela ajoute le nom du Profile en tête de chaque carte. Le texte d'AWS ne change pas.</td>
+</tr>
+<tr>
+<td>Ne pas passer à une autre session à la fermeture de la boîte de session expirée</td>
+<td><code>console_signed_out_dialog_guard</code></td>
+<td>Quand une session expire, AWS affiche une boîte de dialogue ; un clic à l'extérieur ou la touche Échap vous envoie vers une autre session sans confirmation. Cela les désactive. Avec « Se reconnecter », la même page est rechargée.</td>
+</tr>
+<tr>
+<td>Afficher un bouton de reprise sur les pages expirées</td>
+<td><code>console_resume_prompt</code></td>
+<td>Affiche le bouton « Reprendre avec ce rôle » sur une page dont la session a expiré. Rien ne se passe tant que vous ne l'avez pas pressé. Désactivé, vous pouvez toujours reprendre depuis le pop-up.</td>
+</tr>
+</tbody>
+</table>
+<p><span class="scene"><iframe src="../demo/scene.html?scene=resume&amp;lang=fr&amp;theme=system" title="Le bouton de reprise sur une page expirée" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">Le bouton de reprise sur une page expirée</span></span></p>
+<h2 id="cache">Quand les Providers sont récupérés à nouveau</h2>
+<p>La liste des Providers (comptes et rôles) est récupérée à nouveau :</p>
+<ul>
+<li>à l'ouverture du pop-up ou de la page des paramètres, si la dernière récupération date de plus que le <strong>Délai avant de récupérer à nouveau la liste</strong></li>
+<li>juste après une connexion</li>
+<li>juste après le refus d'un changement de rôle parce que le rôle ne vous est pas attribué</li>
+<li>chaque fois que vous appuyez sur <strong>Fetch</strong></li>
+</ul>
+<p>Le délai est <strong>Minutes avant de récupérer à nouveau la liste</strong> (<code>provider_cache_max_age_minutes</code>). La valeur par défaut est de 60 minutes et le minimum de 10. Choisissez <strong>Manuel uniquement</strong> pour désactiver l'actualisation par délai ci-dessus.</p>
+<h2 id="appearance">Apparence</h2>
+<ul>
+<li><strong>Thème</strong> (<code>theme</code>) : celui du navigateur, clair ou sombre.</li>
+<li><strong>Langue</strong> (<code>locale</code>) : celle du navigateur ou une langue choisie.</li>
+<li><strong>Ordre de tri</strong> (<code>profile_order</code>) : l'ordre des Profiles dans le pop-up : par nom, par fréquence d'utilisation ou par <code>sws_priority</code>. Avec <code>sws_priority</code>, les poids des <a href="customize.html#tag-rules">règles d'étiquettes</a> s'appliquent.</li>
+<li><strong>Colonnes</strong> (<code>effective_columns</code>) : les colonnes du tableau de la <a href="customize.html#effective-configuration">configuration effective</a>.</li>
+<li><strong>Privilégier la couleur de l'étiquette sur celle du Profile</strong> (<code>prefer_tag_color</code>) : si activé, un Profile couvert par une règle d'étiquette avec couleur prend la couleur de la règle même s'il a sa propre <code>color</code>. Utile quand tous les Profiles ont une <code>color</code>. Les poids de tri ne changent pas.</li>
+</ul>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Code source</a> · <a href="privacy.html">Confidentialité</a> · <a href="verify.html">Vérifier la version installée</a> · <a href="changes.html">Modifications</a></p>
+  <p class="fine">Projet indépendant, non affilié à Amazon Web Services, Inc. ou à ses sociétés affiliées, ni parrainé ou approuvé par celles-ci. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
+</footer>
+</body>
+</html>

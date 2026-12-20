@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>設定ページの項目（同期・同じアカウントの切り替え・Console・取得のタイミング・表示） | Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="設定の同期、同じアカウントのロールの切り替え、AWS Console に加える変更、Provider の取り直し、表示設定を説明します。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="設定ページの項目（同期・同じアカウントの切り替え・Console・取得のタイミング・表示） | Session Workspace for AWS">
+<meta property="og:description" content="設定の同期、同じアカウントのロールの切り替え、AWS Console に加える変更、Provider の取り直し、表示設定を説明します。">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/ja/settings.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="設定ページの項目（同期・同じアカウントの切り替え・Console・取得のタイミング・表示） | Session Workspace for AWS">
+<meta name="twitter:description" content="設定の同期、同じアカウントのロールの切り替え、AWS Console に加える変更、Provider の取り直し、表示設定を説明します。">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ja",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="settings.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=39c903da82">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/ja/settings.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/settings.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/settings.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/settings.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/settings.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/settings.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/settings.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/settings.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/settings.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/settings.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/settings.html">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html">Provider</a><a href="customize.html">一覧のカスタマイズ</a><a href="settings.html" aria-current="page">設定ページ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="admin.html">管理者向け</a><a href="privacy.html">プライバシー</a><a href="../setup-code/">初期設定のコード</a></nav>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../settings.html" data-lang="en">English</option><option value="../de/settings.html" data-lang="de">Deutsch</option><option value="../es/settings.html" data-lang="es">Español</option><option value="../fr/settings.html" data-lang="fr">Français</option><option value="../ja/settings.html" data-lang="ja" selected>日本語</option><option value="../ko/settings.html" data-lang="ko">한국어</option><option value="../pt-BR/settings.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/settings.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/settings.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="テーマ" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome に追加</a>
+  </div>
+</header>
+<main class="page-settings">
+<h1 id="_1">設定ページの項目</h1>
+<p>設定ページの画面には、短い説明だけを置いています。詳しい動作はこのページにまとめています。多くの項目は、設定ファイルの <code>[sws-settings]</code> セクションにも同じ意味のキーで書けます。</p>
+<h2 id="sync">設定の同期</h2>
+<p>保存先は <strong>このブラウザのみ</strong> と <strong>Chrome sync</strong> から選びます。この選択自体は同期されません。</p>
+<h3 id="_2">同期されるもの</h3>
+<p>Chrome sync で同期するのは、次の 2 つだけです。</p>
+<ul>
+<li>設定ファイル</li>
+<li>スクリプト</li>
+</ul>
+<p>設定、タグの規則、表示の設定、IAM Identity Center の Provider、AWS のプロジェクトの Provider は、設定ファイルに書かれています。ほかの端末では、届いた設定ファイルからこれらを組み立て直します。</p>
+<h3 id="_3">この端末に残るもの</h3>
+<ul>
+<li>ローカルサービスの Provider</li>
+<li>取得に使うアカウントと許可セットを決めていない S3 の Provider</li>
+<li>設定ファイルに書けなかった Provider（名前がすでに使われている場合など）</li>
+<li>認証情報（アクセストークン、OIDC クライアントシークレット、AWS の一時認証情報）</li>
+<li>診断ログ、セッションの一覧、処理中の切り替え</li>
+<li>承認ウィンドウの位置、設定ページで最後に開いた項目</li>
+<li>各 Provider から取得した内容と Fetch の記録（Provider の定義から Fetch し直せます）</li>
+</ul>
+<h3 id="_4">容量</h3>
+<p>Chrome sync の容量には上限があります。設定ファイルとスクリプトで 1 つの上限を共有し、画面には「合計 使用量 / 96 KB」と表示します。サイズは圧縮したあとの値です。</p>
+<p>空きが足りないときは同期せず、その項目はこのブラウザにだけ保存します。ほかの拡張機能や端末の書き込みも、同じ Chrome sync の容量を使います。</p>
+<h3 id="_5">新しい版のデータ</h3>
+<p>同期されたデータが、いま使っている版より新しい拡張機能で書かれたものだったときは、このブラウザは上書きしません。保存は断られ、拡張機能の更新を求める表示が出ます。更新すると、最新のデータで同期を続けます。</p>
+<h3 id="_6">以前の版の同期データ</h3>
+<p>0.2.x までは、設定やタグの規則、Provider も別々に同期していました。その古いコピーは、更新後に一度だけ設定ファイルへ取り込み、取り込んだあとで同期の領域から消します。</p>
+<h3 id="_7">保存先を戻すとき</h3>
+<p><strong>このブラウザのみ</strong> に戻すと、同期されていた設定をこのブラウザにコピーします。ほかの端末で使えるよう、同期側の設定は残します。</p>
+<h2 id="same-account">同じアカウントのロール</h2>
+<p>見ているタブと同じアカウントの別ロールに切り替えるときの動作です。別のアカウントのロールを選んだときは、これまでどおりセッションが 1 つ増えます。設定は、設定ページの<strong>一般</strong>の<strong>セッション</strong>にあります。</p>
+<h3 id="_8">切り替え元</h3>
+<p>初期設定では、<code>~/.aws/config</code> のとおり <code>source_profile</code> のセッションから切り替えます。<strong>同じアカウントなら、開いているセッションから切り替える</strong>（<code>same_account_switching</code>）をオンにすると、<code>source_profile</code> のセッションが開いていないとき、同じアカウントのセッションが 1 つだけ開いていればそこから切り替えます。</p>
+<p>この設定で権限は増えません。送る要求は AWS のロールの切り替えページと同じで、切り替えられるかどうかはロールの信頼ポリシーで決まります。</p>
+<h3 id="_9">別ロールを選んだとき</h3>
+<p><strong>同じアカウントの別ロールを選んだとき</strong>（<code>same_account_entry</code>）で、動作を選びます。</p>
+<table>
+<thead>
+<tr>
+<th>値</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ask</code>（初期設定）</td>
+<td>追加するか入れ替えるかを、そのつど確認します。入れ替えるとセッションが 1 つ閉じるためです。</td>
+</tr>
+<tr>
+<td><code>add</code></td>
+<td>AWS の通常の動作です。ロールごとに別のセッションとして開くので、セッションが 1 つ増えます。</td>
+</tr>
+<tr>
+<td><code>replace</code></td>
+<td>見ているセッションを閉じてから切り替え、開いていたページを新しいセッションで開き直します。セッションの数は増えません。</td>
+</tr>
+</tbody>
+</table>
+<p>入れ替えるときも切り替え元のセッションから切り替えるので、ロール同士の信頼設定は要りません。</p>
+<p>確認のダイアログで <strong>この選択を記憶する</strong> を選んだ場合も、ここで変えられます。</p>
+<p><span class="scene"><iframe src="../demo/scene.html?scene=same-account&amp;lang=ja&amp;theme=system" title="同じアカウントの別ロールを選ぶ" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">同じアカウントの別ロールを選ぶ</span></span></p>
+<h2 id="console">AWS Console に加える変更</h2>
+<p>拡張機能が AWS Console のページに加える変更です。それぞれ個別にオフにできます。設定ファイルでは <code>[sws-settings]</code> の次のキーで指定します。</p>
+<p>7 つとも既定で有効です。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>キー</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ヘッダーに Profile の色を付ける</td>
+<td><code>console_header_tint</code></td>
+<td>切り替え先の Profile に色があれば、Console のヘッダーをその色にします。</td>
+</tr>
+<tr>
+<td>サインアウトしても、見ているタブをそのままにする</td>
+<td><code>console_quiet_sign_out</code></td>
+<td>AWS はサインアウトするとセッション選択ページに移動します。この移動をバックグラウンドのタブで行い、見ていたページを残します。</td>
+</tr>
+<tr>
+<td>日本語表示でアカウントメニューが見切れないようにする</td>
+<td><code>console_japanese_menu_fit</code></td>
+<td>日本語表示では AWS のアカウントメニューが幅に収まらず、端のボタンはスクロールしないと押せません。メニューを内容の幅まで広げます。</td>
+</tr>
+<tr>
+<td>Console のタブをアカウントごとにまとめる</td>
+<td><code>console_tab_grouping</code></td>
+<td>アカウントごとにタブグループにまとめます。初期設定はオンです。グループ名は <code>aws_account_name</code>、なければアカウントエイリアスで、名前が決まらないアカウントはまとめません。自分で作ったタブグループのタブは動かしません。</td>
+</tr>
+<tr>
+<td>セッション選択ページに Profile 名を表示する</td>
+<td><code>console_session_chooser_names</code></td>
+<td>AWS のセッション選択ページは、セッションをアカウント番号とロール名で表示します。各カードの先頭に Profile 名を追加します。AWS の表示は変えません。</td>
+</tr>
+<tr>
+<td>期限切れのダイアログを閉じても、別のセッションに移らないようにする</td>
+<td><code>console_signed_out_dialog_guard</code></td>
+<td>セッションが期限切れになると AWS はダイアログを表示し、外側のクリックや Esc キーで確認なしに別のセッションへ移ります。この操作を無効にします。「もう一度サインインする」を押したときは、同じページを読み込み直します。</td>
+</tr>
+<tr>
+<td>期限切れのページに再開ボタンを表示する</td>
+<td><code>console_resume_prompt</code></td>
+<td>期限切れになったページに「このロールで再開」ボタンを表示します。押すまでは何もしません。オフにしても、ポップアップから再開できます。</td>
+</tr>
+</tbody>
+</table>
+<p><span class="scene"><iframe src="../demo/scene.html?scene=resume&amp;lang=ja&amp;theme=system" title="期限切れのページの再開ボタン" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">期限切れのページの再開ボタン</span></span></p>
+<h2 id="cache">Provider の取り直し</h2>
+<p>Provider の一覧（アカウントとロール）は、次のときに取り直します。</p>
+<ul>
+<li>ポップアップか設定ページを開いたとき、前回の取得から <strong>一覧を取り直すまでの時間</strong> が過ぎている</li>
+<li>サインインや接続の直後</li>
+<li>ロールの切り替えが、割り当てがないために断られた直後</li>
+<li>手動で <strong>Fetch</strong> を押したとき（いつでも取り直します）</li>
+</ul>
+<p>時間は <strong>Provider の設定</strong>の<strong>一覧を取り直すまでの時間</strong>（<code>provider_cache_max_age_minutes</code>）で、既定は 60 分、最小は 10 分です。<strong>手動のみ</strong> にすると、上の時間による取り直しをしません。</p>
+<h2 id="appearance">表示</h2>
+<p><strong>一般</strong>に並ぶ表示の設定です。</p>
+<ul>
+<li><strong>配色</strong>（<code>theme</code>）: ブラウザに合わせる、ライト、ダークから選びます。</li>
+<li><strong>表示言語</strong>（<code>locale</code>）: ブラウザに合わせるか、言語を指定します。</li>
+<li><strong>並び順</strong>（<code>profile_order</code>）: ポップアップの Profile の並び順です。名前順、利用頻度順、<code>sws_priority</code> 順があります。<code>sws_priority</code> 順のときは、<a href="customize.html#tag-rules">タグの規則</a>の並び順の重みが効きます。</li>
+<li><strong>表示する列</strong>（<code>effective_columns</code>）: <a href="customize.html#effective-configuration">実際に使われる設定</a>の表に出す列です。</li>
+<li><strong>タグの色を Profile の color より優先する</strong>（<code>prefer_tag_color</code>）: オンにすると、色のあるタグの規則に当たる Profile は、自身の <code>color</code> があっても規則の色になります。すべての Profile に <code>color</code> が書いてある設定で使います。並び順の重みは変わりません。</li>
+</ul>
+</main>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">ソースコード</a> · <a href="privacy.html">プライバシー</a> · <a href="verify.html">インストールした版を確かめる</a> · <a href="changes.html">更新履歴</a></p>
+  <p class="fine">これは独立したプロジェクトで、Amazon Web Services, Inc. およびその関連会社とは提携・後援・承認の関係にありません。AWS および AWS のサービス名は Amazon.com, Inc. またはその関連会社の商標です。</p>
+</footer>
+</body>
+</html>

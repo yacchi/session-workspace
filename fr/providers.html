@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Prise en main</a><a href="providers.html" aria-current="page">Providers</a><a href="customize.html">Adapter la liste</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="admin.html">Pour les administrateurs</a><a href="privacy.html">Confidentialité</a><a href="../setup-code/">Code de configuration</a></nav>
+  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Prise en main</a><a href="providers.html" aria-current="page">Providers</a><a href="customize.html">Adapter la liste</a><a href="settings.html">Paramètres</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="admin.html">Pour les administrateurs</a><a href="privacy.html">Confidentialité</a><a href="../setup-code/">Code de configuration</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../providers.html" data-lang="en">English</option><option value="../de/providers.html" data-lang="de">Deutsch</option><option value="../es/providers.html" data-lang="es">Español</option><option value="../fr/providers.html" data-lang="fr" selected>Français</option><option value="../ja/providers.html" data-lang="ja">日本語</option><option value="../ko/providers.html" data-lang="ko">한국어</option><option value="../pt-BR/providers.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/providers.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/providers.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Auto</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -54,7 +54,7 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="#iam-identity-center">IAM Identity Center</a></td>
+<td><a href="#identity-center">IAM Identity Center</a></td>
 <td>Les comptes et rôles qui vous sont attribués, un objet S3, ou les deux</td>
 <td>Emprunte la session du portail d'accès, ou OIDC</td>
 </tr>
@@ -70,9 +70,16 @@
 </tr>
 </tbody>
 </table>
+<h2 id="la-liste-des-providers">La liste des Providers</h2>
+<p>Au-dessus de la liste, la page <strong>Providers</strong> propose <strong>Tout actualiser</strong> et <strong>Ajouter un Provider</strong>. Sous la liste, <strong>Paramètres des Providers</strong> contient deux réglages :</p>
+<ul>
+<li><strong>Détecter les portails IAM Identity Center ouverts</strong> (<code>detect_open_portals</code>) : lorsqu'un portail IAM Identity Center non encore configuré est ouvert dans un onglet, un badge sur l'icône de la barre d'outils et une ligne dans le popup proposent de l'ajouter comme Provider. <strong>Ajouter</strong> demande le nom de la sso-session, puis enregistre et connecte en une seule étape. <strong>Ne pas ajouter</strong> ferme la proposition pour ce portail.</li>
+<li><strong>Minutes avant de récupérer à nouveau la liste</strong> (<code>provider_cache_max_age_minutes</code>) : voir <a href="settings.html#cache">Quand les Providers sont récupérés à nouveau</a>.</li>
+</ul>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/providers.png" alt="La liste des Providers" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/providers.png" alt="La liste des Providers" loading="lazy"></span></p>
 <p>Pour savoir quoi mettre dans un objet S3 ou derrière un service local, voir <a href="#what-to-publish">Que mettre dans S3 ou le service local</a>.</p>
 <p>L'extension ne demande un hôte à Chrome que lorsque vous enregistrez ou connectez un provider qui en a besoin. Les hôtes et leur usage sont listés dans le <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>.</p>
-<h2 id="iam-identity-center">IAM Identity Center</h2>
+<h2 id="identity-center"><span id="iam-identity-center"></span>IAM Identity Center</h2>
 <h3 id="configuration">Configuration</h3>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/provider-idc.png" alt="Ajout d&#x27;un provider IAM Identity Center" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/provider-idc.png" alt="Ajout d&#x27;un provider IAM Identity Center" loading="lazy"></span></p>
 <p>Choisissez <strong>IAM Identity Center</strong> comme <strong>Type</strong>, puis remplissez :</p>
@@ -83,10 +90,45 @@
 <li><strong>Sources de données</strong> : <strong>API Identity Center (comptes et rôles)</strong>, <strong>Objet S3</strong>, ou les deux. Avec les deux, le script reçoit deux sources de ce provider.</li>
 <li><strong>URI S3 (s3://bucket/key)</strong> : avec <strong>Objet S3</strong> uniquement. <code>s3://&lt;bucket&gt;/&lt;key&gt;</code> ou <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>.</li>
 <li><strong>Région du compartiment</strong> : avec <strong>Objet S3</strong> uniquement. Si vous enregistrez avec une mauvaise région, l'extension vous indique où se trouve le compartiment et n'enregistre rien.</li>
-<li><strong>Profile à lire en tant que</strong> : avec <strong>Objet S3</strong> uniquement. Un <code>[profile …]</code> de la configuration manuelle. L'objet est lu sous ce profil, ce qui marche aussi pour un rôle atteint par une chaîne.</li>
+<li><strong>ID de compte</strong> et <strong>Ensemble d'autorisations</strong> : uniquement avec <strong>Objet S3</strong>. Le compte et l'ensemble d'autorisations du rôle qui lit l'objet. L'ensemble d'autorisations peut être un motif (voir <a href="#permission-set-patterns">Motifs d'ensembles d'autorisations</a>).</li>
 </ul>
 <p>Dans les détails du provider, l'URL de démarrage est un lien vers le portail d'accès AWS.</p>
-<h3 id="session-du-portail-par-defaut">Session du portail (par défaut)</h3>
+<h3 id="s3-url">URL S3</h3>
+<p>Saisissez l'<strong>URL S3</strong> sous la forme <code>s3://&lt;bucket&gt;/&lt;clé&gt;</code> ou <code>https://&lt;bucket&gt;.s3.&lt;région&gt;.amazonaws.com/&lt;clé&gt;</code>. À l'enregistrement, Chrome ne demande que l'accès à l'hôte de ce bucket. La région par défaut est le <code>sso_region</code> de la sso-session ; si l'URL contient une région, c'est celle-ci qui est utilisée.</p>
+<p>La clé peut contenir des variables remplacées par les valeurs de l'utilisateur connecté. Elles sont remplacées à chaque récupération.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Remplacée par</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{sso_user_name}</code></td>
+<td>Le nom d'utilisateur IAM Identity Center</td>
+</tr>
+<tr>
+<td><code>{sso_email}</code></td>
+<td>L'adresse e-mail de l'utilisateur</td>
+</tr>
+<tr>
+<td><code>{sso_attr:&lt;clé&gt;}</code></td>
+<td>La valeur d'un attribut de l'utilisateur dans IAM Identity Center</td>
+</tr>
+</tbody>
+</table>
+<p>Exemple : <code>users/{sso_user_name}/roles.ini</code>. Il n'y a pas d'autres variables. Si une valeur est vide ou contient <code>/</code>, <code>{</code>, <code>}</code>, <code>*</code> ou <code>?</code>, l'objet n'est pas récupéré.</p>
+<h3 id="permission-set-patterns">Motifs d'ensembles d'autorisations</h3>
+<p>L'objet S3 est lu avec le rôle d'un ensemble d'autorisations du compte indiqué (<code>sws_s3_account_id</code> et <code>sws_s3_role_name</code> dans la sso-session). L'ensemble d'autorisations s'écrit sous forme de motif.</p>
+<ul>
+<li><code>*</code> correspond à n'importe quels caractères.</li>
+<li>Séparez les motifs par des virgules ; 8 au maximum.</li>
+<li>Les motifs sont essayés de gauche à droite. Le premier qui correspond à exactement un des ensembles d'autorisations qui vous sont attribués est utilisé. Un motif sans correspondance est ignoré.</li>
+<li>Si un motif correspond à plusieurs ensembles d'autorisations, il est ambigu et l'objet S3 n'est pas récupéré. Précisez le motif.</li>
+<li>Si aucun motif ne correspond, rien n'est récupéré non plus. L'écran liste les ensembles d'autorisations qui vous sont attribués.</li>
+</ul>
+<h3 id="portal-session">Session du portail (par défaut)</h3>
 <p>L'extension utilise la session que le navigateur a déjà ouverte sur le portail d'accès AWS. Elle n'enregistre pas de client OIDC et ne stocke ni jetons ni identifiants. Les identifiants de rôle sont récupérés de nouveau à chaque utilisation.</p>
 <ul>
 <li>L'URL de démarrage doit être de la forme app.aws : <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>. Vous la trouvez dans <code>sso_start_url</code>, dans <code>~/.aws/config</code>, ou dans la console IAM Identity Center. Avec une URL de démarrage <code>awsapps.com</code>, utilisez OIDC.</li>
@@ -111,7 +153,7 @@
 <p>À utiliser quand vos propres outils (par exemple <code>aws sso login</code> et un petit service local) gèrent la configuration.</p>
 <ol>
 <li>Dans <strong>Providers</strong>, choisissez <strong>Service local natif</strong> et saisissez son URL.</li>
-<li>Cliquez sur <strong>Enregistrer le Provider</strong>, puis sur <strong>Connect</strong> (Chrome demande <code>http://127.0.0.1/*</code>), puis sur <strong>Fetch</strong>.</li>
+<li>Cliquez sur <strong>Enregistrer et connecter</strong>, puis sur <strong>Connect</strong> (Chrome demande <code>http://127.0.0.1/*</code>), puis sur <strong>Fetch</strong>.</li>
 </ol>
 <p>Le point de terminaison doit répondre ainsi :</p>
 <ul>
@@ -165,7 +207,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 <ol>
 <li>Dans <strong>Providers</strong>, choisissez <strong>Projets AWS (Builder ID)</strong>.</li>
 <li>
-<p>Cliquez sur <strong>Enregistrer le Provider</strong>. Les projets sont récupérés aussitôt, une première fois.</p>
+<p>Cliquez sur <strong>Enregistrer et connecter</strong>. Les projets sont récupérés aussitôt, une première fois.</p>
 </li>
 <li>
 <p>Il ne détient aucun jeton. Il lit <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code> avec la connexion AWS du navigateur.</p>

@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">自訂清單</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html">管理員指南</a><a href="privacy.html" aria-current="page">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html">Provider</a><a href="customize.html">自訂清單</a><a href="settings.html">設定頁面</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html">管理員指南</a><a href="privacy.html" aria-current="page">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../privacy.html" data-lang="en">English</option><option value="../de/privacy.html" data-lang="de">Deutsch</option><option value="../es/privacy.html" data-lang="es">Español</option><option value="../fr/privacy.html" data-lang="fr">Français</option><option value="../ja/privacy.html" data-lang="ja">日本語</option><option value="../ko/privacy.html" data-lang="ko">한국어</option><option value="../pt-BR/privacy.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/privacy.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/privacy.html" data-lang="zh-TW" selected>繁體中文</option></select>
     <select class="theme" aria-label="佈景主題" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">淺色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -49,7 +49,7 @@
 <ul>
 <li>為了切換角色、列出工作階段與登入，擴充功能使用瀏覽器中的 AWS Console 與 AWS 存取入口網站工作階段。它不讀取 cookie。使用 OIDC 方式時，它會保留一個有效期限約一小時的存取權杖，且只存放在工作階段記憶體中。它不保留角色憑證，也不保留長期有效的金鑰。</li>
 <li>它的內容指令碼會讀取 AWS Console 與登入頁面上顯示的帳戶、角色與工作階段清單。<code>tabs</code> 權限用於尋找 AWS Console 分頁，並在其中開啟工作階段。</li>
-<li>設定檔、Provider、指令碼、標籤與設定由 Chrome 儲存在這台裝置上。如果您開啟同步，手動設定、指令碼、Provider 設定與 UI 設定會儲存在 Chrome 同步中，它屬於您的 Google 帳戶。登入狀態、工作階段與診斷資訊永遠不會被同步。</li>
+<li>設定檔、Provider、指令碼、標籤與設定由 Chrome 儲存在這台裝置上。開啟同步後，只有組態檔案和指令碼會儲存到 Chrome 同步，它屬於您的 Google 帳戶。登入狀態、工作階段與診斷資訊永遠不會被同步。</li>
 <li>資料只會傳送到 AWS、您設定的 S3 儲存貯體或本機服務，以及您機器上的 127.0.0.1。具體的主機列在 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> 中。</li>
 <li>只有在您使用<strong>複製訊息</strong>並自己貼上，或者用您選擇的代理程式執行<strong>請 AI 代理程式協助</strong>時，資料才會到達 AI 服務。請參閱<a href="ai.html#what-is-sent">會傳送什麼</a>。</li>
 </ul>

@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html">Provider</a><a href="customize.html">一覧のカスタマイズ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="admin.html" aria-current="page">管理者向け</a><a href="privacy.html">プライバシー</a><a href="../setup-code/">初期設定のコード</a></nav>
+  <nav class="primary"><a href="./">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html">Provider</a><a href="customize.html">一覧のカスタマイズ</a><a href="settings.html">設定ページ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="admin.html" aria-current="page">管理者向け</a><a href="privacy.html">プライバシー</a><a href="../setup-code/">初期設定のコード</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../admin.html" data-lang="en">English</option><option value="../de/admin.html" data-lang="de">Deutsch</option><option value="../es/admin.html" data-lang="es">Español</option><option value="../fr/admin.html" data-lang="fr">Français</option><option value="../ja/admin.html" data-lang="ja" selected>日本語</option><option value="../ko/admin.html" data-lang="ko">한국어</option><option value="../pt-BR/admin.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/admin.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/admin.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="テーマ" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -84,14 +84,32 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
             &quot;strength&quot;: &quot;recommended&quot;,
             &quot;value&quot;: &quot;ask&quot;
         },
-        &quot;renewBeforeMinutes&quot;: {
+        &quot;providerCacheMaxAgeMinutes&quot;: {
             &quot;strength&quot;: &quot;fixed&quot;,
-            &quot;value&quot;: 10
+            &quot;value&quot;: 30
         }
     }
 }
 </code></pre>
-<p>Provider・タグの規則・スクリプトも同じファイルに書きます。<a href="providers.html">Provider</a>と<a href="customize.html">一覧を整える</a>を参照してください。<code>policy</code> の鍵は書かないでください。予約されていて、知らない鍵があると、拡張機能の更新を求める表示になります。</p>
+<p>組織の設定を反映すると、組織の Provider もそのまま接続されます。Provider の <code>awsDeployment</code> の <code>method</code> は省略でき、省略すると <code>portal-session</code>（ポータルのセッション）になります。OIDC を使う Provider だけ <code>"method": "oidc"</code> と書きます。</p>
+<pre><code class="language-json">{
+    &quot;id&quot;: &quot;org-data&quot;,
+    &quot;strength&quot;: &quot;fixed&quot;,
+    &quot;kind&quot;: &quot;s3&quot;,
+    &quot;name&quot;: &quot;Organization&quot;,
+    &quot;sources&quot;: [&quot;s3&quot;],
+    &quot;region&quot;: &quot;ap-northeast-1&quot;,
+    &quot;bucket&quot;: &quot;session-workspace-210987654321-ap-northeast-1-an&quot;,
+    &quot;key&quot;: &quot;profiles.ini&quot;,
+    &quot;awsDeployment&quot;: {
+        &quot;kind&quot;: &quot;identity-center&quot;,
+        &quot;startUrl&quot;: &quot;https://ssoins-example000000000.portal.ap-northeast-1.app.aws&quot;,
+        &quot;oidcRegion&quot;: &quot;ap-northeast-1&quot;
+    },
+    &quot;fetchIdentity&quot;: null
+}
+</code></pre>
+<p>これは <code>organization.json</code> の <code>providers</code> の要素です。Provider・タグの規則・スクリプトも同じファイルに書きます。<a href="providers.html">Provider</a>と<a href="customize.html">一覧を整える</a>を参照してください。<code>policy</code> の鍵は書かないでください。予約されていて、知らない鍵があると、拡張機能の更新を求める表示になります。</p>
 <h2 id="3">3. メンバーに入口を渡す</h2>
 <p>どれか 1 つを選びます。どれも同じ場所につながります。</p>
 <h3 id="_4">初期設定のコード</h3>
@@ -173,7 +191,7 @@ sws_s3_role_name = SessionWorkspaceReader
 &lt;/plist&gt;
 </code></pre>
 <p>識別子と UUID は自分のものに置き換えてください。</p>
-<h2 id="_5">メンバーから見えるもの</h2>
+<h2 id="member-view">メンバーから見えるもの</h2>
 <p>入口がどれでも、メンバーは IAM Identity Center にサインインし、拡張機能が文書を読みます。最初は値の一覧が出るので、メンバーは 1 回の確認で反映します。以後、<strong>Fixed</strong> の値は変えられず、<strong>Recommended</strong> の値は変えられます。入口を管理ポリシーで配ると、メンバーは何も入力せず、入口を外すこともできません。許可セットがパターンに合わない場合や文書が見つからない場合は、設定ページの「組織」の欄にそう表示されます。</p>
 <p>上のアカウント ID・開始 URL・許可セットの名前は、例として置いた値です。</p>
 </main>

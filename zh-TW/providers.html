@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html" aria-current="page">Provider</a><a href="customize.html">自訂清單</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html">管理員指南</a><a href="privacy.html">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
+  <nav class="primary"><a href="./">首頁</a><a href="getting-started.html">開始使用</a><a href="providers.html" aria-current="page">Provider</a><a href="customize.html">自訂清單</a><a href="settings.html">設定頁面</a><a href="ai.html">AI 代理程式</a><a href="aesr.html">從 AESR 轉移</a><a href="admin.html">管理員指南</a><a href="privacy.html">隱私權</a><a href="../setup-code/">設定代碼</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../providers.html" data-lang="en">English</option><option value="../de/providers.html" data-lang="de">Deutsch</option><option value="../es/providers.html" data-lang="es">Español</option><option value="../fr/providers.html" data-lang="fr">Français</option><option value="../ja/providers.html" data-lang="ja">日本語</option><option value="../ko/providers.html" data-lang="ko">한국어</option><option value="../pt-BR/providers.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/providers.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/providers.html" data-lang="zh-TW" selected>繁體中文</option></select>
     <select class="theme" aria-label="佈景主題" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">淺色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -43,7 +43,7 @@
 </header>
 <main class="page-providers">
 <h1 id="provider">Provider</h1>
-<p>Provider 是設定檔的來源。在設定頁的<strong>Provider</strong>下加入。每個已啟用的 Provider 都會與手動設定合併，再經過<a href="customize.html">指令碼</a>處理，產生實際使用的設定。</p>
+<p>Provider 是設定檔的來源。在設定頁的<strong>Provider</strong>下加入。每個已啟用的 Provider 都會與組態檔案合併，再經過<a href="customize.html">指令碼</a>處理，產生實際使用的設定。</p>
 <table>
 <thead>
 <tr>
@@ -54,7 +54,7 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="#iam-identity-center">IAM Identity Center</a></td>
+<td><a href="#identity-center">IAM Identity Center</a></td>
 <td>指派給您的帳戶與角色、一個 S3 物件，或兩者都讀</td>
 <td>借用 AWS 存取入口網站工作階段，或使用 OIDC</td>
 </tr>
@@ -70,23 +70,65 @@
 </tr>
 </tbody>
 </table>
+<h2 id="provider_1">Provider 清單</h2>
+<p><strong>Provider</strong> 頁面的清單上方有 <strong>全部重新整理</strong> 和 <strong>新增 Provider</strong>。清單下方的 <strong>Provider 設定</strong> 有兩項設定：</p>
+<ul>
+<li><strong>偵測已開啟的 IAM Identity Center 入口網站</strong>（<code>detect_open_portals</code>）：當分頁中開啟了尚未設定的 IAM Identity Center 入口網站時，工具列圖示上的徽章和彈出視窗中的一行會提示新增為 Provider。按下<strong>新增</strong>會確認 sso-session 的名稱，然後一次完成儲存與連線。按下<strong>不新增</strong>會關閉該入口網站的提示。</li>
+<li><strong>重新取得清單前的時間（分鐘）</strong>（<code>provider_cache_max_age_minutes</code>）：請參閱<a href="settings.html#cache">何時重新取得 Provider</a>。</li>
+</ul>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/providers.png" alt="Provider 清單" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/providers.png" alt="Provider 清單" loading="lazy"></span></p>
 <p>關於 S3 物件或本機服務中應放什麼內容，請參閱<a href="#what-to-publish">在 S3 或本機服務中放什麼</a>。</p>
 <p>只有在您儲存或連線需要某個主機的 Provider 時，擴充功能才會向 Chrome 要求該主機的權限。各個主機及其用途列在 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> 中。</p>
-<h2 id="iam-identity-center">IAM Identity Center</h2>
+<h2 id="identity-center"><span id="iam-identity-center"></span>IAM Identity Center</h2>
 <h3 id="_1">設定</h3>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/provider-idc.png" alt="新增 IAM Identity Center Provider" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/provider-idc.png" alt="新增 IAM Identity Center Provider" loading="lazy"></span></p>
 <p>在<strong>種類</strong>中選擇<strong>IAM Identity Center</strong>，然後填寫：</p>
 <ul>
 <li><strong>名稱</strong>：清單中顯示的名稱。重新命名 Provider 不會影響它的授權與已取得的資料。</li>
-<li><strong>sso-session</strong>：從手動設定的 <code>[sso-session …]</code> 區段中選擇。它提供起始 URL（<code>sso_start_url</code>）與區域（<code>sso_region</code>）。若要修改這些值，請修改手動設定。</li>
+<li><strong>sso-session</strong>：從組態檔案的 <code>[sso-session …]</code> 區段中選擇。它提供起始 URL（<code>sso_start_url</code>）與區域（<code>sso_region</code>）。若要修改這些值，請修改組態檔案。</li>
 <li><strong>連線方式</strong>：<strong>入口網站工作階段</strong>（預設）或<strong>OIDC</strong>。見下文。</li>
 <li><strong>資料來源</strong>：<strong>Identity Center API（帳戶與角色）</strong>、<strong>S3 物件</strong>，或兩者都選。兩者都選時，指令碼會從該 Provider 收到兩個來源。</li>
 <li><strong>S3 URI（s3://bucket/key）</strong>：僅在選擇<strong>S3 物件</strong>時使用。<code>s3://&lt;bucket&gt;/&lt;key&gt;</code> 或 <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>。</li>
 <li><strong>儲存貯體區域</strong>：僅在選擇<strong>S3 物件</strong>時使用。如果儲存時填錯區域，擴充功能會告訴您儲存貯體所在的區域，並且不會儲存。</li>
-<li><strong>要讀取所用的 Profile</strong>：僅在選擇<strong>S3 物件</strong>時使用。填手動設定中的某個 <code>[profile …]</code>；物件會以該設定檔的身分讀取，因此需要經由角色鏈才能到達的角色也可以用。</li>
+<li><strong>帳戶 ID</strong> 與 <strong>權限集</strong>：僅在使用 <strong>S3 物件</strong> 時指定。讀取物件的角色所在的帳戶與權限集。權限集可以使用模式（見<a href="#permission-set-patterns">權限集模式</a>）。</li>
 </ul>
 <p>在 Provider 的詳細資料中，起始 URL 是指向 AWS 存取入口網站的連結。</p>
-<h3 id="_2">入口網站工作階段（預設）</h3>
+<h3 id="s3-url">S3 URL</h3>
+<p><strong>S3 URL</strong> 的格式為 <code>s3://&lt;儲存貯體&gt;/&lt;索引鍵&gt;</code> 或 <code>https://&lt;儲存貯體&gt;.s3.&lt;區域&gt;.amazonaws.com/&lt;索引鍵&gt;</code>。儲存時，Chrome 只會要求存取該儲存貯體主機的權限。區域預設取 sso-session 的 <code>sso_region</code>；URL 中包含區域時使用該區域。</p>
+<p>索引鍵中可以寫變數，會被取代為已登入使用者的值。每次擷取時都會取代。</p>
+<table>
+<thead>
+<tr>
+<th>變數</th>
+<th>取代為</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{sso_user_name}</code></td>
+<td>IAM Identity Center 的使用者名稱</td>
+</tr>
+<tr>
+<td><code>{sso_email}</code></td>
+<td>使用者的電子郵件地址</td>
+</tr>
+<tr>
+<td><code>{sso_attr:&lt;索引鍵&gt;}</code></td>
+<td>IAM Identity Center 中使用者屬性的值</td>
+</tr>
+</tbody>
+</table>
+<p>範例：<code>users/{sso_user_name}/roles.ini</code>。無法使用其他變數。值為空，或包含 <code>/</code>、<code>{</code>、<code>}</code>、<code>*</code>、<code>?</code> 時，不會擷取該物件。</p>
+<h3 id="permission-set-patterns">權限集模式</h3>
+<p>S3 物件使用所指定帳戶中某個權限集的角色來讀取（sso-session 中的 <code>sws_s3_account_id</code> 與 <code>sws_s3_role_name</code>）。權限集以模式書寫。</p>
+<ul>
+<li><code>*</code> 比對任意字元。</li>
+<li>以逗號分隔，最多可寫 8 個。</li>
+<li>由左至右依序檢查，使用第一個恰好符合指派給您的一個權限集的模式。沒有符合項目的模式會被略過。</li>
+<li>遇到符合多個權限集的模式時，因為有歧義，不會擷取 S3 物件。請縮小模式範圍。</li>
+<li>沒有任何模式符合時同樣不會擷取。畫面會列出指派給您的權限集。</li>
+</ul>
+<h3 id="portal-session">入口網站工作階段（預設）</h3>
 <p>擴充功能使用瀏覽器中既有的 AWS 存取入口網站工作階段，不註冊 OIDC 用戶端，也不儲存權杖或憑證。每次使用時都會重新取得角色憑證。</p>
 <ul>
 <li>起始 URL 必須是 app.aws 形式：<code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>。可以在 <code>~/.aws/config</code> 的 <code>sso_start_url</code> 或 IAM Identity Center 主控台中找到。如果起始 URL 是 <code>awsapps.com</code>，請使用 OIDC。</li>
@@ -104,14 +146,14 @@
 <li>設定頁會顯示結果。按下<strong>Fetch</strong>。</li>
 </ol>
 <p>擴充功能只保留用戶端註冊資訊與一個有效期限約一小時的存取權杖，兩者都只存放在工作階段記憶體中，而且從不保留重新整理權杖。權杖過期後，您發起的下一次操作會開啟核准視窗。如果 IAM Identity Center 或 IdP 的登入仍然有效，視窗會自動關閉，操作繼續進行。依計時器進行的重新整理不會開啟此視窗。</p>
-<h3 id="_3">疑難排解</h3>
+<h3 id="_2">疑難排解</h3>
 <p>設定頁的<strong>診斷</strong>會顯示每個要求的端點、狀態與耗時，以及取得的設定被拒絕的原因。若要在擴充功能之外測試整個連線流程，請使用<a href="https://github.com/yacchi/session-workspace">原始碼</a>中的 <code>scripts/probe-identity-center.ts</code>。</p>
-<h2 id="_4"><span id="native-local-service"></span>原生本機服務</h2>
+<h2 id="_3"><span id="native-local-service"></span>原生本機服務</h2>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/provider-local.png" alt="新增原生本機服務 Provider" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/provider-local.png" alt="新增原生本機服務 Provider" loading="lazy"></span></p>
 <p>適用於由您自己的工具（例如 <code>aws sso login</code> 加上一個小型本機服務）管理設定的情況。</p>
 <ol>
 <li>在<strong>Provider</strong>中選擇<strong>原生本機服務</strong>，並輸入其 URL。</li>
-<li>按下<strong>儲存 Provider</strong>，再按<strong>Connect</strong>（Chrome 會要求 <code>http://127.0.0.1/*</code>），然後按<strong>Fetch</strong>。</li>
+<li>按下<strong>儲存並連線</strong>，再按<strong>Connect</strong>（Chrome 會要求 <code>http://127.0.0.1/*</code>），然後按<strong>Fetch</strong>。</li>
 </ol>
 <p>端點必須符合：</p>
 <ul>
@@ -123,20 +165,20 @@
 <p>它可以回傳現成的 INI，也可以回傳任何由您的指令碼轉成設定檔的資料。</p>
 <h2 id="what-to-publish">在 S3 或本機服務中放什麼</h2>
 <h3 id="awsconfig-ini">與 <code>~/.aws/config</code> 相同的 INI</h3>
-<p>最簡單的做法是發布一份 AWS 共用 config 檔（<code>~/.aws/config</code>）格式的 INI，也就是可以貼到手動設定中的同一種格式。不需要指令碼。</p>
+<p>最簡單的做法是發布一份 AWS 共用 config 檔（<code>~/.aws/config</code>）格式的 INI，也就是可以貼到組態檔案中的同一種格式。不需要指令碼。</p>
 <pre><code class="language-ini">[profile prod-readonly]
 role_arn = arn:aws:iam::111122223333:role/ReadOnly
 source_profile = corp-identity
 color = d13212
 sws_tags = prod
 </code></pre>
-<p>設定檔可以指定在其他來源（例如手動設定）中定義的 <code>source_profile</code>：所有來源會一起經過指令碼處理。</p>
+<p>設定檔可以指定在其他來源（例如組態檔案）中定義的 <code>source_profile</code>：所有來源會一起經過指令碼處理。</p>
 <ul>
 <li>UTF-8，最大 4 MiB。</li>
 <li>S3 接受物件的 Content-Type 為 <code>text/plain</code>、<code>text/ini</code>、<code>text/x-ini</code>、<code>application/x-ini</code>、<code>application/json</code> 或 <code>application/octet-stream</code> / <code>binary/octet-stream</code>（不指定類型上傳時 S3 設定的值）。例如：<code>aws s3 cp aws-config.ini s3://example-bucket/aws-config.ini</code>。</li>
 <li>本機服務必須以 <code>text/plain</code>、<code>text/ini</code>、<code>text/x-ini</code>、<code>application/x-ini</code> 或 <code>application/json</code> 回應，不接受 <code>application/octet-stream</code>。</li>
 </ul>
-<h3 id="_5">其他格式，由您的指令碼讀取</h3>
+<h3 id="_4">其他格式，由您的指令碼讀取</h3>
 <p>擴充功能無法當作 INI 讀取的內容，會交給您的<a href="customize.html#the-script">指令碼</a>：宣告 <code>parseSource(source)</code> 並回傳設定檔。<code>source.text</code> 是內容，<code>source.kind</code> 與 <code>source.identity</code> 表示來源（<code>s3</code> 帶 bucket 與 key，或 <code>loopback</code> 帶端點）。</p>
 <p>對於像這樣的 JSON：</p>
 <pre><code class="language-json">{ &quot;roles&quot;: [
@@ -153,7 +195,7 @@ sws_tags = prod
 }
 </code></pre>
 <p>對不屬於您的內容回傳 <code>null</code>。儲存前可按下<strong>不儲存先試執行</strong>，先查看結果。</p>
-<h3 id="_6">最小的本機服務</h3>
+<h3 id="_5">最小的本機服務</h3>
 <p>任何在 127.0.0.1 上透過 HTTP 提供該檔案的程式都可以。例如使用 Python：</p>
 <pre><code class="language-sh">mkdir -p ~/aws-profiles &amp;&amp; cp aws-config.ini ~/aws-profiles/config.txt
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
@@ -165,7 +207,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 <ol>
 <li>在<strong>Provider</strong>中選擇<strong>AWS 專案（Builder ID）</strong>。</li>
 <li>
-<p>按下<strong>儲存 Provider</strong>。專案會立即取得一次。</p>
+<p>按下<strong>儲存並連線</strong>。專案會立即取得一次。</p>
 </li>
 <li>
 <p>它不持有權杖。它藉助瀏覽器的 AWS 登入狀態讀取 <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code>。</p>

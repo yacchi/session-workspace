@@ -34,7 +34,7 @@
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">首页</a><a href="getting-started.html">开始使用</a><a href="providers.html" aria-current="page">Provider</a><a href="customize.html">自定义列表</a><a href="ai.html">AI 代理</a><a href="aesr.html">从 AESR 迁移</a><a href="admin.html">管理员指南</a><a href="privacy.html">隐私</a><a href="../setup-code/">设置代码</a></nav>
+  <nav class="primary"><a href="./">首页</a><a href="getting-started.html">开始使用</a><a href="providers.html" aria-current="page">Provider</a><a href="customize.html">自定义列表</a><a href="settings.html">设置页面</a><a href="ai.html">AI 代理</a><a href="aesr.html">从 AESR 迁移</a><a href="admin.html">管理员指南</a><a href="privacy.html">隐私</a><a href="../setup-code/">设置代码</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../providers.html" data-lang="en">English</option><option value="../de/providers.html" data-lang="de">Deutsch</option><option value="../es/providers.html" data-lang="es">Español</option><option value="../fr/providers.html" data-lang="fr">Français</option><option value="../ja/providers.html" data-lang="ja">日本語</option><option value="../ko/providers.html" data-lang="ko">한국어</option><option value="../pt-BR/providers.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/providers.html" data-lang="zh-CN" selected>简体中文</option><option value="../zh-TW/providers.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="主题" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自动</option><option value="light">浅色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -43,7 +43,7 @@
 </header>
 <main class="page-providers">
 <h1 id="provider">Provider</h1>
-<p>Provider 是 配置文件 的来源。在设置页面的 <strong>Provider</strong> 下添加。每个已启用的 Provider 都会与手动配置合并，再经过<a href="customize.html">脚本</a>处理，生成生效的配置。</p>
+<p>Provider 是 配置文件 的来源。在设置页面的 <strong>Provider</strong> 下添加。每个已启用的 Provider 都会与配置文件合并，再经过<a href="customize.html">脚本</a>处理，生成生效的配置。</p>
 <table>
 <thead>
 <tr>
@@ -54,7 +54,7 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="#iam-identity-center">IAM Identity Center</a></td>
+<td><a href="#identity-center">IAM Identity Center</a></td>
 <td>分配给你的账号和角色、一个 S3 对象，或两者都读</td>
 <td>借用 access portal 会话，或使用 OIDC</td>
 </tr>
@@ -70,23 +70,65 @@
 </tr>
 </tbody>
 </table>
+<h2 id="provider_1">Provider 列表</h2>
+<p><strong>Provider</strong> 页面的列表上方有 <strong>全部刷新</strong> 和 <strong>添加 Provider</strong>。列表下方的 <strong>Provider 设置</strong> 有两项设置：</p>
+<ul>
+<li><strong>检测已打开的 IAM Identity Center 门户</strong>（<code>detect_open_portals</code>）：当标签页中打开了尚未设置的 IAM Identity Center 门户时，工具栏图标上的徽标和弹出窗口中的一行会提示将其添加为 Provider。点击 <strong>添加</strong> 会确认 sso-session 的名称，然后一步完成保存和连接。点击 <strong>不添加</strong> 会关闭该门户的提示。</li>
+<li><strong>重新获取列表前的时间（分钟）</strong>（<code>provider_cache_max_age_minutes</code>）：参见<a href="settings.html#cache">何时重新获取 Provider</a>。</li>
+</ul>
+<p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/providers.png" alt="Provider 列表" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/providers.png" alt="Provider 列表" loading="lazy"></span></p>
 <p>S3 对象或本地服务里该放什么，见<a href="#what-to-publish">在 S3 或本地服务中放什么</a>。</p>
 <p>只有当你保存或连接需要某个主机的 Provider 时，扩展程序才会向 Chrome 申请该主机的权限。各主机及其用途见 <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>。</p>
-<h2 id="iam-identity-center">IAM Identity Center</h2>
+<h2 id="identity-center"><span id="iam-identity-center"></span>IAM Identity Center</h2>
 <h3 id="_1">设置</h3>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/provider-idc.png" alt="添加 IAM Identity Center Provider" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/provider-idc.png" alt="添加 IAM Identity Center Provider" loading="lazy"></span></p>
 <p>在 <strong>类型</strong> 中选择 <strong>IAM Identity Center</strong>，然后填写：</p>
 <ul>
 <li><strong>名称</strong>：列表中显示的名称。重命名 Provider 不会影响它的授权和已获取的数据。</li>
-<li><strong>sso-session</strong>：从手动配置的 <code>[sso-session …]</code> 小节中选择。start URL（<code>sso_start_url</code>）和区域（<code>sso_region</code>）取自它。要修改这些值，请改手动配置。</li>
+<li><strong>sso-session</strong>：从配置文件的 <code>[sso-session …]</code> 小节中选择。start URL（<code>sso_start_url</code>）和区域（<code>sso_region</code>）取自它。要修改这些值，请改配置文件。</li>
 <li><strong>连接方式</strong>：<strong>门户会话（默认）</strong> 或 <strong>OIDC</strong>。见下文。</li>
 <li><strong>数据源</strong>：<strong>Identity Center API（账号和角色列表）</strong>、<strong>S3 对象</strong>，或两者都选。两者都选时，脚本会从该 Provider 收到两个来源。</li>
 <li><strong>S3 URI (s3://bucket/key)</strong>：仅在选择 <strong>S3 对象</strong> 时使用。<code>s3://&lt;bucket&gt;/&lt;key&gt;</code> 或 <code>https://&lt;bucket&gt;.s3.&lt;region&gt;.amazonaws.com/&lt;key&gt;</code>。</li>
 <li><strong>存储桶区域</strong>：仅在选择 <strong>S3 对象</strong> 时使用。区域填错时，扩展程序会告知存储桶所在的区域，并且不保存。</li>
-<li><strong>用于读取的 Profile</strong>：仅在选择 <strong>S3 对象</strong> 时使用。填手动配置中的某个 <code>[profile …]</code>；对象会以该 配置文件 的身份读取，因此经由角色链才能到达的角色也可以用。</li>
+<li><strong>账户 ID</strong> 和 <strong>权限集</strong>：仅在使用 <strong>S3 对象</strong> 时指定。读取对象的角色所在的账户和权限集。权限集可以使用模式（见<a href="#permission-set-patterns">权限集模式</a>）。</li>
 </ul>
 <p>在 Provider 的详情中，start URL 是指向 AWS access portal 的链接。</p>
-<h3 id="_2">门户会话（默认）</h3>
+<h3 id="s3-url">S3 URL</h3>
+<p><strong>S3 URL</strong> 的格式为 <code>s3://&lt;存储桶&gt;/&lt;键&gt;</code> 或 <code>https://&lt;存储桶&gt;.s3.&lt;区域&gt;.amazonaws.com/&lt;键&gt;</code>。保存时，Chrome 只会请求访问该存储桶主机的权限。区域默认取 sso-session 的 <code>sso_region</code>；URL 中包含区域时使用该区域。</p>
+<p>键中可以写变量，会被替换为已登录用户的值。每次获取时都会替换。</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>替换为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{sso_user_name}</code></td>
+<td>IAM Identity Center 的用户名</td>
+</tr>
+<tr>
+<td><code>{sso_email}</code></td>
+<td>用户的电子邮件地址</td>
+</tr>
+<tr>
+<td><code>{sso_attr:&lt;键&gt;}</code></td>
+<td>IAM Identity Center 中用户属性的值</td>
+</tr>
+</tbody>
+</table>
+<p>示例：<code>users/{sso_user_name}/roles.ini</code>。不能使用其他变量。值为空，或包含 <code>/</code>、<code>{</code>、<code>}</code>、<code>*</code>、<code>?</code> 时，不会获取该对象。</p>
+<h3 id="permission-set-patterns">权限集模式</h3>
+<p>S3 对象使用所指定账户中某个权限集的角色来读取（sso-session 中的 <code>sws_s3_account_id</code> 和 <code>sws_s3_role_name</code>）。权限集用模式书写。</p>
+<ul>
+<li><code>*</code> 匹配任意字符。</li>
+<li>用逗号分隔，最多可以写 8 个。</li>
+<li>从左到右依次检查，使用第一个恰好匹配分配给你的一个权限集的模式。没有匹配项的模式会被跳过。</li>
+<li>遇到匹配多个权限集的模式时，因为有歧义，不会获取 S3 对象。请缩小模式范围。</li>
+<li>没有任何模式匹配时同样不会获取。界面会列出分配给你的权限集。</li>
+</ul>
+<h3 id="portal-session">门户会话（默认）</h3>
 <p>扩展程序使用浏览器中已有的 AWS access portal 会话，不注册 OIDC 客户端，也不保存令牌或凭证。角色凭证每次使用时都重新获取。</p>
 <ul>
 <li>start URL 必须是 app.aws 形式：<code>https://ssoins-….portal.&lt;region&gt;.app.aws</code>。可以在 <code>~/.aws/config</code> 的 <code>sso_start_url</code> 或 IAM Identity Center 控制台中找到。如果 start URL 是 <code>awsapps.com</code>，请使用 OIDC。</li>
@@ -104,14 +146,14 @@
 <li>设置页面会显示结果。点击 <strong>Fetch</strong>。</li>
 </ol>
 <p>扩展程序只保留客户端注册信息和一个有效期约一小时的访问令牌，两者都只放在会话内存中，从不保留刷新令牌。令牌过期后，你发起的下一次操作会打开批准窗口。如果 IAM Identity Center 或 IdP 的登录仍然有效，窗口会自动关闭，操作继续。定时刷新不会打开此窗口。</p>
-<h3 id="_3">故障排除</h3>
+<h3 id="_2">故障排除</h3>
 <p>设置页面的 <strong>诊断日志</strong> 会显示每个请求的端点、状态和耗时，以及获取到的配置被拒绝的原因。想在扩展程序之外测试整条链路，请用<a href="https://github.com/yacchi/session-workspace">源代码</a>中的 <code>scripts/probe-identity-center.ts</code>。</p>
 <h2 id="native-local-service">本地服务</h2>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/provider-local.png" alt="添加原生本地服务 Provider" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/provider-local.png" alt="添加原生本地服务 Provider" loading="lazy"></span></p>
 <p>适用于配置由你自己的工具（例如 <code>aws sso login</code> 加一个小型本地服务）管理的情况。</p>
 <ol>
 <li>在 <strong>类型</strong> 中选择 <strong>本地服务</strong>，并输入其 URL。</li>
-<li>点击 <strong>保存 Provider</strong>，再点击 <strong>Connect</strong>（Chrome 会请求 <code>http://127.0.0.1/*</code>），然后点击 <strong>Fetch</strong>。</li>
+<li>点击 <strong>保存并连接</strong>，再点击 <strong>Connect</strong>（Chrome 会请求 <code>http://127.0.0.1/*</code>），然后点击 <strong>Fetch</strong>。</li>
 </ol>
 <p>端点必须满足：</p>
 <ul>
@@ -123,20 +165,20 @@
 <p>它可以返回现成的 INI，也可以返回任何能由你的脚本转换为 配置文件 的数据。</p>
 <h2 id="what-to-publish">在 S3 或本地服务中放什么</h2>
 <h3 id="awsconfig-ini">与 <code>~/.aws/config</code> 相同的 INI</h3>
-<p>最简单的做法是发布一份 AWS 共享配置文件（<code>~/.aws/config</code>）格式的 INI，也就是可以粘贴到手动配置中的同一种格式。无需脚本。</p>
+<p>最简单的做法是发布一份 AWS 共享配置文件（<code>~/.aws/config</code>）格式的 INI，也就是可以粘贴到配置文件中的同一种格式。无需脚本。</p>
 <pre><code class="language-ini">[profile prod-readonly]
 role_arn = arn:aws:iam::111122223333:role/ReadOnly
 source_profile = corp-identity
 color = d13212
 sws_tags = prod
 </code></pre>
-<p>配置文件 的 <code>source_profile</code> 可以指向其他来源（例如手动配置）中定义的 配置文件：所有来源会一起经过脚本处理。</p>
+<p>配置文件 的 <code>source_profile</code> 可以指向其他来源（例如配置文件）中定义的 配置文件：所有来源会一起经过脚本处理。</p>
 <ul>
 <li>UTF-8，最大 4 MiB。</li>
 <li>S3 接受 Content-Type 为 <code>text/plain</code>、<code>text/ini</code>、<code>text/x-ini</code>、<code>application/x-ini</code>、<code>application/json</code> 或 <code>application/octet-stream</code> / <code>binary/octet-stream</code>（不指定类型上传时 S3 设置的值）的对象。例如：<code>aws s3 cp aws-config.ini s3://example-bucket/aws-config.ini</code>。</li>
 <li>本地服务必须以 <code>text/plain</code>、<code>text/ini</code>、<code>text/x-ini</code>、<code>application/x-ini</code> 或 <code>application/json</code> 响应，不接受 <code>application/octet-stream</code>。</li>
 </ul>
-<h3 id="_4">其他格式，由你的脚本读取</h3>
+<h3 id="_3">其他格式，由你的脚本读取</h3>
 <p>扩展程序无法按 INI 读取的内容，会交给你的<a href="customize.html#the-script">脚本</a>：声明 <code>parseSource(source)</code>，并返回 配置文件。<code>source.text</code> 是内容，<code>source.kind</code> 和 <code>source.identity</code> 说明来源（<code>s3</code> 带 bucket 和 key，或 <code>loopback</code> 带端点）。</p>
 <p>对于这样的 JSON：</p>
 <pre><code class="language-json">{ &quot;roles&quot;: [
@@ -153,7 +195,7 @@ sws_tags = prod
 }
 </code></pre>
 <p>不是你要处理的内容就返回 <code>null</code>。保存前可点击 <strong>试运行（不保存）</strong> 查看结果。</p>
-<h3 id="_5">最小的本地服务</h3>
+<h3 id="_4">最小的本地服务</h3>
 <p>任何在 127.0.0.1 上通过 HTTP 提供该文件的程序都可以。例如用 Python：</p>
 <pre><code class="language-sh">mkdir -p ~/aws-profiles &amp;&amp; cp aws-config.ini ~/aws-profiles/config.txt
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
@@ -165,7 +207,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 <ol>
 <li>在 <strong>类型</strong> 中选择 <strong>AWS 项目（Builder ID）</strong>。</li>
 <li>
-<p>点击 <strong>保存 Provider</strong>。项目会马上获取一次。</p>
+<p>点击 <strong>保存并连接</strong>。项目会马上获取一次。</p>
 </li>
 <li>
 <p>它不持有令牌，而是借助浏览器的 AWS 登录状态读取 <code>https://signin.aws.amazon.com/sessions/v1/connected-accounts</code>。</p>
