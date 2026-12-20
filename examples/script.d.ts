@@ -158,21 +158,6 @@ export interface ProfileValues {
    */
   aws_account_name?: string;
   /**
-   * Whether the profile's session is re-assumed before it expires, without
-   * asking. Off unless set: a renewal creates a real AWS session, so it is
-   * opted into.
-   *
-   * It is a request, not a guarantee. Renewing means posting the same switch
-   * again from the session the credentials came from, so that session has to
-   * exist. A session this extension issued through Identity Center is the
-   * base of its own chain, with nothing below it to be re-assumed from, so
-   * this key alone does not renew one.
-   *
-   * A script that never sets it leaves every profile it produces off,
-   * which is the state of most generated configurations.
-   */
-  sws_auto_renew?: string;
-  /**
    * The source a profile came from. See `Profile.source`, which is how it is
    * written; this is where that value ends up.
    */
