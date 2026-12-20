@@ -15,6 +15,7 @@ import {
   syncItemFits,
   isNewerSyncChunkIndex,
   isRetiredSyncStoredKey,
+  isSyncQuotaRejection,
   validateSyncChunkIndex,
   writtenByNewerVersion,
   type ChunkedStorageKey,
@@ -288,8 +289,12 @@ export class ChunkedSyncStore {
           this.ledger.record(entryKey, entryValue);
         await this.area.set({ [plan.indexKey]: plan.nextIndex });
         this.ledger.record(plan.indexKey, plan.nextIndex);
-      } catch {
-        return { ok: false, state: "pending", bytes };
+      } catch (error: unknown) {
+        return {
+          ok: false,
+          state: isSyncQuotaRejection(error) ? "quota-exceeded" : "pending",
+          bytes,
+        };
       }
       if (await this.landed(key, plan.nextIndex)) {
         await this.sweep();
@@ -303,6 +308,10 @@ export class ChunkedSyncStore {
     const snapshot = await this.snapshot();
     if (this.newerThanThis(snapshot, key)) return;
     await this.discard(key, snapshot);
+  }
+
+  async requiresUpdate(key: SyncableStorageKey): Promise<boolean> {
+    return this.newerThanThis(await this.snapshot(), key);
   }
 
   async keysRequiringUpdate(): Promise<SyncableStorageKey[]> {
@@ -332,12 +341,10 @@ export class ChunkedSyncStore {
   }
 
   private usedBytesOf(snapshot: Record<string, unknown>): number {
-    return Object.entries(snapshot)
-      .filter(([storedKey]) => syncBaseKeyOf(storedKey) !== null)
-      .reduce(
-        (sum, [storedKey, value]) => sum + syncItemBytes(storedKey, value),
-        0,
-      );
+    return Object.entries(snapshot).reduce(
+      (sum, [storedKey, value]) => sum + syncItemBytes(storedKey, value),
+      0,
+    );
   }
 
   private storedBytesOf(

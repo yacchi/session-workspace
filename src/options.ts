@@ -1618,6 +1618,12 @@ const saveScript = async (
     return { ok: true };
   };
   const refused = (code: string): AdoptResult => {
+    if (code === "SYNC_UPDATE_REQUIRED") {
+      if (fromEditor)
+        showFieldError(scriptEditor, text.saveRefusedUpdateRequired);
+      setScriptStatus(text.saveRefusedUpdateRequired, true);
+      return { ok: false, reason: text.saveRefusedUpdateRequired };
+    }
     if (fromEditor) {
       showFieldError(scriptEditor, code);
       scriptEditor.focus();
@@ -1807,6 +1813,12 @@ const activateManualConfiguration = async (
       void iniLinks.refresh();
       renderManualDiagnostics(result.active?.diagnostics ?? []);
       return { ok: true };
+    }
+    if (
+      result.diagnostics.some((item) => item.code === "SYNC_UPDATE_REQUIRED")
+    ) {
+      report(text.saveRefusedUpdateRequired, true);
+      return { ok: false, reason: text.saveRefusedUpdateRequired };
     }
     if (fromEditor) {
       report(

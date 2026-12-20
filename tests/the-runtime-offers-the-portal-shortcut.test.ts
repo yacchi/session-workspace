@@ -166,6 +166,7 @@ const harness = async (
   const manualIni = {
     read: async (): Promise<string | null> => null,
     write: async () => undefined,
+    writable: async () => true,
   };
   const history = {
     signedInBefore: async () => false,

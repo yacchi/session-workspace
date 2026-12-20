@@ -66,6 +66,8 @@ export const configurationCopyEn = {
   manualDiagnosticLine: (line: string) => `Line ${line}:`,
   manualValidating: "Validating configuration…",
   manualActivated: "Configuration activated.",
+  saveRefusedUpdateRequired:
+    "Settings written by a newer version of the extension are in sync, so this can't be saved. Update the extension.",
   manualRejected: "The configuration has errors and was not activated.",
   manualNoUsableProfile:
     "There is no profile to activate. An [sso-session] section alone cannot be activated; add a [profile …] section that uses it.",

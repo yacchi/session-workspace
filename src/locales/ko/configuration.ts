@@ -68,6 +68,8 @@ export const configurationCopyKo: ConfigurationCopy = {
   manualDiagnosticLine: (line: string) => `${line}행:`,
   manualValidating: "설정을 검증하는 중…",
   manualActivated: "설정을 활성화했습니다.",
+  saveRefusedUpdateRequired:
+    "더 새로운 버전의 확장 프로그램이 쓴 설정이 동기화되어 있어 저장할 수 없습니다. 확장 프로그램을 업데이트하세요.",
   manualRejected: "설정에 오류가 있어 활성화하지 않았습니다.",
   manualNoUsableProfile:
     "활성화할 프로필이 없습니다. [sso-session]만으로는 활성화할 수 없으므로, 이를 사용하는 [profile …] 섹션을 하나 작성하세요.",

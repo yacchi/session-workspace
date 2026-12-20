@@ -29,6 +29,8 @@ export interface SaveScriptInput {
   confirmation: ScriptConfirmation | null;
 }
 
+export type SaveScriptFailureCode = ScriptFailureCode | "SYNC_UPDATE_REQUIRED";
+
 export type SaveScriptResult =
   | {
       ok: true;
@@ -37,7 +39,7 @@ export type SaveScriptResult =
     }
   | {
       ok: false;
-      code: ScriptFailureCode;
+      code: SaveScriptFailureCode;
       preview: string | null;
       confirmation: ScriptConfirmation | null;
     };
@@ -49,7 +51,7 @@ export interface ScriptConfigurationSource {
 }
 
 const failure = (
-  code: ScriptFailureCode,
+  code: SaveScriptFailureCode,
   preview: string | null = null,
   confirmation: ScriptConfirmation | null = null,
 ): SaveScriptResult => ({
@@ -96,6 +98,8 @@ export class ScriptService {
     input: SaveScriptInput,
   ): Promise<SaveScriptResult> {
     if (!input.explicitUserAction) return failure("EXPLICIT_ACTION_REQUIRED");
+    if (!(await this.repository.writable()))
+      return failure("SYNC_UPDATE_REQUIRED");
     if (
       !isBoundedUtf8(input.functionSource, MAX_SCRIPT_SOURCE_BYTES) ||
       input.functionSource.length === 0 ||

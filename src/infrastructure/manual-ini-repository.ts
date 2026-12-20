@@ -7,6 +7,7 @@ const STORAGE_KEY = "configuration.manualIni";
 export interface ManualIniRepository {
   read(): Promise<string | null>;
   write(rawIni: string): Promise<void>;
+  writable(): Promise<boolean>;
 }
 
 export class ChromeStorageManualIniRepository implements ManualIniRepository {
@@ -30,5 +31,13 @@ export class ChromeStorageManualIniRepository implements ManualIniRepository {
   async write(rawIni: string): Promise<void> {
     if (typeof rawIni !== "string") throw new Error("MANUAL_INI_INVALID");
     await this.area.set({ [STORAGE_KEY]: migrateS3ProfileKeys(rawIni) });
+  }
+
+  async writable(): Promise<boolean> {
+    try {
+      return (await this.area.writable?.(STORAGE_KEY)) ?? true;
+    } catch {
+      return true;
+    }
   }
 }

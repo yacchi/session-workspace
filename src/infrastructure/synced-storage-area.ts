@@ -11,6 +11,8 @@ import {
   type LocalOnlyArea,
 } from "./storage-areas";
 
+export const SYNC_UPDATE_REQUIRED = "SYNC_UPDATE_REQUIRED";
+
 export interface SyncOverflowNote {
   key: SyncableStorageKey;
   state: Exclude<SyncItemState, "synced" | "absent">;
@@ -33,7 +35,19 @@ export class SyncedStorageArea implements KeyValueArea {
     return this.local.get(key);
   }
 
+  async writable(key: string): Promise<boolean> {
+    if (!isSyncableStorageKey(key) || (await this.mode()) !== "sync")
+      return true;
+    return !(await this.store.requiresUpdate(key));
+  }
+
+  private async refuseNewer(keys: readonly string[]): Promise<void> {
+    for (const key of keys)
+      if (!(await this.writable(key))) throw new Error(SYNC_UPDATE_REQUIRED);
+  }
+
   async set(items: Record<string, unknown>): Promise<void> {
+    await this.refuseNewer(Object.keys(items));
     await this.local.set(items);
     if ((await this.mode()) !== "sync") return;
     for (const [key, value] of Object.entries(items)) {
@@ -49,6 +63,7 @@ export class SyncedStorageArea implements KeyValueArea {
   }
 
   async remove(key: string): Promise<void> {
+    await this.refuseNewer([key]);
     await this.local.remove(key);
     if (isSyncableStorageKey(key) && (await this.mode()) === "sync")
       await this.store.removeItem(key);

@@ -1,4 +1,5 @@
 import type { DiagnosticErrorCategory } from "../domain/diagnostic-error-category";
+import { diagnostic } from "../domain/diagnostics";
 import type { PortalShortcutAccess } from "../domain/portal-shortcut";
 import { portalShortcutUrl } from "../domain/portal-shortcut";
 import type { Locale } from "../domain/locale";
@@ -3260,6 +3261,24 @@ export const registerMessageRouter = (
       const configurationSender = validateConfigurationSender(sender);
       const execute = async (): Promise<ConfigurationResponse> => {
         const manualIni = runtime.manualIni;
+        if (
+          configurationRequest?.type === "ACTIVATE_MANUAL_CONFIGURATION" &&
+          configurationSender !== null &&
+          manualIni &&
+          !(await manualIni.writable())
+        )
+          return {
+            protocolVersion: 1,
+            requestId: configurationRequest.requestId,
+            ok: false,
+            diagnostics: [
+              diagnostic(
+                "SYNC_UPDATE_REQUIRED",
+                "Settings written by a newer version of the extension are in sync. Update the extension.",
+              ),
+            ],
+            active: null,
+          };
         if (
           configurationRequest?.type === "ACTIVATE_MANUAL_CONFIGURATION" &&
           configurationSender !== null &&

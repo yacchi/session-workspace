@@ -68,6 +68,8 @@ export const configurationCopyDe: ConfigurationCopy = {
   manualDiagnosticLine: (line: string) => `Zeile ${line}:`,
   manualValidating: "Konfiguration wird geprüft…",
   manualActivated: "Konfiguration aktiviert.",
+  saveRefusedUpdateRequired:
+    "In der Synchronisierung liegen Einstellungen einer neueren Version der Erweiterung, daher kann dies nicht gespeichert werden. Aktualisieren Sie die Erweiterung.",
   manualRejected: "Die Konfiguration enthält Fehler und wurde nicht aktiviert.",
   manualNoUsableProfile:
     "Es gibt kein Profil, das aktiviert werden könnte. Ein Abschnitt [sso-session] allein lässt sich nicht aktivieren; ergänzen Sie einen Abschnitt [profile …], der ihn verwendet.",

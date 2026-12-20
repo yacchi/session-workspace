@@ -13,6 +13,7 @@ export const DIAGNOSTIC_CODES = [
   "STORAGE_INVALID",
   "MESSAGE_INVALID",
   "NO_USABLE_PROFILE",
+  "SYNC_UPDATE_REQUIRED",
 ] as const;
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];
 export interface Diagnostic {

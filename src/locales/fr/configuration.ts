@@ -70,6 +70,8 @@ export const configurationCopyFr: ConfigurationCopy = {
   manualDiagnosticLine: (line: string) => `Ligne ${line} :`,
   manualValidating: "Validation de la configuration…",
   manualActivated: "Configuration activée.",
+  saveRefusedUpdateRequired:
+    "La synchronisation contient des paramètres écrits par une version plus récente de l'extension ; impossible d'enregistrer. Mettez à jour l'extension.",
   manualRejected:
     "La configuration contient des erreurs et n'a pas été activée.",
   manualNoUsableProfile:

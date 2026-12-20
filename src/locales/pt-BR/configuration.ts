@@ -69,6 +69,8 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   manualDiagnosticLine: (line: string) => `Linha ${line}:`,
   manualValidating: "Validando a configuração…",
   manualActivated: "Configuração ativada.",
+  saveRefusedUpdateRequired:
+    "A sincronização contém configurações gravadas por uma versão mais recente da extensão, então não é possível salvar. Atualize a extensão.",
   manualRejected: "A configuração tem erros e não foi ativada.",
   manualNoUsableProfile:
     "Não há perfil para ativar. Uma seção [sso-session] sozinha não pode ser ativada; adicione uma seção [profile …] que a use.",

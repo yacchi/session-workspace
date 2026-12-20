@@ -259,6 +259,7 @@ describe("Phase 6 installed script and strict bridge", () => {
       read: vi.fn(async () => installed),
       write: vi.fn(async () => undefined),
       clear: vi.fn(async () => undefined),
+      writable: async () => true,
     };
     let count = 0;
     const executor: ScriptExecutor = {

@@ -269,6 +269,7 @@ const harness = async (
         options.manual === undefined ? MANUAL : options.manual,
     ),
     write: async () => undefined,
+    writable: async () => true,
   };
   const history = {
     signedInBefore: vi.fn<(providerId: string) => Promise<boolean>>(

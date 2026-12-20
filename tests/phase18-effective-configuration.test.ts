@@ -523,6 +523,10 @@ class MemoryScriptRepository implements ScriptRepository {
     this.installed = null;
   }
 
+  writable(): Promise<boolean> {
+    return Promise.resolve(true);
+  }
+
   write(value: InstalledScript): Promise<void> {
     this.writes += 1;
     this.installed = structuredClone(value);

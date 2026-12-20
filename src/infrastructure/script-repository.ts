@@ -12,6 +12,7 @@ export interface ScriptRepository {
   read(): Promise<InstalledScript | null>;
   write(value: InstalledScript): Promise<void>;
   clear(): Promise<void>;
+  writable(): Promise<boolean>;
 }
 
 export class ChromeStorageScriptRepository implements ScriptRepository {
@@ -45,5 +46,13 @@ export class ChromeStorageScriptRepository implements ScriptRepository {
 
   async clear(): Promise<void> {
     await this.area.remove(STORAGE_KEY);
+  }
+
+  async writable(): Promise<boolean> {
+    try {
+      return (await this.area.writable?.(STORAGE_KEY)) ?? true;
+    } catch {
+      return true;
+    }
   }
 }

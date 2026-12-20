@@ -68,6 +68,8 @@ export const configurationCopyJa: ConfigurationCopy = {
   manualDiagnosticLine: (line: string) => `${line} 行目:`,
   manualValidating: "設定を検証しています…",
   manualActivated: "設定を有効化しました。",
+  saveRefusedUpdateRequired:
+    "新しい版の拡張機能が書いた設定があるため、保存できません。拡張機能を更新してください。",
   manualRejected: "設定に誤りがあるため、有効化しませんでした。",
   manualNoUsableProfile:
     "有効にできる Profile がありません。[sso-session] だけでは有効にできないので、それを使う [profile …] を 1 つ書いてください。",

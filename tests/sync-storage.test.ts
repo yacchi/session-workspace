@@ -995,12 +995,17 @@ describe("Synced data written by a newer version", () => {
     );
 
     expect(await older.readItem("configuration.manualIni")).toBeNull();
-    await new ChromeStorageManualIniRepository(area).write("[profile mine]\n");
-    await area.remove("configuration.manualIni");
+    await expect(
+      new ChromeStorageManualIniRepository(area).write("[profile mine]\n"),
+    ).rejects.toThrow("SYNC_UPDATE_REQUIRED");
+    await expect(area.remove("configuration.manualIni")).rejects.toThrow(
+      "SYNC_UPDATE_REQUIRED",
+    );
     await older.sweep();
 
     expect(backend.values).toStrictEqual(before);
-    expect(notes.map((note) => note.state)).toStrictEqual(["update-required"]);
+    expect(local.values).toStrictEqual({});
+    expect(notes).toStrictEqual([]);
     expect(await older.keysRequiringUpdate()).toStrictEqual([
       "configuration.manualIni",
     ]);

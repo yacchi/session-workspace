@@ -66,13 +66,16 @@ const service = () => {
   return { configuration, spy };
 };
 
-const fakeManualIni = (options: { failWrite?: boolean } = {}) => {
+const fakeManualIni = (
+  options: { failWrite?: boolean; newerInSync?: boolean } = {},
+) => {
   const repository: ManualIniRepository = {
     read: async () => null,
     write: async (rawIni: string) => {
       events.push(`write:${JSON.stringify(rawIni)}`);
       if (options.failWrite) throw new Error("storage refused");
     },
+    writable: async () => !options.newerInSync,
   };
   return repository;
 };
@@ -138,6 +141,23 @@ afterEach(() => {
 });
 
 describe("an emptied manual configuration is cleared", () => {
+  it("refuses activation without activating or writing while sync holds newer settings", async () => {
+    stubChrome();
+    const { configuration, spy } = service();
+    register(configuration, {
+      manualIni: fakeManualIni({ newerInSync: true }),
+      provider: fakeProvider(recomposeNow),
+    });
+
+    for (const rawIni of ["", PROFILE_INI]) {
+      const answer = await ask(request(rawIni), OPTIONS_SENDER);
+      expect(answer).toMatchObject({ ok: false, active: null });
+      expect(codesOf(answer)).toEqual(["SYNC_UPDATE_REQUIRED"]);
+    }
+    expect(spy).not.toHaveBeenCalled();
+    expect(events).toEqual([]);
+  });
+
   it("writes an empty text and recomposes when the text is blank", async () => {
     stubChrome();
     const { configuration, spy } = service();

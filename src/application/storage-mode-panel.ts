@@ -222,7 +222,15 @@ export const createStorageModePanel = (
       formatStorageBytes(report.totalBudgetBytes),
     );
     const held = heldLocallyDetail(text, report.items);
-    warning.textContent = held.length > 0 ? text.storageHeldLocally(held) : "";
+    const updateRequired = report.items.some(
+      (item) => item.state === "update-required",
+    );
+    warning.textContent = [
+      held.length > 0 ? text.storageHeldLocally(held) : "",
+      updateRequired ? storageStateLabel(text, "update-required") : "",
+    ]
+      .filter((line) => line.length > 0)
+      .join(" ");
   };
 
   const applyLocale = (): void => {

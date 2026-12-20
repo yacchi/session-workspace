@@ -66,6 +66,8 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   manualDiagnosticLine: (line: string) => `第 ${line} 行：`,
   manualValidating: "正在驗證設定…",
   manualActivated: "已啟用設定。",
+  saveRefusedUpdateRequired:
+    "同步中有由較新版本的擴充功能寫入的設定，因此無法儲存。請更新擴充功能。",
   manualRejected: "設定有錯誤，未啟用。",
   manualNoUsableProfile:
     "沒有可啟用的設定檔。只有 [sso-session] 無法啟用，請加入一個使用它的 [profile …] 區段。",

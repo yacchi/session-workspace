@@ -376,6 +376,7 @@ const harness = async (
       : {
           read: async () => options.manualIni ?? null,
           write: async () => undefined,
+          writable: async () => true,
         },
     undefined,
     sink(events),

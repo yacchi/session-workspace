@@ -193,8 +193,11 @@ export const splitSyncChunks = (
   return chunks.length > 0 ? chunks : [""];
 };
 
+const utf8 = new TextEncoder();
+
 export const syncItemBytes = (key: string, value: unknown): number =>
-  key.length + JSON.stringify(value ?? null).length;
+  utf8.encode(key).byteLength +
+  utf8.encode(JSON.stringify(value ?? null)).byteLength;
 
 const SYNC_INDEX_ITEM_RESERVE_BYTES = Math.max(
   ...SYNCABLE_STORAGE_KEYS.map((key) =>
@@ -224,9 +227,7 @@ export type SyncItemState =
   | "absent";
 
 export const isHeldLocally = (state: SyncItemState): boolean =>
-  state === "quota-exceeded" ||
-  state === "pending" ||
-  state === "update-required";
+  state === "quota-exceeded" || state === "pending";
 
 export const syncRefusalDiagnosticCode = (state: SyncItemState): string =>
   state === "quota-exceeded"
@@ -253,9 +254,14 @@ export const syncItemFits = (input: {
   usedBytes: number;
   currentBytes: number;
 }): { fits: boolean; state: SyncItemState } => {
-  const projected =
-    input.usedBytes - input.currentBytes + input.compressedBytes;
-  return projected > SYNC_TOTAL_BUDGET_BYTES
+  const settled = input.usedBytes - input.currentBytes + input.compressedBytes;
+  const peak = input.usedBytes + input.compressedBytes;
+  return settled > SYNC_TOTAL_BUDGET_BYTES || peak > SYNC_QUOTA_TOTAL_BYTES
     ? { fits: false, state: "quota-exceeded" }
     : { fits: true, state: "synced" };
+};
+
+export const isSyncQuotaRejection = (error: unknown): boolean => {
+  const message = error instanceof Error ? error.message : String(error);
+  return /quota/i.test(message) && !/MAX_WRITE_OPERATIONS/.test(message);
 };
