@@ -888,7 +888,7 @@ const storageModes = new StorageModeService(
 const sandboxFrame = new SandboxFrame();
 const scriptStore = new ChromeStorageScriptRepository(syncStack.area);
 const configurationUiSettings = new ChromeStorageUiSettingsRepository(
-  syncStack.area,
+  syncStack.local,
 );
 const tagRulesCache = cacheTagRules(
   async () => (await configurationUiSettings.read()).settings,
@@ -1832,7 +1832,7 @@ observeSyncChanges(syncStack.ledger, () => {
   })();
 });
 
-const uiSettings = new ChromeStorageUiSettingsRepository(syncStack.area);
+const uiSettings = new ChromeStorageUiSettingsRepository(syncStack.local);
 const writeManualBack = async (text: string): Promise<boolean> => {
   try {
     const result = await activateManualConfiguration(text);

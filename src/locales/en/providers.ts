@@ -72,8 +72,8 @@ export const providersCopyEn = {
     "You have unsaved changes. Discard them and go back to the details?",
   discardKeep: "Keep editing",
   discardConfirm: "Discard changes",
-  providerTooLarge:
-    "The provider list is too large to sync. Shorten the names, S3 keys or start URLs, or remove a provider.",
+  providerListFull: (limit: number) =>
+    `There can be at most ${limit} providers. Remove a provider first.`,
   columnName: "Name",
   columnKind: "Kind",
   columnTarget: "Target",

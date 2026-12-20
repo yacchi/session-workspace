@@ -121,9 +121,6 @@ describe("the Japanese copy keeps the technical vocabulary in English", () => {
     expect(ja.sectionManual).toBe("設定ファイル");
     expect(ja.manualHelp).toContain("AESR");
     expect(ja.storageModeNames.sync).toContain("Chrome sync");
-    expect(ja.storageItemNames["configuration.provider.settings"]).toContain(
-      "Provider",
-    );
     expect(ja.columnColor).toBe("color");
     expect(ja.effectiveNoColor).toContain("color");
     expect(ja.effectiveSourceProfile("dev")).toContain("source_profile");

@@ -11,6 +11,7 @@ import {
   SYNC_QUOTA_TOTAL_BYTES,
   SYNC_TOTAL_BUDGET_BYTES,
   syncBaseKeyOf,
+  syncChecksumOf,
   syncChunkKeyOf,
   syncIndexKeyOf,
   syncItemBytes,
@@ -36,8 +37,8 @@ import { remoteChangedKeys } from "../src/infrastructure/sync-change-watcher";
 import { SplitProviderAuthRuntimeRepository } from "../src/infrastructure/provider-auth-runtime-repository";
 import { ChromeStorageUiSettingsRepository } from "../src/infrastructure/ui-settings-repository";
 import { ChromeStorageManualIniRepository } from "../src/infrastructure/manual-ini-repository";
-import { ChromeStorageScriptRepository } from "../src/infrastructure/script-repository";
 import { ChromeStorageProviderIntegrationSettingsRepository } from "../src/infrastructure/provider-integration-settings-repository";
+import { ChromeStorageScriptRepository } from "../src/infrastructure/script-repository";
 import { StorageModeService } from "../src/application/storage-mode-service";
 import { createStorageModePanel } from "../src/application/storage-mode-panel";
 import {
@@ -292,14 +293,14 @@ describe("Sync quota discipline", () => {
     const script = incompressible(120_000);
     await local.set({
       "configuration.script": { schemaVersion: 1, source: script },
-      "settings.ui": DEFAULT_UI_SETTINGS,
+      "configuration.manualIni": "[profile small]\n",
     });
 
     const report = await service.switchTo("sync");
 
     expect(report.mode).toBe("sync");
     // The save is never failed for the quota: everything that fits still went.
-    expect(report.migrated).toContain("settings.ui");
+    expect(report.migrated).toContain("configuration.manualIni");
     expect(report.heldLocally.map((note) => note.key)).toEqual([
       "configuration.script",
     ]);
@@ -325,7 +326,8 @@ describe("Sync quota discipline", () => {
       SYNCABLE_ITEM_BUDGET_BYTES["configuration.script"],
     );
     expect(
-      budget.items.find((entry) => entry.key === "settings.ui")?.state,
+      budget.items.find((entry) => entry.key === "configuration.manualIni")
+        ?.state,
     ).toBe("synced");
   });
 
@@ -362,7 +364,7 @@ describe("Sync quota discipline", () => {
       diagnostics,
       () => 1_753_574_400_000,
     );
-    await local.set({ "settings.ui": DEFAULT_UI_SETTINGS });
+    await local.set({ "configuration.manualIni": "[profile small]\n" });
     // Chrome refused the mirror write for a reason that has nothing to do with
     // the budget: its per-hour write ceiling, a paused sync, a signed-out
     // profile. The value is a few hundred bytes against a four-kilobyte
@@ -372,9 +374,11 @@ describe("Sync quota discipline", () => {
     await service.switchTo("sync");
     backend.failAfterSetCalls = Number.POSITIVE_INFINITY;
     const budget = await service.budget();
-    const ui = budget.items.find((item) => item.key === "settings.ui");
+    const ui = budget.items.find(
+      (item) => item.key === "configuration.manualIni",
+    );
 
-    expect(await store.isStored("settings.ui")).toBe(false);
+    expect(await store.isStored("configuration.manualIni")).toBe(false);
     expect(ui?.compressedBytes).toBeLessThan(ui?.itemBudgetBytes ?? 0);
     expect(budget.usedBytes).toBeLessThan(budget.totalBudgetBytes);
     // The row has to agree with those numbers: nothing here is out of space.
@@ -404,9 +408,10 @@ describe("Sync quota discipline", () => {
               state: "synced" as const,
             },
             {
-              key: "settings.ui" as const,
+              key: "configuration.script" as const,
               compressedBytes: 245,
-              itemBudgetBytes: SYNCABLE_ITEM_BUDGET_BYTES["settings.ui"],
+              itemBudgetBytes:
+                SYNCABLE_ITEM_BUDGET_BYTES["configuration.script"],
               state: "quota-exceeded" as const,
             },
           ],
@@ -435,7 +440,7 @@ describe("Sync quota discipline", () => {
       // contradiction.
       expect(refused.children[1].textContent).toBe(formatStorageBytes(245));
       expect(refused.children[1].textContent).not.toContain(
-        formatStorageBytes(SYNCABLE_ITEM_BUDGET_BYTES["settings.ui"]),
+        formatStorageBytes(SYNCABLE_ITEM_BUDGET_BYTES["configuration.script"]),
       );
       const explanation = refused.children[2].textContent;
       expect(explanation).toContain(formatStorageBytes(90_000));
@@ -489,23 +494,14 @@ describe("Secrets and the synced area", () => {
   });
 
   it("cannot construct a repository for a syncable key without naming its area", () => {
-    // Every one of the four syncable keys is written through a repository whose
-    // area is decided by the wiring that owns the sync stack. A default would
-    // let a construction site fall back to chrome.storage.local and take the
-    // value out of the synced mirror — a bug that only shows in the packaged
-    // extension, because a test that passes an area never meets it.
     const rejected = [
-      // @ts-expect-error the storage area is required, never defaulted
-      () => new ChromeStorageUiSettingsRepository(),
       // @ts-expect-error the storage area is required, never defaulted
       () => new ChromeStorageManualIniRepository(),
       // @ts-expect-error the storage area is required, never defaulted
       () => new ChromeStorageScriptRepository(),
-      // @ts-expect-error the storage area is required, never defaulted
-      () => new ChromeStorageProviderIntegrationSettingsRepository(),
     ];
 
-    expect(rejected).toHaveLength(4);
+    expect(rejected).toHaveLength(2);
     // And no source file constructs one without saying which area it is.
     const offenders: string[] = [];
     const walk = (directory: string): void => {
@@ -516,7 +512,7 @@ describe("Secrets and the synced area", () => {
         if (entry.isDirectory()) walk(path);
         else if (
           entry.name.endsWith(".ts") &&
-          /new ChromeStorage(?:UiSettings|ManualIni|Script|ProviderIntegrationSettings)Repository\(\s*\)/.test(
+          /new ChromeStorage(?:ManualIni|Script)Repository\(\s*\)/.test(
             readFileSync(resolve(root, path), "utf8"),
           )
         )
@@ -581,6 +577,115 @@ describe("Secrets and the synced area", () => {
   });
 });
 
+describe("Provider definitions in sync mode", () => {
+  it("keep a local service Provider on this device only", async () => {
+    const backend = new MemorySyncBackend();
+    const local = new MemoryLocalArea();
+    const area = new SyncedStorageArea(
+      storeOf(backend),
+      async () => "sync",
+      local,
+    );
+
+    await new ChromeStorageProviderIntegrationSettingsRepository(area).write({
+      schemaVersion: 2,
+      providers: [
+        {
+          id: "loopback-a1b2c3d4",
+          name: "local",
+          kind: "loopback",
+          enabled: true,
+          endpoint: "http://127.0.0.1:8123/config",
+        },
+      ],
+    });
+
+    expect(JSON.stringify(local.values)).toContain("127.0.0.1");
+    expect(backend.values).toStrictEqual({});
+  });
+});
+
+describe("Items an older version synced", () => {
+  const staleUi = { ...DEFAULT_UI_SETTINGS, theme: "dark" as const };
+
+  const writeAsOlderVersion = async (
+    backend: MemorySyncBackend,
+    key: string,
+    value: unknown,
+  ): Promise<void> => {
+    const payload = await new GzipTextCodec().encode(JSON.stringify(value));
+    await backend.set({
+      [`${key}#1#0`]: payload,
+      [`${key}#i`]: {
+        schemaVersion: 1,
+        generation: 1,
+        chunks: 1,
+        bytes: payload.length,
+        checksum: syncChecksumOf(payload),
+      },
+    });
+  };
+
+  it("are not read from the synced area on another device", async () => {
+    const backend = new MemorySyncBackend();
+    const store = storeOf(backend);
+    const local = new MemoryLocalArea();
+    await writeAsOlderVersion(backend, "settings.ui", staleUi);
+    await writeAsOlderVersion(backend, "configuration.provider.settings", {
+      schemaVersion: 2,
+      providers: [],
+    });
+    const area = new SyncedStorageArea(store, async () => "sync", local);
+
+    expect(
+      (await new ChromeStorageUiSettingsRepository(area).read()).settings,
+    ).toStrictEqual(DEFAULT_UI_SETTINGS);
+    expect(
+      await new StorageModeService(
+        local,
+        store,
+        new ChromeStorageModeRepository(local),
+      ).pullAll(),
+    ).toStrictEqual([]);
+    expect(local.values).toStrictEqual({});
+  });
+
+  it("do not count as a remote change", async () => {
+    const backend = new MemorySyncBackend();
+    await writeAsOlderVersion(backend, "settings.ui", staleUi);
+    const changes = Object.fromEntries(
+      Object.entries(backend.values).map(([key, value]) => [
+        key,
+        { newValue: value },
+      ]),
+    );
+
+    expect(remoteChangedKeys(changes, new SelfWriteLedger())).toStrictEqual([]);
+  });
+
+  it("are removed from the synced area, and the config file stays", async () => {
+    const backend = new MemorySyncBackend();
+    const store = storeOf(backend);
+    await writeAsOlderVersion(backend, "settings.ui", staleUi);
+    await writeAsOlderVersion(backend, "configuration.provider.settings", {
+      schemaVersion: 2,
+      providers: [],
+    });
+    await store.writeItem("configuration.manualIni", "[profile kept]\n");
+
+    await store.removeRetired();
+
+    expect(
+      Object.keys(backend.values).every(
+        (key) => syncBaseKeyOf(key) === "configuration.manualIni",
+      ),
+    ).toBe(true);
+    expect(await store.readItem("configuration.manualIni")).toBe(
+      "[profile kept]\n",
+    );
+  });
+});
+
 describe("Switching storage mode", () => {
   it("uploads the current values when switching to sync and copies them down when switching back", async () => {
     const backend = new MemorySyncBackend();
@@ -590,7 +695,6 @@ describe("Switching storage mode", () => {
     const service = new StorageModeService(local, store, modes);
     await local.set({
       "configuration.manualIni": "[profile from-this-machine]\n",
-      "settings.ui": DEFAULT_UI_SETTINGS,
     });
 
     const up = await service.switchTo("sync");
@@ -656,7 +760,7 @@ describe("Changes arriving from another machine", () => {
     expect(remoteChangedKeys(ownChanges, ledger)).toEqual([]);
 
     const remote = {
-      [syncIndexKeyOf("settings.ui")]: {
+      [syncIndexKeyOf("configuration.script")]: {
         newValue: {
           schemaVersion: 1,
           generation: 3,
@@ -667,7 +771,7 @@ describe("Changes arriving from another machine", () => {
       },
       "some.other.extension.key": { newValue: 1 },
     };
-    expect(remoteChangedKeys(remote, ledger)).toEqual(["settings.ui"]);
+    expect(remoteChangedKeys(remote, ledger)).toEqual(["configuration.script"]);
 
     // The echo is consumed exactly once, so a later remote edit of the same key
     // is still seen instead of being swallowed by a stale ledger entry.
@@ -726,8 +830,8 @@ describe("Changes arriving from another machine", () => {
   });
 });
 
-describe("A preference saved while sync is on", () => {
-  const pinned = { ...DEFAULT_UI_SETTINGS, theme: "dark" as const };
+describe("A config file saved while sync is on", () => {
+  const pinned = "[profile pinned]\nregion = us-east-1\n";
 
   it("reaches the synced area even though another context reads the key mid-write", async () => {
     const backend = new MemorySyncBackend();
@@ -741,16 +845,16 @@ describe("A preference saved while sync is on", () => {
     // The worker's read lands between the chunks and the index that names
     // them. It must take nothing away: this is a save in progress, not debris.
     backend.afterSet = async () => {
-      await worker.readItem("settings.ui");
+      await worker.readItem("configuration.manualIni");
     };
 
-    await new ChromeStorageUiSettingsRepository(area).write(pinned);
+    await area.set({ "configuration.manualIni": pinned });
 
-    expect(local.values["settings.ui"]).toEqual(pinned);
-    expect(await page.isStored("settings.ui")).toBe(true);
-    expect(await page.readItem("settings.ui")).toEqual(pinned);
-    // And the machine that reads it next gets the preference, not a default.
-    expect(await worker.readItem("settings.ui")).toEqual(pinned);
+    expect(local.values["configuration.manualIni"]).toEqual(pinned);
+    expect(await page.isStored("configuration.manualIni")).toBe(true);
+    expect(await page.readItem("configuration.manualIni")).toEqual(pinned);
+    // And the machine that reads it next gets the config file, not nothing.
+    expect(await worker.readItem("configuration.manualIni")).toEqual(pinned);
   });
 
   it("survives a sweep running in another context while the write is half stored", async () => {
@@ -766,10 +870,10 @@ describe("A preference saved while sync is on", () => {
       await worker.sweep();
     };
 
-    await new ChromeStorageUiSettingsRepository(area).write(pinned);
+    await area.set({ "configuration.manualIni": pinned });
 
-    expect(await page.isStored("settings.ui")).toBe(true);
-    expect(await page.readItem("settings.ui")).toEqual(pinned);
+    expect(await page.isStored("configuration.manualIni")).toBe(true);
+    expect(await page.readItem("configuration.manualIni")).toEqual(pinned);
   });
 
   it("is reported as synced by the storage section", async () => {
@@ -781,12 +885,13 @@ describe("A preference saved while sync is on", () => {
     const service = new StorageModeService(local, store, modes);
     const area = new SyncedStorageArea(store, () => modes.read(), local);
 
-    await new ChromeStorageUiSettingsRepository(area).write(pinned);
+    await area.set({ "configuration.manualIni": pinned });
     const budget = await service.budget();
 
-    expect(budget.items.find((item) => item.key === "settings.ui")?.state).toBe(
-      "synced",
-    );
+    expect(
+      budget.items.find((item) => item.key === "configuration.manualIni")
+        ?.state,
+    ).toBe("synced");
   });
 
   it("is reported as pending, never as synced, when the browser refuses the write", async () => {
@@ -807,18 +912,20 @@ describe("A preference saved while sync is on", () => {
     // sync, a signed-out profile.
     backend.failAfterSetCalls = 0;
 
-    await new ChromeStorageUiSettingsRepository(area).write(pinned);
+    await area.set({ "configuration.manualIni": pinned });
     const budget = await service.budget();
-    const ui = budget.items.find((item) => item.key === "settings.ui");
+    const ui = budget.items.find(
+      (item) => item.key === "configuration.manualIni",
+    );
 
     // The edit is never lost to the refusal.
-    expect(local.values["settings.ui"]).toEqual(pinned);
+    expect(local.values["configuration.manualIni"]).toEqual(pinned);
     expect(notes.map((note) => note.state)).toEqual(["pending"]);
     expect(ui?.state).toBe("pending");
     expect(ui?.compressedBytes).toBeLessThan(ui?.itemBudgetBytes ?? 0);
   });
 
-  it("uploads a preference that was already stored locally when the mode switches to sync", async () => {
+  it("uploads a config file that was already stored locally when the mode switches to sync", async () => {
     const backend = new MemorySyncBackend();
     const local = new MemoryLocalArea();
     const store = storeOf(backend);
@@ -827,16 +934,17 @@ describe("A preference saved while sync is on", () => {
       store,
       new ChromeStorageModeRepository(local),
     );
-    await local.set({ "settings.ui": pinned });
+    await local.set({ "configuration.manualIni": pinned });
 
     const report = await service.switchTo("sync");
 
-    expect(report.migrated).toContain("settings.ui");
+    expect(report.migrated).toContain("configuration.manualIni");
     expect(report.heldLocally).toEqual([]);
-    expect(await store.readItem("settings.ui")).toEqual(pinned);
+    expect(await store.readItem("configuration.manualIni")).toEqual(pinned);
     expect(
-      (await service.budget()).items.find((item) => item.key === "settings.ui")
-        ?.state,
+      (await service.budget()).items.find(
+        (item) => item.key === "configuration.manualIni",
+      )?.state,
     ).toBe("synced");
   });
 });

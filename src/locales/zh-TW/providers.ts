@@ -70,8 +70,8 @@ export const providersCopyZhTW: ProvidersCopy = {
   discardMessage: "有尚未儲存的變更。要捨棄變更並返回詳細資料嗎？",
   discardKeep: "繼續編輯",
   discardConfirm: "捨棄變更",
-  providerTooLarge:
-    "Provider 清單太大，無法同步。請縮短名稱、S3 金鑰或起始 URL，或移除一個 Provider。",
+  providerListFull: (limit: number) =>
+    `最多只能有 ${limit} 個 Provider。請先移除一個 Provider。`,
   columnName: "名稱",
   columnKind: "種類",
   columnTarget: "目標",

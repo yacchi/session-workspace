@@ -17,12 +17,8 @@ import {
 } from "../src/infrastructure/storage-areas";
 import { ChromeStorageModeRepository } from "../src/infrastructure/storage-mode-repository";
 import { SyncedStorageArea } from "../src/infrastructure/synced-storage-area";
-import { ChromeStorageUiSettingsRepository } from "../src/infrastructure/ui-settings-repository";
+import { ChromeStorageManualIniRepository } from "../src/infrastructure/manual-ini-repository";
 import { StorageModeService } from "../src/application/storage-mode-service";
-import {
-  DEFAULT_UI_SETTINGS,
-  type UiSettings,
-} from "../src/domain/ui-settings";
 
 // A synced area that behaves like the real one: whole-area reads, batched
 // writes, and key removal, plus a hook to simulate a browser refusal on
@@ -83,7 +79,7 @@ const buildStack = (initialMode: "local" | "sync" = "local") => {
   const modes = new ChromeStorageModeRepository(local);
   let mode: "local" | "sync" = initialMode;
   const area = new SyncedStorageArea(store, async () => mode, local);
-  const uiSettings = new ChromeStorageUiSettingsRepository(area);
+  const manualIni = new ChromeStorageManualIniRepository(area);
   const service = new StorageModeService(local, store, modes);
   const setMode = async (next: "local" | "sync") => {
     mode = next;
@@ -95,7 +91,7 @@ const buildStack = (initialMode: "local" | "sync" = "local") => {
     store,
     modes,
     area,
-    uiSettings,
+    manualIni,
     service,
     setMode,
   };
@@ -110,121 +106,127 @@ const buildSettledStack = async (initialMode: "local" | "sync") => {
   return stack;
 };
 
-const patchedSettings = (patch: Partial<UiSettings>): UiSettings => ({
-  ...DEFAULT_UI_SETTINGS,
-  ...patch,
-});
+const iniNamed = (name: string): string =>
+  `[profile ${name}]\nregion = us-east-1\n`;
 
 describe("phase22 sync-write adversarial", () => {
-  it("THE CRITICAL CHECK: switching to sync leaves a changed preference in the fake synced area, and the budget calls it synced", async () => {
+  it("THE CRITICAL CHECK: switching to sync leaves a changed config file in the fake synced area, and the budget calls it synced", async () => {
     const stack = buildStack("local");
     // An existing local preference before the mode switch, exactly like a
     // returning user who has already used the extension in local mode.
-    await stack.local.set({ "settings.ui": DEFAULT_UI_SETTINGS });
+    await stack.local.set({ "configuration.manualIni": iniNamed("before") });
 
     const report = await stack.service.switchTo("sync");
     expect(report.mode).toBe("sync");
-    expect(report.migrated).toContain("settings.ui");
+    expect(report.migrated).toContain("configuration.manualIni");
     await stack.setMode("sync");
 
     // Now the user changes a preference through the same repository
     // production code uses (options.ts persistUiSettings).
-    const changed = patchedSettings({ theme: "dark" });
-    await stack.uiSettings.write(changed);
+    const changed = iniNamed("theme-dark");
+    await stack.manualIni.write(changed);
 
     // Assert against the fake sync backend itself, not an intermediate
     // return value: a real chunk index must actually be present there.
-    const index = stack.backend.values[indexKeyOf("settings.ui")];
+    const index = stack.backend.values[indexKeyOf("configuration.manualIni")];
     expect(validateSyncChunkIndex(index)).toBe(true);
-    const remote = await stack.store.readItem("settings.ui");
+    const remote = await stack.store.readItem("configuration.manualIni");
     expect(remote).toEqual(changed);
 
     const budget = await stack.service.budget();
-    const item = budget.items.find((entry) => entry.key === "settings.ui");
+    const item = budget.items.find(
+      (entry) => entry.key === "configuration.manualIni",
+    );
     expect(item?.state).toBe("synced");
   });
 
-  it("keeps a preference written mid mode-switch as the value the fake synced area actually holds", async () => {
+  it("keeps a config file written mid mode-switch as the value the fake synced area actually holds", async () => {
     const stack = buildStack("local");
-    await stack.local.set({ "settings.ui": DEFAULT_UI_SETTINGS });
+    await stack.local.set({ "configuration.manualIni": iniNamed("before") });
 
     // The mode flips to sync mid-flight: the migration pass has already
     // pushed the pre-existing local snapshot, but the user edits a
     // preference through the repository right after, exactly as a toggle in
     // the options page would.
     await stack.setMode("sync");
-    const edited = patchedSettings({ locale: "ja" });
-    await stack.uiSettings.write(edited);
+    const edited = iniNamed("locale-ja");
+    await stack.manualIni.write(edited);
 
-    const remote = await stack.store.readItem("settings.ui");
+    const remote = await stack.store.readItem("configuration.manualIni");
     expect(remote).toEqual(edited);
-    const readBack = await stack.uiSettings.read();
-    expect(readBack.settings.locale).toBe("ja");
+    expect(await stack.manualIni.read()).toBe(edited);
   });
 
   it("does not report a sync write as synced when the area refuses it, and a retry after recovery reaches the synced area", async () => {
     const stack = await buildSettledStack("sync");
     stack.backend.refuseNextSet = true;
 
-    const edited = patchedSettings({ theme: "dark" });
-    const refused = await stack.store.writeItem("settings.ui", edited);
+    const edited = iniNamed("theme-dark");
+    const refused = await stack.store.writeItem(
+      "configuration.manualIni",
+      edited,
+    );
     expect(refused.ok).toBe(false);
-    expect(await stack.store.isStored("settings.ui")).toBe(false);
+    expect(await stack.store.isStored("configuration.manualIni")).toBe(false);
 
     const refusedBudget = await stack.service.budget();
     expect(
-      refusedBudget.items.find((item) => item.key === "settings.ui")?.state,
+      refusedBudget.items.find((item) => item.key === "configuration.manualIni")
+        ?.state,
     ).not.toBe("synced");
 
-    const retried = await stack.store.writeItem("settings.ui", edited);
+    const retried = await stack.store.writeItem(
+      "configuration.manualIni",
+      edited,
+    );
     expect(retried.ok).toBe(true);
-    expect(await stack.store.isStored("settings.ui")).toBe(true);
-    expect(await stack.store.readItem("settings.ui")).toEqual(edited);
+    expect(await stack.store.isStored("configuration.manualIni")).toBe(true);
+    expect(await stack.store.readItem("configuration.manualIni")).toEqual(
+      edited,
+    );
 
     const recoveredBudget = await stack.service.budget();
     expect(
-      recoveredBudget.items.find((item) => item.key === "settings.ui")?.state,
+      recoveredBudget.items.find(
+        (item) => item.key === "configuration.manualIni",
+      )?.state,
     ).toBe("synced");
   });
 
   it("prefers the synced copy over a stale disagreeing local copy on read", async () => {
     const stack = await buildSettledStack("sync");
-    const synced = patchedSettings({ locale: "ja", theme: "dark" });
-    const staleLocal = patchedSettings({ locale: "en", theme: "light" });
+    const synced = iniNamed("locale-ja-theme-dark");
+    const staleLocal = iniNamed("locale-en-theme-light");
 
     // The synced area already holds the authoritative, newer value (as if
     // written from another machine); this machine's local mirror still has
     // an older copy nobody cleaned up.
-    await stack.store.writeItem("settings.ui", synced);
-    await stack.local.set({ "settings.ui": staleLocal });
+    await stack.store.writeItem("configuration.manualIni", synced);
+    await stack.local.set({ "configuration.manualIni": staleLocal });
 
-    const read = await stack.uiSettings.read();
-
-    expect(read.settings.locale).toBe("ja");
-    expect(read.settings.theme).toBe("dark");
+    expect(await stack.manualIni.read()).toBe(synced);
   });
 
-  it("keeps the last writer's value when two surfaces save settings.ui back to back", async () => {
+  it("keeps the last writer's value when two surfaces save the config file back to back", async () => {
     const stack = await buildSettledStack("sync");
-    const optionsPageEdit = patchedSettings({ theme: "dark" });
-    const popupEdit = patchedSettings({ theme: "light", locale: "ja" });
+    const optionsPageEdit = iniNamed("theme-dark");
+    const popupEdit = iniNamed("theme-light-locale-ja");
 
     // Two extension surfaces (options page, popup) each hold their own
     // in-memory repository instance pointed at the same synced backend,
     // exactly as service-worker.ts and options.ts each construct their own.
-    await stack.uiSettings.write(optionsPageEdit);
-    await stack.uiSettings.write(popupEdit);
+    await stack.manualIni.write(optionsPageEdit);
+    await stack.manualIni.write(popupEdit);
 
-    const remote = await stack.store.readItem("settings.ui");
+    const remote = await stack.store.readItem("configuration.manualIni");
     expect(remote).toEqual(popupEdit);
-    const readBack = await stack.uiSettings.read();
-    expect(readBack.settings).toEqual(popupEdit);
+    expect(await stack.manualIni.read()).toBe(popupEdit);
   });
 
-  it("survives two surfaces writing settings.ui concurrently without a torn read", async () => {
+  it("survives two surfaces writing the config file concurrently without a torn read", async () => {
     const stack = await buildSettledStack("sync");
-    const pinned = patchedSettings({ theme: "dark" });
-    const pinnedLight = patchedSettings({ theme: "light" });
+    const pinned = iniNamed("theme-dark");
+    const pinnedLight = iniNamed("theme-light");
     const storeB = new ChunkedSyncStore(
       syncCapableArea(stack.backend),
       new GzipTextCodec(),
@@ -235,7 +237,7 @@ describe("phase22 sync-write adversarial", () => {
       async () => "sync",
       stack.local,
     );
-    const repoB = new ChromeStorageUiSettingsRepository(areaB);
+    const repoB = new ChromeStorageManualIniRepository(areaB);
 
     // B starts writing while A's write is mid-flight: A's index write
     // triggers B to write its own full item right after.
@@ -243,9 +245,9 @@ describe("phase22 sync-write adversarial", () => {
       stack.backend.afterSet = null;
       await repoB.write(pinnedLight);
     };
-    await stack.uiSettings.write(pinned);
+    await stack.manualIni.write(pinned);
 
-    const finalRemote = await stack.store.readItem("settings.ui");
+    const finalRemote = await stack.store.readItem("configuration.manualIni");
     // readItem returns null on any torn/mismatched chunk assembly; the final
     // value must be a complete write, not a corrupted mix of both.
     expect(finalRemote).not.toBeNull();
@@ -262,36 +264,40 @@ describe("phase22 sync-write adversarial", () => {
     // A second context reads the key in the exact window between the chunks
     // landing and the index that names them landing — the window in which a
     // reader that treats "no matching index yet" as debris would sweep the
-    // write out from under it, which is precisely how settings.ui failed to
+    // write out from under it, which is precisely how the config file failed to
     // reach the synced area before the fix.
     stack.backend.afterSet = async () => {
-      await worker.readItem("settings.ui");
+      await worker.readItem("configuration.manualIni");
     };
-    const edited = patchedSettings({ theme: "dark" });
+    const edited = iniNamed("theme-dark");
 
-    await stack.uiSettings.write(edited);
+    await stack.manualIni.write(edited);
 
-    expect(await stack.store.isStored("settings.ui")).toBe(true);
-    expect(await stack.store.readItem("settings.ui")).toEqual(edited);
+    expect(await stack.store.isStored("configuration.manualIni")).toBe(true);
+    expect(await stack.store.readItem("configuration.manualIni")).toEqual(
+      edited,
+    );
     // The next reader in that other context must also see the preference,
     // not a swept-away default.
-    expect(await worker.readItem("settings.ui")).toEqual(edited);
+    expect(await worker.readItem("configuration.manualIni")).toEqual(edited);
   });
 
-  it("reports settings.ui absent from both areas on a fresh profile, never synced", async () => {
+  it("reports the config file absent from both areas on a fresh profile, never synced", async () => {
     const stack = await buildSettledStack("sync");
 
-    expect(await stack.store.isStored("settings.ui")).toBe(false);
+    expect(await stack.store.isStored("configuration.manualIni")).toBe(false);
     expect(
-      (await stack.local.get("settings.ui"))["settings.ui"],
+      (await stack.local.get("configuration.manualIni"))[
+        "configuration.manualIni"
+      ],
     ).toBeUndefined();
 
-    const read = await stack.uiSettings.read();
-    expect(read.settings).toEqual(DEFAULT_UI_SETTINGS);
-    expect(read.malformed).toBe(false);
+    expect(await stack.manualIni.read()).toBeNull();
 
     const budget = await stack.service.budget();
-    const item = budget.items.find((entry) => entry.key === "settings.ui");
+    const item = budget.items.find(
+      (entry) => entry.key === "configuration.manualIni",
+    );
     expect(item?.state).toBe("absent");
     expect(item?.compressedBytes).toBe(0);
 
@@ -300,15 +306,5 @@ describe("phase22 sync-write adversarial", () => {
         validateSyncChunkIndex(stack.backend.values[indexKeyOf(key)]),
       ).toBe(false);
     }
-  });
-
-  it("cannot construct ChromeStorageUiSettingsRepository without naming a storage area", () => {
-    // @ts-expect-error the storage area is required, never defaulted
-    const build = () => new ChromeStorageUiSettingsRepository();
-    // The compile-time check above is the real assertion; this keeps the
-    // test file honest if the constructor signature is ever loosened back to
-    // an optional/defaulted parameter, which the ts-expect-error would then
-    // fail to trigger and break the build.
-    expect(typeof build).toBe("function");
   });
 });

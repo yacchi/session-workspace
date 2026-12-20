@@ -21,9 +21,7 @@ import {
 import type { OrganizationLedger } from "./organization-record";
 import {
   MAX_PROVIDER_ENTRIES,
-  PROVIDER_INTEGRATION_SCHEMA_VERSION,
   providerEntryTarget,
-  providerSettingsFitSyncBudget,
   type ProviderEntry,
   type ProviderIntegrationSettings,
 } from "./provider-integration";
@@ -158,11 +156,6 @@ export const applyOrganizationDocument = (
     applied: ledger.providers,
     keyOf: (entry) => entry.id,
     capacity: MAX_PROVIDER_ENTRIES,
-    fits: (items) =>
-      providerSettingsFitSyncBudget({
-        schemaVersion: PROVIDER_INTEGRATION_SCHEMA_VERSION,
-        providers: [...items],
-      }),
   });
 
   return {

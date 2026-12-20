@@ -74,8 +74,8 @@ export const providersCopyKo: ProvidersCopy = {
     "저장되지 않은 변경 사항이 있습니다. 변경 사항을 버리고 세부 정보로 돌아갈까요?",
   discardKeep: "계속 편집",
   discardConfirm: "변경 사항 버리기",
-  providerTooLarge:
-    "Provider 목록이 너무 커서 동기화할 수 없습니다. 이름, S3 키 또는 시작 URL을 줄이거나 Provider를 제거하세요.",
+  providerListFull: (limit: number) =>
+    `Provider는 최대 ${limit}개까지입니다. 먼저 Provider를 제거하세요.`,
   columnName: "이름",
   columnKind: "종류",
   columnTarget: "대상",

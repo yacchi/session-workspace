@@ -73,8 +73,8 @@ export const providersCopyJa: ProvidersCopy = {
   discardMessage: "保存していない変更があります。破棄して詳細に戻りますか？",
   discardKeep: "編集を続ける",
   discardConfirm: "変更を破棄",
-  providerTooLarge:
-    "Provider の一覧が同期できるサイズを超えます。名前・S3 のキー・start URL を短くするか、使わない Provider を削除してください。",
+  providerListFull: (limit: number) =>
+    `Provider は ${limit} 件までです。先に使わない Provider を削除してください。`,
   columnName: "名前",
   columnKind: "種別",
   columnTarget: "取得先",

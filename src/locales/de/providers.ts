@@ -77,8 +77,8 @@ export const providersCopyDe: ProvidersCopy = {
     "Sie haben nicht gespeicherte Änderungen. Verwerfen und zu den Details zurückkehren?",
   discardKeep: "Weiter bearbeiten",
   discardConfirm: "Änderungen verwerfen",
-  providerTooLarge:
-    "Die Provider-Liste ist zu groß zum Synchronisieren. Kürzen Sie die Namen, S3-Schlüssel oder Start-URLs, oder entfernen Sie einen Provider.",
+  providerListFull: (limit: number) =>
+    `Es sind höchstens ${limit} Provider möglich. Entfernen Sie zuerst einen Provider.`,
   columnName: "Name",
   columnKind: "Typ",
   columnTarget: "Ziel",

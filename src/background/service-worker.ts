@@ -128,6 +128,7 @@ import { reportSlowSessionListsTo } from "../infrastructure/console-session-list
 import { observeSyncChanges } from "../infrastructure/sync-change-watcher";
 import { ChromeStorageManualIniRepository } from "../infrastructure/manual-ini-repository";
 import { StorageModeService } from "../application/storage-mode-service";
+import { rebuildFromManualIni } from "../application/manual-ini-rebuild";
 import { OrganizationCoordinator } from "../application/organization-coordinator";
 import {
   ChromeStorageOrganizationRepository,
@@ -202,7 +203,7 @@ const storageModes = new StorageModeService(
   providerDiagnostics,
 );
 const configurationUiSettings = new ChromeStorageUiSettingsRepository(
-  syncStack.area,
+  syncStack.local,
 );
 const tagRules = cacheTagRules(
   async () => (await configurationUiSettings.read()).settings,
@@ -249,7 +250,7 @@ void purgeDurableProviderAuth({
   now: Date.now,
 }).catch(() => undefined);
 const providerSettings = new ChromeStorageProviderIntegrationSettingsRepository(
-  syncStack.area,
+  syncStack.local,
 );
 const installedScript = new ChromeStorageScriptRepository(syncStack.area);
 const sourceScript = new CachedSourceScript(
@@ -267,7 +268,7 @@ const sourceScript = new CachedSourceScript(
   },
   providerDiagnostics,
 );
-const uiSettings = new ChromeStorageUiSettingsRepository(syncStack.area);
+const uiSettings = new ChromeStorageUiSettingsRepository(syncStack.local);
 const consoleEnhancements = async (): Promise<ConsoleEnhancements> =>
   (await uiSettings.read()).settings.consoleEnhancements;
 const refreshStates = new ChromeStorageProviderRefreshStateRepository();
@@ -746,10 +747,19 @@ observeSyncChanges(syncStack.ledger, (keys) => {
     if (keys.includes("configuration.manualIni")) {
       const rawIni = await manualIni.read();
       if (rawIni !== null) await configuration.activateManual(rawIni);
+      await rebuildFromManualIni(
+        {
+          settings: uiSettings,
+          organization: () => organizationRepository.read(),
+          providers: {
+            read: () => providerSettings.read(),
+            save: (settings) => providerRuntime.saveSettings(settings),
+          },
+        },
+        rawIni,
+      ).catch(() => undefined);
       await providerRuntime.recompose();
     }
-    if (keys.includes("configuration.provider.settings"))
-      await providerRuntime.initialize();
     reconcile();
   })();
 });
@@ -798,6 +808,9 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 chrome.runtime.onInstalled.addListener(() => void redirectCapture.ensure());
 chrome.runtime.onInstalled.addListener(() => void manualIni.read());
+chrome.runtime.onInstalled.addListener(
+  () => void syncStack.store.removeRetired(),
+);
 chrome.runtime.onStartup.addListener(() => void redirectCapture.ensure());
 const activate = async (text: string): Promise<boolean> => {
   const result = await configuration.activateManual(text);

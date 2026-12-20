@@ -27,6 +27,9 @@ export const SYNC_CHUNK_PAYLOAD_BYTES =
 export const SYNCABLE_STORAGE_KEYS = [
   "configuration.manualIni",
   "configuration.script",
+] as const;
+
+export const RETIRED_SYNC_STORAGE_KEYS = [
   "configuration.provider.settings",
   "settings.ui",
 ] as const;
@@ -35,6 +38,8 @@ export type SyncableStorageKey = (typeof SYNCABLE_STORAGE_KEYS)[number];
 
 export const NEVER_SYNCED_STORAGE_KEYS = [
   "configuration.active",
+  "configuration.provider.settings",
+  "settings.ui",
   "configuration.script.source",
   "configuration.script.cache",
   "configuration.provider.auth",
@@ -61,8 +66,6 @@ export const NEVER_SYNCED_STORAGE_KEYS = [
 export const SYNCABLE_ITEM_BUDGET_BYTES: Record<SyncableStorageKey, number> = {
   "configuration.manualIni": 40960,
   "configuration.script": 30720,
-  "configuration.provider.settings": 8192,
-  "settings.ui": 4096,
 };
 
 export const isSyncableStorageKey = (
@@ -102,6 +105,14 @@ export const syncChunkKeysOf = (
 export const syncBaseKeyOf = (storedKey: string): SyncableStorageKey | null => {
   const base = storedKey.split("#")[0];
   return isSyncableStorageKey(base) ? base : null;
+};
+
+export const isRetiredSyncKey = (storedKey: string): boolean => {
+  const [base, ...rest] = storedKey.split("#");
+  return (
+    rest.length > 0 &&
+    (RETIRED_SYNC_STORAGE_KEYS as readonly string[]).includes(base)
+  );
 };
 
 export const syncChunkGenerationOf = (storedKey: string): number | null => {

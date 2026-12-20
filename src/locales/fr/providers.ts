@@ -75,8 +75,8 @@ export const providersCopyFr: ProvidersCopy = {
     "Vous avez des modifications non enregistrées. Les abandonner et revenir aux détails ?",
   discardKeep: "Continuer la modification",
   discardConfirm: "Abandonner les modifications",
-  providerTooLarge:
-    "La liste des Providers est trop volumineuse pour être synchronisée. Raccourcissez les noms, les clés S3 ou les URL de démarrage, ou retirez un Provider.",
+  providerListFull: (limit: number) =>
+    `Il ne peut pas y avoir plus de ${limit} Providers. Retirez d'abord un Provider.`,
   columnName: "Nom",
   columnKind: "Type",
   columnTarget: "Cible",

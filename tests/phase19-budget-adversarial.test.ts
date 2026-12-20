@@ -135,7 +135,7 @@ const emptyReportOf = (
 
 describe("Budget boundaries an off-by-one would betray", () => {
   it("accepts an item that lands exactly on its own per-item ceiling", () => {
-    const key = "settings.ui" as const;
+    const key = "configuration.script" as const;
     const verdict = syncItemFits({
       key,
       compressedBytes: SYNCABLE_ITEM_BUDGET_BYTES[key],
@@ -171,7 +171,7 @@ describe("Budget boundaries an off-by-one would betray", () => {
   });
 
   it("fits a new value only because it replaces its own larger stored value", () => {
-    const key = "configuration.provider.settings" as const;
+    const key = "configuration.script" as const;
     const currentBytes = 5_000;
     const compressedBytes = 3_000;
     // The area is already at its total budget, but every one of those bytes
@@ -202,7 +202,7 @@ describe("Budget boundaries an off-by-one would betray", () => {
   });
 
   it("still calls an item over its own budget too-large even with room in the total", () => {
-    const key = "settings.ui" as const;
+    const key = "configuration.script" as const;
     const verdict = syncItemFits({
       key,
       compressedBytes: SYNCABLE_ITEM_BUDGET_BYTES[key] + 1,
@@ -231,9 +231,9 @@ describe("Rows never show a figure that contradicts their own verdict", () => {
           state: "synced",
         },
         {
-          key: "settings.ui",
+          key: "configuration.script",
           compressedBytes: 245,
-          itemBudgetBytes: SYNCABLE_ITEM_BUDGET_BYTES["settings.ui"],
+          itemBudgetBytes: SYNCABLE_ITEM_BUDGET_BYTES["configuration.script"],
           state: "quota-exceeded",
         },
       ],
@@ -403,9 +403,9 @@ describe("a refused write is not blamed on space it did not run out of", () => {
   it("still lists a pending item as held locally, so it is never silently absent", () => {
     const detail = heldLocallyDetail(providerCopy("en"), [
       {
-        key: "settings.ui",
+        key: "configuration.script",
         compressedBytes: 245,
-        itemBudgetBytes: 4096,
+        itemBudgetBytes: 30720,
         state: "pending",
       },
     ]);

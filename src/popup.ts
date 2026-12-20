@@ -285,7 +285,7 @@ const portalOffer = createPopupPortalOffer({
       providers: async () =>
         (
           await new ChromeStorageProviderIntegrationSettingsRepository(
-            syncStack.area,
+            syncStack.local,
           ).read()
         ).providers,
       manualIni: () => manualIniStore.read(),
@@ -692,7 +692,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   void reloadActive();
 });
 const syncStack = createSyncStack();
-const uiSettingsStore = new ChromeStorageUiSettingsRepository(syncStack.area);
+const uiSettingsStore = new ChromeStorageUiSettingsRepository(syncStack.local);
 const manualIniStore = new ChromeStorageManualIniRepository(syncStack.area);
 const settingsWritePorts = {
   store: uiSettingsStore,

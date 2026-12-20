@@ -86,7 +86,7 @@ export const configurationCopyEn = {
   storageIntro:
     "Choose whether to keep the settings in this browser only or sync them to your other devices with Chrome sync. This choice itself is not synced.",
   storageSynced:
-    "Synced: provider definitions, display settings, the config file, and the script.",
+    "Synced: the config file and the script. Settings, tag rules, IAM Identity Center providers and the AWS projects provider are kept in the config file and reach your other devices with it. A local service provider is not synced.",
   storageNotSynced:
     "Not synced: credentials (the access token, the OIDC client secret, AWS temporary credentials), diagnostics, the session list, switches in progress, automatic renewal state, the approval window position, the section last opened on the settings page, and the configuration fetched from S3 (it can be fetched again from the provider definition).",
   storageMode: "Storage location",
@@ -111,8 +111,6 @@ export const configurationCopyEn = {
   storageItemNames: {
     "configuration.manualIni": "Config file",
     "configuration.script": "Script",
-    "configuration.provider.settings": "Provider definitions",
-    "settings.ui": "Display settings",
   },
   storageStateNames: {
     synced: "Synced",

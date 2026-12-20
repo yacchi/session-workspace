@@ -91,7 +91,7 @@ export const configurationCopyKo: ConfigurationCopy = {
   storageIntro:
     "설정을 이 브라우저에만 둘지, Chrome sync로 다른 기기와 동기화할지 선택합니다. 이 선택 자체는 동기화되지 않습니다.",
   storageSynced:
-    "동기화되는 항목: Provider 정의, 표시 설정, 구성 파일, 스크립트.",
+    "동기화되는 항목: 구성 파일과 스크립트. 설정, 태그 규칙, IAM Identity Center Provider, AWS 프로젝트 Provider는 구성 파일에 기록되어 구성 파일과 함께 다른 기기로 전달됩니다. 로컬 서비스 Provider는 동기화되지 않습니다.",
   storageNotSynced:
     "동기화되지 않는 항목: 자격 증명(액세스 토큰, OIDC 클라이언트 시크릿, AWS 임시 자격 증명), 진단 기록, 세션 목록, 진행 중인 전환, 자동 갱신 상태, 승인 창의 위치, 설정 페이지에서 마지막으로 연 항목, S3에서 가져온 설정(Provider 정의로 다시 가져올 수 있습니다).",
   storageMode: "저장 위치",
@@ -115,8 +115,6 @@ export const configurationCopyKo: ConfigurationCopy = {
   storageItemNames: {
     "configuration.manualIni": "구성 파일",
     "configuration.script": "스크립트",
-    "configuration.provider.settings": "Provider 정의",
-    "settings.ui": "표시 설정",
   },
   storageStateNames: {
     synced: "동기화됨",

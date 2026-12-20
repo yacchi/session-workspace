@@ -17,14 +17,11 @@ import type { AwsCredentialDeployment } from "../src/domain/identity-center-auth
 import type { ProviderDiagnosticEvent } from "../src/domain/provider-diagnostics";
 import {
   MANUAL_PROVIDER_ID,
-  PROVIDER_SETTINGS_BUDGET_BYTES,
   defaultProviderIntegrationSettings,
   enabledProviderSources,
   generateProviderEntryId,
   migrateProviderIntegrationSettings,
   providerEntryOf,
-  providerSettingsBytes,
-  providerSettingsFitSyncBudget,
   validateProviderEntry,
   validateProviderEntryId,
   validateProviderIntegrationSettings,
@@ -678,32 +675,6 @@ describe("Phase 15 providers as a managed list", () => {
         providers: [alpha(), { ...beta(), id: alpha().id }],
       }),
     ).toBe(false);
-  });
-
-  it("keeps a normal list inside the synced item budget and rejects a schema-legal one that overshoots it", () => {
-    expect(
-      providerSettingsFitSyncBudget({
-        ...defaultProviderIntegrationSettings(),
-        providers: [alpha(), beta()],
-      }),
-    ).toBe(true);
-    // Every field below is within the rules validateProviderEntry enforces,
-    // and the list is at MAX_PROVIDER_ENTRIES — the count alone does not keep
-    // the value syncable, so the size is what the editor checks.
-    const bulky: ProviderIntegrationSettings = {
-      ...defaultProviderIntegrationSettings(),
-      providers: Array.from({ length: 8 }, (_, index) => ({
-        ...alpha(),
-        id: `s3-bulk${String(index).padStart(4, "0")}`,
-        name: "N".repeat(64),
-        key: `${"k/".repeat(500)}config.json`,
-      })),
-    };
-    expect(validateProviderIntegrationSettings(bulky)).toBe(true);
-    expect(providerSettingsFitSyncBudget(bulky)).toBe(false);
-    expect(providerSettingsBytes(bulky)).toBeGreaterThan(
-      PROVIDER_SETTINGS_BUDGET_BYTES,
-    );
   });
 
   it("keeps the other providers when a stored list carries an entry this build cannot parse", () => {

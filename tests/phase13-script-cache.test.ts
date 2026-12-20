@@ -723,7 +723,7 @@ describe("Phase 13 the payload and its cache never sync", () => {
     const syncedArea = new SyncedStorageArea(store, async () => "sync", local);
     // Something syncable is written through it so the test cannot pass merely
     // because nothing ever reached the synced area at all.
-    await syncedArea.set({ "settings.ui": { schemaVersion: 1 } });
+    await syncedArea.set({ "configuration.manualIni": "[profile a]\n" });
     expect(Object.keys(backend.values).length).toBeGreaterThan(0);
 
     const candidate = await candidateFor("etag-1");

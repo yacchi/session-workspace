@@ -625,7 +625,6 @@ describe("what the options page builds", () => {
     stub(main);
 
     await import("../src/options");
-    await new Promise((done) => setTimeout(done, 0));
     const found: FakeElement[] = [];
     const walk = (node: FakeElement): void => {
       if (node.id === "effective-configuration-refresh") found.push(node);
@@ -633,6 +632,12 @@ describe("what the options page builds", () => {
     };
     walk(main);
     expect(found).toHaveLength(1);
+    await vi.waitFor(() => {
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_ACTIVE_CONFIGURATION"),
+      ).toBe(true);
+      expect(found[0]!.disabled).toBe(false);
+    });
     const refresh = found[0]!;
     expect(refresh.disabled).toBe(false);
 
@@ -651,7 +656,6 @@ describe("what the options page builds", () => {
     stub(main);
 
     await import("../src/options");
-    await new Promise((done) => setTimeout(done, 0));
     const found: FakeElement[] = [];
     const walk = (node: FakeElement): void => {
       if (node.id === "effective-configuration-refresh") found.push(node);
@@ -659,6 +663,12 @@ describe("what the options page builds", () => {
     };
     walk(main);
     expect(found).toHaveLength(1);
+    await vi.waitFor(() => {
+      expect(
+        messagesSeen.sent.some((m) => m.type === "GET_ACTIVE_CONFIGURATION"),
+      ).toBe(true);
+      expect(found[0]!.disabled).toBe(false);
+    });
     return { main, refresh: found[0]! };
   };
 
@@ -1022,7 +1032,10 @@ describe("the settings page's Organization section", () => {
 
     providers[0] = readyCorp;
     for (const listener of storageSeen.listeners)
-      listener({ "configuration.provider.settings": { newValue: {} } }, "sync");
+      listener(
+        { "configuration.provider.settings": { newValue: {} } },
+        "local",
+      );
 
     await vi.waitFor(() => {
       expect(

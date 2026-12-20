@@ -4,7 +4,6 @@ import {
   defaultProviderIntegrationSettings,
   providerEntryTags,
   providerEntryTargets,
-  providerSettingsFitSyncBudget,
   type ProviderEntry,
   type ProviderEntryKind,
   type ProviderIntegrationSettings,
@@ -1169,7 +1168,7 @@ export const createProviderListSection = (
         if (outcome.kind === "denied")
           setStatus(failureText(copy(), "PERMISSION_DENIED"), true);
         else if (outcome.kind === "full")
-          setStatus(copy().providerTooLarge, true);
+          setStatus(copy().providerListFull(MAX_PROVIDER_ENTRIES), true);
         else if (outcome.kind === "not-connected") {
           statusProviderId = null;
           if (outcome.attempt.text !== "")
@@ -2501,15 +2500,6 @@ export const createProviderListSection = (
         manualConfiguration,
       ).settings.providers;
       saved = next.find((entry) => entry.id === savedId) ?? saved;
-    }
-    if (
-      !providerSettingsFitSyncBudget({
-        ...(settingsValue() ?? defaultProviderIntegrationSettings()),
-        providers: next,
-      })
-    ) {
-      setStatus(text.providerTooLarge, true);
-      return null;
     }
     const requested =
       saved.kind === "s3" && saved.sources.includes("s3")

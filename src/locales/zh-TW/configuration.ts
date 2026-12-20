@@ -86,7 +86,8 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   sectionStorage: "設定同步",
   storageIntro:
     "選擇將設定僅保留在此瀏覽器，或使用 Chrome 同步將其同步到您的其他裝置。此選擇本身不會同步。",
-  storageSynced: "會同步的項目：Provider 定義、顯示設定、組態檔案與指令碼。",
+  storageSynced:
+    "會同步的項目：組態檔案與指令碼。設定、標籤規則、IAM Identity Center Provider 與 AWS 專案 Provider 寫在組態檔案中，隨組態檔案同步到其他裝置。本機服務 Provider 不會同步。",
   storageNotSynced:
     "不會同步的項目：憑證（存取權杖、OIDC 用戶端密碼、AWS 暫時憑證）、診斷、工作階段清單、進行中的切換、自動續期狀態、核准視窗的位置、設定頁面上次開啟的區段，以及從 S3 取得的設定（可依 Provider 定義重新取得）。",
   storageMode: "儲存位置",
@@ -110,8 +111,6 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   storageItemNames: {
     "configuration.manualIni": "組態檔案",
     "configuration.script": "指令碼",
-    "configuration.provider.settings": "Provider 定義",
-    "settings.ui": "顯示設定",
   },
   storageStateNames: {
     synced: "已同步",

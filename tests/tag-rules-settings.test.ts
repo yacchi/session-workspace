@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { GzipTextCodec } from "../src/infrastructure/gzip-text-codec";
-import { syncItemFits } from "../src/domain/sync-storage";
 import { MAX_PROFILE_PRIORITY } from "../src/domain/configuration";
 import {
   DEFAULT_UI_SETTINGS,
@@ -132,26 +130,6 @@ describe("tagRules in the UI settings", () => {
       validateUiSettings(
         withRules([{ ...rule("admin"), priority: -MAX_PROFILE_PRIORITY }]),
       ),
-    ).toBe(true);
-  });
-
-  it("keeps the current settings and 32 rules of the longest tags, each with a color and the widest priority, inside the settings.ui sync budget", async () => {
-    const settings = withRules(
-      distinctLongTags(MAX_TAG_RULES).map((tag, index) => ({
-        ...rule(tag),
-        color: `#${(0x9e3779 * (index + 1)).toString(16).slice(-6).padStart(6, "0")}`,
-        priority: -MAX_PROFILE_PRIORITY + index,
-      })),
-    );
-    expect(validateUiSettings(settings)).toBe(true);
-    const payload = await new GzipTextCodec().encode(JSON.stringify(settings));
-    expect(
-      syncItemFits({
-        key: "settings.ui",
-        compressedBytes: payload.length,
-        usedBytes: 0,
-        currentBytes: 0,
-      }).fits,
     ).toBe(true);
   });
 });

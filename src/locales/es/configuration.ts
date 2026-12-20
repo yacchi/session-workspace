@@ -94,7 +94,7 @@ export const configurationCopyEs: ConfigurationCopy = {
   storageIntro:
     "Elige si la configuración se queda solo en este navegador o se sincroniza con tus otros dispositivos mediante Chrome sync. Esta elección no se sincroniza.",
   storageSynced:
-    "Sincronizado: definiciones de los Providers, ajustes de visualización, el archivo de configuración y el script.",
+    "Sincronizado: el archivo de configuración y el script. Los ajustes, las reglas de etiquetas, los Providers de IAM Identity Center y el Provider de proyectos de AWS se guardan en el archivo de configuración y llegan con él a tus otros dispositivos. Un Provider de servicio local no se sincroniza.",
   storageNotSynced:
     "No se sincroniza: las credenciales (el token de acceso, el secreto de cliente OIDC, las credenciales temporales de AWS), los diagnósticos, la lista de sesiones, los cambios de rol en curso, el estado de la renovación automática, la posición de la ventana de aprobación, la última sección abierta en la página de configuración y la configuración obtenida de S3 (se puede volver a obtener a partir de la definición del Provider).",
   storageMode: "Ubicación del almacenamiento",
@@ -119,8 +119,6 @@ export const configurationCopyEs: ConfigurationCopy = {
   storageItemNames: {
     "configuration.manualIni": "Archivo de configuración",
     "configuration.script": "Script",
-    "configuration.provider.settings": "Definiciones de los Providers",
-    "settings.ui": "Ajustes de visualización",
   },
   storageStateNames: {
     synced: "Sincronizado",

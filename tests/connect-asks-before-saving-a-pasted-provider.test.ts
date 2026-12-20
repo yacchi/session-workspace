@@ -408,15 +408,4 @@ describe("Connect on a pending provider row", () => {
     });
     expect(calls).toEqual([]);
   });
-
-  it("does nothing when the saved list would exceed the sync budget", async () => {
-    const { ports, calls } = harness({
-      settings: settingsWith([providerWithId("s3-abcd1234", "k".repeat(8192))]),
-    });
-
-    expect(await connectPendingProvider(connection, ports)).toEqual({
-      kind: "full",
-    });
-    expect(calls).toEqual([]);
-  });
 });

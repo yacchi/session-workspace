@@ -1,4 +1,5 @@
 import {
+  isRetiredSyncKey,
   SYNC_CHUNK_PAYLOAD_BYTES,
   SYNC_QUOTA_MAX_ITEMS,
   splitSyncChunks,
@@ -248,6 +249,16 @@ export class ChunkedSyncStore {
 
   async removeItem(key: SyncableStorageKey): Promise<void> {
     await this.discard(key, await this.snapshot());
+  }
+
+  async removeRetired(): Promise<void> {
+    const retired = Object.keys(await this.snapshot()).filter(isRetiredSyncKey);
+    if (retired.length === 0) return;
+    try {
+      await this.area.remove(retired);
+    } catch {
+      return;
+    }
   }
 
   async sweep(): Promise<void> {

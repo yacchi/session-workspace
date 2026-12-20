@@ -23,7 +23,6 @@ import {
   type ProviderIntegrationSettings,
   type ProviderSourceRef,
 } from "../src/domain/provider-integration";
-import { SYNCABLE_ITEM_BUDGET_BYTES } from "../src/domain/sync-storage";
 import { ChromeStorageScriptCacheRepository } from "../src/infrastructure/script-cache-repository";
 import type { ProviderBootstrapSettings } from "../src/domain/configuration-provider";
 
@@ -390,57 +389,5 @@ describe("Phase 15 provider CRUD adversarial", () => {
       summaries.find((summary) => summary.providerId === "s3-alpha000")
         ?.authState,
     ).toBe("connected");
-  });
-
-  it("threatens the synced item budget once a full-size list uses the field lengths the validator itself allows", () => {
-    // MAX_PROVIDER_ENTRIES=8 is justified in provider-integration.ts by "eight
-    // entries at roughly 200 bytes each leave the 8KB item budget
-    // comfortable" — a claim about typical entries, not about the field
-    // lengths validateProviderEntry actually permits (64-char name, 63-char
-    // bucket, a ~1KB key, a 512-char start URL, a 64-char role name). This
-    // list is valid by every field-level rule the schema enforces, is at the
-    // declared ceiling of 8 entries, and still blows well past the one
-    // synced item this key is budgeted for — so a small number of providers
-    // with long-but-legal names/keys/URLs is enough to silently fall out of
-    // sync (StorageModeService.budget() reports it and the switch-to-sync
-    // path holds it locally instead — see storage-mode-service.ts — but nothing
-    // stops a user from filling the list to a state that never fits).
-    const providers: ProviderEntry[] = Array.from(
-      { length: 8 },
-      (_, index) => ({
-        id: `s3-bulk${String(index).padStart(4, "0")}`,
-        name: "N".repeat(64),
-        kind: "s3",
-        sources: ["s3"],
-        enabled: true,
-        region: "ap-northeast-1",
-        bucket: "b".repeat(63),
-        key: "k/".repeat(500) + "config.json",
-        awsDeployment: {
-          kind: "identity-center",
-          startUrl: `https://${"s".repeat(50)}.awsapps.com/start`,
-          oidcRegion: "ap-northeast-1",
-        },
-        fetchIdentity: {
-          accountId: "000000000000",
-          rolePatterns: ["R".repeat(64)],
-        },
-        derivedFrom: null,
-      }),
-    );
-    const settings: ProviderIntegrationSettings = {
-      schemaVersion: 2,
-      providers,
-    };
-    // Every entry individually passes validateProviderEntry: nothing here is
-    // out of bounds by the schema's own rules.
-    expect(validateProviderIntegrationSettings(settings)).toBe(true);
-    const bytes = new TextEncoder().encode(JSON.stringify(settings)).length;
-    const budget =
-      SYNCABLE_ITEM_BUDGET_BYTES["configuration.provider.settings"];
-    // This is the adversarial finding, made explicit rather than silently
-    // passing: a schema-legal, at-the-declared-ceiling list overshoots the
-    // budget the design comment claims it comfortably fits inside.
-    expect(bytes).toBeGreaterThan(budget);
   });
 });

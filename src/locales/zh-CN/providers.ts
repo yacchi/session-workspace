@@ -70,8 +70,8 @@ export const providersCopyZhCN: ProvidersCopy = {
   discardMessage: "有未保存的更改。要放弃这些更改并返回详情吗？",
   discardKeep: "继续编辑",
   discardConfirm: "放弃更改",
-  providerTooLarge:
-    "Provider 列表太大，无法同步。请缩短名称、S3 键或 start URL，或删除一个 Provider。",
+  providerListFull: (limit: number) =>
+    `最多只能有 ${limit} 个 Provider。请先删除一个 Provider。`,
   columnName: "名称",
   columnKind: "类型",
   columnTarget: "目标",

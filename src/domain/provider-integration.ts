@@ -19,7 +19,6 @@ import {
   isExactS3Key,
   type S3ProviderSettings,
 } from "./s3-configuration";
-import { SYNCABLE_ITEM_BUDGET_BYTES } from "./sync-storage";
 import { CONNECTED_ACCOUNTS_URL, PROJECT_PROVIDER_ID } from "./project-entry";
 import { isProfileTag, MAX_PROFILE_TAGS } from "./configuration";
 import { defaultProviderTags } from "./provider-name-tag";
@@ -30,17 +29,6 @@ export const MANUAL_PROVIDER_ID = "manual";
 
 export const MAX_PROVIDER_ENTRIES = 8;
 export const MAX_PROVIDER_NAME_LENGTH = 64;
-
-export const PROVIDER_SETTINGS_BUDGET_BYTES =
-  SYNCABLE_ITEM_BUDGET_BYTES["configuration.provider.settings"];
-
-export const providerSettingsBytes = (
-  settings: ProviderIntegrationSettings,
-): number => new TextEncoder().encode(JSON.stringify(settings)).length;
-
-export const providerSettingsFitSyncBudget = (
-  settings: ProviderIntegrationSettings,
-): boolean => providerSettingsBytes(settings) <= PROVIDER_SETTINGS_BUDGET_BYTES;
 
 export type ProviderEntryKind = "s3" | "loopback" | "project";
 export const SELECTABLE_PROVIDER_SOURCE_KINDS = [

@@ -13,7 +13,6 @@ import { organizationProviderEntry } from "../src/domain/organization-document";
 import { EMPTY_ORGANIZATION_LEDGER } from "../src/domain/organization-record";
 import {
   MAX_PROVIDER_ENTRIES,
-  providerSettingsFitSyncBudget,
   validateProviderIntegrationSettings,
   type ProviderEntry,
   type ProviderIntegrationSettings,
@@ -265,36 +264,6 @@ describe("applyOrganizationDocument", () => {
     expect(result.skipped).toEqual(["provider:roles"]);
     expect(result.providers).toBeNull();
     expect(result.uiPatch).toEqual({});
-  });
-
-  it("keeps the user's provider list intact when the sync budget would be exceeded", () => {
-    const userProviders: ProviderEntry[] = Array.from(
-      { length: MAX_PROVIDER_ENTRIES - 1 },
-      (_, index): ProviderEntry => ({
-        ...mine,
-        id: `s3-user000${index}`,
-        bucket: `example-user-${index}`,
-        key: "k".repeat(770),
-      }),
-    );
-    const user: ProviderIntegrationSettings = {
-      schemaVersion: 2,
-      providers: userProviders,
-    };
-    expect(providerSettingsFitSyncBudget(user)).toBe(true);
-    expect(
-      providerSettingsFitSyncBudget({
-        schemaVersion: 2,
-        providers: [...userProviders, organizationProviderEntry(team)],
-      }),
-    ).toBe(false);
-
-    const result = applyOrganizationDocument(
-      input({ providers: user, document: { version: 1, providers: [team] } }),
-    );
-    expect(result.skipped).toEqual(["provider:team"]);
-    expect(result.providers).toBeNull();
-    expect(result.ledger.providers).toEqual({});
   });
 
   it("skips a recommended provider when the user list has reached the entry limit", () => {

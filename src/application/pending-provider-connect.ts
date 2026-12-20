@@ -2,7 +2,6 @@ import { derivedProviderEntry } from "../domain/derived-identity-center-provider
 import type { DerivedIdentityCenterConnection } from "../domain/identity-center-from-config";
 import {
   MAX_PROVIDER_ENTRIES,
-  providerSettingsFitSyncBudget,
   type ProviderEntry,
   type ProviderIntegrationSettings,
 } from "../domain/provider-integration";
@@ -49,10 +48,7 @@ export const connectPendingProvider = async (
     ...ports.settings,
     providers: next,
   };
-  if (
-    next.length > MAX_PROVIDER_ENTRIES ||
-    !providerSettingsFitSyncBudget(candidate)
-  ) {
+  if (next.length > MAX_PROVIDER_ENTRIES) {
     return { kind: "full" };
   }
 

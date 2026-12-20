@@ -6,7 +6,6 @@ import { failureText, providerCopy } from "../src/application/provider-ui";
 import { parseIni } from "../src/domain/ini";
 import {
   defaultProviderIntegrationSettings,
-  PROVIDER_SETTINGS_BUDGET_BYTES,
   type ProviderEntry,
 } from "../src/domain/provider-integration";
 import {
@@ -480,7 +479,7 @@ describe("saving an S3 location", () => {
     expect(saved).toEqual([]);
   });
 
-  it("rejects the location, region and size before asking", async () => {
+  it("rejects the location and region before asking", async () => {
     const expectNothingAsked = (saved: ProviderEntry[][]): void => {
       expect(requests).toEqual([]);
       expect(fetches).toBe(0);
@@ -508,20 +507,6 @@ describe("saving an S3 location", () => {
       expect(region(wrong.element).getAttribute("aria-invalid")).toBe("true");
       expectNothingAsked(wrong.saved);
     }
-
-    const large = openAdd([
-      {
-        id: "loopback-big",
-        name: "n".repeat(PROVIDER_SETTINGS_BUDGET_BYTES),
-        kind: "loopback",
-        enabled: true,
-        endpoint: "http://127.0.0.1:8080/",
-      },
-    ]);
-    fillNew(large.element, URI);
-    await save(large.element);
-    expect(textOf(large.element)).toContain(copy.providerTooLarge);
-    expectNothingAsked(large.saved);
   });
 
   it("returns the origin after a refused save unless a provider needs it", async () => {

@@ -91,7 +91,7 @@ import {
 import type { PendingTransitionFailureCode } from "../domain/transition";
 import { BLANK_TAB_URL, PrismConsoleSessions } from "./console-protocols";
 import { ChromeStorageConfigurationRepository } from "../infrastructure/storage-repository";
-import { createSyncStack } from "../infrastructure/sync-stack";
+import { localOnlyArea } from "../infrastructure/storage-areas";
 import { ChromeStorageUiSettingsRepository } from "../infrastructure/ui-settings-repository";
 import type { ManualIniRepository } from "../infrastructure/manual-ini-repository";
 import {
@@ -2335,7 +2335,7 @@ const tagRulesOf =
 export const registerMessageRouter = (
   service = new ConfigurationService(
     new ChromeStorageConfigurationRepository(),
-    tagRulesOf(new ChromeStorageUiSettingsRepository(createSyncStack().area)),
+    tagRulesOf(new ChromeStorageUiSettingsRepository(localOnlyArea())),
   ),
   hooks: MessageRouterHooks = {},
   runtime: {

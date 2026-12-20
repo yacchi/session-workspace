@@ -266,7 +266,9 @@ describe("a pasted sso-session is listed until it is connected", () => {
     const status = byId(view.element, "provider-list-status");
     expect(status.getAttribute("role")).toBe("alert");
     const [text] = withClass(status, "provider-list-status-text");
-    expect(text?.textContent).toBe(providerCopy("en").providerTooLarge);
+    expect(text?.textContent).toBe(
+      providerCopy("en").providerListFull(MAX_PROVIDER_ENTRIES),
+    );
   });
 
   it("rolls a cancelled sign-in back and shows its text in the list status", async () => {

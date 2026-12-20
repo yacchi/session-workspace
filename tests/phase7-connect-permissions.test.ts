@@ -352,7 +352,7 @@ describe("Phase 7 popup-side connect permissions", () => {
       "utf8",
     );
     expect(section).toMatch(
-      /const planEditor = \(deferS3: boolean\): EditorPlan \| null => \{(?:(?!\bawait\b)[\s\S])*?providerSettingsFitSyncBudget(?:(?!\bawait\b)[\s\S])*?\n {2}\};/,
+      /const planEditor = \(deferS3: boolean\): EditorPlan \| null => \{(?:(?!\bawait\b)[\s\S])*?planProviderSave(?:(?!\bawait\b)[\s\S])*?\n {2}\};/,
     );
     expect(section).toMatch(
       /const commitEditor = async \(\): Promise<void> => \{(?:(?!\bawait\b)[\s\S])*?planEditor\(false\)(?:(?!\bawait\b)[\s\S])*?\bawait grantS3Location\(/,
