@@ -34,3 +34,18 @@ export class ChromeStorageProviderIntegrationSettingsRepository
     await this.area.set({ [STORAGE_KEY]: clone(value) });
   }
 }
+
+export interface ProviderSettingsChangeEvents {
+  addListener(
+    listener: (changes: Record<string, unknown>, areaName: string) => void,
+  ): void;
+}
+
+export const watchProviderSettings = (
+  onChange: () => void,
+  events: ProviderSettingsChangeEvents = chrome.storage.onChanged,
+): void => {
+  events.addListener((changes, areaName) => {
+    if (areaName === "local" && Object.hasOwn(changes, STORAGE_KEY)) onChange();
+  });
+};

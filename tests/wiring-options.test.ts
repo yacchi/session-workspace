@@ -897,6 +897,63 @@ describe("the settings page's Organization section", () => {
     });
   }, 30_000);
 
+  it("asks Connect for the access of a Provider as it is stored now, not as it was when the page opened", async () => {
+    const startUrl =
+      "https://ssoins-example000000000.portal.ap-northeast-1.app.aws";
+    const oidc: ProviderEntry = {
+      ...corp,
+      id: "s3-org-roles",
+      name: "roles",
+      enabled: true,
+      awsDeployment: {
+        kind: "identity-center",
+        startUrl,
+        oidcRegion: "ap-northeast-1",
+      },
+    };
+    const providers: ProviderEntry[] = [oidc];
+    const main = await load({}, providers);
+    const requested: string[][] = [];
+    (
+      globalThis as unknown as {
+        chrome: { permissions: { request: unknown } };
+      }
+    ).chrome.permissions.request = async ({
+      origins,
+    }: {
+      origins: string[];
+    }) => {
+      requested.push(origins);
+      return false;
+    };
+
+    const portal: ProviderEntry = {
+      ...oidc,
+      awsDeployment: { ...oidc.awsDeployment, method: "portal-session" },
+    };
+    providers.splice(0, 1, portal);
+    for (const listener of storageSeen.listeners)
+      listener(
+        {
+          "configuration.provider.settings": {
+            oldValue: { schemaVersion: 2, providers: [oidc] },
+            newValue: { schemaVersion: 2, providers: [portal] },
+          },
+        },
+        "local",
+      );
+    await pause();
+
+    findByClass(main, "provider-row-connect")!.dispatch("click");
+    await vi.waitFor(() => {
+      expect(requested).toHaveLength(1);
+    });
+    expect(requested[0]).toContain(`${startUrl}/*`);
+    expect(requested[0]!.some((origin) => origin.includes("oidc."))).toBe(
+      false,
+    );
+  }, 30_000);
+
   it("offers Set up for a saved config file whose provider is ready, and opens the setup page", async () => {
     const main = await load({ "configuration.manualIni": SAVED_ORG }, [
       readyCorp,

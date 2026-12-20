@@ -24,6 +24,7 @@ import {
   readProviderConnections,
 } from "./application/organization-apply-connect";
 import { ChromeOptionalHostPermissionGateway } from "./application/s3-host-permission";
+import { watchProviderSettings } from "./infrastructure/provider-integration-settings-repository";
 import {
   ChromeStorageOrganizationRepository,
   watchOrganizationRecord,
@@ -1976,6 +1977,10 @@ const loadOrganizationRecord = async (): Promise<void> => {
 };
 watchOrganizationRecord((record) => {
   void adoptOrganizationRecord(record);
+  void panel.refreshAuth();
+});
+watchProviderSettings(() => {
+  void panel.refreshAuth();
 });
 
 const requestedPortal = requestedPortalOf(location.hash);
