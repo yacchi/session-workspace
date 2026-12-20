@@ -88,7 +88,7 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   storageIntro:
     "选择将设置仅保存在此浏览器中，还是使用 Chrome 同步将其同步到您的其他设备。此选择本身不会同步。",
   storageSynced:
-    "会同步：配置文件和脚本。设置、标签规则、IAM Identity Center Provider 和 AWS 项目 Provider 写在配置文件中，随配置文件同步到其他设备。本地服务 Provider 不会同步。",
+    "会同步：配置文件和脚本。设置、标签规则、IAM Identity Center Provider 和 AWS 项目 Provider 写在配置文件中，随配置文件同步到其他设备。仅保留在此设备上：本地服务 Provider、未设置用于获取的账户和权限集的 S3 Provider，以及无法写入配置文件的 Provider（例如名称已被使用）。",
   storageNotSynced:
     "不会同步：凭证（访问令牌、OIDC 客户端密钥、AWS 临时凭证）、诊断日志、会话列表、进行中的切换、自动续期状态、批准窗口的位置、设置页面上次打开的部分，以及从 S3 获取的配置（可根据 Provider 定义重新获取）。",
   storageMode: "保存位置",

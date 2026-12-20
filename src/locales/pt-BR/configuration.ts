@@ -92,7 +92,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   storageIntro:
     "Escolha se a configuração fica somente neste navegador ou é sincronizada com seus outros dispositivos pelo Chrome sync. Esta escolha não é sincronizada.",
   storageSynced:
-    "Sincronizado: o arquivo de configuração e o script. Configurações, regras de tags, providers do IAM Identity Center e o provider de projetos da AWS ficam no arquivo de configuração e chegam aos seus outros dispositivos com ele. Um provider de serviço local não é sincronizado.",
+    "Sincronizado: o arquivo de configuração e o script. Configurações, regras de tags, providers do IAM Identity Center e o provider de projetos da AWS ficam no arquivo de configuração e chegam aos seus outros dispositivos com ele. Ficam neste dispositivo: providers de serviço local, providers do S3 sem conta e conjunto de permissões para obter o objeto e providers que não puderam ser gravados no arquivo de configuração (por exemplo, porque o nome já está em uso).",
   storageNotSynced:
     "Não sincronizado: as credenciais (o token de acesso, o segredo do cliente OIDC, as credenciais temporárias da AWS), os diagnósticos, a lista de sessões, as alternâncias em andamento, o estado da renovação automática, a posição da janela de aprovação, a última seção aberta na página de configurações e a configuração buscada do S3 (ela pode ser buscada de novo a partir da definição do provider).",
   storageMode: "Local de armazenamento",

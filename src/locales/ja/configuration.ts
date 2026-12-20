@@ -91,7 +91,7 @@ export const configurationCopyJa: ConfigurationCopy = {
   storageIntro:
     "設定をこのブラウザだけに保存するか、Chrome sync でほかの端末にも同期するかを選びます。この選択自体は同期されません。",
   storageSynced:
-    "同期するもの: 設定ファイルとスクリプト。設定・タグのルール・IAM Identity Center の Provider・「AWS のプロジェクト」の Provider は設定ファイルに書かれ、設定ファイルと一緒に他のデバイスへ届きます。ローカルサービスの Provider は同期しません。",
+    "同期するもの: 設定ファイルとスクリプト。設定・タグのルール・IAM Identity Center の Provider・「AWS のプロジェクト」の Provider は設定ファイルに書かれ、設定ファイルと一緒に他のデバイスへ届きます。このデバイスに残るもの: ローカルサービスの Provider、取得に使うアカウントと許可セットが未設定の S3 の Provider、設定ファイルに書けなかった Provider（名前が既に使われている場合など）。",
   storageNotSynced:
     "同期しないもの: 認証情報（アクセストークン、OIDC クライアントシークレット、AWS の一時認証情報）、診断ログ、セッション一覧、処理中の切り替え、自動更新の状態、承認ウィンドウの位置、設定ページで最後に開いた項目、S3 から Fetch した設定（Provider の定義から Fetch し直せます）。",
   storageMode: "保存先",
