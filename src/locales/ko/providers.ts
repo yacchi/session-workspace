@@ -312,12 +312,13 @@ export const providersCopyKo: ProvidersCopy = {
   tagRuleControlFor: (control: string, tag: string) => `${tag}의 ${control}`,
   tagRulePriorityInvalid: (limit: number) =>
     `-${limit}부터 ${limit}까지의 정수를 입력하세요.`,
-  tagRuleMoveUp: "위로",
   tagRuleMoveUpFor: (tag: string) => `${tag} 규칙을 위로 이동`,
-  tagRuleMoveDown: "아래로",
   tagRuleMoveDownFor: (tag: string) => `${tag} 규칙을 아래로 이동`,
   tagRuleDelete: "삭제",
   tagRuleDeleteFor: (tag: string) => `${tag} 규칙을 삭제`,
+  tagRuleReorderFor: (tag: string) => `${tag} 규칙 순서 바꾸기`,
+  tagRuleMovedTo: (tag: string, position: number) =>
+    `${tag} 규칙을 ${position}번째로 옮겼습니다.`,
   tagAddLabel: "태그 이름",
   tagAddHelp: "영문 소문자, 숫자와 . _ -를 쓸 수 있습니다(최대 32자).",
   tagAddButton: "규칙 추가",

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { providerCopy } from "../src/application/provider-ui";
 import {
   createTagsSettingsSection,
+  ruleDropTarget,
   tagCountsOf,
   type TagCount,
 } from "../src/application/tags-settings-section";
@@ -299,8 +300,8 @@ describe("the tags section's table of rules and tags in the configuration", () =
 
   const rowsOf = (root: FakeElement) =>
     byId(root, "options-tag-rules").children.map((row) => ({
-      tag: row.children[0].children[0].textContent,
-      count: row.children[1].textContent,
+      tag: row.children[1].children[0].textContent,
+      count: row.children[2].textContent,
     }));
 
   it("lists rule tags in rule order, then tags without a rule by count, with a missing rule tag counted 0", async () => {
@@ -544,5 +545,160 @@ describe("the tags section's tag colour setting", () => {
     expect(root.children[0].children[0].textContent).toBe(ja.sectionTags);
     expect(root.children[1].textContent).toBe(ja.tagsIntro);
     expect(walk(root.children[0].children[0])).toHaveLength(1);
+  });
+});
+
+describe("reordering tag rules by dragging and from the keyboard", () => {
+  beforeEach(installFakeDocument);
+  afterEach(removeFakeDocument);
+
+  const ROW_HEIGHT = 20;
+
+  const tagsOf = (root: FakeElement) =>
+    byId(root, "options-tag-rules").children.map(
+      (row) => row.children[1].children[0].textContent,
+    );
+
+  const laidOut = (root: FakeElement): void => {
+    for (const [index, row] of byId(
+      root,
+      "options-tag-rules",
+    ).children.entries())
+      Object.assign(row, {
+        getBoundingClientRect: () => ({
+          top: index * ROW_HEIGHT,
+          height: ROW_HEIGHT,
+        }),
+      });
+  };
+
+  const gripOf = (root: FakeElement, tag: string): FakeElement =>
+    Object.assign(byLabel(root, copy.tagRuleReorderFor(tag)), {
+      setPointerCapture: () => undefined,
+    });
+
+  const pointer = (clientY: number) => ({
+    pointerId: 1,
+    isPrimary: true,
+    button: 0,
+    clientY,
+    preventDefault: () => undefined,
+  });
+
+  const key = (name: string, altKey = true) => ({
+    key: name,
+    altKey,
+    ctrlKey: false,
+    metaKey: false,
+    shiftKey: false,
+    preventDefault: () => undefined,
+  });
+
+  const statusOf = (root: FakeElement): FakeElement => {
+    const found = walk(root).find(
+      (node) => node.getAttribute("aria-live") === "polite",
+    );
+    if (!found) throw new Error("no live region");
+    return found;
+  };
+
+  const threeRulesAndATag = async () => {
+    const made = make(
+      [
+        { tag: "admin", listed: "always" },
+        { tag: "readonly", listed: "always" },
+        { tag: "customer-config", listed: "always" },
+      ],
+      tagCountsOf([{ tags: ["ops"] }]),
+    );
+    await made.section.refresh();
+    laidOut(made.root);
+    return made;
+  };
+
+  it("drops between rule rows by the row middles, and past the last rule row only at the end of the rules", () => {
+    const middles = [10, 30, 50];
+
+    expect(ruleDropTarget(0, middles, 35)).toEqual({ slot: 2, index: 1 });
+    expect(ruleDropTarget(2, middles, 20)).toEqual({ slot: 1, index: 1 });
+    expect(ruleDropTarget(2, middles, -100)).toEqual({ slot: 0, index: 0 });
+    expect(ruleDropTarget(0, middles, 10_000)).toEqual({ slot: 3, index: 2 });
+  });
+
+  it("moves a rule dragged below the tags without a rule to the end of the rules, and says where", async () => {
+    const { root, saved } = await threeRulesAndATag();
+    const grip = gripOf(root, "admin");
+
+    grip.dispatch("pointerdown", pointer(10));
+    grip.dispatch("pointermove", pointer(500));
+    grip.dispatch("pointerup", pointer(500));
+
+    expect(saved).toEqual([
+      [
+        { tag: "readonly", listed: "always" },
+        { tag: "customer-config", listed: "always" },
+        { tag: "admin", listed: "always" },
+      ],
+    ]);
+    expect(tagsOf(root)).toEqual([
+      "readonly",
+      "customer-config",
+      "admin",
+      "ops",
+    ]);
+    expect(statusOf(root).textContent).toBe(copy.tagRuleMovedTo("admin", 3));
+  });
+
+  it("leaves the order alone and saves nothing when Escape is pressed during a drag", async () => {
+    const { root, saved } = await threeRulesAndATag();
+    const grip = gripOf(root, "admin");
+
+    grip.dispatch("pointerdown", pointer(10));
+    grip.dispatch("pointermove", pointer(45));
+    expect(
+      walk(root).some((node) => node.classList.contains("tag-rule-lifted")),
+    ).toBe(true);
+    grip.dispatch("keydown", key("Escape", false));
+    grip.dispatch("pointermove", pointer(55));
+    grip.dispatch("pointerup", pointer(55));
+
+    expect(saved).toEqual([]);
+    expect(tagsOf(root)).toEqual([
+      "admin",
+      "readonly",
+      "customer-config",
+      "ops",
+    ]);
+    expect(
+      walk(root).some(
+        (node) =>
+          node.classList.contains("tag-rule-lifted") ||
+          node.classList.contains("tag-rule-drop-before") ||
+          node.classList.contains("tag-rule-drop-after"),
+      ),
+    ).toBe(false);
+    expect(statusOf(root).textContent).toBe("");
+  });
+
+  it("moves a rule one step with Alt+Arrow on its handle, keeps focus on that handle, and does nothing at either end", async () => {
+    const { root, saved } = await threeRulesAndATag();
+
+    gripOf(root, "admin").dispatch("keydown", key("ArrowUp"));
+    gripOf(root, "customer-config").dispatch("keydown", key("ArrowDown"));
+    gripOf(root, "admin").dispatch("keydown", key("ArrowDown", false));
+    expect(saved).toEqual([]);
+    expect(statusOf(root).textContent).toBe("");
+
+    gripOf(root, "admin").dispatch("keydown", key("ArrowDown"));
+
+    expect(saved.at(-1)?.map((rule) => rule.tag)).toEqual([
+      "readonly",
+      "admin",
+      "customer-config",
+    ]);
+    expect(document.activeElement).toBe(
+      byLabel(root, copy.tagRuleReorderFor("admin")),
+    );
+    expect(statusOf(root).textContent).toBe(copy.tagRuleMovedTo("admin", 2));
   });
 });

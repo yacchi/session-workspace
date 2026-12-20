@@ -309,12 +309,13 @@ export const providersCopyEn = {
   tagRuleControlFor: (control: string, tag: string) => `${control} for ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Enter a whole number from -${limit} to ${limit}.`,
-  tagRuleMoveUp: "Up",
   tagRuleMoveUpFor: (tag: string) => `Move the ${tag} rule up`,
-  tagRuleMoveDown: "Down",
   tagRuleMoveDownFor: (tag: string) => `Move the ${tag} rule down`,
   tagRuleDelete: "Delete",
   tagRuleDeleteFor: (tag: string) => `Delete the ${tag} rule`,
+  tagRuleReorderFor: (tag: string) => `Reorder the ${tag} rule`,
+  tagRuleMovedTo: (tag: string, position: number) =>
+    `Moved ${tag} to position ${position}.`,
   tagAddLabel: "Tag name",
   tagAddHelp:
     "Lowercase letters, digits, '.', '_' and '-', up to 32 characters.",

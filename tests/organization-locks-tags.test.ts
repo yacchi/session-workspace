@@ -84,7 +84,7 @@ const make = (
 };
 
 const nameCellOf = (root: FakeElement, index: number): FakeElement =>
-  byId(root, "options-tag-rules").children[index].children[0];
+  byId(root, "options-tag-rules").children[index].children[1];
 
 const badgesOf = (row: FakeElement): FakeElement[] =>
   row.children.filter((child) =>
@@ -134,6 +134,7 @@ describe("organization marks on tag rules", () => {
     expect(byLabel(root, copy.tagRuleDeleteFor("dev")).disabled).toBe(true);
     expect(byLabel(root, copy.tagRuleMoveUpFor("dev")).disabled).toBe(false);
     expect(byLabel(root, copy.tagRuleMoveDownFor("dev")).disabled).toBe(false);
+    expect(byLabel(root, copy.tagRuleReorderFor("dev")).disabled).toBe(false);
   });
 
   it("keeps a recommended rule editable while labelling it", () => {

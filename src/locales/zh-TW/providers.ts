@@ -298,12 +298,13 @@ export const providersCopyZhTW: ProvidersCopy = {
   tagRuleControlFor: (control: string, tag: string) => `${tag} 的${control}`,
   tagRulePriorityInvalid: (limit: number) =>
     `請輸入 -${limit} 到 ${limit} 之間的整數。`,
-  tagRuleMoveUp: "上移",
   tagRuleMoveUpFor: (tag: string) => `將 ${tag} 規則上移`,
-  tagRuleMoveDown: "下移",
   tagRuleMoveDownFor: (tag: string) => `將 ${tag} 規則下移`,
   tagRuleDelete: "刪除",
   tagRuleDeleteFor: (tag: string) => `刪除 ${tag} 規則`,
+  tagRuleReorderFor: (tag: string) => `調整 ${tag} 規則的順序`,
+  tagRuleMovedTo: (tag: string, position: number) =>
+    `已將 ${tag} 規則移到第 ${position} 位。`,
   tagAddLabel: "標籤名稱",
   tagAddHelp: "可使用小寫字母、數字以及 . _ -（最多 32 個字元）。",
   tagAddButton: "新增規則",

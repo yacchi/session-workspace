@@ -315,12 +315,13 @@ export const providersCopyEs: ProvidersCopy = {
   tagRuleControlFor: (control: string, tag: string) => `${control} de ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Introduce un número entero de -${limit} a ${limit}.`,
-  tagRuleMoveUp: "Subir",
   tagRuleMoveUpFor: (tag: string) => `Subir la regla ${tag}`,
-  tagRuleMoveDown: "Bajar",
   tagRuleMoveDownFor: (tag: string) => `Bajar la regla ${tag}`,
   tagRuleDelete: "Eliminar",
   tagRuleDeleteFor: (tag: string) => `Eliminar la regla ${tag}`,
+  tagRuleReorderFor: (tag: string) => `Reordenar la regla ${tag}`,
+  tagRuleMovedTo: (tag: string, position: number) =>
+    `Regla ${tag} movida a la posición ${position}.`,
   tagAddLabel: "Nombre de la etiqueta",
   tagAddHelp: "Minúsculas, dígitos, '.', '_' y '-', hasta 32 caracteres.",
   tagAddButton: "Añadir regla",

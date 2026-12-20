@@ -311,12 +311,13 @@ export const providersCopyJa: ProvidersCopy = {
   tagRuleControlFor: (control: string, tag: string) => `${tag} の${control}`,
   tagRulePriorityInvalid: (limit: number) =>
     `-${limit} から ${limit} までの整数を入力してください。`,
-  tagRuleMoveUp: "上へ",
   tagRuleMoveUpFor: (tag: string) => `${tag} の規則を上へ移動`,
-  tagRuleMoveDown: "下へ",
   tagRuleMoveDownFor: (tag: string) => `${tag} の規則を下へ移動`,
   tagRuleDelete: "削除",
   tagRuleDeleteFor: (tag: string) => `${tag} の規則を削除`,
+  tagRuleReorderFor: (tag: string) => `${tag} の規則を並べ替え`,
+  tagRuleMovedTo: (tag: string, position: number) =>
+    `${tag} を ${position} 番目に移しました`,
   tagAddLabel: "タグ名",
   tagAddHelp: "小文字の英数字と . _ - が使えます（32 文字まで）。",
   tagAddButton: "規則を追加",

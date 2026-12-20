@@ -320,12 +320,13 @@ export const providersCopyFr: ProvidersCopy = {
   tagRuleControlFor: (control: string, tag: string) => `${control} de ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Saisissez un nombre entier de -${limit} à ${limit}.`,
-  tagRuleMoveUp: "Monter",
   tagRuleMoveUpFor: (tag: string) => `Monter la règle ${tag}`,
-  tagRuleMoveDown: "Descendre",
   tagRuleMoveDownFor: (tag: string) => `Descendre la règle ${tag}`,
   tagRuleDelete: "Supprimer",
   tagRuleDeleteFor: (tag: string) => `Supprimer la règle ${tag}`,
+  tagRuleReorderFor: (tag: string) => `Réordonner la règle ${tag}`,
+  tagRuleMovedTo: (tag: string, position: number) =>
+    `Règle ${tag} déplacée en position ${position}.`,
   tagAddLabel: "Nom de l'étiquette",
   tagAddHelp:
     "Minuscules, chiffres, « . », « _ » et « - », 32 caractères au plus.",

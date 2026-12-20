@@ -62,6 +62,31 @@ interface RuleEdit {
 
 const NEW_RULE_COLOR = "#808080";
 
+const DRAG_THRESHOLD = 4;
+
+export interface RuleDropTarget {
+  slot: number;
+  index: number;
+}
+
+export const ruleDropTarget = (
+  from: number,
+  rowMiddles: readonly number[],
+  pointerY: number,
+): RuleDropTarget => {
+  const slot = rowMiddles.filter((middle) => middle < pointerY).length;
+  return { slot, index: slot > from ? slot - 1 : slot };
+};
+
+interface RuleDrag {
+  tag: string;
+  from: number;
+  pointerId: number;
+  startY: number;
+  active: boolean;
+  target: RuleDropTarget;
+}
+
 const ruleOf = (
   tag: string,
   listed: TagListing,
@@ -184,11 +209,14 @@ export const createTagsSettingsSection = (options: {
   countHeadRow.append(countCaption, countHelp.element);
   countHead.append(countHeadRow);
   const actionsHead = headCell();
+  const gripHead = document.createElement("td");
+  gripHead.className = "tag-rule-grip-cell";
   const headRow = document.createElement("tr");
   tagHead.className = "tag-rule-name";
   countHead.className = "tag-rule-count";
   actionsHead.className = "tag-rule-actions";
   headRow.append(
+    gripHead,
     tagHead,
     countHead,
     listedHead,
@@ -234,14 +262,30 @@ export const createTagsSettingsSection = (options: {
   addRow.append(addLabel, addHelp.element, addInput, addButton);
   addField.append(addRow, addError);
 
-  rulesBlock.append(rulesTitleRow, rulesScroll, rulesEmpty, addField);
+  const moveStatus = document.createElement("p");
+  moveStatus.className = "visually-hidden";
+  moveStatus.setAttribute("aria-live", "polite");
+
+  rulesBlock.append(
+    rulesTitleRow,
+    rulesScroll,
+    rulesEmpty,
+    addField,
+    moveStatus,
+  );
 
   section.append(rulesBlock);
 
-  const moveButtons = new Map<
+  const moveControls = new Map<
     string,
-    { up: HTMLButtonElement; down: HTMLButtonElement }
+    {
+      grip: HTMLButtonElement;
+      up: HTMLButtonElement;
+      down: HTMLButtonElement;
+    }
   >();
+  let ruleRows: HTMLTableRowElement[] = [];
+  let drag: RuleDrag | null = null;
   const listedSelects = new Map<string, HTMLSelectElement>();
 
   const showAddError = (message: string | null): void => {
@@ -317,19 +361,117 @@ export const createTagsSettingsSection = (options: {
     if (commit(rules.filter((rule) => rule.tag !== tag))) render();
   };
 
-  const moveRule = (tag: string, step: number): void => {
+  const moveRule = (
+    tag: string,
+    target: number,
+    focus: "up" | "down" | "grip",
+  ): void => {
     const index = rules.findIndex((rule) => rule.tag === tag);
-    const target = index + step;
     if (index < 0 || target < 0 || target >= rules.length) return;
+    if (target === index) return;
     const next = [...rules];
-    [next[index], next[target]] = [next[target], next[index]];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
     if (!commit(next)) return;
     render();
-    const buttons = moveButtons.get(tag);
-    if (!buttons) return;
-    const preferred = step < 0 ? buttons.up : buttons.down;
-    const other = step < 0 ? buttons.down : buttons.up;
+    moveStatus.textContent = copy().tagRuleMovedTo(tag, target + 1);
+    const controls = moveControls.get(tag);
+    if (!controls) return;
+    if (focus === "grip") {
+      controls.grip.focus();
+      return;
+    }
+    const preferred = focus === "up" ? controls.up : controls.down;
+    const other = focus === "up" ? controls.down : controls.up;
     (preferred.disabled ? other : preferred).focus();
+  };
+
+  const showDrop = (target: RuleDropTarget | null): void => {
+    const last = ruleRows.length - 1;
+    for (const [index, row] of ruleRows.entries()) {
+      row.classList.toggle("tag-rule-drop-before", target?.slot === index);
+      row.classList.toggle(
+        "tag-rule-drop-after",
+        index === last && target?.slot === ruleRows.length,
+      );
+    }
+  };
+
+  const endDrag = (): void => {
+    if (!drag) return;
+    ruleRows[drag.from]?.classList.remove("tag-rule-lifted");
+    rulesTable.classList.remove("tag-rules-dragging");
+    showDrop(null);
+    drag = null;
+  };
+
+  const dropTargetAt = (from: number, pointerY: number): RuleDropTarget =>
+    ruleDropTarget(
+      from,
+      ruleRows.map((row) => {
+        const box = row.getBoundingClientRect();
+        return box.top + box.height / 2;
+      }),
+      pointerY,
+    );
+
+  const startDrag = (
+    tag: string,
+    grip: HTMLButtonElement,
+    event: PointerEvent,
+  ): void => {
+    if (!event.isPrimary || event.button !== 0 || grip.disabled) return;
+    const from = rules.findIndex((rule) => rule.tag === tag);
+    if (from < 0) return;
+    event.preventDefault();
+    endDrag();
+    grip.setPointerCapture(event.pointerId);
+    grip.focus();
+    drag = {
+      tag,
+      from,
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      active: false,
+      target: { slot: from, index: from },
+    };
+  };
+
+  const followDrag = (event: PointerEvent): void => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag.active) {
+      if (Math.abs(event.clientY - drag.startY) < DRAG_THRESHOLD) return;
+      drag.active = true;
+      ruleRows[drag.from]?.classList.add("tag-rule-lifted");
+      rulesTable.classList.add("tag-rules-dragging");
+    }
+    drag.target = dropTargetAt(drag.from, event.clientY);
+    showDrop(drag.target.index === drag.from ? null : drag.target);
+  };
+
+  const finishDrag = (event: PointerEvent): void => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const { tag, from, active } = drag;
+    const target = active ? dropTargetAt(from, event.clientY) : null;
+    endDrag();
+    if (target) moveRule(tag, target.index, "grip");
+  };
+
+  const gripKey = (tag: string, event: KeyboardEvent): void => {
+    if (drag) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      endDrag();
+      return;
+    }
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
+    const step =
+      event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const index = rules.findIndex((rule) => rule.tag === tag);
+    moveRule(tag, index + step, "grip");
   };
 
   const ruleRow = (rule: TagRule, index: number): HTMLTableRowElement => {
@@ -340,6 +482,27 @@ export const createTagsSettingsSection = (options: {
 
     const row = document.createElement("tr");
     const nameCell = nameCellOf(tag);
+
+    const grip = document.createElement("button");
+    grip.type = "button";
+    grip.className = "tag-rule-grip";
+    grip.textContent = "\u22ee\u22ee";
+    grip.setAttribute("aria-label", text.tagRuleReorderFor(tag));
+    grip.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown");
+    grip.disabled = rules.length < 2;
+    grip.addEventListener("pointerdown", (event: PointerEvent) => {
+      startDrag(tag, grip, event);
+    });
+    grip.addEventListener("pointermove", followDrag);
+    grip.addEventListener("pointerup", finishDrag);
+    grip.addEventListener("pointercancel", endDrag);
+    grip.addEventListener("lostpointercapture", endDrag);
+    grip.addEventListener("keydown", (event: KeyboardEvent) => {
+      gripKey(tag, event);
+    });
+    const gripCell = document.createElement("td");
+    gripCell.className = "tag-rule-grip-cell";
+    gripCell.append(grip);
 
     const listedSelect = document.createElement("select");
     listedSelect.id = `options-tag-rule-${tag}-listed`;
@@ -469,19 +632,21 @@ export const createTagsSettingsSection = (options: {
 
     const up = document.createElement("button");
     up.type = "button";
-    up.textContent = text.tagRuleMoveUp;
+    up.className = "tag-rule-move";
+    up.textContent = "\u2191";
     up.setAttribute("aria-label", text.tagRuleMoveUpFor(tag));
     up.disabled = index === 0;
     up.addEventListener("click", () => {
-      moveRule(tag, -1);
+      moveRule(tag, index - 1, "up");
     });
     const down = document.createElement("button");
     down.type = "button";
-    down.textContent = text.tagRuleMoveDown;
+    down.className = "tag-rule-move";
+    down.textContent = "\u2193";
     down.setAttribute("aria-label", text.tagRuleMoveDownFor(tag));
     down.disabled = index === rules.length - 1;
     down.addEventListener("click", () => {
-      moveRule(tag, 1);
+      moveRule(tag, index + 1, "down");
     });
     const remove = document.createElement("button");
     remove.type = "button";
@@ -490,10 +655,13 @@ export const createTagsSettingsSection = (options: {
     remove.addEventListener("click", () => {
       deleteRule(tag);
     });
-    moveButtons.set(tag, { up, down });
+    moveControls.set(tag, { grip, up, down });
+    const movePair = document.createElement("div");
+    movePair.className = "tag-rule-move-pair";
+    movePair.append(up, down);
     const actions = document.createElement("div");
     actions.className = "options-row";
-    actions.append(up, down, remove);
+    actions.append(movePair, remove);
     const actionsCell = document.createElement("td");
     actionsCell.className = "tag-rule-actions";
     actionsCell.append(actions);
@@ -512,6 +680,7 @@ export const createTagsSettingsSection = (options: {
     }
 
     row.append(
+      gripCell,
       nameCell,
       countCellOf(tag),
       listedCell,
@@ -537,8 +706,11 @@ export const createTagsSettingsSection = (options: {
     const actionsCell = document.createElement("td");
     actionsCell.className = "tag-rule-actions";
     actionsCell.append(actions);
+    const gripCell = document.createElement("td");
+    gripCell.className = "tag-rule-grip-cell";
     const row = document.createElement("tr");
     row.append(
+      gripCell,
       nameCellOf(tag),
       countCellOf(tag),
       document.createElement("td"),
@@ -550,11 +722,13 @@ export const createTagsSettingsSection = (options: {
   };
 
   const render = (): void => {
-    moveButtons.clear();
+    endDrag();
+    moveControls.clear();
     listedSelects.clear();
     const unruled = tags.filter((entry) => !currentRule(entry.tag));
+    ruleRows = rules.map((rule, index) => ruleRow(rule, index));
     rulesList.replaceChildren(
-      ...rules.map((rule, index) => ruleRow(rule, index)),
+      ...ruleRows,
       ...unruled.map((entry) => unruledRow(entry.tag)),
     );
     const empty = rules.length === 0 && unruled.length === 0;
