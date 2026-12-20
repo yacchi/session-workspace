@@ -281,6 +281,8 @@ export const providersCopyZhTW: ProvidersCopy = {
     "符合的規則中最上面的一條決定設定檔的顏色與排序權重。帶有「僅在搜尋時列出」標籤的設定檔，只有在搜尋或選擇該標籤時才會列出。",
   tagRulesTitle: "規則",
   tagRulesEmpty: "還沒有規則。",
+  tagRuleTag: "標籤",
+  tagRuleActions: "操作",
   tagRuleListed: "列出方式",
   tagListingNames: {
     always: "一律列出",
@@ -290,8 +292,10 @@ export const providersCopyZhTW: ProvidersCopy = {
   tagRuleNoColor: "無顏色",
   tagRuleColorCode: "色碼",
   tagRuleColorInvalid: "請輸入色碼，例如 #1a73e8。",
-  tagRulePriority: "排序權重（sws_priority）",
-  tagRulePriorityHelp: "留空表示無權重。",
+  tagRulePriority: "排序權重",
+  tagRulePriorityHelp: "以 sws_priority 寫入組態檔案。留空表示無權重。",
+  tagRulePriorityNone: "無",
+  tagRuleControlFor: (control: string, tag: string) => `${tag} 的${control}`,
   tagRulePriorityInvalid: (limit: number) =>
     `請輸入 -${limit} 到 ${limit} 之間的整數。`,
   tagRuleMoveUp: "上移",

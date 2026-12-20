@@ -294,6 +294,8 @@ export const providersCopyKo: ProvidersCopy = {
     "일치하는 규칙 중 가장 위의 규칙이 프로필의 색과 정렬 가중치를 정합니다. '검색할 때만 표시' 태그가 붙은 프로필은 검색하거나 태그를 고를 때만 표시됩니다.",
   tagRulesTitle: "규칙",
   tagRulesEmpty: "아직 규칙이 없습니다.",
+  tagRuleTag: "태그",
+  tagRuleActions: "작업",
   tagRuleListed: "목록 표시",
   tagListingNames: {
     always: "항상 표시",
@@ -303,8 +305,11 @@ export const providersCopyKo: ProvidersCopy = {
   tagRuleNoColor: "색상 없음",
   tagRuleColorCode: "색상 코드",
   tagRuleColorInvalid: "#1a73e8 같은 색상 코드를 입력하세요.",
-  tagRulePriority: "정렬 가중치(sws_priority)",
-  tagRulePriorityHelp: "가중치가 없으면 비워 두세요.",
+  tagRulePriority: "정렬 가중치",
+  tagRulePriorityHelp:
+    "구성 파일에 sws_priority로 기록됩니다. 가중치가 없으면 비워 두세요.",
+  tagRulePriorityNone: "없음",
+  tagRuleControlFor: (control: string, tag: string) => `${tag}의 ${control}`,
   tagRulePriorityInvalid: (limit: number) =>
     `-${limit}부터 ${limit}까지의 정수를 입력하세요.`,
   tagRuleMoveUp: "위로",

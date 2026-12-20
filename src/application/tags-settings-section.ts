@@ -161,9 +161,34 @@ export const createTagsSettingsSection = (options: {
   const rulesTitleRow = document.createElement("div");
   rulesTitleRow.className = "options-row";
   rulesTitleRow.append(rulesTitle, rulesHelp.element);
-  const rulesList = document.createElement("ul");
+  const headCell = (): HTMLTableCellElement => {
+    const cell = document.createElement("th");
+    cell.setAttribute("scope", "col");
+    return cell;
+  };
+  const tagHead = headCell();
+  const listedHead = headCell();
+  const colorHead = headCell();
+  const priorityHead = headCell();
+  const priorityCaption = document.createElement("span");
+  const priorityHelp = createOptionsHelp("options-help-tag-rule-priority", []);
+  const priorityHeadRow = document.createElement("div");
+  priorityHeadRow.className = "options-row";
+  priorityHeadRow.append(priorityCaption, priorityHelp.element);
+  priorityHead.append(priorityHeadRow);
+  const actionsHead = headCell();
+  const headRow = document.createElement("tr");
+  headRow.append(tagHead, listedHead, colorHead, priorityHead, actionsHead);
+  const rulesHead = document.createElement("thead");
+  rulesHead.append(headRow);
+  const rulesList = document.createElement("tbody");
   rulesList.id = "options-tag-rules";
-  rulesList.className = "tag-rules";
+  const rulesTable = document.createElement("table");
+  rulesTable.className = "data-table tag-rules-table";
+  rulesTable.append(rulesHead, rulesList);
+  const rulesScroll = document.createElement("div");
+  rulesScroll.className = "tag-rules-scroll";
+  rulesScroll.append(rulesTable);
   const rulesEmpty = document.createElement("p");
   rulesEmpty.className = "field-help";
 
@@ -171,17 +196,11 @@ export const createTagsSettingsSection = (options: {
   addField.className = "options-field tag-add";
   const addLabel = document.createElement("label");
   addLabel.htmlFor = "options-tag-add";
-  const addCaption = document.createElement("span");
-  addCaption.id = "options-tag-add-caption";
   const addInput = document.createElement("input");
   addInput.id = "options-tag-add";
   addInput.type = "text";
   addInput.spellcheck = false;
-  addInput.setAttribute("aria-labelledby", addCaption.id);
   const addHelp = createOptionsHelp("options-help-tag-add", []);
-  const addHead = document.createElement("span");
-  addHead.className = "options-row";
-  addHead.append(addCaption, addHelp.element);
   const addError = document.createElement("p");
   addError.id = "options-tag-add-error";
   addError.className = "field-error";
@@ -193,13 +212,12 @@ export const createTagsSettingsSection = (options: {
   const addButton = document.createElement("button");
   addButton.id = "options-tag-add-button";
   addButton.type = "button";
-  const addActions = document.createElement("div");
-  addActions.className = "options-actions";
-  addActions.append(addButton);
-  addLabel.append(addHead, addInput);
-  addField.append(addLabel, addError, addActions);
+  const addRow = document.createElement("div");
+  addRow.className = "options-row";
+  addRow.append(addLabel, addHelp.element, addInput, addButton);
+  addField.append(addRow, addError);
 
-  rulesBlock.append(rulesTitleRow, rulesList, rulesEmpty, addField);
+  rulesBlock.append(rulesTitleRow, rulesScroll, rulesEmpty, addField);
 
   const configBlock = document.createElement("div");
   const configTitle = document.createElement("h3");
@@ -287,51 +305,24 @@ export const createTagsSettingsSection = (options: {
     (preferred.disabled ? other : preferred).focus();
   };
 
-  const ruleRow = (rule: TagRule, index: number): HTMLLIElement => {
+  const ruleRow = (rule: TagRule, index: number): HTMLTableRowElement => {
     const text = copy();
     const tag = rule.tag;
+    const named = (control: string): string =>
+      text.tagRuleControlFor(control, tag);
 
-    const row = document.createElement("li");
-    row.className = "tag-rule";
+    const row = document.createElement("tr");
 
-    const head = document.createElement("div");
-    head.className = "tag-rule-head";
-    const name = document.createElement("strong");
+    const nameCell = document.createElement("th");
+    nameCell.setAttribute("scope", "row");
+    nameCell.className = "tag-rule-name";
+    const name = document.createElement("span");
     name.textContent = tag;
-    const up = document.createElement("button");
-    up.type = "button";
-    up.textContent = text.tagRuleMoveUp;
-    up.setAttribute("aria-label", text.tagRuleMoveUpFor(tag));
-    up.disabled = index === 0;
-    up.addEventListener("click", () => {
-      moveRule(tag, -1);
-    });
-    const down = document.createElement("button");
-    down.type = "button";
-    down.textContent = text.tagRuleMoveDown;
-    down.setAttribute("aria-label", text.tagRuleMoveDownFor(tag));
-    down.disabled = index === rules.length - 1;
-    down.addEventListener("click", () => {
-      moveRule(tag, 1);
-    });
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.textContent = text.tagRuleDelete;
-    remove.setAttribute("aria-label", text.tagRuleDeleteFor(tag));
-    remove.addEventListener("click", () => {
-      deleteRule(tag);
-    });
-    head.append(name, up, down, remove);
-    moveButtons.set(tag, { up, down });
+    nameCell.append(name);
 
-    const listedField = document.createElement("div");
-    listedField.className = "options-field";
-    const listedLabel = document.createElement("label");
-    listedLabel.htmlFor = `options-tag-rule-${tag}-listed`;
-    const listedCaption = document.createElement("span");
-    listedCaption.textContent = text.tagRuleListed;
     const listedSelect = document.createElement("select");
-    listedSelect.id = listedLabel.htmlFor;
+    listedSelect.id = `options-tag-rule-${tag}-listed`;
+    listedSelect.setAttribute("aria-label", named(text.tagRuleListed));
     for (const listing of TAG_LISTINGS) {
       const item = document.createElement("option");
       item.value = listing;
@@ -346,18 +337,13 @@ export const createTagsSettingsSection = (options: {
       if (!listing) return;
       editRule(tag, { listed: listing });
     });
-    listedLabel.append(listedCaption, listedSelect);
-    listedField.append(listedLabel);
+    const listedCell = document.createElement("td");
+    listedCell.append(listedSelect);
 
-    const colorField = document.createElement("div");
-    colorField.className = "options-field";
-    const colorLabel = document.createElement("label");
-    colorLabel.htmlFor = `options-tag-rule-${tag}-color`;
-    const colorCaption = document.createElement("span");
-    colorCaption.textContent = text.tagRuleColor;
     const colorInput = document.createElement("input");
-    colorInput.id = colorLabel.htmlFor;
+    colorInput.id = `options-tag-rule-${tag}-color`;
     colorInput.type = "color";
+    colorInput.setAttribute("aria-label", named(text.tagRuleColor));
     colorInput.value = rule.color ?? NEW_RULE_COLOR;
     colorInput.disabled = rule.color === undefined;
     const colorCode = document.createElement("input");
@@ -367,7 +353,7 @@ export const createTagsSettingsSection = (options: {
     colorCode.spellcheck = false;
     colorCode.autocomplete = "off";
     colorCode.placeholder = "#rrggbb";
-    colorCode.setAttribute("aria-label", text.tagRuleColorCode);
+    colorCode.setAttribute("aria-label", named(text.tagRuleColorCode));
     colorCode.value = colorInput.value;
     colorCode.disabled = colorInput.disabled;
     const colorError = document.createElement("p");
@@ -379,12 +365,6 @@ export const createTagsSettingsSection = (options: {
       colorError.textContent = "";
       colorCode.removeAttribute("aria-invalid");
     };
-    const colorPair = document.createElement("div");
-    colorPair.className = "tag-rule-color";
-    colorPair.append(colorInput, colorCode);
-    colorLabel.append(colorCaption, colorPair);
-    const noColorField = document.createElement("div");
-    noColorField.className = "options-check";
     const noColorLabel = document.createElement("label");
     noColorLabel.htmlFor = `options-tag-rule-${tag}-no-color`;
     const noColorCaption = document.createElement("span");
@@ -392,9 +372,9 @@ export const createTagsSettingsSection = (options: {
     const noColorInput = document.createElement("input");
     noColorInput.id = noColorLabel.htmlFor;
     noColorInput.type = "checkbox";
+    noColorInput.setAttribute("aria-label", named(text.tagRuleNoColor));
     noColorInput.checked = rule.color === undefined;
     noColorLabel.append(noColorInput, noColorCaption);
-    noColorField.append(noColorLabel);
     colorInput.addEventListener("change", () => {
       const value = colorInput.value.toLowerCase();
       if (!isProfileColor(value)) {
@@ -427,31 +407,28 @@ export const createTagsSettingsSection = (options: {
         color: noColorInput.checked ? null : colorInput.value.toLowerCase(),
       });
     });
-    colorField.append(colorLabel, colorError, noColorField);
+    const colorRow = document.createElement("div");
+    colorRow.className = "options-row tag-rule-color";
+    colorRow.append(colorInput, colorCode, noColorLabel);
+    const colorCell = document.createElement("td");
+    colorCell.append(colorRow, colorError);
 
-    const priorityField = document.createElement("div");
-    priorityField.className = "options-field";
-    const priorityLabel = document.createElement("label");
-    priorityLabel.htmlFor = `options-tag-rule-${tag}-priority`;
-    const priorityCaption = document.createElement("span");
-    priorityCaption.textContent = text.tagRulePriority;
     const priorityInput = document.createElement("input");
-    priorityInput.id = priorityLabel.htmlFor;
+    priorityInput.id = `options-tag-rule-${tag}-priority`;
     priorityInput.type = "text";
     priorityInput.inputMode = "numeric";
+    priorityInput.className = "tag-rule-priority";
+    priorityInput.placeholder = text.tagRulePriorityNone;
+    priorityInput.setAttribute("aria-label", named(text.tagRulePriority));
     priorityInput.value =
       rule.priority === undefined ? "" : String(rule.priority);
-    const priorityHelp = document.createElement("p");
-    priorityHelp.id = `${priorityInput.id}-help`;
-    priorityHelp.className = "field-help";
-    priorityHelp.textContent = text.tagRulePriorityHelp;
     const priorityError = document.createElement("p");
     priorityError.id = `${priorityInput.id}-error`;
     priorityError.className = "field-error";
     priorityError.setAttribute("role", "alert");
     priorityInput.setAttribute(
       "aria-describedby",
-      `${priorityHelp.id} ${priorityError.id}`,
+      `options-help-tag-rule-priority-text ${priorityError.id}`,
     );
     priorityInput.addEventListener("change", () => {
       const parsed = parsePriority(priorityInput.value);
@@ -465,12 +442,42 @@ export const createTagsSettingsSection = (options: {
       priorityInput.removeAttribute("aria-invalid");
       editRule(tag, { priority: parsed });
     });
-    priorityLabel.append(priorityCaption, priorityInput);
-    priorityField.append(priorityLabel, priorityHelp, priorityError);
+    const priorityCell = document.createElement("td");
+    priorityCell.append(priorityInput, priorityError);
+
+    const up = document.createElement("button");
+    up.type = "button";
+    up.textContent = text.tagRuleMoveUp;
+    up.setAttribute("aria-label", text.tagRuleMoveUpFor(tag));
+    up.disabled = index === 0;
+    up.addEventListener("click", () => {
+      moveRule(tag, -1);
+    });
+    const down = document.createElement("button");
+    down.type = "button";
+    down.textContent = text.tagRuleMoveDown;
+    down.setAttribute("aria-label", text.tagRuleMoveDownFor(tag));
+    down.disabled = index === rules.length - 1;
+    down.addEventListener("click", () => {
+      moveRule(tag, 1);
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = text.tagRuleDelete;
+    remove.setAttribute("aria-label", text.tagRuleDeleteFor(tag));
+    remove.addEventListener("click", () => {
+      deleteRule(tag);
+    });
+    moveButtons.set(tag, { up, down });
+    const actions = document.createElement("div");
+    actions.className = "options-row";
+    actions.append(up, down, remove);
+    const actionsCell = document.createElement("td");
+    actionsCell.append(actions);
 
     const strength = marks.tagRules.get(tag);
     if (strength !== undefined) {
-      markFromOrganization(row, organizationCopy(locale).fromOrganization);
+      markFromOrganization(nameCell, organizationCopy(locale).fromOrganization);
       if (strength === "fixed") {
         listedSelect.disabled = true;
         colorInput.disabled = true;
@@ -481,7 +488,7 @@ export const createTagsSettingsSection = (options: {
       }
     }
 
-    row.append(head, listedField, colorField, priorityField);
+    row.append(nameCell, listedCell, colorCell, priorityCell, actionsCell);
     return row;
   };
 
@@ -524,6 +531,7 @@ export const createTagsSettingsSection = (options: {
       ...rules.map((rule, index) => ruleRow(rule, index)),
     );
     rulesEmpty.hidden = rules.length > 0;
+    rulesScroll.hidden = rules.length === 0;
     renderConfigured();
   };
 
@@ -547,8 +555,17 @@ export const createTagsSettingsSection = (options: {
       text.helpButtonLabel(text.tagRulesTitle),
       text.tagsDetail,
     );
+    tagHead.textContent = text.tagRuleTag;
+    listedHead.textContent = text.tagRuleListed;
+    colorHead.textContent = text.tagRuleColor;
+    priorityCaption.textContent = text.tagRulePriority;
+    priorityHelp.setText(
+      text.helpButtonLabel(text.tagRulePriority),
+      text.tagRulePriorityHelp,
+    );
+    actionsHead.textContent = text.tagRuleActions;
     rulesEmpty.textContent = text.tagRulesEmpty;
-    addCaption.textContent = text.tagAddLabel;
+    addLabel.textContent = text.tagAddLabel;
     addHelp.setText(text.helpButtonLabel(text.tagAddLabel), text.tagAddHelp);
     addButton.textContent = text.tagAddButton;
     configTitle.textContent = text.tagsInConfigTitle;

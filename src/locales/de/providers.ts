@@ -304,6 +304,8 @@ export const providersCopyDe: ProvidersCopy = {
     "Die oberste passende Regel bestimmt Farbe und Sortiergewicht eines Profils. Profile mit einem Tag auf „Nur bei Suche auflisten“ erscheinen erst, wenn Sie suchen oder das Tag wählen.",
   tagRulesTitle: "Regeln",
   tagRulesEmpty: "Noch keine Regeln.",
+  tagRuleTag: "Tag",
+  tagRuleActions: "Aktionen",
   tagRuleListed: "Anzeige in der Liste",
   tagListingNames: {
     always: "Immer auflisten",
@@ -313,8 +315,11 @@ export const providersCopyDe: ProvidersCopy = {
   tagRuleNoColor: "Keine Farbe",
   tagRuleColorCode: "Farbcode",
   tagRuleColorInvalid: "Geben Sie einen Farbcode wie #1a73e8 ein.",
-  tagRulePriority: "Sortiergewicht (sws_priority)",
-  tagRulePriorityHelp: "Leer lassen für kein Gewicht.",
+  tagRulePriority: "Sortiergewicht",
+  tagRulePriorityHelp:
+    "Wird als sws_priority in die Konfigurationsdatei geschrieben. Leer lassen für kein Gewicht.",
+  tagRulePriorityNone: "Keins",
+  tagRuleControlFor: (control: string, tag: string) => `${control} für ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Geben Sie eine ganze Zahl von -${limit} bis ${limit} ein.`,
   tagRuleMoveUp: "Nach oben",

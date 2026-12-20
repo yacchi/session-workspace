@@ -297,6 +297,8 @@ export const providersCopyEs: ProvidersCopy = {
     "La regla coincidente más alta fija el color y el peso de orden de un perfil. Los perfiles con una etiqueta en «Mostrar solo al buscar» aparecen solo al buscar o elegir la etiqueta.",
   tagRulesTitle: "Reglas",
   tagRulesEmpty: "Aún no hay reglas.",
+  tagRuleTag: "Etiqueta",
+  tagRuleActions: "Acciones",
   tagRuleListed: "Aparición en la lista",
   tagListingNames: {
     always: "Mostrar siempre",
@@ -306,8 +308,11 @@ export const providersCopyEs: ProvidersCopy = {
   tagRuleNoColor: "Sin color",
   tagRuleColorCode: "Código de color",
   tagRuleColorInvalid: "Introduce un código de color como #1a73e8.",
-  tagRulePriority: "Peso de orden (sws_priority)",
-  tagRulePriorityHelp: "Déjalo vacío para no asignar peso.",
+  tagRulePriority: "Peso de orden",
+  tagRulePriorityHelp:
+    "Se escribe en el archivo de configuración como sws_priority. Déjalo vacío para no asignar peso.",
+  tagRulePriorityNone: "Ninguno",
+  tagRuleControlFor: (control: string, tag: string) => `${control} de ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Introduce un número entero de -${limit} a ${limit}.`,
   tagRuleMoveUp: "Subir",

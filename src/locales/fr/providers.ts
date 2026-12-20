@@ -302,6 +302,8 @@ export const providersCopyFr: ProvidersCopy = {
     "La règle correspondante la plus haute fixe la couleur et le poids de tri d'un profil. Les profils dont une étiquette est sur « Lister seulement lors d'une recherche » n'apparaissent que si vous cherchez ou choisissez l'étiquette.",
   tagRulesTitle: "Règles",
   tagRulesEmpty: "Aucune règle pour l'instant.",
+  tagRuleTag: "Étiquette",
+  tagRuleActions: "Actions",
   tagRuleListed: "Affichage",
   tagListingNames: {
     always: "Toujours lister",
@@ -311,8 +313,11 @@ export const providersCopyFr: ProvidersCopy = {
   tagRuleNoColor: "Aucune couleur",
   tagRuleColorCode: "Code couleur",
   tagRuleColorInvalid: "Saisissez un code couleur comme #1a73e8.",
-  tagRulePriority: "Poids de tri (sws_priority)",
-  tagRulePriorityHelp: "Laissez vide pour aucun poids.",
+  tagRulePriority: "Poids de tri",
+  tagRulePriorityHelp:
+    "Écrit dans le fichier de configuration sous sws_priority. Laissez vide pour aucun poids.",
+  tagRulePriorityNone: "Aucun",
+  tagRuleControlFor: (control: string, tag: string) => `${control} de ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Saisissez un nombre entier de -${limit} à ${limit}.`,
   tagRuleMoveUp: "Monter",

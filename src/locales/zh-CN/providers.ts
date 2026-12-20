@@ -280,6 +280,8 @@ export const providersCopyZhCN: ProvidersCopy = {
     "匹配的规则中最靠上的一条决定配置文件的颜色和排序权重。带有“仅搜索时列出”标签的配置文件，只有在搜索或选择该标签时才会列出。",
   tagRulesTitle: "规则",
   tagRulesEmpty: "还没有规则。",
+  tagRuleTag: "标签",
+  tagRuleActions: "操作",
   tagRuleListed: "列出方式",
   tagListingNames: {
     always: "始终列出",
@@ -289,8 +291,10 @@ export const providersCopyZhCN: ProvidersCopy = {
   tagRuleNoColor: "不设颜色",
   tagRuleColorCode: "颜色代码",
   tagRuleColorInvalid: "请输入颜色代码，例如 #1a73e8。",
-  tagRulePriority: "排序权重（sws_priority）",
-  tagRulePriorityHelp: "留空则不设权重。",
+  tagRulePriority: "排序权重",
+  tagRulePriorityHelp: "以 sws_priority 写入配置文件。留空则不设权重。",
+  tagRulePriorityNone: "无",
+  tagRuleControlFor: (control: string, tag: string) => `${tag} 的${control}`,
   tagRulePriorityInvalid: (limit: number) =>
     `请输入 -${limit} 到 ${limit} 之间的整数。`,
   tagRuleMoveUp: "上移",

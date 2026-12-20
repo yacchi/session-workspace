@@ -122,7 +122,7 @@ h1 {
 }
 .options-field
   > label:where(
-    :has(> select, > input:not([type="checkbox"], [type="radio"]), > div)
+    :has(> select, > input:not([type="checkbox"], [type="radio"]))
   ) {
   display: flex;
   flex-direction: column;
@@ -176,9 +176,6 @@ h1 {
 }
 .options-field > label[hidden] {
   display: none;
-}
-.options-field > label > div:not(.tag-rule-color) {
-  align-self: stretch;
 }
 .options-field input[type="number"] {
   flex: 0 0 auto;
@@ -382,9 +379,6 @@ select[aria-invalid="true"] {
   justify-content: center;
   margin: 0;
   text-align: center;
-  white-space: nowrap;
-}
-.tag-rule-head > button {
   white-space: nowrap;
 }
 .options-actions > button[hidden],
@@ -973,29 +967,78 @@ select[aria-invalid="true"] {
   color: var(--arw-text-muted);
   font-size: 12px;
 }
-.tag-rules,
+.tag-rules-scroll {
+  margin: 8px 0 0;
+  overflow-x: auto;
+}
+.tag-rules-scroll[hidden] {
+  display: none;
+}
+.tag-rules-table {
+  width: auto;
+  margin: 0;
+}
+.tag-rules-table th,
+.tag-rules-table td {
+  padding: 6px 16px 6px 0;
+  white-space: nowrap;
+}
+.tag-rules-table tbody th {
+  color: var(--arw-text);
+  font-size: 13px;
+}
+.tag-rules-table .options-row {
+  flex-wrap: nowrap;
+}
+.tag-rules-table .organization-item {
+  padding-left: 8px;
+}
+.tag-rules-table .field-error {
+  font-size: 12px;
+  white-space: normal;
+}
+.tag-rules-table select {
+  width: auto;
+}
+.tag-rules-table .tag-rule-color > input[type="color"] {
+  flex: none;
+  width: 44px;
+}
+.tag-rules-table .tag-rule-color > label {
+  font-weight: 400;
+}
+.tag-rule-color-code {
+  width: 10ch;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.tag-rule-priority {
+  width: 7ch;
+}
+.tag-rules-table button,
+.tag-list button {
+  padding: 4px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
 .tag-list {
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  align-items: center;
+  column-gap: 16px;
   margin: 8px 0 0;
   padding: 0;
-  display: grid;
-  gap: 8px;
+  list-style: none;
 }
-.tag-rule {
-  border: 1px solid var(--arw-border);
-  border-radius: 6px;
-  padding: 8px 12px;
-}
-.tag-rule-head,
 .tag-list-item {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 8px;
+  border-bottom: 1px solid var(--arw-border-subtle);
+  padding: 4px 0;
 }
-.tag-rule-head > strong,
-.tag-list-item > strong {
-  margin-right: auto;
+.tag-list-item > .field-help {
+  margin: 0;
 }
 .tag-list-count {
   color: var(--arw-text-muted);
@@ -1003,6 +1046,9 @@ select[aria-invalid="true"] {
 }
 .tag-add {
   margin-top: 12px;
+}
+.tag-add input[type="text"] {
+  width: min(100%, 24ch);
 }
 .effective-block {
   display: block;
@@ -1361,25 +1407,4 @@ input[type="color"]:disabled {
   min-height: 34px;
   width: 100%;
   padding: 3px;
-}
-.tag-rule select {
-  width: auto;
-  min-width: 18ch;
-  max-width: 100%;
-}
-.tag-rule-color {
-  display: flex;
-  gap: 8px;
-  width: min(100%, 22em);
-}
-.tag-rule input[inputmode="numeric"] {
-  width: 12ch;
-}
-.tag-rule-color input[type="color"] {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.tag-rule-color .tag-rule-color-code {
-  flex: 0 0 10ch;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }

@@ -291,6 +291,8 @@ export const providersCopyEn = {
     'The highest matching rule sets a profile\'s color and sort weight. Profiles with a "List only when searching" tag appear only when you search or pick the tag.',
   tagRulesTitle: "Rules",
   tagRulesEmpty: "No rules yet.",
+  tagRuleTag: "Tag",
+  tagRuleActions: "Actions",
   tagRuleListed: "Listing",
   tagListingNames: {
     always: "Always list",
@@ -300,8 +302,11 @@ export const providersCopyEn = {
   tagRuleNoColor: "No color",
   tagRuleColorCode: "Color code",
   tagRuleColorInvalid: "Enter a color code such as #1a73e8.",
-  tagRulePriority: "Sort weight (sws_priority)",
-  tagRulePriorityHelp: "Leave empty for no weight.",
+  tagRulePriority: "Sort weight",
+  tagRulePriorityHelp:
+    "Written to the config file as sws_priority. Leave empty for no weight.",
+  tagRulePriorityNone: "None",
+  tagRuleControlFor: (control: string, tag: string) => `${control} for ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Enter a whole number from -${limit} to ${limit}.`,
   tagRuleMoveUp: "Up",

@@ -83,8 +83,8 @@ const make = (
   return { section, root, saved };
 };
 
-const rowOf = (root: FakeElement, index: number): FakeElement =>
-  byId(root, "options-tag-rules").children[index];
+const nameCellOf = (root: FakeElement, index: number): FakeElement =>
+  byId(root, "options-tag-rules").children[index].children[0];
 
 const badgesOf = (row: FakeElement): FakeElement[] =>
   row.children.filter((child) =>
@@ -124,7 +124,7 @@ describe("organization marks on tag rules", () => {
       ]),
     );
 
-    const dev = rowOf(root, 1);
+    const dev = nameCellOf(root, 1);
     expect(dev.classList.contains("organization-item")).toBe(true);
     expect(badgesOf(dev).map((badge) => badge.textContent)).toEqual([
       organizationCopy("en").fromOrganization,
@@ -140,7 +140,7 @@ describe("organization marks on tag rules", () => {
     const { section, root, saved } = make();
     section.setAdministered(marksOf([["ops", "recommended"]]));
 
-    const ops = rowOf(root, 2);
+    const ops = nameCellOf(root, 2);
     expect(badgesOf(ops)).toHaveLength(1);
     expect(byId(root, "options-tag-rule-ops-priority").disabled).toBe(false);
     expect(byLabel(root, copy.tagRuleDeleteFor("ops")).disabled).toBe(false);
@@ -161,16 +161,16 @@ describe("organization marks on tag rules", () => {
       "admin",
       "ops",
     ]);
-    expect(badgesOf(rowOf(root, 0))).toHaveLength(1);
+    expect(badgesOf(nameCellOf(root, 0))).toHaveLength(1);
     expect(byId(root, "options-tag-rule-dev-listed").disabled).toBe(true);
     expect(byLabel(root, copy.tagRuleMoveUpFor("dev")).disabled).toBe(true);
 
     section.setRules([...RULES, { tag: "new", listed: "always" }]);
-    expect(badgesOf(rowOf(root, 1))).toHaveLength(1);
+    expect(badgesOf(nameCellOf(root, 1))).toHaveLength(1);
     expect(byId(root, "options-tag-rule-dev-listed").disabled).toBe(true);
 
     section.setLocale("ja");
-    const badges = badgesOf(rowOf(root, 1));
+    const badges = badgesOf(nameCellOf(root, 1));
     expect(badges).toHaveLength(1);
     expect(badges[0].textContent).toBe(organizationCopy("ja").fromOrganization);
   });
@@ -182,7 +182,7 @@ describe("organization marks on tag rules", () => {
     section.setAdministered(marks);
     section.setAdministered(marks);
 
-    expect(badgesOf(rowOf(root, 1))).toHaveLength(1);
+    expect(badgesOf(nameCellOf(root, 1))).toHaveLength(1);
   });
 
   it("clears every mark and restores the section's own enabled state", () => {
@@ -191,7 +191,7 @@ describe("organization marks on tag rules", () => {
     section.setAdministered(NO_ORGANIZATION_MARKS);
 
     for (let index = 0; index < RULES.length; index++) {
-      const row = rowOf(root, index);
+      const row = nameCellOf(root, index);
       expect(row.classList.contains("organization-item")).toBe(false);
       expect(badgesOf(row)).toHaveLength(0);
     }
@@ -208,7 +208,7 @@ describe("organization marks on tag rules", () => {
     ).not.toThrow();
 
     for (let index = 0; index < RULES.length; index++)
-      expect(badgesOf(rowOf(root, index))).toHaveLength(0);
+      expect(badgesOf(nameCellOf(root, index))).toHaveLength(0);
     expect(saved).toHaveLength(0);
   });
 
@@ -224,7 +224,7 @@ describe("organization marks on tag rules", () => {
       organizationCopy("en").administered,
     ]);
     for (let index = 0; index < RULES.length; index++)
-      expect(badgesOf(rowOf(root, index))).toHaveLength(0);
+      expect(badgesOf(nameCellOf(root, index))).toHaveLength(0);
 
     section.setAdministered(NO_ORGANIZATION_MARKS);
     expect(checkbox.disabled).toBe(false);

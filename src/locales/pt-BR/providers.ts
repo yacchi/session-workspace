@@ -297,6 +297,8 @@ export const providersCopyPtBR: ProvidersCopy = {
     "A regra correspondente mais alta define a cor e o peso de ordenação de um perfil. Perfis com uma tag em “Listar somente ao pesquisar” só aparecem quando você pesquisa ou escolhe a tag.",
   tagRulesTitle: "Regras",
   tagRulesEmpty: "Ainda não há regras.",
+  tagRuleTag: "Tag",
+  tagRuleActions: "Ações",
   tagRuleListed: "Listagem",
   tagListingNames: {
     always: "Sempre listar",
@@ -306,8 +308,11 @@ export const providersCopyPtBR: ProvidersCopy = {
   tagRuleNoColor: "Sem cor",
   tagRuleColorCode: "Código de cor",
   tagRuleColorInvalid: "Digite um código de cor como #1a73e8.",
-  tagRulePriority: "Peso de ordenação (sws_priority)",
-  tagRulePriorityHelp: "Deixe em branco para não ter peso.",
+  tagRulePriority: "Peso de ordenação",
+  tagRulePriorityHelp:
+    "Gravado no arquivo de configuração como sws_priority. Deixe em branco para não ter peso.",
+  tagRulePriorityNone: "Nenhum",
+  tagRuleControlFor: (control: string, tag: string) => `${control} de ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Digite um número inteiro de -${limit} a ${limit}.`,
   tagRuleMoveUp: "Subir",

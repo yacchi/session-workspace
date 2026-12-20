@@ -265,6 +265,23 @@ describe("the tags section's rules list", () => {
     expect("priority" in saved.at(-1)![0]).toBe(false);
   });
 
+  it("names every control in a rule row after its tag, since the visible captions are column headers", () => {
+    const { root } = make([
+      { tag: "admin", listed: "always", color: "#112233" },
+      { tag: "readonly", listed: "search", priority: 2 },
+    ]);
+    const rows = byId(root, "options-tag-rules").children;
+    expect(rows).toHaveLength(2);
+    for (const [index, tag] of ["admin", "readonly"].entries()) {
+      const controls = walk(rows[index]).filter((node) =>
+        ["input", "select", "button"].includes(node.tagName),
+      );
+      expect(controls.length).toBeGreaterThan(0);
+      for (const control of controls)
+        expect(control.getAttribute("aria-label") ?? "").toContain(tag);
+    }
+  });
+
   it("re-renders from rules that arrive from elsewhere, without saving them again", () => {
     const { section, root, saved } = make();
 
