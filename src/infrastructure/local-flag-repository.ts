@@ -15,30 +15,28 @@ export class ChromeStorageLocalFlag {
   }
 
   async write(): Promise<void> {
-    try {
-      await this.storage().set({ [this.key]: true });
-    } catch {
-      return;
-    }
+    await this.storage().set({ [this.key]: true });
   }
 
-  async whenSet(): Promise<void> {
-    if (await this.read()) return;
-    await new Promise<void>((resolve) => {
-      const settle = (): void => {
+  async whenSet(timeoutMs: number): Promise<boolean> {
+    if (await this.read()) return true;
+    return new Promise<boolean>((resolve) => {
+      const settle = (set: boolean): void => {
+        clearTimeout(timer);
         chrome.storage.onChanged.removeListener(listener);
-        resolve();
+        resolve(set);
       };
       const listener = (
         changes: Record<string, chrome.storage.StorageChange>,
         areaName: string,
       ): void => {
         if (areaName === "local" && changes[this.key]?.newValue === true)
-          settle();
+          settle(true);
       };
+      const timer = setTimeout(() => settle(false), timeoutMs);
       chrome.storage.onChanged.addListener(listener);
       void this.read().then((set) => {
-        if (set) settle();
+        if (set) settle(true);
       });
     });
   }

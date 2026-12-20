@@ -151,6 +151,8 @@ export class ChunkedSyncStore {
 
   async readRetired(key: RetiredSyncStorageKey): Promise<unknown | null> {
     const read = await this.decoded(await this.area.getAll(), key);
+    if (read.kind === "corrupt")
+      throw new Error(`Synced ${key} is incomplete.`);
     return read.kind === "value" ? read.value : null;
   }
 

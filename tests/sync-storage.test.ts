@@ -746,18 +746,47 @@ describe("Items an older version synced", () => {
     );
   });
 
-  it("leave this device's copies alone when the synced copy is damaged", async () => {
+  it("are taken later, not dropped, while a synced copy is still arriving", async () => {
     const device = await deviceOf("sync");
-    device.backend.values["settings.ui#1#0"] = "damaged";
-    await device.backend.remove(["configuration.provider.settings#i"]);
+    await device.backend.remove(["settings.ui#1#0"]);
 
+    await expect(device.store.readRetired("settings.ui")).rejects.toThrow();
+    expect(await device.run()).toStrictEqual({ kind: "failed" });
+
+    expect(device.local.values["settings.ui"]).toStrictEqual(
+      DEFAULT_UI_SETTINGS,
+    );
+    expect(await device.mark.read()).toBe(false);
+  });
+
+  it("are not looked for again once none were synced", async () => {
+    const device = await deviceOf("sync");
+    await device.backend.remove([
+      "settings.ui#i",
+      "settings.ui#1#0",
+      "configuration.provider.settings#i",
+      "configuration.provider.settings#1#0",
+    ]);
+
+    expect(await device.store.readRetired("settings.ui")).toBeNull();
     expect(await device.run()).toStrictEqual({ kind: "imported", keys: [] });
 
     expect(device.local.values["settings.ui"]).toStrictEqual(
       DEFAULT_UI_SETTINGS,
     );
     expect(await device.mark.read()).toBe(true);
-    expect(device.backend.values["settings.ui#1#0"]).toBe("damaged");
+  });
+
+  it("are brought in again on the next start when taking them could not be recorded", async () => {
+    const device = await deviceOf("sync");
+    const set = device.local.set.bind(device.local);
+    device.local.set = async (items) => {
+      if (RETIRED_SYNC_IMPORT_MARK_KEY in items) throw new Error("quota");
+      await set(items);
+    };
+
+    expect(await device.run()).toStrictEqual({ kind: "failed" });
+    expect(await device.mark.read()).toBe(false);
   });
 });
 

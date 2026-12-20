@@ -1703,23 +1703,42 @@ const loadActiveConfiguration = async (): Promise<void> => {
     const applied = appliedManualTextOf(stored);
     adoptSavedManualIni(stored);
     providerList.setManualConfiguration(parsed, applied);
-    await retiredSyncImported.whenSet();
-    if (applied !== null) await linkManualProviders(parsed);
-    await pullManualSettings(stored);
-    showConfigFileFill(
-      await fillConfigFile({
-        readIni: () => manualIniStore.read(),
-        readSettings: async () => (await uiSettings.read()).settings,
-        providers: currentProviderEntries,
-        activate: (text) => writeManualBack(text),
-        filled: configFileFill,
-      }),
-    );
+    void deriveFromConfiguration(parsed, applied, stored);
+  } catch {
+    showConfigurationFailure();
+  }
+};
+
+const RETIRED_SYNC_IMPORT_WAIT_MS = 5_000;
+
+const deriveFromConfiguration = async (
+  parsed: ParsedIni | null,
+  applied: string | null,
+  stored: string | null,
+): Promise<void> => {
+  try {
+    if (await retiredSyncImported.whenSet(RETIRED_SYNC_IMPORT_WAIT_MS)) {
+      if (applied !== null) await linkManualProviders(parsed);
+      await pullManualSettings(stored);
+      showConfigFileFill(
+        await fillConfigFile({
+          readIni: () => manualIniStore.read(),
+          readSettings: async () => (await uiSettings.read()).settings,
+          providers: currentProviderEntries,
+          activate: (text) => writeManualBack(text),
+          filled: configFileFill,
+        }),
+      );
+    }
     void iniLinks.refresh();
   } catch {
-    manualStatus.textContent = copy().failure;
-    manualStatus.setAttribute("role", "alert");
+    showConfigurationFailure();
   }
+};
+
+const showConfigurationFailure = (): void => {
+  manualStatus.textContent = copy().failure;
+  manualStatus.setAttribute("role", "alert");
 };
 
 const manualProviderPorts: ManualProviderRefreshPorts = {

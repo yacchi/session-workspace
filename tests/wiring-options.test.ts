@@ -14,6 +14,7 @@ import {
   type ProviderEntry,
 } from "../src/domain/provider-integration";
 import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
+import { portalOfferLink } from "../src/domain/portal-tab-session";
 import { PROFILE_USAGE_STORAGE_KEY } from "../src/infrastructure/profile-usage-repository";
 import { UI_SETTINGS_STORAGE_KEY } from "../src/infrastructure/ui-settings-repository";
 import { RETIRED_SYNC_IMPORT_MARK_KEY } from "../src/application/retired-sync-import";
@@ -417,6 +418,49 @@ describe("what the options page builds", () => {
         messagesSeen.localSets.map((items) => items["settings.ui"]),
       ).toContainEqual(expect.objectContaining({ theme: "dark" }));
     });
+  }, 30_000);
+
+  it("opens a requested portal without waiting for what an older version synced, and never derives without it", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(
+      main,
+      {},
+      {
+        [RETIRED_SYNC_IMPORT_MARK_KEY]: false,
+        "configuration.manualIni":
+          "[profile example]\nregion = us-east-1\n\n[sws-settings]\ntheme = dark\n",
+      },
+      [],
+    );
+    const portal = "https://ssoins-example111111111.portal.eu-west-1.app.aws";
+    Object.defineProperty(globalThis, "location", {
+      configurable: true,
+      value: {
+        hash: portalOfferLink(portal).slice("options.html".length),
+        pathname: "/options.html",
+        search: "",
+      },
+    });
+    Object.defineProperty(globalThis, "history", {
+      configurable: true,
+      value: { replaceState: () => undefined },
+    });
+
+    try {
+      await import("../src/options");
+      await vi.waitFor(() => {
+        expect(findById(main, "provider-portal-dialog")?.open).toBe(true);
+      });
+      await new Promise((done) => setTimeout(done, 5_200));
+
+      expect(
+        messagesSeen.localSets.some((items) => "settings.ui" in items),
+      ).toBe(false);
+      expect(activations()).toHaveLength(0);
+    } finally {
+      Reflect.deleteProperty(globalThis, "history");
+    }
   }, 30_000);
 
   it("keeps an enabled project Provider while the config file migration is pending", async () => {
@@ -1133,6 +1177,25 @@ describe("the settings page's Organization section", () => {
     findById(main, "config-activate")!.dispatch("click");
     await vi.waitFor(() => expect(rowsOf(main)).toHaveLength(1));
     expect(tabOf(main).hidden).toBe(false);
+  }, 30_000);
+
+  it("reselects the organization section without waiting for what an older version synced", async () => {
+    const main = await load(
+      {
+        [RETIRED_SYNC_IMPORT_MARK_KEY]: false,
+        "settings.optionsSection": "organization",
+        [ORGANIZATION_STORAGE_KEY]: record,
+      },
+      [],
+    );
+
+    await vi.waitFor(() => {
+      expect(
+        findById(main, "options-tab-organization")?.getAttribute(
+          "aria-selected",
+        ),
+      ).toBe("true");
+    });
   }, 30_000);
 
   it("hides the organization tab and falls back from it while nothing names an organization", async () => {

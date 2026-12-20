@@ -362,7 +362,7 @@ describe("ChromeStorageConfigFileFillRepository", () => {
     expect(area.values).toEqual({ "settings.configFileFilled": true });
   });
 
-  it("reads false and resolves writes when the area rejects", async () => {
+  it("reads false and passes a failed write on when the area rejects", async () => {
     const area: KeyValueArea = {
       get: async () => Promise.reject(new Error("io")),
       set: async () => Promise.reject(new Error("io")),
@@ -370,6 +370,6 @@ describe("ChromeStorageConfigFileFillRepository", () => {
     };
     const repository = new ChromeStorageConfigFileFillRepository(area);
     expect(await repository.read()).toBe(false);
-    await expect(repository.write()).resolves.toBeUndefined();
+    await expect(repository.write()).rejects.toThrow("io");
   });
 });
