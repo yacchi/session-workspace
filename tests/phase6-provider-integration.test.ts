@@ -467,7 +467,7 @@ describe("Phase 6 provider settings, messages, and UI boundary", () => {
     expect(worker).toContain("ChromeOffscreenScriptRunner");
     expect(panel).toContain('setAttribute("aria-live", "polite")');
     expect(options).toContain('"SAVE_PROVIDER_SETTINGS"');
-    expect(worker).toContain("providerRuntime.initialize()");
+    expect(worker).toContain("providerRuntime.initialize(retiredSyncImport)");
     // The startup clear is gone on purpose: surviving a browser restart is the
     // whole point of the split runtime, and chrome.storage.session still drops
     // the AWS credentials by itself.
