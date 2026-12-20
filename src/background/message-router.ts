@@ -95,6 +95,7 @@ import { ChromeStorageConfigurationRepository } from "../infrastructure/storage-
 import { localOnlyArea } from "../infrastructure/storage-areas";
 import { ChromeStorageUiSettingsRepository } from "../infrastructure/ui-settings-repository";
 import type { ManualIniRepository } from "../infrastructure/manual-ini-repository";
+import { activateManualThroughComposition } from "../application/manual-activation";
 import {
   routeRequest,
   validateContentResponse,
@@ -3301,6 +3302,38 @@ export const registerMessageRouter = (
           await runtime.provider?.recompose().catch(() => undefined);
           return { protocolVersion: 1, requestId, ok: true, active: null };
         }
+        const provider = runtime.provider;
+        const composition =
+          configurationRequest?.type === "ACTIVATE_MANUAL_CONFIGURATION" &&
+          configurationSender !== null &&
+          manualIni &&
+          provider
+            ? await activateManualThroughComposition(
+                {
+                  readManualIni: () => manualIni.read(),
+                  writeManualIni: (rawIni) =>
+                    manualIni.write(rawIni).then(
+                      () => true,
+                      () => false,
+                    ),
+                  readActive: () => service.getActive(),
+                  applyTagRules: (graph) => service.applyTagRules(graph),
+                  recompose: () => provider.recompose(),
+                },
+                configurationRequest.payload.rawIni,
+              )
+            : ({ kind: "not-handled" } as const);
+        if (
+          configurationRequest &&
+          (composition.kind === "settings-only" ||
+            composition.kind === "recomposed")
+        )
+          return {
+            protocolVersion: 1,
+            requestId: configurationRequest.requestId,
+            ok: true,
+            active: composition.active,
+          };
         const result = await routeRequest(
           service,
           message,
@@ -3309,6 +3342,7 @@ export const registerMessageRouter = (
         );
         if (
           configurationRequest?.type === "ACTIVATE_MANUAL_CONFIGURATION" &&
+          composition.kind === "not-handled" &&
           result.ok
         ) {
           await runtime.manualIni

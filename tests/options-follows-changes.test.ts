@@ -3,9 +3,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createEffectiveConfigurationSection } from "../src/application/effective-configuration-section";
 import { providerCopy } from "../src/application/provider-ui";
 import {
+  buildEffectiveConfiguration,
   EMPTY_EFFECTIVE_CONFIGURATION,
   type EffectiveConfiguration,
 } from "../src/domain/effective-configuration";
+import { resolveConfiguration } from "../src/domain/configuration";
+import { parseIni } from "../src/domain/ini";
 import {
   FakeElement,
   installFakeDocument,
@@ -136,5 +139,30 @@ describe("effective configuration follows the newest refresh", () => {
     await second;
     await flush();
     expect(button.disabled).toBe(false);
+  });
+
+  it("keeps the previous rows on screen while a newer load is pending", async () => {
+    const rows = byId("effective-configuration-rows");
+    const first = startRefresh();
+    pending[0].resolve(
+      buildEffectiveConfiguration({
+        graph: resolveConfiguration(
+          parseIni(
+            "[profile base]\naws_account_id = 000000000000\nrole_name = SanitizedRole\n",
+          ),
+        ),
+        revision: 1,
+      }),
+    );
+    await first;
+    await flush();
+    expect(rows.children.length).toBe(1);
+
+    const second = startRefresh();
+    await flush();
+    expect(rows.children.length).toBe(1);
+
+    pending[1].resolve(viewAt(2));
+    await second;
   });
 });
