@@ -42,9 +42,14 @@ import { ChromeStorageScriptRepository } from "../src/infrastructure/script-repo
 import { StorageModeService } from "../src/application/storage-mode-service";
 import {
   importRetiredSync,
+  MAX_RETIRED_SYNC_IMPORT_ATTEMPTS,
+  RETIRED_SYNC_IMPORT_ATTEMPTS_KEY,
   RETIRED_SYNC_IMPORT_MARK_KEY,
 } from "../src/application/retired-sync-import";
-import { ChromeStorageLocalFlag } from "../src/infrastructure/local-flag-repository";
+import {
+  ChromeStorageLocalCount,
+  ChromeStorageLocalFlag,
+} from "../src/infrastructure/local-flag-repository";
 import { createStorageModePanel } from "../src/application/storage-mode-panel";
 import {
   formatStorageBytes,
@@ -701,6 +706,10 @@ describe("Items an older version synced", () => {
         ),
         settings: new ChromeStorageUiSettingsRepository(local),
         mark,
+        attempts: new ChromeStorageLocalCount(
+          RETIRED_SYNC_IMPORT_ATTEMPTS_KEY,
+          local,
+        ),
       });
     return { backend, store, local, mark, run };
   };
@@ -744,6 +753,47 @@ describe("Items an older version synced", () => {
     expect(device.local.values["settings.ui"]).toStrictEqual(
       DEFAULT_UI_SETTINGS,
     );
+  });
+
+  it("stop waiting for a copy that stays damaged after the last attempt", async () => {
+    const device = await deviceOf("sync");
+    await device.backend.remove(["settings.ui#1#0"]);
+
+    for (let i = 1; i < MAX_RETIRED_SYNC_IMPORT_ATTEMPTS; i++) {
+      expect(await device.run()).toStrictEqual({ kind: "failed" });
+    }
+    expect(await device.run()).toStrictEqual({
+      kind: "imported",
+      keys: ["configuration.provider.settings"],
+    });
+
+    expect(device.local.values["settings.ui"]).toStrictEqual(
+      DEFAULT_UI_SETTINGS,
+    );
+    expect(await device.mark.read()).toBe(true);
+  });
+
+  it("are not brought in again when the mark cannot be read", async () => {
+    const device = await deviceOf("sync");
+    const failing = {
+      ...device.local,
+      get: () => Promise.reject(new Error("unavailable")),
+    };
+    const flag = new ChromeStorageLocalFlag(
+      RETIRED_SYNC_IMPORT_MARK_KEY,
+      failing as unknown as typeof device.local,
+    );
+
+    expect(
+      await importRetiredSync({
+        mode: async () => "sync",
+        readRetired: (key) => device.store.readRetired(key),
+        providers: { write: () => Promise.reject(new Error("must not write")) },
+        settings: { write: () => Promise.reject(new Error("must not write")) },
+        mark: { read: () => flag.readOrThrow(), write: () => flag.write() },
+        attempts: { read: async () => 0, write: async () => undefined },
+      }),
+    ).toStrictEqual({ kind: "failed" });
   });
 
   it("are taken later, not dropped, while a synced copy is still arriving", async () => {

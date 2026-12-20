@@ -3,7 +3,10 @@ import {
   addDefaultTagRules,
   DEFAULT_TAG_RULES_MARK_KEY,
 } from "../application/default-tag-rules";
-import { ChromeStorageLocalFlag } from "../infrastructure/local-flag-repository";
+import {
+  ChromeStorageLocalCount,
+  ChromeStorageLocalFlag,
+} from "../infrastructure/local-flag-repository";
 import {
   CONSOLE_DEFAULTS_MIGRATION_MARK_KEY,
   migrateConsoleDefaults,
@@ -136,6 +139,7 @@ import {
 import { ChromeStorageConfigFileMigrationState } from "../infrastructure/config-file-migration-state";
 import {
   importRetiredSync,
+  RETIRED_SYNC_IMPORT_ATTEMPTS_KEY,
   RETIRED_SYNC_IMPORT_MARK_KEY,
 } from "../application/retired-sync-import";
 import { OrganizationCoordinator } from "../application/organization-coordinator";
@@ -343,12 +347,20 @@ const startOrganization = async (): Promise<void> => {
   await organization.start().catch(() => undefined);
   markStarted();
 };
+const retiredSyncImportFlag = new ChromeStorageLocalFlag(
+  RETIRED_SYNC_IMPORT_MARK_KEY,
+);
+const retiredSyncImportMark = {
+  read: () => retiredSyncImportFlag.readOrThrow(),
+  write: () => retiredSyncImportFlag.write(),
+};
 const retiredSyncImport = importRetiredSync({
   mode: () => syncStack.mode(),
   readRetired: (key) => syncStack.store.readRetired(key),
   providers: providerSettings,
   settings: uiSettings,
-  mark: new ChromeStorageLocalFlag(RETIRED_SYNC_IMPORT_MARK_KEY),
+  mark: retiredSyncImportMark,
+  attempts: new ChromeStorageLocalCount(RETIRED_SYNC_IMPORT_ATTEMPTS_KEY),
 });
 void providerRuntime.initialize(retiredSyncImport).then(startOrganization);
 const pressesAwaitingSignIn = new PressAwaitingAuthorization(

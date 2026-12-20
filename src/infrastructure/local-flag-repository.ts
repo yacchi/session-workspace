@@ -14,6 +14,10 @@ export class ChromeStorageLocalFlag {
     }
   }
 
+  async readOrThrow(): Promise<boolean> {
+    return (await this.storage().get(this.key))[this.key] === true;
+  }
+
   async write(): Promise<void> {
     await this.storage().set({ [this.key]: true });
   }
@@ -39,6 +43,28 @@ export class ChromeStorageLocalFlag {
         if (set) settle(true);
       });
     });
+  }
+
+  private storage(): LocalOnlyArea {
+    return this.area ?? chrome.storage.local;
+  }
+}
+
+export class ChromeStorageLocalCount {
+  constructor(
+    private readonly key: string,
+    private readonly area?: LocalOnlyArea,
+  ) {}
+
+  async read(): Promise<number> {
+    const value = (await this.storage().get(this.key))[this.key];
+    return typeof value === "number" && Number.isInteger(value) && value > 0
+      ? value
+      : 0;
+  }
+
+  async write(count: number): Promise<void> {
+    await this.storage().set({ [this.key]: count });
   }
 
   private storage(): LocalOnlyArea {

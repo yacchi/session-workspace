@@ -9,6 +9,9 @@ import type {
 import { parseUiSettings, type UiSettings } from "../domain/ui-settings";
 
 export const RETIRED_SYNC_IMPORT_MARK_KEY = "settings.retiredSyncImported";
+export const RETIRED_SYNC_IMPORT_ATTEMPTS_KEY =
+  "settings.retiredSyncImportAttempts";
+export const MAX_RETIRED_SYNC_IMPORT_ATTEMPTS = 3;
 
 export interface RetiredSyncImportPorts {
   mode(): Promise<StorageMode>;
@@ -16,6 +19,7 @@ export interface RetiredSyncImportPorts {
   providers: { write(settings: ProviderIntegrationSettings): Promise<void> };
   settings: { write(settings: UiSettings): Promise<void> };
   mark: { read(): Promise<boolean>; write(): Promise<void> };
+  attempts: { read(): Promise<number>; write(count: number): Promise<void> };
 }
 
 export type RetiredSyncImportOutcome =
@@ -33,10 +37,26 @@ export const importRetiredSync = async (
       await ports.mark.write();
       return { kind: "local-mode" };
     }
-    const providers = parseProviderIntegrationSettings(
-      await ports.readRetired("configuration.provider.settings"),
-    );
-    const settings = parseUiSettings(await ports.readRetired("settings.ui"));
+    const attempts = (await ports.attempts.read()) + 1;
+    const readOrGiveUp = async (key: RetiredSyncStorageKey) => {
+      try {
+        return await ports.readRetired(key);
+      } catch (error) {
+        if (attempts >= MAX_RETIRED_SYNC_IMPORT_ATTEMPTS) return null;
+        throw error;
+      }
+    };
+    let providerValue: unknown;
+    let settingsValue: unknown;
+    try {
+      providerValue = await readOrGiveUp("configuration.provider.settings");
+      settingsValue = await readOrGiveUp("settings.ui");
+    } catch {
+      await ports.attempts.write(attempts);
+      return { kind: "failed" };
+    }
+    const providers = parseProviderIntegrationSettings(providerValue);
+    const settings = parseUiSettings(settingsValue);
     const keys: RetiredSyncStorageKey[] = [];
     if (providers !== null) {
       await ports.providers.write(providers);
