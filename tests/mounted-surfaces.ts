@@ -59,16 +59,15 @@ export const optionsSectionLabels = (
     proposalMark: text.optionsProposalMark,
     sections: {
       appearance: text.sectionAppearance,
-      session: text.sectionSession,
       providers: text.sectionProvider,
       manual: text.sectionManual,
-      script: text.sectionScript,
-      assistant: text.sectionAssistant,
-      effective: text.sectionEffective,
       tags: text.sectionTags,
+      script: text.sectionScript,
+      effective: text.sectionEffective,
+      assistant: text.sectionAssistant,
       storage: text.sectionStorage,
       organization: organizationCopy(locale).title,
-      diagnostics: text.diagnosticsTitle,
+      diagnostics: text.sectionDiagnostics,
     },
   };
 };

@@ -79,7 +79,7 @@ export const configurationCopyKo: ConfigurationCopy = {
     "로그인되어 있지만 확장 프로그램이 AWS에 접근하도록 허용되어 있지 않습니다. ‘연결’을 눌러 다시 허용하세요.",
   notConnectedYet:
     "아직 연결되지 않았습니다. ‘연결’을 누르고 AWS 접근을 허용한 뒤 로그인하세요.",
-  diagnosticsTitle: "진단",
+  diagnosticsTitle: "진단 로그",
   diagnosticsClear: "진단 기록 지우기",
   diagnosticsRefresh: "진단 새로 고침",
   diagnosticsEmpty: "진단 이벤트가 없습니다.",

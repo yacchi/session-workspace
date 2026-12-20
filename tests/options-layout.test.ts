@@ -99,13 +99,12 @@ describe("Options side menu shell", () => {
     );
     expect(OPTIONS_SECTION_IDS).toEqual([
       "appearance",
-      "session",
       "providers",
       "manual",
-      "script",
-      "assistant",
-      "effective",
       "tags",
+      "script",
+      "effective",
+      "assistant",
       "storage",
       "organization",
       "diagnostics",
@@ -203,8 +202,6 @@ describe("Options side menu shell", () => {
     // preference sections sit above the one a fresh install lands on, and are
     // reached by going up from it as much as by Home.
     press("providers", "ArrowUp");
-    expect(shell.selected()).toBe("session");
-    press("session", "Home");
     expect(shell.selected()).toBe("appearance");
     press("appearance", "ArrowUp");
     expect(shell.selected()).toBe("diagnostics");
@@ -225,7 +222,6 @@ describe("Options side menu shell", () => {
     expect(selected).toEqual([
       "manual",
       "providers",
-      "session",
       "appearance",
       "diagnostics",
       "appearance",
@@ -283,6 +279,23 @@ describe("Options side menu shell", () => {
     expect(validateOptionsSectionId("no-such-section")).toBe(false);
     for (const section of OPTIONS_SECTION_IDS)
       expect(validateOptionsSectionId(section)).toBe(true);
+  });
+
+  it("opens General for a machine left on the Sessions section that was folded into it", async () => {
+    const area = new MemoryLocalArea();
+    const store = new ChromeStorageOptionsSectionRepository(area);
+    await area.set({ "settings.optionsSection": "session" });
+
+    const restored = await store.read();
+    expect(restored).toBe("appearance");
+
+    const shell = shellOf();
+    shell.select(restored);
+    expect(shell.selected()).toBe("appearance");
+    expect(asFake(shell.panelOf("appearance")).hidden).toBe(false);
+    for (const section of OPTIONS_SECTION_IDS)
+      if (section !== "appearance")
+        expect(asFake(shell.panelOf(section)).hidden).toBe(true);
   });
 });
 

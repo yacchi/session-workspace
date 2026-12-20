@@ -252,16 +252,15 @@ const sectionLabels = (): OptionsSectionLabels => {
     proposalMark: text.optionsProposalMark,
     sections: {
       appearance: text.sectionAppearance,
-      session: text.sectionSession,
       providers: text.sectionProvider,
       manual: text.sectionManual,
-      script: text.sectionScript,
-      assistant: text.sectionAssistant,
-      effective: text.sectionEffective,
       tags: text.sectionTags,
+      script: text.sectionScript,
+      effective: text.sectionEffective,
+      assistant: text.sectionAssistant,
       storage: text.sectionStorage,
       organization: organizationCopy(locale).title,
-      diagnostics: text.diagnosticsTitle,
+      diagnostics: text.sectionDiagnostics,
     },
   };
 };
@@ -359,20 +358,8 @@ const session = createSessionSettingsSection({
     void persistUiSettings({ renewBeforeMinutes: minutes });
   },
 });
-shell.panelOf("session").append(session.element);
-shell.panelOf("session").append(settingsIniNotes.element("session"));
-const openSessionDetails = createSessionDetailsOpener(
-  chromeSessionDetailsWindowApi,
-  chrome.runtime.getURL(SESSION_DETAILS_PAGE),
-);
-const sessionDetails = document.createElement("button");
-sessionDetails.type = "button";
-sessionDetails.id = "options-session-details";
-sessionDetails.className = "options-session-details";
-sessionDetails.addEventListener("click", () => {
-  void openSessionDetails().catch(() => undefined);
-});
-shell.panelOf("session").append(sessionDetails);
+shell.panelOf("appearance").append(session.element);
+shell.panelOf("appearance").append(settingsIniNotes.element("session"));
 
 const consoleSettings = createConsoleSettingsSection({
   locale,
@@ -1050,6 +1037,37 @@ const stateReport = createStateReportSection({
 });
 shell.panelOf("diagnostics").append(stateReport.element);
 
+const openSessionDetails = createSessionDetailsOpener(
+  chromeSessionDetailsWindowApi,
+  chrome.runtime.getURL(SESSION_DETAILS_PAGE),
+);
+const sessionDetailsSection = document.createElement("section");
+sessionDetailsSection.id = "options-session-details-section";
+sessionDetailsSection.className = "options-section";
+sessionDetailsSection.setAttribute(
+  "aria-labelledby",
+  "options-session-details-title",
+);
+const sessionDetailsTitle = document.createElement("h2");
+sessionDetailsTitle.id = "options-session-details-title";
+const sessionDetailsIntro = document.createElement("p");
+sessionDetailsIntro.className = "options-intro";
+const sessionDetailsActions = document.createElement("div");
+sessionDetailsActions.className = "options-actions";
+const sessionDetails = document.createElement("button");
+sessionDetails.type = "button";
+sessionDetails.id = "options-session-details";
+sessionDetails.addEventListener("click", () => {
+  void openSessionDetails().catch(() => undefined);
+});
+sessionDetailsActions.append(sessionDetails);
+sessionDetailsSection.append(
+  sessionDetailsTitle,
+  sessionDetailsIntro,
+  sessionDetailsActions,
+);
+shell.panelOf("diagnostics").append(sessionDetailsSection);
+
 const effectiveContributions = async (
   graph: WorkflowGraph | null,
   proposedManualIni?: string | null,
@@ -1542,7 +1560,9 @@ const applyLocale = (): void => {
   if (scriptField) scriptCaptionLabel.textContent = text.script;
   appearance.setLocale(locale);
   session.setLocale(locale);
-  sessionDetails.textContent = popupCopy(locale).sessionDetails;
+  sessionDetailsTitle.textContent = popupCopy(locale).sessionDetails;
+  sessionDetailsIntro.textContent = text.sessionDetailsIntro;
+  sessionDetails.textContent = text.sessionDetailsOpen;
   consoleSettings.setLocale(locale);
   previewPanel.setLocale(locale);
   aiMessagePanel.setLocale(locale);

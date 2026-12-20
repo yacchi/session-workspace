@@ -333,6 +333,9 @@ export const providersCopyKo: ProvidersCopy = {
   sectionAppearance: "일반",
   appearanceTitle: "화면",
   sectionSession: "세션",
+  sectionDiagnostics: "진단",
+  sessionDetailsIntro: "열려 있는 세션 목록을 별도의 창에서 엽니다.",
+  sessionDetailsOpen: "열기",
   sectionConsole: "AWS Console",
   stateReportTitle: "이 확장 프로그램의 상태 공유",
   stateReportIntro:

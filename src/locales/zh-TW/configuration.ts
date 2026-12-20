@@ -74,7 +74,7 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   fieldInvalid: (label: string) => `${label} 的值無效。`,
   originsRevoked: "已登入，但擴充功能未獲准存取 AWS。請點選「連線」重新允許。",
   notConnectedYet: "尚未連線。請點選「連線」，允許存取 AWS，然後登入。",
-  diagnosticsTitle: "診斷",
+  diagnosticsTitle: "診斷記錄",
   diagnosticsClear: "清除診斷",
   diagnosticsRefresh: "重新整理診斷",
   diagnosticsEmpty: "沒有診斷事件。",

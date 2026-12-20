@@ -332,6 +332,9 @@ export const providersCopyJa: ProvidersCopy = {
   sectionAppearance: "一般",
   appearanceTitle: "表示設定",
   sectionSession: "セッション",
+  sectionDiagnostics: "診断",
+  sessionDetailsIntro: "開いているセッションの一覧を別の窓で開きます。",
+  sessionDetailsOpen: "開く",
   sectionConsole: "AWS Console",
   stateReportTitle: "状態の共有",
   stateReportIntro:

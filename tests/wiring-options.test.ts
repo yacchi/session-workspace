@@ -324,7 +324,7 @@ describe("what the options page builds", () => {
     };
     walk(main);
     expect(found).toHaveLength(1);
-    expect(found[0]?.textContent).toBe("Session details");
+    expect(found[0]?.textContent).toBe("Open");
 
     found[0]!.dispatch("click");
     await new Promise((done) => setTimeout(done, 0));
@@ -340,7 +340,7 @@ describe("what the options page builds", () => {
     expect(windows.focused).toEqual([70]);
   }, 30_000);
 
-  it("keeps the details button last in the session panel", async () => {
+  it("puts the session settings in General and the session list under Diagnostics", async () => {
     installFakeDocument();
     const main = new FakeElement("main");
     stub(main);
@@ -348,21 +348,33 @@ describe("what the options page builds", () => {
     await import("../src/options");
     await new Promise((done) => setTimeout(done, 0));
 
-    const sessionPanel = (function find(node: FakeElement): FakeElement | null {
-      if (node.id === "options-panel-session") return node;
+    const find = (node: FakeElement, id: string): FakeElement | null => {
+      if (node.id === id) return node;
       for (const child of node.children) {
-        const hit = find(child as FakeElement);
+        const hit = find(child as FakeElement, id);
         if (hit) return hit;
       }
       return null;
-    })(main);
-    const last = sessionPanel?.children[sessionPanel.children.length - 1];
-    expect((last as FakeElement | undefined)?.id).toBe(
-      "options-session-details",
+    };
+    expect(find(main, "options-panel-session")).toBeNull();
+    const general = find(main, "options-panel-appearance");
+    const generalIds = general?.children.map((child) => child.id) ?? [];
+    expect(generalIds.indexOf("options-appearance")).toBeLessThan(
+      generalIds.indexOf("options-session"),
     );
-    expect(sessionPanel?.children.map((child) => child.id)).toContain(
-      "settings-ini-session",
+    expect(generalIds.indexOf("options-session")).toBeLessThan(
+      generalIds.indexOf("settings-ini-session"),
     );
+    expect(generalIds.indexOf("settings-ini-session")).toBeLessThan(
+      generalIds.indexOf("options-console"),
+    );
+    const diagnostics = find(main, "options-panel-diagnostics");
+    expect(
+      diagnostics ? find(diagnostics, "options-session-details") : null,
+    ).not.toBeNull();
+    expect(
+      general ? find(general, "options-session-details") : null,
+    ).toBeNull();
   }, 30_000);
 
   it("pulls a saved settings section into the page when it opens", async () => {

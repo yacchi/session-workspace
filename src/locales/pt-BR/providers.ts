@@ -338,6 +338,10 @@ export const providersCopyPtBR: ProvidersCopy = {
   sectionAppearance: "Geral",
   appearanceTitle: "Exibição",
   sectionSession: "Sessões",
+  sectionDiagnostics: "Diagnóstico",
+  sessionDetailsIntro:
+    "Abre a lista de sessões abertas em uma janela separada.",
+  sessionDetailsOpen: "Abrir",
   sectionConsole: "AWS Console",
   stateReportTitle: "Compartilhe o estado desta extensão",
   stateReportIntro:

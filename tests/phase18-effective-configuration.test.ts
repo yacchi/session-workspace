@@ -192,13 +192,12 @@ describe("the effective configuration", () => {
   it("is a section of its own, after the three things that produce it", () => {
     expect(OPTIONS_SECTION_IDS).toEqual([
       "appearance",
-      "session",
       "providers",
       "manual",
-      "script",
-      "assistant",
-      "effective",
       "tags",
+      "script",
+      "effective",
+      "assistant",
       "storage",
       "organization",
       "diagnostics",

@@ -1,5 +1,6 @@
 import {
   DEFAULT_OPTIONS_SECTION,
+  resolveOptionsSectionId,
   validateOptionsSectionId,
   type OptionsSectionId,
 } from "../domain/options-section";
@@ -19,9 +20,9 @@ export class ChromeStorageOptionsSectionRepository
 
   async read(): Promise<OptionsSectionId> {
     try {
-      const value = (await this.storage().get(STORAGE_KEY))[STORAGE_KEY];
-      if (validateOptionsSectionId(value)) return value;
-      return DEFAULT_OPTIONS_SECTION;
+      return resolveOptionsSectionId(
+        (await this.storage().get(STORAGE_KEY))[STORAGE_KEY],
+      );
     } catch {
       return DEFAULT_OPTIONS_SECTION;
     }

@@ -344,6 +344,10 @@ export const providersCopyDe: ProvidersCopy = {
   sectionAppearance: "Allgemein",
   appearanceTitle: "Anzeige",
   sectionSession: "Sitzungen",
+  sectionDiagnostics: "Diagnose",
+  sessionDetailsIntro:
+    "Öffnet die Liste der offenen Sitzungen in einem eigenen Fenster.",
+  sessionDetailsOpen: "Öffnen",
   sectionConsole: "AWS Console",
   stateReportTitle: "Zustand dieser Erweiterung teilen",
   stateReportIntro:

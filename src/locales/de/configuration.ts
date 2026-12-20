@@ -80,7 +80,7 @@ export const configurationCopyDe: ConfigurationCopy = {
     "Angemeldet, aber die Erweiterung darf AWS nicht erreichen. Klicken Sie auf „Verbinden“, um den Zugriff wieder zu erlauben.",
   notConnectedYet:
     "Noch nicht verbunden. Klicken Sie auf „Verbinden“, erlauben Sie den Zugriff auf AWS und melden Sie sich an.",
-  diagnosticsTitle: "Diagnosen",
+  diagnosticsTitle: "Diagnoseprotokoll",
   diagnosticsClear: "Diagnosen löschen",
   diagnosticsRefresh: "Diagnosen aktualisieren",
   diagnosticsEmpty: "Keine Diagnoseereignisse.",

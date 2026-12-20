@@ -1,12 +1,11 @@
 export const OPTIONS_SECTION_IDS = [
   "appearance",
-  "session",
   "providers",
   "manual",
-  "script",
-  "assistant",
-  "effective",
   "tags",
+  "script",
+  "effective",
+  "assistant",
   "storage",
   "organization",
   "diagnostics",
@@ -16,8 +15,19 @@ export type OptionsSectionId = (typeof OPTIONS_SECTION_IDS)[number];
 
 export const DEFAULT_OPTIONS_SECTION: OptionsSectionId = "providers";
 
+const MERGED_OPTIONS_SECTIONS: ReadonlyMap<string, OptionsSectionId> = new Map<
+  string,
+  OptionsSectionId
+>([["session", "appearance"]]);
+
 export const validateOptionsSectionId = (
   value: unknown,
 ): value is OptionsSectionId =>
   typeof value === "string" &&
   (OPTIONS_SECTION_IDS as readonly string[]).includes(value);
+
+export const resolveOptionsSectionId = (value: unknown): OptionsSectionId => {
+  if (validateOptionsSectionId(value)) return value;
+  if (typeof value !== "string") return DEFAULT_OPTIONS_SECTION;
+  return MERGED_OPTIONS_SECTIONS.get(value) ?? DEFAULT_OPTIONS_SECTION;
+};

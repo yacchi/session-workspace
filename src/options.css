@@ -268,11 +268,6 @@ h1 {
   flex-direction: column;
   margin: 0;
 }
-.options-session-details {
-  align-self: flex-start;
-  flex: 0 0 auto;
-  margin: 0 0 12px;
-}
 .options-panel:has(> .options-section ~ .options-section) > .options-section {
   flex: 0 0 auto;
 }

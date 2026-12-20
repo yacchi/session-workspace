@@ -77,7 +77,7 @@ export const configurationCopyEn = {
     "Signed in, but the extension is not allowed to reach AWS. Press Connect to allow it again.",
   notConnectedYet:
     "Not connected yet. Press Connect, allow access to AWS, and sign in.",
-  diagnosticsTitle: "Diagnostics",
+  diagnosticsTitle: "Diagnostic log",
   diagnosticsClear: "Clear diagnostics",
   diagnosticsRefresh: "Refresh diagnostics",
   diagnosticsEmpty: "No diagnostic events.",

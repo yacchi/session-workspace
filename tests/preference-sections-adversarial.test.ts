@@ -97,7 +97,7 @@ const mountPreferences = () => {
       }).element,
     ),
   );
-  asFake(shell.panelOf("session")).append(
+  asFake(shell.panelOf("appearance")).append(
     asFake(
       createSessionSettingsSection({
         locale: "en",
@@ -150,7 +150,7 @@ describe("the preference sections, after the split (adversarial)", () => {
     // Splitting one section into three splits this check too: a label may now
     // point across a panel boundary, which is a reference that resolves in the
     // document and yet names a control the reader cannot see.
-    for (const section of ["appearance", "session"] as const) {
+    for (const section of ["appearance"] as const) {
       const panel = asFake(shell.panelOf(section));
       const ids = idsOf(panel);
       const referenced = new Set<string>();
@@ -181,7 +181,7 @@ describe("the preference sections, after the split (adversarial)", () => {
   it("puts each control in exactly one of the preference sections", () => {
     const shell = mountPreferences();
     const seen = new Map<string, string>();
-    for (const section of ["appearance", "session"] as const)
+    for (const section of ["appearance"] as const)
       for (const id of idsOf(asFake(shell.panelOf(section)))) {
         const already = seen.get(id);
         expect(already, `#${id} is in both ${already} and ${section}`).toBe(
@@ -190,7 +190,7 @@ describe("the preference sections, after the split (adversarial)", () => {
         seen.set(id, section);
       }
 
-    expect(seen.get("options-same-account-entry-ask")).toBe("session");
+    expect(seen.get("options-same-account-entry-ask")).toBe("appearance");
     expect(seen.get("options-theme")).toBe("appearance");
   });
 

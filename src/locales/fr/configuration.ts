@@ -83,7 +83,7 @@ export const configurationCopyFr: ConfigurationCopy = {
     "Connecté, mais l'extension n'est pas autorisée à accéder à AWS. Cliquez sur « Connecter » pour l'autoriser à nouveau.",
   notConnectedYet:
     "Pas encore connecté. Cliquez sur « Connecter », autorisez l'accès à AWS, puis connectez-vous.",
-  diagnosticsTitle: "Diagnostics",
+  diagnosticsTitle: "Journal de diagnostic",
   diagnosticsClear: "Effacer les diagnostics",
   diagnosticsRefresh: "Actualiser les diagnostics",
   diagnosticsEmpty: "Aucun événement de diagnostic.",

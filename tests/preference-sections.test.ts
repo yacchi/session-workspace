@@ -109,36 +109,22 @@ describe("the preference sections", () => {
     removeFakeDocument();
   });
 
-  // TWO, not three. What this extension's own pages look like and what it
-  // changes about AWS's pages both answer "what do I see", and the smaller of
-  // the two opened by pointing at the other — a boundary explaining itself
-  // away. They are one section; the AWS Console block keeps its heading inside
-  // it, which is how somebody surprised by the Console finds the switch.
-  it("are menu entries rather than one called General, and none is what a fresh install lands on", () => {
-    expect(OPTIONS_SECTION_IDS.slice(0, 2)).toEqual(["appearance", "session"]);
+  it("put General first, keep the session settings inside it, and never land a fresh install there", () => {
+    expect(OPTIONS_SECTION_IDS[0]).toBe("appearance");
+    expect(OPTIONS_SECTION_IDS).not.toContain("session");
     expect(OPTIONS_SECTION_IDS).not.toContain("console");
-    // A preferences page says nothing about what the extension is for, so a
-    // machine with nothing remembered still opens on Providers.
     expect(DEFAULT_OPTIONS_SECTION).toBe("providers");
     expect(OPTIONS_SECTION_IDS).toContain(DEFAULT_OPTIONS_SECTION);
 
-    // A section id from an older build must still resolve to a real section.
-    // "general" is now one of those: a machine that was left on it opens on
-    // Providers rather than on nothing.
     for (const gone of ["general", "theme", "legacy-removed-section"])
       expect(validateOptionsSectionId(gone)).toBe(false);
 
-    // The page names every entry from the shared vocabulary.
     const options = read("src/options.ts");
-    for (const [id, key] of [
-      ["appearance", "sectionAppearance"],
-      ["session", "sectionSession"],
-    ] as const)
-      expect(options).toContain(`${id}: text.${key}`);
+    expect(options).toContain("appearance: text.sectionAppearance");
+    expect(options).toContain(
+      'shell.panelOf("appearance").append(session.element)',
+    );
 
-    // Both are translated. The AWS Console heading inside the first one names a
-    // product, so it is deliberately the same in both languages — asserted here
-    // so it reads as a decision rather than as a string somebody forgot.
     for (const key of [
       "sectionAppearance",
       "appearanceTitle",

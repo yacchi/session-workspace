@@ -332,6 +332,9 @@ export const providersCopyEn = {
   sectionAppearance: "General",
   appearanceTitle: "Display",
   sectionSession: "Sessions",
+  sectionDiagnostics: "Diagnostics",
+  sessionDetailsIntro: "Opens the list of open sessions in a separate window.",
+  sessionDetailsOpen: "Open",
   sectionConsole: "AWS Console",
   stateReportTitle: "Share this extension's state",
   stateReportIntro:

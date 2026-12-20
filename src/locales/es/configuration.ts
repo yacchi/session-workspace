@@ -83,7 +83,7 @@ export const configurationCopyEs: ConfigurationCopy = {
     "Has iniciado sesión, pero la extensión no tiene permiso para acceder a AWS. Pulsa Conectar para volver a permitirlo.",
   notConnectedYet:
     "Todavía no estás conectado. Pulsa Conectar, permite el acceso a AWS e inicia sesión.",
-  diagnosticsTitle: "Diagnósticos",
+  diagnosticsTitle: "Registro de diagnóstico",
   diagnosticsClear: "Borrar diagnósticos",
   diagnosticsRefresh: "Actualizar diagnósticos",
   diagnosticsEmpty: "No hay eventos de diagnóstico.",
