@@ -14,8 +14,18 @@
 }
 
 .organization-item {
-  border-left: 3px solid var(--arw-accent);
-  padding-left: 8px;
+  position: relative;
+}
+
+.organization-item:not(th, td)::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: -10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--arw-accent);
 }
 
 .organization-review {

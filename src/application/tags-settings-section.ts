@@ -178,6 +178,8 @@ export const createTagsSettingsSection = (options: {
   priorityHead.append(priorityHeadRow);
   const actionsHead = headCell();
   const headRow = document.createElement("tr");
+  tagHead.className = "tag-rule-name";
+  actionsHead.className = "tag-rule-actions";
   headRow.append(tagHead, listedHead, colorHead, priorityHead, actionsHead);
   const rulesHead = document.createElement("thead");
   rulesHead.append(headRow);
@@ -473,6 +475,7 @@ export const createTagsSettingsSection = (options: {
     actions.className = "options-row";
     actions.append(up, down, remove);
     const actionsCell = document.createElement("td");
+    actionsCell.className = "tag-rule-actions";
     actionsCell.append(actions);
 
     const strength = marks.tagRules.get(tag);

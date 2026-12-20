@@ -65,7 +65,8 @@ export const markAdministered = (
 export const markFromOrganization = (
   row: HTMLElement,
   label: string | null,
+  badgeHost: HTMLElement = row,
 ): void => {
-  setBadge(row, label);
+  setBadge(badgeHost, label);
   row.classList.toggle("organization-item", label !== null);
 };

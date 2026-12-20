@@ -50,10 +50,18 @@ const findByClass = (element: FakeElement, name: string): FakeElement[] => {
   return found;
 };
 
-const badgesOf = (element: FakeElement): FakeElement[] =>
+const directBadgesOf = (element: FakeElement): FakeElement[] =>
   element.children.filter((child) =>
     child.classList.contains("organization-badge"),
   );
+
+const badgesOf = directBadgesOf;
+
+const rowBadgesOf = (row: FakeElement): FakeElement[] =>
+  row.children.flatMap((child) => [
+    ...(child.classList.contains("organization-badge") ? [child] : []),
+    ...rowBadgesOf(child),
+  ]);
 
 const alpha = (id: string, name: string): ProviderEntry => ({
   id,
@@ -157,12 +165,12 @@ describe("Organization marks in the provider list", () => {
     for (const id of ["s3-org-main", "s3-org-team"]) {
       const row = rowOf(element, id);
       expect(row.classList.contains("organization-item")).toBe(true);
-      const labels = badgesOf(row).map((badge) => badge.textContent);
+      const labels = rowBadgesOf(row).map((badge) => badge.textContent);
       expect(labels).toEqual(["From your organization"]);
     }
     const plain = rowOf(element, "loopback-b0");
     expect(plain.classList.contains("organization-item")).toBe(false);
-    expect(badgesOf(plain)).toHaveLength(0);
+    expect(rowBadgesOf(plain)).toHaveLength(0);
 
     for (const id of ["s3-org-main", "s3-org-team"])
       expect(
@@ -254,9 +262,9 @@ describe("Organization marks in the provider list", () => {
       ],
     });
 
-    expect(badgesOf(rowOf(element, "loopback-b0"))).toHaveLength(0);
-    expect(badgesOf(rowOf(element, "s3-org-team"))).toHaveLength(1);
-    expect(badgesOf(rowOf(element, "s3-org-main"))).toHaveLength(1);
+    expect(rowBadgesOf(rowOf(element, "loopback-b0"))).toHaveLength(0);
+    expect(rowBadgesOf(rowOf(element, "s3-org-team"))).toHaveLength(1);
+    expect(rowBadgesOf(rowOf(element, "s3-org-main"))).toHaveLength(1);
     expect(
       rowOf(element, "s3-org-main").classList.contains("organization-item"),
     ).toBe(true);
@@ -271,7 +279,7 @@ describe("Organization marks in the provider list", () => {
     list.setAuths([]);
     list.setSettings(three());
 
-    expect(badgesOf(rowOf(element, "s3-org-main"))).toHaveLength(1);
+    expect(rowBadgesOf(rowOf(element, "s3-org-main"))).toHaveLength(1);
     const field = (
       findById(
         asFake(list.settingsElement),
@@ -292,7 +300,7 @@ describe("Organization marks in the provider list", () => {
     for (const id of ["s3-org-main", "s3-org-team", "loopback-b0"]) {
       const row = rowOf(element, id);
       expect(row.classList.contains("organization-item")).toBe(false);
-      expect(badgesOf(row)).toHaveLength(0);
+      expect(rowBadgesOf(row)).toHaveLength(0);
     }
     const select = findById(
       asFake(list.settingsElement),

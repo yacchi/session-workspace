@@ -975,8 +975,17 @@ select[aria-invalid="true"] {
   display: none;
 }
 .tag-rules-table {
-  width: auto;
+  width: 100%;
   margin: 0;
+}
+.tag-rules-table .tag-rule-name {
+  width: 100%;
+}
+.tag-rules-table .tag-rule-actions {
+  padding-right: 0;
+}
+.tag-rules-table td.tag-rule-actions > .options-row {
+  justify-content: flex-end;
 }
 .tag-rules-table th,
 .tag-rules-table td {
@@ -990,9 +999,6 @@ select[aria-invalid="true"] {
 .tag-rules-table .options-row {
   flex-wrap: nowrap;
 }
-.tag-rules-table .organization-item {
-  padding-left: 8px;
-}
 .tag-rules-table .field-error {
   font-size: 12px;
   white-space: normal;
@@ -1003,6 +1009,9 @@ select[aria-invalid="true"] {
 .tag-rules-table .tag-rule-color > input[type="color"] {
   flex: none;
   width: 44px;
+}
+.tag-rules-table .tag-rule-color > input:disabled {
+  opacity: 0.35;
 }
 .tag-rules-table .tag-rule-color > label {
   font-weight: 400;

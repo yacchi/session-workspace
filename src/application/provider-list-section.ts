@@ -1562,7 +1562,11 @@ export const createProviderListSection = (
         line,
       );
       if (strength !== null)
-        markFromOrganization(row, organizationCopy(locale).fromOrganization);
+        markFromOrganization(
+          row,
+          organizationCopy(locale).fromOrganization,
+          name,
+        );
       list.append(row);
     }
     for (const connection of pending) list.append(pendingRow(connection, text));
