@@ -1,4 +1,7 @@
-import { changesOnlySettings } from "../domain/settings-only-change";
+import {
+  carriesProfilesOf,
+  changesOnlySettings,
+} from "../domain/settings-only-change";
 import type { WorkflowGraph } from "../domain/configuration";
 import {
   inspectConfiguration,
@@ -25,14 +28,15 @@ export const activateManualThroughComposition = async (
 ): Promise<ManualActivationOutcome> => {
   const inspection = inspectConfiguration(rawIni, "strict", true);
   if (!inspection.ok) return { kind: "not-handled" };
-  const [previousIni, current] = await Promise.all([
+  const [previousManualIni, current] = await Promise.all([
     ports.readManualIni().catch(() => null),
     ports.readActive().catch(() => null),
   ]);
   const settingsOnly =
     current !== null &&
-    previousIni !== null &&
-    changesOnlySettings(previousIni, rawIni);
+    previousManualIni !== null &&
+    changesOnlySettings(previousManualIni, rawIni) &&
+    carriesProfilesOf(current.rawIni, rawIni);
   if (!(await ports.writeManualIni(rawIni).catch(() => false)))
     return { kind: "not-handled" };
   const manualView = async (

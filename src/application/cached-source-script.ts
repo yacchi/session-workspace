@@ -286,41 +286,7 @@ export class CachedSourceScript implements ProviderSourceScriptGateway {
   }
 
   async contributors(): Promise<ScriptSource[]> {
-    const refs = await this.inputs.providerSources();
-    const stored = await this.repository.readSources(refs);
-    const byRef = new Map(
-      stored.map((entry) => [
-        `${entry.providerId}:${entry.identity.kind}`,
-        entry,
-      ]),
-    );
-    const sources: ScriptSource[] = [];
-    const manual = (await this.inputs.manualIni?.()) ?? null;
-    if (manual !== null && manual.trim().length > 0) {
-      sources.push(
-        sourceFor({
-          providerId: MANUAL_SOURCE_ID,
-          revision: await sha256Hex(manual),
-          text: manual,
-        }),
-      );
-    }
-    for (const ref of refs) {
-      const entry = byRef.get(providerSourceRefKey(ref));
-      if (!entry) {
-        continue;
-      }
-      sources.push(
-        sourceFor({
-          providerId: entry.providerId,
-          sourceIdentity: entry.identity,
-          revision: entry.sourceRevision,
-          text: entry.sourceText,
-          tags: ref.tags,
-        }),
-      );
-    }
-    return sources;
+    return this.collect();
   }
 
   private async store(candidate: ConfigCandidate): Promise<void> {
@@ -368,12 +334,24 @@ export class CachedSourceScript implements ProviderSourceScriptGateway {
       }),
     );
     for (const source of fetched) bySource.set(sourceRefOf(source), source);
-    return refs
+    const provided = refs
       .map((ref) => {
         const source = bySource.get(providerSourceRefKey(ref));
         return source && withTags(source, ref.tags);
       })
       .filter((entry): entry is ScriptSource => Boolean(entry));
+    const manual = await this.manualSource();
+    return manual === null ? provided : [manual, ...provided];
+  }
+
+  private async manualSource(): Promise<ScriptSource | null> {
+    const manual = (await this.inputs.manualIni?.()) ?? null;
+    if (manual === null || manual.trim().length === 0) return null;
+    return sourceFor({
+      providerId: MANUAL_SOURCE_ID,
+      revision: await sha256Hex(manual),
+      text: manual,
+    });
   }
 
   async forget(providerId: string): Promise<void> {

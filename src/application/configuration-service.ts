@@ -33,6 +33,10 @@ export type ActivationResult =
       diagnostics: Diagnostic[];
       active: ActiveConfiguration | null;
     };
+export interface ConditionalActivation {
+  changed: boolean;
+  result: ActivationResult;
+}
 export type ConfigurationInspection =
   | { ok: true; graph: WorkflowGraph }
   | { ok: false; diagnostics: Diagnostic[] };
@@ -122,11 +126,14 @@ export class ConfigurationService {
   ): Promise<ActiveConfiguration> {
     return { ...active, graph: await this.applyTagRules(active.graph) };
   }
-  activateManual(rawIni: string): Promise<ActivationResult> {
-    return this.activate(rawIni, "strict", false, true);
+  async activateManual(rawIni: string): Promise<ActivationResult> {
+    return (await this.activate(rawIni, "strict", false, true, false)).result;
   }
-  activateProvided(rawIni: string): Promise<ActivationResult> {
-    return this.activate(rawIni, "tolerant", true);
+  async activateProvided(rawIni: string): Promise<ActivationResult> {
+    return (await this.activate(rawIni, "tolerant", true, false, false)).result;
+  }
+  activateProvidedIfChanged(rawIni: string): Promise<ConditionalActivation> {
+    return this.activate(rawIni, "tolerant", true, false, true);
   }
   private async separated(rawIni: string): Promise<string> {
     if (!this.profileSpaces) return rawIni;
@@ -142,19 +149,26 @@ export class ConfigurationService {
     rawIni: string,
     mode: IniParseMode,
     separate: boolean,
-    allowNoProfiles = false,
-  ): Promise<ActivationResult> {
-    const operation = async (): Promise<ActivationResult> => {
+    allowNoProfiles: boolean,
+    onlyIfChanged: boolean,
+  ): Promise<ConditionalActivation> {
+    const unchanged = (result: ActivationResult): ConditionalActivation => ({
+      changed: false,
+      result,
+    });
+    const operation = async (): Promise<ConditionalActivation> => {
       const previous = await this.getActive();
       try {
         const text = separate ? await this.separated(rawIni) : rawIni;
+        if (onlyIfChanged && previous !== null && previous.rawIni === text)
+          return unchanged({ ok: true, active: previous });
         const inspection = inspectConfiguration(text, mode, allowNoProfiles);
         if (!inspection.ok)
-          return {
+          return unchanged({
             ok: false,
             active: previous,
             diagnostics: inspection.diagnostics,
-          };
+          });
         const active: ActiveConfiguration = {
           schemaVersion: 1,
           rawIni: text,
@@ -163,13 +177,16 @@ export class ConfigurationService {
           diagnostics: inspection.graph.diagnostics,
         };
         await this.repository.write(active);
-        return { ok: true, active: await this.withTagRules(active) };
-      } catch {
         return {
+          changed: true,
+          result: { ok: true, active: await this.withTagRules(active) },
+        };
+      } catch {
+        return unchanged({
           ok: false,
           active: previous,
           diagnostics: [parseFailed()],
-        };
+        });
       }
     };
     const queued = this.activationQueue.then(operation, operation);

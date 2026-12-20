@@ -44,3 +44,25 @@ export const changesOnlySettings = (before: string, after: string): boolean => {
   if (previous === null || next === null) return false;
   return configurationShape(previous) === configurationShape(next);
 };
+
+const profileNamesOf = (rawIni: string): Set<string> | null => {
+  try {
+    return new Set(
+      parseIni(rawIni, "tolerant", { allowNoProfiles: true }).profiles.map(
+        (profile) => profile.name,
+      ),
+    );
+  } catch {
+    return null;
+  }
+};
+
+export const carriesProfilesOf = (
+  activeIni: string,
+  manualIni: string,
+): boolean => {
+  const active = profileNamesOf(activeIni);
+  const manual = profileNamesOf(manualIni);
+  if (active === null || manual === null) return false;
+  return [...manual].every((name) => active.has(name));
+};

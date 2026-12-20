@@ -362,7 +362,10 @@ const retiredSyncImport = importRetiredSync({
   mark: retiredSyncImportMark,
   attempts: new ChromeStorageLocalCount(RETIRED_SYNC_IMPORT_ATTEMPTS_KEY),
 });
-void providerRuntime.initialize(retiredSyncImport).then(startOrganization);
+void providerRuntime.initialize(retiredSyncImport).then(() => {
+  void providerRuntime.recomposeIfChanged();
+  return startOrganization();
+});
 void syncStack.updateRequired();
 const pressesAwaitingSignIn = new PressAwaitingAuthorization(
   (target) => providerRuntime.authorizeIssuing(target),

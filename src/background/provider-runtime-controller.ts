@@ -967,6 +967,20 @@ export class ProviderRuntimeController {
     }
   }
 
+  async recomposeIfChanged(): Promise<boolean> {
+    if (!this.script.compose) return false;
+    try {
+      const composed = await this.script.compose([]);
+      if (!composed.ok) return false;
+      const { changed, result } =
+        await this.configuration.activateProvidedIfChanged(composed.rawIni);
+      if (changed && result.ok) this.onActivated?.();
+      return result.ok;
+    } catch {
+      return false;
+    }
+  }
+
   initialize(after?: Promise<unknown>): Promise<void> {
     const loaded = after ? after.then(() => this.load()) : this.load();
     this.ready = loaded.then(
