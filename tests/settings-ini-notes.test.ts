@@ -163,12 +163,12 @@ describe("settings ini notes", () => {
     const { notes, statusOf } = make();
     notes.showChange({ theme: "dark" }, failure("refused", "sws-settings"));
     notes.showChange(
-      { renewBeforeMinutes: 5 },
+      { sameAccountSwitching: false },
       failure("refused", "sws-settings"),
     );
     notes.showChange({ tagRules: [] }, failure("ini-failed", "sws-tag prod"));
 
-    notes.showChange({ theme: "dark", renewBeforeMinutes: 5 }, null);
+    notes.showChange({ theme: "dark", sameAccountSwitching: false }, null);
 
     expect(statusOf("appearance").textContent).toBe("");
     expect(statusOf("appearance").getAttribute("role")).toBeNull();

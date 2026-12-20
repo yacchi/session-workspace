@@ -435,7 +435,6 @@ const validProfile = (value: unknown): boolean =>
   (value.region === null || typeof value.region === "string") &&
   (value.color === null || typeof value.color === "string") &&
   (value.image === null || typeof value.image === "string") &&
-  typeof value.arwAutoRenew === "boolean" &&
   typeof value.usable === "boolean" &&
   Array.isArray(value.diagnostics) &&
   value.diagnostics.length <= 100 &&

@@ -39,7 +39,6 @@ export const ORGANIZATION_SETTING_KEYS = [
   "theme",
   "sameAccountSwitching",
   "sameAccountEntry",
-  "renewBeforeMinutes",
   "preferTagColor",
   "detectOpenPortals",
   "providerCacheMaxAgeMinutes",

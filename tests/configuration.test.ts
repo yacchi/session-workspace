@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 // A comment is a WHOLE line, and a value is exactly what is written after the
-// separator. Both were once otherwise here: `sws_auto_renew = TrUe ; comment` used
+// separator. Both were once otherwise here: `flag = TrUe ; comment` used
 // to parse as `TrUe`, and `"quoted # value"` used to lose its quotes. Measured
 // against botocore 1.43.65 on 2026-08-06, AWS does neither \u2014 see
 // spec/aws-config-ini-\u4ED5\u69D8.md \u00A72.4.
@@ -22,7 +22,7 @@ const fixture =
   "[profile base]\r\naws_account_id = 123456789012\r\nrole_name = BaseRole\r\ntarget_region = us-east-1\r\n\r\n" +
   "[child]\r\nrole_arn = arn:aws:iam::123456789012:role/team/ReadOnly\r\nsource_profile = base\r\n" +
   "; a comment of its own line\r\n" +
-  'sws_auto_renew = TrUe\r\nvalue = "quoted # value"\r\n' +
+  'flag = TrUe\r\nvalue = "quoted # value"\r\n' +
   "[target]\r\naws_account_id = 123456789012\r\nrole_name = Admin\r\nsource_profile = base\r\n";
 
 describe("Phase 1 configuration domain", () => {
@@ -46,7 +46,7 @@ describe("Phase 1 configuration domain", () => {
     ]);
     // The quotes are part of the value, and so is the `#`: AWS strips neither.
     expect(parsed.profiles[1].values.value).toBe('"quoted # value"');
-    expect(parsed.profiles[1].values.sws_auto_renew).toBe("TrUe");
+    expect(parsed.profiles[1].values.flag).toBe("TrUe");
   });
   it("resolves role paths and source identity", () => {
     const graph = resolveConfiguration(parseIni(fixture));
@@ -56,19 +56,17 @@ describe("Phase 1 configuration domain", () => {
       accountRef: "123456789012",
       roleName: "BaseRole",
     });
-    expect(graph.profilesByName.child.arwAutoRenew).toBe(true);
   });
-  it("fails closed on an invalid auto-renew value", () => {
+  it("accepts the retired sws_auto_renew key with any value and ignores it", () => {
     const graph = resolveConfiguration(
       parseIni(
         "[base]\naws_account_id=123456789012\nrole_name=Role\nsws_auto_renew=maybe",
       ),
     );
     expect(graph.entryProfileNames).toEqual(["base"]);
-    expect(graph.profilesByName.base.arwAutoRenew).toBe(false);
-    expect(graph.diagnostics.some((d) => d.code === "INVALID_BOOLEAN")).toBe(
-      true,
-    );
+    expect(graph.profilesByName.base.usable).toBe(true);
+    expect(graph.profilesByName.base.diagnostics).toEqual([]);
+    expect(graph.profilesByName.base).not.toHaveProperty("arwAutoRenew");
   });
   it("inherits only target_region and rejects target conflicts and cycles", () => {
     const graph = resolveConfiguration(
@@ -605,20 +603,6 @@ describe("Phase 1 configuration domain", () => {
     expect(
       (await repository.read())?.diagnostics.map((item) => item.message),
     ).not.toContain("x");
-  });
-
-  it("keeps auto-renew exact-profile and false by default", () => {
-    const graph = resolveConfiguration(
-      parseIni(
-        "[base]\naws_account_id=123456789012\nrole_name=Source\nsws_auto_renew= TRUE \n" +
-          "[child]\nsource_profile=base\naws_account_id=target-alias\nrole_name=Role\n" +
-          "[invalid]\naws_account_id=another-alias\nrole_name=Other\nsws_auto_renew=enabled\n",
-      ),
-    );
-    expect(graph.profilesByName.base.arwAutoRenew).toBe(true);
-    expect(graph.profilesByName.child.arwAutoRenew).toBe(false);
-    expect(graph.profilesByName.invalid.arwAutoRenew).toBe(false);
-    expect(graph.entryProfileNames).toEqual(["child", "invalid"]);
   });
 
   it("never inherits a target account or a base ordinary region", () => {

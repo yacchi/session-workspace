@@ -21,7 +21,6 @@ const profile = (
   sourceProfileName: null,
   role: "switchable",
   usable: true,
-  arwAutoRenew: false,
   uses: 0,
   tags: [],
   accountName: null,
@@ -49,7 +48,6 @@ describe("Ordering the effective configuration by any column", () => {
     profile({
       profileName: "bravo",
       accountRef: "999999999999",
-      arwAutoRenew: true,
     }),
   ];
 
@@ -85,9 +83,6 @@ describe("Ordering the effective configuration by any column", () => {
       "color",
       "tags",
       "origin",
-      // Whether the session renews itself: a value the configuration carries,
-      // so it sits with the origin rather than with the resolution's verdict.
-      "renew",
       "uses",
       "usable",
     ]);
@@ -106,14 +101,6 @@ describe("Ordering the effective configuration by any column", () => {
     // Usable first, then bases, then what is broken — the order the reader
     // thinks in, not the alphabet.
     expect(names(sortEffectiveProfiles(rows, "usable", "asc"))).toEqual([
-      "bravo",
-      "alpha",
-      "charlie",
-    ]);
-    // The ones that renew themselves first: that is the question this column is
-    // read to answer, and in a configuration whose script never writes
-    // the key it is the shorter half — sometimes the empty one.
-    expect(names(sortEffectiveProfiles(rows, "renew", "asc"))).toEqual([
       "bravo",
       "alpha",
       "charlie",

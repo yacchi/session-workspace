@@ -2,6 +2,7 @@ import {
   CONSOLE_ENHANCEMENTS,
   type ConsoleEnhancement,
 } from "./console-enhancements";
+import { RETIRED_EFFECTIVE_COLUMNS } from "./effective-configuration";
 import { formatIni, type IniSection, type ParsedIni } from "./ini";
 import { ORGANIZATION_SETTING_KEYS } from "./organization-document";
 import {
@@ -33,7 +34,6 @@ export const SETTINGS_INI_KEYS: {
   theme: "theme",
   sameAccountSwitching: "same_account_switching",
   sameAccountEntry: "same_account_entry",
-  renewBeforeMinutes: "renew_before_minutes",
   preferTagColor: "prefer_tag_color",
   detectOpenPortals: "detect_open_portals",
   providerCacheMaxAgeMinutes: "provider_cache_max_age_minutes",
@@ -56,6 +56,7 @@ const RETIRED_SETTINGS_INI_KEYS: readonly string[] = [
   "auto_refresh_interval_minutes",
   "renewal_notice_seconds",
   "console_renewal_notice",
+  "renew_before_minutes",
 ];
 export const TAG_RULE_INI_KEYS = {
   listed: "listed",
@@ -110,7 +111,8 @@ const parseSettingValue = (raw: string, template: unknown): unknown => {
       .trim()
       .replace(/,\s*$/, "")
       .split(",")
-      .map((part) => part.trim());
+      .map((part) => part.trim())
+      .filter((part) => !RETIRED_EFFECTIVE_COLUMNS.includes(part));
   if (typeof template === "boolean") return parseBoolean(raw);
   if (typeof template === "number")
     return parseInteger(raw) ?? raw.toLowerCase();

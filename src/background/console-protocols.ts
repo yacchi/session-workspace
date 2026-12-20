@@ -36,8 +36,6 @@ export type PrismTabPage = { slotKey: IdentitySlotKey | null; url: string };
 
 export const BLANK_TAB_URL = "about:blank";
 
-const CONSOLE_RENEWAL_REDIRECT = "https://console.aws.amazon.com/console/home";
-
 export class PrismConsoleSessions {
   constructor(private readonly host: PrismConsoleHost) {}
 
@@ -74,24 +72,6 @@ export class PrismConsoleSessions {
           ? await this.open(answer.destination, tabId, tabUrl)
           : await this.land(answer.destination, landingTabId),
     };
-  }
-
-  async renew(
-    slotKey: IdentitySlotKey,
-    payload: ConsoleSwitchPayload,
-  ): Promise<
-    | { ok: true; renewedAt: number }
-    | { ok: false; code: PendingTransitionFailureCode }
-  > {
-    const answer = await this.post(
-      -1,
-      slotKey,
-      CONSOLE_RENEWAL_REDIRECT,
-      payload,
-    );
-    return answer.ok
-      ? { ok: true, renewedAt: answer.submittedAt }
-      : { ok: false, code: answer.code };
   }
 
   private async post(

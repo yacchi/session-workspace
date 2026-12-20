@@ -108,6 +108,7 @@ describe("parseOrganizationDocument forward compatibility", () => {
           version: 1,
           settings: {
             autoRefreshIntervalMinutes: { strength: "fixed", value: 60 },
+            renewBeforeMinutes: { strength: "fixed", value: 20 },
             theme: { strength: "fixed", value: "dark" },
           },
         }),
@@ -306,7 +307,7 @@ describe("validateOrganizationDocument settings", () => {
       settings({ theme: { strength: "recommended", value: "dark" } }),
     ).toBe(true);
     expect(
-      settings({ renewBeforeMinutes: { strength: "fixed", value: 15 } }),
+      settings({ sameAccountSwitching: { strength: "fixed", value: false } }),
     ).toBe(true);
     expect(settings({ locale: { strength: "fixed", value: "ja" } })).toBe(true);
     expect(
@@ -317,7 +318,7 @@ describe("validateOrganizationDocument settings", () => {
     ).toBe(false);
     expect(settings({ theme: { strength: "fixed" } })).toBe(false);
     expect(
-      settings({ renewBeforeMinutes: { strength: "fixed", value: 0 } }),
+      settings({ sameAccountSwitching: { strength: "fixed", value: "no" } }),
     ).toBe(false);
     for (const key of [
       "profileOrder",

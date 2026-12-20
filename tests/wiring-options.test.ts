@@ -291,24 +291,6 @@ describe("what the options page builds", () => {
     expect(found[0]?.hidden).toBe(true);
   }, 30_000);
 
-  it("gives the renewal margin a control that starts at the default", async () => {
-    installFakeDocument();
-    const main = new FakeElement("main");
-    stub(main);
-
-    await import("../src/options");
-    await new Promise((done) => setTimeout(done, 0));
-
-    const found: FakeElement[] = [];
-    const walk = (node: FakeElement): void => {
-      if (node.id === "options-renew-before-minutes") found.push(node);
-      for (const child of node.children) walk(child as FakeElement);
-    };
-    walk(main);
-    expect(found).toHaveLength(1);
-    expect(found[0]?.value).toBe("10");
-  }, 30_000);
-
   it("opens the session details window once, and focuses it after", async () => {
     installFakeDocument();
     const main = new FakeElement("main");
@@ -741,7 +723,7 @@ describe("what the options page builds", () => {
     await vi.waitFor(() => {
       expect(activations()).toContainEqual(
         expect.stringMatching(
-          /^effective_columns = profile,display,target,account,color,tags,origin,renew,usable$/m,
+          /^effective_columns = profile,display,target,account,color,tags,origin,usable$/m,
         ),
       );
     });

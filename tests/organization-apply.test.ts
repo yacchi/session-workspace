@@ -134,15 +134,17 @@ describe("applyOrganizationDocument", () => {
   it("applies a fixed value over a user change", () => {
     const result = applyOrganizationDocument(
       input({
-        ui: { ...DEFAULT_UI_SETTINGS, renewBeforeMinutes: 30 },
+        ui: { ...DEFAULT_UI_SETTINGS, providerCacheMaxAgeMinutes: 30 },
         document: {
           version: 1,
-          settings: { renewBeforeMinutes: { strength: "fixed", value: 20 } },
+          settings: {
+            providerCacheMaxAgeMinutes: { strength: "fixed", value: 20 },
+          },
         },
       }),
     );
-    expect(result.uiPatch).toEqual({ renewBeforeMinutes: 20 });
-    expect(result.ledger.settings.renewBeforeMinutes).toBe(20);
+    expect(result.uiPatch).toEqual({ providerCacheMaxAgeMinutes: 20 });
+    expect(result.ledger.settings.providerCacheMaxAgeMinutes).toBe(20);
   });
 
   it("drops a withdrawn setting from the ledger without changing the value", () => {
@@ -322,7 +324,7 @@ describe("applyOrganizationDocument", () => {
       version: 1,
       settings: {
         theme: { strength: "recommended", value: "dark" },
-        renewBeforeMinutes: { strength: "fixed", value: 20 },
+        providerCacheMaxAgeMinutes: { strength: "fixed", value: 20 },
         consoleEnhancements: {
           tabGrouping: { strength: "fixed", value: true },
         },

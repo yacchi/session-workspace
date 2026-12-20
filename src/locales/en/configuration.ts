@@ -1,6 +1,4 @@
 export const configurationCopyEn = {
-  renewBeforeMinutesLabel: "Minutes before expiry to renew",
-  renewBeforeMinutesHelp: "How many minutes before AWS's expiry to renew.",
   effectiveIntro:
     "The profiles in use now: the enabled providers and the config file, run through the script. A profile not listed here is not used.",
   effectiveRefresh: "Refresh",
@@ -24,7 +22,6 @@ export const configurationCopyEn = {
   columnColor: "color",
   columnTags: "Tags",
   columnOrigin: "Origin",
-  columnRenew: "Auto-renew",
   columnUses: "Uses",
   columnUsesHelp: "Number of switches made from the popup on this device",
   columnUsable: "Usable",

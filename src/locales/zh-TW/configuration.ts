@@ -1,8 +1,6 @@
 import type { ConfigurationCopy } from "../en/configuration";
 
 export const configurationCopyZhTW: ConfigurationCopy = {
-  renewBeforeMinutesLabel: "到期前幾分鐘自動續期",
-  renewBeforeMinutesHelp: "在 AWS 設定的到期時間前多少分鐘續期。",
   effectiveIntro:
     "已啟用的 Provider 與組態檔案經指令碼處理後得到的設定檔。未列在此處的設定檔不會被使用。",
   effectiveRefresh: "重新整理",
@@ -24,7 +22,6 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   columnColor: "color",
   columnTags: "標籤",
   columnOrigin: "出處",
-  columnRenew: "自動續期",
   columnUses: "使用次數",
   columnUsesHelp: "此裝置上從彈出式視窗切換的次數",
   columnUsable: "可用性",

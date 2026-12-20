@@ -74,7 +74,6 @@ import { SnapshotCommitOwner } from "../infrastructure/snapshot-commit-owner";
 import { ChromeSessionNotedOnceRepository } from "../infrastructure/noted-once-repository";
 import { startKeepWarm } from "./keep-warm";
 import { TabLoadedRepository } from "../infrastructure/tab-loaded-repository";
-import { renewBeforeMs } from "../domain/ui-settings";
 import {
   ChromeStorageUiSettingsRepository,
   UI_SETTINGS_STORAGE_KEY,
@@ -83,7 +82,6 @@ import {
 import {
   ChromeElevationBrowser,
   ChromeLifecycleBrowser,
-  ChromeRenewalBrowser,
   coordinateSessionWorkspace,
   observeSessionListing,
   querySupportedTabs,
@@ -91,10 +89,6 @@ import {
   SHARED_SESSION_LISTING,
 } from "./message-router";
 import { probeLifecycleTabs } from "./lifecycle-observation";
-import { RenewalCoordinator } from "../application/renewal-coordinator";
-import { ChromeRenewalAlarms } from "../infrastructure/renewal-alarms";
-import { ChromeStorageRenewalRuntimeRepository } from "../infrastructure/renewal-runtime-repository";
-import { ChromeStorageRenewalOperationRepository } from "../infrastructure/renewal-operation-repository";
 import { SplitProviderAuthRuntimeStore } from "../infrastructure/provider-auth-runtime-repository";
 import { ChromeIdentityCenterRedirectCapture } from "../infrastructure/identity-center-redirect-capture";
 import { ChromeStorageProviderSignInHistory } from "../infrastructure/provider-sign-in-history";
@@ -137,6 +131,7 @@ import {
   migrateToConfigFile,
   requireConfigFileMigration,
 } from "../application/config-file-migration";
+import { retireSessionRenewal } from "../application/retire-session-renewal";
 import { ChromeStorageConfigFileMigrationState } from "../infrastructure/config-file-migration-state";
 import {
   importRetiredSync,
@@ -542,59 +537,6 @@ const lifecycle = new SessionLifecycleCoordinator(
   },
   new ChromeSessionNotedOnceRepository(localOnlyArea(chrome.storage.session)),
 );
-const renewalBrowser = new ChromeRenewalBrowser(
-  async () => {
-    const result = await sessionService.serialize(() =>
-      coordinateSessionWorkspace(
-        sessionService,
-        configuration,
-        true,
-        undefined,
-        consoleEnhancements,
-      ),
-    );
-    return result.availability === "supported"
-      ? sessionService.latestSnapshot()
-      : null;
-  },
-  SHARED_SESSION_LISTING,
-  async (profileName) => {
-    const result = await elevation.reissue(profileName);
-    return result.ok
-      ? { ok: true, expiresAt: result.expiresAt }
-      : { ok: false, code: result.code };
-  },
-);
-const renewal = new RenewalCoordinator(
-  configuration,
-  new ChromeStorageSessionRegistryRepository(snapshotCommits, undefined, {
-    diagnostics: providerDiagnostics,
-    currentExtensionVersion,
-    diagnosticStates,
-  }),
-  new ChromeStorageRenewalRuntimeRepository(undefined, providerDiagnostics),
-  new ChromeRenewalAlarms(),
-  async () =>
-    renewBeforeMs((await uiSettings.read()).settings.renewBeforeMinutes),
-  renewalBrowser,
-  new ChromeStorageRenewalOperationRepository(undefined, providerDiagnostics),
-  Date.now,
-  () => crypto.randomUUID(),
-  (code, detail) => {
-    void providerDiagnostics
-      .append(
-        diagnosticEvent({
-          at: Date.now(),
-          providerId: "session-renewal",
-          area: "session",
-          level: "info",
-          detail,
-          code,
-        }),
-      )
-      .catch(() => undefined);
-  },
-);
 export const sessionService = registerMessageRouter(
   configuration,
   {
@@ -606,7 +548,6 @@ export const sessionService = registerMessageRouter(
     sessions,
     elevation,
     lifecycle,
-    renewal,
     provider: providerRuntime,
     organization,
     pressesAwaitingSignIn,
@@ -663,12 +604,6 @@ reconcile = (tabId?: number) => {
             ),
           );
           await lifecycle.confirmReentryResult(result.freshCurrent);
-          await renewal.confirmObservedRenewal(
-            result.freshCurrent.tabId,
-            result.freshCurrent.identitySlotKey,
-            result.freshCurrent.identity,
-            result.freshCurrent.observedAt,
-          );
         }
       }
       const lapsedAt = Date.now();
@@ -684,7 +619,6 @@ reconcile = (tabId?: number) => {
         lifecycleBrowser,
         lifecycle,
       );
-      await renewal.reconcileAll();
       const wake = nextExpiryWake(sessions.records());
       if (wake === null) await chrome.alarms.clear(SESSION_EXPIRY_ALARM);
       else await chrome.alarms.create(SESSION_EXPIRY_ALARM, { when: wake });
@@ -733,14 +667,8 @@ const confirmAfterSwitch = (tabId: number): void => {
 
 const SIGNIN_CLAIM_ATTEMPTS = 6;
 const SIGNIN_CLAIM_INTERVAL_MS = 400;
-const claimSignInTab = async (tabId: number, url: string): Promise<void> => {
-  let renewalAsked = await renewal.claimsTemporaryTab(tabId);
-  const [claimedReentry] = await Promise.all([
-    lifecycle.prepareManualReentryTab(tabId),
-    renewalAsked
-      ? renewal.prepareTemporaryTab(tabId, url)
-      : Promise.resolve(false),
-  ]);
+const claimSignInTab = async (tabId: number): Promise<void> => {
+  const claimedReentry = await lifecycle.prepareManualReentryTab(tabId);
   await sessionService.serialize(() =>
     coordinateSessionWorkspace(
       sessionService,
@@ -755,7 +683,6 @@ const claimSignInTab = async (tabId: number, url: string): Promise<void> => {
     (sessionService.latestSnapshot()
       ? await lifecycle.submitAuthorizedRecovery(tabId)
       : false);
-  await renewal.reconcileAll();
   for (
     let attempt = 1;
     !claimed && attempt < SIGNIN_CLAIM_ATTEMPTS;
@@ -764,11 +691,6 @@ const claimSignInTab = async (tabId: number, url: string): Promise<void> => {
     await new Promise((resolve) =>
       setTimeout(resolve, SIGNIN_CLAIM_INTERVAL_MS),
     );
-    if (!renewalAsked && (await renewal.claimsTemporaryTab(tabId))) {
-      renewalAsked = true;
-      claimed = await renewal.prepareTemporaryTab(tabId, url);
-      if (claimed) return;
-    }
     claimed =
       (await lifecycle.prepareManualReentryTab(tabId)) ||
       (await lifecycle.submitAuthorizedRecovery(tabId));
@@ -868,6 +790,10 @@ const migrateConfigFile = (): Promise<unknown> =>
     state: configFileMigrationState,
   });
 void startup.then(migrateConfigFile);
+void retireSessionRenewal({
+  alarms: chrome.alarms,
+  session: chrome.storage.session,
+}).catch(() => undefined);
 chrome.runtime.onInstalled.addListener(() => {
   void startup.then(() =>
     addDefaultTagRules({
@@ -922,8 +848,6 @@ chrome.alarms.onAlarm.addListener((alarm) => {
     void reconcile();
     return;
   }
-  if (alarm.name.startsWith("arw-renewal:"))
-    void renewal.handleAlarm(alarm.name);
 });
 
 const tabGroupBrowser = chromeTabGroupBrowser();
@@ -1159,17 +1083,10 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.url) void lifecycle.cleanupTab(tabId, changeInfo.url);
   if (changeInfo.status === "complete" && url) {
     if (isSupportedSwitchRoleUrl(url)) {
-      void claimSignInTab(tabId, url);
+      void claimSignInTab(tabId);
       return;
     }
   }
-  if (
-    changeInfo.url &&
-    url &&
-    !isSupportedSwitchRoleUrl(url) &&
-    !extractIdentitySlotKey(url)
-  )
-    void renewal.cancelTemporaryTab(tabId, "reauth-required");
   if (!(changeInfo.status === "complete" || changeInfo.url)) return;
   const sessionUrl = url && consoleSessionKey(url) !== null ? url : null;
   if (sessionUrl) {
@@ -1187,8 +1104,6 @@ const noteConsolePresence = (url: string | undefined): void => {
   const slotKey = extractIdentitySlotKey(url);
   if (!slotKey) return;
   rememberConsoleSlot(slotKey);
-  void renewal.noteUsed(slotKey).catch(() => undefined);
-  void renewal.renewIfOverdue(slotKey).catch(() => undefined);
 };
 
 chrome.tabs.onActivated.addListener(({ tabId }) => {
@@ -1232,10 +1147,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   const ours = bindingOf(tabId).claimed;
   tabAddresses.delete(tabId);
   void tabLoaded.forget(tabId);
-  void Promise.all([
-    lifecycle.cleanupTab(tabId),
-    renewal.cancelTemporaryTab(tabId),
-  ]).finally(() => {
+  void lifecycle.cleanupTab(tabId).finally(() => {
     if (ours) reconcile();
   });
 });

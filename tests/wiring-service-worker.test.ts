@@ -1,10 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  DEFAULT_RENEW_BEFORE_MINUTES,
-  DEFAULT_UI_SETTINGS,
-  renewBeforeMs,
-} from "../src/domain/ui-settings";
+import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
 import type { ConfigurationService } from "../src/application/configuration-service";
 import { resolveConfiguration } from "../src/domain/configuration";
 import { parseIni } from "../src/domain/ini";
@@ -42,7 +38,6 @@ const fire = (oldValue: unknown, newValue: unknown) => {
   for (const handler of handlers["storage.onChanged"] ?? [])
     handler({ "settings.ui": { oldValue, newValue } }, "local");
 };
-const renewalCalls: Array<{ method: string; arg: unknown }> = [];
 const dynamicRuleUpdates: unknown[] = [];
 const stores: Record<string, Record<string, unknown>> = {
   local: {},
@@ -132,31 +127,8 @@ const stubChrome = (): void => {
   });
 };
 
+const LAST_SLOT_KEY = "session.lastConsoleSlot";
 const constructed: Record<string, unknown[]> = {};
-const recorder = (name: string) =>
-  class {
-    constructor(...args: unknown[]) {
-      constructed[name] = args;
-    }
-    async reconcileAll() {}
-    async handleAlarm() {}
-    async cancelTemporaryTab() {}
-    async cleanupTab() {}
-    async reloadSiblingOnActivation() {}
-    async noteUsed(key: unknown) {
-      renewalCalls.push({ method: "noteUsed", arg: key });
-    }
-    async renewIfOverdue(key: unknown) {
-      renewalCalls.push({ method: "renewIfOverdue", arg: key });
-      return null;
-    }
-  };
-
-vi.mock("../src/application/renewal-coordinator", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  RenewalCoordinator: recorder("renewal"),
-}));
-
 const holders: unknown[] = [];
 const actionRepositories: unknown[] = [];
 const purges: Array<{
@@ -678,7 +650,7 @@ describe("what the service worker is wired to", () => {
     }
   }, 30_000);
 
-  it("tells the renewal coordinator when a Console tab is activated", async () => {
+  it("remembers the slot of a Console tab that is activated", async () => {
     stubChrome();
     (
       globalThis as unknown as { chrome: { tabs: Record<string, unknown> } }
@@ -687,7 +659,7 @@ describe("what the service worker is wired to", () => {
       url: "https://222222222222-slot.ap-northeast-1.console.aws.amazon.com/ec2",
       incognito: false,
     });
-    renewalCalls.length = 0;
+    delete stores.session[LAST_SLOT_KEY];
 
     await import("../src/background/service-worker");
     for (const handler of handlers["tabs.onActivated"] ?? [])
@@ -696,11 +668,7 @@ describe("what the service worker is wired to", () => {
     await new Promise((done) => setTimeout(done, 0));
 
     const slot = "console.aws.amazon.com|222222222222-slot";
-    expect(renewalCalls).toContainEqual({ method: "noteUsed", arg: slot });
-    expect(renewalCalls).toContainEqual({
-      method: "renewIfOverdue",
-      arg: slot,
-    });
+    expect(stores.session[LAST_SLOT_KEY]).toBe(slot);
   }, 30_000);
 
   it("says nothing about a tab that is not a Console", async () => {
@@ -712,7 +680,7 @@ describe("what the service worker is wired to", () => {
       url: "https://example.com/",
       incognito: false,
     });
-    renewalCalls.length = 0;
+    delete stores.session[LAST_SLOT_KEY];
 
     await import("../src/background/service-worker");
     for (const handler of handlers["tabs.onActivated"] ?? [])
@@ -720,10 +688,10 @@ describe("what the service worker is wired to", () => {
     await new Promise((done) => setTimeout(done, 0));
     await new Promise((done) => setTimeout(done, 0));
 
-    expect(renewalCalls).toEqual([]);
+    expect(stores.session[LAST_SLOT_KEY]).toBeUndefined();
   }, 30_000);
 
-  it("tells the renewal coordinator nothing when an incognito Console tab is activated", async () => {
+  it("remembers nothing when an incognito Console tab is activated", async () => {
     stubChrome();
     freshStorage();
     (
@@ -733,7 +701,7 @@ describe("what the service worker is wired to", () => {
       url: "https://222222222222-slot.ap-northeast-1.console.aws.amazon.com/ec2",
       incognito: true,
     });
-    renewalCalls.length = 0;
+    delete stores.session[LAST_SLOT_KEY];
     handlers["tabs.onActivated"] = [];
 
     await import("../src/background/service-worker");
@@ -742,13 +710,13 @@ describe("what the service worker is wired to", () => {
     await new Promise((done) => setTimeout(done, 0));
     await new Promise((done) => setTimeout(done, 0));
 
-    expect(renewalCalls).toEqual([]);
+    expect(stores.session[LAST_SLOT_KEY]).toBeUndefined();
   }, 30_000);
 
   it("ignores an incognito Console tab that finishes loading", async () => {
     stubChrome();
     freshStorage();
-    renewalCalls.length = 0;
+    delete stores.session[LAST_SLOT_KEY];
     handlers["tabs.onUpdated"] = [];
 
     await import("../src/background/service-worker");
@@ -762,14 +730,14 @@ describe("what the service worker is wired to", () => {
     await new Promise((done) => setTimeout(done, 0));
     await new Promise((done) => setTimeout(done, 0));
 
-    expect(renewalCalls).toEqual([]);
+    expect(stores.session[LAST_SLOT_KEY]).toBeUndefined();
     expect(stores.session["sessions.tabLoadedAt"]).toBe(undefined);
   }, 30_000);
 
   it("records when a regular Console tab finished loading", async () => {
     stubChrome();
     freshStorage();
-    renewalCalls.length = 0;
+    delete stores.session[LAST_SLOT_KEY];
     handlers["tabs.onUpdated"] = [];
 
     await import("../src/background/service-worker");
@@ -787,7 +755,7 @@ describe("what the service worker is wired to", () => {
       }),
     );
     const slot = "console.aws.amazon.com|222222222222-slot";
-    expect(renewalCalls).toContainEqual({ method: "noteUsed", arg: slot });
+    expect(stores.session[LAST_SLOT_KEY]).toBe(slot);
   }, 30_000);
 
   it("records once per worker that tab grouping is off, however many Console tabs load", async () => {
@@ -800,7 +768,7 @@ describe("what the service worker is wired to", () => {
         tabGrouping: false,
       },
     };
-    renewalCalls.length = 0;
+    delete stores.session[LAST_SLOT_KEY];
     handlers["tabs.onUpdated"] = [];
 
     await import("../src/background/service-worker");
@@ -881,24 +849,35 @@ describe("what the service worker is wired to", () => {
     ).toBe("#aa0000");
   }, 30_000);
 
-  it("hands the renewal coordinator the reader's own margin", async () => {
+  it("clears the alarms and session state an older release left for automatic renewal", async () => {
     stubChrome();
-    stores.local["settings.ui"] = {
-      ...DEFAULT_UI_SETTINGS,
-      renewBeforeMinutes: 25,
+    freshStorage();
+    const cleared: string[] = [];
+    const alarms = (
+      globalThis as unknown as {
+        chrome: { alarms: Record<string, unknown> };
+      }
+    ).chrome.alarms;
+    alarms.getAll = async () => [
+      { name: "arw-renewal:console.aws.amazon.com|slot" },
+      { name: "arw-session-expiry" },
+    ];
+    alarms.clear = async (name: string) => {
+      cleared.push(name);
+      return true;
     };
+    stores.session["session.renewalRuntime"] = { paused: false };
+    stores.session["renewal.operations"] = { attention: [] };
+    stores.session["sessions.registry"] = { kept: true };
 
     await import("../src/background/service-worker");
 
-    const margin = constructed["renewal"]?.[4] as () => Promise<number>;
-    expect(typeof margin).toBe("function");
-    expect(await margin()).toBe(renewBeforeMs(25));
-
-    stores.local["settings.ui"] = {
-      ...DEFAULT_UI_SETTINGS,
-      renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
-    };
-    expect(await margin()).toBe(renewBeforeMs(DEFAULT_RENEW_BEFORE_MINUTES));
+    await vi.waitFor(() => {
+      expect(stores.session["session.renewalRuntime"]).toBeUndefined();
+      expect(stores.session["renewal.operations"]).toBeUndefined();
+    });
+    expect(cleared).toContain("arw-renewal:console.aws.amazon.com|slot");
+    expect(stores.session["sessions.registry"]).toEqual({ kept: true });
   }, 30_000);
 
   it("removes the encrypted copy an older release left, and remembers who had signed in", async () => {

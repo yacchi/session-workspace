@@ -55,7 +55,6 @@ const blankReport: StateReport = {
   profilesOfInterest: [],
   sessions: [],
   entry: { kind: "never-evaluated" },
-  renewal: null,
   lifecycle: [],
   recoveries: [],
   diagnostics: [],

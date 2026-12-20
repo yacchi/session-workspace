@@ -118,7 +118,7 @@ describe("The script installed when you have not written one", () => {
       "source_profile = base",
       "role_arn = arn:aws:iam::222222222222:role/Admin",
       "color = b4341f",
-      "sws_auto_renew = true",
+      "sws_priority = 5",
       "",
     ].join("\n");
 
@@ -129,7 +129,7 @@ describe("The script installed when you have not written one", () => {
     expect(output).toContain("source_profile = base");
     expect(output).toContain("role_arn = arn:aws:iam::222222222222:role/Admin");
     expect(output).toContain("color = b4341f");
-    expect(output).toContain("sws_auto_renew = true");
+    expect(output).toContain("sws_priority = 5");
   });
 
   // What the AWS Console shows once the switch has happened. Building one is

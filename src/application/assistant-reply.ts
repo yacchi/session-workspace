@@ -32,7 +32,6 @@ const EFFECTIVE_SHAPE_FIELDS = [
   "color",
   "sourceProfileName",
   "accountName",
-  "arwAutoRenew",
   "tags",
 ] as const;
 
@@ -138,11 +137,9 @@ export const effectiveContext = (
     fields: EFFECTIVE_SHAPE_FIELDS.map((name) => ({
       name,
       profiles: configuration.profiles.filter((profile) =>
-        name === "arwAutoRenew"
-          ? profile.arwAutoRenew
-          : name === "tags"
-            ? profile.tags.length > 0
-            : profile[name] !== null && profile[name] !== "",
+        name === "tags"
+          ? profile.tags.length > 0
+          : profile[name] !== null && profile[name] !== "",
       ).length,
     })).filter((field) => field.profiles > 0),
   };

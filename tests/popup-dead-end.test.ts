@@ -117,7 +117,6 @@ const profile = (name: string, accountRef: string, tags: string[] = []) => ({
   region: null,
   color: null,
   image: null,
-  arwAutoRenew: false,
   arwSource: null,
   arwPriority: null,
   tags,

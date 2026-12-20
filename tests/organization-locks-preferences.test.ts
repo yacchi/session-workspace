@@ -9,10 +9,7 @@ import {
   NO_ORGANIZATION_MARKS,
   type OrganizationMarks,
 } from "../src/domain/organization-record";
-import {
-  DEFAULT_RENEW_BEFORE_MINUTES,
-  SAME_ACCOUNT_ENTRIES,
-} from "../src/domain/ui-settings";
+import { SAME_ACCOUNT_ENTRIES } from "../src/domain/ui-settings";
 import {
   FakeElement,
   installFakeDocument,
@@ -94,14 +91,12 @@ const appearanceOf = (locale: "en" | "ja" = "en") => {
 const sessionOf = (locale: "en" | "ja" = "en") => {
   const section = createSessionSettingsSection({
     locale,
-    renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
     lifecycleAutomationEnabled: true,
     sameAccountSwitching: true,
     sameAccountEntry: "ask",
     onLifecycleAutomationChange: () => undefined,
     onSameAccountSwitchingChange: () => undefined,
     onSameAccountEntryChange: () => undefined,
-    onRenewBeforeMinutesChange: () => undefined,
   });
   return { section, root: asFake(section.element) };
 };
@@ -185,7 +180,6 @@ describe("the Session section under organization marks", () => {
     );
     for (const radio of radios) expect(radio.disabled).toBe(true);
     expect(byId(root, "options-lifecycle-automation").disabled).toBe(false);
-    expect(byId(root, "options-renew-before-minutes").disabled).toBe(false);
     expect(byId(root, "options-same-account-switching").disabled).toBe(false);
 
     const fieldset = fieldOf(radios[0]);
@@ -198,12 +192,11 @@ describe("the Session section under organization marks", () => {
     ).toHaveLength(1);
   });
 
-  it("disables only the renew margin when that key alone is marked", () => {
+  it("disables only the lifecycle automation when that key alone is marked", () => {
     const { section, root } = sessionOf();
-    section.setAdministered(marksWith(["renewBeforeMinutes"]));
+    section.setAdministered(marksWith(["lifecycleAutomationEnabled"]));
 
-    expect(byId(root, "options-renew-before-minutes").disabled).toBe(true);
-    expect(byId(root, "options-lifecycle-automation").disabled).toBe(false);
+    expect(byId(root, "options-lifecycle-automation").disabled).toBe(true);
     expect(byId(root, "options-same-account-switching").disabled).toBe(false);
     expect(controlsOf(root).filter((control) => control.disabled)).toHaveLength(
       1,
@@ -214,14 +207,13 @@ describe("the Session section under organization marks", () => {
     const { section, root } = sessionOf("ja");
     const all = marksWith([
       "lifecycleAutomationEnabled",
-      "renewBeforeMinutes",
       "sameAccountSwitching",
       "sameAccountEntry",
     ]);
     section.setAdministered(all);
     section.setAdministered(all);
     expect(controlsOf(root).every((control) => control.disabled)).toBe(true);
-    expect(badgesIn(root)).toHaveLength(4);
+    expect(badgesIn(root)).toHaveLength(3);
 
     section.setAdministered(NO_ORGANIZATION_MARKS);
     expect(controlsOf(root).some((control) => control.disabled)).toBe(false);

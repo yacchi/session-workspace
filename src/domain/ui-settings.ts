@@ -13,6 +13,7 @@ import {
 import {
   EFFECTIVE_COLUMNS,
   isEffectiveColumn,
+  RETIRED_EFFECTIVE_COLUMNS,
   type EffectiveColumn,
 } from "./effective-configuration";
 import {
@@ -37,7 +38,6 @@ export interface UiSettings {
   sameAccountEntry: SameAccountEntry;
   effectiveColumns: readonly EffectiveColumn[];
   consoleEnhancements: ConsoleEnhancements;
-  renewBeforeMinutes: number;
   tagRules: readonly TagRule[];
   preferTagColor: boolean;
   detectOpenPortals: boolean;
@@ -83,12 +83,6 @@ export const isSameAccountEntry = (value: unknown): value is SameAccountEntry =>
   typeof value === "string" &&
   (SAME_ACCOUNT_ENTRIES as readonly string[]).includes(value);
 
-export const DEFAULT_RENEW_BEFORE_MINUTES = 10;
-export const MAX_RENEW_BEFORE_MINUTES = 60;
-export const isRenewBeforeMinutes = (value: unknown): value is number =>
-  Number.isSafeInteger(value) &&
-  (value as number) >= 1 &&
-  (value as number) <= MAX_RENEW_BEFORE_MINUTES;
 export const MIN_PROVIDER_CACHE_MAX_AGE_MINUTES = 10;
 export const MAX_PROVIDER_CACHE_MAX_AGE_MINUTES = 1440;
 export const DEFAULT_PROVIDER_CACHE_MAX_AGE_MINUTES = 60;
@@ -102,8 +96,6 @@ export const isProviderCacheMaxAge = (
 ): value is ProviderCacheMaxAge =>
   value === "manual" || isProviderCacheMaxAgeMinutes(value);
 
-export const renewBeforeMs = (minutes: number): number => minutes * 60 * 1000;
-
 export const DEFAULT_UI_SETTINGS: UiSettings = {
   schemaVersion: 1,
   lifecycleAutomationEnabled: true,
@@ -114,7 +106,6 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   sameAccountEntry: DEFAULT_SAME_ACCOUNT_ENTRY,
   effectiveColumns: EFFECTIVE_COLUMNS,
   consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
-  renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
   tagRules: DEFAULT_TAG_RULES,
   preferTagColor: false,
   detectOpenPortals: true,
@@ -131,7 +122,6 @@ const UI_SETTINGS_KEYS = keysOf<UiSettings>({
   sameAccountEntry: "required",
   effectiveColumns: "required",
   consoleEnhancements: "required",
-  renewBeforeMinutes: "required",
   tagRules: "required",
   preferTagColor: "required",
   detectOpenPortals: "required",
@@ -162,7 +152,6 @@ export const validateUiSettings = (value: unknown): value is UiSettings =>
   isSameAccountEntry((value as UiSettings).sameAccountEntry) &&
   validateEffectiveColumns((value as UiSettings).effectiveColumns) &&
   validateConsoleEnhancements((value as UiSettings).consoleEnhancements) &&
-  isRenewBeforeMinutes((value as UiSettings).renewBeforeMinutes) &&
   validateTagRules((value as UiSettings).tagRules) &&
   typeof (value as UiSettings).preferTagColor === "boolean" &&
   typeof (value as UiSettings).detectOpenPortals === "boolean" &&
@@ -175,7 +164,6 @@ const LATER_ADDITIONS: Readonly<Record<string, unknown>> = {
   sameAccountEntry: DEFAULT_SAME_ACCOUNT_ENTRY,
   effectiveColumns: EFFECTIVE_COLUMNS,
   consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
-  renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
   tagRules: DEFAULT_TAG_RULES,
   preferTagColor: false,
   detectOpenPortals: true,
@@ -188,6 +176,7 @@ const RETIRED_KEYS = [
   "sessionEntry",
   "autoRefreshIntervalMinutes",
   "renewalNoticeSeconds",
+  "renewBeforeMinutes",
 ] as const;
 
 export const parseUiSettings = (value: unknown): UiSettings | null => {
@@ -198,6 +187,10 @@ export const parseUiSettings = (value: unknown): UiSettings | null => {
   for (const key of RETIRED_KEYS) {
     delete record[key];
   }
+  if (Array.isArray(record.effectiveColumns))
+    record.effectiveColumns = record.effectiveColumns.filter(
+      (column) => !RETIRED_EFFECTIVE_COLUMNS.includes(column as string),
+    );
   for (const [key, fallback] of Object.entries(LATER_ADDITIONS))
     if (!(key in record)) record[key] = fallback;
   if ("consoleEnhancements" in record) {

@@ -518,7 +518,7 @@ describe("a manual configuration that declares no profile", () => {
   });
 
   it("fills a setting the text lacks", () => {
-    const fill = fillSettingsIni(RAW, ui({ renewBeforeMinutes: 20 }));
+    const fill = fillSettingsIni(RAW, ui({ providerCacheMaxAgeMinutes: 20 }));
     expect(fill.ok).toBe(true);
     if (!fill.ok || fill.text === null) throw new Error("not filled");
     expect(fill.text).toContain("# keep me");
@@ -548,7 +548,7 @@ describe("writeSettingsBack: refusals", () => {
       sections: ["sws-tag dev"],
     });
     expect(
-      writeSettingsBack(S, CURRENT, ui({ renewBeforeMinutes: 20 })),
+      writeSettingsBack(S, CURRENT, ui({ providerCacheMaxAgeMinutes: 20 })),
     ).toStrictEqual({
       ok: false,
       section: "sws-settings",
@@ -618,7 +618,7 @@ describe("writeSettingsBack: refusals", () => {
   it("names [sws-settings] first when it does not read back", () => {
     const head = HEAD.replace(
       "theme = dark\n",
-      "theme = dark\nrenew_before_minutes = 8\n",
+      "theme = dark\nprovider_cache_max_age_minutes = 15\n",
     );
     const refused = {
       ok: false,
@@ -626,14 +626,18 @@ describe("writeSettingsBack: refusals", () => {
       reason: "not-expressible",
     };
     expect(
-      writeSettingsBack(head + TAGS, CURRENT, ui({ renewBeforeMinutes: 999 })),
+      writeSettingsBack(
+        head + TAGS,
+        CURRENT,
+        ui({ providerCacheMaxAgeMinutes: 2000 }),
+      ),
     ).toStrictEqual(refused);
     expect(
       writeSettingsBack(
         head + TAGS.replace("priority = 10\n", "priority = 10\nnote = x\n"),
         CURRENT,
         ui({
-          renewBeforeMinutes: 999,
+          providerCacheMaxAgeMinutes: 2000,
           tagRules: [DEV, { ...PROD, listed: "search" }],
         }),
       ),
@@ -698,7 +702,7 @@ describe("fillSettingsIni", () => {
   it("adds unwritten keys and rules once", () => {
     const settings = ui({
       locale: "ja",
-      renewBeforeMinutes: 20,
+      providerCacheMaxAgeMinutes: 20,
       consoleEnhancements: {
         ...CURRENT.consoleEnhancements,
         japaneseMenuFit: false,
@@ -708,7 +712,7 @@ describe("fillSettingsIni", () => {
     const text =
       BASE.replace(
         "console_tab_grouping = TRUE\n",
-        "console_tab_grouping = TRUE\nlocale = ja\nrenew_before_minutes = 20\nconsole_japanese_menu_fit = false\n",
+        "console_tab_grouping = TRUE\nlocale = ja\nprovider_cache_max_age_minutes = 20\nconsole_japanese_menu_fit = false\n",
       ) +
       "\n[sws-tag stg]\nlisted = always\ncolor = #112233\n\n[sws-tag qa]\nlisted = search\n";
     expect(fillSettingsIni(BASE, settings)).toStrictEqual({
@@ -751,7 +755,7 @@ describe("fillSettingsIni", () => {
     expect(
       fillSettingsIni(
         BASE + "\n[sws-settings]\nlocale = ja\n",
-        ui({ renewBeforeMinutes: 20 }),
+        ui({ providerCacheMaxAgeMinutes: 20 }),
       ),
     ).toStrictEqual({
       ok: false,

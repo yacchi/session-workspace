@@ -106,12 +106,7 @@ describe("when a session ends, as AWS states it", () => {
     expect(renewed.expiresAt).toBe(1_785_584_759_000);
   });
 
-  // The payoff. `chooseRenewalSchedule` has always preferred
-  // `expirationSource === "exact" && expiresAt !== null` and fallen back to a
-  // fifty-minute timer started when the switch was confirmed — but NOTHING
-  // produced "exact", so the preferred branch was unreachable outside its own
-  // unit test (tests/phase5-renewal.test.ts hand-writes the record). AWS states
-  // the expiry per session; this is where it reaches a record.
+  // AWS states the expiry per session; this is where it reaches a record.
   it("reaches the record through an ordinary reconciliation", () => {
     const reconciler = new SessionReconciler();
     reconciler.reconcile(

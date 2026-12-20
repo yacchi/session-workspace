@@ -116,7 +116,9 @@ describe("The prompt the user pastes into an agent", () => {
 
     expect(prompt).not.toContain("UiSettingsPatch");
     expect(prompt).not.toContain("ProviderEntry");
-    expect(prompt).toContain("`renew_before_minutes` (`renewBeforeMinutes`)");
+    expect(prompt).toContain(
+      "`provider_cache_max_age_minutes` (`providerCacheMaxAgeMinutes`)",
+    );
     expect(prompt).toContain("`console_header_tint` (`headerTint`)");
     expect(prompt).toContain("`sws_s3_url`");
     expect(prompt).toContain("'Order' in the popup");

@@ -1,8 +1,6 @@
 import type { ConfigurationCopy } from "../en/configuration";
 
 export const configurationCopyKo: ConfigurationCopy = {
-  renewBeforeMinutesLabel: "만료 전 갱신 시점(분)",
-  renewBeforeMinutesHelp: "AWS가 정한 만료 시각보다 몇 분 전에 갱신할지입니다.",
   effectiveIntro:
     "활성화된 Provider와 구성 파일을 스크립트로 처리한 결과인 프로필입니다. 여기에 없는 프로필은 사용되지 않습니다.",
   effectiveRefresh: "새로 고침",
@@ -26,7 +24,6 @@ export const configurationCopyKo: ConfigurationCopy = {
   columnColor: "색상",
   columnTags: "태그",
   columnOrigin: "출처",
-  columnRenew: "자동 갱신",
   columnUses: "사용 횟수",
   columnUsesHelp: "이 기기에서 팝업으로 전환한 횟수",
   columnUsable: "사용 가능 여부",

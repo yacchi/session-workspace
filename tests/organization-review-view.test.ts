@@ -38,7 +38,7 @@ const fullDocument = (
   version: 1,
   settings: {
     theme: { strength: "recommended", value: "dark" },
-    renewBeforeMinutes: { strength: "fixed", value: 15 },
+    providerCacheMaxAgeMinutes: { strength: "fixed", value: 15 },
     consoleEnhancements: { tabGrouping: { strength: "fixed", value: true } },
   },
   tagRules: [
@@ -107,7 +107,7 @@ describe("organization review view", () => {
         strength: organizationCopy("en").recommended,
       },
       {
-        label: providerCopy("en").renewBeforeMinutesLabel,
+        label: providerCopy("en").providerCacheMaxAgeLabel,
         value: "15",
         strength: organizationCopy("en").fixed,
       },

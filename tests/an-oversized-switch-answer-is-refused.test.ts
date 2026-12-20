@@ -35,10 +35,14 @@ const streamed = (text: string, status = 200): Response =>
     { status },
   );
 
+const TAB_ID = 7;
+const TAB_URL = "https://console.aws.amazon.com/console/home";
+
 const setup = (answer: Response) => {
   const note = vi.fn();
   const measureSwitch = vi.fn(async () => undefined);
   vi.stubGlobal("fetch", async () => answer);
+  vi.stubGlobal("chrome", { tabs: { update: async () => ({}) } });
   return { note, sessions: new PrismConsoleSessions({ note, measureSwitch }) };
 };
 
@@ -50,24 +54,31 @@ describe("an oversized switch answer", () => {
   it("is refused and never read as a grant", async () => {
     const { note, sessions } = setup(streamed(grant(70_000)));
 
-    expect(await sessions.renew(slotKey, payload)).toEqual({
+    expect(
+      await sessions.submit(TAB_ID, slotKey, TAB_URL, payload, TAB_ID),
+    ).toEqual({
       ok: false,
       code: "CONSOLE_SWITCH_DESTINATION_REFUSED",
     });
-    expect(note).toHaveBeenCalledWith("CONSOLE_SWITCH_RESPONSE_TOO_LARGE", -1);
-    expect(note).toHaveBeenCalledWith("CONSOLE_SWITCH_REFUSED", -1);
+    expect(note).toHaveBeenCalledWith(
+      "CONSOLE_SWITCH_RESPONSE_TOO_LARGE",
+      TAB_ID,
+    );
+    expect(note).toHaveBeenCalledWith("CONSOLE_SWITCH_REFUSED", TAB_ID);
   });
 
-  it("within the cap still renews from a streamed answer", async () => {
+  it("within the cap is still accepted from a streamed answer", async () => {
     const { note, sessions } = setup(streamed(grant(100)));
 
-    const result = await sessions.renew(slotKey, payload);
+    const result = await sessions.submit(
+      TAB_ID,
+      slotKey,
+      TAB_URL,
+      payload,
+      TAB_ID,
+    );
 
     expect(result.ok).toBe(true);
-    expect(result).toEqual({
-      ok: true,
-      renewedAt: expect.any(Number),
-    });
     expect(note).not.toHaveBeenCalledWith(
       "CONSOLE_SWITCH_RESPONSE_TOO_LARGE",
       expect.anything(),
@@ -77,7 +88,9 @@ describe("an oversized switch answer", () => {
   it("that cannot be read is refused without a size note", async () => {
     const { note, sessions } = setup(streamed("not json"));
 
-    expect(await sessions.renew(slotKey, payload)).toEqual({
+    expect(
+      await sessions.submit(TAB_ID, slotKey, TAB_URL, payload, TAB_ID),
+    ).toEqual({
       ok: false,
       code: "CONSOLE_SWITCH_DESTINATION_REFUSED",
     });

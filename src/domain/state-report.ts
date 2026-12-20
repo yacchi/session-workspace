@@ -64,7 +64,6 @@ export interface StateReport {
     locale: string;
     theme: string;
     lifecycleAutomationEnabled: boolean;
-    renewBeforeMinutes: number;
     consoleEnhancements: readonly string[];
   } | null;
   configuration: {
@@ -118,18 +117,6 @@ export interface StateReport {
     activationEpoch: number;
   }>;
   entry: EntryDecisionsReport;
-  renewal: {
-    paused: boolean;
-    armed: number;
-    refusals: number;
-    unscheduled: ReadonlyArray<{ profile: string; reason: string }>;
-    attention: ReadonlyArray<{
-      slot: string;
-      profile: string;
-      reason: string;
-      at: number;
-    }>;
-  } | null;
   lifecycle: ReadonlyArray<{ kind: string; state: string; profile: string }>;
   recoveries: ReadonlyArray<{ state: string; profile: string; slot: string }>;
   diagnostics: readonly ProviderDiagnosticEvent[];
@@ -226,7 +213,7 @@ export const renderStateReport = (report: StateReport): string => {
     settings
       ? `  locale ${settings.locale}  theme ${settings.theme}  lifecycle ${
           settings.lifecycleAutomationEnabled ? "on" : "off"
-        }\n  renewBefore ${settings.renewBeforeMinutes}m\n  console ${settings.consoleEnhancements.join(",") || "—"}`
+        }\n  console ${settings.consoleEnhancements.join(",") || "—"}`
       : "  unreadable",
   );
   if (report.iniLinks === null) out.push("  linked —");
@@ -455,25 +442,6 @@ export const renderStateReport = (report: StateReport): string => {
         `    route ${profile.route}  extendable ${profile.lengthIsConfigurable}`,
     );
   if (report.profilesOfInterest.length === 0) out.push("  none");
-  out.push("");
-  const renewal = report.renewal;
-  out.push("renewal");
-  out.push(
-    renewal
-      ? `  ${renewal.paused ? "PAUSED" : "running"}  armed ${renewal.armed}` +
-          `  refusals ${renewal.refusals}\n  unscheduled ${
-            renewal.unscheduled
-              .map((item) => `${item.profile}=${item.reason}`)
-              .join(", ") || "none"
-          }`
-      : "  no state",
-  );
-  out.push(`  attention (${renewal?.attention.length ?? 0})`);
-  for (const item of renewal?.attention ?? [])
-    out.push(
-      `    ${when(item.at, now)}  ${item.slot}  ${item.profile}  ${item.reason}`,
-    );
-  if ((renewal?.attention.length ?? 0) === 0) out.push("    none");
   out.push("");
   out.push("lifecycle operations");
   for (const item of report.lifecycle)

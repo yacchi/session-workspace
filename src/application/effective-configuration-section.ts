@@ -461,15 +461,6 @@ export const createEffectiveProfileTable = (
       options.sourceLabel,
     );
 
-    const renewCell = document.createElement("td");
-    renewCell.className = "effective-wrap-cell";
-    const renew = document.createElement("span");
-    if (!profile.arwAutoRenew) renew.className = "effective-secondary";
-    renew.textContent = profile.arwAutoRenew
-      ? text.effectiveRenewOn
-      : text.effectiveRenewOff;
-    renewCell.append(renew);
-
     const usesCell = document.createElement("td");
     usesCell.className = "effective-wrap-cell";
     usesCell.textContent = String(profile.uses);
@@ -482,7 +473,6 @@ export const createEffectiveProfileTable = (
       colorCell,
       tagsCell,
       originCell,
-      renewCell,
       usesCell,
       reasonsCell(profile),
     ];
@@ -504,7 +494,6 @@ export const createEffectiveProfileTable = (
       text.columnColor,
       text.columnTags,
       text.columnOrigin,
-      text.columnRenew,
       text.columnUses,
       text.columnUsable,
     ];

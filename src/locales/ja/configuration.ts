@@ -1,8 +1,6 @@
 import type { ConfigurationCopy } from "../en/configuration";
 
 export const configurationCopyJa: ConfigurationCopy = {
-  renewBeforeMinutesLabel: "期限の何分前に更新するか",
-  renewBeforeMinutesHelp: "AWS が決める期限の何分前に更新するかです。",
   effectiveIntro:
     "有効な Provider と設定ファイルをスクリプトにかけた結果の Profile です。ここにない Profile は使われません。",
   effectiveRefresh: "最新の状態に更新",
@@ -26,7 +24,6 @@ export const configurationCopyJa: ConfigurationCopy = {
   columnColor: "color",
   columnTags: "タグ",
   columnOrigin: "提供元",
-  columnRenew: "自動更新",
   columnUses: "利用回数",
   columnUsesHelp: "この端末のポップアップから切り替えた回数",
   columnUsable: "使用可否",

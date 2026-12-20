@@ -19,10 +19,7 @@ import { createScriptPreviewPanel } from "../src/application/script-preview-pane
 import { providerCopy } from "../src/application/provider-ui";
 import { organizationCopy } from "../src/application/organization-copy";
 import type { Locale } from "../src/domain/locale";
-import {
-  DEFAULT_RENEW_BEFORE_MINUTES,
-  DEFAULT_UI_SETTINGS,
-} from "../src/domain/ui-settings";
+import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
 import { EMPTY_SCRIPT_CACHE_STATUS } from "../src/application/cached-source-script";
 import type { FakeElement } from "./fake-dom";
 
@@ -109,14 +106,12 @@ export const mountOptionsSurfaces = (
       element: asFake(
         createSessionSettingsSection({
           locale,
-          renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
           lifecycleAutomationEnabled: true,
           sameAccountSwitching: true,
           sameAccountEntry: "ask",
           onLifecycleAutomationChange: noop,
           onSameAccountSwitchingChange: noop,
           onSameAccountEntryChange: noop,
-          onRenewBeforeMinutesChange: () => undefined,
         }).element,
       ),
     },

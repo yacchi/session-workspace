@@ -1,9 +1,6 @@
 import type { ConfigurationCopy } from "../en/configuration";
 
 export const configurationCopyPtBR: ConfigurationCopy = {
-  renewBeforeMinutesLabel: "Minutos antes da expiração para renovar",
-  renewBeforeMinutesHelp:
-    "Quantos minutos antes da expiração definida pela AWS renovar.",
   effectiveIntro:
     "Os perfis em uso agora: os providers ativados e o arquivo de configuração, processados pelo script. Um perfil que não aparece aqui não é usado.",
   effectiveRefresh: "Atualizar",
@@ -28,7 +25,6 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   columnColor: "color",
   columnTags: "Tags",
   columnOrigin: "Origem",
-  columnRenew: "Renovação automática",
   columnUses: "Usos",
   columnUsesHelp: "Número de alternâncias feitas pelo pop-up neste dispositivo",
   columnUsable: "Utilizável",

@@ -33,16 +33,12 @@ export type SessionDriftKind =
   | "believed-ended-but-listed"
   | "listed-without-record"
   | "outlives-its-basis"
-  | "renewal-left-session-unchanged"
-  | "renewal-moved-the-slot"
   | "console-kind-disagreement";
 
 export const SESSION_DRIFT_DIAGNOSTIC_CODE: Record<SessionDriftKind, string> = {
   "believed-active-but-unlisted": "SESSION_BELIEVED_ACTIVE_BUT_UNLISTED",
   "believed-ended-but-listed": "SESSION_BELIEVED_ENDED_BUT_LISTED",
   "outlives-its-basis": "SESSION_OUTLIVES_ITS_BASIS",
-  "renewal-left-session-unchanged": "RENEWAL_LEFT_SESSION_UNCHANGED",
-  "renewal-moved-the-slot": "RENEWAL_MOVED_THE_SLOT",
   "console-kind-disagreement": "CONSOLE_KIND_DISAGREEMENT",
   "listed-without-record": "SESSION_LISTED_WITHOUT_RECORD",
 };
@@ -162,31 +158,6 @@ export const findSessionDrift = (
         status: null,
       });
   return found;
-};
-
-export const witnessRenewal = (
-  slotKey: IdentitySlotKey,
-  before: ObservedSessionRow | null,
-  after: ObservedSessionRow | null,
-): SessionDrift[] => {
-  if (before && !after)
-    return [
-      {
-        kind: "renewal-moved-the-slot",
-        identitySlotKey: slotKey,
-        status: null,
-      },
-    ];
-  if (!before || !after || !before.sessionId || !after.sessionId) return [];
-  return before.sessionId === after.sessionId
-    ? [
-        {
-          kind: "renewal-left-session-unchanged",
-          identitySlotKey: slotKey,
-          status: null,
-        },
-      ]
-    : [];
 };
 
 export const witnessConsoleKind = (

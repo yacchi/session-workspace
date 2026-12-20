@@ -32,7 +32,6 @@ import {
   DEFAULT_UI_SETTINGS,
   validateUiSettings,
   type UiSettings,
-  DEFAULT_RENEW_BEFORE_MINUTES,
 } from "../src/domain/ui-settings";
 import {
   FakeElement,
@@ -347,7 +346,6 @@ describe("the Appearance section", () => {
       validateUiSettings({
         ...DEFAULT_UI_SETTINGS,
         locale: "ja",
-        renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
         lifecycleAutomationEnabled: false,
       }),
     ).toBe(true);
@@ -368,14 +366,12 @@ const sessionOf = (
   };
   const section = createSessionSettingsSection({
     locale: overrides.locale ?? "en",
-    renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
     lifecycleAutomationEnabled: DEFAULT_UI_SETTINGS.lifecycleAutomationEnabled,
     sameAccountSwitching: true,
     sameAccountEntry: "ask",
     onLifecycleAutomationChange: (enabled) => recorded.automation.push(enabled),
     onSameAccountSwitchingChange: () => undefined,
     onSameAccountEntryChange: (entry) => recorded.sameAccount.push(entry),
-    onRenewBeforeMinutesChange: () => undefined,
   });
   return { section, element: asFake(section.element), recorded };
 };

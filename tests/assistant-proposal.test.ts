@@ -29,7 +29,6 @@ const profile = (
   sourceProfileName: "base",
   role: "switchable",
   usable: true,
-  arwAutoRenew: false,
   uses: 0,
   tags: [],
   accountName: null,

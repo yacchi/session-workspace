@@ -4,7 +4,6 @@ import {
   presenceOf,
   SESSION_DRIFT_DIAGNOSTIC_CODE,
   witnessConsoleKind,
-  witnessRenewal,
   type SessionDriftKind,
 } from "../src/domain/session-drift";
 import {
@@ -167,8 +166,6 @@ describe("what AWS holds, against what the extension believes", () => {
       "believed-ended-but-listed",
       "listed-without-record",
       "outlives-its-basis",
-      "renewal-left-session-unchanged",
-      "renewal-moved-the-slot",
       "console-kind-disagreement",
     ];
     for (const kind of kinds) {
@@ -328,37 +325,6 @@ describe("The witnesses that only get to disagree", () => {
           [record(witnessed, "active"), record(basisKey, "active")],
           snapshotOf({ expiresAt: 4_000_000 + 600_000 }, 4_000_000),
         ),
-      ).toEqual([]);
-    });
-  });
-
-  describe("a renewal", () => {
-    // A 200 says the request was accepted. A different id in the same slot is
-    // what says a session was replaced.
-    it("is witnessed by the session id changing", () => {
-      expect(
-        witnessRenewal(witnessed, row(), row({ sessionId: "after" })),
-      ).toEqual([]);
-    });
-
-    it("disagrees when the same session is still there", () => {
-      expect(
-        witnessRenewal(witnessed, row(), row({ sessionId: "before" })),
-      ).toMatchObject([{ kind: "renewal-left-session-unchanged" }]);
-    });
-
-    // Measured: the slot is keyed by the identity, so this should be impossible.
-    // If it becomes possible the reader is left on a hostname whose session is
-    // gone, and nothing else here would notice.
-    it("disagrees when the role is no longer in that slot", () => {
-      expect(witnessRenewal(witnessed, row(), null)).toMatchObject([
-        { kind: "renewal-moved-the-slot" },
-      ]);
-    });
-
-    it("says nothing when there is no id to compare", () => {
-      expect(
-        witnessRenewal(witnessed, row({ sessionId: null }), row()),
       ).toEqual([]);
     });
   });

@@ -18,7 +18,6 @@ const profile = (profileName: string, tags: string[]): EffectiveProfile => ({
   sourceProfileName: null,
   role: "switchable",
   usable: true,
-  arwAutoRenew: false,
   uses: 0,
   accountName: null,
   tags,

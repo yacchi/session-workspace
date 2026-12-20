@@ -683,11 +683,10 @@ describe("Phase 6 Unit S coordinator and credential boundary", () => {
     );
   });
 
-  it("keeps credential field names out of content, renewal, and session modules", () => {
+  it("keeps credential field names out of content and session modules", () => {
     const sources = [
       "../src/content/signin/switch-role-content-script.ts",
       "../src/content/console/console-content-script.ts",
-      "../src/domain/renewal.ts",
       "../src/domain/session.ts",
     ]
       .map((path) => readFileSync(new URL(path, import.meta.url), "utf8"))

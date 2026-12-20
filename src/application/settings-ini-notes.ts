@@ -37,7 +37,6 @@ const PANEL_ITEMS: { readonly [P in SettingsIniPanel]: PanelItems } = {
   session: {
     settings: [
       "lifecycleAutomationEnabled",
-      "renewBeforeMinutes",
       "sameAccountSwitching",
       "sameAccountEntry",
     ],

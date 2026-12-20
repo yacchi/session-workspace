@@ -34,7 +34,6 @@ export interface ResolvedRoleProfile {
   color: string | null;
   colorTag: string | null;
   image: string | null;
-  arwAutoRenew: boolean;
   identityCenter: boolean;
   identityCenterBase: { accountId: string; roleName: string } | null;
   roleSessionName: string | null;
@@ -102,21 +101,6 @@ const add = (
       severity,
     ),
   );
-const strictBool = (
-  value: string | undefined,
-  profile: string,
-  key: string,
-  out: Diagnostic[],
-): boolean => {
-  if (value === undefined || value.trim() === "") return false;
-  const normalized = value.trim().toLowerCase();
-  if (normalized === "true") return true;
-  if (normalized === "false") return false;
-  out.push(
-    diagnostic("INVALID_BOOLEAN", "Invalid boolean value.", profile, key),
-  );
-  return false;
-};
 export const MAX_PROFILE_PRIORITY = 1_000_000;
 export const isProfilePriority = (value: unknown): value is number =>
   Number.isSafeInteger(value) &&
@@ -361,7 +345,6 @@ const empty = (raw: IniProfile): ResolvedRoleProfile => ({
   color: null,
   colorTag: null,
   image: null,
-  arwAutoRenew: false,
   arwSource: null,
   arwPriority: null,
   priorityTag: null,
@@ -600,12 +583,6 @@ export function resolveConfiguration(parsed: ParsedIni): WorkflowGraph {
       color: validColor(v.color, raw.name, out),
       colorTag: null,
       image: validImage(v.image, raw.name, out),
-      arwAutoRenew: strictBool(
-        v.sws_auto_renew,
-        raw.name,
-        "sws_auto_renew",
-        out,
-      ),
       arwSource: clean(v.sws_source),
       arwPriority: priority(v.sws_priority, raw.name, out),
       priorityTag: null,
@@ -618,9 +595,7 @@ export function resolveConfiguration(parsed: ParsedIni): WorkflowGraph {
       roleSessionName: sessionName(v.role_session_name, raw.name, out),
       diagnostics: out,
     };
-    const invalid = out.some(
-      (d) => d.severity === "error" && d.code !== "INVALID_BOOLEAN",
-    );
+    const invalid = out.some((d) => d.severity === "error");
     const validIdentity = Boolean(isBase ? ownIdentity : directAccount);
     const validBase = Boolean(ownIdentity) && !invalid && sourceOkay;
     profile.usable = projectRoot

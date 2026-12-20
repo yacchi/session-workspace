@@ -328,25 +328,17 @@ describe("a page elsewhere costs nothing", () => {
     ]);
   }, 30_000);
 
-  it("cleans up a Console tab and cancels its renewal when that tab navigates away from AWS", async () => {
+  it("cleans up a Console tab when that tab navigates away from AWS", async () => {
     const { SessionLifecycleCoordinator } = await import(
       "../src/application/session-lifecycle-coordinator"
     );
-    const { RenewalCoordinator } = await import(
-      "../src/application/renewal-coordinator"
-    );
     await bootWorker([consoleTab], async () => {
       vi.spyOn(SessionLifecycleCoordinator.prototype, "cleanupTab");
-      vi.spyOn(RenewalCoordinator.prototype, "cancelTemporaryTab");
     });
     const cleanupTab = vi.mocked(
       SessionLifecycleCoordinator.prototype.cleanupTab,
     );
-    const cancelTemporaryTab = vi.mocked(
-      RenewalCoordinator.prototype.cancelTemporaryTab,
-    );
     cleanupTab.mockClear();
-    cancelTemporaryTab.mockClear();
     const next = "https://example.com/";
 
     await fire(
@@ -357,10 +349,6 @@ describe("a page elsewhere costs nothing", () => {
     );
 
     expect(cleanupTab).toHaveBeenCalledWith(consoleTab.id, next);
-    expect(cancelTemporaryTab).toHaveBeenCalledWith(
-      consoleTab.id,
-      "reauth-required",
-    );
     expect(badgeCalls[0]).toEqual(["getBadgeText", { tabId: consoleTab.id }]);
   }, 30_000);
 

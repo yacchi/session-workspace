@@ -5,8 +5,6 @@ import { ConfigurationService } from "../src/application/configuration-service";
 import { SessionService } from "../src/application/session-service";
 import type { ElevationCoordinator } from "../src/application/elevation-coordinator";
 import type { SessionLifecycleCoordinator } from "../src/application/session-lifecycle-coordinator";
-import type { RenewalCoordinator } from "../src/application/renewal-coordinator";
-import { legacySlotSourceRef } from "../src/domain/session";
 import { DEFAULT_CONSOLE_ENHANCEMENTS } from "../src/domain/console-enhancements";
 import type {
   ConsoleResumeRequest,
@@ -17,13 +15,12 @@ import type {
   SwitchRoleContentDiagnosticRequest,
   SwitchRoleSubmitEvidenceRequest,
 } from "../src/shared/messages";
-import type { AuthorizeAutomaticRenewalRequest } from "../src/shared/renewal-messages";
 import { windowsStub } from "./verified-windows";
 
 // WHAT A PAGE MAY TELL THE EXTENSION, AND FROM WHICH JAR.
 //
 // Every message below is EVIDENCE — which slot a Console tab holds, that a
-// switch form was filled and by which source, that a renewal may be submitted,
+// switch form was filled and by which source,
 // what the chooser page is showing, what threw inside a script. All of it lands
 // in a store the worker only ever reads back through the REGULAR jar, so
 // evidence taken from a private window writes one realm's facts into the
@@ -34,11 +31,7 @@ import { windowsStub } from "./verified-windows";
 // stated — so the kinds come from a union here, and a new one cannot be added
 // without a row.
 //
-// The union is written in this file rather than beside the types: the renewal
-// message lives in `renewal-messages`, which already imports `messages`, and
-// naming both from either one would close a cycle.
 type ContentInboundRequest =
-  | AuthorizeAutomaticRenewalRequest
   | ConsoleResumeRequest
   | ContentFailureRequest
   | SessionChooserDeadEndRequest
@@ -57,26 +50,6 @@ const CHOOSER_URL = "https://signin.aws.amazon.com/sessions/limit";
 const TAB_ID = 7;
 const WINDOW_ID = 3;
 
-const authorization = {
-  protocolVersion: 2 as const,
-  operationId: "operation",
-  requestId: "authorization",
-  issuedAt: 1_000,
-  expiresAt: 61_000,
-  configurationRevision: 1,
-  profileName: "target",
-  sourceInstance: legacySlotSourceRef("console.aws.amazon.com|source"),
-  target: {
-    identitySlotKey: "console.aws.amazon.com|target",
-    activationEpoch: 1,
-  },
-  generation: 1,
-  formTabId: 99,
-  signinUrl: SIGNIN_URL,
-  expectedAccountRef: "222222222222",
-  roleName: "WorkingRole",
-};
-
 // THE TABLE. One row per kind: the page it can honestly come from, the payload
 // it carries, and the thing the router reaches when it accepts it.
 //
@@ -90,11 +63,6 @@ type Row = {
   reaches: string;
 };
 const table: { [K in ContentInboundRequest["type"]]: Row } = {
-  AUTHORIZE_AUTOMATIC_RENEWAL: {
-    pageUrl: SIGNIN_URL,
-    payload: { authorization },
-    reaches: "renewal.authorize",
-  },
   START_CONSOLE_RESUME: {
     pageUrl: CONSOLE_URL,
     payload: { identitySlotKey: SLOT },
@@ -198,10 +166,6 @@ const register = (): void => {
           mark("lifecycle.recordManualSubmitEvidence", true),
         locale: async () => "en",
       } as unknown as SessionLifecycleCoordinator,
-      renewal: {
-        authorizeAutomaticSubmission: async () =>
-          mark("renewal.authorize", { ok: true, submittedAt: 1 }),
-      } as unknown as RenewalCoordinator,
       onContentFailure: () => mark("runtime.onContentFailure", undefined),
       nameSessions: async () => mark("runtime.nameSessions", []),
       consoleEnhancements: async () =>

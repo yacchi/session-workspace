@@ -73,7 +73,6 @@ export const EFFECTIVE_DIFF_FIELDS = [
   "color",
   "sourceProfileName",
   "usable",
-  "arwAutoRenew",
   "accountName",
   "tags",
 ] as const satisfies readonly (keyof EffectiveProfile)[];

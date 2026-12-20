@@ -80,9 +80,7 @@ export class ChromeSessionActsRepository extends ChromeSessionProviderDiagnostic
 }
 
 export const isSessionAct = (event: ProviderDiagnosticEvent): boolean =>
-  event.area === "switch" ||
-  event.providerId === "session-lifecycle" ||
-  event.providerId === "session-renewal";
+  event.area === "switch" || event.providerId === "session-lifecycle";
 
 export const teeSessionActs = (
   ring: ProviderDiagnosticsRepository,

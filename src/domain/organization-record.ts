@@ -205,6 +205,7 @@ export const validateOrganizationRecord = (
 const RETIRED_SETTING_KEYS: readonly string[] = [
   "autoRefreshIntervalMinutes",
   "renewalNoticeSeconds",
+  "renewBeforeMinutes",
 ];
 
 const withoutRetiredSettings = (value: unknown): unknown =>

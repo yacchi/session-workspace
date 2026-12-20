@@ -57,8 +57,6 @@ export const NEVER_SYNCED_STORAGE_KEYS = [
   "configuration.provider.activation-diagnostics",
   "sessions.registry",
   "session.recovery",
-  "session.renewalRuntime",
-  "renewal.operations",
   "transitions.pending",
   "lifecycle.pending",
   "settings.approvalWindow",

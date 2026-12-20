@@ -29,10 +29,6 @@ import {
 import { ConsoleSessionListingSource } from "../src/infrastructure/console-session-listing";
 import type { SessionLifecycleCoordinator } from "../src/application/session-lifecycle-coordinator";
 import { resolveConfiguration } from "../src/domain/configuration";
-import {
-  ASSUMED_CHAINED_SESSION_MS,
-  chooseRenewalSchedule,
-} from "../src/domain/renewal";
 import { parseIni } from "../src/domain/ini";
 import {
   extractIdentitySlotKey,
@@ -51,10 +47,6 @@ import {
   type ElevationResponse,
 } from "../src/shared/messages";
 import { FakeElement } from "./fake-dom";
-import {
-  DEFAULT_RENEW_BEFORE_MINUTES,
-  renewBeforeMs,
-} from "../src/domain/ui-settings";
 import { landingInto } from "./landing-reads";
 import {
   fromRegularWindow,
@@ -65,11 +57,6 @@ import {
   verifiedRegularWindow,
   type VerifiedRegularWindowRef,
 } from "../src/domain/browsing-realm";
-// The reader's margin, in the shape the coordinator hands it over: how long
-// before an expiry a renewal is armed. A setting now, because the length it is
-// subtracted from differs by path.
-const RENEW_BEFORE = renewBeforeMs(DEFAULT_RENEW_BEFORE_MINUTES);
-
 const root = resolve(import.meta.dirname, "..");
 const read = (path: string): string =>
   readFileSync(resolve(root, path), "utf8");
@@ -695,11 +682,8 @@ describe("Direct switch from the popup", () => {
   // The chain the direct switch used to break, and everything downstream of it.
   //
   // A direct switch names no source, so `credentialSourceSlotKey` stayed null —
-  // and that one field is what automatic renewal is gated on
-  // (`chooseRenewalSchedule` answers `source-unavailable` without it) and what
-  // `managed_role` provenance is gated on, which in turn gates signing a session
-  // out. Both were silently unavailable for the commonest way anybody uses this
-  // extension.
+  // and that one field is what `managed_role` provenance is gated on, which in
+  // turn gates signing a session out.
   //
   // The source was never unknown, only unasked: the protocol posts the switch
   // FROM a session, and AWS resolves the assume-role against that session's
@@ -792,10 +776,7 @@ describe("Direct switch from the popup", () => {
     });
   });
 
-  // The payoff, and the reason any of the above matters: after this, automatic
-  // renewal has everything it asks for. It was asking for two things a switched
-  // session never had.
-  it("leaves a switched session renewable", () => {
+  it("records the source and the assumed hour of a switched session", () => {
     const sessions = new SessionService();
     const sourceKey = extractIdentitySlotKey(
       "https://source-slot.us-east-1.console.aws.amazon.com/",
@@ -821,7 +802,6 @@ describe("Direct switch from the popup", () => {
       ),
     );
 
-    // The source, which `chooseRenewalSchedule` refuses without.
     expect(confirmed.credentialSourceSlotKey).toBe(sourceKey);
     // And WHEN it ends. AWS publishes no expiry for this session, and a Console
     // role switch lasts one hour — a fact about a session this extension
@@ -830,28 +810,6 @@ describe("Direct switch from the popup", () => {
     // one never came.
     expect(confirmed.expirationSource).toBe("chained-timer");
     expect(confirmed.confirmedAssumedAt).toBe(1_000);
-
-    // `sws_auto_renew` is the reader's opt-in and this configuration does not
-    // set it; the point here is what the SESSION now offers, so it is turned on
-    // for the question being asked.
-    const renewable = active();
-    renewable.graph.profilesByName["working"].arwAutoRenew = true;
-
-    expect(
-      chooseRenewalSchedule(
-        renewable,
-        "working",
-        confirmed,
-        1_100,
-        RENEW_BEFORE,
-      ),
-    ).toEqual({
-      kind: "schedule",
-      source: "chained-timer",
-      // Ten minutes before the hour is up.
-      fireAt: 1_000 + ASSUMED_CHAINED_SESSION_MS - RENEW_BEFORE,
-      expiresAt: null,
-    });
   });
 
   // An exact expiry is better evidence and keeps winning: the hour is only used

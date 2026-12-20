@@ -294,7 +294,7 @@ describe("pullSettingsFromIni round trip", () => {
     theme: "dark",
     sameAccountSwitching: false,
     sameAccountEntry: "replace",
-    renewBeforeMinutes: 20,
+    providerCacheMaxAgeMinutes: 20,
     consoleEnhancements: Object.fromEntries(
       CONSOLE_ENHANCEMENTS.map((name) => [
         name,

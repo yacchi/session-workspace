@@ -55,7 +55,6 @@ export interface EffectiveProfile {
   sourceProfileName: string | null;
   role: EffectiveProfileRole;
   usable: boolean;
-  arwAutoRenew: boolean;
   uses: number;
   accountName: string | null;
   tags: string[];
@@ -123,10 +122,10 @@ export const EFFECTIVE_COLUMNS = [
   "color",
   "tags",
   "origin",
-  "renew",
   "uses",
   "usable",
 ] as const;
+export const RETIRED_EFFECTIVE_COLUMNS: readonly string[] = ["renew"];
 export type EffectiveColumn = (typeof EFFECTIVE_COLUMNS)[number];
 export type SortDirection = "asc" | "desc";
 
@@ -148,7 +147,6 @@ const sortKeyOf = (
     return (
       [...profile.origin.sourceIds].sort().join(",") || profile.origin.kind
     );
-  if (column === "renew") return profile.arwAutoRenew ? "0" : "1";
   if (column === "uses")
     return String(profile.uses).padStart(
       String(MAX_PROFILE_USE_COUNT).length,
@@ -228,7 +226,6 @@ export const buildEffectiveConfiguration = (input: {
         ? "base"
         : "switchable") as EffectiveProfileRole,
       usable: profile.usable,
-      arwAutoRenew: profile.arwAutoRenew,
       uses: profileUseCount(usage, profile.profileName),
       accountName: profile.accountName,
       tags: [...profile.tags],

@@ -6,11 +6,6 @@ import {
 } from "../../shared/messages";
 import { validateExactRecoverySubmitRequest } from "../../shared/lifecycle-messages";
 import {
-  validateAuthorizeAutomaticRenewalResponse,
-  validatePrepareAutomaticRenewalRequest,
-  type PrepareAutomaticRenewalResponse,
-} from "../../shared/renewal-messages";
-import {
   SwitchRoleDomAdapter,
   type SwitchRoleDocument,
   type SwitchRolePreparation,
@@ -194,79 +189,6 @@ export function startSwitchRoleContent(
 
   chrome.runtime.onMessage.addListener(
     (message: unknown, sender, sendResponse) => {
-      const automatic = validatePrepareAutomaticRenewalRequest(message);
-      if (automatic && validateWorkerSender(sender)) {
-        const input: SwitchRolePreparation = {
-          transitionId: automatic.payload.preparation.transitionId,
-          sourceIdentitySlotKey: automatic.payload.preparation
-            .sourceIdentitySlotKey as IdentitySlotKey,
-          sourceAccountRef: automatic.payload.preparation.sourceAccountRef,
-          sourceRoleName: automatic.payload.preparation.sourceRoleName,
-          accountRef: automatic.payload.preparation.accountRef,
-          roleName: automatic.payload.preparation.roleName,
-          displayName: automatic.payload.preparation.displayName,
-          color: automatic.payload.preparation.color,
-          locale: automatic.payload.preparation.locale,
-        };
-        void replay
-          .run<PrepareAutomaticRenewalResponse>(
-            mutationSenderContext(sender),
-            automatic,
-            async () => {
-              const prepared = adapter.prepare(input);
-              if (prepared.kind !== "prepared")
-                return {
-                  protocolVersion: 1,
-                  requestId: automatic.requestId,
-                  ok: false,
-                  code: "FORM_INCOMPATIBLE",
-                };
-              const requestId = crypto.randomUUID();
-              const raw: unknown = await chrome.runtime.sendMessage({
-                protocolVersion: 1,
-                requestId,
-                type: "AUTHORIZE_AUTOMATIC_RENEWAL",
-                payload: { authorization: automatic.payload.authorization },
-              });
-              const authorized = validateAuthorizeAutomaticRenewalResponse(
-                raw,
-                requestId,
-              );
-              if (!authorized?.ok || authorized.submittedAt === null)
-                return {
-                  protocolVersion: 1,
-                  requestId: automatic.requestId,
-                  ok: false,
-                  code: "AUTHORIZATION_REJECTED",
-                };
-              const submitted = adapter.submitExactRecovery(
-                input,
-                authorized.submittedAt,
-              );
-              return submitted.kind === "submitted"
-                ? {
-                    protocolVersion: 1,
-                    requestId: automatic.requestId,
-                    ok: true,
-                    submittedAt: submitted.submittedAt,
-                  }
-                : {
-                    protocolVersion: 1,
-                    requestId: automatic.requestId,
-                    ok: false,
-                    code: "FORM_INCOMPATIBLE",
-                  };
-            },
-            () => ({
-              protocolVersion: 1,
-              requestId: automatic.requestId,
-              ok: false,
-              code: "AUTHORIZATION_REJECTED",
-            }),
-          )
-          .then(sendResponse);
-        return true;
-      }
       const recovery = validateExactRecoverySubmitRequest(message);
       if (recovery && validateWorkerSender(sender)) {
         void replay

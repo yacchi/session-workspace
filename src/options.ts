@@ -342,7 +342,6 @@ shell.panelOf("appearance").append(appearance.element);
 const session = createSessionSettingsSection({
   locale,
   lifecycleAutomationEnabled: DEFAULT_UI_SETTINGS.lifecycleAutomationEnabled,
-  renewBeforeMinutes: DEFAULT_UI_SETTINGS.renewBeforeMinutes,
   sameAccountSwitching: DEFAULT_UI_SETTINGS.sameAccountSwitching,
   sameAccountEntry: DEFAULT_UI_SETTINGS.sameAccountEntry,
   onLifecycleAutomationChange: (enabled) => {
@@ -353,9 +352,6 @@ const session = createSessionSettingsSection({
   },
   onSameAccountEntryChange: (entry) => {
     void persistUiSettings({ sameAccountEntry: entry });
-  },
-  onRenewBeforeMinutesChange: (minutes) => {
-    void persistUiSettings({ renewBeforeMinutes: minutes });
   },
 });
 shell.panelOf("appearance").append(session.element);
@@ -1955,7 +1951,6 @@ const reflectUiSettings = (settings: UiSettings): void => {
   session.setLifecycleAutomation(settings.lifecycleAutomationEnabled);
   session.setSameAccountSwitching(settings.sameAccountSwitching);
   session.setSameAccountEntry(settings.sameAccountEntry);
-  session.setRenewBeforeMinutes(settings.renewBeforeMinutes);
   consoleSettings.setConsoleEnhancements(settings.consoleEnhancements);
   effective.setColumns(settings.effectiveColumns);
   tags.setRules(settings.tagRules);

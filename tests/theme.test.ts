@@ -26,10 +26,7 @@ import {
   type ThemeMirror,
 } from "../src/application/theme-controller";
 import { createThemeSelect } from "../src/application/theme-select";
-import {
-  parseUiSettings,
-  DEFAULT_RENEW_BEFORE_MINUTES,
-} from "../src/domain/ui-settings";
+import { parseUiSettings } from "../src/domain/ui-settings";
 import { ChromeStorageUiSettingsRepository } from "../src/infrastructure/ui-settings-repository";
 import {
   observeThemePreference,
@@ -211,7 +208,6 @@ describe("theme storage", () => {
       sameAccountEntry: "ask",
       effectiveColumns: EFFECTIVE_COLUMNS,
       consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
-      renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
       tagRules: [],
       preferTagColor: false,
       detectOpenPortals: true,
@@ -245,7 +241,6 @@ describe("theme storage", () => {
       sameAccountEntry: "ask",
       effectiveColumns: EFFECTIVE_COLUMNS,
       consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
-      renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
       tagRules: [],
       preferTagColor: false,
       detectOpenPortals: true,

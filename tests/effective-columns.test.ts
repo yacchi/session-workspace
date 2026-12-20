@@ -168,28 +168,6 @@ describe("Choosing which columns the effective configuration shows", () => {
     expect(box.checked).toBe(true);
   });
 
-  // Whether a profile renews itself was only ever said in the popup's detail
-  // pane, one row at a time. It is said in both directions here: a column that
-  // marked the exceptions alone would be blank for every row of a configuration
-  // whose script never writes `sws_auto_renew`, which is most of them.
-  it("says whether each profile renews itself, either way", () => {
-    const renewCell = (profile: Record<string, unknown>): string => {
-      const table = createEffectiveProfileTable({
-        locale: "en",
-        idPrefix: "t",
-        sourceLabel: (id) => id,
-      });
-      table.render({ ...view, profiles: [profile] } as never);
-      const cell = shown(asFake(table.element), "td")[
-        EFFECTIVE_COLUMNS.indexOf("renew")
-      ];
-      return cell.children.map((child) => child.textContent ?? "").join("");
-    };
-
-    expect(renewCell({ ...view.profiles[0], arwAutoRenew: true })).toBe("On");
-    expect(renewCell({ ...view.profiles[0], arwAutoRenew: false })).toBe("Off");
-  });
-
   it("renders a stored preference", () => {
     const { element } = build(["profile", "usable"]);
 

@@ -29,7 +29,6 @@ import {
   ChromeStorageRecoveryRepository,
 } from "../src/infrastructure/lifecycle-repository";
 import {
-  DEFAULT_RENEW_BEFORE_MINUTES,
   DEFAULT_UI_SETTINGS,
   parseUiSettings,
   validateUiSettings,
@@ -517,7 +516,6 @@ describe("Phase 4 repositories", () => {
         sameAccountEntry: "ask",
         effectiveColumns: EFFECTIVE_COLUMNS,
         consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
-        renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
         tagRules: [],
         preferTagColor: false,
         detectOpenPortals: true,
@@ -561,7 +559,6 @@ describe("Phase 4 repositories", () => {
         sameAccountEntry: "ask",
         effectiveColumns: EFFECTIVE_COLUMNS,
         consoleEnhancements: DEFAULT_CONSOLE_ENHANCEMENTS,
-        renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
         tagRules: [],
         preferTagColor: false,
         detectOpenPortals: true,
@@ -635,6 +632,30 @@ describe("Phase 4 repositories", () => {
       );
     },
   );
+
+  it("reads a record that still carries the retired renewal margin and column, without them", async () => {
+    const area = new MemoryArea();
+    const stored = {
+      ...DEFAULT_UI_SETTINGS,
+      locale: "ja",
+      renewBeforeMinutes: 25,
+      effectiveColumns: ["profile", "renew", "uses"],
+    };
+    expect(validateUiSettings(stored)).toBe(false);
+    expect(parseUiSettings(stored)).toEqual({
+      ...DEFAULT_UI_SETTINGS,
+      locale: "ja",
+      effectiveColumns: ["profile", "uses"],
+    });
+    area.value["settings.ui"] = stored;
+    const repository = new ChromeStorageUiSettingsRepository(
+      area as unknown as chrome.storage.StorageArea,
+    );
+    const read = await repository.read();
+    expect(read.malformed).toBe(false);
+    expect(read.settings).not.toHaveProperty("renewBeforeMinutes");
+    expect(read.settings.effectiveColumns).toEqual(["profile", "uses"]);
+  });
 
   it.each(["issue", "switch"])(
     "reads a record that still carries the retired session entry setting, without the key",

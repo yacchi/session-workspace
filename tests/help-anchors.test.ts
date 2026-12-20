@@ -12,7 +12,6 @@ import { createSessionSettingsSection } from "../src/application/session-setting
 import { createTagsSettingsSection } from "../src/application/tags-settings-section";
 import { DEFAULT_CONSOLE_ENHANCEMENTS } from "../src/domain/console-enhancements";
 import type { Locale } from "../src/domain/locale";
-import { DEFAULT_RENEW_BEFORE_MINUTES } from "../src/domain/ui-settings";
 import {
   FakeElement,
   installFakeDocument,
@@ -62,14 +61,12 @@ const buildTags = (): Built => {
 const buildSession = (): Built => {
   const section = createSessionSettingsSection({
     locale: "en",
-    renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
     lifecycleAutomationEnabled: true,
     sameAccountSwitching: true,
     sameAccountEntry: "ask",
     onLifecycleAutomationChange: noop,
     onSameAccountSwitchingChange: noop,
     onSameAccountEntryChange: noop,
-    onRenewBeforeMinutesChange: noop,
   });
   return {
     root: asFake(section.element),

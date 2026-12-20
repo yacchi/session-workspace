@@ -44,7 +44,7 @@ const document: OrganizationDocument = {
   version: 1,
   settings: {
     theme: { strength: "recommended", value: "dark" },
-    renewBeforeMinutes: { strength: "fixed", value: 20 },
+    sameAccountSwitching: { strength: "fixed", value: false },
     consoleEnhancements: {
       tabGrouping: { strength: "fixed", value: true },
       headerTint: { strength: "recommended", value: false },
@@ -78,7 +78,7 @@ const setup: OrganizationSetup = {
 };
 
 const ledger = {
-  settings: { renewBeforeMinutes: 20 },
+  settings: { sameAccountSwitching: false },
   consoleEnhancements: { tabGrouping: true },
   tagRules: {
     prod: { tag: "prod", listed: "always" as const },
@@ -125,6 +125,7 @@ describe("parseOrganizationRecord", () => {
           ...document.settings,
           autoRefreshIntervalMinutes: { strength: "fixed", value: 60 },
           renewalNoticeSeconds: { strength: "fixed", value: 8 },
+          renewBeforeMinutes: { strength: "fixed", value: 20 },
         },
       },
       ledger: {
@@ -133,6 +134,7 @@ describe("parseOrganizationRecord", () => {
           ...ledger.settings,
           autoRefreshIntervalMinutes: 0,
           renewalNoticeSeconds: 8,
+          renewBeforeMinutes: 20,
         },
       },
     };
@@ -256,7 +258,7 @@ describe("organizationActive", () => {
 describe("organizationMarks", () => {
   it("marks fixed settings and enhancements, every tag rule and provider of an applied document", () => {
     const marks = organizationMarks(record());
-    expect([...marks.settings]).toEqual(["renewBeforeMinutes"]);
+    expect([...marks.settings]).toEqual(["sameAccountSwitching"]);
     expect([...marks.consoleEnhancements]).toEqual(["tabGrouping"]);
     expect([...marks.tagRules]).toEqual([
       ["prod", "fixed"],

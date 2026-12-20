@@ -150,7 +150,6 @@ describe("Phase 2 worker coordination", () => {
             colorTag: null,
             priorityTag: null,
             tags: [],
-            arwAutoRenew: false,
             usable: true,
             diagnostics: [],
           },

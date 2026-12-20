@@ -1,8 +1,5 @@
 import {
-  DEFAULT_RENEW_BEFORE_MINUTES,
-  MAX_RENEW_BEFORE_MINUTES,
   SAME_ACCOUNT_ENTRIES,
-  isRenewBeforeMinutes,
   type SameAccountEntry,
 } from "../domain/ui-settings";
 import {
@@ -22,20 +19,17 @@ export interface SessionSettingsSection {
   setLifecycleAutomation(enabled: boolean): void;
   setSameAccountSwitching(enabled: boolean): void;
   setSameAccountEntry(entry: SameAccountEntry): void;
-  setRenewBeforeMinutes(minutes: number): void;
   setAdministered(marks: OrganizationMarks): void;
 }
 
 export const createSessionSettingsSection = (options: {
   locale: Locale;
   lifecycleAutomationEnabled: boolean;
-  renewBeforeMinutes: number;
   sameAccountSwitching: boolean;
   sameAccountEntry: SameAccountEntry;
   onLifecycleAutomationChange: (enabled: boolean) => void;
   onSameAccountSwitchingChange: (enabled: boolean) => void;
   onSameAccountEntryChange: (entry: SameAccountEntry) => void;
-  onRenewBeforeMinutesChange: (minutes: number) => void;
 }): SessionSettingsSection => {
   let locale = options.locale;
   let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
@@ -72,35 +66,6 @@ export const createSessionSettingsSection = (options: {
   lifecycleLabel.append(lifecycleInput, lifecycleCaption);
   lifecycleField.append(lifecycleLabel, lifecycleHelp);
   section.append(lifecycleField);
-
-  const marginField = document.createElement("div");
-  marginField.className = "options-field options-row";
-  const marginLabel = document.createElement("label");
-  marginLabel.htmlFor = "options-renew-before-minutes";
-  const marginCaption = document.createElement("span");
-  const marginInput = document.createElement("input");
-  marginInput.id = "options-renew-before-minutes";
-  marginInput.type = "number";
-  marginInput.min = "1";
-  marginInput.max = String(MAX_RENEW_BEFORE_MINUTES);
-  marginInput.step = "1";
-  marginInput.value = String(options.renewBeforeMinutes);
-  const marginHelp = createOptionsHelp("options-help-renew-before-minutes", []);
-  marginInput.setAttribute(
-    "aria-describedby",
-    "options-help-renew-before-minutes-text",
-  );
-  marginLabel.append(marginCaption, marginInput);
-  marginField.append(marginLabel, marginHelp.element);
-  section.append(marginField);
-  marginInput.addEventListener("change", () => {
-    const minutes = Number.parseInt(marginInput.value, 10);
-    const clamped = isRenewBeforeMinutes(minutes)
-      ? minutes
-      : DEFAULT_RENEW_BEFORE_MINUTES;
-    marginInput.value = String(clamped);
-    options.onRenewBeforeMinutesChange(clamped);
-  });
 
   const sameAccountField = document.createElement("div");
   sameAccountField.className = "options-field options-check";
@@ -185,7 +150,6 @@ export const createSessionSettingsSection = (options: {
       [lifecycleInput],
       label("lifecycleAutomationEnabled"),
     );
-    markAdministered(marginField, [marginInput], label("renewBeforeMinutes"));
     markAdministered(
       sameAccountField,
       [sameAccountInput],
@@ -223,11 +187,6 @@ export const createSessionSettingsSection = (options: {
     }
     for (const [entry, help] of sameAccountHelps)
       help.textContent = text.sameAccountEntryHelps[entry];
-    marginCaption.textContent = text.renewBeforeMinutesLabel;
-    marginHelp.setText(
-      text.helpButtonLabel(text.renewBeforeMinutesLabel),
-      text.renewBeforeMinutesHelp,
-    );
     applyMarks();
   };
   applyLocale();
@@ -253,9 +212,6 @@ export const createSessionSettingsSection = (options: {
     setSameAccountEntry: (entry) => {
       const input = sameAccountInputs.get(entry);
       if (input) input.checked = true;
-    },
-    setRenewBeforeMinutes: (minutes) => {
-      marginInput.value = String(minutes);
     },
     setAdministered: (next) => {
       marks = next;

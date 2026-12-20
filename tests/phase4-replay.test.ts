@@ -6,7 +6,6 @@ import {
   BoundedExpiringSet,
   BoundedMutationReplay,
 } from "../src/shared/mutation-replay";
-import { legacySlotSourceRef } from "../src/domain/session";
 
 const request = (requestId: string, payload: unknown = { value: 1 }) => ({
   requestId,
@@ -356,40 +355,5 @@ describe("Phase 4 production Sign-in replay boundary", () => {
     expect(results[0]).toMatchObject({ ok: true });
     expect(results[2]).toMatchObject({ ok: false, code: "FORM_STALE" });
     expect(submit.clicks).toBe(1);
-
-    const issuedAt = Date.now();
-    const automatic = {
-      protocolVersion: 1 as const,
-      requestId: "automatic-prepare",
-      type: "PREPARE_AUTOMATIC_RENEWAL" as const,
-      payload: {
-        preparation: {
-          ...preparation.payload,
-          transitionId: "automatic-operation",
-        },
-        authorization: {
-          protocolVersion: 2 as const,
-          operationId: "automatic-operation",
-          requestId: "automatic-authorization",
-          issuedAt,
-          expiresAt: issuedAt + 60_000,
-          configurationRevision: 1,
-          profileName: "target",
-          sourceInstance: legacySlotSourceRef(sourceKey),
-          target: {
-            identitySlotKey: "console.aws.amazon.com|target",
-            activationEpoch: 1,
-          },
-          generation: 1,
-          formTabId: 99,
-          signinUrl:
-            "https://signin.aws.amazon.com/switchrole?account=222222222222&roleName=WorkingRole",
-          expectedAccountRef: "222222222222",
-          roleName: "WorkingRole",
-        },
-      },
-    };
-    await expect(invoke(automatic)).resolves.toMatchObject({ ok: true });
-    expect(submit.clicks).toBe(2);
   });
 });

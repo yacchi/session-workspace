@@ -22,10 +22,7 @@ import {
   type OptionsSectionId,
 } from "../src/domain/options-section";
 import { THEME_ATTRIBUTE } from "../src/domain/theme";
-import {
-  DEFAULT_RENEW_BEFORE_MINUTES,
-  DEFAULT_UI_SETTINGS,
-} from "../src/domain/ui-settings";
+import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
 import { ChromeStorageOptionsSectionRepository } from "../src/infrastructure/options-section-repository";
 import type { KeyValueArea } from "../src/infrastructure/storage-areas";
 import {
@@ -101,14 +98,12 @@ const mountPreferences = () => {
     asFake(
       createSessionSettingsSection({
         locale: "en",
-        renewBeforeMinutes: DEFAULT_RENEW_BEFORE_MINUTES,
         lifecycleAutomationEnabled: true,
         sameAccountSwitching: true,
         sameAccountEntry: "ask",
         onLifecycleAutomationChange: noop,
         onSameAccountSwitchingChange: noop,
         onSameAccountEntryChange: noop,
-        onRenewBeforeMinutesChange: () => undefined,
       }).element,
     ),
   );
@@ -303,7 +298,6 @@ describe("the preference sections, after the split (adversarial)", () => {
         "theme",
         "locale",
         "lifecycleAutomationEnabled",
-        "renewBeforeMinutes",
         "sameAccountSwitching",
         "sameAccountEntry",
         "consoleEnhancements",
@@ -336,7 +330,6 @@ describe("the preference sections, after the split (adversarial)", () => {
       theme: "options-theme",
       locale: "options-locale",
       lifecycleAutomationEnabled: "options-lifecycle-automation",
-      renewBeforeMinutes: "options-renew-before-minutes",
       sameAccountSwitching: "options-same-account-switching",
       // A radio group over one question, so its "control" is the first of them.
       sameAccountEntry: "options-same-account-entry-ask",

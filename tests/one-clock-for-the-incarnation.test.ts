@@ -10,7 +10,6 @@ import {
   type ObservedIdentity,
   type TransitionConfirmation,
 } from "../src/domain/session";
-import { renewalSourcePlan } from "../src/domain/renewal";
 
 // WHO IS ALLOWED TO SAY WHAT, and what happens when both of them say it.
 //
@@ -304,78 +303,6 @@ describe("An expectation that named an activation", () => {
             activationEpoch: 9,
           }),
         },
-      ),
-    ).toBeNull();
-  });
-});
-
-describe("A renewal whose record names a slot and nothing more", () => {
-  const live = () => {
-    const registry = new AwsSessionRegistry();
-    registry.observe({
-      key: other,
-      identity: asRole(),
-      observedAt: 1_000,
-      sessionId: "source-session",
-    });
-    return registry.values();
-  };
-
-  it("binds a source at the moment of acting, as a new capability", () => {
-    const plan = renewalSourcePlan(
-      { sourceInstance: legacySlotSourceRef(other) },
-      live(),
-      7_000,
-    );
-
-    expect(plan).toEqual({
-      origin: "current",
-      source: instanceSourceRef({ identitySlotKey: other, activationEpoch: 1 }),
-      derivedAt: 7_000,
-    });
-  });
-
-  it("says so in the type, rather than passing off the record's own edge", () => {
-    const records = live();
-    const plan = renewalSourcePlan(
-      {
-        sourceInstance: instanceSourceRef({
-          identitySlotKey: other,
-          activationEpoch: 1,
-        }),
-      },
-      records,
-      7_000,
-    );
-
-    expect(plan?.origin).toBe("recorded");
-  });
-
-  it("refuses when the session in that slot has been replaced since", () => {
-    const registry = new AwsSessionRegistry();
-    registry.observe({
-      key: other,
-      identity: asRole(),
-      observedAt: 1_000,
-      sessionId: "source-session",
-    });
-    registry.observe({
-      key: other,
-      identity: asRole(),
-      observedAt: 2_000,
-      sessionId: "another-session",
-    });
-
-    expect(
-      renewalSourcePlan(
-        {
-          sourceInstance: instanceSourceRef({
-            identitySlotKey: other,
-            activationEpoch: 1,
-          }),
-        },
-        registry.values(),
-        7_000,
       ),
     ).toBeNull();
   });

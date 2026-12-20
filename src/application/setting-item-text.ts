@@ -17,7 +17,6 @@ const SETTING_LABELS: {
   theme: (copy) => copy.themeLabel,
   sameAccountSwitching: (copy) => copy.sameAccountSwitchingLabel,
   sameAccountEntry: (copy) => copy.sameAccountEntryLegend,
-  renewBeforeMinutes: (copy) => copy.renewBeforeMinutesLabel,
   preferTagColor: (copy) => copy.tagPreferColorLabel,
   detectOpenPortals: (copy) => copy.detectOpenPortalsLabel,
   providerCacheMaxAgeMinutes: (copy) => copy.providerCacheMaxAgeLabel,
@@ -42,7 +41,6 @@ const SETTING_VALUES: {
   theme: (_locale, copy, value) => copy.themeNames[value],
   sameAccountSwitching: (locale, _copy, value) => onOffText(locale, value),
   sameAccountEntry: (_locale, copy, value) => copy.sameAccountEntryNames[value],
-  renewBeforeMinutes: (_locale, _copy, value) => String(value),
   preferTagColor: (locale, _copy, value) => onOffText(locale, value),
   detectOpenPortals: (locale, _copy, value) => onOffText(locale, value),
   providerCacheMaxAgeMinutes: (_locale, copy, value) =>

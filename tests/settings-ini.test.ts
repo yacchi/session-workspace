@@ -148,19 +148,16 @@ describe("readSettingsIni settings section", () => {
   it("lists linked keys in constant order, not INI order", () => {
     expect(
       read(
-        "[sws-settings]\nrenew_before_minutes = 5\nlocale = ja\nconsole_resume_prompt = true\nconsole_header_tint = false\n",
+        "[sws-settings]\nprovider_cache_max_age_minutes = 30\nlocale = ja\nconsole_resume_prompt = true\nconsole_header_tint = false\n",
       ).linked,
     ).toStrictEqual({
       tags: [],
-      settings: ["locale", "renewBeforeMinutes"],
+      settings: ["locale", "providerCacheMaxAgeMinutes"],
       consoleEnhancements: ["headerTint", "resumePrompt"],
     });
   });
 
   it.each([
-    "renew_before_minutes = 0",
-    "renew_before_minutes = 1.5",
-    "renew_before_minutes = manual",
     "provider_cache_max_age_minutes = 9",
     "provider_cache_max_age_minutes = 1441",
     "provider_cache_max_age_minutes = 30.5",
@@ -193,6 +190,16 @@ describe("readSettingsIni settings section", () => {
     );
     expect(got.problems).toStrictEqual([]);
     expect(got.settings.effectiveColumns).toStrictEqual(["profile", "uses"]);
+  });
+
+  it("accepts the retired renew column and the retired renew margin, without reading either", () => {
+    const got = read(
+      "[sws-settings]\neffective_columns = profile,renew,uses\nrenew_before_minutes = 99\ntheme = dark\n",
+    );
+    expect(got.problems).toStrictEqual([]);
+    expect(got.settings.effectiveColumns).toStrictEqual(["profile", "uses"]);
+    expect(got.settings).not.toHaveProperty("renewBeforeMinutes");
+    expect(got.linked.settings).toStrictEqual(["theme", "effectiveColumns"]);
   });
 
   it("reads effective_columns in the order written", () => {
@@ -344,7 +351,11 @@ describe("settings ini round trip", () => {
       { sameAccountEntry: "replace" },
       { sameAccountEntry: "replace" },
     ],
-    ["renew before", { renewBeforeMinutes: 60 }, { renewBeforeMinutes: 60 }],
+    [
+      "provider cache max age",
+      { providerCacheMaxAgeMinutes: 90 },
+      { providerCacheMaxAgeMinutes: 90 },
+    ],
   ])("keeps %s", (_, overrides, expectedSettings) => {
     const settings = withSettings(overrides);
     expect(roundTrip(settings)).toStrictEqual({
@@ -393,7 +404,7 @@ describe("settings ini round trip", () => {
       theme: "dark",
       sameAccountSwitching: false,
       sameAccountEntry: "replace",
-      renewBeforeMinutes: 60,
+      providerCacheMaxAgeMinutes: 90,
       preferTagColor: true,
       consoleEnhancements: flipped,
       tagRules,
@@ -405,7 +416,7 @@ describe("settings ini round trip", () => {
         theme: "dark",
         sameAccountSwitching: false,
         sameAccountEntry: "replace",
-        renewBeforeMinutes: 60,
+        providerCacheMaxAgeMinutes: 90,
         preferTagColor: true,
       },
       consoleEnhancements: flipped,
@@ -419,8 +430,8 @@ describe("settings ini round trip", () => {
           "theme",
           "sameAccountSwitching",
           "sameAccountEntry",
-          "renewBeforeMinutes",
           "preferTagColor",
+          "providerCacheMaxAgeMinutes",
         ],
         consoleEnhancements: [...CONSOLE_ENHANCEMENTS],
       },

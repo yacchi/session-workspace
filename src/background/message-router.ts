@@ -87,9 +87,7 @@ import {
 import {
   SESSION_DRIFT_DIAGNOSTIC_CODE,
   witnessConsoleKind,
-  witnessRenewal,
 } from "../domain/session-drift";
-import type { PendingTransitionFailureCode } from "../domain/transition";
 import { BLANK_TAB_URL, PrismConsoleSessions } from "./console-protocols";
 import { ChromeStorageConfigurationRepository } from "../infrastructure/storage-repository";
 import { localOnlyArea } from "../infrastructure/storage-areas";
@@ -154,20 +152,7 @@ import {
   type LifecycleFailureCode,
 } from "../domain/lifecycle";
 import { BoundedMutationReplay } from "../shared/mutation-replay";
-import {
-  type AutomaticRenewalPreparation,
-  type AutomaticRenewalPreparationResult,
-  type RenewalExecutionBrowser,
-  RenewalCoordinator,
-} from "../application/renewal-coordinator";
-import {
-  validateAuthorizeAutomaticRenewalRequest,
-  validatePrepareAutomaticRenewalResponse,
-  validateRenewalStatusRequest,
-  type AuthorizeAutomaticRenewalResponse,
-  type RenewalStatusResponse,
-} from "../shared/renewal-messages";
-import type { AwsSessionSnapshot, ObservedSessionRow } from "../domain/session";
+import type { ObservedSessionRow } from "../domain/session";
 import {
   snapshotFromSessionListing,
   type ConsoleSessionListing,
@@ -1450,173 +1435,6 @@ export class ChromeElevationBrowser implements ElevationBrowser {
   }
 }
 
-export class ChromeRenewalBrowser implements RenewalExecutionBrowser {
-  private readonly prism = new PrismConsoleSessions({
-    note: () => undefined,
-    measureSwitch: async () => undefined,
-  });
-
-  constructor(
-    private readonly observe: () => Promise<AwsSessionSnapshot | null>,
-    private readonly listing: {
-      read(): Promise<ConsoleSessionListing>;
-      forget?(): void;
-    } = SHARED_SESSION_LISTING,
-    private readonly issueAgain: (
-      profileName: string,
-    ) => Promise<{ ok: boolean; code?: string; expiresAt?: number | null }>,
-    private readonly note?: (code: string) => void,
-  ) {}
-
-  async reissue(input: {
-    profileName: string;
-  }): Promise<
-    | { ok: true; renewedAt: number; expiresAt: number | null }
-    | { ok: false; code: PendingTransitionFailureCode }
-  > {
-    const answered = await this.issueAgain(input.profileName);
-    if (answered.ok)
-      return {
-        ok: true,
-        renewedAt: Date.now(),
-        expiresAt: answered.expiresAt ?? null,
-      };
-    return {
-      ok: false,
-      code: (answered.code ??
-        "CONSOLE_SWITCH_ENDPOINT_UNANSWERED") as PendingTransitionFailureCode,
-    };
-  }
-
-  async renewInPlace(input: {
-    sourceIdentitySlotKey: IdentitySlotKey;
-    targetIdentitySlotKey: IdentitySlotKey;
-    accountRef: string;
-    roleName: string;
-    displayName: string | null;
-    color: string | null;
-  }): Promise<
-    | { ok: true; renewedAt: number }
-    | { ok: false; code: PendingTransitionFailureCode }
-    | null
-  > {
-    const listing = await this.listing.read();
-    if (listing.kind !== "listed") return null;
-    const before = this.rowOf(listing.sessions, input.targetIdentitySlotKey);
-    const answer = await this.prism.renew(input.sourceIdentitySlotKey, {
-      transitionId: crypto.randomUUID(),
-      targetProfileName: input.roleName,
-      accountRef: input.accountRef,
-      roleName: input.roleName,
-      displayName: input.displayName,
-      color: input.color,
-      region: null,
-    });
-    if (answer.ok) {
-      this.listing.forget?.();
-      await this.witnessRenewal(input.targetIdentitySlotKey, before);
-    }
-    return answer;
-  }
-
-  private rowOf(
-    sessions: ReadonlyArray<ListedSession>,
-    slotKey: IdentitySlotKey,
-  ): ObservedSessionRow | null {
-    const session = sessions.find(
-      (candidate) =>
-        slotKeyOfDifferentiator(candidate.differentiator) === slotKey,
-    );
-    return session
-      ? {
-          slotKey,
-          identity: {
-            accountId: null,
-            accountName: session.accountAlias,
-            principal: session.principalArn,
-          },
-          isCurrent: false,
-          expiresAt: session.expiresAt,
-          sessionId: session.sessionId,
-          authenticatedAt: session.authenticatedAt,
-        }
-      : null;
-  }
-
-  private async witnessRenewal(
-    slotKey: IdentitySlotKey,
-    before: ObservedSessionRow | null,
-  ): Promise<void> {
-    try {
-      const listing = await new ConsoleSessionListingSource().read();
-      if (listing.kind !== "listed") return;
-      for (const drift of witnessRenewal(
-        slotKey,
-        before,
-        this.rowOf(listing.sessions, slotKey),
-      ))
-        this.note?.(SESSION_DRIFT_DIAGNOSTIC_CODE[drift.kind]);
-    } catch {
-      return;
-    }
-  }
-  observeFreshSnapshot(): Promise<AwsSessionSnapshot | null> {
-    return this.observe();
-  }
-  async openTemporaryTab(): Promise<number | null> {
-    try {
-      const tab = await chrome.tabs.create({
-        url: "about:blank",
-        active: false,
-      });
-      return typeof tab.id === "number" ? tab.id : null;
-    } catch {
-      return null;
-    }
-  }
-  async navigateTemporaryTab(tabId: number, url: string): Promise<boolean> {
-    try {
-      await chrome.tabs.update(tabId, { url });
-      return true;
-    } catch {
-      return false;
-    }
-  }
-  async prepareAutomaticRenewal(
-    tabId: number,
-    payload: AutomaticRenewalPreparation,
-  ): Promise<AutomaticRenewalPreparationResult | null> {
-    const requestId = crypto.randomUUID();
-    try {
-      const raw: unknown = await chrome.tabs.sendMessage(tabId, {
-        protocolVersion: 1,
-        requestId,
-        type: "PREPARE_AUTOMATIC_RENEWAL",
-        payload,
-      });
-      const response = validatePrepareAutomaticRenewalResponse(raw, requestId);
-      if (!response) return null;
-      return response.ok
-        ? { submittedAt: response.submittedAt }
-        : {
-            rejection:
-              response.code === "AUTHORIZATION_REJECTED"
-                ? "authorization-rejected"
-                : "signin-incompatible",
-          };
-    } catch {
-      return null;
-    }
-  }
-  async closeTemporaryTab(tabId: number): Promise<void> {
-    try {
-      await chrome.tabs.remove(tabId);
-    } catch {
-      return;
-    }
-  }
-}
-
 export const SHARED_SESSION_LISTING = new ConsoleSessionListingSource();
 
 export class ChromeLifecycleBrowser implements LifecycleBrowser {
@@ -2344,7 +2162,6 @@ export const registerMessageRouter = (
     sessions?: SessionService;
     elevation: ElevationCoordinator;
     lifecycle: SessionLifecycleCoordinator;
-    renewal?: RenewalCoordinator;
     provider?: ProviderRuntimeController;
     organization?: OrganizationRequestHandler;
     manualIni?: ManualIniRepository;
@@ -2368,7 +2185,6 @@ export const registerMessageRouter = (
   const sessions = runtime.sessions ?? new SessionService();
   const elevation = runtime.elevation;
   const lifecycle = runtime.lifecycle;
-  const renewal = runtime.renewal;
   const providerRuntime = runtime.provider;
   const deadEndAvailable = async (accountId: string): Promise<boolean> => {
     const enhancements = runtime.consoleEnhancements
@@ -2679,55 +2495,6 @@ export const registerMessageRouter = (
         );
       return true;
     }
-    const automatic = validateAuthorizeAutomaticRenewalRequest(message);
-    if (automatic) {
-      const tabId = sender.tab?.id;
-      const url = sender.url;
-      if (
-        !renewal ||
-        validateSessionSender(sender) !== "signin" ||
-        typeof tabId !== "number" ||
-        typeof url !== "string"
-      ) {
-        sendResponse({
-          protocolVersion: 1,
-          requestId: automatic.requestId,
-          ok: false,
-          submittedAt: null,
-        } satisfies AuthorizeAutomaticRenewalResponse);
-        return false;
-      }
-      const refusedRenewal = (): void =>
-        sendResponse({
-          protocolVersion: 1,
-          requestId: automatic.requestId,
-          ok: false,
-          submittedAt: null,
-        } satisfies AuthorizeAutomaticRenewalResponse);
-      void renewal
-        .authorizeAutomaticSubmission(automatic.payload.authorization, {
-          tabId,
-          url,
-        })
-        .then((result) => {
-          const response: AuthorizeAutomaticRenewalResponse = result.ok
-            ? {
-                protocolVersion: 1,
-                requestId: automatic.requestId,
-                ok: true,
-                submittedAt: result.submittedAt,
-              }
-            : {
-                protocolVersion: 1,
-                requestId: automatic.requestId,
-                ok: false,
-                submittedAt: null,
-              };
-          sendResponse(response);
-        })
-        .catch(() => refusedRenewal());
-      return true;
-    }
     if (validateWarmIssuingRequest(message)) {
       if (validateSessionSender(sender) === "popup") {
         for (const issuer of providerRuntime?.consoleSessionIssuers() ?? []) {
@@ -2735,29 +2502,6 @@ export const registerMessageRouter = (
         }
       }
       return false;
-    }
-    const statusRequest = validateRenewalStatusRequest(message);
-    if (statusRequest) {
-      if (!renewal || validateSessionSender(sender) !== "popup") {
-        sendResponse({
-          protocolVersion: 1,
-          requestId: statusRequest.requestId,
-          ok: false,
-          operations: null,
-          attention: null,
-        } satisfies RenewalStatusResponse);
-        return false;
-      }
-      void renewal.status().then((state) =>
-        sendResponse({
-          protocolVersion: 1,
-          requestId: statusRequest.requestId,
-          ok: Boolean(state),
-          operations: state?.operations ?? null,
-          attention: state?.attention ?? null,
-        } satisfies RenewalStatusResponse),
-      );
-      return true;
     }
     const viewRequest = parseSessionViewRequest(message);
     if (viewRequest) {

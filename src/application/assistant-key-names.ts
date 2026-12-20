@@ -38,7 +38,6 @@ export const KNOWN_KEY_NAMES: ReadonlySet<string> = new Set([
   "display_name",
   "color",
   "image",
-  "sws_auto_renew",
   "sws_source",
   "sws_priority",
   "sws_tags",

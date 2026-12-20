@@ -30,7 +30,6 @@ const profile = (
   region: null,
   color: null,
   image: null,
-  arwAutoRenew: false,
   arwSource: null,
   arwPriority: null,
   colorTag: null,

@@ -624,7 +624,6 @@ describe("one release before the legacy key goes", () => {
       profilesOfInterest: [],
       sessions: [],
       entry: { kind: "never-evaluated" },
-      renewal: null,
       lifecycle: [],
       recoveries: [],
       diagnostics: [],

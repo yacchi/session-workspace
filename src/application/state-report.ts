@@ -37,8 +37,6 @@ const LOCAL_KEYS = {
   entryDecisions: "session.entryDecisions",
 } as const;
 const SESSION_KEYS = {
-  renewal: "session.renewalRuntime",
-  renewalOperations: "renewal.operations",
   recovery: "session.recovery",
   lastConsoleSlot: "session.lastConsoleSlot",
   diagnostics: "configuration.provider.diagnostics",
@@ -55,15 +53,6 @@ const text = (value: unknown, fallback = "—"): string =>
   typeof value === "string" ? value : fallback;
 const count = (value: unknown): number =>
   typeof value === "number" && Number.isFinite(value) ? value : 0;
-const attentionSlot = (subject: unknown): string | null => {
-  if (!plain(subject)) return null;
-  if (plain(subject.ref) && typeof subject.ref.identitySlotKey === "string")
-    return subject.ref.identitySlotKey;
-  return typeof subject.identitySlotKey === "string"
-    ? subject.identitySlotKey
-    : null;
-};
-
 export const collectStateReport = async (input: {
   local: StateReportArea;
   session: StateReportArea;
@@ -166,13 +155,6 @@ export const collectStateReport = async (input: {
       ? { kind: "never-evaluated" }
       : { kind: "unreadable" };
 
-  const renewal = session[SESSION_KEYS.renewal];
-  const attention = list(
-    plain(session[SESSION_KEYS.renewalOperations])
-      ? (session[SESSION_KEYS.renewalOperations] as Record<string, unknown>)
-          .attention
-      : null,
-  );
   const recovery = session[SESSION_KEYS.recovery];
   const lifecycle = local[LOCAL_KEYS.lifecycle];
   const diagnostics = list(
@@ -199,7 +181,6 @@ export const collectStateReport = async (input: {
           theme: text(rawSettings.theme, "system"),
           lifecycleAutomationEnabled:
             rawSettings.lifecycleAutomationEnabled !== false,
-          renewBeforeMinutes: count(rawSettings.renewBeforeMinutes),
           consoleEnhancements: plain(rawSettings.consoleEnhancements)
             ? Object.keys(rawSettings.consoleEnhancements).filter(
                 (name) =>
@@ -269,23 +250,6 @@ export const collectStateReport = async (input: {
       };
     }),
     entry,
-    renewal: plain(renewal)
-      ? {
-          paused: renewal.paused === true,
-          armed: list(renewal.entries).length,
-          refusals: list(renewal.refusals).length,
-          unscheduled: list(renewal.unscheduled).map((item) => ({
-            profile: text(plain(item) ? item.profileName : null),
-            reason: text(plain(item) ? item.reason : null),
-          })),
-          attention: attention.map((item) => ({
-            slot: text(plain(item) ? attentionSlot(item.subject) : null),
-            profile: text(plain(item) ? item.profileName : null),
-            reason: text(plain(item) ? item.reason : null),
-            at: count(plain(item) ? item.recordedAt : null),
-          })),
-        }
-      : null,
     lifecycle: list(plain(lifecycle) ? lifecycle.items : null).map((item) => ({
       kind: text(plain(item) ? item.kind : null),
       state: text(plain(item) ? item.state : null),

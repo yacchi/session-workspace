@@ -25,10 +25,9 @@ const local: Record<string, unknown> = {
     locale: "system",
     theme: "dark",
     lifecycleAutomationEnabled: true,
-    renewBeforeMinutes: 10,
     autoRefreshIntervalMinutes: 0,
     sessionEntry: "issue",
-    consoleEnhancements: { headerTint: true, renewalNotice: false },
+    consoleEnhancements: { headerTint: true },
   },
   "configuration.active": {
     revision: 12,
@@ -102,12 +101,6 @@ const local: Record<string, unknown> = {
   "lifecycle.pending": { schemaVersion: 1, items: [] },
 };
 const session: Record<string, unknown> = {
-  "session.renewalRuntime": {
-    paused: false,
-    entries: [{}],
-    refusals: [],
-    unscheduled: [{ profileName: "sandbox-admin", reason: "not-enabled" }],
-  },
   "session.recovery": { schemaVersion: 1, recoveries: [], tabs: [] },
   // NOT ASKED FOR, and the report must not find it.
   "configuration.provider.auth.s3-abc": { opaqueToken: SECRET },
@@ -227,8 +220,8 @@ describe("the state report", () => {
     expect(rendered).not.toContain("unreadable");
     expect(report.settings).not.toHaveProperty("sessionEntry");
     expect(report.settings).not.toHaveProperty("autoRefreshIntervalMinutes");
-    // And why nothing is armed.
-    expect(rendered).toContain("sandbox-admin=not-enabled");
+    expect(report.settings).not.toHaveProperty("renewBeforeMinutes");
+    expect(rendered).not.toContain("renewal");
     expect(rendered).toContain("1.2.3 (rev-9)");
   });
 
@@ -386,7 +379,6 @@ describe("the state report", () => {
       profilesOfInterest: [],
       sessions: [],
       entry: { kind: "never-evaluated" },
-      renewal: null,
       lifecycle: [],
       recoveries: [],
       acts: [],

@@ -54,7 +54,6 @@ const configurationWithColour = (color: string): ActiveConfiguration =>
           region: null,
           color,
           image: null,
-          arwAutoRenew: false,
           arwSource: null,
           arwPriority: null,
           colorTag: null,
