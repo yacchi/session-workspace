@@ -153,7 +153,9 @@ describe("phase22 layout adversarial: overlap-free rendering of extreme content"
       sheet.indexOf(".provider-cards {"),
       sheet.indexOf("}", sheet.indexOf(".provider-cards {")),
     );
-    expect(cardsBody).toMatch(/grid-template-columns:\s*minmax\([^)]*1fr\)/);
+    expect(cardsBody).toMatch(
+      /grid-template-columns:\s*max-content\s+minmax\([^)]*1fr\)/,
+    );
   });
 
   it("marks exactly one running card out of five, leaving the other four idle in every signal", () => {

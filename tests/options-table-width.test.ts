@@ -125,7 +125,7 @@ describe("the lists take the width the window gives them", () => {
     const cards = ruleOf(sheet, ".provider-cards");
     expect(cards).toContain("display: grid");
     expect(cards).toMatch(
-      /grid-template-columns:\s*minmax\([^)]*\)\s+max-content\s+max-content\s*;/,
+      /grid-template-columns:\s*max-content\s+minmax\([^)]*\)\s+max-content\s+max-content\s*;/,
     );
     expect(cards).not.toMatch(/(?<![-a-z])width:\s*\d/);
     expect(cards).not.toContain("max-width");
