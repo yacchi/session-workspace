@@ -122,7 +122,6 @@ export const configurationCopyDe: ConfigurationCopy = {
     "local-mode": "Nur dieser Browser",
     pending:
       "Noch nicht synchronisiert (Speicher für die Synchronisierung nicht voll)",
-    "too-large": "Zu groß für die Synchronisierung; lokal gespeichert",
     "quota-exceeded":
       "Nicht synchronisiert: kein Speicher für die Synchronisierung frei",
     absent: "Nicht gesetzt",

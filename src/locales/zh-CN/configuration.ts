@@ -117,7 +117,6 @@ export const configurationCopyZhCN: ConfigurationCopy = {
     synced: "已同步",
     "local-mode": "仅此浏览器",
     pending: "尚未同步（同步空间未满）",
-    "too-large": "过大，无法同步；保存在本地",
     "quota-exceeded": "未同步：同步空间已满",
     absent: "未设置",
   },

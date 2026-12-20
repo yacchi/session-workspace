@@ -122,7 +122,6 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     synced: "Sincronizado",
     "local-mode": "Somente este navegador",
     pending: "Ainda não sincronizado (ainda há espaço de sincronização)",
-    "too-large": "Grande demais para sincronizar; mantido localmente",
     "quota-exceeded": "Não sincronizado: sem espaço de sincronização",
     absent: "Não definido",
   },

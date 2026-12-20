@@ -205,9 +205,7 @@ export const createStorageModePanel = (
       name.textContent = storageItemLabel(text, item.key);
       const refusedByTotal = item.state === "quota-exceeded";
       const size = document.createElement("td");
-      size.textContent = refusedByTotal
-        ? formatStorageBytes(item.compressedBytes)
-        : `${formatStorageBytes(item.compressedBytes)} / ${formatStorageBytes(item.itemBudgetBytes)}`;
+      size.textContent = formatStorageBytes(item.compressedBytes);
       const state = document.createElement("td");
       state.textContent = refusedByTotal
         ? text.storageQuotaRefused(

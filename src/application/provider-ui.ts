@@ -691,10 +691,7 @@ export const heldLocallyDetail = (
 ): string =>
   items
     .filter(
-      (item) =>
-        item.state === "too-large" ||
-        item.state === "quota-exceeded" ||
-        item.state === "pending",
+      (item) => item.state === "quota-exceeded" || item.state === "pending",
     )
     .map(
       (item) =>

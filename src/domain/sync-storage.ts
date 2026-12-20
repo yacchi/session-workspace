@@ -68,14 +68,7 @@ export const NEVER_SYNCED_STORAGE_KEYS = [
   "settings.retiredSyncImported",
 ] as const;
 
-export const SYNCABLE_ITEM_BUDGET_BYTES: Record<SyncableStorageKey, number> = {
-  "configuration.manualIni": 40960,
-  "configuration.script": 30720,
-};
-
-export const SYNC_TOTAL_BUDGET_BYTES = Object.values(
-  SYNCABLE_ITEM_BUDGET_BYTES,
-).reduce((sum, bytes) => sum + bytes, 0);
+export const SYNC_TOTAL_BUDGET_BYTES = 90112;
 
 export const isSyncableStorageKey = (
   value: string,
@@ -170,21 +163,15 @@ export type SyncItemState =
   | "synced"
   | "local-mode"
   | "pending"
-  | "too-large"
   | "quota-exceeded"
   | "absent";
 
 export const syncRefusalDiagnosticCode = (state: SyncItemState): string =>
-  state === "too-large"
-    ? "SYNC_ITEM_TOO_LARGE"
-    : state === "quota-exceeded"
-      ? "SYNC_QUOTA_EXCEEDED"
-      : "SYNC_WRITE_FAILED";
+  state === "quota-exceeded" ? "SYNC_QUOTA_EXCEEDED" : "SYNC_WRITE_FAILED";
 
 export interface SyncBudgetItem {
   key: SyncableStorageKey;
   compressedBytes: number;
-  itemBudgetBytes: number;
   state: SyncItemState;
 }
 
@@ -197,13 +184,10 @@ export interface SyncBudgetReport {
 }
 
 export const syncItemFits = (input: {
-  key: SyncableStorageKey;
   compressedBytes: number;
   usedBytes: number;
   currentBytes: number;
 }): { fits: boolean; state: SyncItemState } => {
-  if (input.compressedBytes > SYNCABLE_ITEM_BUDGET_BYTES[input.key])
-    return { fits: false, state: "too-large" };
   const projected =
     input.usedBytes - input.currentBytes + input.compressedBytes;
   return projected > SYNC_TOTAL_BUDGET_BYTES

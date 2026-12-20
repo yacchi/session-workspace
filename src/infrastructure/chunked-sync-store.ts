@@ -234,7 +234,6 @@ export class ChunkedSyncStore {
       );
       bytes = plan.bytes;
       const verdict = syncItemFits({
-        key,
         compressedBytes: bytes,
         usedBytes: this.usedBytesOf(snapshot),
         currentBytes: this.storedBytesOf(snapshot, key),
@@ -324,7 +323,6 @@ export class ChunkedSyncStore {
     const snapshot = await this.snapshot();
     const { bytes } = await this.planOf(key, value, 1);
     const verdict = syncItemFits({
-      key,
       compressedBytes: bytes,
       usedBytes: this.usedBytesOf(snapshot),
       currentBytes: this.storedBytesOf(snapshot, key),

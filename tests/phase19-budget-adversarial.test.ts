@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  SYNCABLE_ITEM_BUDGET_BYTES,
   SYNCABLE_STORAGE_KEYS,
   SYNC_QUOTA_TOTAL_BYTES,
   SYNC_TOTAL_BUDGET_BYTES,
@@ -134,23 +133,7 @@ const emptyReportOf = (
 });
 
 describe("Budget boundaries an off-by-one would betray", () => {
-  it("accepts an item that lands exactly on its own per-item ceiling", () => {
-    const key = "configuration.script" as const;
-    const verdict = syncItemFits({
-      key,
-      compressedBytes: SYNCABLE_ITEM_BUDGET_BYTES[key],
-      usedBytes: SYNCABLE_ITEM_BUDGET_BYTES[key],
-      currentBytes: 0,
-    });
-
-    // Exactly at the ceiling is still within it: only bytes strictly over the
-    // per-item budget may be called "too-large".
-    expect(verdict.fits).toBe(true);
-    expect(verdict.state).toBe("synced");
-  });
-
   it("accepts a total that lands exactly on the shared quota", () => {
-    const key = "configuration.manualIni" as const;
     const currentBytes = 1_000;
     const compressedBytes = 2_000;
     // Every other item already fills the budget up to the byte, so the
@@ -158,7 +141,6 @@ describe("Budget boundaries an off-by-one would betray", () => {
     const usedBytes = SYNC_TOTAL_BUDGET_BYTES - compressedBytes + currentBytes;
 
     const verdict = syncItemFits({
-      key,
       compressedBytes,
       usedBytes,
       currentBytes,
@@ -171,7 +153,6 @@ describe("Budget boundaries an off-by-one would betray", () => {
   });
 
   it("fits a new value only because it replaces its own larger stored value", () => {
-    const key = "configuration.script" as const;
     const currentBytes = 5_000;
     const compressedBytes = 3_000;
     // The area is already at its total budget, but every one of those bytes
@@ -181,7 +162,6 @@ describe("Budget boundaries an off-by-one would betray", () => {
     const usedBytes = SYNC_TOTAL_BUDGET_BYTES;
 
     const verdict = syncItemFits({
-      key,
       compressedBytes,
       usedBytes,
       currentBytes,
@@ -193,7 +173,6 @@ describe("Budget boundaries an off-by-one would betray", () => {
     // Sanity check on the reasoning: had the current size been ignored
     // entirely (currentBytes: 0), the same write would have been refused.
     const naiveVerdict = syncItemFits({
-      key,
       compressedBytes,
       usedBytes,
       currentBytes: 0,
@@ -201,39 +180,31 @@ describe("Budget boundaries an off-by-one would betray", () => {
     expect(naiveVerdict.fits).toBe(false);
   });
 
-  it("still calls an item over its own budget too-large even with room in the total", () => {
-    const key = "configuration.script" as const;
+  it("refuses an item that alone exceeds the whole budget as quota-exceeded", () => {
     const verdict = syncItemFits({
-      key,
-      compressedBytes: SYNCABLE_ITEM_BUDGET_BYTES[key] + 1,
+      compressedBytes: SYNC_TOTAL_BUDGET_BYTES + 1,
       usedBytes: 0,
       currentBytes: 0,
     });
 
     expect(verdict.fits).toBe(false);
-    expect(verdict.state).toBe("too-large");
+    expect(verdict.state).toBe("quota-exceeded");
   });
 });
 
 describe("Rows never show a figure that contradicts their own verdict", () => {
-  it("keeps a quota-exceeded row from pairing a tiny size with its own item ceiling", async () => {
-    // The reported repro: a few hundred bytes, refused, next to a ceiling that
-    // would have happily fit it. The row must explain the refusal in terms of
-    // the total, and must not print its own (irrelevant) per-item budget.
+  it("shows each row's size alone and explains a refusal in terms of the total", async () => {
     const rows = await rowsOf({
       mode: "sync",
       items: [
         {
           key: "configuration.manualIni",
           compressedBytes: 60_000,
-          itemBudgetBytes:
-            SYNCABLE_ITEM_BUDGET_BYTES["configuration.manualIni"],
           state: "synced",
         },
         {
           key: "configuration.script",
           compressedBytes: 245,
-          itemBudgetBytes: SYNCABLE_ITEM_BUDGET_BYTES["configuration.script"],
           state: "quota-exceeded",
         },
       ],
@@ -243,47 +214,17 @@ describe("Rows never show a figure that contradicts their own verdict", () => {
     });
     const refused = rows[1];
 
-    // Self-consistency: the size cell must not show "245 B / 4.0 KB" — that
-    // pairs the refusal with a ceiling it did not cross.
+    expect(rows[0].size).toBe(formatStorageBytes(60_000));
     expect(refused.size).toBe(formatStorageBytes(245));
-    expect(refused.size).not.toContain("/");
-    // The state cell must instead carry the reason in terms of the total, so a
-    // reader can tell WHY it was refused.
     expect(refused.state).toContain(formatStorageBytes(90_000));
     expect(refused.state).toContain(
       formatStorageBytes(SYNC_TOTAL_BUDGET_BYTES),
     );
   });
-
-  it("keeps a too-large row's own ceiling and reported size in agreement", async () => {
-    const rows = await rowsOf({
-      mode: "sync",
-      items: [
-        {
-          key: "configuration.script",
-          compressedBytes: 40_000,
-          itemBudgetBytes: SYNCABLE_ITEM_BUDGET_BYTES["configuration.script"],
-          state: "too-large",
-        },
-      ],
-      usedBytes: 0,
-      totalBudgetBytes: SYNC_TOTAL_BUDGET_BYTES,
-      quotaBytes: SYNC_QUOTA_TOTAL_BYTES,
-    });
-    const row = rows[0];
-
-    // A too-large verdict IS about the item's own ceiling, so the row must
-    // show it, and the shown size must exceed that very ceiling — otherwise
-    // the reader cannot tell why it was refused.
-    expect(row.size).toContain(
-      formatStorageBytes(SYNCABLE_ITEM_BUDGET_BYTES["configuration.script"]),
-    );
-    expect(row.size).toContain(formatStorageBytes(40_000));
-  });
 });
 
 describe("Local mode never blames space for what it never tried to sync", () => {
-  it("reports items too big for sync as local-mode, not too-large or quota-exceeded", async () => {
+  it("reports items too big for sync as local-mode, not quota-exceeded", async () => {
     const backend = new MemorySyncBackend();
     const local = new MemoryLocalArea();
     const service = new StorageModeService(
@@ -291,9 +232,9 @@ describe("Local mode never blames space for what it never tried to sync", () => 
       storeOf(backend),
       new ChromeStorageModeRepository(local),
     );
-    // Comfortably bigger than the script's sync budget: were this mode
-    // "sync", it would be refused as too-large. In local mode it must not be
-    // reported as refused for space at all.
+    // Comfortably bigger than the sync budget: were this mode "sync", it
+    // would be refused. In local mode it must not be reported as refused for
+    // space at all.
     await local.set({
       "configuration.script": {
         schemaVersion: 1,
@@ -305,7 +246,6 @@ describe("Local mode never blames space for what it never tried to sync", () => 
 
     expect(budget.mode).toBe("local");
     for (const item of budget.items) {
-      expect(item.state).not.toBe("too-large");
       expect(item.state).not.toBe("quota-exceeded");
     }
     const scriptItem = budget.items.find(
@@ -315,8 +255,7 @@ describe("Local mode never blames space for what it never tried to sync", () => 
 
     // And the rendered row must not claim otherwise either.
     const rows = await rowsOf(budget);
-    for (const row of rows)
-      expect(row.state).not.toMatch(/too large|no sync space/i);
+    for (const row of rows) expect(row.state).not.toMatch(/no sync space/i);
   });
 });
 
@@ -378,7 +317,6 @@ describe("a refused write is not blamed on space it did not run out of", () => {
   // budget was never the cause, so the user was being sent to delete
   // configuration that would not have helped.
   it("reports a browser-refused write as pending, not as a quota problem", () => {
-    expect(syncRefusalDiagnosticCode("too-large")).toBe("SYNC_ITEM_TOO_LARGE");
     expect(syncRefusalDiagnosticCode("quota-exceeded")).toBe(
       "SYNC_QUOTA_EXCEEDED",
     );
@@ -396,7 +334,6 @@ describe("a refused write is not blamed on space it did not run out of", () => {
       // is the point, so the word may appear -- being INDISTINGUISHABLE from
       // the quota row is what sends a user deleting configuration for nothing.
       expect(names.pending).not.toBe(names["quota-exceeded"]);
-      expect(names.pending).not.toBe(names["too-large"]);
     }
   });
 
@@ -405,7 +342,6 @@ describe("a refused write is not blamed on space it did not run out of", () => {
       {
         key: "configuration.script",
         compressedBytes: 245,
-        itemBudgetBytes: 30720,
         state: "pending",
       },
     ]);

@@ -125,7 +125,6 @@ export const configurationCopyFr: ConfigurationCopy = {
     "local-mode": "Ce navigateur uniquement",
     pending:
       "Pas encore synchronisé (l'espace de synchronisation n'est pas plein)",
-    "too-large": "Trop volumineux pour être synchronisé ; conservé localement",
     "quota-exceeded": "Non synchronisé : plus d'espace de synchronisation",
     absent: "Non défini",
   },

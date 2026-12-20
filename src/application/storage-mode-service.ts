@@ -2,7 +2,6 @@ import {
   SYNCABLE_STORAGE_KEYS,
   SYNC_QUOTA_TOTAL_BYTES,
   SYNC_TOTAL_BUDGET_BYTES,
-  SYNCABLE_ITEM_BUDGET_BYTES,
   syncRefusalDiagnosticCode,
   type StorageMode,
   type SyncBudgetItem,
@@ -114,10 +113,7 @@ export class StorageModeService {
           .filter((note) => note.state === "synced")
           .map((note) => note.key),
         heldLocally: notes.filter(
-          (note) =>
-            note.state === "too-large" ||
-            note.state === "quota-exceeded" ||
-            note.state === "pending",
+          (note) => note.state === "quota-exceeded" || note.state === "pending",
         ),
         remoteCopyRetained: false,
       };
@@ -144,7 +140,6 @@ export class StorageModeService {
         items.push({
           key,
           compressedBytes: 0,
-          itemBudgetBytes: SYNCABLE_ITEM_BUDGET_BYTES[key],
           state: "absent",
         });
         continue;
@@ -167,7 +162,6 @@ export class StorageModeService {
       items.push({
         key,
         compressedBytes: measured.bytes,
-        itemBudgetBytes: SYNCABLE_ITEM_BUDGET_BYTES[key],
         state,
       });
     }

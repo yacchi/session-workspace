@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   NEVER_SYNCED_STORAGE_KEYS,
-  SYNCABLE_ITEM_BUDGET_BYTES,
   SYNCABLE_STORAGE_KEYS,
   SYNC_QUOTA_BYTES_PER_ITEM,
   SYNC_QUOTA_TOTAL_BYTES,
@@ -314,9 +313,9 @@ describe("Sync quota discipline", () => {
     expect(report.heldLocally.map((note) => note.key)).toEqual([
       "configuration.script",
     ]);
-    expect(report.heldLocally[0].state).toBe("too-large");
+    expect(report.heldLocally[0].state).toBe("quota-exceeded");
     expect(diagnostics.events.map((event) => event.code)).toContain(
-      "SYNC_ITEM_TOO_LARGE",
+      "SYNC_QUOTA_EXCEEDED",
     );
     expect(diagnostics.events[0].area).toBe("storage");
     // The script is still readable on this machine.
@@ -331,10 +330,8 @@ describe("Sync quota discipline", () => {
     const item = budget.items.find(
       (entry) => entry.key === "configuration.script",
     );
-    expect(item?.state).toBe("too-large");
-    expect(item?.compressedBytes).toBeGreaterThan(
-      SYNCABLE_ITEM_BUDGET_BYTES["configuration.script"],
-    );
+    expect(item?.state).toBe("quota-exceeded");
+    expect(item?.compressedBytes).toBeGreaterThan(SYNC_TOTAL_BUDGET_BYTES);
     expect(
       budget.items.find((entry) => entry.key === "configuration.manualIni")
         ?.state,
@@ -357,7 +354,7 @@ describe("Sync quota discipline", () => {
       "configuration.script": { source: incompressible(120_000) },
     });
 
-    expect(overflow).toEqual(["configuration.script:too-large"]);
+    expect(overflow).toEqual(["configuration.script:quota-exceeded"]);
     expect(local.values["configuration.script"]).toBeTruthy();
   });
 
@@ -377,8 +374,7 @@ describe("Sync quota discipline", () => {
     await local.set({ "configuration.manualIni": "[profile small]\n" });
     // Chrome refused the mirror write for a reason that has nothing to do with
     // the budget: its per-hour write ceiling, a paused sync, a signed-out
-    // profile. The value is a few hundred bytes against a four-kilobyte
-    // ceiling in an all-but-empty area.
+    // profile. The value is a few hundred bytes in an all-but-empty area.
     backend.failAfterSetCalls = 0;
 
     await service.switchTo("sync");
@@ -389,7 +385,6 @@ describe("Sync quota discipline", () => {
     );
 
     expect(await store.isStored("configuration.manualIni")).toBe(false);
-    expect(ui?.compressedBytes).toBeLessThan(ui?.itemBudgetBytes ?? 0);
     expect(budget.usedBytes).toBeLessThan(budget.totalBudgetBytes);
     // The row has to agree with those numbers: nothing here is out of space.
     expect(ui?.state).toBe("pending");
@@ -401,7 +396,7 @@ describe("Sync quota discipline", () => {
     );
   });
 
-  it("explains a quota refusal with the total that decided it, not the item ceiling that did not", async () => {
+  it("explains a quota refusal with the total that decided it", async () => {
     installFakeDocument();
     try {
       const text = providerCopy("ja");
@@ -413,15 +408,11 @@ describe("Sync quota discipline", () => {
             {
               key: "configuration.manualIni" as const,
               compressedBytes: 60_000,
-              itemBudgetBytes:
-                SYNCABLE_ITEM_BUDGET_BYTES["configuration.manualIni"],
               state: "synced" as const,
             },
             {
               key: "configuration.script" as const,
               compressedBytes: 245,
-              itemBudgetBytes:
-                SYNCABLE_ITEM_BUDGET_BYTES["configuration.script"],
               state: "quota-exceeded" as const,
             },
           ],
@@ -445,13 +436,7 @@ describe("Sync quota discipline", () => {
       const rows = search(element)?.children[1]?.children ?? [];
       const refused = rows[1];
 
-      // The item ceiling did not decide this row, so it is not presented as
-      // though it had: 245 B "of 4.0 KB" is what made the row read as a
-      // contradiction.
       expect(refused.children[1].textContent).toBe(formatStorageBytes(245));
-      expect(refused.children[1].textContent).not.toContain(
-        formatStorageBytes(SYNCABLE_ITEM_BUDGET_BYTES["configuration.script"]),
-      );
       const explanation = refused.children[2].textContent;
       expect(explanation).toContain(formatStorageBytes(90_000));
       expect(explanation).toContain(
@@ -1076,7 +1061,7 @@ describe("A config file saved while sync is on", () => {
     expect(local.values["configuration.manualIni"]).toEqual(pinned);
     expect(notes.map((note) => note.state)).toEqual(["pending"]);
     expect(ui?.state).toBe("pending");
-    expect(ui?.compressedBytes).toBeLessThan(ui?.itemBudgetBytes ?? 0);
+    expect(ui?.compressedBytes).toBeLessThan(budget.totalBudgetBytes);
   });
 
   it("uploads a config file that was already stored locally when the mode switches to sync", async () => {

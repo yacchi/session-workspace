@@ -195,14 +195,14 @@ describe("phase10 sync storage adversarial", () => {
     );
   });
 
-  it("keeps a too-large script local while the manual INI keeps syncing", async () => {
+  it("keeps an oversized script local while the manual INI keeps syncing", async () => {
     const backend = new MemorySyncBackend();
     const store = new ChunkedSyncStore(
       syncCapableArea(backend),
       new GzipTextCodec(),
     );
     // Deterministic, effectively incompressible text -- too large to ever fit
-    // the script's item budget.
+    // the sync budget.
     let entropy = 0x9e3779b1;
     const incompressible = (length: number): string => {
       const alphabet =
@@ -227,7 +227,7 @@ describe("phase10 sync storage adversarial", () => {
     expect(iniOutcome.ok).toBe(true);
     expect(scriptOutcome.ok).toBe(false);
     if (scriptOutcome.ok) throw new Error("unreachable");
-    expect(scriptOutcome.state).toBe("too-large");
+    expect(scriptOutcome.state).toBe("quota-exceeded");
     // The INI's own sync is untouched by its sibling's rejection.
     expect(await store.isStored("configuration.manualIni")).toBe(true);
     expect(await store.isStored("configuration.script")).toBe(false);

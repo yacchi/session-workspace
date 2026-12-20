@@ -116,7 +116,6 @@ export const configurationCopyEn = {
     synced: "Synced",
     "local-mode": "This browser only",
     pending: "Not synced yet (sync space is not full)",
-    "too-large": "Too large to sync; kept locally",
     "quota-exceeded": "Not synced: no sync space left",
     absent: "Not set",
   },

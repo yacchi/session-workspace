@@ -120,7 +120,6 @@ export const configurationCopyJa: ConfigurationCopy = {
     synced: "同期中",
     "local-mode": "このブラウザのみ",
     pending: "まだ同期していません（容量不足ではありません）",
-    "too-large": "大きすぎるため同期していません",
     "quota-exceeded": "同期の空き容量が足りないため同期していません",
     absent: "未設定",
   },

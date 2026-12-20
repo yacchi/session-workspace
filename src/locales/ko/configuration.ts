@@ -120,7 +120,6 @@ export const configurationCopyKo: ConfigurationCopy = {
     synced: "동기화됨",
     "local-mode": "이 브라우저만",
     pending: "아직 동기화되지 않음 (동기화 공간은 남아 있음)",
-    "too-large": "너무 커서 동기화하지 않음, 로컬에 보관",
     "quota-exceeded": "동기화되지 않음: 동기화 공간 부족",
     absent: "설정되지 않음",
   },

@@ -20,7 +20,7 @@ import {
   sanitizeProviderRefreshStates,
   type ProviderRefreshStates,
 } from "../src/domain/provider-refresh";
-import { SYNCABLE_ITEM_BUDGET_BYTES } from "../src/domain/sync-storage";
+import { SYNCABLE_STORAGE_KEYS } from "../src/domain/sync-storage";
 import {
   DEFAULT_PROVIDER_CACHE_MAX_AGE_MINUTES,
   type ProviderCacheMaxAge,
@@ -292,7 +292,7 @@ describe("the last fetch is recorded per provider and never syncs", () => {
   });
 
   it("is not a syncable item", () => {
-    expect(Object.keys(SYNCABLE_ITEM_BUDGET_BYTES)).not.toContain(
+    expect(SYNCABLE_STORAGE_KEYS).not.toContain(
       "configuration.provider.refresh",
     );
     // And it is not smuggled into the synced definition either: the entry that
