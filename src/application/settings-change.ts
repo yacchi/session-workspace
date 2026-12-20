@@ -64,14 +64,16 @@ const change = async (
   }
 };
 
-export const persistSettingsChange = (
-  ports: SettingsWritePorts,
-  patch: Partial<UiSettings>,
-): Promise<SettingsChangeOutcome> => {
-  const run = queue.then(() => change(ports, patch));
-  queue = run.then(
+export const inSettingsTurn = <T>(run: () => Promise<T>): Promise<T> => {
+  const turn = queue.then(run);
+  queue = turn.then(
     () => undefined,
     () => undefined,
   );
-  return run;
+  return turn;
 };
+
+export const persistSettingsChange = (
+  ports: SettingsWritePorts,
+  patch: Partial<UiSettings>,
+): Promise<SettingsChangeOutcome> => inSettingsTurn(() => change(ports, patch));

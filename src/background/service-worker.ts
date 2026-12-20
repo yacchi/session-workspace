@@ -129,6 +129,10 @@ import { observeSyncChanges } from "../infrastructure/sync-change-watcher";
 import { ChromeStorageManualIniRepository } from "../infrastructure/manual-ini-repository";
 import { StorageModeService } from "../application/storage-mode-service";
 import { rebuildFromManualIni } from "../application/manual-ini-rebuild";
+import {
+  CONFIG_FILE_MIGRATION_MARK_KEY,
+  migrateToConfigFile,
+} from "../application/config-file-migration";
 import { OrganizationCoordinator } from "../application/organization-coordinator";
 import {
   ChromeStorageOrganizationRepository,
@@ -845,6 +849,18 @@ chrome.runtime.onInstalled.addListener((details) => {
       },
       organization: () => organizationRepository.read(),
       mark: new ChromeStorageLocalFlag(CONSOLE_DEFAULTS_MIGRATION_MARK_KEY),
+    }),
+  );
+  void startup.then(() =>
+    migrateToConfigFile(details.previousVersion, {
+      readIni: () => manualIni.read(),
+      settings: uiSettings,
+      providers: {
+        read: () => providerSettings.read(),
+        save: (settings) => providerRuntime.saveSettings(settings),
+      },
+      activate,
+      mark: new ChromeStorageLocalFlag(CONFIG_FILE_MIGRATION_MARK_KEY),
     }),
   );
 });

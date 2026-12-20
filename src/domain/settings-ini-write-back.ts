@@ -15,6 +15,7 @@ import {
   CONSOLE_ENHANCEMENT_INI_KEYS,
   INI_SETTING_KEYS,
   readSettingsIni,
+  type IniSettingKey,
   SETTINGS_INI_KEYS,
   TAG_RULE_INI_KEYS,
   tagRulesIni,
@@ -285,19 +286,28 @@ export const writeSettingsBack = (
 export const fillSettingsIni = (
   raw: string,
   settings: UiSettings,
+  only?: readonly IniSettingKey[],
 ): SettingsFill => {
   const parsed = readIni(raw);
   if (parsed === null) return NO_FILL;
   const read = readSettingsIni(parsed);
+  const wanted =
+    only === undefined
+      ? null
+      : new Set(only.map((key) => SETTINGS_INI_KEYS[key]));
 
   const set: Record<string, string> = {};
   const setRows = KEY_ROWS.filter(
-    (row) => !sameValue(row.of(settings), row.fallback) && !row.written(read),
+    (row) =>
+      (wanted === null || wanted.has(row.iniKey)) &&
+      !sameValue(row.of(settings), row.fallback) &&
+      !row.written(read),
   );
   for (const row of setRows) set[row.iniKey] = String(row.of(settings));
-  const rules = settings.tagRules.filter(
-    (rule) => !read.linked.tags.includes(rule.tag),
-  );
+  const rules =
+    wanted === null
+      ? settings.tagRules.filter((rule) => !read.linked.tags.includes(rule.tag))
+      : [];
 
   const count = setRows.length + rules.length;
   if (count === 0) return NO_FILL;
