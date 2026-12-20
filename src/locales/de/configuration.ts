@@ -111,8 +111,8 @@ export const configurationCopyDe: ConfigurationCopy = {
   storageBudgetItem: "Element",
   storageBudgetSize: "Komprimierte Größe",
   storageBudgetState: "Status",
-  storageBudgetTotal: (used: string, budget: string, quota: string) =>
-    `Insgesamt ${used} von ${budget} belegt (Limit von Chrome sync: ${quota})`,
+  storageBudgetTotal: (used: string, budget: string) =>
+    `Insgesamt ${used} von ${budget} belegt`,
   storageItemNames: {
     "configuration.manualIni": "Konfigurationsdatei",
     "configuration.script": "Skript",
@@ -124,6 +124,8 @@ export const configurationCopyDe: ConfigurationCopy = {
       "Noch nicht synchronisiert (Speicher für die Synchronisierung nicht voll)",
     "quota-exceeded":
       "Nicht synchronisiert: kein Speicher für die Synchronisierung frei",
+    "update-required":
+      "Die synchronisierten Daten stammen von einer neueren Version der Erweiterung. Aktualisieren Sie die Erweiterung.",
     absent: "Nicht gesetzt",
   },
   storageQuotaRefused: (used: string, budget: string, filled: string) =>

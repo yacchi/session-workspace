@@ -220,7 +220,6 @@ export const createStorageModePanel = (
     total.textContent = text.storageBudgetTotal(
       formatStorageBytes(report.usedBytes),
       formatStorageBytes(report.totalBudgetBytes),
-      formatStorageBytes(report.quotaBytes),
     );
     const held = heldLocallyDetail(text, report.items);
     warning.textContent = held.length > 0 ? text.storageHeldLocally(held) : "";

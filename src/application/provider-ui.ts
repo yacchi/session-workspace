@@ -42,10 +42,11 @@ import {
   exactS3PermissionOrigin,
   isCommercialAwsRegion,
 } from "../domain/s3-configuration";
-import type {
-  SyncBudgetItem,
-  SyncItemState,
-  SyncableStorageKey,
+import {
+  isHeldLocally,
+  type SyncBudgetItem,
+  type SyncItemState,
+  type SyncableStorageKey,
 } from "../domain/sync-storage";
 import type { Locale } from "../domain/locale";
 import { providersCopyEn, type ProvidersCopy } from "../locales/en/providers";
@@ -690,9 +691,7 @@ export const heldLocallyDetail = (
   items: readonly SyncBudgetItem[],
 ): string =>
   items
-    .filter(
-      (item) => item.state === "quota-exceeded" || item.state === "pending",
-    )
+    .filter((item) => isHeldLocally(item.state))
     .map(
       (item) =>
         `${storageItemLabel(copy, item.key)} (${formatStorageBytes(

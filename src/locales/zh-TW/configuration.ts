@@ -106,8 +106,8 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   storageBudgetItem: "項目",
   storageBudgetSize: "壓縮後大小",
   storageBudgetState: "狀態",
-  storageBudgetTotal: (used: string, budget: string, quota: string) =>
-    `已使用合計 ${used}，上限 ${budget}（Chrome 同步限制 ${quota}）`,
+  storageBudgetTotal: (used: string, budget: string) =>
+    `已使用合計 ${used}，上限 ${budget}`,
   storageItemNames: {
     "configuration.manualIni": "組態檔案",
     "configuration.script": "指令碼",
@@ -117,6 +117,7 @@ export const configurationCopyZhTW: ConfigurationCopy = {
     "local-mode": "僅限此瀏覽器",
     pending: "尚未同步（同步空間未滿）",
     "quota-exceeded": "未同步：同步空間已滿",
+    "update-required": "同步的資料由較新版本的擴充功能寫入。請更新擴充功能。",
     absent: "未設定",
   },
   storageQuotaRefused: (used: string, budget: string, filled: string) =>

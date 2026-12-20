@@ -110,8 +110,8 @@ export const configurationCopyKo: ConfigurationCopy = {
   storageBudgetItem: "항목",
   storageBudgetSize: "압축 후 크기",
   storageBudgetState: "상태",
-  storageBudgetTotal: (used: string, budget: string, quota: string) =>
-    `합계 ${used} / ${budget} 사용 (Chrome sync 한도 ${quota})`,
+  storageBudgetTotal: (used: string, budget: string) =>
+    `합계 ${used} / ${budget} 사용`,
   storageItemNames: {
     "configuration.manualIni": "구성 파일",
     "configuration.script": "스크립트",
@@ -121,6 +121,8 @@ export const configurationCopyKo: ConfigurationCopy = {
     "local-mode": "이 브라우저만",
     pending: "아직 동기화되지 않음 (동기화 공간은 남아 있음)",
     "quota-exceeded": "동기화되지 않음: 동기화 공간 부족",
+    "update-required":
+      "동기화된 데이터를 더 새로운 버전의 확장 프로그램이 저장했습니다. 확장 프로그램을 업데이트하세요.",
     absent: "설정되지 않음",
   },
   storageQuotaRefused: (used: string, budget: string, filled: string) =>

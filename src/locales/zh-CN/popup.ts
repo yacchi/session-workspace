@@ -11,6 +11,7 @@ export const popupCopyZhCN: PopupCopy = {
   statusFetchFailed: "获取设置失败",
   statusProjectSignedOut: "未登录项目",
   statusUnreadable: "无法获取状态",
+  statusUpdateRequired: "同步数据来自更新的版本。请更新扩展程序",
   portalOfferAdd: "可以将此门户添加为 Provider",
   searchProfiles: "搜索可用的配置文件",
   searchPlaceholder: "配置文件、角色或账号",

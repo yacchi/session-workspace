@@ -80,6 +80,7 @@ export const describePopupStatus = (input: {
   locale: Locale;
   read: ReadState<ProviderStatusRead>;
   organization?: OrganizationRecord;
+  updateRequired?: boolean;
   nowMs?: number;
 }): PopupStatus => {
   const { locale, read } = input;
@@ -100,10 +101,15 @@ export const describePopupStatus = (input: {
   };
   if (read.kind === "unread") return { text: "", problem: false };
   if (read.kind === "failed") return line(copy.statusUnreadable, true);
+  const updateLine =
+    input.updateRequired === true
+      ? line(copy.statusUpdateRequired, true)
+      : null;
 
   const { settings, auths, refreshes } = read.value;
   const live = settings.providers.filter((entry) => entry.enabled);
-  if (live.length === 0) return review ? reviewLine : line("", false);
+  if (live.length === 0)
+    return updateLine ?? (review ? reviewLine : line("", false));
 
   let worst: StateKey = "connected";
   let authExpiredEntry: ProviderEntry | null = null;
@@ -160,6 +166,8 @@ export const describePopupStatus = (input: {
     }
     return earliest;
   };
+  if (updateLine !== null && (worst === "connecting" || worst === "connected"))
+    return updateLine;
   if (review && (worst === "connecting" || worst === "connected"))
     return reviewLine;
   const deadline = worst === "connected" ? earliestDeadline() : null;
@@ -205,6 +213,7 @@ export const createPopupStatusLine = (options: {
   send?: typeof sendProviderMessageWithRetry;
   retryDelayMs?: number;
   readOrganization?: () => Promise<OrganizationRecord>;
+  readUpdateRequired?: () => Promise<boolean>;
   openOptions?: () => void;
 }): PopupStatusLine => {
   const send = options.send ?? sendProviderMessageWithRetry;
@@ -222,6 +231,7 @@ export const createPopupStatusLine = (options: {
   element.setAttribute("role", "status");
   let read: ReadState<ProviderStatusRead> = unread();
   let organization: OrganizationRecord = EMPTY_ORGANIZATION_RECORD;
+  let updateRequired = false;
   let shown: PopupStatus = { text: "", problem: false };
   let retriedAfterStartup = false;
 
@@ -230,6 +240,7 @@ export const createPopupStatusLine = (options: {
       locale: options.locale(),
       read,
       organization,
+      updateRequired,
     });
     shown = status;
     element.textContent = status.text;
@@ -279,8 +290,13 @@ export const createPopupStatusLine = (options: {
     }
   };
   const load = async (): Promise<void> => {
-    const [record] = await Promise.all([readRecord(), loadProviderStatus()]);
+    const [record, newer] = await Promise.all([
+      readRecord(),
+      options.readUpdateRequired?.().catch(() => false) ?? false,
+      loadProviderStatus(),
+    ]);
     organization = record;
+    updateRequired = newer;
     render();
   };
   const activate = (): void => {

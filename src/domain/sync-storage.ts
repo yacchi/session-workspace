@@ -1,4 +1,5 @@
 import { hasExactKeys, keysOf } from "./exact-keys";
+import { isLaterRelease } from "./extension-version";
 
 export type StorageMode = "local" | "sync";
 
@@ -10,6 +11,7 @@ const CHUNK_INDEX_KEYS = keysOf<SyncChunkIndex>({
   chunks: "required",
   bytes: "required",
   checksum: "required",
+  writerVersion: "optional",
 });
 export const validateStorageMode = (value: unknown): value is StorageMode =>
   value === "local" || value === "sync";
@@ -68,8 +70,6 @@ export const NEVER_SYNCED_STORAGE_KEYS = [
   "settings.retiredSyncImported",
 ] as const;
 
-export const SYNC_TOTAL_BUDGET_BYTES = 90112;
-
 export const isSyncableStorageKey = (
   value: string,
 ): value is SyncableStorageKey =>
@@ -80,12 +80,19 @@ export interface TextCodec {
   decode(payload: string): Promise<string>;
 }
 
+export const SUPPORTED_SYNC_SCHEMA_VERSION = 1;
+
+export const SYNC_MAX_CHUNKS_PER_ITEM = 64;
+
+const LONGEST_WRITER_VERSION = "65535.65535.65535.65535";
+
 export interface SyncChunkIndex {
-  schemaVersion: 1;
+  schemaVersion: typeof SUPPORTED_SYNC_SCHEMA_VERSION;
   generation: number;
   chunks: number;
   bytes: number;
   checksum: string;
+  writerVersion?: string;
 }
 
 export const syncIndexKeyOf = (key: ChunkedStorageKey): string => `${key}#i`;
@@ -109,12 +116,34 @@ export const syncBaseKeyOf = (storedKey: string): SyncableStorageKey | null => {
   return isSyncableStorageKey(base) ? base : null;
 };
 
+export const isRetiredSyncStoredKey = (storedKey: string): boolean => {
+  const [base, ...rest] = storedKey.split("#");
+  return (
+    (RETIRED_SYNC_STORAGE_KEYS as readonly string[]).includes(base) &&
+    ((rest.length === 1 && rest[0] === "i") || rest.length === 2)
+  );
+};
+
 export const syncChunkGenerationOf = (storedKey: string): number | null => {
   const parts = storedKey.split("#");
   if (parts.length !== 3 || !isSyncableStorageKey(parts[0])) return null;
   const generation = Number(parts[1]);
   return Number.isSafeInteger(generation) && generation > 0 ? generation : null;
 };
+
+const validWriterVersion = (value: unknown): boolean =>
+  value === undefined ||
+  (typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= LONGEST_WRITER_VERSION.length);
+
+export const isNewerSyncChunkIndex = (value: unknown): boolean =>
+  value !== null &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  Number.isSafeInteger((value as { schemaVersion?: unknown }).schemaVersion) &&
+  (value as { schemaVersion: number }).schemaVersion >
+    SUPPORTED_SYNC_SCHEMA_VERSION;
 
 export const validateSyncChunkIndex = (
   value: unknown,
@@ -123,16 +152,24 @@ export const validateSyncChunkIndex = (
   typeof value === "object" &&
   !Array.isArray(value) &&
   hasExactKeys(value as Record<string, unknown>, CHUNK_INDEX_KEYS) &&
-  (value as SyncChunkIndex).schemaVersion === 1 &&
+  (value as SyncChunkIndex).schemaVersion === SUPPORTED_SYNC_SCHEMA_VERSION &&
   Number.isSafeInteger((value as SyncChunkIndex).generation) &&
   (value as SyncChunkIndex).generation > 0 &&
   Number.isSafeInteger((value as SyncChunkIndex).chunks) &&
   (value as SyncChunkIndex).chunks > 0 &&
-  (value as SyncChunkIndex).chunks <= 64 &&
+  (value as SyncChunkIndex).chunks <= SYNC_MAX_CHUNKS_PER_ITEM &&
+  validWriterVersion((value as SyncChunkIndex).writerVersion) &&
   Number.isSafeInteger((value as SyncChunkIndex).bytes) &&
   (value as SyncChunkIndex).bytes > 0 &&
   typeof (value as SyncChunkIndex).checksum === "string" &&
   /^[0-9a-f]{16}$/.test((value as SyncChunkIndex).checksum);
+
+export const writtenByNewerVersion = (
+  index: SyncChunkIndex,
+  running: string | null,
+): boolean =>
+  index.writerVersion !== undefined &&
+  isLaterRelease(index.writerVersion, running);
 
 export const syncChecksumOf = (payload: string): string => {
   let low = 0x811c9dc5;
@@ -159,15 +196,44 @@ export const splitSyncChunks = (
 export const syncItemBytes = (key: string, value: unknown): number =>
   key.length + JSON.stringify(value ?? null).length;
 
+const SYNC_INDEX_ITEM_RESERVE_BYTES = Math.max(
+  ...SYNCABLE_STORAGE_KEYS.map((key) =>
+    syncItemBytes(syncIndexKeyOf(key), {
+      schemaVersion: SUPPORTED_SYNC_SCHEMA_VERSION,
+      generation: Number.MAX_SAFE_INTEGER,
+      chunks: SYNC_MAX_CHUNKS_PER_ITEM,
+      bytes: SYNC_QUOTA_TOTAL_BYTES,
+      checksum: "0".repeat(16),
+      writerVersion: LONGEST_WRITER_VERSION,
+    } satisfies SyncChunkIndex),
+  ),
+);
+
+export const SYNC_TOTAL_BUDGET_BYTES =
+  SYNC_QUOTA_TOTAL_BYTES -
+  Math.ceil(SYNC_QUOTA_TOTAL_BYTES / SYNC_CHUNK_PAYLOAD_BYTES) *
+    SYNC_CHUNK_KEY_RESERVE_BYTES -
+  SYNCABLE_STORAGE_KEYS.length * SYNC_INDEX_ITEM_RESERVE_BYTES;
+
 export type SyncItemState =
   | "synced"
   | "local-mode"
   | "pending"
   | "quota-exceeded"
+  | "update-required"
   | "absent";
 
+export const isHeldLocally = (state: SyncItemState): boolean =>
+  state === "quota-exceeded" ||
+  state === "pending" ||
+  state === "update-required";
+
 export const syncRefusalDiagnosticCode = (state: SyncItemState): string =>
-  state === "quota-exceeded" ? "SYNC_QUOTA_EXCEEDED" : "SYNC_WRITE_FAILED";
+  state === "quota-exceeded"
+    ? "SYNC_QUOTA_EXCEEDED"
+    : state === "update-required"
+      ? "SYNC_UPDATE_REQUIRED"
+      : "SYNC_WRITE_FAILED";
 
 export interface SyncBudgetItem {
   key: SyncableStorageKey;
@@ -180,7 +246,6 @@ export interface SyncBudgetReport {
   items: SyncBudgetItem[];
   usedBytes: number;
   totalBudgetBytes: number;
-  quotaBytes: number;
 }
 
 export const syncItemFits = (input: {

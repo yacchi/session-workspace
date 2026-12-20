@@ -781,7 +781,6 @@ describe("Phase 13 options page visibility", () => {
           items: [],
           usedBytes: 0,
           totalBudgetBytes: 90_112,
-          quotaBytes: 102_400,
         }),
         onSwitch: async () => null,
         // The payload figures are the sum over the providers the definition

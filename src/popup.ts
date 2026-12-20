@@ -273,6 +273,7 @@ const filters = createProfileFilterBar({
 const statusLine = createPopupStatusLine({
   document,
   locale: () => lifecycleLocale,
+  readUpdateRequired: () => syncStack.updateRequired(),
   openOptions: showOptions,
 });
 const portalOffer = createPopupPortalOffer({

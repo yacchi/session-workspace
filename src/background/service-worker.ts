@@ -129,6 +129,7 @@ import { installDevRecordings } from "./dev-recordings";
 import { createSyncStack } from "../infrastructure/sync-stack";
 import { reportSlowSessionListsTo } from "../infrastructure/console-session-listing";
 import { observeSyncChanges } from "../infrastructure/sync-change-watcher";
+import { requestUpdateCheckOnce } from "../infrastructure/update-check";
 import { ChromeStorageManualIniRepository } from "../infrastructure/manual-ini-repository";
 import { StorageModeService } from "../application/storage-mode-service";
 import { rebuildFromManualIni } from "../application/manual-ini-rebuild";
@@ -193,6 +194,9 @@ reportSlowSessionListsTo((code, elapsedMs) => {
 if (__ARW_DEV_SURFACE__) installDevRecordings();
 
 const syncStack = createSyncStack({
+  onUpdateRequired: requestUpdateCheckOnce(() =>
+    chrome.runtime.requestUpdateCheck(),
+  ),
   onOverflow: (note) => {
     attemptReport(() =>
       providerDiagnostics.append(
@@ -357,12 +361,14 @@ const retiredSyncImportMark = {
 const retiredSyncImport = importRetiredSync({
   mode: () => syncStack.mode(),
   readRetired: (key) => syncStack.store.readRetired(key),
+  removeRetired: () => syncStack.store.removeRetired(),
   providers: providerSettings,
   settings: uiSettings,
   mark: retiredSyncImportMark,
   attempts: new ChromeStorageLocalCount(RETIRED_SYNC_IMPORT_ATTEMPTS_KEY),
 });
 void providerRuntime.initialize(retiredSyncImport).then(startOrganization);
+void syncStack.updateRequired();
 const pressesAwaitingSignIn = new PressAwaitingAuthorization(
   (target) => providerRuntime.authorizeIssuing(target),
   providerDiagnostics,

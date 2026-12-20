@@ -110,8 +110,8 @@ export const configurationCopyJa: ConfigurationCopy = {
   storageBudgetItem: "項目",
   storageBudgetSize: "圧縮後のサイズ",
   storageBudgetState: "状態",
-  storageBudgetTotal: (used: string, budget: string, quota: string) =>
-    `合計 ${used} / ${budget}（Chrome sync の上限 ${quota}）`,
+  storageBudgetTotal: (used: string, budget: string) =>
+    `合計 ${used} / ${budget}`,
   storageItemNames: {
     "configuration.manualIni": "設定ファイル",
     "configuration.script": "スクリプト",
@@ -121,6 +121,8 @@ export const configurationCopyJa: ConfigurationCopy = {
     "local-mode": "このブラウザのみ",
     pending: "まだ同期していません（容量不足ではありません）",
     "quota-exceeded": "同期の空き容量が足りないため同期していません",
+    "update-required":
+      "新しい版の拡張機能が書いたデータがあります。拡張機能を更新してください。",
     absent: "未設定",
   },
   storageQuotaRefused: (used: string, budget: string, filled: string) =>

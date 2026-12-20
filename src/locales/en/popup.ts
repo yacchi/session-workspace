@@ -10,6 +10,8 @@ export const popupCopyEn = {
   statusFetchFailed: "Settings fetch failed",
   statusProjectSignedOut: "Not signed in to projects",
   statusUnreadable: "Status unavailable",
+  statusUpdateRequired:
+    "Synced data is from a newer version. Update the extension.",
   portalOfferAdd: "You can add this portal as a provider",
   searchProfiles: "Search usable profiles",
   searchPlaceholder: "Profile, role, or account",

@@ -13,6 +13,8 @@ export const popupCopyDe: PopupCopy = {
   statusFetchFailed: "Abruf der Einstellungen fehlgeschlagen",
   statusProjectSignedOut: "Nicht bei Projekten angemeldet",
   statusUnreadable: "Status nicht verfügbar",
+  statusUpdateRequired:
+    "Synchronisierte Daten stammen von einer neueren Version. Erweiterung aktualisieren.",
   portalOfferAdd: "Dieses Portal kann als Provider hinzugefügt werden",
   searchProfiles: "Verwendbare Profile suchen",
   searchPlaceholder: "Profil, Rolle oder Konto",

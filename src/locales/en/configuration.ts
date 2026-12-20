@@ -106,8 +106,8 @@ export const configurationCopyEn = {
   storageBudgetItem: "Item",
   storageBudgetSize: "Compressed size",
   storageBudgetState: "State",
-  storageBudgetTotal: (used: string, budget: string, quota: string) =>
-    `Total ${used} of ${budget} used (Chrome sync limit ${quota})`,
+  storageBudgetTotal: (used: string, budget: string) =>
+    `Total ${used} of ${budget} used`,
   storageItemNames: {
     "configuration.manualIni": "Config file",
     "configuration.script": "Script",
@@ -117,6 +117,8 @@ export const configurationCopyEn = {
     "local-mode": "This browser only",
     pending: "Not synced yet (sync space is not full)",
     "quota-exceeded": "Not synced: no sync space left",
+    "update-required":
+      "Synced data was written by a newer version of the extension. Update the extension.",
     absent: "Not set",
   },
   storageQuotaRefused: (used: string, budget: string, filled: string) =>

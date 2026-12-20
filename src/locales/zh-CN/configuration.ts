@@ -107,8 +107,8 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   storageBudgetItem: "项目",
   storageBudgetSize: "压缩后大小",
   storageBudgetState: "状态",
-  storageBudgetTotal: (used: string, budget: string, quota: string) =>
-    `总计已用 ${used} / ${budget}（Chrome 同步 上限 ${quota}）`,
+  storageBudgetTotal: (used: string, budget: string) =>
+    `总计已用 ${used} / ${budget}`,
   storageItemNames: {
     "configuration.manualIni": "配置文件",
     "configuration.script": "脚本",
@@ -118,6 +118,7 @@ export const configurationCopyZhCN: ConfigurationCopy = {
     "local-mode": "仅此浏览器",
     pending: "尚未同步（同步空间未满）",
     "quota-exceeded": "未同步：同步空间已满",
+    "update-required": "同步的数据由更新版本的扩展程序写入。请更新扩展程序。",
     absent: "未设置",
   },
   storageQuotaRefused: (used: string, budget: string, filled: string) =>

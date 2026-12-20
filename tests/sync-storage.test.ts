@@ -7,7 +7,6 @@ import {
   NEVER_SYNCED_STORAGE_KEYS,
   SYNCABLE_STORAGE_KEYS,
   SYNC_QUOTA_BYTES_PER_ITEM,
-  SYNC_QUOTA_TOTAL_BYTES,
   SYNC_TOTAL_BUDGET_BYTES,
   syncBaseKeyOf,
   syncChecksumOf,
@@ -22,6 +21,7 @@ import {
   SelfWriteLedger,
 } from "../src/infrastructure/chunked-sync-store";
 import { GzipTextCodec } from "../src/infrastructure/gzip-text-codec";
+import { extensionVersionOf } from "../src/domain/extension-version";
 import {
   syncCapableArea,
   type KeyValueArea,
@@ -418,7 +418,6 @@ describe("Sync quota discipline", () => {
           ],
           usedBytes: 90_000,
           totalBudgetBytes: SYNC_TOTAL_BUDGET_BYTES,
-          quotaBytes: SYNC_QUOTA_TOTAL_BYTES,
         }),
         onSwitch: async () => null,
       });
@@ -600,6 +599,8 @@ describe("Provider definitions in sync mode", () => {
   });
 });
 
+const settled = () => new Promise((done) => setTimeout(done, 0));
+
 describe("Items an older version synced", () => {
   const staleUi = { ...DEFAULT_UI_SETTINGS, theme: "dark" as const };
 
@@ -686,6 +687,7 @@ describe("Items an older version synced", () => {
       importRetiredSync({
         mode: () => new ChromeStorageModeRepository(local).read(),
         readRetired: (key) => store.readRetired(key),
+        removeRetired: () => store.removeRetired(),
         providers: new ChromeStorageProviderIntegrationSettingsRepository(
           local,
         ),
@@ -699,9 +701,8 @@ describe("Items an older version synced", () => {
     return { backend, store, local, mark, run };
   };
 
-  it("replace this device's copies once, in sync mode, and stay in the synced area", async () => {
+  it("replace this device's copies once, in sync mode, and then leave the synced area", async () => {
     const device = await deviceOf("sync");
-    const before = structuredClone(device.backend.values);
 
     expect(await device.run()).toStrictEqual({
       kind: "imported",
@@ -713,7 +714,8 @@ describe("Items an older version synced", () => {
       device.local.values["configuration.provider.settings"],
     ).toStrictEqual({ schemaVersion: 2, providers: [project] });
     expect(await device.mark.read()).toBe(true);
-    expect(device.backend.values).toStrictEqual(before);
+    await settled();
+    expect(device.backend.values).toStrictEqual({});
   });
 
   it("are not brought in when this device keeps its settings locally", async () => {
@@ -773,6 +775,7 @@ describe("Items an older version synced", () => {
       await importRetiredSync({
         mode: async () => "sync",
         readRetired: (key) => device.store.readRetired(key),
+        removeRetired: () => Promise.reject(new Error("must not remove")),
         providers: { write: () => Promise.reject(new Error("must not write")) },
         settings: { write: () => Promise.reject(new Error("must not write")) },
         mark: { read: () => flag.readOrThrow(), write: () => flag.write() },
@@ -822,6 +825,270 @@ describe("Items an older version synced", () => {
 
     expect(await device.run()).toStrictEqual({ kind: "failed" });
     expect(await device.mark.read()).toBe(false);
+  });
+});
+
+describe("Removing what an older version synced", () => {
+  const writeRetired = async (backend: MemorySyncBackend, key: string) => {
+    const payload = await new GzipTextCodec().encode(
+      JSON.stringify(key === "settings.ui" ? DEFAULT_UI_SETTINGS : null),
+    );
+    await backend.set({
+      [`${key}#1#0`]: payload,
+      [`${key}#i`]: {
+        schemaVersion: 1,
+        generation: 1,
+        chunks: 1,
+        bytes: payload.length,
+        checksum: syncChecksumOf(payload),
+      },
+    });
+  };
+  const deviceWith = async (mode: "local" | "sync") => {
+    const backend = new MemorySyncBackend();
+    const store = storeOf(backend);
+    const local = new MemoryLocalArea();
+    await local.set({ "settings.storageMode": mode });
+    await writeRetired(backend, "settings.ui");
+    await writeRetired(backend, "configuration.provider.settings");
+    await store.writeItem("configuration.manualIni", "[profile a]\n");
+    const mark = new ChromeStorageLocalFlag(
+      RETIRED_SYNC_IMPORT_MARK_KEY,
+      local,
+    );
+    const retiredKeys = () =>
+      Object.keys(backend.values).filter(
+        (key) =>
+          key.startsWith("settings.ui") ||
+          key.startsWith("configuration.provider"),
+      );
+    const ports = (removeRetired = () => store.removeRetired()) => ({
+      mode: () => new ChromeStorageModeRepository(local).read(),
+      readRetired: (key: "settings.ui" | "configuration.provider.settings") =>
+        store.readRetired(key),
+      removeRetired,
+      providers: new ChromeStorageProviderIntegrationSettingsRepository(local),
+      settings: new ChromeStorageUiSettingsRepository(local),
+      mark,
+      attempts: new ChromeStorageLocalCount(
+        RETIRED_SYNC_IMPORT_ATTEMPTS_KEY,
+        local,
+      ),
+    });
+    return { backend, store, local, mark, retiredKeys, ports };
+  };
+
+  it("keeps them while this device has not taken them yet", async () => {
+    const device = await deviceWith("sync");
+    await device.backend.remove(["settings.ui#1#0"]);
+
+    expect(await importRetiredSync(device.ports())).toStrictEqual({
+      kind: "failed",
+    });
+    await settled();
+
+    expect(device.retiredKeys()).toHaveLength(3);
+  });
+
+  it("keeps them when taking them could not be recorded", async () => {
+    const device = await deviceWith("sync");
+    const set = device.local.set.bind(device.local);
+    device.local.set = async (items) => {
+      if (RETIRED_SYNC_IMPORT_MARK_KEY in items) throw new Error("quota");
+      await set(items);
+    };
+
+    expect(await importRetiredSync(device.ports())).toStrictEqual({
+      kind: "failed",
+    });
+    await settled();
+
+    expect(device.retiredKeys()).toHaveLength(4);
+  });
+
+  it("asks for removal only once the mark says they were taken", async () => {
+    const device = await deviceWith("sync");
+    const markAtRemoval: boolean[] = [];
+
+    await importRetiredSync(
+      device.ports(async () => {
+        markAtRemoval.push(await device.mark.read());
+      }),
+    );
+    await settled();
+
+    expect(markAtRemoval).toStrictEqual([true]);
+  });
+
+  it("removes them in local mode once marked, and leaves the synced items", async () => {
+    const device = await deviceWith("local");
+
+    expect(await importRetiredSync(device.ports())).toStrictEqual({
+      kind: "local-mode",
+    });
+    await settled();
+
+    expect(device.retiredKeys()).toStrictEqual([]);
+    expect(await device.store.readItem("configuration.manualIni")).toBe(
+      "[profile a]\n",
+    );
+  });
+
+  it("does not hold up start when removal fails or never answers, and retries on the next start", async () => {
+    const device = await deviceWith("sync");
+
+    expect(
+      await importRetiredSync(device.ports(() => new Promise(() => undefined))),
+    ).toMatchObject({ kind: "imported" });
+    expect(
+      await importRetiredSync(
+        device.ports(() => Promise.reject(new Error("sync unavailable"))),
+      ),
+    ).toStrictEqual({ kind: "skipped" });
+    await settled();
+    expect(device.retiredKeys()).toHaveLength(4);
+
+    expect(await importRetiredSync(device.ports())).toStrictEqual({
+      kind: "skipped",
+    });
+    await settled();
+    expect(device.retiredKeys()).toStrictEqual([]);
+  });
+});
+
+describe("Synced data written by a newer version", () => {
+  const versioned = (
+    backend: MemorySyncBackend,
+    version: string | null,
+    onUpdateRequired?: () => void,
+  ) =>
+    new ChunkedSyncStore(
+      syncCapableArea(backend),
+      new GzipTextCodec(),
+      new SelfWriteLedger(),
+      { version: () => extensionVersionOf(version), onUpdateRequired },
+    );
+
+  it("is left alone, not read as damaged and overwritten, when its format is newer", async () => {
+    const backend = new MemorySyncBackend();
+    const payload = await new GzipTextCodec().encode(JSON.stringify("[x]"));
+    await backend.set({
+      "configuration.manualIni#1#0": payload,
+      "configuration.manualIni#i": {
+        schemaVersion: 2,
+        generation: 1,
+        chunks: 1,
+        bytes: payload.length,
+        checksum: syncChecksumOf(payload),
+        layout: "next",
+      },
+    });
+    const before = structuredClone(backend.values);
+    const older = versioned(backend, "0.3.0");
+    const local = new MemoryLocalArea();
+    const notes: SyncOverflowNote[] = [];
+    const area = new SyncedStorageArea(
+      older,
+      async () => "sync",
+      local,
+      (note) => notes.push(note),
+    );
+
+    expect(await older.readItem("configuration.manualIni")).toBeNull();
+    await new ChromeStorageManualIniRepository(area).write("[profile mine]\n");
+    await area.remove("configuration.manualIni");
+    await older.sweep();
+
+    expect(backend.values).toStrictEqual(before);
+    expect(notes.map((note) => note.state)).toStrictEqual(["update-required"]);
+    expect(await older.keysRequiringUpdate()).toStrictEqual([
+      "configuration.manualIni",
+    ]);
+  });
+
+  it("is read but never overwritten by an older version, which asks to be updated", async () => {
+    const backend = new MemorySyncBackend();
+    await versioned(backend, "0.4.0").writeItem(
+      "configuration.manualIni",
+      "[profile newer]\n",
+    );
+    const before = structuredClone(backend.values);
+    let asked = 0;
+    const older = versioned(backend, "0.3.0", () => {
+      asked += 1;
+    });
+
+    expect(await older.readItem("configuration.manualIni")).toBe(
+      "[profile newer]\n",
+    );
+    expect(
+      await older.writeItem("configuration.manualIni", "[profile older]\n"),
+    ).toMatchObject({ ok: false, state: "update-required" });
+    await older.removeItem("configuration.manualIni");
+
+    expect(backend.values).toStrictEqual(before);
+    expect(asked).toBeGreaterThan(0);
+  });
+
+  it("is written over normally once this extension has caught up", async () => {
+    const backend = new MemorySyncBackend();
+    await versioned(backend, "0.4.0").writeItem(
+      "configuration.manualIni",
+      "[profile newer]\n",
+    );
+    const updated = versioned(backend, "0.4.0");
+
+    expect(await updated.keysRequiringUpdate()).toStrictEqual([]);
+    expect(
+      await updated.writeItem("configuration.manualIni", "[profile next]\n"),
+    ).toMatchObject({ ok: true });
+    expect(await updated.readItem("configuration.manualIni")).toBe(
+      "[profile next]\n",
+    );
+  });
+
+  it("does not count data without a writer version as newer", async () => {
+    const backend = new MemorySyncBackend();
+    await versioned(backend, null).writeItem(
+      "configuration.manualIni",
+      "[profile earlier]\n",
+    );
+    const current = versioned(backend, "0.3.0");
+
+    expect(await current.keysRequiringUpdate()).toStrictEqual([]);
+    expect(
+      await current.writeItem("configuration.manualIni", "[profile now]\n"),
+    ).toMatchObject({ ok: true });
+  });
+
+  it("is shown as needing an update by the storage section in sync mode", async () => {
+    const backend = new MemorySyncBackend();
+    await versioned(backend, "0.4.0").writeItem(
+      "configuration.manualIni",
+      "[profile newer]\n",
+    );
+    const local = new MemoryLocalArea();
+    await local.set({ "configuration.manualIni": "[profile mine]\n" });
+    const service = (mode: "local" | "sync") =>
+      new StorageModeService(
+        local,
+        versioned(backend, "0.3.0"),
+        new ChromeStorageModeRepository({
+          ...local,
+          get: async () => ({ "settings.storageMode": mode }),
+        } as unknown as MemoryLocalArea),
+      );
+
+    const synced = await service("sync").budget();
+    const kept = await service("local").budget();
+
+    expect(
+      synced.items.find((item) => item.key === "configuration.manualIni")
+        ?.state,
+    ).toBe("update-required");
+    expect(
+      kept.items.find((item) => item.key === "configuration.manualIni")?.state,
+    ).toBe("local-mode");
   });
 });
 

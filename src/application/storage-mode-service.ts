@@ -1,7 +1,7 @@
 import {
   SYNCABLE_STORAGE_KEYS,
-  SYNC_QUOTA_TOTAL_BYTES,
   SYNC_TOTAL_BUDGET_BYTES,
+  isHeldLocally,
   syncRefusalDiagnosticCode,
   type StorageMode,
   type SyncBudgetItem,
@@ -112,9 +112,7 @@ export class StorageModeService {
         migrated: notes
           .filter((note) => note.state === "synced")
           .map((note) => note.key),
-        heldLocally: notes.filter(
-          (note) => note.state === "quota-exceeded" || note.state === "pending",
-        ),
+        heldLocally: notes.filter((note) => isHeldLocally(note.state)),
         remoteCopyRetained: false,
       };
     }
@@ -132,8 +130,17 @@ export class StorageModeService {
   async budget(): Promise<SyncBudgetReport> {
     const mode = await this.current();
     const usage = await this.store.usage();
+    const newer = mode === "sync" ? await this.store.keysRequiringUpdate() : [];
     const items: SyncBudgetItem[] = [];
     for (const key of SYNCABLE_STORAGE_KEYS) {
+      if (newer.includes(key)) {
+        items.push({
+          key,
+          compressedBytes: await this.store.storedBytes(key),
+          state: "update-required",
+        });
+        continue;
+      }
       const value = await this.localValueOf(key);
       const stored = await this.store.isStored(key);
       if (value === undefined && !stored) {
@@ -170,7 +177,6 @@ export class StorageModeService {
       items,
       usedBytes: usage.usedBytes,
       totalBudgetBytes: SYNC_TOTAL_BUDGET_BYTES,
-      quotaBytes: SYNC_QUOTA_TOTAL_BYTES,
     };
   }
 }

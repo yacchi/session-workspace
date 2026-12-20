@@ -16,6 +16,7 @@ export const MAX_RETIRED_SYNC_IMPORT_ATTEMPTS = 3;
 export interface RetiredSyncImportPorts {
   mode(): Promise<StorageMode>;
   readRetired(key: RetiredSyncStorageKey): Promise<unknown>;
+  removeRetired(): Promise<void>;
   providers: { write(settings: ProviderIntegrationSettings): Promise<void> };
   settings: { write(settings: UiSettings): Promise<void> };
   mark: { read(): Promise<boolean>; write(): Promise<void> };
@@ -28,13 +29,25 @@ export type RetiredSyncImportOutcome =
   | { kind: "imported"; keys: RetiredSyncStorageKey[] }
   | { kind: "failed" };
 
+const removeRetiredQuietly = (ports: RetiredSyncImportPorts): void => {
+  try {
+    void ports.removeRetired().catch(() => undefined);
+  } catch {
+    return;
+  }
+};
+
 export const importRetiredSync = async (
   ports: RetiredSyncImportPorts,
 ): Promise<RetiredSyncImportOutcome> => {
   try {
-    if (await ports.mark.read()) return { kind: "skipped" };
+    if (await ports.mark.read()) {
+      removeRetiredQuietly(ports);
+      return { kind: "skipped" };
+    }
     if ((await ports.mode()) !== "sync") {
       await ports.mark.write();
+      removeRetiredQuietly(ports);
       return { kind: "local-mode" };
     }
     const attempts = (await ports.attempts.read()) + 1;
@@ -67,6 +80,7 @@ export const importRetiredSync = async (
       keys.push("settings.ui");
     }
     await ports.mark.write();
+    removeRetiredQuietly(ports);
     return { kind: "imported", keys };
   } catch {
     return { kind: "failed" };

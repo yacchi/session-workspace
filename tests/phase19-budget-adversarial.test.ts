@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   SYNCABLE_STORAGE_KEYS,
-  SYNC_QUOTA_TOTAL_BYTES,
   SYNC_TOTAL_BUDGET_BYTES,
   syncItemFits,
   syncRefusalDiagnosticCode,
@@ -128,7 +127,6 @@ const emptyReportOf = (
   items: [],
   usedBytes: 0,
   totalBudgetBytes: SYNC_TOTAL_BUDGET_BYTES,
-  quotaBytes: SYNC_QUOTA_TOTAL_BYTES,
   ...overrides,
 });
 
@@ -210,7 +208,6 @@ describe("Rows never show a figure that contradicts their own verdict", () => {
       ],
       usedBytes: 90_000,
       totalBudgetBytes: SYNC_TOTAL_BUDGET_BYTES,
-      quotaBytes: SYNC_QUOTA_TOTAL_BYTES,
     });
     const refused = rows[1];
 
@@ -300,7 +297,6 @@ describe("A report with nothing in it", () => {
         text.storageBudgetTotal(
           formatStorageBytes(0),
           formatStorageBytes(SYNC_TOTAL_BUDGET_BYTES),
-          formatStorageBytes(SYNC_QUOTA_TOTAL_BYTES),
         ),
       );
     } finally {

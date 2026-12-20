@@ -114,8 +114,8 @@ export const configurationCopyEs: ConfigurationCopy = {
   storageBudgetItem: "Elemento",
   storageBudgetSize: "Tamaño comprimido",
   storageBudgetState: "Estado",
-  storageBudgetTotal: (used: string, budget: string, quota: string) =>
-    `Total usado: ${used} de ${budget} (límite de Chrome sync ${quota})`,
+  storageBudgetTotal: (used: string, budget: string) =>
+    `Total usado: ${used} de ${budget}`,
   storageItemNames: {
     "configuration.manualIni": "Archivo de configuración",
     "configuration.script": "Script",
@@ -126,6 +126,8 @@ export const configurationCopyEs: ConfigurationCopy = {
     pending:
       "Todavía no sincronizado (el espacio de sincronización no está lleno)",
     "quota-exceeded": "No sincronizado: no queda espacio de sincronización",
+    "update-required":
+      "Los datos sincronizados los escribió una versión más reciente de la extensión. Actualiza la extensión.",
     absent: "Sin definir",
   },
   storageQuotaRefused: (used: string, budget: string, filled: string) =>

@@ -1,3 +1,4 @@
+import { extensionVersionOf } from "../domain/extension-version";
 import type { StorageMode } from "../domain/sync-storage";
 import { ChunkedSyncStore, SelfWriteLedger } from "./chunked-sync-store";
 import { GzipTextCodec } from "./gzip-text-codec";
@@ -19,16 +20,22 @@ export interface SyncStack {
   local: LocalOnlyArea;
   area: SyncedStorageArea;
   mode(): Promise<StorageMode>;
+  updateRequired(): Promise<boolean>;
 }
 
 export const createSyncStack = (options?: {
   onOverflow?: (note: SyncOverflowNote) => void;
+  onUpdateRequired?: () => void;
 }): SyncStack => {
   const ledger = new SelfWriteLedger();
   const store = new ChunkedSyncStore(
     chromeSyncArea(),
     new GzipTextCodec(),
     ledger,
+    {
+      version: () => extensionVersionOf(chrome.runtime.getManifest().version),
+      onUpdateRequired: options?.onUpdateRequired,
+    },
   );
   const modes = new ChromeStorageModeRepository();
   const local = localOnlyArea();
@@ -56,5 +63,15 @@ export const createSyncStack = (options?: {
     local,
     area: new SyncedStorageArea(store, mode, local, options?.onOverflow),
     mode,
+    updateRequired: async () => {
+      try {
+        return (
+          (await mode()) === "sync" &&
+          (await store.keysRequiringUpdate()).length > 0
+        );
+      } catch {
+        return false;
+      }
+    },
   };
 };

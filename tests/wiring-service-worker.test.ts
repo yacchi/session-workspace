@@ -556,7 +556,7 @@ describe("what the service worker is wired to", () => {
     }
   }, 30_000);
 
-  it("takes what an older version synced before the update to 0.3.0 moves it into the config file, and leaves it synced", async () => {
+  it("takes what an older version synced before the update to 0.3.0 moves it into the config file, then removes the synced copies", async () => {
     freshWorker();
     handlers["storage.onChanged"] = [];
     const codec = new GzipTextCodec();
@@ -614,8 +614,13 @@ describe("what the service worker is wired to", () => {
     expect(ini).toContain("profile_order = usage");
     expect(ini).toContain("aws_projects = true");
     expect(stores.local["settings.configFileMigrationNeeded"]).toBeUndefined();
-    expect(stores.local["settings.ui#i"]).toBeDefined();
-    expect(stores.local["configuration.provider.settings#i"]).toBeDefined();
+    await vi.waitFor(() => {
+      expect(stores.local["settings.ui#i"]).toBeUndefined();
+      expect(stores.local["configuration.provider.settings#i"]).toBeUndefined();
+    });
+    expect(stores.local["settings.ui#1#0"]).toBeUndefined();
+    expect(stores.local["settings.ui"]).toBeDefined();
+    expect(stores.local["configuration.provider.settings"]).toBeDefined();
   }, 30_000);
 
   it("runs a config file migration an earlier start left pending, without an update", async () => {

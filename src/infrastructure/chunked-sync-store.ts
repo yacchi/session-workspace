@@ -1,4 +1,7 @@
+import type { ExtensionVersion } from "../domain/extension-version";
 import {
+  SUPPORTED_SYNC_SCHEMA_VERSION,
+  SYNCABLE_STORAGE_KEYS,
   SYNC_CHUNK_PAYLOAD_BYTES,
   SYNC_QUOTA_MAX_ITEMS,
   splitSyncChunks,
@@ -10,7 +13,10 @@ import {
   syncIndexKeyOf,
   syncItemBytes,
   syncItemFits,
+  isNewerSyncChunkIndex,
+  isRetiredSyncStoredKey,
   validateSyncChunkIndex,
+  writtenByNewerVersion,
   type ChunkedStorageKey,
   type RetiredSyncStorageKey,
   type SyncChunkIndex,
@@ -18,7 +24,7 @@ import {
   type SyncableStorageKey,
   type TextCodec,
 } from "../domain/sync-storage";
-import type { SyncCapableArea } from "./storage-areas";
+import { attemptCall, type SyncCapableArea } from "./storage-areas";
 
 const SYNC_WRITE_ATTEMPTS = 3;
 
@@ -46,12 +52,35 @@ export class SelfWriteLedger {
   }
 }
 
+export interface ChunkedSyncStoreOptions {
+  version?: () => ExtensionVersion | null;
+  onUpdateRequired?: () => void;
+}
+
 export class ChunkedSyncStore {
   constructor(
     private readonly area: SyncCapableArea,
     private readonly codec: TextCodec,
     private readonly ledger: SelfWriteLedger = new SelfWriteLedger(),
+    private readonly options: ChunkedSyncStoreOptions = {},
   ) {}
+
+  private runningVersion(): ExtensionVersion | null {
+    const running = attemptCall(() => this.options.version?.() ?? null);
+    return running.ok ? running.value : null;
+  }
+
+  private newerThanThis(
+    snapshot: Record<string, unknown>,
+    key: SyncableStorageKey,
+  ): boolean {
+    const candidate = snapshot[syncIndexKeyOf(key)];
+    const newer = validateSyncChunkIndex(candidate)
+      ? writtenByNewerVersion(candidate, this.runningVersion())
+      : isNewerSyncChunkIndex(candidate);
+    if (newer) attemptCall(() => this.options.onUpdateRequired?.());
+    return newer;
+  }
 
   private async snapshot(): Promise<Record<string, unknown>> {
     try {
@@ -143,9 +172,10 @@ export class ChunkedSyncStore {
 
   async readItem(key: SyncableStorageKey): Promise<unknown | null> {
     const snapshot = await this.snapshot();
+    const newer = this.newerThanThis(snapshot, key);
     const read = await this.decoded(snapshot, key);
     if (read.kind === "value") return read.value;
-    if (read.kind === "corrupt") await this.discard(key, snapshot);
+    if (read.kind === "corrupt" && !newer) await this.discard(key, snapshot);
     return null;
   }
 
@@ -168,12 +198,14 @@ export class ChunkedSyncStore {
   }> {
     const payload = await this.codec.encode(JSON.stringify(value ?? null));
     const chunks = splitSyncChunks(payload, SYNC_CHUNK_PAYLOAD_BYTES);
+    const writerVersion = this.runningVersion();
     const nextIndex: SyncChunkIndex = {
-      schemaVersion: 1,
+      schemaVersion: SUPPORTED_SYNC_SCHEMA_VERSION,
       generation,
       chunks: chunks.length,
       bytes: payload.length,
       checksum: syncChecksumOf(payload),
+      ...(writerVersion === null ? {} : { writerVersion }),
     };
     const entries: Record<string, unknown> = {};
     chunks.forEach((chunk, ordinal) => {
@@ -233,6 +265,8 @@ export class ChunkedSyncStore {
         ChunkedSyncStore.nextGenerationOf(snapshot, key, index),
       );
       bytes = plan.bytes;
+      if (this.newerThanThis(snapshot, key))
+        return { ok: false, state: "update-required", bytes };
       const verdict = syncItemFits({
         compressedBytes: bytes,
         usedBytes: this.usedBytesOf(snapshot),
@@ -266,7 +300,23 @@ export class ChunkedSyncStore {
   }
 
   async removeItem(key: SyncableStorageKey): Promise<void> {
-    await this.discard(key, await this.snapshot());
+    const snapshot = await this.snapshot();
+    if (this.newerThanThis(snapshot, key)) return;
+    await this.discard(key, snapshot);
+  }
+
+  async keysRequiringUpdate(): Promise<SyncableStorageKey[]> {
+    const snapshot = await this.snapshot();
+    return SYNCABLE_STORAGE_KEYS.filter((key) =>
+      this.newerThanThis(snapshot, key),
+    );
+  }
+
+  async removeRetired(): Promise<void> {
+    const retired = Object.keys(await this.area.getAll()).filter(
+      isRetiredSyncStoredKey,
+    );
+    if (retired.length > 0) await this.area.remove(retired);
   }
 
   async sweep(): Promise<void> {

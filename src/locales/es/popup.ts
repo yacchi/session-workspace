@@ -15,6 +15,8 @@ export const popupCopyEs: PopupCopy = {
   statusFetchFailed: "No se pudo obtener la configuración",
   statusProjectSignedOut: "No has iniciado sesión en los proyectos",
   statusUnreadable: "Estado no disponible",
+  statusUpdateRequired:
+    "Datos sincronizados de una versión más reciente. Actualiza la extensión.",
   portalOfferAdd: "Puedes añadir este portal como Provider",
   searchProfiles: "Buscar perfiles utilizables",
   searchPlaceholder: "Perfil, rol o cuenta",

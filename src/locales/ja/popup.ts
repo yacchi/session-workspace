@@ -12,6 +12,8 @@ export const popupCopyJa: PopupCopy = {
   statusFetchFailed: "設定の取得に失敗",
   statusProjectSignedOut: "プロジェクトにサインインしていません",
   statusUnreadable: "状態を取得できません",
+  statusUpdateRequired:
+    "同期データが新しい版のものです。拡張機能を更新してください",
   portalOfferAdd: "このポータルを Provider として追加できます",
   searchProfiles: "利用可能な Profile を検索",
   searchPlaceholder: "Profile、ロール、アカウント",

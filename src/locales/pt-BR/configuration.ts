@@ -112,8 +112,8 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   storageBudgetItem: "Item",
   storageBudgetSize: "Tamanho compactado",
   storageBudgetState: "Estado",
-  storageBudgetTotal: (used: string, budget: string, quota: string) =>
-    `Total usado: ${used} de ${budget} (limite do Chrome sync ${quota})`,
+  storageBudgetTotal: (used: string, budget: string) =>
+    `Total usado: ${used} de ${budget}`,
   storageItemNames: {
     "configuration.manualIni": "Arquivo de configuração",
     "configuration.script": "Script",
@@ -123,6 +123,8 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     "local-mode": "Somente este navegador",
     pending: "Ainda não sincronizado (ainda há espaço de sincronização)",
     "quota-exceeded": "Não sincronizado: sem espaço de sincronização",
+    "update-required":
+      "Os dados sincronizados foram gravados por uma versão mais recente da extensão. Atualize a extensão.",
     absent: "Não definido",
   },
   storageQuotaRefused: (used: string, budget: string, filled: string) =>
