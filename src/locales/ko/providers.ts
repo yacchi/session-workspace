@@ -21,7 +21,8 @@ export const providersCopyKo: ProvidersCopy = {
     expired: "만료됨",
     "not-connected": "연결되지 않음",
   },
-  providersIntro:
+  providersIntro: "구성을 가져오는 Provider 목록입니다.",
+  providersHelp:
     "활성화된 Provider는 각각 데이터 소스로 스크립트에 전달됩니다.",
   providersEmpty: "아직 설정된 Provider가 없습니다.",
   providersUnreadable:
@@ -118,6 +119,7 @@ export const providersCopyKo: ProvidersCopy = {
   oidcRegion: "OIDC 리전",
   accountId: "AWS 계정 ID(12자리)",
   accountIdHelp: "객체를 읽는 역할을 소유한 계정입니다.",
+  roleNameNote: "객체를 읽는 권한 세트입니다.",
   roleName: "권한 세트",
   accountChoice: "AWS 계정",
   accountChoicePlaceholder: "계정 선택",
@@ -176,8 +178,7 @@ export const providersCopyKo: ProvidersCopy = {
     `Provider ${orphaned}개가 구성 파일에 더 이상 없는 sso-session을 사용합니다. 아무것도 삭제하지 않았습니다. 세션을 다시 추가하거나 Provider를 제거하세요.`,
   providersUnlinked: (unlinked: string) =>
     `Provider ${unlinked}개의 [sso-session]이 구성 파일에 더 이상 없습니다. Provider는 삭제하지 않고 남겨 두며, 저장하면 구성 파일에 다시 추가합니다.`,
-  roleNameHelp:
-    "권한 세트 이름입니다(*와 쉼표로 구분한 여러 개를 쓸 수 있습니다).",
+  roleNameHelp: "*를 넣을 수 있고, 쉼표로 구분해 여러 개를 쓸 수 있습니다.",
   signedInAs: "로그인한 사용자",
   keyVariables: "S3 키에 쓸 수 있는 변수",
   keyVariablesHelp:
@@ -286,6 +287,7 @@ export const providersCopyKo: ProvidersCopy = {
   sectionAssistant: "AI로 설정하기",
   sectionEffective: "실제 적용되는 설정",
   sectionTags: "태그",
+  tagsIntro: "태그마다 프로필의 색상, 정렬 가중치, 목록 표시를 정합니다.",
   tagPreferColorLabel: "태그 색상을 프로필 자체의 color보다 우선 적용",
   tagPreferColorHelp: "켜면 규칙의 색이 프로필 자체의 color보다 우선합니다.",
   tagsDetail:

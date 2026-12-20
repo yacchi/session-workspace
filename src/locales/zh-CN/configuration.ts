@@ -3,7 +3,8 @@ import type { ConfigurationCopy } from "../en/configuration";
 export const configurationCopyZhCN: ConfigurationCopy = {
   renewBeforeMinutesLabel: "到期前多少分钟续期",
   renewBeforeMinutesHelp: "在 AWS 设定的到期时间前多少分钟续期。",
-  effectiveIntro: "当前正在使用的配置文件；未列在此处的配置文件不会被使用。",
+  effectiveIntro:
+    "已启用的 Provider 和配置经脚本处理后得到的配置文件。未列在此处的配置文件不会被使用。",
   effectiveRefresh: "刷新",
   effectiveEmpty:
     "尚无生效的配置。请从某个 Provider 执行获取，或启用配置文件。",
@@ -55,7 +56,9 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "未关联配置文件的诊断信息",
   effectiveFailed: "无法读取实际生效的配置。",
   scriptSavedWithProvider:
-    "将数据源转换为配置文件并决定弹出窗口显示内容的 JavaScript。",
+    "根据获取的内容和配置生成配置文件，并决定弹出窗口显示内容的 JavaScript。颜色、筛选和显示名称在这里修改。",
+  manualIntro:
+    "以 INI 写下的已更改的设置、IAM Identity Center 的 Provider 和标签规则。",
   manualHelp: "以 INI 编写（也支持 AESR 格式）；激活后会与其他面板相互同步。",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
@@ -83,8 +86,10 @@ export const configurationCopyZhCN: ConfigurationCopy = {
       severity.toLowerCase()
     ] ?? "诊断",
   sectionStorage: "配置同步",
-  storageIntro: "设置的保存位置；此选择本身不会同步。",
+  storageIntro:
+    "选择将设置只保存在此浏览器中，还是通过 Chrome 同步到你的其他设备。",
   storageMode: "保存位置",
+  storageModeHelp: "此选择本身不会同步。",
   storageModeNames: {
     local: "仅此浏览器",
     sync: "Chrome 同步",

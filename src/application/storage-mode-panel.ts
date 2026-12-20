@@ -52,7 +52,9 @@ export const createStorageModePanel = (
   const titleRow = document.createElement("div");
   titleRow.className = "options-help-row";
   titleRow.append(title, guide.element);
-  section.append(titleRow);
+  const intro = document.createElement("p");
+  intro.className = "options-intro";
+  section.append(titleRow, intro);
 
   const modeField = document.createElement("div");
   modeField.className = "options-field";
@@ -233,8 +235,12 @@ export const createStorageModePanel = (
     const text = copy();
     title.textContent = text.sectionStorage;
     guide.setLocale(locale);
+    intro.textContent = text.storageIntro;
     modeCaption.textContent = text.storageMode;
-    modeHelp.setText(text.helpButtonLabel(text.storageMode), text.storageIntro);
+    modeHelp.setText(
+      text.helpButtonLabel(text.storageMode),
+      text.storageModeHelp,
+    );
     apply.textContent = text.storageApply;
     budgetTitle.textContent = text.storageBudgetTitle;
     itemHeading.textContent = text.storageBudgetItem;

@@ -2,7 +2,7 @@ export const configurationCopyEn = {
   renewBeforeMinutesLabel: "Minutes before expiry to renew",
   renewBeforeMinutesHelp: "How many minutes before AWS's expiry to renew.",
   effectiveIntro:
-    "The profiles in use now; a profile not listed here is not used.",
+    "The profiles in use now: the enabled providers and the config file, run through the script. A profile not listed here is not used.",
   effectiveRefresh: "Refresh",
   effectiveEmpty:
     "No configuration is active yet. Fetch from a provider, or activate the config file.",
@@ -55,7 +55,9 @@ export const configurationCopyEn = {
   effectiveDiagnosticsTitle: "Diagnostics not tied to a profile",
   effectiveFailed: "The effective configuration could not be read.",
   scriptSavedWithProvider:
-    "JavaScript that turns the sources into profiles and decides what the popup shows.",
+    "JavaScript that builds the profiles from what is fetched and the config file, and decides what the popup shows. Change colors, filtering and display names here.",
+  manualIntro:
+    "Settings changed from their defaults, IAM Identity Center providers and tag rules, written as INI.",
   manualHelp:
     "Written as INI (AESR format works too); activating it keeps the other panels in step.",
   manualPlaceholder:
@@ -84,8 +86,9 @@ export const configurationCopyEn = {
   severityLabel: (severity: string) => severity.toLowerCase(),
   sectionStorage: "Configuration sync",
   storageIntro:
-    "Where the settings are kept; this choice itself is not synced.",
+    "Keep the settings in this browser only, or sync them to your other devices with Chrome sync.",
   storageMode: "Storage location",
+  storageModeHelp: "This choice itself is not synced.",
   storageModeNames: {
     local: "This browser only",
     sync: "Chrome sync",

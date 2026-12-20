@@ -203,6 +203,7 @@ h1 {
 .options-inline-row > .options-check > label {
   margin: 0;
 }
+.options-check > .field-help,
 .assistant-values + .field-help {
   margin-left: 24px;
 }
@@ -934,6 +935,7 @@ select[aria-invalid="true"] {
   background: none;
   border: 0;
   padding: 0;
+  margin-left: 0.5em;
   color: var(--arw-accent);
   font: inherit;
   cursor: pointer;

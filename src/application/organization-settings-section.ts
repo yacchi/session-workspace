@@ -18,8 +18,6 @@ import type {
 import type { OrganizationCopy } from "../locales/en/organization";
 import { organizationCopy } from "./organization-copy";
 import { createGuideLink } from "./guide-link";
-import { createOptionsHelp } from "./options-help";
-import { providerCopy } from "./provider-ui";
 import {
   createOrganizationReviewView,
   type OrganizationReviewView,
@@ -114,8 +112,9 @@ export const createOrganizationSettingsSection = (options: {
   const skipped = element("p", "organization-skipped");
   const refresh = button("organization-refresh");
   const forget = button("organization-forget");
-  const forgetHelp = createOptionsHelp("organization-forget-help", []);
-  forget.setAttribute("aria-describedby", "organization-forget-help-text");
+  const forgetHelp = element("p", "organization-forget-help");
+  forgetHelp.className = "field-help";
+  forget.setAttribute("aria-describedby", forgetHelp.id);
   const apply = button("organization-apply");
   const openScript = button("organization-open-script");
   const connectNote = element("p", "organization-not-connected");
@@ -128,7 +127,7 @@ export const createOrganizationSettingsSection = (options: {
     skipped,
     refresh,
     forget,
-    forgetHelp.element,
+    forgetHelp,
     review.element,
     apply,
     openScript,
@@ -256,11 +255,7 @@ export const createOrganizationSettingsSection = (options: {
     refresh.textContent = copy.refresh;
     forget.hidden = !setupOnly || held;
     forget.textContent = copy.forget;
-    forgetHelp.element.hidden = forget.hidden;
-    forgetHelp.setText(
-      providerCopy(locale).helpButtonLabel(copy.forget),
-      copy.forgetHelp,
-    );
+    setText(forgetHelp, forget.hidden ? null : copy.forgetHelp);
 
     const doc = record.document;
     const awaiting =

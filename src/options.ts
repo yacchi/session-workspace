@@ -556,15 +556,16 @@ scriptSection.className = "options-section";
 scriptSection.setAttribute("aria-labelledby", "options-script-title");
 const scriptTitle = document.createElement("h2");
 scriptTitle.id = "options-script-title";
-const scriptHelp = createOptionsHelp("options-help-script", []);
 const scriptGuide = createGuideLink(locale, "customize#script");
 const scriptTitleRow = document.createElement("div");
 scriptTitleRow.className = "options-help-row";
-scriptTitleRow.append(scriptTitle, scriptHelp.element, scriptGuide.element);
+scriptTitleRow.append(scriptTitle, scriptGuide.element);
 scriptSection.append(scriptTitleRow);
 const scriptNotice = document.createElement("p");
 scriptNotice.id = "options-script-notice";
 scriptNotice.className = "field-help";
+const scriptNoticeText = document.createElement("span");
+scriptNotice.append(scriptNoticeText);
 scriptSection.append(scriptNotice);
 let lastPreview: {
   attempted: string;
@@ -785,7 +786,10 @@ const manualHelp = createOptionsHelp("options-help-manual", []);
 const manualTitleRow = document.createElement("div");
 manualTitleRow.className = "options-help-row";
 manualTitleRow.append(manualTitle, manualHelp.element);
-manual.append(manualTitleRow);
+const manualIntro = document.createElement("p");
+manualIntro.id = "ini-help";
+manualIntro.className = "options-intro";
+manual.append(manualTitleRow, manualIntro);
 const manualLabel = document.createElement("label");
 manualLabel.htmlFor = "ini";
 manual.append(manualLabel);
@@ -796,7 +800,7 @@ iniEditor.className = "options-editor";
 iniEditor.spellcheck = false;
 iniEditor.setAttribute(
   "aria-describedby",
-  "options-help-manual-text ini-status",
+  "ini-help options-help-manual-text ini-status",
 );
 manual.append(iniEditor);
 const iniLinks = createIniLinks({
@@ -1517,16 +1521,14 @@ const applyLocale = (): void => {
   );
   manualTitle.textContent = text.sectionManual;
   manualLabel.textContent = text.manualFieldLabel;
+  manualIntro.textContent = text.manualIntro;
   manualHelp.setText(text.helpButtonLabel(text.sectionManual), text.manualHelp);
   iniEditor.placeholder = text.manualPlaceholder;
   iniHighlight.refresh();
   activateConfiguration.textContent = text.manualActivate;
   scriptTitle.textContent = text.sectionScript;
   assistantEntry.textContent = text.assistantEntry;
-  scriptHelp.setText(
-    text.helpButtonLabel(text.sectionScript),
-    text.scriptSavedWithProvider,
-  );
+  scriptNoticeText.textContent = text.scriptSavedWithProvider;
   scriptGuide.setLocale(locale);
   scriptTypes.setLocale(locale);
   renderScriptSize();

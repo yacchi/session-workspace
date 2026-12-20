@@ -11,7 +11,6 @@ import {
 } from "./host-permission-ledger";
 import { organizationCopy } from "./organization-copy";
 import { createGuideLink } from "./guide-link";
-import { createOptionsHelp } from "./options-help";
 import { providerCopy, providerEntryDisplayName } from "./provider-ui";
 import type { Locale } from "../domain/locale";
 import {
@@ -119,11 +118,12 @@ export const createHostAccessSection = (options: {
   section.setAttribute("aria-labelledby", "host-access-title");
   const title = document.createElement("h2");
   title.id = "host-access-title";
-  const titleHelp = createOptionsHelp("options-help-host-access", []);
   const guide = createGuideLink(locale, "privacy");
   const titleRow = document.createElement("div");
   titleRow.className = "options-help-row";
-  titleRow.append(title, titleHelp.element, guide.element);
+  titleRow.append(title, guide.element);
+  const intro = document.createElement("p");
+  intro.className = "options-intro";
   const installHeading = document.createElement("h3");
   const installHeadRow = document.createElement("tr");
   const installBody = document.createElement("tbody");
@@ -137,6 +137,7 @@ export const createHostAccessSection = (options: {
   status.setAttribute("role", "status");
   section.append(
     titleRow,
+    intro,
     installHeading,
     tableOf(installHeadRow, installBody),
     optionalHeading,
@@ -263,10 +264,7 @@ export const createHostAccessSection = (options: {
       "",
     ];
     title.textContent = text.title;
-    titleHelp.setText(
-      providerCopy(locale).helpButtonLabel(text.title),
-      text.intro,
-    );
+    intro.textContent = text.intro;
     guide.setLocale(locale);
     installHeading.textContent = text.installTime;
     optionalHeading.textContent = text.optional;

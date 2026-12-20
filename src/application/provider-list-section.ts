@@ -208,6 +208,7 @@ interface EditorField {
   wrapper: HTMLDivElement;
   caption: HTMLSpanElement;
   help: OptionsHelp | null;
+  note: HTMLParagraphElement | null;
   error: HTMLParagraphElement;
 }
 
@@ -286,7 +287,9 @@ export const createProviderListSection = (
   const titleRow = document.createElement("div");
   titleRow.className = "options-help-row";
   titleRow.append(title, titleHelp.element, listGuide.element);
-  section.append(titleRow);
+  const intro = document.createElement("p");
+  intro.className = "options-intro";
+  section.append(titleRow, intro);
 
   const detectField = document.createElement("div");
   detectField.className = "options-field options-check";
@@ -296,13 +299,12 @@ export const createProviderListSection = (
   detectToggle.id = detectLabel.htmlFor;
   detectToggle.type = "checkbox";
   const detectCaption = document.createElement("span");
-  const detectHelp = createOptionsHelp("options-help-detect-open-portals", []);
-  detectToggle.setAttribute(
-    "aria-describedby",
-    "options-help-detect-open-portals-text",
-  );
+  const detectHelp = document.createElement("p");
+  detectHelp.id = "options-detect-open-portals-help";
+  detectHelp.className = "field-help";
+  detectToggle.setAttribute("aria-describedby", detectHelp.id);
   detectLabel.append(detectToggle, detectCaption);
-  detectField.append(detectLabel, detectHelp.element);
+  detectField.append(detectLabel, detectHelp);
   section.append(detectField);
 
   const listHead = document.createElement("div");
@@ -412,13 +414,12 @@ export const createProviderListSection = (
   const enabledToggle = document.createElement("input");
   enabledToggle.id = "provider-details-enabled";
   enabledToggle.type = "checkbox";
-  const enabledHelp = createOptionsHelp("options-help-provider-enabled", []);
-  enabledToggle.setAttribute(
-    "aria-describedby",
-    "options-help-provider-enabled-text",
-  );
+  const enabledHelp = document.createElement("p");
+  enabledHelp.id = "provider-details-enabled-help";
+  enabledHelp.className = "field-help";
+  enabledToggle.setAttribute("aria-describedby", enabledHelp.id);
   enabledLabel.append(enabledToggle, enabledCaption);
-  enabledField.append(enabledLabel, enabledHelp.element);
+  enabledField.append(enabledLabel, enabledHelp);
   view.append(enabledField);
 
   const viewActions = document.createElement("div");
@@ -485,7 +486,7 @@ export const createProviderListSection = (
   const field = (
     id: string,
     control: HTMLInputElement | HTMLSelectElement,
-    extra: { help?: boolean } = {},
+    extra: { help?: boolean; note?: boolean } = {},
   ): HTMLDivElement => {
     control.id = id;
     const wrapper = document.createElement("div");
@@ -504,16 +505,28 @@ export const createProviderListSection = (
       head.append(caption, help.element);
       label.append(head, control);
     }
+    let note: HTMLParagraphElement | null = null;
+    if (extra.note === true) {
+      note = document.createElement("p");
+      note.id = `${id}-help`;
+      note.className = "field-help";
+    }
     const error = document.createElement("p");
     error.id = `${id}-error`;
     error.className = "field-error";
     error.setAttribute("role", "alert");
     control.setAttribute(
       "aria-describedby",
-      help === null ? error.id : `options-help-${id}-text ${error.id}`,
+      [
+        note?.id,
+        help === null ? undefined : `options-help-${id}-text`,
+        error.id,
+      ]
+        .filter((part) => part !== undefined)
+        .join(" "),
     );
-    wrapper.append(label, error);
-    fields.set(control, { wrapper, caption, help, error });
+    wrapper.append(label, ...(note === null ? [] : [note]), error);
+    fields.set(control, { wrapper, caption, help, note, error });
     return wrapper;
   };
   let regionRefusal: string | null = null;
@@ -556,7 +569,7 @@ export const createProviderListSection = (
   nameField.append(nameNote);
   editor.append(
     nameField,
-    field("provider-editor-kind", kindSelect, { help: true }),
+    field("provider-editor-kind", kindSelect, { note: true }),
   );
 
   const sourcesField = document.createElement("fieldset");
@@ -700,7 +713,7 @@ export const createProviderListSection = (
   noSessionNote.hidden = true;
   const icSession = document.createElement("select");
   const icSessionField = field("provider-editor-ic-session", icSession, {
-    help: true,
+    note: true,
   });
   const icSessionSummary = document.createElement("p");
   icSessionSummary.id = "provider-editor-ic-summary";
@@ -730,7 +743,7 @@ export const createProviderListSection = (
   const icFetchAccountField = field(
     "provider-editor-ic-fetch-account",
     icFetchAccount,
-    { help: true },
+    { note: true },
   );
   const icFetchRoleChoice = document.createElement("select");
   const icFetchRoleChoiceField = field(
@@ -755,7 +768,10 @@ export const createProviderListSection = (
     icFetchAccountChoiceField,
     icFetchAccountField,
     icFetchRoleChoiceField,
-    field("provider-editor-ic-fetch-role", icFetchRole, { help: true }),
+    field("provider-editor-ic-fetch-role", icFetchRole, {
+      help: true,
+      note: true,
+    }),
     listAfterConnect,
   );
 
@@ -1145,8 +1161,8 @@ export const createProviderListSection = (
     sourcesField.hidden = !isS3 || noSession;
     loopbackFields.hidden = kindSelect.value !== "loopback";
     dialogGuide.setTarget(guideTargetOfKind(kindSelect.value));
-    const kindHelp = fields.get(kindSelect)?.help;
-    if (kindHelp) kindHelp.element.hidden = kindSelect.value !== "project";
+    const kindNote = fields.get(kindSelect)?.note;
+    if (kindNote) kindNote.hidden = kindSelect.value !== "project";
     showNameAndAction();
     showSourceFields();
     applyEntryLocks();
@@ -2824,17 +2840,15 @@ export const createProviderListSection = (
     locale = next;
     const text = copy();
     title.textContent = text.sectionProvider;
+    intro.textContent = text.providersIntro;
     titleHelp.setText(
       text.helpButtonLabel(text.sectionProvider),
-      text.providersIntro,
+      text.providersHelp,
     );
     listGuide.setLocale(locale);
     dialogGuide.setLocale(locale);
     detectCaption.textContent = text.detectOpenPortalsLabel;
-    detectHelp.setText(
-      text.helpButtonLabel(text.detectOpenPortalsLabel),
-      text.detectOpenPortalsHelp,
-    );
+    detectHelp.textContent = text.detectOpenPortalsHelp;
     cacheAge.setLocale(locale);
     statusScope.textContent = text.listStatusScope;
     addProvider.textContent = text.providerAdd;
@@ -2847,10 +2861,7 @@ export const createProviderListSection = (
     editEntry.textContent = text.detailsEdit;
     closeLabel.textContent = text.detailsClose;
     enabledCaption.textContent = text.providerEnabled;
-    enabledHelp.setText(
-      text.helpButtonLabel(text.providerEnabled),
-      text.providerEnabledHelp,
-    );
+    enabledHelp.textContent = text.providerEnabledHelp;
     discardTitle.textContent = text.discardTitle;
     discardMessage.textContent = text.discardMessage;
     keepEditing.textContent = text.discardKeep;
@@ -2886,25 +2897,31 @@ export const createProviderListSection = (
       );
     icMethodPortal.textContent = text.identityCenterMethodPortal;
     icMethodOidc.textContent = text.identityCenterMethodOidc;
-    const captions: Array<[HTMLElement, string, string]> = [
-      [nameInput, text.providerName, text.providerNameHelp],
-      [kindSelect, text.providerKind, text.projectKindHelp],
-      [s3Uri, text.uri, text.uriHelp],
-      [s3RegionChoice, text.s3Region, text.s3RegionHelp],
-      [s3Region, text.s3RegionTyped, ""],
-      [icSession, text.identityCenterSession, text.identityCenterSessionHelp],
-      [icMethod, text.identityCenterMethod, text.identityCenterMethodHelp],
-      [icFetchAccountChoice, text.accountChoice, ""],
-      [icFetchAccount, text.accountId, text.accountIdHelp],
-      [icFetchRoleChoice, text.roleChoice, ""],
-      [icFetchRole, text.roleName, text.roleNameHelp],
-      [loopbackUrl, text.loopback, ""],
+    const captions: Array<[HTMLElement, string, string, string]> = [
+      [nameInput, text.providerName, text.providerNameHelp, ""],
+      [kindSelect, text.providerKind, "", text.projectKindHelp],
+      [s3Uri, text.uri, text.uriHelp, ""],
+      [s3RegionChoice, text.s3Region, text.s3RegionHelp, ""],
+      [s3Region, text.s3RegionTyped, "", ""],
+      [
+        icSession,
+        text.identityCenterSession,
+        "",
+        text.identityCenterSessionHelp,
+      ],
+      [icMethod, text.identityCenterMethod, text.identityCenterMethodHelp, ""],
+      [icFetchAccountChoice, text.accountChoice, "", ""],
+      [icFetchAccount, text.accountId, "", text.accountIdHelp],
+      [icFetchRoleChoice, text.roleChoice, "", ""],
+      [icFetchRole, text.roleName, text.roleNameHelp, text.roleNameNote],
+      [loopbackUrl, text.loopback, "", ""],
     ];
-    for (const [control, caption, help] of captions) {
+    for (const [control, caption, help, note] of captions) {
       const entry = fields.get(control);
       if (!entry) continue;
       entry.caption.textContent = caption;
       entry.help?.setText(text.helpButtonLabel(caption), help);
+      if (entry.note) entry.note.textContent = note;
     }
     loopbackUrl.placeholder = text.loopbackHelp;
     noSessionNote.textContent = text.identityCenterNoSession;

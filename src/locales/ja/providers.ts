@@ -21,7 +21,8 @@ export const providersCopyJa: ProvidersCopy = {
     expired: "期限切れ",
     "not-connected": "未接続",
   },
-  providersIntro: "有効な Provider が Source としてスクリプトに渡されます。",
+  providersIntro: "設定を取得する Provider の一覧です。",
+  providersHelp: "有効な Provider が Source としてスクリプトに渡されます。",
   providersEmpty: "Provider はまだありません。",
   providersUnreadable:
     "Provider の一覧を読み込めませんでした。設定は削除されていません。",
@@ -114,6 +115,7 @@ export const providersCopyJa: ProvidersCopy = {
   oidcRegion: "OIDC リージョン",
   accountId: "AWS アカウント ID (12 桁)",
   accountIdHelp: "設定ファイルを読み込むロールがあるアカウントです。",
+  roleNameNote: "設定ファイルを読み込む許可セットです。",
   roleName: "許可セット",
   accountChoice: "AWS アカウント",
   accountChoicePlaceholder: "アカウントを選択",
@@ -172,7 +174,7 @@ export const providersCopyJa: ProvidersCopy = {
     `Provider ${orphaned} 件の sso-session が設定ファイルにありません。設定は削除していないので、sso-session を書き戻すか、Provider を削除してください。`,
   providersUnlinked: (unlinked: string) =>
     `Provider ${unlinked} 件の [sso-session] が設定ファイルからなくなりました。Provider は残してあり、保存すると設定ファイルにもう一度追加します。`,
-  roleNameHelp: "許可セット名です（* とカンマ区切りの複数指定が使えます）。",
+  roleNameHelp: "* を含められ、カンマで区切って複数書けます。",
   signedInAs: "サインイン中",
   keyVariables: "キーに使える変数",
   keyVariablesHelp:
@@ -283,6 +285,7 @@ export const providersCopyJa: ProvidersCopy = {
   sectionAssistant: "AI と設定する",
   sectionEffective: "実際に使われる設定",
   sectionTags: "タグ",
+  tagsIntro: "タグごとに、Profile の色・並び順の重み・一覧での表示を決めます。",
   tagPreferColorLabel: "タグの色を Profile の color より優先する",
   tagPreferColorHelp:
     "オンにすると、規則の色を Profile 自身の color より優先します。",

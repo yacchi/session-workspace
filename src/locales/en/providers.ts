@@ -19,7 +19,8 @@ export const providersCopyEn = {
     expired: "Expired",
     "not-connected": "Not connected",
   },
-  providersIntro: "Each enabled provider is passed to the script as a source.",
+  providersIntro: "The providers your configuration is fetched from.",
+  providersHelp: "Each enabled provider is passed to the script as a source.",
   providersEmpty: "No providers configured yet.",
   providersUnreadable:
     "The provider list could not be read. Nothing has been deleted.",
@@ -114,6 +115,7 @@ export const providersCopyEn = {
   oidcRegion: "OIDC region",
   accountId: "AWS account ID (12 digits)",
   accountIdHelp: "The account that owns the role reading the object.",
+  roleNameNote: "The permission set that reads the object.",
   roleName: "Permission set",
   accountChoice: "AWS account",
   accountChoicePlaceholder: "Choose an account",
@@ -172,7 +174,8 @@ export const providersCopyEn = {
     `${orphaned} provider(s) use an sso-session that is no longer in the config file. Nothing was deleted. Add the session back or remove the provider.`,
   providersUnlinked: (unlinked: string) =>
     `${unlinked} provider(s) no longer have an [sso-session] in the config file. They are kept, and saving one adds it back.`,
-  roleNameHelp: "The permission set name; * and comma-separated lists work.",
+  roleNameHelp:
+    "It can contain *, and you can list several separated by commas.",
   signedInAs: "Signed in as",
   keyVariables: "Variables for the S3 key",
   keyVariablesHelp:
@@ -279,6 +282,8 @@ export const providersCopyEn = {
   sectionAssistant: "Set up with AI",
   sectionEffective: "Effective configuration",
   sectionTags: "Tags",
+  tagsIntro:
+    "For each tag, set the color, the sort weight and how its profiles are listed.",
   tagPreferColorLabel: "Let tag colors override a profile's own color",
   tagPreferColorHelp:
     "When on, a rule's color wins over a profile's own color.",

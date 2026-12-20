@@ -22,7 +22,8 @@ export const providersCopyDe: ProvidersCopy = {
     expired: "Abgelaufen",
     "not-connected": "Nicht verbunden",
   },
-  providersIntro:
+  providersIntro: "Die Provider, von denen die Konfiguration abgerufen wird.",
+  providersHelp:
     "Jeder aktivierte Provider wird dem Skript als Quelle übergeben.",
   providersEmpty: "Noch kein Provider konfiguriert.",
   providersUnreadable:
@@ -122,6 +123,7 @@ export const providersCopyDe: ProvidersCopy = {
   oidcRegion: "OIDC-Region",
   accountId: "AWS-Konto-ID (12 Ziffern)",
   accountIdHelp: "Das Konto, dem die Rolle gehört, die das Objekt liest.",
+  roleNameNote: "Der Berechtigungssatz, der das Objekt liest.",
   roleName: "Berechtigungssatz",
   accountChoice: "AWS-Konto",
   accountChoicePlaceholder: "Konto auswählen",
@@ -181,7 +183,7 @@ export const providersCopyDe: ProvidersCopy = {
   providersUnlinked: (unlinked: string) =>
     `Bei ${unlinked} Providern fehlt die [sso-session] in der Konfigurationsdatei. Die Provider bleiben erhalten; beim Speichern wird sie wieder hinzugefügt.`,
   roleNameHelp:
-    "Der Name des Berechtigungssatzes; * und kommagetrennte Listen sind möglich.",
+    "Er kann * enthalten, und mehrere lassen sich durch Kommas getrennt angeben.",
   signedInAs: "Angemeldet als",
   keyVariables: "Variablen für den S3-Schlüssel",
   keyVariablesHelp:
@@ -292,6 +294,8 @@ export const providersCopyDe: ProvidersCopy = {
   sectionAssistant: "Mit KI einrichten",
   sectionEffective: "Wirksame Konfiguration",
   sectionTags: "Tags",
+  tagsIntro:
+    "Legt für jeden Tag die Farbe, das Sortiergewicht und die Anzeige seiner Profile in der Liste fest.",
   tagPreferColorLabel:
     "Tag-Farben haben Vorrang vor dem Wert color eines Profils",
   tagPreferColorHelp:

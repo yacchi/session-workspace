@@ -364,9 +364,10 @@ describe("the settings page lists granted access", () => {
       "インストールのときに許可したもの",
       "後から許可したもの",
     ]);
-    expect(byId(root, "options-help-host-access-text").textContent).toBe(
-      hostAccessCopy("ja").intro,
-    );
+    expect(
+      nodesIn(root).find((node) => node.className === "options-intro")
+        ?.textContent,
+    ).toBe(hostAccessCopy("ja").intro);
     const optional = byId(root, "host-access-optional").children;
     expect(usageIn(optional[0])).toBe("Alpha");
     expect(usageIn(optional[1])).toBe("使われていない");

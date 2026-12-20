@@ -430,11 +430,11 @@ describe("the Sessions section", () => {
     const automation = byId(element, "options-lifecycle-automation");
     expect(automation.type).toBe("checkbox");
     expect(automation.getAttribute("aria-describedby")).toBe(
-      "options-help-lifecycle-automation-text",
+      "options-lifecycle-automation-help",
     );
-    expect(
-      byId(element, "options-help-lifecycle-automation-text").textContent,
-    ).toBe(providerCopy("en").lifecycleAutomationHelp);
+    expect(byId(element, "options-lifecycle-automation-help").textContent).toBe(
+      providerCopy("en").lifecycleAutomationHelp,
+    );
 
     automation.checked = false;
     automation.dispatch("change");
@@ -445,9 +445,9 @@ describe("the Sessions section", () => {
     expect(recorded.automation).toEqual([false]);
 
     section.setLocale("ja");
-    expect(
-      byId(element, "options-help-lifecycle-automation-text").textContent,
-    ).toBe(providerCopy("ja").lifecycleAutomationHelp);
+    expect(byId(element, "options-lifecycle-automation-help").textContent).toBe(
+      providerCopy("ja").lifecycleAutomationHelp,
+    );
   });
 });
 

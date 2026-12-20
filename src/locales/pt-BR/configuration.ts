@@ -5,7 +5,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   renewBeforeMinutesHelp:
     "Quantos minutos antes da expiração definida pela AWS renovar.",
   effectiveIntro:
-    "Os perfis em uso agora; um perfil que não aparece aqui não é usado.",
+    "Os perfis em uso agora: os providers ativados e o arquivo de configuração, processados pelo script. Um perfil que não aparece aqui não é usado.",
   effectiveRefresh: "Atualizar",
   effectiveEmpty:
     "Nenhuma configuração está ativa ainda. Busque dados de um provider ou ative o arquivo de configuração.",
@@ -59,7 +59,9 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "Diagnósticos não ligados a um perfil",
   effectiveFailed: "Não foi possível ler a configuração efetiva.",
   scriptSavedWithProvider:
-    "JavaScript que transforma as fontes em perfis e decide o que o pop-up mostra.",
+    "JavaScript que monta os perfis a partir do que é obtido e do arquivo de configuração, e decide o que o pop-up mostra. Cores, filtros e nomes exibidos são alterados aqui.",
+  manualIntro:
+    "As configurações alteradas em relação ao padrão, os providers do IAM Identity Center e as regras de tags, escritos em INI.",
   manualHelp:
     "Escrito em INI (o formato AESR também funciona); ao ativar, os outros painéis ficam em sincronia.",
   manualPlaceholder:
@@ -91,8 +93,9 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     ] ?? "diagnóstico",
   sectionStorage: "Sincronização da configuração",
   storageIntro:
-    "Onde a configuração fica guardada; esta escolha não é sincronizada.",
+    "Escolha entre manter a configuração somente neste navegador ou sincronizá-la com seus outros dispositivos pelo Chrome sync.",
   storageMode: "Local de armazenamento",
+  storageModeHelp: "Esta escolha não é sincronizada.",
   storageModeNames: {
     local: "Somente este navegador",
     sync: "Chrome sync",

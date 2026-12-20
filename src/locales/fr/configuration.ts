@@ -5,7 +5,7 @@ export const configurationCopyFr: ConfigurationCopy = {
   renewBeforeMinutesHelp:
     "Combien de minutes avant l'expiration fixée par AWS renouveler.",
   effectiveIntro:
-    "Les profils utilisés actuellement ; un profil absent d'ici n'est pas utilisé.",
+    "Les profils utilisés actuellement : les Providers activés et le fichier de configuration, passés par le script. Un profil absent d'ici n'est pas utilisé.",
   effectiveRefresh: "Actualiser",
   effectiveEmpty:
     "Aucune configuration n'est encore active. Récupérez la configuration depuis un Provider, ou activez le fichier de configuration.",
@@ -60,7 +60,9 @@ export const configurationCopyFr: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "Diagnostics non liés à un profil",
   effectiveFailed: "La configuration effective n'a pas pu être lue.",
   scriptSavedWithProvider:
-    "JavaScript qui transforme les sources en profils et décide de ce que montre le pop-up.",
+    "JavaScript qui crée les profils à partir de ce qui est récupéré et du fichier de configuration, et décide de ce que montre le pop-up. Les couleurs, le filtrage et les noms affichés se changent ici.",
+  manualIntro:
+    "Les paramètres modifiés par rapport aux valeurs par défaut, les Providers IAM Identity Center et les règles d'étiquettes, écrits en INI.",
   manualHelp:
     "Écrit en INI (le format AESR fonctionne aussi) ; une fois activé, les autres panneaux restent synchronisés.",
   manualPlaceholder:
@@ -93,8 +95,9 @@ export const configurationCopyFr: ConfigurationCopy = {
     ] ?? "diagnostic",
   sectionStorage: "Synchronisation de la configuration",
   storageIntro:
-    "L'endroit où sont gardés les paramètres ; ce choix lui-même n'est pas synchronisé.",
+    "Choisissez de garder les paramètres dans ce navigateur uniquement ou de les synchroniser sur vos autres appareils avec Chrome sync.",
   storageMode: "Emplacement de stockage",
+  storageModeHelp: "Ce choix lui-même n'est pas synchronisé.",
   storageModeNames: {
     local: "Ce navigateur uniquement",
     sync: "Chrome sync",

@@ -4,7 +4,7 @@ export const configurationCopyKo: ConfigurationCopy = {
   renewBeforeMinutesLabel: "만료 전 갱신 시점(분)",
   renewBeforeMinutesHelp: "AWS가 정한 만료 시각보다 몇 분 전에 갱신할지입니다.",
   effectiveIntro:
-    "지금 사용 중인 프로필입니다. 여기에 없는 프로필은 사용되지 않습니다.",
+    "활성화된 Provider와 구성 파일을 스크립트로 처리한 결과인 프로필입니다. 여기에 없는 프로필은 사용되지 않습니다.",
   effectiveRefresh: "새로 고침",
   effectiveEmpty:
     "아직 활성화된 설정이 없습니다. Provider에서 가져오거나 구성 파일을 활성화하세요.",
@@ -57,7 +57,9 @@ export const configurationCopyKo: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "프로필과 연결되지 않은 진단",
   effectiveFailed: "실제 적용되는 설정을 읽을 수 없습니다.",
   scriptSavedWithProvider:
-    "데이터 소스를 프로필로 바꾸고 팝업에 표시할 내용을 정하는 JavaScript입니다.",
+    "가져온 내용과 구성 파일로 프로필을 만들고 팝업에 표시할 내용을 정하는 JavaScript입니다. 색상, 필터링, 표시 이름은 여기서 바꿉니다.",
+  manualIntro:
+    "기본값에서 바꾼 설정, IAM Identity Center Provider, 태그 규칙을 INI로 적은 것입니다.",
   manualHelp:
     "INI로 작성합니다(AESR 형식도 가능). 활성화하면 다른 패널과 서로 반영됩니다.",
   manualPlaceholder:
@@ -88,8 +90,10 @@ export const configurationCopyKo: ConfigurationCopy = {
       severity.toLowerCase()
     ] ?? "진단",
   sectionStorage: "설정 동기화",
-  storageIntro: "설정을 둘 위치입니다. 이 선택 자체는 동기화되지 않습니다.",
+  storageIntro:
+    "설정을 이 브라우저에만 저장할지, Chrome sync로 다른 기기에도 동기화할지 선택합니다.",
   storageMode: "저장 위치",
+  storageModeHelp: "이 선택 자체는 동기화되지 않습니다.",
   storageModeNames: {
     local: "이 브라우저만",
     sync: "Chrome sync",

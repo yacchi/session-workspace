@@ -23,6 +23,8 @@ export const providersCopyFr: ProvidersCopy = {
     "not-connected": "Non connecté",
   },
   providersIntro:
+    "Les Providers depuis lesquels la configuration est récupérée.",
+  providersHelp:
     "Chaque Provider activé est transmis au script comme une source.",
   providersEmpty: "Aucun Provider configuré pour l'instant.",
   providersUnreadable:
@@ -120,6 +122,7 @@ export const providersCopyFr: ProvidersCopy = {
   oidcRegion: "Région OIDC",
   accountId: "ID de compte AWS (12 chiffres)",
   accountIdHelp: "Le compte qui possède le rôle lisant l'objet.",
+  roleNameNote: "L'ensemble d'autorisations qui lit l'objet.",
   roleName: "Ensemble d'autorisations",
   accountChoice: "Compte AWS",
   accountChoicePlaceholder: "Choisir un compte",
@@ -179,7 +182,7 @@ export const providersCopyFr: ProvidersCopy = {
   providersUnlinked: (unlinked: string) =>
     `${unlinked} Provider(s) n'ont plus de [sso-session] dans le fichier de configuration. Ils sont conservés, et l'enregistrement d'un Provider la rajoute.`,
   roleNameHelp:
-    "Le nom de l'ensemble d'autorisations ; * et les listes séparées par des virgules sont acceptés.",
+    "Il peut contenir *, et vous pouvez en indiquer plusieurs séparés par des virgules.",
   signedInAs: "Connecté en tant que",
   keyVariables: "Variables de la clé S3",
   keyVariablesHelp:
@@ -289,6 +292,8 @@ export const providersCopyFr: ProvidersCopy = {
   sectionAssistant: "Configurer avec l'IA",
   sectionEffective: "Configuration effective",
   sectionTags: "Étiquettes",
+  tagsIntro:
+    "Pour chaque étiquette, définissez la couleur, le poids de tri et l'affichage de ses profils dans la liste.",
   tagPreferColorLabel:
     "Laisser la couleur des étiquettes l'emporter sur la valeur color d'un profil",
   tagPreferColorHelp:

@@ -21,7 +21,8 @@ export const providersCopyPtBR: ProvidersCopy = {
     expired: "Expirado",
     "not-connected": "Não conectado",
   },
-  providersIntro: "Cada provider ativado é passado ao script como uma fonte.",
+  providersIntro: "Os providers de onde a configuração é obtida.",
+  providersHelp: "Cada provider ativado é passado ao script como uma fonte.",
   providersEmpty: "Nenhum provider configurado ainda.",
   providersUnreadable:
     "Não foi possível ler a lista de providers. Nada foi excluído.",
@@ -118,6 +119,7 @@ export const providersCopyPtBR: ProvidersCopy = {
   oidcRegion: "Região OIDC",
   accountId: "ID da conta AWS (12 dígitos)",
   accountIdHelp: "A conta que é dona da função que lê o objeto.",
+  roleNameNote: "O conjunto de permissões que lê o objeto.",
   roleName: "Conjunto de permissões",
   accountChoice: "Conta da AWS",
   accountChoicePlaceholder: "Escolher uma conta",
@@ -177,7 +179,7 @@ export const providersCopyPtBR: ProvidersCopy = {
   providersUnlinked: (unlinked: string) =>
     `${unlinked} provider(s) não têm mais um [sso-session] no arquivo de configuração. Eles foram mantidos, e salvar um deles o adiciona de volta.`,
   roleNameHelp:
-    "O nome do conjunto de permissões; * e listas separadas por vírgula funcionam.",
+    "Pode conter *, e você pode listar vários separados por vírgula.",
   signedInAs: "Conectado como",
   keyVariables: "Variáveis da chave S3",
   keyVariablesHelp:
@@ -285,6 +287,8 @@ export const providersCopyPtBR: ProvidersCopy = {
   sectionAssistant: "Configurar com IA",
   sectionEffective: "Configuração efetiva",
   sectionTags: "Tags",
+  tagsIntro:
+    "Para cada tag, defina a cor, o peso de ordenação e como os perfis dela aparecem na lista.",
   tagPreferColorLabel:
     "Dar às cores das tags prioridade sobre a cor do próprio perfil",
   tagPreferColorHelp:

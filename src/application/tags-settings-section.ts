@@ -117,7 +117,9 @@ export const createTagsSettingsSection = (options: {
   const titleRow = document.createElement("div");
   titleRow.className = "options-help-row";
   titleRow.append(title, titleHelp.element, guide.element);
-  section.append(titleRow);
+  const intro = document.createElement("p");
+  intro.className = "options-intro";
+  section.append(titleRow, intro);
 
   const preferField = document.createElement("div");
   preferField.className = "options-field options-check";
@@ -528,6 +530,7 @@ export const createTagsSettingsSection = (options: {
   const applyLocale = (): void => {
     const text = copy();
     title.textContent = text.sectionTags;
+    intro.textContent = text.tagsIntro;
     guide.setLocale(locale);
     titleHelp.setText(
       text.helpButtonLabel(text.sectionTags),

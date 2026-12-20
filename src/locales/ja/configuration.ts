@@ -4,7 +4,7 @@ export const configurationCopyJa: ConfigurationCopy = {
   renewBeforeMinutesLabel: "期限の何分前に更新するか",
   renewBeforeMinutesHelp: "AWS が決める期限の何分前に更新するかです。",
   effectiveIntro:
-    "使われている Profile の一覧です。ここにない Profile は使われません。",
+    "有効な Provider と設定ファイルをスクリプトにかけた結果の Profile です。ここにない Profile は使われません。",
   effectiveRefresh: "最新の状態に更新",
   effectiveEmpty:
     "有効な設定がまだありません。Provider から Fetch するか、設定ファイルを有効化してください。",
@@ -57,7 +57,9 @@ export const configurationCopyJa: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "Profile に関係しない診断",
   effectiveFailed: "実際に使われる設定を読み取れませんでした。",
   scriptSavedWithProvider:
-    "Source を Profile に変換し、ポップアップの表示を決める JavaScript です。",
+    "Fetch した内容と設定ファイルから Profile を作り、ポップアップの表示を決める JavaScript です。色・絞り込み・表示名はここで変えます。",
+  manualIntro:
+    "既定から変えた設定、IAM Identity Center の Provider、タグの規則を INI で書いたものです。",
   manualHelp:
     "INI で書きます（AESR 形式も可）。有効にすると他の欄と相互に反映されます。",
   manualPlaceholder:
@@ -88,8 +90,10 @@ export const configurationCopyJa: ConfigurationCopy = {
       severity.toLowerCase()
     ] ?? "診断",
   sectionStorage: "設定の同期",
-  storageIntro: "保存先を選びます（この選択自体は同期されません）。",
+  storageIntro:
+    "設定をこのブラウザだけに保存するか、Chrome sync でほかの端末にも同期するかを選びます。",
   storageMode: "保存先",
+  storageModeHelp: "この選択自体は同期されません。",
   storageModeNames: {
     local: "このブラウザのみ",
     sync: "Chrome sync",

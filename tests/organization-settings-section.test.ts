@@ -390,7 +390,7 @@ describe("the options page's Organization section", () => {
     expect(byId(root, "organization-source").textContent).toBe(copy.fromPolicy);
     expect(visible(byId(root, "organization-refresh"))).toBe(false);
     expect(visible(byId(root, "organization-forget"))).toBe(false);
-    expect(visible(byId(root, "organization-forget-help").parent!)).toBe(false);
+    expect(visible(byId(root, "organization-forget-help"))).toBe(false);
   });
 
   it("offers the script only while active and when the hashes differ", () => {
@@ -524,7 +524,7 @@ describe("the options page's Organization section", () => {
     expect(offerRowsOf(root)).toHaveLength(0);
     expect(visible(byId(root, "organization-offers"))).toBe(false);
     expect(visible(byId(root, "organization-forget"))).toBe(false);
-    expect(visible(byId(root, "organization-forget-help").parent!)).toBe(false);
+    expect(visible(byId(root, "organization-forget-help"))).toBe(false);
     expect(visible(byId(root, "organization-refresh"))).toBe(true);
   });
 

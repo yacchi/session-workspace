@@ -409,6 +409,7 @@ describe("the tags section's tag colour setting", () => {
     expect(before.checked).toBe(true);
     expect(root.children.map((child) => child.tagName)).toEqual([
       "div",
+      "p",
       "div",
       "div",
       "div",
@@ -420,13 +421,13 @@ describe("the tags section's tag colour setting", () => {
       "a",
     ]);
     expect(
-      walk(root.children[1]).some(
+      walk(root.children[2]).some(
         (node) => node.id === "options-tag-prefer-color",
       ),
     ).toBe(true);
-    expect(root.children[2].children[0].className).toBe("options-help-row");
+    expect(root.children[3].children[0].className).toBe("options-help-row");
     expect(
-      root.children[2].children[0].children.map((child) => child.tagName),
+      root.children[3].children[0].children.map((child) => child.tagName),
     ).toEqual(["h3", "span"]);
     expect(
       walk(root).some(
@@ -437,11 +438,11 @@ describe("the tags section's tag colour setting", () => {
 
   it("shows the caption, help and help text in the new locale", () => {
     const { section, root } = make();
-    const rulesTitle = root.children[2].children[0].children[0];
+    const rulesTitle = root.children[3].children[0].children[0];
     section.setLocale("ja");
     const ja = providerCopy("ja");
 
-    const field = root.children[1];
+    const field = root.children[2];
     expect(
       walk(field).find((node) => node.tagName === "span")?.textContent,
     ).toBe(ja.tagPreferColorLabel);
@@ -460,9 +461,10 @@ describe("the tags section's tag colour setting", () => {
     expect(byId(root, "options-help-tag-rules-text").textContent).toBe(
       ja.tagsDetail,
     );
-    expect(root.children[2].children[0].children[0]).toBe(rulesTitle);
+    expect(root.children[3].children[0].children[0]).toBe(rulesTitle);
     expect(rulesTitle.textContent).toBe(ja.tagRulesTitle);
     expect(root.children[0].children[0].textContent).toBe(ja.sectionTags);
+    expect(root.children[1].textContent).toBe(ja.tagsIntro);
     expect(walk(root.children[0].children[0])).toHaveLength(1);
   });
 });
