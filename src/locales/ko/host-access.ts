@@ -3,7 +3,7 @@ import type { HostAccessCopy } from "../en/host-access";
 export const hostAccessCopyKo: HostAccessCopy = {
   title: "허용된 액세스",
   intro:
-    "Chrome이 이 확장 프로그램에 허용한 호스트입니다. 나중에 허용한 호스트에는 이를 사용하는 Provider가 표시됩니다. 어떤 Provider도 사용하지 않는 호스트는 제거할 수 있습니다.",
+    "Chrome이 이 확장 프로그램에 허용한 호스트입니다. 어떤 Provider도 쓰지 않는 호스트는 제거할 수 있습니다.",
   installTime: "설치할 때 허용",
   optional: "나중에 허용",
   hostHeader: "호스트",

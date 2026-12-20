@@ -3,7 +3,7 @@ import type { HostAccessCopy } from "../en/host-access";
 export const hostAccessCopyJa: HostAccessCopy = {
   title: "許可しているアクセス先",
   intro:
-    "Chrome がこの拡張機能に許可しているホストです。後から許可したホストには、それを使う Provider を表示します。どの Provider も使っていないホストは取り消せます。",
+    "Chrome がこの拡張機能に許可しているホストです。どの Provider も使わないホストは取り消せます。",
   installTime: "インストールのときに許可したもの",
   optional: "後から許可したもの",
   hostHeader: "ホスト",

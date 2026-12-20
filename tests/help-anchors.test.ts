@@ -37,14 +37,6 @@ const parentOf = (node: FakeElement): FakeElement => {
   return node.parent;
 };
 
-const fieldOf = (root: FakeElement, forId: string): FakeElement => {
-  const label = walk(root).find(
-    (node) => node.tagName === "label" && node.htmlFor === forId,
-  );
-  if (!label) throw new Error(`no label for ${forId}`);
-  return parentOf(label);
-};
-
 const noop = (): void => undefined;
 
 interface Built {
@@ -169,7 +161,7 @@ const ROWS: Row[] = [
     build: buildConsole,
     animations: ["tab-grouping"],
     label: (t) => t.helpButtonLabel(t.consoleEnhancementNames.tabGrouping),
-    body: (t) => t.consoleEnhancementDetail.tabGrouping ?? "",
+    body: (t) => t.consoleEnhancementHelp.tabGrouping,
     placement: { rule: 1, forId: "options-console-tabGrouping" },
   },
   {
@@ -177,7 +169,7 @@ const ROWS: Row[] = [
     build: buildConsole,
     animations: ["resume"],
     label: (t) => t.helpButtonLabel(t.consoleEnhancementNames.resumePrompt),
-    body: (t) => t.featureHelp.resume,
+    body: (t) => t.consoleEnhancementHelp.resumePrompt,
     placement: { rule: 1, forId: "options-console-resumePrompt" },
   },
 ];
@@ -199,9 +191,11 @@ const expectPlacement = (
   if (placement.rule === 2) {
     const row = parentOf(help);
     expect(row.className).toBe("options-help-row");
-    expect(row.children).toHaveLength(2);
-    const [heading] = row.children;
-    expect(row.children[1]).toBe(help);
+    const [heading, second, ...rest] = row.children;
+    expect(second).toBe(help);
+    expect(rest.map((node) => node.className)).toEqual(
+      rest.length === 0 ? [] : ["guide-link"],
+    );
     expect(heading.tagName).toBe(placement.heading);
     if (placement.headingId !== undefined)
       expect(heading.id).toBe(placement.headingId);
@@ -253,27 +247,6 @@ describe('every "?" help on the settings page', () => {
     expect(
       popover.querySelectorAll("img").map((image) => image.getAttribute("src")),
     ).toEqual(row.animations.map((name) => `/help/${name}.svg`));
-  });
-
-  it("settings with a help have no Details", () => {
-    const tags = buildTags();
-    expect(
-      walk(tags.root).filter(
-        (node) => node.tagName === "details" || node.tagName === "summary",
-      ),
-    ).toEqual([]);
-
-    const consoleSection = buildConsole();
-    for (const forId of [
-      "options-console-tabGrouping",
-      "options-console-resumePrompt",
-    ]) {
-      expect(
-        fieldOf(consoleSection.root, forId).children.some(
-          (node) => node.tagName === "details",
-        ),
-      ).toBe(false);
-    }
   });
 
   it("every shipped animation is listed", () => {

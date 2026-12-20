@@ -10,7 +10,7 @@ export const approvalNoticeCopyJa: ApprovalNoticeCopy = {
     "first-sign-in":
       "このブラウザでは、この IAM Identity Center にまだサインインしていません。",
     "not-kept":
-      "サインインはディスクに保存しません。ブラウザや拡張機能を再起動・再読み込み・更新すると消えます。",
+      "サインインはディスクに保存しないため、再起動や更新で消えます。",
     required: "この操作を続けるには、AWS でのサインインが必要です。",
   },
   approve: "AWS で承認する",

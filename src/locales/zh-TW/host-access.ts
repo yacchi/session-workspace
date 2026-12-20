@@ -2,8 +2,7 @@ import type { HostAccessCopy } from "../en/host-access";
 
 export const hostAccessCopyZhTW: HostAccessCopy = {
   title: "已授予的存取權限",
-  intro:
-    "Chrome 允許此擴充功能存取的主機。之後授予的主機會顯示使用它的 Provider。沒有任何 Provider 使用的主機可以移除。",
+  intro: "Chrome 允許此擴充功能存取的主機；沒有 Provider 使用的主機可以移除。",
   installTime: "安裝時授予",
   optional: "之後授予",
   hostHeader: "主機",

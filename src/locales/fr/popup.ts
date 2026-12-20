@@ -128,7 +128,7 @@ export const popupCopyFr: PopupCopy = {
   noActiveRevision: "Aucune révision active",
   sameAccountDialogTitle: "Un autre rôle de ce compte",
   sameAccountDialogMessage:
-    "Fermer cette session et ouvrir le rôle à sa place ? Vos pages ouvertes passent dans la nouvelle session, et le nombre de sessions ne change pas. « Ouvrir en plus » l'ouvre comme une session supplémentaire.",
+    "Fermer cette session et ouvrir le rôle à sa place ?",
   sameAccountDialogRemember: "Mémoriser ce choix",
   sameAccountDialogRememberHelp:
     "Vous pourrez le modifier plus tard dans la page des paramètres.",

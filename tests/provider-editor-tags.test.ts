@@ -68,16 +68,6 @@ const SESSION_UNUSABLE = [
 
 const NO_SESSIONS = "[profile solo]\nregion = us-east-1";
 
-const PENDING_TAGS_ONLY = [
-  "[sso-session team]",
-  "sso_start_url = https://example.awsapps.com/start",
-  "sso_region = us-east-1",
-  "sws_tags = team-a",
-  "",
-  "[profile solo]",
-  "region = us-east-1",
-].join("\n");
-
 type S3ProviderEntry = Extract<ProviderEntry, { kind: "s3" }>;
 type LoopbackProviderEntry = Extract<ProviderEntry, { kind: "loopback" }>;
 
@@ -372,29 +362,6 @@ describe("the session note on a linked provider", () => {
     const stored = saved[0].find((entry) => entry.name === "example");
     expect(stored).toBeDefined();
     expect("tags" in stored!).toBe(false);
-  });
-
-  it("tells a waiting row whose session has only tags that it is not an S3 source", () => {
-    const { element } = harness([], PENDING_TAGS_ONLY);
-    const row = findWhere(
-      element,
-      (candidate) => candidate.dataset.pendingSession === "team",
-    );
-
-    expect(row).not.toBeNull();
-    expect(row?.children.at(-1)?.textContent).toBe(
-      copy.pendingHelpIdentityCenter,
-    );
-  });
-
-  it("keeps the S3 wording for a waiting row whose session declares S3", () => {
-    const { element } = harness([], DECLARING);
-    const row = findWhere(
-      element,
-      (candidate) => candidate.dataset.pendingSession === "example",
-    );
-
-    expect(row?.children.at(-1)?.textContent).toBe(copy.pendingHelp);
   });
 });
 

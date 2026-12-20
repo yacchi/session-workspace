@@ -6,6 +6,8 @@ import type { Locale } from "../domain/locale";
 import type { StorageMode, SyncBudgetReport } from "../domain/sync-storage";
 import type { ScriptCacheStatus } from "./cached-source-script";
 import type { StorageModeSwitchReport } from "./storage-mode-service";
+import { createGuideLink } from "./guide-link";
+import { createOptionsHelp } from "./options-help";
 import {
   formatStorageBytes,
   heldLocallyDetail,
@@ -46,15 +48,11 @@ export const createStorageModePanel = (
 
   const title = document.createElement("h2");
   title.id = "storage-mode-title";
-  const intro = document.createElement("p");
-  intro.className = "options-intro";
-  const syncedNote = document.createElement("p");
-  syncedNote.id = "storage-synced-note";
-  syncedNote.className = "field-help";
-  const notSyncedNote = document.createElement("p");
-  notSyncedNote.id = "storage-not-synced-note";
-  notSyncedNote.className = "field-help";
-  section.append(title, intro, syncedNote, notSyncedNote);
+  const guide = createGuideLink(locale, "settings#sync");
+  const titleRow = document.createElement("div");
+  titleRow.className = "options-help-row";
+  titleRow.append(title, guide.element);
+  section.append(titleRow);
 
   const modeField = document.createElement("div");
   modeField.className = "options-field";
@@ -70,11 +68,9 @@ export const createStorageModePanel = (
     return [mode, option] as const;
   });
   modeLabel.append(modeCaption, modeSelect);
-  const modeHelp = document.createElement("p");
-  modeHelp.id = "storage-mode-help";
-  modeHelp.className = "field-help";
-  modeSelect.setAttribute("aria-describedby", modeHelp.id);
-  modeField.append(modeLabel, modeHelp);
+  const modeHelp = createOptionsHelp("options-help-storage-mode", []);
+  modeSelect.setAttribute("aria-describedby", "options-help-storage-mode-text");
+  modeField.append(modeLabel, modeHelp.element);
   section.append(modeField);
 
   const actions = document.createElement("div");
@@ -236,11 +232,9 @@ export const createStorageModePanel = (
   const applyLocale = (): void => {
     const text = copy();
     title.textContent = text.sectionStorage;
-    intro.textContent = text.storageIntro;
-    syncedNote.textContent = text.storageSynced;
-    notSyncedNote.textContent = text.storageNotSynced;
+    guide.setLocale(locale);
     modeCaption.textContent = text.storageMode;
-    modeHelp.textContent = text.storageModeHelp;
+    modeHelp.setText(text.helpButtonLabel(text.storageMode), text.storageIntro);
     apply.textContent = text.storageApply;
     budgetTitle.textContent = text.storageBudgetTitle;
     itemHeading.textContent = text.storageBudgetItem;

@@ -139,9 +139,11 @@ describe("The type reference beside the script editor", () => {
     panel.setLocale("ja");
 
     expect(textOf(sourceOf(panel))).toBe(`${scriptTypesSourceOf("ja")}\n`);
-    const around = panel.element.children
-      .map((child) => child.textContent ?? "")
-      .join(" ");
+    const textsIn = (node: FakeElement): string[] => [
+      node.textContent ?? "",
+      ...node.children.flatMap(textsIn),
+    ];
+    const around = panel.element.children.flatMap(textsIn).join(" ");
     expect(around).toContain(providerCopy("ja").scriptTypesTitle);
     expect(around).toContain(scriptTypesPathOf("ja"));
     expect(around).not.toContain(scriptTypesPathOf("en"));

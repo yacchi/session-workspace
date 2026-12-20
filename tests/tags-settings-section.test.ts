@@ -409,7 +409,6 @@ describe("the tags section's tag colour setting", () => {
     expect(before.checked).toBe(true);
     expect(root.children.map((child) => child.tagName)).toEqual([
       "div",
-      "p",
       "div",
       "div",
       "div",
@@ -418,15 +417,16 @@ describe("the tags section's tag colour setting", () => {
     expect(root.children[0].children.map((child) => child.tagName)).toEqual([
       "h2",
       "span",
+      "a",
     ]);
     expect(
-      walk(root.children[2]).some(
+      walk(root.children[1]).some(
         (node) => node.id === "options-tag-prefer-color",
       ),
     ).toBe(true);
-    expect(root.children[3].children[0].className).toBe("options-help-row");
+    expect(root.children[2].children[0].className).toBe("options-help-row");
     expect(
-      root.children[3].children[0].children.map((child) => child.tagName),
+      root.children[2].children[0].children.map((child) => child.tagName),
     ).toEqual(["h3", "span"]);
     expect(
       walk(root).some(
@@ -437,15 +437,15 @@ describe("the tags section's tag colour setting", () => {
 
   it("shows the caption, help and help text in the new locale", () => {
     const { section, root } = make();
-    const rulesTitle = root.children[3].children[0].children[0];
+    const rulesTitle = root.children[2].children[0].children[0];
     section.setLocale("ja");
     const ja = providerCopy("ja");
 
-    const field = root.children[2];
+    const field = root.children[1];
     expect(
       walk(field).find((node) => node.tagName === "span")?.textContent,
     ).toBe(ja.tagPreferColorLabel);
-    expect(byId(root, "options-tag-prefer-color-help").textContent).toBe(
+    expect(byId(root, "options-help-tag-prefer-color-text").textContent).toBe(
       ja.tagPreferColorHelp,
     );
     expect(byId(root, "options-help-tags").getAttribute("aria-label")).toBe(
@@ -460,7 +460,7 @@ describe("the tags section's tag colour setting", () => {
     expect(byId(root, "options-help-tag-rules-text").textContent).toBe(
       ja.tagsDetail,
     );
-    expect(root.children[3].children[0].children[0]).toBe(rulesTitle);
+    expect(root.children[2].children[0].children[0]).toBe(rulesTitle);
     expect(rulesTitle.textContent).toBe(ja.tagRulesTitle);
     expect(root.children[0].children[0].textContent).toBe(ja.sectionTags);
     expect(walk(root.children[0].children[0])).toHaveLength(1);

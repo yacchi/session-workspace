@@ -11,8 +11,8 @@ import {
 } from "../domain/organization-record";
 import type { OrganizationSettingKey } from "../domain/organization-document";
 import { markAdministered, organizationCopy } from "./organization-copy";
-import { createOptionsDetail } from "./options-detail";
-import { createOptionsHelp } from "./options-help";
+import { createGuideLink } from "./guide-link";
+import { createOptionsHelp, type OptionsHelp } from "./options-help";
 import type { Locale } from "../domain/locale";
 import { providerCopy } from "./provider-ui";
 
@@ -50,12 +50,11 @@ export const createSessionSettingsSection = (options: {
   const sessionOptionsHelp = createOptionsHelp("options-help-session", [
     "sessions-side-by-side",
   ]);
+  const guide = createGuideLink(locale, "settings#same-account");
   const titleRow = document.createElement("div");
   titleRow.className = "options-help-row";
-  titleRow.append(title, sessionOptionsHelp.element);
-  const intro = document.createElement("p");
-  intro.className = "options-intro";
-  section.append(titleRow, intro);
+  titleRow.append(title, sessionOptionsHelp.element, guide.element);
+  section.append(titleRow);
 
   const lifecycleField = document.createElement("div");
   lifecycleField.className = "options-field options-check";
@@ -66,12 +65,16 @@ export const createSessionSettingsSection = (options: {
   lifecycleInput.id = "options-lifecycle-automation";
   lifecycleInput.type = "checkbox";
   lifecycleInput.checked = options.lifecycleAutomationEnabled;
-  const lifecycleHelp = document.createElement("p");
-  lifecycleHelp.id = "options-lifecycle-automation-help";
-  lifecycleHelp.className = "field-help";
-  lifecycleInput.setAttribute("aria-describedby", lifecycleHelp.id);
+  const lifecycleHelp = createOptionsHelp(
+    "options-help-lifecycle-automation",
+    [],
+  );
+  lifecycleInput.setAttribute(
+    "aria-describedby",
+    "options-help-lifecycle-automation-text",
+  );
   lifecycleLabel.append(lifecycleInput, lifecycleCaption);
-  lifecycleField.append(lifecycleLabel, lifecycleHelp);
+  lifecycleField.append(lifecycleLabel, lifecycleHelp.element);
   section.append(lifecycleField);
 
   const marginField = document.createElement("div");
@@ -86,12 +89,13 @@ export const createSessionSettingsSection = (options: {
   marginInput.max = String(MAX_RENEW_BEFORE_MINUTES);
   marginInput.step = "1";
   marginInput.value = String(options.renewBeforeMinutes);
-  const marginHelp = document.createElement("p");
-  marginHelp.id = "options-renew-before-minutes-help";
-  marginHelp.className = "field-help";
-  marginInput.setAttribute("aria-describedby", marginHelp.id);
+  const marginHelp = createOptionsHelp("options-help-renew-before-minutes", []);
+  marginInput.setAttribute(
+    "aria-describedby",
+    "options-help-renew-before-minutes-text",
+  );
   marginLabel.append(marginCaption, marginInput);
-  marginField.append(marginLabel, marginHelp);
+  marginField.append(marginLabel, marginHelp.element);
   section.append(marginField);
   marginInput.addEventListener("change", () => {
     const minutes = Number.parseInt(marginInput.value, 10);
@@ -111,17 +115,16 @@ export const createSessionSettingsSection = (options: {
   sameAccountInput.id = "options-same-account-switching";
   sameAccountInput.type = "checkbox";
   sameAccountInput.checked = options.sameAccountSwitching;
-  const sameAccountHelp = document.createElement("p");
-  sameAccountHelp.id = "options-same-account-switching-help";
-  sameAccountHelp.className = "field-help";
-  sameAccountInput.setAttribute("aria-describedby", sameAccountHelp.id);
-  const sameAccountDetail = createOptionsDetail();
-  sameAccountLabel.append(sameAccountInput, sameAccountCaption);
-  sameAccountField.append(
-    sameAccountLabel,
-    sameAccountHelp,
-    sameAccountDetail.element,
+  const sameAccountHelp = createOptionsHelp(
+    "options-help-same-account-switching",
+    [],
   );
+  sameAccountInput.setAttribute(
+    "aria-describedby",
+    "options-help-same-account-switching-text",
+  );
+  sameAccountLabel.append(sameAccountInput, sameAccountCaption);
+  sameAccountField.append(sameAccountLabel, sameAccountHelp.element);
   section.append(sameAccountField);
 
   const sameAccountEntryField = document.createElement("fieldset");
@@ -137,23 +140,15 @@ export const createSessionSettingsSection = (options: {
     sameAccountEntryCaption,
     sameAccountEntryOptionsHelp.element,
   );
-  const sameAccountEntryHelp = document.createElement("p");
-  sameAccountEntryHelp.id = "options-same-account-entry-help";
-  sameAccountEntryHelp.className = "field-help";
   sameAccountEntryField.setAttribute(
     "aria-labelledby",
     sameAccountEntryCaption.id,
   );
-  sameAccountEntryField.setAttribute(
-    "aria-describedby",
-    sameAccountEntryHelp.id,
-  );
-  sameAccountEntryField.append(sameAccountEntryLegend, sameAccountEntryHelp);
+  sameAccountEntryField.append(sameAccountEntryLegend);
   const sameAccountCaptions = new Map<SameAccountEntry, HTMLElement>();
-  const sameAccountHelps = new Map<SameAccountEntry, HTMLElement>();
-  const sameAccountDetails = new Map<
-    SameAccountEntry,
-    ReturnType<typeof createOptionsDetail>
+  const sameAccountHelps = new Map<
+    Exclude<SameAccountEntry, "ask">,
+    OptionsHelp
   >();
   const sameAccountInputs = new Map<SameAccountEntry, HTMLInputElement>();
   for (const entry of SAME_ACCOUNT_ENTRIES) {
@@ -167,22 +162,27 @@ export const createSessionSettingsSection = (options: {
     input.name = "options-same-account-entry";
     input.value = entry;
     input.checked = options.sameAccountEntry === entry;
-    const optionHelp = document.createElement("p");
-    optionHelp.id = `options-same-account-entry-${entry}-help`;
-    optionHelp.className = "field-help options-option-help";
-    input.setAttribute("aria-describedby", optionHelp.id);
     input.addEventListener("change", () => {
       if (!input.checked) return;
       options.onSameAccountEntryChange(entry);
     });
     const caption = document.createElement("span");
     sameAccountCaptions.set(entry, caption);
-    sameAccountHelps.set(entry, optionHelp);
     sameAccountInputs.set(entry, input);
     label.append(input, caption);
-    const detail = createOptionsDetail();
-    sameAccountDetails.set(entry, detail);
-    row.append(label, optionHelp, detail.element);
+    row.append(label);
+    if (entry !== "ask") {
+      const optionHelp = createOptionsHelp(
+        `options-help-same-account-entry-${entry}`,
+        [],
+      );
+      input.setAttribute(
+        "aria-describedby",
+        `options-help-same-account-entry-${entry}-text`,
+      );
+      sameAccountHelps.set(entry, optionHelp);
+      row.append(optionHelp.element);
+    }
     sameAccountEntryField.append(row);
   }
   section.append(sameAccountEntryField);
@@ -212,14 +212,16 @@ export const createSessionSettingsSection = (options: {
   const applyLocale = (): void => {
     const text = providerCopy(locale);
     title.textContent = text.sectionSession;
-    intro.textContent = text.sessionIntro;
+    guide.setLocale(locale);
     lifecycleCaption.textContent = text.lifecycleAutomationLabel;
-    lifecycleHelp.textContent = text.lifecycleAutomationHelp;
+    lifecycleHelp.setText(
+      text.helpButtonLabel(text.lifecycleAutomationLabel),
+      text.lifecycleAutomationHelp,
+    );
     sameAccountCaption.textContent = text.sameAccountSwitchingLabel;
-    sameAccountHelp.textContent = text.sameAccountSwitchingHelp;
-    sameAccountDetail.setText(
-      text.detailsSummary,
-      text.sameAccountSwitchingDetail,
+    sameAccountHelp.setText(
+      text.helpButtonLabel(text.sameAccountSwitchingLabel),
+      text.sameAccountSwitchingHelp,
     );
     sessionOptionsHelp.setText(
       text.helpButtonLabel(text.sectionSession),
@@ -232,21 +234,20 @@ export const createSessionSettingsSection = (options: {
       text.helpButtonLabel(text.sameAccountEntryLegend),
       text.featureHelp.sameAccountRole,
     );
-    sameAccountEntryHelp.textContent = text.sameAccountEntryHelp;
     for (const entry of SAME_ACCOUNT_ENTRIES) {
       const caption = sameAccountCaptions.get(entry);
-      const help = sameAccountHelps.get(entry);
       if (caption) caption.textContent = text.sameAccountEntryNames[entry];
-      if (help) help.textContent = text.sameAccountEntryHelps[entry];
-      const detail = sameAccountDetails.get(entry);
-      if (detail)
-        detail.setText(
-          text.detailsSummary,
-          text.sameAccountEntryDetail[entry] ?? "",
-        );
     }
+    for (const [entry, help] of sameAccountHelps)
+      help.setText(
+        text.helpButtonLabel(text.sameAccountEntryNames[entry]),
+        text.sameAccountEntryHelps[entry],
+      );
     marginCaption.textContent = text.renewBeforeMinutesLabel;
-    marginHelp.textContent = text.renewBeforeMinutesHelp;
+    marginHelp.setText(
+      text.helpButtonLabel(text.renewBeforeMinutesLabel),
+      text.renewBeforeMinutesHelp,
+    );
     applyMarks();
   };
   applyLocale();

@@ -35,10 +35,8 @@ export const organizationCopyJa: OrganizationCopy = {
   checkedAt: (time: string) => `最終確認: ${time}`,
   refresh: "もう一度確認",
   forget: "使うのをやめる",
-  forgetHelp:
-    "Provider は残ります。適用済みの値は、あなたの設定としてそのまま残ります。",
-  reviewIntro:
-    "適用すると、次の値が設定されます。「固定」の値は適用中は変更できません。「推奨」の値はあとから変更できます。",
+  forgetHelp: "Provider と適用済みの値は残ります。",
+  reviewIntro: "「固定」は適用中は変更できず、「推奨」はあとから変更できます。",
   apply: "適用",
   notConnected:
     "組織の Provider のうち、接続できなかったものがあります。設定の Provider の一覧から接続してください。",
@@ -60,7 +58,7 @@ export const organizationCopyJa: OrganizationCopy = {
   setup: {
     title: "組織のセットアップ",
     intro:
-      "このセットアップコードで IAM Identity Center の Provider を追加し、サインインした後に組織の設定を読み取ります。承認するまで何も変わりません。",
+      "セットアップコードで Provider を追加します。承認するまで何も変わりません。",
     startUrl: "start URL",
     region: "リージョン",
     account: "設定用のアカウント",

@@ -41,9 +41,7 @@ export const createAppearanceSettingsSection = (options: {
 
   const title = document.createElement("h2");
   title.id = "options-appearance-title";
-  const intro = document.createElement("p");
-  intro.className = "options-intro";
-  section.append(title, intro);
+  section.append(title);
 
   const theme = createThemeSelect({
     locale,
@@ -91,7 +89,6 @@ export const createAppearanceSettingsSection = (options: {
   const applyLocale = (): void => {
     const text = providerCopy(locale);
     title.textContent = text.appearanceTitle;
-    intro.textContent = text.appearanceIntro;
     localeCaption.textContent = text.localeLabel;
     for (const [value, item] of localeItems)
       item.textContent =

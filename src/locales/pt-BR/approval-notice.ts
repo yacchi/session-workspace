@@ -10,7 +10,7 @@ export const approvalNoticeCopyPtBR: ApprovalNoticeCopy = {
     "first-sign-in":
       "Este navegador ainda não fez login neste IAM Identity Center.",
     "not-kept":
-      "O login não é salvo no disco. Reiniciar, recarregar ou atualizar o navegador ou a extensão o remove.",
+      "O login não é salvo em disco, então reiniciar ou atualizar o remove.",
     required: "Esta ação precisa de um login na AWS para continuar.",
   },
   approve: "Aprovar na AWS",

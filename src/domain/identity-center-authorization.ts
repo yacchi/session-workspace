@@ -107,10 +107,6 @@ export const identityCenterRegionOf = (
 ): string =>
   given !== "" ? given : (parsePortalStartUrl(startUrl)?.region ?? "");
 
-export const isAwsappsStartUrl = (value: unknown): boolean =>
-  validateIdentityCenterStartUrl(value) &&
-  new URL(value).hostname.endsWith(".awsapps.com");
-
 export const validateIdentityCenterAccountId = (
   value: unknown,
 ): value is string => typeof value === "string" && /^\d{12}$/.test(value);

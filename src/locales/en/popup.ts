@@ -120,7 +120,8 @@ export const popupCopyEn = {
     `Active revision ${revision} · ${mode} mode`,
   noActiveRevision: "No active revision",
   sameAccountDialogTitle: "Another role in this account",
-  sameAccountDialogMessage: `Close this session and open the role in its place? Your open pages move to the new session, and the session count stays the same. "Open alongside" opens it as an extra session.`,
+  sameAccountDialogMessage:
+    "Close this session and open the role in its place?",
   sameAccountDialogRemember: "Remember this choice",
   sameAccountDialogRememberHelp:
     "You can change it later on the settings page.",

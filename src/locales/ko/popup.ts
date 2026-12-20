@@ -118,8 +118,7 @@ export const popupCopyKo: PopupCopy = {
     `활성 리비전 ${revision} · ${mode} 모드`,
   noActiveRevision: "활성 리비전이 없습니다",
   sameAccountDialogTitle: "이 계정의 다른 역할",
-  sameAccountDialogMessage:
-    "이 세션을 닫고 그 자리에 이 역할을 열까요? 열려 있는 페이지는 새 세션으로 옮겨지고 세션 수는 그대로입니다. ‘함께 열기’를 선택하면 별도 세션으로 엽니다.",
+  sameAccountDialogMessage: "이 세션을 닫고 그 자리에서 역할을 열까요?",
   sameAccountDialogRemember: "이 선택 기억하기",
   sameAccountDialogRememberHelp: "나중에 설정 페이지에서 바꿀 수 있습니다.",
   sameAccountDialogAdd: "함께 열기",

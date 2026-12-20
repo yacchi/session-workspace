@@ -3,9 +3,9 @@ import type { ConfigurationCopy } from "../en/configuration";
 export const configurationCopyPtBR: ConfigurationCopy = {
   renewBeforeMinutesLabel: "Minutos antes da expiração para renovar",
   renewBeforeMinutesHelp:
-    "A AWS define quando uma sessão expira. Escolha quantos minutos antes disso ela é renovada.",
+    "Quantos minutos antes da expiração definida pela AWS renovar.",
   effectiveIntro:
-    "Os perfis em uso agora: cada provider ativado e o arquivo de configuração, passados pelo script. Um perfil que não aparece aqui não é usado.",
+    "Os perfis em uso agora; um perfil que não aparece aqui não é usado.",
   effectiveRefresh: "Atualizar",
   effectiveEmpty:
     "Nenhuma configuração está ativa ainda. Busque dados de um provider ou ative o arquivo de configuração.",
@@ -17,8 +17,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     "Não há nenhum perfil para o qual alternar, então esta configuração não permite alternar funções.",
   effectiveFilter: "Filtrar perfis",
   effectiveColumnsSummary: "Colunas exibidas",
-  effectiveFilterHelp:
-    "Filtra por nome do perfil, conta, função, provider e tags. Separe as palavras com espaços para mostrar só os perfis que correspondem a todas elas.",
+  effectiveFilterPlaceholder: "Nome, conta, função, provider, tags",
   effectiveFilterEmpty: "Nenhum perfil corresponde ao filtro.",
   effectiveNoProfiles:
     "O script não retornou nenhum perfil. Verifique o que foi buscado ou como o script filtra os perfis.",
@@ -60,9 +59,9 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "Diagnósticos não ligados a um perfil",
   effectiveFailed: "Não foi possível ler a configuração efetiva.",
   scriptSavedWithProvider:
-    "JavaScript que cria os perfis de alternância de função a partir do que foi buscado e do arquivo de configuração, e define o que o pop-up mostra. É aqui que você altera cores, filtros e nomes de exibição. Um único script é compartilhado por todos os providers. No início, é o script padrão.",
+    "JavaScript que transforma as fontes em perfis e decide o que o pop-up mostra.",
   manualHelp:
-    "Configurações alteradas em relação ao padrão, providers do IAM Identity Center e regras de tags, escritos como INI. Ativá-lo atualiza os outros painéis, e as alterações feitas neles são escritas aqui. Um INI em formato AESR funciona como está. Ele passa pelo script junto com cada provider ativado.",
+    "Escrito em INI (o formato AESR também funciona); ao ativar, os outros painéis ficam em sincronia.",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "Ativar configuração",
@@ -92,18 +91,12 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     ] ?? "diagnóstico",
   sectionStorage: "Sincronização da configuração",
   storageIntro:
-    "Escolha se a configuração fica somente neste navegador ou é sincronizada com seus outros dispositivos pelo Chrome sync. Esta escolha não é sincronizada.",
-  storageSynced:
-    "Sincronizado: o arquivo de configuração e o script. Configurações, regras de tags, providers do IAM Identity Center e o provider de projetos da AWS ficam no arquivo de configuração e chegam aos seus outros dispositivos com ele. Ficam neste dispositivo: providers de serviço local, providers do S3 sem conta e conjunto de permissões para obter o objeto e providers que não puderam ser gravados no arquivo de configuração (por exemplo, porque o nome já está em uso).",
-  storageNotSynced:
-    "Não sincronizado: as credenciais (o token de acesso, o segredo do cliente OIDC, as credenciais temporárias da AWS), os diagnósticos, a lista de sessões, as alternâncias em andamento, o estado da renovação automática, a posição da janela de aprovação, a última seção aberta na página de configurações e a configuração buscada do S3 (ela pode ser buscada de novo a partir da definição do provider).",
+    "Onde a configuração fica guardada; esta escolha não é sincronizada.",
   storageMode: "Local de armazenamento",
   storageModeNames: {
     local: "Somente este navegador",
     sync: "Chrome sync",
   },
-  storageModeHelp:
-    "Com “Chrome sync”, a configuração é sincronizada com seus outros dispositivos conectados ao mesmo perfil do Chrome.",
   storageApply: "Alterar local de armazenamento",
   storageSwitchedToSync:
     "Alterado para o Chrome sync; a configuração atual foi sincronizada.",
@@ -158,17 +151,16 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   scriptIsDefault: "Este ainda é o script padrão.",
   scriptTypesTitle: "Referência de tipos",
   scriptTypesHelp:
-    "Os tipos das fontes que o seu script recebe e dos perfis que ele retorna. Copie este arquivo ao lado do seu script para ter autocompletar no seu editor.",
+    "Os tipos de entrada e saída do script; copie o arquivo para ter autocompletar no seu editor.",
   scriptTypesFile: (path: string) => `Arquivo incluído: ${path}`,
   assistantEntry: "Escrever com IA",
   assistantTarget: (name: string) => `Pedido sobre: ${name}`,
-  aiMessageHelp:
-    "Clique em “Perguntar a um agente de IA” para copiar um pedido e cole-o em um agente de IA; esta página responde ao agente enquanto ele trabalha. O agente lê as configurações atuais e pergunta a você, com exemplos, o que deseja mudar. Responda a ele lá. Ele pode verificar e executar prévias de configurações manuais e scripts, mostrar as propostas dele e buscar os providers de novo. Ele só adota as próprias propostas enquanto “Deixar a IA adotar” estiver ativado; caso contrário, nada é salvo nem ativado até que você adote. “Copiar mensagem” copia uma mensagem com os tipos, o script atual e o formato da sua entrada, para colar em uma IA como o Claude Code ou o claude.ai.",
+  aiMessageHelp: "Copie uma solicitação e cole em um agente de IA.",
   aiMessageIncludeValues: "Incluir os valores reais da entrada",
   aiMessageValuesOff:
-    "A mensagem inclui somente os tipos e as quantidades das fontes, e o formato e as quantidades do arquivo de configuração e da configuração efetiva. Os nomes de chaves entram apenas para chaves conhecidas (as chaves de configuração da AWS e as chaves desta extensão); as demais chaves são apenas contadas. Nomes de perfis, valores, detalhes de falhas de prévia e mensagens de diagnóstico ficam de fora, e o mesmo vale para os resultados das prévias e o contexto que o agente recebe. O script atual entra como foi escrito. A mensagem e o que o agente recebe vão para o serviço externo em que você os colar.",
+    "Os valores reais ficam de fora. A mensagem vai para o serviço em que você colar.",
   aiMessageValuesOn:
-    "Valores reais, como IDs de conta, nomes de função, URLs de início, nomes de perfis e o texto do arquivo de configuração, entram na mensagem e no que o agente recebe. Ambos vão para o serviço externo em que você os colar.",
+    "Valores reais, como IDs de conta e nomes de perfis, também vão para o serviço em que você colar.",
   aiMessageCopy: "Copiar mensagem",
   aiMessageCopied: "Mensagem copiada.",
   aiMessageCopyFailed: "Não foi possível copiar a mensagem.",
@@ -200,7 +192,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
     "Não foi possível copiar o pedido, então nenhum agente está aguardando.",
   aiAgentPendingTitle: "Uma proposta da IA (ainda não adotada)",
   aiAgentPendingNote:
-    "Adotar ativa o arquivo de configuração e salva o script, com as mesmas verificações de quando você os salva. “Adotar tudo” adota primeiro o arquivo de configuração e depois o script.",
+    "Adotar salva, com as mesmas verificações de quando você salva.",
   aiProposalItems: {
     manualIni: "Arquivo de configuração",
     script: "Script",
@@ -233,7 +225,7 @@ export const configurationCopyPtBR: ConfigurationCopy = {
   aiSignInButton: "Fazer login",
   aiDelegateLabel: "Deixar a IA adotar",
   aiDelegateNote:
-    "Enquanto isto estiver ativado, a IA pode adotar as propostas dela sem perguntar a você. Esta opção é desativada quando a conexão termina ou cai, e não é salva.",
+    "Enquanto estiver ligado, a IA adota sem perguntar. Desliga quando a conexão termina e não é salvo.",
   aiAgentActed: (message: string) => `Feito pela IA: ${message}`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `A IA buscou os providers de novo (${succeeded} de ${total} tiveram sucesso).`,

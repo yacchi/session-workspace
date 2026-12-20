@@ -16,11 +16,6 @@ export const providersCopyDe: ProvidersCopy = {
     loopback: "Lokaler Dienst",
     project: "Projektliste",
   },
-  sourceKindHelp: {
-    "identity-center":
-      "Liest die Konten und Rollen, die Ihnen in diesem IAM Identity Center zugewiesen sind. Es gibt dafür keine Einstellungen.",
-    s3: "Liest ein Konfigurationsobjekt aus S3. Geben Sie unten seine S3-URL ein.",
-  },
   authStateNames: {
     connected: "Verbunden",
     unreachable: "AWS nicht erreichbar",
@@ -28,7 +23,7 @@ export const providersCopyDe: ProvidersCopy = {
     "not-connected": "Nicht verbunden",
   },
   providersIntro:
-    "Provider rufen die Konfiguration für das Skript ab. Jeder aktivierte Provider wird dem Skript als Quelle übergeben. Die Konfigurationsdatei ist kein Provider und hat einen eigenen Eintrag im Menü.",
+    "Jeder aktivierte Provider wird dem Skript als Quelle übergeben.",
   providersEmpty: "Noch kein Provider konfiguriert.",
   providersUnreadable:
     "Die Provider-Liste konnte nicht gelesen werden. Es wurde nichts gelöscht.",
@@ -46,8 +41,7 @@ export const providersCopyDe: ProvidersCopy = {
   rowSignIn: "Anmelden",
   listStatusScope: "Provider-Liste:",
   refreshAll: "Alle aktualisieren",
-  refreshAllHelp:
-    "Ruft von jedem aktivierten Provider ab und führt das Skript erneut aus. Jede Zeile zeigt ihr eigenes Ergebnis.",
+  refreshAllHelp: "Ruft alle aktivierten Provider erneut ab.",
   refreshRunning: "Wird aktualisiert…",
   refreshSkipped: "Übersprungen: deaktiviert.",
   refreshNone: "Kein Provider ist aktiviert. Aktivieren Sie zuerst einen.",
@@ -87,7 +81,7 @@ export const providersCopyDe: ProvidersCopy = {
   columnSources: "Datenquellen",
   providerSources: "Datenquellen",
   providerSourcesHelp:
-    "Was über diese Verbindung abgerufen wird. Wählen Sie beides, erhält das Skript von diesem Provider zwei Quellen.",
+    "Wählen Sie, was gelesen wird; jede Auswahl erreicht das Skript als Quelle.",
   providerSourcesRequired:
     "Wählen Sie mindestens eine Datenquelle. Ohne Datenquelle ruft dieser Provider nichts ab.",
   providerSourcesNone: "Keine",
@@ -96,31 +90,27 @@ export const providersCopyDe: ProvidersCopy = {
   detailsTitle: "Provider-Details",
   detailsSettingsTitle: "Einstellungen",
   providerName: "Name",
-  providerNameHelp:
-    "Der Name in der Liste. Beim Umbenennen bleiben die Anmeldung und die abgerufenen Daten erhalten.",
+  providerNameHelp: "Der Name in der Liste.",
   providerNameFromSession:
-    "Der Name der sso-session in der Konfigurationsdatei. Zum Umbenennen bearbeiten Sie die Konfigurationsdatei.",
+    "Der Name der [sso-session]. Ändern Sie ihn in der Konfigurationsdatei.",
   saveAndConnect: "Speichern und verbinden",
   s3ListAfterConnect:
     "Nach dem Verbinden können Sie das Konto und den Berechtigungssatz aus einer Liste auswählen.",
   providerKind: "Typ",
-  providerKindHelp:
-    "S3 meldet sich über IAM Identity Center an. Ein lokaler Dienst ist ein HTTP-Endpunkt auf 127.0.0.1.",
   projectKindHelp:
-    "Liest die AWS-Projekte (Builder ID), bei denen dieser Browser angemeldet ist. Es wird kein Token gespeichert. Ein Browser kann nur einen solchen Provider haben, und er heißt immer „AWS-Projekte“. Beim Speichern wird einmal abgerufen.",
+    "Liest die AWS-Projekte (Builder ID), bei denen dieser Browser angemeldet ist.",
   providerEnabled: "Aktiviert",
   providerEnabledHelp:
-    "Ein deaktivierter Provider behält seine Einstellungen, wird aber nicht abgerufen und nicht an das Skript übergeben.",
+    "Solange dies aus ist, wird nichts abgerufen oder an das Skript übergeben.",
   cancel: "Abbrechen",
   stateDisabled: "Deaktiviert",
   stateSignedOut: "Nicht angemeldet",
   stateNotFetched: "Noch nicht abgerufen",
   uri: "S3-URL (s3://bucket/key)",
   uriHelp:
-    "Das Konfigurationsobjekt, als s3://<bucket>/<key> oder https://<bucket>.s3.<region>.amazonaws.com/<key>. Beim Speichern wird nur Zugriff auf den regionalen Host dieses Buckets angefordert.",
+    "Geben Sie s3://<bucket>/<key> ein (https://<bucket>.s3.<region>.amazonaws.com/<key> geht auch).",
   s3Region: "Bucket-Region",
-  s3RegionHelp:
-    "Die Region, in der der Bucket liegt. Standardmäßig das sso_region der sso-session. Bei einer URL der Form https://<bucket>.s3.<region>.amazonaws.com/<key> wird die Region aus der URL verwendet.",
+  s3RegionHelp: "Die Region des Buckets. Standard ist sso_region.",
   s3RegionDefaultChoice: (region: string) => `Standard (${region})`,
   s3RegionOther: "Region eingeben",
   s3RegionTyped: "Region",
@@ -129,10 +119,7 @@ export const providersCopyDe: ProvidersCopy = {
   bucketRegionUnverified:
     "Die Region des Buckets konnte nicht bestätigt werden. Prüfen Sie Bucket-Namen und Region und speichern Sie erneut.",
   startUrl: "Start-URL von IAM Identity Center",
-  startUrlHelp: "Zum Beispiel https://example.awsapps.com/start",
   oidcRegion: "OIDC-Region",
-  oidcRegionHelp:
-    "Region der IAM-Identity-Center-Instanz, zum Beispiel ap-northeast-1.",
   accountId: "AWS-Konto-ID (12 Ziffern)",
   accountIdHelp: "Das Konto, dem die Rolle gehört, die das Objekt liest.",
   roleName: "Berechtigungssatz",
@@ -151,16 +138,14 @@ export const providersCopyDe: ProvidersCopy = {
   ) =>
     `[sso-session ${sessionName}] in der Konfigurationsdatei. Verbindet mit ${startUrl} (${region}). Ändern Sie sie dort.`,
   identityCenterSessionHelp:
-    "Wählen Sie aus den [sso-session …]-Abschnitten der Konfigurationsdatei. Sitzungen, deren IAM Identity Center bereits hinzugefügt ist, werden nicht aufgeführt.",
+    "Wählen Sie die [sso-session] der Konfigurationsdatei für ein noch nicht hinzugefügtes IAM Identity Center.",
   identityCenterMethod: "Verbindungsmethode",
   identityCenterMethodHelp:
-    "Die Portal-Sitzung nutzt die Anmeldung Ihres Browsers am AWS-Zugriffsportal; die Erweiterung speichert kein Token. OIDC nutzt ebenfalls die Anmeldung Ihres Browsers bei IAM Identity Center und speichert nur die Client-Registrierung und ein einstündiges Zugriffstoken, kein Refresh-Token. Ist das Token abgelaufen, öffnet Ihre nächste Aktion das Genehmigungsfenster erneut; es schließt sich von selbst, solange Sie noch angemeldet sind. Wenn die Portal-API nicht mehr funktioniert, können Sie vorübergehend zu OIDC wechseln.",
+    "Standard ist die Portal-Sitzung; OIDC ist für den Fall, dass die Portal-API nicht funktioniert.",
   identityCenterMethodPortal: "Portal-Sitzung (Standard)",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
-    "Diese Start-URL hat die Form awsapps.com, daher ist nur OIDC verfügbar. Um die Portal-Sitzung zu nutzen, ändern Sie sso_start_url in der Konfigurationsdatei auf die Form app.aws (https://ssoins-….portal.<region>.app.aws). Diese URL finden Sie unter sso_start_url in ~/.aws/config oder in den Einstellungen der IAM-Identity-Center-Console.",
-  identityCenterPortalUnavailable:
-    "Die Portal-Sitzung braucht eine Start-URL der Form app.aws (https://ssoins-….portal.<region>.app.aws).",
+    "Mit dieser Start-URL geht nur OIDC. Für die Portal-Sitzung ändern Sie sso_start_url auf die Form app.aws.",
   portalAwaitingSignIn:
     "Das AWS-Zugriffsportal wurde in einem neuen Fenster geöffnet. Nach der Anmeldung schließt sich das Fenster und der Vorgang wird fortgesetzt.",
   portalSessionRemaining: "Verbleibende Dauer der Portal-Sitzung",
@@ -178,11 +163,11 @@ export const providersCopyDe: ProvidersCopy = {
   portalTabStop: "Nicht mehr anzeigen",
   detectOpenPortalsLabel: "Geöffnete IAM Identity Center-Portale erkennen",
   detectOpenPortalsHelp:
-    "Zeigt ein Tab ein noch nicht eingerichtetes IAM Identity Center-Portal, wird hier, am Symbol in der Symbolleiste und im Pop-up angeboten, es hinzuzufügen.",
+    "Bietet an, ein IAM-Identity-Center-Portal hinzuzufügen, das in einem Tab geöffnet, aber noch nicht eingerichtet ist.",
   providerCacheMaxAgeLabel: "Minuten bis zum erneuten Abruf der Liste",
   providerCacheManual: "Nur manuell",
   providerCacheMaxAgeHelp:
-    "Beim Öffnen des Popups oder der Optionsseite wird ein Provider erneut abgerufen, wenn sein letzter Abruf länger zurückliegt. Direkt nach einer Anmeldung oder Verbindung und beim manuellen Aktualisieren wird immer abgerufen.",
+    "Beim Öffnen des Popups oder dieser Seite wird ein Provider erneut abgerufen, dessen letzter Abruf länger zurückliegt.",
   portalTabDialogTitle: "Portal hinzufügen",
   portalTabDialogMessage: (startUrl: string) =>
     `Fügt der Konfigurationsdatei einen [sso-session …]-Abschnitt mit sso_start_url = ${startUrl} hinzu und fährt dann mit dem Hinzufügen des Providers fort.`,
@@ -196,11 +181,11 @@ export const providersCopyDe: ProvidersCopy = {
   providersUnlinked: (unlinked: string) =>
     `Bei ${unlinked} Providern fehlt die [sso-session] in der Konfigurationsdatei. Die Provider bleiben erhalten; beim Speichern wird sie wieder hinzugefügt.`,
   roleNameHelp:
-    "Name des Berechtigungssatzes in IAM Identity Center, der das Objekt liest. Er kann * enthalten, und mehrere lassen sich durch Kommas trennen. Es gilt das erste Muster, das genau auf einen zugewiesenen Berechtigungssatz passt.",
+    "Der Name des Berechtigungssatzes; * und kommagetrennte Listen sind möglich.",
   signedInAs: "Angemeldet als",
   keyVariables: "Variablen für den S3-Schlüssel",
   keyVariablesHelp:
-    "Verwenden Sie diese im Schlüssel der S3-URL, zum Beispiel users/{sso_user_name}/roles.ini. Bei jedem Abruf werden sie mit den Werten des angemeldeten Benutzers ausgefüllt.",
+    "Verwendbar im S3-Schlüssel, zum Beispiel users/{sso_user_name}/roles.ini.",
   iniS3Problem: (session: string, problem: string) =>
     `[sso-session ${session}]: ${problem} Ihr Provider liest S3 erst, wenn dies behoben ist.`,
   iniS3ProblemNames: {
@@ -259,10 +244,7 @@ export const providersCopyDe: ProvidersCopy = {
   pendingState: "Wartet auf Verbindung",
   pendingFromManual: (session: string) =>
     `Aus [sso-session ${session}] in der Konfigurationsdatei.`,
-  pendingHelp:
-    "„Verbinden“ fragt nach Zugriff auf das IAM Identity Center und den S3-Bucket dieses Providers und meldet Sie dann an. Bis Sie zustimmen, wird nichts gespeichert oder abgerufen.",
-  pendingHelpIdentityCenter:
-    "„Verbinden“ fragt nach Zugriff auf das IAM Identity Center dieses Providers und meldet Sie dann an. Bis Sie zustimmen, wird nichts gespeichert oder abgerufen.",
+  pendingHelp: "„Verbinden“ fragt nach Zugriff und meldet Sie dann an.",
   iniSettingsWriteBackRefused: (section: string) =>
     `Diese Änderung kann nicht in [${section}] in der Konfigurationsdatei geschrieben werden, daher wurde nichts gespeichert.`,
   iniSettingsWriteBackFailed: (section: string) =>
@@ -299,13 +281,9 @@ export const providersCopyDe: ProvidersCopy = {
     UTF8_REJECTED: "der Inhalt ist kein UTF-8-Text",
   },
   lastFetchLastSuccess: (when: string) => `Zuletzt erfolgreich ${when}.`,
-  lastFetchLocal:
-    "Nur in diesem Browser gespeichert. Wird nicht synchronisiert.",
   loopback: "URL des lokalen Dienstes",
   loopbackHelp: "Zum Beispiel http://127.0.0.1:8765/config",
   optionsTitle: "Einstellungen von Session Workspace",
-  optionsIntro:
-    "Hier verwalten Sie die Provider, die Konfigurationsdatei und das Diagnoseprotokoll. Das Popup zeigt nur den Verbindungsstatus und Aktionen.",
   sectionProvider: "Provider",
   sectionIdentityCenter: "IAM Identity Center",
   sectionManual: "Konfigurationsdatei",
@@ -314,24 +292,19 @@ export const providersCopyDe: ProvidersCopy = {
   sectionAssistant: "Mit KI einrichten",
   sectionEffective: "Wirksame Konfiguration",
   sectionTags: "Tags",
-  tagsIntro:
-    "Regeln gelten von oben nach unten. Von den Regeln, die zu den Tags eines Profils passen, legt die oberste dessen Farbe und Sortiergewicht fest. Die eigenen Werte color und sws_priority eines Profils haben Vorrang vor jeder Regel; bei Farben kann die Einstellung unten den Regeln den Vorrang geben.",
   tagPreferColorLabel:
     "Tag-Farben haben Vorrang vor dem Wert color eines Profils",
   tagPreferColorHelp:
-    "Ist dies an, erhält ein Profil, das zu einer Regel mit Farbe passt, die Farbe der Regel, auch wenn es einen eigenen Wert color hat. Verwenden Sie dies, wenn jedes Profil einen Wert color hat, wie bei aus AESR übernommenen Konfigurationen. Sortiergewichte bleiben unverändert.",
+    "Wenn aktiviert, hat die Farbe einer Regel Vorrang vor der eigenen color eines Profils.",
   tagsDetail:
-    "Profile mit einem Tag, das auf „Nur bei Suche auflisten“ steht, erscheinen nicht in der Popup-Liste, bis Sie suchen oder das Tag im Popup auswählen. Farben erscheinen in der Popup-Liste und in der Kopfzeile der AWS Console. Sortiergewichte wirken nur, wenn im Popup die Sortierung „Nach sws_priority“ gewählt ist.",
+    "Die oberste passende Regel bestimmt Farbe und Sortiergewicht eines Profils. Profile mit einem Tag auf „Nur bei Suche auflisten“ erscheinen erst, wenn Sie suchen oder das Tag wählen.",
   tagRulesTitle: "Regeln",
-  tagRulesEmpty:
-    "Noch keine Regeln. Wählen Sie unten ein Tag aus der Liste oder geben Sie einen Tag-Namen ein, um eine Regel hinzuzufügen.",
+  tagRulesEmpty: "Noch keine Regeln.",
   tagRuleListed: "Anzeige in der Liste",
   tagListingNames: {
     always: "Immer auflisten",
     search: "Nur bei Suche auflisten",
   },
-  tagRuleListedSearchHint:
-    "Profile mit diesem Tag erscheinen nicht in der Popup-Liste, bis Sie suchen oder das Tag im Popup auswählen.",
   tagRuleColor: "Farbe",
   tagRuleNoColor: "Keine Farbe",
   tagRuleColorCode: "Farbcode",
@@ -347,8 +320,7 @@ export const providersCopyDe: ProvidersCopy = {
   tagRuleDelete: "Löschen",
   tagRuleDeleteFor: (tag: string) => `Regel ${tag} löschen`,
   tagAddLabel: "Tag-Name",
-  tagAddHelp:
-    "Kleinbuchstaben, Ziffern sowie '.', '_' und '-', bis zu 32 Zeichen. Eine neue Regel beginnt mit „Immer auflisten“.",
+  tagAddHelp: "Kleinbuchstaben, Ziffern, '.', '_' und '-', bis zu 32 Zeichen.",
   tagAddButton: "Regel hinzufügen",
   tagAddInvalid:
     "Ein Tag-Name besteht aus Kleinbuchstaben, Ziffern sowie '.', '_' und '-', bis zu 32 Zeichen.",
@@ -356,7 +328,7 @@ export const providersCopyDe: ProvidersCopy = {
   tagAddFull: (limit: number) => `Es kann höchstens ${limit} Regeln geben.`,
   tagsInConfigTitle: "Tags in der Konfiguration",
   tagsInConfigHelp:
-    "Tags der Profile in der wirksamen Konfiguration, mit der Anzahl der Profile je Tag. Sie können für jedes Tag eine Regel hinzufügen.",
+    "Tags der wirksamen Konfiguration und wie viele Profile sie jeweils haben.",
   tagsInConfigEmpty:
     "Noch keine Tags in der Konfiguration. Schreiben Sie sie in sws_tags eines Profils, dann erscheinen sie hier.",
   tagCount: (count: number) => (count === 1 ? "1 Profil" : `${count} Profile`),
@@ -367,14 +339,11 @@ export const providersCopyDe: ProvidersCopy = {
   optionsProposalMark: "Vorschlag ausstehend",
   sectionAppearance: "Allgemein",
   appearanceTitle: "Anzeige",
-  appearanceIntro: "Wie diese Einstellungsseite und das Popup aussehen.",
   sectionSession: "Sitzungen",
-  sessionIntro:
-    "Wie Sitzungen beim Rollenwechsel erstellt und gehalten werden.",
   sectionConsole: "AWS Console",
   stateReportTitle: "Zustand dieser Erweiterung teilen",
   stateReportIntro:
-    "Fügen Sie dies ein, wenn Sie ein Problem melden. Es enthält Profilnamen, Konto-IDs und Rollennamen unverändert. Anmeldeinformationen und Token sind nicht enthalten.",
+    "Enthält Profilnamen, Konto-IDs und Rollennamen, aber keine Anmeldedaten oder Token.",
   stateReportCopy: "Kopieren",
   stateReportRefresh: "Aktualisieren",
   stateReportSave: "In Datei speichern",
@@ -396,22 +365,16 @@ export const providersCopyDe: ProvidersCopy = {
   localeSystem: "An den Browser anpassen",
   lifecycleAutomationLabel: "Automatische Sitzungsverwaltung",
   lifecycleAutomationHelp:
-    "Setzt die Sitzung einer gewechselten Rolle automatisch fort und erneuert sie, bevor sie abläuft. Ist dies aus, werden Sitzungen nur auf Ihre Anforderung erneuert und fortgesetzt.",
-  detailsSummary: "Details",
+    "Setzt gewechselte Sitzungen automatisch fort und erneuert sie vor Ablauf.",
   helpButtonLabel: (name: string) => `Info zu „${name}“`,
   featureHelp: {
     sameAccountRole:
-      "Wählen Sie im Popup eine andere Rolle im selben Konto, werden Sie gefragt, ob sie neben der aktuellen Sitzung geöffnet werden soll oder ob die aktuelle Sitzung geschlossen und gewechselt werden soll. Wird sie hinzugefügt, bleiben beide Sitzungen nebeneinander geöffnet.",
-    resume:
-      "Läuft eine Sitzung ab, zeigt die Seite eine Schaltfläche zum Fortsetzen der Rolle. Bis Sie sie drücken, geschieht nichts. Beim Drücken wird die Rolle fortgesetzt und dieselbe Seite erneut geöffnet.",
+      "Wählen Sie eine andere Rolle im selben Konto, werden Sie gefragt, ob sie neben der aktuellen Sitzung geöffnet oder diese ersetzt werden soll.",
     sessionsSideBySide: (tabGroupingName: string) =>
-      `Der Wechsel zu einer Rolle in einem anderen Konto öffnet eine neue Sitzung, sodass Produktion und Entwicklung gleichzeitig geöffnet bleiben können. Die Kopfzeile der AWS Console zeigt die Farbe des jeweiligen Profils. Solange „${tabGroupingName}“ eingeschaltet ist, werden die Tabs jedes Kontos gruppiert.`,
+      `Rollen in anderen Konten öffnen sich als eigene Sitzungen, sodass mehrere gleichzeitig offen bleiben können. Solange „${tabGroupingName}“ aktiv ist, erhält jedes Konto eine eigene Tabgruppe.`,
     tagFilter:
-      "Tags mit einer Regel erscheinen unten in der linken Spalte des Popups. Drücken Sie welche, um nur die Profile aufzulisten, die alle gedrückten Tags haben; erneutes Drücken nimmt ein Tag wieder heraus. Die Auswahl bleibt auf diesem Gerät erhalten.",
+      "Drücken Sie Tags unten in der linken Spalte des Popups, um nur Profile aufzulisten, die alle davon haben.",
   },
-  consoleEnhancementsLabel: "Änderungen an der AWS Console",
-  consoleEnhancementsHelp:
-    "Änderungen, die diese Erweiterung an Seiten der AWS Console vornimmt. Sie können jede einzeln ausschalten.",
   consoleEnhancementNames: {
     headerTint: "Kopfzeile in der Farbe des Profils einfärben",
     quietSignOut: "Beim Abmelden im aktuellen Tab bleiben",
@@ -424,50 +387,35 @@ export const providersCopyDe: ProvidersCopy = {
       "Auf abgelaufenen Seiten eine Schaltfläche zum Fortsetzen anzeigen",
   },
   consoleEnhancementHelp: {
-    headerTint:
-      "Hat das Profil eine Farbe, verwendet die Kopfzeile der Console sie.",
+    headerTint: "Färbt den Console-Header in der Farbe des Profils.",
     quietSignOut:
-      "AWS öffnet nach jeder Abmeldung seine Sitzungsauswahl. Ist dies an, geschieht das in einem Hintergrund-Tab, und die aktuelle Seite bleibt geöffnet.",
+      "Öffnet die Sitzungsauswahl von AWS nach dem Abmelden in einem Hintergrund-Tab, sodass Ihre Seite offen bleibt.",
     japaneseMenuFit:
-      "Auf Japanisch ist das Kontomenü von AWS breiter als sein Rahmen, sodass die Schaltflächen am Rand nur durch Scrollen erreichbar sind. Ist dies an, wird das Menü passend verbreitert.",
+      "Verbreitert das Kontomenü von AWS auf Japanisch passend zum Inhalt.",
     tabGrouping:
-      "Fasst Console-Tabs je Konto zusammen, benannt nach aws_account_name oder, falls das fehlt, nach dem AWS-Kontoalias. Konten ohne beides werden nicht gruppiert.",
+      "Gruppiert Console-Tabs nach Konto; selbst angelegte Gruppen bleiben unberührt.",
     sessionChooserNames:
-      "Die Sitzungsauswahl von AWS listet Sitzungen nach Konto-ID und Rolle auf. Dies setzt den Profilnamen oben auf jede Karte und ändert sonst nichts.",
+      "Ergänzt jede Karte in der Sitzungsauswahl von AWS um den Profilnamen.",
     signedOutDialogGuard:
-      "Läuft eine Sitzung ab, zeigt AWS einen Dialog. Ein Klick außerhalb oder Esc schaltet den Tab ohne Nachfrage auf eine andere offene Sitzung um. Ist dies an, bewirken beide nichts. Die Anmelde-Schaltfläche des Dialogs lädt dieselbe Seite neu.",
+      "Ein Klick neben den Dialog zur abgelaufenen Sitzung oder Esc wechselt nicht mehr zu einer anderen Sitzung.",
     resumePrompt:
-      "Zeigt auf einer Seite mit abgelaufener Sitzung die Schaltfläche „Diese Rolle fortsetzen“. Ist dies aus, können Sie die Sitzung weiterhin über das Popup fortsetzen.",
+      "Eine abgelaufene Seite zeigt eine Schaltfläche zum Fortsetzen der Rolle; bis Sie sie drücken, passiert nichts.",
   },
-  consoleEnhancementDetail: {
-    tabGrouping:
-      "Tabs in Gruppen, die Sie selbst angelegt haben, werden nicht verschoben.",
-  } as Record<string, string | undefined>,
   sameAccountSwitchingLabel:
     "Im selben Konto aus einer offenen Sitzung direkt wechseln",
   sameAccountSwitchingHelp:
-    "Ist die Sitzung von source_profile nicht geöffnet, aber genau eine Sitzung im selben Konto, wird der Wechsel von dieser Sitzung aus gemacht.",
-  sameAccountSwitchingDetail:
-    "In ~/.aws/config wird eine role_arn über ihr source_profile erreicht, und standardmäßig wird der Wechsel von dort aus gemacht. Diese Einstellung gewährt keine zusätzlichen Berechtigungen: Die Anfrage ist dieselbe wie die der Rollenwechselseite der Console, und die Vertrauensrichtlinie der Rolle entscheidet weiterhin. Geändert wird nur, welche Ihrer Sitzungen sie sendet.",
+    "Ohne offene source_profile-Sitzung wird von der offenen Sitzung im selben Konto gewechselt.",
   sameAccountEntryLegend: "Wenn Sie eine andere Rolle im selben Konto wählen",
-  sameAccountEntryHelp:
-    "Was geschieht, wenn Sie eine Rolle im selben Konto wie der aktuelle Tab wählen. Eine Rolle in einem anderen Konto fügt wie bisher eine Sitzung hinzu.",
   sameAccountEntryNames: {
     ask: "Jedes Mal fragen",
     add: "Sitzung hinzufügen (wie bisher)",
     replace: "Sitzung ersetzen",
   },
   sameAccountEntryHelps: {
-    ask: "Jedes Mal zwischen Hinzufügen und Ersetzen wählen. Das ist der Standard.",
-    add: "Standardverhalten von AWS. Jede Rolle wird als eigene Sitzung geöffnet, daher haben Sie eine Sitzung mehr.",
+    add: "Öffnet jede Rolle als eigene Sitzung.",
     replace:
-      "Schließt die aktuelle Sitzung, wechselt und öffnet dieselbe Seite in der neuen Sitzung. Die Zahl der Sitzungen bleibt gleich.",
+      "Schließt die aktuelle Sitzung, wechselt und öffnet Ihre Seite erneut.",
   },
-  sameAccountEntryDetail: {
-    ask: "Ersetzen schließt eine Sitzung, daher sollte es nicht ohne Nachfrage geschehen.",
-    replace:
-      "Der Wechsel startet weiterhin von der Quellsitzung, daher müssen Rollen einander nicht vertrauen.",
-  } as Record<string, string | undefined>,
   spanMinutes: (minutes: number) => `${minutes} Min.`,
   spanHoursMinutes: (hours: number, minutes: number) =>
     `${hours} Std. ${minutes} Min.`,

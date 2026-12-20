@@ -106,8 +106,7 @@ export const popupCopyZhCN: PopupCopy = {
     `生效修订版本 ${revision} · ${mode} 模式`,
   noActiveRevision: "没有生效的修订版本",
   sameAccountDialogTitle: "此账号中的另一个角色",
-  sameAccountDialogMessage:
-    "要关闭此会话并在原处打开该角色吗？已打开的页面会移到新会话中，会话数量不变。选择“并排打开”则会另外打开一个会话。",
+  sameAccountDialogMessage: "关闭此会话并在其位置打开该角色吗？",
   sameAccountDialogRemember: "记住此选择",
   sameAccountDialogRememberHelp: "稍后可以在设置页面中更改。",
   sameAccountDialogAdd: "并排打开",

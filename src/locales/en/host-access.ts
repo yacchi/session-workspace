@@ -1,7 +1,7 @@
 export const hostAccessCopyEn = {
   title: "Granted access",
   intro:
-    "The hosts Chrome allows this extension to reach. Hosts granted later show the providers that use them. You can remove a host that no provider uses.",
+    "The hosts Chrome allows this extension to reach; you can remove one that no provider uses.",
   installTime: "Granted at install",
   optional: "Granted later",
   hostHeader: "Host",

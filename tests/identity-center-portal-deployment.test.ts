@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   defaultIdentityCenterMethod,
   identityCenterMethodOf,
-  isAwsappsStartUrl,
   parsePortalStartUrl,
   sameAwsCredentialDeployment,
   validateAwsCredentialDeployment,
@@ -66,26 +65,6 @@ describe("parsePortalStartUrl", () => {
     ["null", null],
   ])("rejects %s", (_label, value) => {
     expect(parsePortalStartUrl(value)).toBeNull();
-  });
-});
-
-describe("isAwsappsStartUrl", () => {
-  it("accepts awsapps.com hosts regardless of host case", () => {
-    expect(isAwsappsStartUrl(A)).toBe(true);
-    expect(isAwsappsStartUrl("https://EXAMPLE.AWSAPPS.COM/start")).toBe(true);
-  });
-
-  it.each([
-    ["bare awsapps.com host", "https://awsapps.com/start"],
-    ["http scheme", "http://example.awsapps.com/start"],
-    [
-      "awsapps.com as a prefix of another domain",
-      "https://example.awsapps.com.evil.example/start",
-    ],
-    ["portal start URL", P],
-    ["undefined", undefined],
-  ])("rejects %s", (_label, value) => {
-    expect(isAwsappsStartUrl(value)).toBe(false);
   });
 });
 

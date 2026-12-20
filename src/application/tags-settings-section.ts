@@ -21,6 +21,7 @@ import {
   markFromOrganization,
   organizationCopy,
 } from "./organization-copy";
+import { createGuideLink } from "./guide-link";
 import { createOptionsHelp } from "./options-help";
 import { providerCopy } from "./provider-ui";
 
@@ -111,13 +112,12 @@ export const createTagsSettingsSection = (options: {
 
   const title = document.createElement("h2");
   title.id = "options-tags-title";
-  const intro = document.createElement("p");
-  intro.className = "options-intro";
   const titleHelp = createOptionsHelp("options-help-tags", ["tag-filter"]);
+  const guide = createGuideLink(locale, "customize#tag-rules");
   const titleRow = document.createElement("div");
   titleRow.className = "options-help-row";
-  titleRow.append(title, titleHelp.element);
-  section.append(titleRow, intro);
+  titleRow.append(title, titleHelp.element, guide.element);
+  section.append(titleRow);
 
   const preferField = document.createElement("div");
   preferField.className = "options-field options-check";
@@ -128,12 +128,13 @@ export const createTagsSettingsSection = (options: {
   preferInput.id = "options-tag-prefer-color";
   preferInput.type = "checkbox";
   preferInput.checked = options.preferTagColor;
-  const preferHelp = document.createElement("p");
-  preferHelp.id = "options-tag-prefer-color-help";
-  preferHelp.className = "field-help";
-  preferInput.setAttribute("aria-describedby", preferHelp.id);
+  const preferHelp = createOptionsHelp("options-help-tag-prefer-color", []);
+  preferInput.setAttribute(
+    "aria-describedby",
+    "options-help-tag-prefer-color-text",
+  );
   preferLabel.append(preferInput, preferCaption);
-  preferField.append(preferLabel, preferHelp);
+  preferField.append(preferLabel, preferHelp.element);
   preferInput.addEventListener("change", () => {
     options.onPreferTagColorChange(preferInput.checked);
   });
@@ -169,39 +170,47 @@ export const createTagsSettingsSection = (options: {
   const addLabel = document.createElement("label");
   addLabel.htmlFor = "options-tag-add";
   const addCaption = document.createElement("span");
+  addCaption.id = "options-tag-add-caption";
   const addInput = document.createElement("input");
   addInput.id = "options-tag-add";
   addInput.type = "text";
   addInput.spellcheck = false;
-  const addHelp = document.createElement("p");
-  addHelp.id = "options-tag-add-help";
-  addHelp.className = "field-help";
+  addInput.setAttribute("aria-labelledby", addCaption.id);
+  const addHelp = createOptionsHelp("options-help-tag-add", []);
+  const addHead = document.createElement("span");
+  addHead.className = "options-label-head";
+  addHead.append(addCaption, addHelp.element);
   const addError = document.createElement("p");
   addError.id = "options-tag-add-error";
   addError.className = "field-error";
   addError.setAttribute("role", "alert");
-  addInput.setAttribute("aria-describedby", `${addHelp.id} ${addError.id}`);
+  addInput.setAttribute(
+    "aria-describedby",
+    `options-help-tag-add-text ${addError.id}`,
+  );
   const addButton = document.createElement("button");
   addButton.id = "options-tag-add-button";
   addButton.type = "button";
   const addActions = document.createElement("div");
   addActions.className = "options-actions";
   addActions.append(addButton);
-  addLabel.append(addCaption, addInput);
-  addField.append(addLabel, addHelp, addError, addActions);
+  addLabel.append(addHead, addInput);
+  addField.append(addLabel, addError, addActions);
 
   rulesBlock.append(rulesTitleRow, rulesList, rulesEmpty, addField);
 
   const configBlock = document.createElement("div");
   const configTitle = document.createElement("h3");
-  const configHelp = document.createElement("p");
-  configHelp.className = "field-help";
+  const configHelp = createOptionsHelp("options-help-tags-in-config", []);
+  const configTitleRow = document.createElement("div");
+  configTitleRow.className = "options-help-row";
+  configTitleRow.append(configTitle, configHelp.element);
   const configList = document.createElement("ul");
   configList.id = "options-tag-configured";
   configList.className = "tag-list";
   const configEmpty = document.createElement("p");
   configEmpty.className = "field-help";
-  configBlock.append(configTitle, configHelp, configList, configEmpty);
+  configBlock.append(configTitleRow, configList, configEmpty);
 
   section.append(rulesBlock, configBlock);
 
@@ -328,22 +337,15 @@ export const createTagsSettingsSection = (options: {
       listedSelect.append(item);
     }
     listedSelect.value = rule.listed;
-    const listedHint = document.createElement("p");
-    listedHint.id = `options-tag-rule-${tag}-listed-hint`;
-    listedHint.className = "field-help";
-    listedHint.textContent = text.tagRuleListedSearchHint;
-    listedHint.hidden = rule.listed !== "search";
-    listedSelect.setAttribute("aria-describedby", listedHint.id);
     listedSelect.addEventListener("change", () => {
       const listing = TAG_LISTINGS.find(
         (value) => value === listedSelect.value,
       );
       if (!listing) return;
-      listedHint.hidden = listing !== "search";
       editRule(tag, { listed: listing });
     });
     listedLabel.append(listedCaption, listedSelect);
-    listedField.append(listedLabel, listedHint);
+    listedField.append(listedLabel);
 
     const colorField = document.createElement("div");
     colorField.className = "options-field";
@@ -526,13 +528,16 @@ export const createTagsSettingsSection = (options: {
   const applyLocale = (): void => {
     const text = copy();
     title.textContent = text.sectionTags;
-    intro.textContent = text.tagsIntro;
+    guide.setLocale(locale);
     titleHelp.setText(
       text.helpButtonLabel(text.sectionTags),
       text.featureHelp.tagFilter,
     );
     preferCaption.textContent = text.tagPreferColorLabel;
-    preferHelp.textContent = text.tagPreferColorHelp;
+    preferHelp.setText(
+      text.helpButtonLabel(text.tagPreferColorLabel),
+      text.tagPreferColorHelp,
+    );
     applyMarks();
     rulesTitle.textContent = text.tagRulesTitle;
     rulesHelp.setText(
@@ -541,10 +546,13 @@ export const createTagsSettingsSection = (options: {
     );
     rulesEmpty.textContent = text.tagRulesEmpty;
     addCaption.textContent = text.tagAddLabel;
-    addHelp.textContent = text.tagAddHelp;
+    addHelp.setText(text.helpButtonLabel(text.tagAddLabel), text.tagAddHelp);
     addButton.textContent = text.tagAddButton;
     configTitle.textContent = text.tagsInConfigTitle;
-    configHelp.textContent = text.tagsInConfigHelp;
+    configHelp.setText(
+      text.helpButtonLabel(text.tagsInConfigTitle),
+      text.tagsInConfigHelp,
+    );
     configEmpty.textContent = text.tagsInConfigEmpty;
     render();
   };

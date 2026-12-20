@@ -101,27 +101,6 @@ const precedes = (
   expect(a, `${first} comes before ${second}`).toBeLessThan(b);
 };
 
-// The <details> that follows a help paragraph, if one is rendered at all.
-const detailOf = (element: FakeElement, helpId: string): FakeElement => {
-  const parent = (function findParent(node: FakeElement): FakeElement | null {
-    for (const child of node.children) {
-      if (child.id === helpId) return node;
-      const hit = findParent(child);
-      if (hit) return hit;
-    }
-    return null;
-  })(element);
-  if (!parent) throw new Error(`missing element #${helpId}`);
-  const detail = parent.children.find((child) => child.tagName === "details");
-  if (!detail) throw new Error(`no <details> beside #${helpId}`);
-  return detail;
-};
-
-const textOf = (element: FakeElement): string => {
-  if (element.textContent) return element.textContent;
-  return element.children.map(textOf).join("");
-};
-
 describe("the preference sections", () => {
   beforeEach(() => {
     installFakeDocument();
@@ -260,14 +239,6 @@ describe("the Appearance section", () => {
       "options-console-headerTint",
     ])
       expect(ids).not.toContain(elsewhere);
-
-    // NO POINTER TO THE CONSOLE SETTINGS. There was one while they were
-    // separate pages; they are now adjacent on this one, so it sent the reader
-    // to something already on their screen and cost the section a line.
-    for (const locale of ["en", "ja"] as const)
-      expect(providerCopy(locale).appearanceIntro).not.toContain(
-        providerCopy(locale).consoleEnhancementsLabel,
-      );
 
     // Relabelled in place, control values untouched.
     section.setLocale("ja");
@@ -459,11 +430,11 @@ describe("the Sessions section", () => {
     const automation = byId(element, "options-lifecycle-automation");
     expect(automation.type).toBe("checkbox");
     expect(automation.getAttribute("aria-describedby")).toBe(
-      "options-lifecycle-automation-help",
+      "options-help-lifecycle-automation-text",
     );
-    expect(byId(element, "options-lifecycle-automation-help").textContent).toBe(
-      providerCopy("en").lifecycleAutomationHelp,
-    );
+    expect(
+      byId(element, "options-help-lifecycle-automation-text").textContent,
+    ).toBe(providerCopy("en").lifecycleAutomationHelp);
 
     automation.checked = false;
     automation.dispatch("change");
@@ -474,80 +445,9 @@ describe("the Sessions section", () => {
     expect(recorded.automation).toEqual([false]);
 
     section.setLocale("ja");
-    expect(byId(element, "options-lifecycle-automation-help").textContent).toBe(
-      providerCopy("ja").lifecycleAutomationHelp,
-    );
-  });
-
-  it("says what an option does, and folds away why it is shaped that way", () => {
-    const { section, element, recorded } = sessionOf();
-
-    // The default is the one that asks, and its always-visible paragraph is
-    // about what happens — not about why we chose it for the reader.
-    const ask = byId(element, "options-same-account-entry-ask");
-    expect(ask.checked).toBe(true);
-    const askHelp = byId(element, "options-same-account-entry-ask-help");
-    expect(askHelp.textContent).toBe(
-      providerCopy("en").sameAccountEntryHelps.ask,
-    );
-
-    const askDetail = detailOf(element, "options-same-account-entry-ask-help");
-    expect(askDetail.hidden).toBe(false);
-    expect(textOf(askDetail)).toContain(providerCopy("en").detailsSummary);
-    expect(textOf(askDetail)).toContain(
-      providerCopy("en").sameAccountEntryDetail.ask,
-    );
-    // Folded, not merely present: the reasoning is behind a control the reader
-    // has to open.
-    expect(askDetail.tagName).toBe("details");
-    expect(askDetail.open).toBeFalsy();
-
-    // "Add" is the plain behaviour and has nothing to justify, so its
-    // disclosure is hidden rather than empty.
     expect(
-      detailOf(element, "options-same-account-entry-add-help").hidden,
-    ).toBe(true);
-
-    const replace = byId(element, "options-same-account-entry-replace");
-    replace.checked = true;
-    replace.dispatch("change");
-    expect(recorded.sameAccount).toEqual(["replace"]);
-
-    // Both halves follow the language.
-    section.setLocale("ja");
-    expect(askHelp.textContent).toBe(
-      providerCopy("ja").sameAccountEntryHelps.ask,
-    );
-    expect(textOf(askDetail)).toContain(
-      providerCopy("ja").sameAccountEntryDetail.ask,
-    );
-  });
-
-  it("keeps the reasoning out of the description a screen reader announces", () => {
-    const { element } = sessionOf();
-
-    // aria-describedby names the short paragraph only. A disclosure the reader
-    // can open is the place for the rest; announcing it before every control
-    // would be reading the design notes aloud.
-    for (const [control, help] of [
-      ["options-same-account-switching", "options-same-account-switching-help"],
-    ] as const) {
-      expect(byId(element, control).getAttribute("aria-describedby")).toBe(
-        help,
-      );
-      expect(textOf(detailOf(element, help))).not.toBe("");
-    }
-
-    // And the short paragraph really is short: it was one seven-line block
-    // that opened by quoting the format of ~/.aws/config.
-    for (const locale of ["en", "ja"] as const) {
-      const text = providerCopy(locale);
-      expect(text.sameAccountSwitchingHelp.length).toBeLessThan(
-        text.sameAccountSwitchingDetail.length,
-      );
-      expect(text.sameAccountSwitchingHelp).not.toContain("~/.aws/config");
-      expect(text.sameAccountSwitchingDetail).toContain("~/.aws/config");
-    }
+      byId(element, "options-help-lifecycle-automation-text").textContent,
+    ).toBe(providerCopy("ja").lifecycleAutomationHelp);
   });
 });
 
@@ -590,7 +490,7 @@ describe("the AWS Console section", () => {
       expect(box.type).toBe("checkbox");
       expect(box.checked).toBe(DEFAULT_CONSOLE_ENHANCEMENTS[name]);
       expect(box.getAttribute("aria-describedby")).toBe(
-        `options-console-${name}-help`,
+        `options-help-console-${name}-text`,
       );
     }
 
@@ -608,22 +508,9 @@ describe("the AWS Console section", () => {
     expect(recorded.enhancements).toHaveLength(1);
 
     section.setLocale("ja");
-    expect(byId(element, "options-console-headerTint-help").textContent).toBe(
-      providerCopy("ja").consoleEnhancementHelp.headerTint,
-    );
-  });
-
-  it("folds the reasoning away from the switch that has a page of it", () => {
-    const { element } = consoleOf();
-
-    for (const name of [
-      "headerTint",
-      "quietSignOut",
-      "japaneseMenuFit",
-    ] as const)
-      expect(detailOf(element, `options-console-${name}-help`).hidden).toBe(
-        true,
-      );
+    expect(
+      byId(element, "options-help-console-headerTint-text").textContent,
+    ).toBe(providerCopy("ja").consoleEnhancementHelp.headerTint);
   });
 });
 
@@ -636,9 +523,7 @@ describe("the top of the options page", () => {
     );
 
     expect(header.length).toBeGreaterThan(0);
-    // The title and the page's own intro; no control, and no explanatory
-    // paragraph belonging to one.
-    expect(header).toContain("header.append(heading, intro)");
+    expect(header).toContain("header.append(heading)");
     expect(header).not.toContain("createThemeSelect");
     expect(header).not.toContain("themeSelect");
     expect(options).not.toContain("createThemeSelect");

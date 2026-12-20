@@ -1,4 +1,5 @@
 import { scriptTypesPathOf, scriptTypesSourceOf } from "../domain/script-types";
+import { createOptionsHelp } from "./options-help";
 import { providerCopy } from "./provider-ui";
 import type { Locale } from "../domain/locale";
 import { paintScript } from "./script-editor-highlight";
@@ -20,8 +21,10 @@ export const createScriptTypesPanel = (options: {
   const title = document.createElement("h3");
   title.id = "options-script-types-title";
   element.setAttribute("aria-labelledby", title.id);
-  const help = document.createElement("p");
-  help.className = "field-help";
+  const help = createOptionsHelp("options-help-script-types", []);
+  const titleRow = document.createElement("div");
+  titleRow.className = "options-help-row";
+  titleRow.append(title, help.element);
   const file = document.createElement("p");
   file.className = "field-help script-types-file";
 
@@ -32,7 +35,7 @@ export const createScriptTypesPanel = (options: {
   source.className = "script-types-source";
   frame.append(source);
 
-  element.append(title, help, file, frame);
+  element.append(titleRow, file, frame);
 
   let heightObserver: ResizeObserver | null = null;
   let syncHeight: () => void = () => undefined;
@@ -61,7 +64,10 @@ export const createScriptTypesPanel = (options: {
   const setLocale = (locale: Locale): void => {
     const text = providerCopy(locale);
     title.textContent = text.scriptTypesTitle;
-    help.textContent = text.scriptTypesHelp;
+    help.setText(
+      text.helpButtonLabel(text.scriptTypesTitle),
+      text.scriptTypesHelp,
+    );
     file.textContent = text.scriptTypesFile(scriptTypesPathOf(locale));
     paintScript(source, scriptTypesSourceOf(locale));
   };

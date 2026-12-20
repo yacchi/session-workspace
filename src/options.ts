@@ -143,6 +143,8 @@ import { createStorageModePanel } from "./application/storage-mode-panel";
 import { readScriptCacheStatus } from "./application/cached-source-script";
 import { ChromeStorageScriptCacheRepository } from "./infrastructure/script-cache-repository";
 import { releaseUrl } from "./application/release-link";
+import { createGuideLink } from "./application/guide-link";
+import { createOptionsHelp } from "./application/options-help";
 import {
   createOptionsSectionShell,
   type OptionsSectionLabels,
@@ -240,9 +242,7 @@ const copy = () => providerCopy(locale);
 const header = document.createElement("header");
 header.className = "options-header";
 const heading = document.createElement("h1");
-const intro = document.createElement("p");
-intro.className = "options-intro";
-header.append(heading, intro);
+header.append(heading);
 root.append(header);
 
 const sectionLabels = (): OptionsSectionLabels => {
@@ -556,12 +556,15 @@ scriptSection.className = "options-section";
 scriptSection.setAttribute("aria-labelledby", "options-script-title");
 const scriptTitle = document.createElement("h2");
 scriptTitle.id = "options-script-title";
-scriptSection.append(scriptTitle);
+const scriptHelp = createOptionsHelp("options-help-script", []);
+const scriptGuide = createGuideLink(locale, "customize#script");
+const scriptTitleRow = document.createElement("div");
+scriptTitleRow.className = "options-help-row";
+scriptTitleRow.append(scriptTitle, scriptHelp.element, scriptGuide.element);
+scriptSection.append(scriptTitleRow);
 const scriptNotice = document.createElement("p");
 scriptNotice.id = "options-script-notice";
 scriptNotice.className = "field-help";
-const scriptNoticeText = document.createElement("span");
-scriptNotice.append(scriptNoticeText);
 scriptSection.append(scriptNotice);
 let lastPreview: {
   attempted: string;
@@ -778,11 +781,11 @@ manual.className = "options-section";
 manual.setAttribute("aria-labelledby", "options-manual-title");
 const manualTitle = document.createElement("h2");
 manualTitle.id = "options-manual-title";
-manual.append(manualTitle);
-const manualHelp = document.createElement("p");
-manualHelp.id = "ini-help";
-manualHelp.className = "field-help";
-manual.append(manualHelp);
+const manualHelp = createOptionsHelp("options-help-manual", []);
+const manualTitleRow = document.createElement("div");
+manualTitleRow.className = "options-help-row";
+manualTitleRow.append(manualTitle, manualHelp.element);
+manual.append(manualTitleRow);
 const manualLabel = document.createElement("label");
 manualLabel.htmlFor = "ini";
 manual.append(manualLabel);
@@ -791,7 +794,10 @@ iniEditor.id = "ini";
 iniEditor.rows = 14;
 iniEditor.className = "options-editor";
 iniEditor.spellcheck = false;
-iniEditor.setAttribute("aria-describedby", "ini-help ini-status");
+iniEditor.setAttribute(
+  "aria-describedby",
+  "options-help-manual-text ini-status",
+);
 manual.append(iniEditor);
 const iniLinks = createIniLinks({
   readIni: () => manualIniStore.read(),
@@ -1506,19 +1512,22 @@ const applyLocale = (): void => {
   document.documentElement.lang = locale;
   document.title = text.optionsTitle;
   heading.textContent = text.optionsTitle;
-  intro.textContent = text.optionsIntro;
   versionLink.textContent = text.optionsVersion(
     chrome.runtime.getManifest().version,
   );
   manualTitle.textContent = text.sectionManual;
   manualLabel.textContent = text.manualFieldLabel;
-  manualHelp.textContent = text.manualHelp;
+  manualHelp.setText(text.helpButtonLabel(text.sectionManual), text.manualHelp);
   iniEditor.placeholder = text.manualPlaceholder;
   iniHighlight.refresh();
   activateConfiguration.textContent = text.manualActivate;
   scriptTitle.textContent = text.sectionScript;
   assistantEntry.textContent = text.assistantEntry;
-  scriptNoticeText.textContent = text.scriptSavedWithProvider;
+  scriptHelp.setText(
+    text.helpButtonLabel(text.sectionScript),
+    text.scriptSavedWithProvider,
+  );
+  scriptGuide.setLocale(locale);
   scriptTypes.setLocale(locale);
   renderScriptSize();
   restoreScriptButton.textContent = text.scriptRestoreDefault;

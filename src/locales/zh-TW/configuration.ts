@@ -2,10 +2,8 @@ import type { ConfigurationCopy } from "../en/configuration";
 
 export const configurationCopyZhTW: ConfigurationCopy = {
   renewBeforeMinutesLabel: "到期前幾分鐘自動續期",
-  renewBeforeMinutesHelp:
-    "工作階段何時到期由 AWS 決定。請選擇要在到期前幾分鐘續期。",
-  effectiveIntro:
-    "目前使用中的設定檔：所有已啟用的 Provider 與組態檔案經指令碼處理後的結果。未列在此處的設定檔不會被使用。",
+  renewBeforeMinutesHelp: "在 AWS 設定的到期時間前多少分鐘續期。",
+  effectiveIntro: "目前使用中的設定檔；未列在此處的設定檔不會被使用。",
   effectiveRefresh: "重新整理",
   effectiveEmpty: "尚未有使用中的設定。請從 Provider 取得，或啟用組態檔案。",
   effectiveRevision: (revision: string) => `設定修訂版本 ${revision}`,
@@ -14,8 +12,7 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   effectiveNotSwitchable: "沒有可切換的設定檔，因此使用此設定無法切換角色。",
   effectiveFilter: "篩選設定檔",
   effectiveColumnsSummary: "顯示的欄位",
-  effectiveFilterHelp:
-    "依設定檔名稱、帳戶、角色、Provider 與標籤篩選。以空格分隔多個詞，只會顯示全部符合的設定檔。",
+  effectiveFilterPlaceholder: "名稱、帳戶、角色、Provider、標籤",
   effectiveFilterEmpty: "沒有符合篩選條件的設定檔。",
   effectiveNoProfiles:
     "指令碼沒有回傳任何設定檔。請檢查取得的內容，或指令碼篩選設定檔的方式。",
@@ -57,9 +54,8 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "未關聯設定檔的診斷",
   effectiveFailed: "無法讀取實際使用的設定。",
   scriptSavedWithProvider:
-    "這段 JavaScript 會根據取得的內容與組態檔案產生切換角色用的設定檔，並決定彈出式視窗顯示的內容。顏色、篩選與顯示名稱在這裡變更。所有 Provider 共用一個指令碼。一開始為預設指令碼。",
-  manualHelp:
-    "以 INI 寫成的設定（與預設不同的項目）、IAM Identity Center 的 Provider 與標籤規則。啟用後會反映到其他欄位，在其他欄位所做的變更會寫入此處。AESR 格式的 INI 可以直接使用。它會與所有已啟用的 Provider 一起經過指令碼處理。",
+    "將資料來源轉換為設定檔並決定彈出式視窗顯示內容的 JavaScript。",
+  manualHelp: "以 INI 撰寫（也支援 AESR 格式）；啟用後會與其他面板相互同步。",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "啟用設定",
@@ -86,19 +82,12 @@ export const configurationCopyZhTW: ConfigurationCopy = {
       severity.toLowerCase()
     ] ?? "診斷",
   sectionStorage: "設定同步",
-  storageIntro:
-    "選擇將設定僅保留在此瀏覽器，或使用 Chrome 同步將其同步到您的其他裝置。此選擇本身不會同步。",
-  storageSynced:
-    "會同步的項目：組態檔案與指令碼。設定、標籤規則、IAM Identity Center Provider 與 AWS 專案 Provider 寫在組態檔案中，隨組態檔案同步到其他裝置。僅保留在此裝置上：本機服務 Provider、未設定用於擷取的帳戶和許可集的 S3 Provider，以及無法寫入組態檔案的 Provider（例如名稱已被使用）。",
-  storageNotSynced:
-    "不會同步的項目：憑證（存取權杖、OIDC 用戶端密碼、AWS 暫時憑證）、診斷、工作階段清單、進行中的切換、自動續期狀態、核准視窗的位置、設定頁面上次開啟的區段，以及從 S3 取得的設定（可依 Provider 定義重新取得）。",
+  storageIntro: "設定的保存位置；此選擇本身不會同步。",
   storageMode: "儲存位置",
   storageModeNames: {
     local: "僅限此瀏覽器",
     sync: "Chrome 同步",
   },
-  storageModeHelp:
-    "選擇「Chrome 同步」時，設定會同步到登入同一個 Chrome 設定檔的其他裝置。",
   storageApply: "變更儲存位置",
   storageSwitchedToSync: "已切換為 Chrome 同步，並已同步目前的設定。",
   storageSwitchedToLocal:
@@ -148,17 +137,14 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   scriptIsDefault: "目前仍是預設指令碼。",
   scriptTypesTitle: "型別參考",
   scriptTypesHelp:
-    "指令碼接收的資料來源與回傳的設定檔的型別。將此檔案複製到指令碼旁邊，編輯器就能提供自動完成。",
+    "指令碼的輸入與輸出型別；複製此檔案即可在編輯器中取得自動完成。",
   scriptTypesFile: (path: string) => `隨附的檔案：${path}`,
   assistantEntry: "使用 AI 撰寫",
   assistantTarget: (name: string) => `請求對象：${name}`,
-  aiMessageHelp:
-    "點選「請 AI 代理程式協助」會複製一則請求，請將它貼到 AI 代理程式中；代理程式工作期間，由此頁面回應它。代理程式會讀取目前的設定，並舉例詢問您想變更什麼，請在代理程式那裡回答。它可以檢查並預覽組態檔案與指令碼、向您顯示提議，並重新取得 Provider。只有在「讓 AI 也能採用」開啟時，它才會自行採用提議；否則在您採用之前，不會儲存或啟用任何內容。「複製訊息」會複製一則附有型別、目前指令碼與輸入結構的訊息，可貼到 Claude Code 或 claude.ai 等 AI 中。",
+  aiMessageHelp: "複製請求並貼到 AI 代理程式中。",
   aiMessageIncludeValues: "包含實際的輸入值",
-  aiMessageValuesOff:
-    "訊息只包含資料來源的種類與數量，以及組態檔案與實際使用的設定的結構與數量。鍵名只包含常見的鍵（AWS 設定鍵與此擴充功能的鍵），其他鍵只計算數量。設定檔名稱、值、預覽失敗的詳細資料與診斷訊息都不會包含；代理程式收到的預覽結果與內容也是如此。目前的指令碼會照原樣包含。訊息與代理程式收到的內容，會傳送到您貼上的外部服務。",
-  aiMessageValuesOn:
-    "帳戶 ID、角色名稱、起始 URL、設定檔名稱等實際值，以及組態檔案的內容，會包含在訊息與代理程式收到的內容中。兩者都會傳送到您貼上的外部服務。",
+  aiMessageValuesOff: "不包含實際的值。訊息會傳到您貼上的外部服務。",
+  aiMessageValuesOn: "帳戶 ID、設定檔名稱等實際的值也會傳到您貼上的服務。",
   aiMessageCopy: "複製訊息",
   aiMessageCopied: "已複製訊息。",
   aiMessageCopyFailed: "無法複製訊息。",
@@ -188,8 +174,7 @@ export const configurationCopyZhTW: ConfigurationCopy = {
     "此連接埠上的程式拒絕了此頁面，或不是此請求對應的程式。它可能是先前請求留下的程式，也可能是其他程式。請將新的請求交給代理程式，或確認代理程式使用的是最新的請求。",
   aiAgentCopyFailed: "無法複製請求，因此沒有代理程式在等候。",
   aiAgentPendingTitle: "AI 的提議（尚未採用）",
-  aiAgentPendingNote:
-    "採用時會啟用組態檔案並儲存指令碼，檢查方式與您自行儲存時相同。「全部採用」會先採用組態檔案，再採用指令碼。",
+  aiAgentPendingNote: "採用即儲存，檢查與您自己儲存時相同。",
   aiProposalItems: {
     manualIni: "組態檔案",
     script: "指令碼",
@@ -220,7 +205,7 @@ export const configurationCopyZhTW: ConfigurationCopy = {
   aiSignInButton: "登入",
   aiDelegateLabel: "讓 AI 也能採用",
   aiDelegateNote:
-    "開啟期間，AI 可以不經詢問就採用自己的提議。連線結束或中斷時會自動關閉，且不會儲存。",
+    "開啟期間，AI 無需確認即可採用。連線結束時會關閉，且不會儲存。",
   aiAgentActed: (message: string) => `AI 已執行：${message}`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `AI 已重新取得 Provider（${total} 個中有 ${succeeded} 個成功）。`,

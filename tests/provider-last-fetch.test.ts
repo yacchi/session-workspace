@@ -694,7 +694,7 @@ describe("the last fetch is rendered per provider", () => {
     );
   });
 
-  it("says the last-fetch record stays in this browser, and offers no interval", () => {
+  it("offers no refresh interval", () => {
     const list = createProviderListSection({
       locale: "en",
       onSave: async () => null,
@@ -710,9 +710,6 @@ describe("the last fetch is rendered per provider", () => {
     };
 
     expect(findById(element, "options-auto-refresh")).toBeNull();
-    expect(
-      findById(element, "provider-refresh-all-help")?.textContent,
-    ).toContain(providerCopy("en").lastFetchLocal);
   });
 
   it("describes a never-fetched provider without inventing a time", () => {

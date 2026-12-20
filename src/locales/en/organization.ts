@@ -35,9 +35,9 @@ export const organizationCopyEn = {
   checkedAt: (time: string) => `Last checked ${time}`,
   refresh: "Check again",
   forget: "Stop using",
-  forgetHelp: "The provider stays. Values already applied stay as your own.",
+  forgetHelp: "The provider and the values already applied stay.",
   reviewIntro:
-    'Applying sets the values below. You cannot change "Fixed" values while they are applied. You can change "Recommended" values later.',
+    'You cannot change "Fixed" values while they are applied; you can change "Recommended" ones later.',
   apply: "Apply",
   notConnected:
     "Some providers from your organization are not connected. Connect them from the provider list in the settings.",
@@ -59,7 +59,7 @@ export const organizationCopyEn = {
   setup: {
     title: "Set up your organization",
     intro:
-      "This setup code adds an IAM Identity Center provider and, after you sign in, reads your organization's settings. Nothing changes until you approve.",
+      "This setup code adds a provider. Nothing changes until you approve.",
     startUrl: "Start URL",
     region: "Region",
     account: "Settings account",

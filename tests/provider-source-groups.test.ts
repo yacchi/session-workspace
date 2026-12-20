@@ -136,23 +136,16 @@ describe("a data source is one unit: its switch, its words and its own settings"
     removeFakeDocument();
   });
 
-  it("gives every source a group carrying its own toggle and explanation", () => {
+  it("gives every source a group carrying its own toggle", () => {
     const ui = surface();
-    const text = providerCopy("en");
 
-    for (const [group, toggle, kind] of [
-      [ui.identityCenterGroup, ui.identityCenterToggle, "identity-center"],
-      [ui.s3Group, ui.s3Toggle, "s3"],
+    for (const [group, toggle] of [
+      [ui.identityCenterGroup, ui.identityCenterToggle],
+      [ui.s3Group, ui.s3Toggle],
     ] as const) {
       expect(group).not.toBeNull();
       expect(contains(group, toggle)).toBe(true);
       expect(toggle.type).toBe("checkbox");
-      // The words beside the box, and the sentence below it saying what the
-      // source reads: both belong to this group and to nothing else.
-      const help = findById(group, `${toggle.id}-help`) as FakeElement;
-      expect(help.textContent).toBe(text.sourceKindHelp[kind]);
-      expect(toggle.getAttribute("aria-describedby")).toBe(help.id);
-      expect(help.textContent).not.toBe("");
     }
 
     // Both groups live in the one fieldset that asks the question.
@@ -192,8 +185,8 @@ describe("a data source is one unit: its switch, its words and its own settings"
       ),
     ).toBe(false);
     // The Identity Center source has no settings of its own, so its group is
-    // the switch and the sentence and nothing more.
-    expect(ui.identityCenterGroup.children).toHaveLength(2);
+    // the switch and nothing more.
+    expect(ui.identityCenterGroup.children).toHaveLength(1);
   });
 
   it("makes the S3 address inert while its source is off, and live when it is on", () => {

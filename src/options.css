@@ -66,9 +66,6 @@ h1 {
   padding: 0;
   font-weight: 650;
 }
-.field-help.options-option-help {
-  margin: 4px 0 0 24px;
-}
 .options-detail {
   margin: 4px 0 0;
   font-size: 0.9em;
@@ -77,12 +74,6 @@ h1 {
 .options-detail > summary {
   width: fit-content;
   cursor: pointer;
-}
-.options-option-help + .options-detail {
-  margin-left: 24px;
-}
-.options-detail > p {
-  margin: 4px 0 0;
 }
 .options-help {
   display: inline-flex;
@@ -159,6 +150,19 @@ h1 {
 .options-help-row > .options-help {
   margin-inline-start: 0;
 }
+.options-label-head {
+  display: inline-flex;
+  align-items: center;
+}
+.guide-link {
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.options-help-row > .guide-link,
+.provider-details-header > .guide-link {
+  margin-inline-start: auto;
+}
 .options-field
   > label:where(
     :has(> select, > input:not([type="checkbox"], [type="radio"]), > div)
@@ -199,8 +203,6 @@ h1 {
 .options-inline-row > .options-check > label {
   margin: 0;
 }
-.options-check > .field-help,
-.options-check > .field-help + .options-detail,
 .assistant-values + .field-help {
   margin-left: 24px;
 }
@@ -341,12 +343,6 @@ h3 {
   max-width: 50em;
   text-wrap: pretty;
 }
-.options-header .options-intro {
-  max-width: none;
-}
-.options-section > h2 + .field-help {
-  margin-bottom: 12px;
-}
 .options-version {
   color: var(--arw-text-muted);
   font-size: 12px;
@@ -453,7 +449,7 @@ select[aria-invalid="true"] {
   min-width: 0;
   margin: 0;
 }
-.script-types > h3 {
+.script-types > .options-help-row {
   margin: 0 0 4px;
 }
 .script-types > .field-help {
@@ -857,7 +853,6 @@ select[aria-invalid="true"] {
 .provider-source-group-on {
   border-color: var(--arw-border-strong);
 }
-.provider-source-help,
 .provider-source-settings {
   margin-left: 24px;
 }
@@ -939,7 +934,6 @@ select[aria-invalid="true"] {
   background: none;
   border: 0;
   padding: 0;
-  margin-left: 0.5em;
   color: var(--arw-accent);
   font: inherit;
   cursor: pointer;
@@ -1323,8 +1317,10 @@ select[aria-invalid="true"] {
   padding: 8px 12px;
   background: var(--arw-accent-soft);
 }
-.assistant-pending > h3 {
+.assistant-pending > .options-help-row {
   margin: 0;
+}
+.assistant-pending > .options-help-row > h3 {
   font-size: 14px;
 }
 .assistant-pending-item {

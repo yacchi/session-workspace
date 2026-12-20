@@ -17,6 +17,9 @@ import type {
 } from "../shared/organization-messages";
 import type { OrganizationCopy } from "../locales/en/organization";
 import { organizationCopy } from "./organization-copy";
+import { createGuideLink } from "./guide-link";
+import { createOptionsHelp } from "./options-help";
+import { providerCopy } from "./provider-ui";
 import {
   createOrganizationReviewView,
   type OrganizationReviewView,
@@ -95,6 +98,10 @@ export const createOrganizationSettingsSection = (options: {
   const title = element("h2", "organization-title");
   const titleText = element("span", "organization-title-text");
   title.append(titleText);
+  const guide = createGuideLink(locale, "admin#member-view");
+  const titleRow = element("div");
+  titleRow.className = "options-help-row";
+  titleRow.append(title, guide.element);
   const intro = element("p");
   intro.className = "options-intro";
   const offers = element("div", "organization-offers");
@@ -107,7 +114,8 @@ export const createOrganizationSettingsSection = (options: {
   const skipped = element("p", "organization-skipped");
   const refresh = button("organization-refresh");
   const forget = button("organization-forget");
-  const forgetHelp = element("p", "organization-forget-help");
+  const forgetHelp = createOptionsHelp("organization-forget-help", []);
+  forget.setAttribute("aria-describedby", "organization-forget-help-text");
   const apply = button("organization-apply");
   const openScript = button("organization-open-script");
   const connectNote = element("p", "organization-not-connected");
@@ -120,7 +128,7 @@ export const createOrganizationSettingsSection = (options: {
     skipped,
     refresh,
     forget,
-    forgetHelp,
+    forgetHelp.element,
     review.element,
     apply,
     openScript,
@@ -128,7 +136,7 @@ export const createOrganizationSettingsSection = (options: {
     error,
   );
 
-  section.append(title, intro, offers, details);
+  section.append(titleRow, intro, offers, details);
 
   const setText = (node: HTMLElement, text: string | null): void => {
     node.hidden = text === null;
@@ -248,7 +256,11 @@ export const createOrganizationSettingsSection = (options: {
     refresh.textContent = copy.refresh;
     forget.hidden = !setupOnly || held;
     forget.textContent = copy.forget;
-    setText(forgetHelp, setupOnly && !held ? copy.forgetHelp : null);
+    forgetHelp.element.hidden = forget.hidden;
+    forgetHelp.setText(
+      providerCopy(locale).helpButtonLabel(copy.forget),
+      copy.forgetHelp,
+    );
 
     const doc = record.document;
     const awaiting =
@@ -294,6 +306,7 @@ export const createOrganizationSettingsSection = (options: {
   const render = (): void => {
     const copy = organizationCopy(locale);
     titleText.textContent = copy.title;
+    guide.setLocale(locale);
     intro.textContent = copy.intro;
     error.hidden = !failed;
     error.textContent = failed ? copy.status.unreadable : "";

@@ -128,7 +128,7 @@ export const popupCopyDe: PopupCopy = {
   noActiveRevision: "Keine aktive Revision",
   sameAccountDialogTitle: "Eine andere Rolle in diesem Konto",
   sameAccountDialogMessage:
-    "Diese Sitzung schließen und die Rolle an ihrer Stelle öffnen? Ihre offenen Seiten wechseln in die neue Sitzung, und die Anzahl der Sitzungen bleibt gleich. „Zusätzlich öffnen“ öffnet sie als weitere Sitzung.",
+    "Diese Sitzung schließen und die Rolle an ihrer Stelle öffnen?",
   sameAccountDialogRemember: "Diese Auswahl merken",
   sameAccountDialogRememberHelp:
     "Sie können sie später auf der Einstellungsseite ändern.",

@@ -34,9 +34,9 @@ export const organizationCopyKo: OrganizationCopy = {
   checkedAt: (time: string) => `마지막 확인 ${time}`,
   refresh: "다시 확인",
   forget: "사용 중지",
-  forgetHelp: "Provider는 유지됩니다. 이미 적용된 값은 내 설정으로 남습니다.",
+  forgetHelp: "Provider와 이미 적용된 값은 남습니다.",
   reviewIntro:
-    "적용하면 아래 값이 설정됩니다. 적용되어 있는 동안 ‘고정’ 값은 변경할 수 없습니다. ‘권장’ 값은 나중에 변경할 수 있습니다.",
+    "'고정' 값은 적용 중에 바꿀 수 없고, '권장' 값은 나중에 바꿀 수 있습니다.",
   apply: "적용",
   notConnected:
     "조직의 Provider 중 연결되지 않은 것이 있습니다. 설정의 Provider 목록에서 연결하세요.",
@@ -58,7 +58,7 @@ export const organizationCopyKo: OrganizationCopy = {
   setup: {
     title: "조직 설정하기",
     intro:
-      "이 설정 코드는 IAM Identity Center Provider를 추가하고, 로그인 후 조직의 설정을 읽습니다. 승인하기 전까지는 아무것도 바뀌지 않습니다.",
+      "이 설정 코드로 Provider를 추가합니다. 승인하기 전에는 아무것도 바뀌지 않습니다.",
     startUrl: "시작 URL",
     region: "리전",
     account: "설정 계정",

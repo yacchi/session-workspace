@@ -8,8 +8,7 @@ export const approvalNoticeCopyZhCN: ApprovalNoticeCopy = {
   account: "账号",
   reasons: {
     "first-sign-in": "此浏览器尚未登录此 IAM Identity Center。",
-    "not-kept":
-      "登录状态不会保存到磁盘。重启、重新加载或更新浏览器或扩展程序会清除它。",
+    "not-kept": "登录不会保存到磁盘，因此重启或更新后会消失。",
     required: "此操作需要在 AWS 上登录才能继续。",
   },
   approve: "在 AWS 上批准",

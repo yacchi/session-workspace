@@ -31,9 +31,8 @@ export const organizationCopyZhCN: OrganizationCopy = {
   checkedAt: (time: string) => `上次检查 ${time}`,
   refresh: "再次检查",
   forget: "停止使用",
-  forgetHelp: "Provider 保留。已应用的值保留为您自己的设置。",
-  reviewIntro:
-    "应用后将设置以下值。“固定”的值在应用期间无法更改。“推荐”的值可以稍后更改。",
+  forgetHelp: "Provider 和已应用的值会保留。",
+  reviewIntro: "“固定”的值在应用期间无法更改；“推荐”的值之后可以更改。",
   apply: "应用",
   notConnected: "组织的部分 Provider 未连接。请在设置的 Provider 列表中连接。",
   fixed: "固定",
@@ -51,8 +50,7 @@ export const organizationCopyZhCN: OrganizationCopy = {
   popupReview: "组织设置正在等待您审核",
   setup: {
     title: "设置您的组织",
-    intro:
-      "此设置代码会添加一个 IAM Identity Center Provider，并在您登录后读取组织的设置。在您批准之前不会更改任何内容。",
+    intro: "此设置代码会添加一个 Provider。在您批准之前，不会有任何更改。",
     startUrl: "start URL",
     region: "区域",
     account: "设置账户",

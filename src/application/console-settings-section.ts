@@ -9,28 +9,19 @@ import {
 } from "../domain/organization-record";
 import type { Locale } from "../domain/locale";
 import { markAdministered, organizationCopy } from "./organization-copy";
-import { createOptionsDetail } from "./options-detail";
+import { createGuideLink } from "./guide-link";
 import {
   createOptionsHelp,
   type HelpAnimation,
   type OptionsHelp,
 } from "./options-help";
-import { providerCopy, type ProviderCopy } from "./provider-ui";
+import { providerCopy } from "./provider-ui";
 
-const ENHANCEMENT_HELP: Partial<
-  Record<
-    ConsoleEnhancement,
-    { animation: HelpAnimation; body: (text: ProviderCopy) => string }
-  >
+const ENHANCEMENT_ANIMATIONS: Partial<
+  Record<ConsoleEnhancement, HelpAnimation>
 > = {
-  tabGrouping: {
-    animation: "tab-grouping",
-    body: (text) => text.consoleEnhancementDetail.tabGrouping ?? "",
-  },
-  resumePrompt: {
-    animation: "resume",
-    body: (text) => text.featureHelp.resume,
-  },
+  tabGrouping: "tab-grouping",
+  resumePrompt: "resume",
 };
 
 export interface ConsoleSettingsSection {
@@ -56,18 +47,15 @@ export const createConsoleSettingsSection = (options: {
 
   const title = document.createElement("h2");
   title.id = "options-console-title";
-  const intro = document.createElement("p");
-  intro.className = "options-intro";
-  section.append(title, intro);
+  const guide = createGuideLink(locale, "settings#console");
+  const titleRow = document.createElement("div");
+  titleRow.className = "options-help-row";
+  titleRow.append(title, guide.element);
+  section.append(titleRow);
 
   const boxes = new Map<ConsoleEnhancement, HTMLInputElement>();
   const captions = new Map<ConsoleEnhancement, HTMLSpanElement>();
-  const helps = new Map<ConsoleEnhancement, HTMLElement>();
   const labels = new Map<ConsoleEnhancement, HTMLLabelElement>();
-  const details = new Map<
-    ConsoleEnhancement,
-    ReturnType<typeof createOptionsDetail>
-  >();
   const optionsHelps = new Map<ConsoleEnhancement, OptionsHelp>();
   for (const name of CONSOLE_ENHANCEMENTS) {
     const field = document.createElement("div");
@@ -79,10 +67,8 @@ export const createConsoleSettingsSection = (options: {
     box.type = "checkbox";
     box.checked = enhancements[name];
     const caption = document.createElement("span");
-    const help = document.createElement("p");
-    help.id = `${label.htmlFor}-help`;
-    help.className = "field-help";
-    box.setAttribute("aria-describedby", help.id);
+    const helpId = `options-help-console-${name}`;
+    box.setAttribute("aria-describedby", `${helpId}-text`);
     box.addEventListener("change", () => {
       enhancements = { ...enhancements, [name]: box.checked };
       options.onConsoleEnhancementsChange(enhancements);
@@ -90,44 +76,29 @@ export const createConsoleSettingsSection = (options: {
     boxes.set(name, box);
     labels.set(name, label);
     captions.set(name, caption);
-    helps.set(name, help);
     label.append(box, caption);
-    const entry = ENHANCEMENT_HELP[name];
-    if (entry) {
-      const optionsHelp = createOptionsHelp(`options-help-console-${name}`, [
-        entry.animation,
-      ]);
-      optionsHelps.set(name, optionsHelp);
-      field.append(label, optionsHelp.element, help);
-    } else {
-      const detail = createOptionsDetail();
-      details.set(name, detail);
-      field.append(label, help, detail.element);
-    }
+    const animation = ENHANCEMENT_ANIMATIONS[name];
+    const optionsHelp = createOptionsHelp(
+      helpId,
+      animation === undefined ? [] : [animation],
+    );
+    optionsHelps.set(name, optionsHelp);
+    field.append(label, optionsHelp.element);
     section.append(field);
   }
 
   const applyLocale = (): void => {
     const text = providerCopy(locale);
     title.textContent = text.sectionConsole;
-    intro.textContent = text.consoleEnhancementsHelp;
+    guide.setLocale(locale);
     for (const name of CONSOLE_ENHANCEMENTS) {
       const caption = captions.get(name);
       if (caption) caption.textContent = text.consoleEnhancementNames[name];
-      const help = helps.get(name);
-      if (help) help.textContent = text.consoleEnhancementHelp[name];
-      const detail = details.get(name);
-      if (detail)
-        detail.setText(
-          text.detailsSummary,
-          text.consoleEnhancementDetail[name] ?? "",
-        );
-      const optionsHelp = optionsHelps.get(name);
-      const entry = ENHANCEMENT_HELP[name];
-      if (optionsHelp && entry)
-        optionsHelp.setText(
+      optionsHelps
+        .get(name)
+        ?.setText(
           text.helpButtonLabel(text.consoleEnhancementNames[name]),
-          entry.body(text),
+          text.consoleEnhancementHelp[name],
         );
     }
   };

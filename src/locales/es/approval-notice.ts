@@ -10,7 +10,7 @@ export const approvalNoticeCopyEs: ApprovalNoticeCopy = {
     "first-sign-in":
       "Este navegador aún no ha iniciado sesión en este IAM Identity Center.",
     "not-kept":
-      "El inicio de sesión no se guarda en el disco. Reiniciar, recargar o actualizar el navegador o la extensión lo elimina.",
+      "El inicio de sesión no se guarda en el disco, así que un reinicio o una actualización lo borra.",
     required: "Esta acción necesita un inicio de sesión en AWS para continuar.",
   },
   approve: "Aprobar en AWS",

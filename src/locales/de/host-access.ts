@@ -3,7 +3,7 @@ import type { HostAccessCopy } from "../en/host-access";
 export const hostAccessCopyDe: HostAccessCopy = {
   title: "Gewährter Zugriff",
   intro:
-    "Die Hosts, die Chrome dieser Erweiterung erlaubt. Bei später gewährten Hosts stehen die Provider, die sie nutzen. Einen Host, den kein Provider nutzt, können Sie entfernen.",
+    "Die Hosts, die Chrome dieser Erweiterung erlaubt; einen Host, den kein Provider nutzt, können Sie entfernen.",
   installTime: "Bei der Installation gewährt",
   optional: "Später gewährt",
   hostHeader: "Host",

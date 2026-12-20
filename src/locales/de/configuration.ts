@@ -3,9 +3,9 @@ import type { ConfigurationCopy } from "../en/configuration";
 export const configurationCopyDe: ConfigurationCopy = {
   renewBeforeMinutesLabel: "Minuten vor Ablauf für die Erneuerung",
   renewBeforeMinutesHelp:
-    "AWS legt fest, wann eine Sitzung abläuft. Wählen Sie, wie viele Minuten vorher sie erneuert wird.",
+    "Wie viele Minuten vor dem Ablauf durch AWS erneuert wird.",
   effectiveIntro:
-    "Die Profile, die jetzt verwendet werden: jeder aktivierte Provider und die Konfigurationsdatei, durch das Skript verarbeitet. Ein Profil, das hier nicht aufgeführt ist, wird nicht verwendet.",
+    "Die jetzt verwendeten Profile; ein hier nicht aufgeführtes Profil wird nicht verwendet.",
   effectiveRefresh: "Aktualisieren",
   effectiveEmpty:
     "Noch keine Konfiguration aktiv. Rufen Sie Daten von einem Provider ab oder aktivieren Sie die Konfigurationsdatei.",
@@ -16,8 +16,7 @@ export const configurationCopyDe: ConfigurationCopy = {
     "Es gibt kein Profil zum Wechseln, daher kann mit dieser Konfiguration keine Rolle gewechselt werden.",
   effectiveFilter: "Profile filtern",
   effectiveColumnsSummary: "Angezeigte Spalten",
-  effectiveFilterHelp:
-    "Filtert nach Profilname, Konto, Rolle, Provider und Tags. Trennen Sie Wörter durch Leerzeichen, um nur Profile anzuzeigen, auf die alle zutreffen.",
+  effectiveFilterPlaceholder: "Name, Konto, Rolle, Provider, Tags",
   effectiveFilterEmpty: "Kein Profil entspricht dem Filter.",
   effectiveNoProfiles:
     "Das Skript hat keine Profile zurückgegeben. Prüfen Sie, was abgerufen wurde oder wie das Skript Profile filtert.",
@@ -59,9 +58,9 @@ export const configurationCopyDe: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "Diagnosen, die keinem Profil zugeordnet sind",
   effectiveFailed: "Die wirksame Konfiguration konnte nicht gelesen werden.",
   scriptSavedWithProvider:
-    "JavaScript, das aus dem Abgerufenen und der Konfigurationsdatei die Profile zum Rollenwechsel erzeugt und festlegt, was das Popup anzeigt. Farben, Filter und Anzeigenamen ändern Sie hier. Alle Provider nutzen ein gemeinsames Skript. Zu Beginn ist das Standardskript eingerichtet.",
+    "JavaScript, das die Quellen in Profile umwandelt und festlegt, was das Popup zeigt.",
   manualHelp:
-    "Geänderte Einstellungen, Provider von IAM Identity Center und Tag-Regeln, als INI geschrieben. Beim Aktivieren werden die anderen Bereiche aktualisiert, und Änderungen dort werden hier eingetragen. Eine INI im AESR-Format funktioniert unverändert. Sie wird zusammen mit jedem aktivierten Provider durch das Skript verarbeitet.",
+    "Als INI geschrieben (das AESR-Format geht auch); nach dem Aktivieren bleiben die anderen Bereiche abgeglichen.",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "Konfiguration aktivieren",
@@ -91,18 +90,12 @@ export const configurationCopyDe: ConfigurationCopy = {
     ] ?? "Diagnose",
   sectionStorage: "Synchronisierung der Konfiguration",
   storageIntro:
-    "Legen Sie fest, ob die Einstellungen nur in diesem Browser bleiben oder per Chrome sync mit Ihren anderen Geräten synchronisiert werden. Diese Wahl selbst wird nicht synchronisiert.",
-  storageSynced:
-    "Synchronisiert werden: die Konfigurationsdatei und das Skript. Einstellungen, Tag-Regeln, IAM Identity Center-Provider und der Provider für AWS-Projekte stehen in der Konfigurationsdatei und erreichen mit ihr Ihre anderen Geräte. Auf diesem Gerät bleiben: Provider für einen lokalen Dienst, S3-Provider ohne Konto und Berechtigungssatz zum Abrufen und Provider, die nicht in die Konfigurationsdatei geschrieben werden konnten (etwa weil der Name schon vergeben ist).",
-  storageNotSynced:
-    "Nicht synchronisiert werden: Anmeldeinformationen (das Zugriffstoken, das OIDC-Client-Secret, die temporären AWS-Anmeldeinformationen), Diagnosen, die Sitzungsliste, laufende Rollenwechsel, der Status der automatischen Erneuerung, die Position des Genehmigungsfensters, der zuletzt auf der Einstellungsseite geöffnete Bereich und die von S3 abgerufene Konfiguration (sie kann anhand der Provider-Definition erneut abgerufen werden).",
+    "Wo die Einstellungen liegen; diese Wahl selbst wird nicht synchronisiert.",
   storageMode: "Speicherort",
   storageModeNames: {
     local: "Nur dieser Browser",
     sync: "Chrome sync",
   },
-  storageModeHelp:
-    "Mit „Chrome sync“ werden die Einstellungen mit Ihren anderen Geräten synchronisiert, die mit demselben Chrome-Profil angemeldet sind.",
   storageApply: "Speicherort ändern",
   storageSwitchedToSync:
     "Auf Chrome sync umgestellt; die aktuellen Einstellungen wurden synchronisiert.",
@@ -161,17 +154,17 @@ export const configurationCopyDe: ConfigurationCopy = {
   scriptIsDefault: "Dies ist noch das Standardskript.",
   scriptTypesTitle: "Typreferenz",
   scriptTypesHelp:
-    "Die Typen der Quellen, die Ihr Skript erhält, und der Profile, die es zurückgibt. Legen Sie diese Datei neben Ihr Skript, damit Ihr Editor Vervollständigung anbietet.",
+    "Ein- und Ausgabetypen des Skripts; kopieren Sie die Datei für Vervollständigung im Editor.",
   scriptTypesFile: (path: string) => `Mitgelieferte Datei: ${path}`,
   assistantEntry: "Mit KI schreiben",
   assistantTarget: (name: string) => `Anfrage zu: ${name}`,
   aiMessageHelp:
-    "„KI-Agenten fragen“ kopiert eine Anfrage; fügen Sie sie in einen KI-Agenten ein. Diese Seite beantwortet den Agenten, während er arbeitet. Der Agent liest die aktuellen Einstellungen und fragt Sie mit Beispielen, was Sie ändern möchten. Antworten Sie ihm dort. Er kann Konfigurationsdateien und Skripte prüfen und in der Vorschau zeigen, Ihnen seine Vorschläge anzeigen und die Provider erneut abrufen. Eigene Vorschläge übernimmt er nur, solange „KI übernehmen lassen“ eingeschaltet ist; sonst wird nichts gespeichert oder aktiviert, bis Sie es übernehmen. „Nachricht kopieren“ kopiert eine Nachricht mit den Typen, dem aktuellen Skript und der Form Ihrer Eingaben, die Sie in eine KI wie Claude Code oder claude.ai einfügen können.",
+    "Kopieren Sie eine Anfrage und fügen Sie sie in einen KI-Agenten ein.",
   aiMessageIncludeValues: "Die tatsächlichen Eingabewerte einbeziehen",
   aiMessageValuesOff:
-    "Die Nachricht enthält nur Art und Anzahl der Quellen sowie Form und Anzahl der Konfigurationsdatei und der wirksamen Konfiguration. Schlüsselnamen sind nur für bekannte Schlüssel enthalten (AWS-Konfigurationsschlüssel und die Schlüssel dieser Erweiterung); andere Schlüssel werden nur gezählt. Profilnamen, Werte, Details zu fehlgeschlagenen Vorschauen und Diagnosemeldungen sind nicht enthalten; dasselbe gilt für die Vorschauergebnisse und den Kontext, die der Agent erhält. Das aktuelle Skript ist unverändert enthalten. Die Nachricht und was der Agent erhält, gehen an den externen Dienst, in den Sie sie einfügen.",
+    "Tatsächliche Werte bleiben weg. Die Nachricht geht an den Dienst, in den Sie sie einfügen.",
   aiMessageValuesOn:
-    "Tatsächliche Werte wie Konto-IDs, Rollennamen, Start-URLs, Profilnamen und der Text der Konfigurationsdatei sind in der Nachricht und in dem enthalten, was der Agent erhält. Beides geht an den externen Dienst, in den Sie es einfügen.",
+    "Auch tatsächliche Werte wie Konto-IDs und Profilnamen gehen an den Dienst, in den Sie einfügen.",
   aiMessageCopy: "Nachricht kopieren",
   aiMessageCopied: "Nachricht kopiert.",
   aiMessageCopyFailed: "Die Nachricht konnte nicht kopiert werden.",
@@ -203,7 +196,7 @@ export const configurationCopyDe: ConfigurationCopy = {
     "Die Anfrage konnte nicht kopiert werden, daher wartet kein Agent.",
   aiAgentPendingTitle: "Vorschlag der KI (noch nicht übernommen)",
   aiAgentPendingNote:
-    "Beim Übernehmen wird die Konfigurationsdatei aktiviert und das Skript gespeichert, mit denselben Prüfungen wie beim eigenen Speichern. „Alle übernehmen“ übernimmt zuerst die Konfigurationsdatei, dann das Skript.",
+    "Übernehmen speichert es, mit denselben Prüfungen wie beim eigenen Speichern.",
   aiProposalItems: {
     manualIni: "Konfigurationsdatei",
     script: "Skript",
@@ -237,7 +230,7 @@ export const configurationCopyDe: ConfigurationCopy = {
   aiSignInButton: "Anmelden",
   aiDelegateLabel: "KI übernehmen lassen",
   aiDelegateNote:
-    "Solange dies eingeschaltet ist, kann die KI ihre Vorschläge übernehmen, ohne Sie zu fragen. Die Option schaltet sich aus, wenn die Verbindung endet oder abbricht, und wird nicht gespeichert.",
+    "Solange dies aktiv ist, übernimmt die KI ohne Nachfrage. Es schaltet sich ab, wenn die Verbindung endet, und wird nicht gespeichert.",
   aiAgentActed: (message: string) => `Von der KI erledigt: ${message}`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `Die KI hat die Provider erneut abgerufen (${succeeded} von ${total} erfolgreich).`,

@@ -14,6 +14,8 @@ import {
 } from "./assistant-proposal";
 import { redactAdoptionReason, type AssistantEvent } from "./assistant-event";
 import { providerCopy } from "./provider-ui";
+import { createGuideLink } from "./guide-link";
+import { createOptionsHelp } from "./options-help";
 import type { Locale } from "../domain/locale";
 
 export interface AssistantPendingProposal {
@@ -172,6 +174,10 @@ export const createScriptAiMessagePanel = (options: {
 
   const title = document.createElement("h2");
   title.id = "options-assistant-title";
+  const guide = createGuideLink(locale, "ai#what-is-sent");
+  const titleRow = document.createElement("div");
+  titleRow.className = "options-help-row";
+  titleRow.append(title, guide.element);
   const help = document.createElement("p");
   help.className = "field-help";
   const targetLine = document.createElement("p");
@@ -232,8 +238,10 @@ export const createScriptAiMessagePanel = (options: {
   pendingBox.hidden = true;
   const pendingTitle = document.createElement("h3");
   pendingTitle.id = "assistant-pending-title";
-  const pendingNote = document.createElement("p");
-  pendingNote.className = "field-help";
+  const pendingHelp = createOptionsHelp("options-help-assistant-pending", []);
+  const pendingTitleRow = document.createElement("div");
+  pendingTitleRow.className = "options-help-row";
+  pendingTitleRow.append(pendingTitle, pendingHelp.element);
 
   const itemViews = Object.fromEntries(
     PROPOSAL_ITEMS.map((item) => {
@@ -285,8 +293,7 @@ export const createScriptAiMessagePanel = (options: {
   );
   const pendingStatus = statusLine("assistant-adopt-status");
   pendingBox.append(
-    pendingTitle,
-    pendingNote,
+    pendingTitleRow,
     ...PROPOSAL_ITEMS.map((item) => itemViews[item].block),
     effectiveBlock,
     pendingActions,
@@ -300,7 +307,7 @@ export const createScriptAiMessagePanel = (options: {
   const signInRequests = new Map<string, SignInRequestView>();
 
   element.append(
-    title,
+    titleRow,
     help,
     targetLine,
     valuesLabel,
@@ -462,6 +469,7 @@ export const createScriptAiMessagePanel = (options: {
   const paint = (): void => {
     const copy = text();
     title.textContent = copy.sectionAssistant;
+    guide.setLocale(locale);
     help.textContent = copy.aiMessageHelp;
     targetLine.hidden = target === null;
     targetLine.textContent =
@@ -479,7 +487,10 @@ export const createScriptAiMessagePanel = (options: {
     copyButton.textContent = copy.aiMessageCopy;
     stopButton.textContent = copy.aiAgentStop;
     pendingTitle.textContent = copy.aiAgentPendingTitle;
-    pendingNote.textContent = copy.aiAgentPendingNote;
+    pendingHelp.setText(
+      copy.helpButtonLabel(copy.aiAgentPendingTitle),
+      copy.aiAgentPendingNote,
+    );
     for (const item of PROPOSAL_ITEMS) {
       itemViews[item].label.textContent = copy.aiProposalDiff(
         copy.aiProposalItems[item],

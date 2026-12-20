@@ -3,7 +3,7 @@ import type { HostAccessCopy } from "../en/host-access";
 export const hostAccessCopyFr: HostAccessCopy = {
   title: "Accès autorisés",
   intro:
-    "Les hôtes que Chrome autorise cette extension à atteindre. Pour les hôtes autorisés plus tard, les Providers qui les utilisent sont indiqués. Vous pouvez retirer un hôte qu'aucun Provider n'utilise.",
+    "Les hôtes que Chrome autorise pour cette extension ; vous pouvez retirer un hôte qu'aucun Provider n'utilise.",
   installTime: "Autorisés à l'installation",
   optional: "Autorisés plus tard",
   hostHeader: "Hôte",

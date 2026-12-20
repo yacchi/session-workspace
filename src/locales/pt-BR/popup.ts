@@ -126,7 +126,7 @@ export const popupCopyPtBR: PopupCopy = {
   noActiveRevision: "Nenhuma revisão ativa",
   sameAccountDialogTitle: "Outra função desta conta",
   sameAccountDialogMessage:
-    "Fechar esta sessão e abrir a função no lugar dela? Suas páginas abertas passam para a nova sessão e o número de sessões não muda. “Abrir ao lado” abre a função como mais uma sessão.",
+    "Fechar esta sessão e abrir a função no lugar dela?",
   sameAccountDialogRemember: "Lembrar esta escolha",
   sameAccountDialogRememberHelp:
     "Você pode alterar depois na página de configurações.",

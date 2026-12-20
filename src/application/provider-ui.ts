@@ -465,11 +465,6 @@ export const providerSourceKindLabel = (
   sourceKind: ProviderSourceKind,
 ): string => copy.sourceKindNames[sourceKind];
 
-export const providerSourceKindHelp = (
-  copy: ProviderCopy,
-  sourceKind: SelectableProviderSourceKind,
-): string => copy.sourceKindHelp[sourceKind];
-
 export const providerSourcesLabel = (
   copy: ProviderCopy,
   entry: ProviderEntry,

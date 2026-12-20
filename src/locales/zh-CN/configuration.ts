@@ -2,10 +2,8 @@ import type { ConfigurationCopy } from "../en/configuration";
 
 export const configurationCopyZhCN: ConfigurationCopy = {
   renewBeforeMinutesLabel: "到期前多少分钟续期",
-  renewBeforeMinutesHelp:
-    "会话何时到期由 AWS 决定。请选择在到期前多少分钟续期。",
-  effectiveIntro:
-    "当前正在使用的配置文件：所有已启用的 Provider 和配置文件经脚本处理后的结果。此处未列出的配置文件不会被使用。",
+  renewBeforeMinutesHelp: "在 AWS 设定的到期时间前多少分钟续期。",
+  effectiveIntro: "当前正在使用的配置文件；未列在此处的配置文件不会被使用。",
   effectiveRefresh: "刷新",
   effectiveEmpty:
     "尚无生效的配置。请从某个 Provider 执行获取，或启用配置文件。",
@@ -15,8 +13,7 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   effectiveNotSwitchable: "没有可切换的配置文件，因此此配置无法切换角色。",
   effectiveFilter: "筛选配置文件",
   effectiveColumnsSummary: "显示的列",
-  effectiveFilterHelp:
-    "按配置文件名称、账号、角色、Provider 和标签筛选。用空格分隔多个词，只显示全部匹配的配置文件。",
+  effectiveFilterPlaceholder: "名称、账号、角色、Provider、标签",
   effectiveFilterEmpty: "没有符合筛选条件的配置文件。",
   effectiveNoProfiles:
     "脚本没有返回任何配置文件。请检查获取的内容，或脚本筛选配置文件的方式。",
@@ -58,9 +55,8 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "未关联配置文件的诊断信息",
   effectiveFailed: "无法读取实际生效的配置。",
   scriptSavedWithProvider:
-    "这段 JavaScript 根据获取的内容和配置文件生成用于切换角色的配置文件，并决定弹出窗口显示的内容。颜色、筛选和显示名称在这里修改。所有 Provider 共用一个脚本。初始为默认脚本。",
-  manualHelp:
-    "以 INI 写成的、与默认值不同的设置、IAM Identity Center 的 Provider 和标签规则。启用后会更新其他区域，在其他区域所做的更改会写入此处。AESR 格式的 INI 可以直接使用。它会与所有已启用的 Provider 一起经过脚本处理。",
+    "将数据源转换为配置文件并决定弹出窗口显示内容的 JavaScript。",
+  manualHelp: "以 INI 编写（也支持 AESR 格式）；激活后会与其他面板相互同步。",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "启用配置",
@@ -87,19 +83,12 @@ export const configurationCopyZhCN: ConfigurationCopy = {
       severity.toLowerCase()
     ] ?? "诊断",
   sectionStorage: "配置同步",
-  storageIntro:
-    "选择将设置仅保存在此浏览器中，还是使用 Chrome 同步将其同步到您的其他设备。此选择本身不会同步。",
-  storageSynced:
-    "会同步：配置文件和脚本。设置、标签规则、IAM Identity Center Provider 和 AWS 项目 Provider 写在配置文件中，随配置文件同步到其他设备。仅保留在此设备上：本地服务 Provider、未设置用于获取的账户和权限集的 S3 Provider，以及无法写入配置文件的 Provider（例如名称已被使用）。",
-  storageNotSynced:
-    "不会同步：凭证（访问令牌、OIDC 客户端密钥、AWS 临时凭证）、诊断日志、会话列表、进行中的切换、自动续期状态、批准窗口的位置、设置页面上次打开的部分，以及从 S3 获取的配置（可根据 Provider 定义重新获取）。",
+  storageIntro: "设置的保存位置；此选择本身不会同步。",
   storageMode: "保存位置",
   storageModeNames: {
     local: "仅此浏览器",
     sync: "Chrome 同步",
   },
-  storageModeHelp:
-    "选择“Chrome 同步”时，设置会同步到登录同一 Chrome 个人资料的其他设备。",
   storageApply: "更改保存位置",
   storageSwitchedToSync: "已切换到 Chrome 同步，并同步了当前设置。",
   storageSwitchedToLocal:
@@ -148,18 +137,14 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   scriptRestoreConfirm: "放弃编辑内容并恢复默认脚本吗？",
   scriptIsDefault: "当前仍是默认脚本。",
   scriptTypesTitle: "类型参考",
-  scriptTypesHelp:
-    "脚本接收的数据源和返回的配置文件的类型。将此文件复制到脚本旁边，编辑器即可提供自动补全。",
+  scriptTypesHelp: "脚本的输入和输出类型；复制此文件即可在编辑器中获得补全。",
   scriptTypesFile: (path: string) => `附带的文件：${path}`,
   assistantEntry: "与 AI 一起编写",
   assistantTarget: (name: string) => `请求对象：${name}`,
-  aiMessageHelp:
-    "点击“交给 AI 代理”会复制一条请求，请将其粘贴到 AI 代理中；代理工作期间由本页面回应它。代理会读取当前设置，并举例询问您想更改什么，请在代理那里回答。它可以检查和预览配置文件与脚本、向您展示提议，并重新获取 Provider。只有在“允许 AI 采用”开启时，它才会自行采用提议；否则在您采用之前，不会保存或启用任何内容。“复制消息”会复制一条附有类型、当前脚本和输入结构的消息，可粘贴到 Claude Code 或 claude.ai 等 AI 中。",
+  aiMessageHelp: "复制请求并粘贴到 AI 代理中。",
   aiMessageIncludeValues: "包含输入的实际值",
-  aiMessageValuesOff:
-    "消息仅包含数据源的类型与数量，以及配置文件和生效配置的结构与数量。键名仅包含常见键（AWS 配置键和本扩展程序的键），其他键只计数。不包含配置文件名称、值、预览失败的详细信息和诊断消息；代理收到的预览结果和上下文也是如此。当前脚本按原样包含。消息和代理收到的内容会发送到您粘贴到的外部服务。",
-  aiMessageValuesOn:
-    "账号 ID、角色名称、start URL、配置文件名称和配置文件的正文等实际值，会包含在消息和代理收到的内容中。两者都会发送到您粘贴到的外部服务。",
+  aiMessageValuesOff: "不包含实际的值。消息会发送到您粘贴到的外部服务。",
+  aiMessageValuesOn: "账号 ID、配置文件名等实际的值也会发送到您粘贴到的服务。",
   aiMessageCopy: "复制消息",
   aiMessageCopied: "消息已复制。",
   aiMessageCopyFailed: "无法复制消息。",
@@ -188,8 +173,7 @@ export const configurationCopyZhCN: ConfigurationCopy = {
     "此端口上的程序拒绝了此页面，或者不是此请求对应的程序。它可能是先前请求遗留的程序，也可能是其他程序。请将新请求交给代理，或确认代理使用的是最新的请求。",
   aiAgentCopyFailed: "无法复制请求，因此没有代理在等待。",
   aiAgentPendingTitle: "AI 的提议（尚未采用）",
-  aiAgentPendingNote:
-    "采用会启用配置文件并保存脚本，所做的检查与您自己保存时相同。“全部采用”先采用配置文件，再采用脚本。",
+  aiAgentPendingNote: "采用即保存，检查与您自己保存时相同。",
   aiProposalItems: {
     manualIni: "配置文件",
     script: "脚本",
@@ -220,7 +204,7 @@ export const configurationCopyZhCN: ConfigurationCopy = {
   aiSignInButton: "登录",
   aiDelegateLabel: "允许 AI 采用",
   aiDelegateNote:
-    "开启期间，AI 可以不经询问就采用自己的提议。连接结束或断开时此选项会关闭，且不会保存。",
+    "开启期间，AI 无需确认即可采用。连接结束时会关闭，且不会保存。",
   aiAgentActed: (message: string) => `AI 已执行：${message}`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `AI 已重新获取 Provider（${total} 个中有 ${succeeded} 个成功）。`,

@@ -3,7 +3,7 @@ import type { HostAccessCopy } from "../en/host-access";
 export const hostAccessCopyPtBR: HostAccessCopy = {
   title: "Acesso concedido",
   intro:
-    "Os hosts que o Chrome permite que esta extensão acesse. Os hosts concedidos depois mostram os providers que os usam. Você pode remover um host que nenhum provider usa.",
+    "Os hosts que o Chrome permite a esta extensão; você pode remover um que nenhum provider usa.",
   installTime: "Concedido na instalação",
   optional: "Concedido depois",
   hostHeader: "Host",

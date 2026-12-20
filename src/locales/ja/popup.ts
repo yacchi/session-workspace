@@ -119,8 +119,7 @@ export const popupCopyJa: PopupCopy = {
     `有効なリビジョン ${revision} · ${mode} モード`,
   noActiveRevision: "有効なリビジョンはありません",
   sameAccountDialogTitle: "同じアカウントの別ロールです",
-  sameAccountDialogMessage:
-    "いま見ているセッションを閉じて移りますか。移ると、開いているページは新しいセッションに引き継がれ、セッションの数は増えません。「追加して開く」を選ぶと、別のセッションとして開きます。",
+  sameAccountDialogMessage: "いま見ているセッションを閉じて移りますか。",
   sameAccountDialogRemember: "この選択を記憶する",
   sameAccountDialogRememberHelp: "あとで設定ページから変えられます。",
   sameAccountDialogAdd: "追加して開く",

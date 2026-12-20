@@ -107,8 +107,7 @@ export const popupCopyZhTW: PopupCopy = {
     `有效的修訂版本 ${revision} · ${mode} 模式`,
   noActiveRevision: "沒有有效的修訂版本",
   sameAccountDialogTitle: "此帳戶中的另一個角色",
-  sameAccountDialogMessage:
-    "要關閉此工作階段並在原處開啟該角色嗎？已開啟的頁面會移到新的工作階段，工作階段數不變。選擇「並排開啟」則會另外開啟一個工作階段。",
+  sameAccountDialogMessage: "要關閉此工作階段並在其位置開啟該角色嗎？",
   sameAccountDialogRemember: "記住此選擇",
   sameAccountDialogRememberHelp: "之後可在設定頁面變更。",
   sameAccountDialogAdd: "並排開啟",

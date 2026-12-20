@@ -10,6 +10,7 @@ import type { OrganizationRecord } from "../domain/organization-record";
 import type { ProviderIntegrationSettings } from "../domain/provider-integration";
 import { sha256Hex } from "../domain/script";
 import { organizationCopy } from "./organization-copy";
+import { createGuideLink } from "./guide-link";
 import { createOrganizationReviewView } from "./organization-review-view";
 import {
   applyOrganizationAndConnect,
@@ -73,7 +74,9 @@ export const createOrganizationSetupView = (options: {
 
   const intro = document.createElement("p");
   intro.id = "organization-setup-intro";
-  intro.textContent = copy.setup.intro;
+  const introText = document.createElement("span");
+  introText.textContent = `${copy.setup.intro} `;
+  intro.append(introText, createGuideLink(locale, "admin#member-view").element);
   intro.hidden = true;
 
   const details = document.createElement("dl");

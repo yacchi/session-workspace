@@ -138,7 +138,6 @@ describe("the Japanese copy keeps the technical vocabulary in English", () => {
   it("leaves a plain descriptive noun in Japanese rather than inventing English prose", () => {
     expect(ja.kindNames.loopback).toBe("ローカルサービス");
     expect(ja.loopback).toContain("ローカルサービス");
-    expect(ja.providerKindHelp).toContain("ローカルサービス");
     for (const line of strings(ja))
       for (const phrase of ["Native local service", "Local service"])
         expect(line).not.toContain(phrase);

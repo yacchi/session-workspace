@@ -2,8 +2,7 @@ import type { HostAccessCopy } from "../en/host-access";
 
 export const hostAccessCopyZhCN: HostAccessCopy = {
   title: "已授予的访问权限",
-  intro:
-    "Chrome 允许此扩展程序访问的主机。之后授予的主机会显示使用它的 Provider。没有任何 Provider 使用的主机可以移除。",
+  intro: "Chrome 允许此扩展程序访问的主机；没有 Provider 使用的主机可以移除。",
   installTime: "安装时授予",
   optional: "之后授予",
   hostHeader: "主机",

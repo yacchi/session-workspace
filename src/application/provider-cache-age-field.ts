@@ -7,6 +7,7 @@ import {
   type ProviderCacheMaxAge,
 } from "../domain/ui-settings";
 import { markAdministered } from "./organization-copy";
+import { createOptionsHelp } from "./options-help";
 import { providerCopy } from "./provider-ui";
 
 export interface ProviderCacheAgeField {
@@ -48,16 +49,15 @@ export const createProviderCacheAgeField = (options: {
   const manualCaption = document.createElement("span");
   manualLabel.append(manualInput, manualCaption);
   manualRow.append(manualLabel);
+  const help = createOptionsHelp("options-help-provider-cache-max-age", []);
+  input.setAttribute(
+    "aria-describedby",
+    "options-help-provider-cache-max-age-text",
+  );
   const row = document.createElement("div");
   row.className = "options-inline-row";
-  row.append(label, manualRow);
-
-  const help = document.createElement("p");
-  help.id = "options-provider-cache-max-age-help";
-  help.className = "field-help";
-  input.setAttribute("aria-describedby", help.id);
-  manualInput.setAttribute("aria-describedby", help.id);
-  field.append(row, help);
+  row.append(label, help.element, manualRow);
+  field.append(row);
 
   const render = (): void => {
     input.value = String(minutes);
@@ -89,7 +89,10 @@ export const createProviderCacheAgeField = (options: {
       const text = providerCopy(locale);
       caption.textContent = text.providerCacheMaxAgeLabel;
       manualCaption.textContent = text.providerCacheManual;
-      help.textContent = text.providerCacheMaxAgeHelp;
+      help.setText(
+        text.helpButtonLabel(text.providerCacheMaxAgeLabel),
+        text.providerCacheMaxAgeHelp,
+      );
     },
     setValue: (next) => {
       value = next;

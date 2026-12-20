@@ -1,9 +1,8 @@
 export const configurationCopyEn = {
   renewBeforeMinutesLabel: "Minutes before expiry to renew",
-  renewBeforeMinutesHelp:
-    "AWS sets when a session expires. Choose how many minutes before that to renew it.",
+  renewBeforeMinutesHelp: "How many minutes before AWS's expiry to renew.",
   effectiveIntro:
-    "The profiles in use now: every enabled provider and the config file, run through the script. A profile that is not listed here is not used.",
+    "The profiles in use now; a profile not listed here is not used.",
   effectiveRefresh: "Refresh",
   effectiveEmpty:
     "No configuration is active yet. Fetch from a provider, or activate the config file.",
@@ -14,8 +13,7 @@ export const configurationCopyEn = {
     "There is no profile to switch to, so this configuration cannot switch roles.",
   effectiveFilter: "Filter profiles",
   effectiveColumnsSummary: "Columns shown",
-  effectiveFilterHelp:
-    "Filters by profile name, account, role, provider and tags. Separate words with spaces to show only profiles that match all of them.",
+  effectiveFilterPlaceholder: "Name, account, role, provider, tags",
   effectiveFilterEmpty: "No profile matches the filter.",
   effectiveNoProfiles:
     "The script returned no profiles. Check what was fetched, or how the script filters profiles.",
@@ -57,9 +55,9 @@ export const configurationCopyEn = {
   effectiveDiagnosticsTitle: "Diagnostics not tied to a profile",
   effectiveFailed: "The effective configuration could not be read.",
   scriptSavedWithProvider:
-    "JavaScript that builds the switch-role profiles from what is fetched and from the config file, and decides what the popup shows. Change colors, filtering and display names here. One script is shared by every provider. It starts as the default script.",
+    "JavaScript that turns the sources into profiles and decides what the popup shows.",
   manualHelp:
-    "Settings changed from their defaults, IAM Identity Center providers and tag rules, written as INI. Activating it updates the other panels, and changes made in them are written here. An AESR-format INI works as it is. It goes through the script together with every enabled provider.",
+    "Written as INI (AESR format works too); activating it keeps the other panels in step.",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "Activate configuration",
@@ -86,18 +84,12 @@ export const configurationCopyEn = {
   severityLabel: (severity: string) => severity.toLowerCase(),
   sectionStorage: "Configuration sync",
   storageIntro:
-    "Choose whether to keep the settings in this browser only or sync them to your other devices with Chrome sync. This choice itself is not synced.",
-  storageSynced:
-    "Synced: the config file and the script. Settings, tag rules, IAM Identity Center providers and the AWS projects provider are kept in the config file and reach your other devices with it. These stay on this device: local service providers, S3 providers with no account and permission set to fetch with, and providers that could not be written into the config file (for example, because the name is already in use).",
-  storageNotSynced:
-    "Not synced: credentials (the access token, the OIDC client secret, AWS temporary credentials), diagnostics, the session list, switches in progress, automatic renewal state, the approval window position, the section last opened on the settings page, and the configuration fetched from S3 (it can be fetched again from the provider definition).",
+    "Where the settings are kept; this choice itself is not synced.",
   storageMode: "Storage location",
   storageModeNames: {
     local: "This browser only",
     sync: "Chrome sync",
   },
-  storageModeHelp:
-    'With "Chrome sync", the settings are synced to your other devices signed in to the same Chrome profile.',
   storageApply: "Change storage location",
   storageSwitchedToSync:
     "Switched to Chrome sync and synced the current settings.",
@@ -152,17 +144,16 @@ export const configurationCopyEn = {
   scriptIsDefault: "This is still the default script.",
   scriptTypesTitle: "Type reference",
   scriptTypesHelp:
-    "The types of the sources your script receives and the profiles it returns. Copy this file next to your script to get completion in your editor.",
+    "The script's input and output types; copy the file to get completion in your editor.",
   scriptTypesFile: (path: string) => `Bundled file: ${path}`,
   assistantEntry: "Write with AI",
   assistantTarget: (name: string) => `Request about: ${name}`,
-  aiMessageHelp:
-    'Press "Ask an AI agent" to copy a request, then paste it into an AI agent; this page answers the agent while it works. The agent reads the current settings and asks you, with examples, what you want to change. Answer it there. It can check and preview config files and scripts, show you its proposals, and fetch the providers again. It adopts its own proposals only while "Let the AI adopt" is on; otherwise nothing is saved or activated until you adopt it. "Copy message" copies a message with the types, the current script and the shape of your input, to paste into an AI such as Claude Code or claude.ai.',
+  aiMessageHelp: "Copy a request and paste it into an AI agent.",
   aiMessageIncludeValues: "Include the actual input values",
   aiMessageValuesOff:
-    "The message includes only the kinds and counts of the sources, and the shape and counts of the config file and the effective configuration. Key names are included only for well-known keys (AWS configuration keys and this extension's keys); other keys are only counted. Profile names, values, preview failure details and diagnostic messages are left out, and the same applies to the preview results and context the agent receives. The current script is included as written. The message and what the agent receives go to the external service you paste them into.",
+    "Actual values are left out. The message goes to the external service you paste it into.",
   aiMessageValuesOn:
-    "Actual values, such as account IDs, role names, start URLs, profile names and the text of the config file, are included in the message and in what the agent receives. Both go to the external service you paste them into.",
+    "Actual values, such as account IDs and profile names, also go to the external service you paste into.",
   aiMessageCopy: "Copy message",
   aiMessageCopied: "Message copied.",
   aiMessageCopyFailed: "Could not copy the message.",
@@ -193,7 +184,7 @@ export const configurationCopyEn = {
   aiAgentCopyFailed: "Could not copy the request, so no agent is waiting.",
   aiAgentPendingTitle: "A proposal from the AI (not adopted yet)",
   aiAgentPendingNote:
-    'Adopting activates the config file and saves the script, with the same checks as saving them yourself. "Adopt all" adopts the config file first, then the script.',
+    "Adopting saves it, with the same checks as saving it yourself.",
   aiProposalItems: {
     manualIni: "Config file",
     script: "Script",
@@ -226,7 +217,7 @@ export const configurationCopyEn = {
   aiSignInButton: "Sign in",
   aiDelegateLabel: "Let the AI adopt",
   aiDelegateNote:
-    "While this is on, the AI can adopt its proposals without asking you. This turns off when the connection ends or drops, and is not saved.",
+    "While on, the AI adopts without asking. It turns off when the connection ends and is not saved.",
   aiAgentActed: (message: string) => `Done by the AI: ${message}`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `The AI fetched the providers again (${succeeded} of ${total} succeeded).`,

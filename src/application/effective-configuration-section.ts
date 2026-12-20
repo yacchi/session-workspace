@@ -21,6 +21,8 @@ import {
   type EffectiveColumnWidthsRepository,
 } from "../infrastructure/effective-column-widths-repository";
 import type { Locale } from "../domain/locale";
+import { createGuideLink } from "./guide-link";
+import { createOptionsHelp } from "./options-help";
 import {
   formatConfigurationDiagnostic,
   providerCopy,
@@ -130,15 +132,8 @@ export const createEffectiveProfileTable = (
   const filterInput = document.createElement("input");
   filterInput.id = `${options.idPrefix}-filter`;
   filterInput.type = "search";
-  filterInput.setAttribute(
-    "aria-describedby",
-    `${options.idPrefix}-filter-help`,
-  );
   filterLabel.append(filterCaption, filterInput);
-  const filterHelp = document.createElement("p");
-  filterHelp.id = `${options.idPrefix}-filter-help`;
-  filterHelp.className = "field-help";
-  filterField.append(filterLabel, filterHelp);
+  filterField.append(filterLabel);
 
   let visible: readonly EffectiveColumn[] =
     options.columns ?? EFFECTIVE_COLUMNS;
@@ -501,7 +496,7 @@ export const createEffectiveProfileTable = (
   const paint = (): void => {
     const text = copy();
     filterCaption.textContent = text.effectiveFilter;
-    filterHelp.textContent = text.effectiveFilterHelp;
+    filterInput.placeholder = text.effectiveFilterPlaceholder;
     const columnNames = [
       text.columnProfile,
       text.columnDisplay,
@@ -668,8 +663,11 @@ export const createEffectiveConfigurationSection = (options: {
   section.setAttribute("aria-labelledby", "effective-configuration-title");
   const title = document.createElement("h2");
   title.id = "effective-configuration-title";
-  const intro = document.createElement("p");
-  intro.className = "field-help";
+  const titleHelp = createOptionsHelp("options-help-effective", []);
+  const guide = createGuideLink(locale, "customize#effective-configuration");
+  const titleRow = document.createElement("div");
+  titleRow.className = "options-help-row";
+  titleRow.append(title, titleHelp.element, guide.element);
   const actions = document.createElement("div");
   actions.className = "options-actions";
   const refreshButton = document.createElement("button");
@@ -689,12 +687,16 @@ export const createEffectiveConfigurationSection = (options: {
     sourceLabel: options.sourceLabel,
   });
 
-  section.append(title, intro, actions, status, table.element);
+  section.append(titleRow, actions, status, table.element);
 
   const applyLocale = (): void => {
     const text = copy();
     title.textContent = text.sectionEffective;
-    intro.textContent = text.effectiveIntro;
+    titleHelp.setText(
+      text.helpButtonLabel(text.sectionEffective),
+      text.effectiveIntro,
+    );
+    guide.setLocale(locale);
     refreshButton.textContent = text.effectiveRefresh;
     table.setLocale(locale);
   };

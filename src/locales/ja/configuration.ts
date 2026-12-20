@@ -2,10 +2,9 @@ import type { ConfigurationCopy } from "../en/configuration";
 
 export const configurationCopyJa: ConfigurationCopy = {
   renewBeforeMinutesLabel: "期限の何分前に更新するか",
-  renewBeforeMinutesHelp:
-    "セッションの期限は AWS が決めます。その何分前に更新するかを指定します。",
+  renewBeforeMinutesHelp: "AWS が決める期限の何分前に更新するかです。",
   effectiveIntro:
-    "いま使われている Profile の一覧です。有効な Provider と設定ファイルをスクリプトにかけた結果で、ここにない Profile は使われません。",
+    "使われている Profile の一覧です。ここにない Profile は使われません。",
   effectiveRefresh: "最新の状態に更新",
   effectiveEmpty:
     "有効な設定がまだありません。Provider から Fetch するか、設定ファイルを有効化してください。",
@@ -16,8 +15,7 @@ export const configurationCopyJa: ConfigurationCopy = {
     "切り替えに使える Profile がありません。この設定ではロールを切り替えられません。",
   effectiveFilter: "Profile を絞り込む",
   effectiveColumnsSummary: "表示する列",
-  effectiveFilterHelp:
-    "Profile 名・アカウント・ロール・Provider・タグで絞り込みます。空白で区切ると、すべてを含むものだけを表示します。",
+  effectiveFilterPlaceholder: "名前・アカウント・ロール・Provider・タグ",
   effectiveFilterEmpty: "条件に一致する Profile はありません。",
   effectiveNoProfiles:
     "スクリプトの結果、Profile が 1 つも残りませんでした。Fetch した内容か、スクリプトの絞り込みを確認してください。",
@@ -59,9 +57,9 @@ export const configurationCopyJa: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "Profile に関係しない診断",
   effectiveFailed: "実際に使われる設定を読み取れませんでした。",
   scriptSavedWithProvider:
-    "Fetch した内容と設定ファイルから切り替え用の Profile を作り、ポップアップの表示も決める JavaScript です。色・絞り込み・表示名はここで変えます。すべての Provider で共通です。最初は既定のスクリプトが入っています。",
+    "Source を Profile に変換し、ポップアップの表示を決める JavaScript です。",
   manualHelp:
-    "既定から変えた設定、IAM Identity Center の Provider、タグ規則を INI で書いたものです。有効化すると他の欄に反映され、他の欄で変えた内容はここに書き込まれます。AESR 形式の INI もそのまま使えます。有効な Provider の内容と一緒にスクリプトにかけられます。",
+    "INI で書きます（AESR 形式も可）。有効にすると他の欄と相互に反映されます。",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "設定を有効化",
@@ -90,19 +88,12 @@ export const configurationCopyJa: ConfigurationCopy = {
       severity.toLowerCase()
     ] ?? "診断",
   sectionStorage: "設定の同期",
-  storageIntro:
-    "設定をこのブラウザだけに保存するか、Chrome sync でほかの端末にも同期するかを選びます。この選択自体は同期されません。",
-  storageSynced:
-    "同期するもの: 設定ファイルとスクリプト。設定・タグのルール・IAM Identity Center の Provider・「AWS のプロジェクト」の Provider は設定ファイルに書かれ、設定ファイルと一緒に他のデバイスへ届きます。このデバイスに残るもの: ローカルサービスの Provider、取得に使うアカウントと許可セットが未設定の S3 の Provider、設定ファイルに書けなかった Provider（名前が既に使われている場合など）。",
-  storageNotSynced:
-    "同期しないもの: 認証情報（アクセストークン、OIDC クライアントシークレット、AWS の一時認証情報）、診断ログ、セッション一覧、処理中の切り替え、自動更新の状態、承認ウィンドウの位置、設定ページで最後に開いた項目、S3 から Fetch した設定（Provider の定義から Fetch し直せます）。",
+  storageIntro: "保存先を選びます（この選択自体は同期されません）。",
   storageMode: "保存先",
   storageModeNames: {
     local: "このブラウザのみ",
     sync: "Chrome sync",
   },
-  storageModeHelp:
-    "「Chrome sync」にすると、同じ Chrome プロファイルでサインインしたほかの端末にも設定が同期されます。",
   storageApply: "保存先を変更",
   storageSwitchedToSync: "Chrome sync に切り替え、いまの設定を同期しました。",
   storageSwitchedToLocal:
@@ -156,17 +147,16 @@ export const configurationCopyJa: ConfigurationCopy = {
   scriptIsDefault: "既定のスクリプトから変更していません。",
   scriptTypesTitle: "型リファレンス",
   scriptTypesHelp:
-    "スクリプトが受け取る Source と、返す Profile の型です。このファイルを手元にコピーすると、エディタで補完が効きます。",
+    "スクリプトの入出力の型です。コピーするとエディタで補完が効きます。",
   scriptTypesFile: (path: string) => `同梱のファイル: ${path}`,
   assistantEntry: "AI で書く",
   assistantTarget: (name: string) => `依頼の対象: ${name}`,
-  aiMessageHelp:
-    "「AI エージェントに頼む」を押すと依頼文がコピーされます。AI エージェントに貼ると、エージェントがいまの設定を読み、どう変えたいかを尋ねてきます。エージェントは案を試してこのページに提案として表示し、Provider を取得し直すこともできます。提案は採用するまで保存も反映もされません（「AI に採用も任せる」がオンなら AI が採用できます）。「メッセージをコピー」は、型・いまのスクリプト・入力の形をまとめたメッセージをコピーします。Claude Code や claude.ai などに貼ってください。",
+  aiMessageHelp: "依頼文をコピーして AI エージェントに貼ります。",
   aiMessageIncludeValues: "入力の実際の値を含める",
   aiMessageValuesOff:
-    "メッセージに入るのは、Source の種類と件数、設定ファイルと実際に使われる設定の形と件数、いまのスクリプト（書いたとおり）です。キー名は AWS の設定キーとこの拡張機能のキーだけで、ほかのキーは名前を出さずに数だけを入れます。Profile 名・値・プレビューの失敗の詳細・診断の文は入りません。エージェントに返す内容も同じ範囲です。メッセージとエージェントに返す内容は、貼り付けた先の外部サービスに渡ります。",
+    "実際の値は含めません。貼り付け先の外部サービスに渡ります。",
   aiMessageValuesOn:
-    "アカウント ID・ロール名・start URL・Profile 名などの実際の値と、設定ファイルの本文も、メッセージとエージェントに返す内容に入ります。どちらも、貼り付けた先の外部サービスに渡ります。",
+    "アカウント ID・Profile 名などの実際の値も貼り付け先に渡ります。",
   aiMessageCopy: "メッセージをコピー",
   aiMessageCopied: "メッセージをコピーしました。",
   aiMessageCopyFailed: "コピーできませんでした。",
@@ -198,7 +188,7 @@ export const configurationCopyJa: ConfigurationCopy = {
     "依頼文をコピーできなかったため、待ち受けを始めませんでした。",
   aiAgentPendingTitle: "AI の提案（未採用）",
   aiAgentPendingNote:
-    "採用すると、設定ファイルは有効になり、スクリプトは保存されます。自分で保存するときと同じ検査を通ります。「まとめて採用」は、設定ファイル・スクリプトの順に採用します。",
+    "採用すると保存され、自分で保存するときと同じ検査を通ります。",
   aiProposalItems: {
     manualIni: "設定ファイル",
     script: "スクリプト",
@@ -231,7 +221,7 @@ export const configurationCopyJa: ConfigurationCopy = {
   aiSignInButton: "サインイン",
   aiDelegateLabel: "AI に採用も任せる",
   aiDelegateNote:
-    "オンの間は、AI が確認なしで提案を採用できます。接続が終わるか切れるとオフに戻ります。この設定は保存されません。",
+    "オンの間、AI は確認なしで採用できます。接続が切れるとオフに戻り、保存されません。",
   aiAgentActed: (message: string) => `AI が実行しました: ${message}`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `AI が Provider を取得し直しました（${total} 件中 ${succeeded} 件が成功）。`,

@@ -2,10 +2,9 @@ import type { ConfigurationCopy } from "../en/configuration";
 
 export const configurationCopyKo: ConfigurationCopy = {
   renewBeforeMinutesLabel: "만료 전 갱신 시점(분)",
-  renewBeforeMinutesHelp:
-    "세션이 만료되는 시점은 AWS가 정합니다. 그보다 몇 분 전에 갱신할지 선택하세요.",
+  renewBeforeMinutesHelp: "AWS가 정한 만료 시각보다 몇 분 전에 갱신할지입니다.",
   effectiveIntro:
-    "지금 사용 중인 프로필입니다. 활성화된 모든 Provider와 구성 파일을 스크립트로 처리한 결과입니다. 여기에 없는 프로필은 사용되지 않습니다.",
+    "지금 사용 중인 프로필입니다. 여기에 없는 프로필은 사용되지 않습니다.",
   effectiveRefresh: "새로 고침",
   effectiveEmpty:
     "아직 활성화된 설정이 없습니다. Provider에서 가져오거나 구성 파일을 활성화하세요.",
@@ -16,8 +15,7 @@ export const configurationCopyKo: ConfigurationCopy = {
     "전환할 프로필이 없어 이 설정으로는 역할을 전환할 수 없습니다.",
   effectiveFilter: "프로필 필터링",
   effectiveColumnsSummary: "표시할 열",
-  effectiveFilterHelp:
-    "프로필 이름, 계정, 역할, Provider, 태그로 필터링합니다. 단어를 공백으로 구분하면 모두 일치하는 프로필만 표시됩니다.",
+  effectiveFilterPlaceholder: "이름, 계정, 역할, Provider, 태그",
   effectiveFilterEmpty: "조건에 맞는 프로필이 없습니다.",
   effectiveNoProfiles:
     "스크립트가 프로필을 하나도 반환하지 않았습니다. 가져온 내용이나 스크립트가 프로필을 필터링하는 방식을 확인하세요.",
@@ -59,9 +57,9 @@ export const configurationCopyKo: ConfigurationCopy = {
   effectiveDiagnosticsTitle: "프로필과 연결되지 않은 진단",
   effectiveFailed: "실제 적용되는 설정을 읽을 수 없습니다.",
   scriptSavedWithProvider:
-    "가져온 내용과 구성 파일로 역할 전환용 프로필을 만들고, 팝업에 표시할 내용을 정하는 JavaScript입니다. 색상, 필터링, 표시 이름은 여기에서 바꿉니다. 모든 Provider가 하나의 스크립트를 함께 사용합니다. 처음에는 기본 스크립트가 설정되어 있습니다.",
+    "데이터 소스를 프로필로 바꾸고 팝업에 표시할 내용을 정하는 JavaScript입니다.",
   manualHelp:
-    "기본값에서 바꾼 설정, IAM Identity Center Provider, 태그 규칙을 INI로 적은 것입니다. 활성화하면 다른 영역에 반영되고, 다른 영역에서 바꾼 내용은 여기에 기록됩니다. AESR 형식의 INI는 그대로 사용할 수 있습니다. 활성화된 모든 Provider와 함께 스크립트로 처리됩니다.",
+    "INI로 작성합니다(AESR 형식도 가능). 활성화하면 다른 패널과 서로 반영됩니다.",
   manualPlaceholder:
     "[profile example]\nrole_arn = arn:aws:iam::123456789012:role/ReadOnly",
   manualActivate: "설정 활성화",
@@ -90,19 +88,12 @@ export const configurationCopyKo: ConfigurationCopy = {
       severity.toLowerCase()
     ] ?? "진단",
   sectionStorage: "설정 동기화",
-  storageIntro:
-    "설정을 이 브라우저에만 둘지, Chrome sync로 다른 기기와 동기화할지 선택합니다. 이 선택 자체는 동기화되지 않습니다.",
-  storageSynced:
-    "동기화되는 항목: 구성 파일과 스크립트. 설정, 태그 규칙, IAM Identity Center Provider, AWS 프로젝트 Provider는 구성 파일에 기록되어 구성 파일과 함께 다른 기기로 전달됩니다. 이 기기에만 남는 항목: 로컬 서비스 Provider, 가져올 때 쓸 계정과 권한 세트가 설정되지 않은 S3 Provider, 구성 파일에 기록할 수 없었던 Provider(이름이 이미 사용 중인 경우 등).",
-  storageNotSynced:
-    "동기화되지 않는 항목: 자격 증명(액세스 토큰, OIDC 클라이언트 시크릿, AWS 임시 자격 증명), 진단 기록, 세션 목록, 진행 중인 전환, 자동 갱신 상태, 승인 창의 위치, 설정 페이지에서 마지막으로 연 항목, S3에서 가져온 설정(Provider 정의로 다시 가져올 수 있습니다).",
+  storageIntro: "설정을 둘 위치입니다. 이 선택 자체는 동기화되지 않습니다.",
   storageMode: "저장 위치",
   storageModeNames: {
     local: "이 브라우저만",
     sync: "Chrome sync",
   },
-  storageModeHelp:
-    "‘Chrome sync’를 선택하면 같은 Chrome 프로필로 로그인한 다른 기기와 설정이 동기화됩니다.",
   storageApply: "저장 위치 변경",
   storageSwitchedToSync: "Chrome sync로 전환하고 현재 설정을 동기화했습니다.",
   storageSwitchedToLocal:
@@ -155,17 +146,16 @@ export const configurationCopyKo: ConfigurationCopy = {
   scriptIsDefault: "아직 기본 스크립트 그대로입니다.",
   scriptTypesTitle: "타입 참조",
   scriptTypesHelp:
-    "스크립트가 받는 소스와 반환하는 프로필의 타입입니다. 이 파일을 스크립트 옆에 복사해 두면 편집기에서 자동 완성을 사용할 수 있습니다.",
+    "스크립트의 입력과 출력 타입입니다. 파일을 복사하면 편집기에서 자동 완성이 됩니다.",
   scriptTypesFile: (path: string) => `포함된 파일: ${path}`,
   assistantEntry: "AI로 작성",
   assistantTarget: (name: string) => `요청 대상: ${name}`,
-  aiMessageHelp:
-    "‘AI 에이전트에게 맡기기’를 누르면 요청문이 복사됩니다. AI 에이전트에 붙여 넣으세요. 에이전트가 작업하는 동안 이 페이지가 에이전트에 응답합니다. 에이전트는 현재 설정을 읽고, 무엇을 바꾸고 싶은지 예시를 들어 묻습니다. 그 질문에 답해 주세요. 에이전트는 구성 파일과 스크립트를 검사하고 미리 보며, 제안을 보여 주고, Provider를 다시 가져올 수 있습니다. 자신의 제안을 채택하는 것은 ‘AI의 채택 허용’이 켜져 있는 동안뿐이며, 그 밖에는 직접 채택하기 전까지 아무것도 저장되거나 활성화되지 않습니다. ‘메시지 복사’는 타입, 현재 스크립트, 입력의 형태를 담은 메시지를 복사합니다. Claude Code나 claude.ai 같은 AI에 붙여 넣으세요.",
+  aiMessageHelp: "요청문을 복사해 AI 에이전트에 붙여 넣습니다.",
   aiMessageIncludeValues: "입력의 실제 값 포함",
   aiMessageValuesOff:
-    "메시지에는 소스의 종류와 개수, 구성 파일과 실제 적용되는 설정의 형태와 개수만 포함됩니다. 키 이름은 잘 알려진 키(AWS 설정 키와 이 확장 프로그램의 키)만 포함하고, 그 밖의 키는 개수만 셉니다. 프로필 이름, 값, 미리 보기 실패의 상세, 진단 메시지는 포함되지 않으며, 에이전트가 받는 미리 보기 결과와 설정 정보도 마찬가지입니다. 현재 스크립트는 작성한 그대로 포함됩니다. 메시지와 에이전트가 받는 내용은 붙여 넣은 외부 서비스로 전달됩니다.",
+    "실제 값은 넣지 않습니다. 메시지는 붙여 넣는 외부 서비스로 전달됩니다.",
   aiMessageValuesOn:
-    "계정 ID, 역할 이름, 시작 URL, 프로필 이름 같은 실제 값과 구성 파일의 본문이 메시지와 에이전트가 받는 내용에 포함됩니다. 둘 다 붙여 넣은 외부 서비스로 전달됩니다.",
+    "계정 ID, 프로필 이름 같은 실제 값도 붙여 넣는 서비스로 전달됩니다.",
   aiMessageCopy: "메시지 복사",
   aiMessageCopied: "메시지를 복사했습니다.",
   aiMessageCopyFailed: "메시지를 복사하지 못했습니다.",
@@ -196,7 +186,7 @@ export const configurationCopyKo: ConfigurationCopy = {
   aiAgentCopyFailed: "요청문을 복사하지 못해서 에이전트가 대기하지 않습니다.",
   aiAgentPendingTitle: "AI의 제안 (아직 채택하지 않음)",
   aiAgentPendingNote:
-    "채택하면 구성 파일이 활성화되고 스크립트가 저장됩니다. 직접 저장할 때와 같은 검사를 거칩니다. ‘모두 채택’은 구성 파일을 먼저 채택하고 그다음 스크립트를 채택합니다.",
+    "채택하면 저장되며, 직접 저장할 때와 같은 검사를 거칩니다.",
   aiProposalItems: {
     manualIni: "구성 파일",
     script: "스크립트",
@@ -229,7 +219,7 @@ export const configurationCopyKo: ConfigurationCopy = {
   aiSignInButton: "로그인",
   aiDelegateLabel: "AI의 채택 허용",
   aiDelegateNote:
-    "켜져 있는 동안 AI는 확인 없이 제안을 채택할 수 있습니다. 연결이 끝나거나 끊기면 꺼지며, 이 설정은 저장되지 않습니다.",
+    "켜져 있는 동안 AI는 묻지 않고 채택합니다. 연결이 끝나면 꺼지며 저장되지 않습니다.",
   aiAgentActed: (message: string) => `AI가 실행했습니다: ${message}`,
   aiAgentRefreshed: (succeeded: number, total: number) =>
     `AI가 Provider를 다시 가져왔습니다 (전체 ${total}개 중 ${succeeded}개 성공).`,

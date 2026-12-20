@@ -31,9 +31,8 @@ export const organizationCopyZhTW: OrganizationCopy = {
   checkedAt: (time: string) => `上次檢查 ${time}`,
   refresh: "再次檢查",
   forget: "停止使用",
-  forgetHelp: "Provider 會保留。已套用的值會保留為您自己的設定。",
-  reviewIntro:
-    "套用後會設定以下值。「固定」的值在套用期間無法變更。「推薦」的值可以稍後變更。",
+  forgetHelp: "Provider 與已套用的值會保留。",
+  reviewIntro: "「固定」的值在套用期間無法變更；「推薦」的值之後可以變更。",
   apply: "套用",
   notConnected: "組織的部分 Provider 未連線。請在設定的 Provider 清單中連線。",
   fixed: "固定",
@@ -51,8 +50,7 @@ export const organizationCopyZhTW: OrganizationCopy = {
   popupReview: "組織設定正在等待您審核",
   setup: {
     title: "設定您的組織",
-    intro:
-      "此設定代碼會新增一個 IAM Identity Center Provider，並在您登入後讀取組織的設定。在您核准前不會變更任何內容。",
+    intro: "此設定代碼會新增一個 Provider。在您核准之前，不會有任何變更。",
     startUrl: "起始 URL",
     region: "區域",
     account: "設定帳戶",

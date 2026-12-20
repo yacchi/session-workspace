@@ -106,7 +106,7 @@ describe("phase24: the details dialog says how to leave it", () => {
     // the way out — where a dialog conventionally puts one.
     expect(dialog.children[0]).toBe(header);
     expect(header.children[0].id).toBe("provider-details-title");
-    expect(header.children[1]).toBe(close);
+    expect(header.children.at(-1)).toBe(close);
     expect(close.tagName).toBe("button");
     expect(close.type).toBe("button");
 

@@ -37,10 +37,9 @@ export const organizationCopyEs: OrganizationCopy = {
   checkedAt: (time: string) => `Última comprobación ${time}`,
   refresh: "Volver a comprobar",
   forget: "Dejar de usar",
-  forgetHelp:
-    "El Provider se mantiene. Los valores ya aplicados se quedan como tuyos.",
+  forgetHelp: "El Provider y los valores ya aplicados se conservan.",
   reviewIntro:
-    "Aplicar establece los valores de abajo. No puedes cambiar los valores «Fijo» mientras estén aplicados. Los valores «Recomendado» puedes cambiarlos más adelante.",
+    "Los valores «Fijo» no se pueden cambiar mientras están aplicados; los «Recomendado» se pueden cambiar después.",
   apply: "Aplicar",
   notConnected:
     "Algunos providers de su organización no están conectados. Conéctelos desde la lista de providers en la configuración.",
@@ -62,7 +61,7 @@ export const organizationCopyEs: OrganizationCopy = {
   setup: {
     title: "Configura tu organización",
     intro:
-      "Este código de configuración añade un Provider de IAM Identity Center y, tras iniciar sesión, lee los ajustes de tu organización. No cambia nada hasta que lo apruebes.",
+      "Este código de configuración añade un Provider. No cambia nada hasta que lo apruebes.",
     startUrl: "URL de inicio",
     region: "Región",
     account: "Cuenta de ajustes",

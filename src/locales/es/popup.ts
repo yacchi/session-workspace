@@ -129,8 +129,7 @@ export const popupCopyEs: PopupCopy = {
     `Revisión activa ${revision} · modo ${mode}`,
   noActiveRevision: "No hay ninguna revisión activa",
   sameAccountDialogTitle: "Otro rol de esta cuenta",
-  sameAccountDialogMessage:
-    "¿Cerrar esta sesión y abrir el rol en su lugar? Tus páginas abiertas pasan a la nueva sesión y el número de sesiones no cambia. «Abrir junto a esta» la abre como una sesión más.",
+  sameAccountDialogMessage: "¿Cerrar esta sesión y abrir el rol en su lugar?",
   sameAccountDialogRemember: "Recordar esta elección",
   sameAccountDialogRememberHelp:
     "Puedes cambiarla más tarde en la página de configuración.",

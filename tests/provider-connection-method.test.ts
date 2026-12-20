@@ -215,7 +215,7 @@ describe("the connection method follows the start URL it can be used with", () =
     );
   });
 
-  it("picks OIDC and says the portal is unavailable for any other start URL", () => {
+  it("picks OIDC and points at app.aws for any other start URL", () => {
     const ui = openAdd();
 
     pickSession(ui.element, "other");
@@ -224,7 +224,7 @@ describe("the connection method follows the start URL it can be used with", () =
     expect(portalOption(ui.element).disabled).toBe(true);
     expect(note(ui.element).hidden).toBe(false);
     expect(note(ui.element).textContent).toBe(
-      providerCopy("en").identityCenterPortalUnavailable,
+      providerCopy("en").identityCenterPortalNeedsAppAws,
     );
   });
 

@@ -10,7 +10,7 @@ export const approvalNoticeCopyDe: ApprovalNoticeCopy = {
     "first-sign-in":
       "Dieser Browser hat sich noch nicht bei diesem IAM Identity Center angemeldet.",
     "not-kept":
-      "Die Anmeldung wird nicht auf der Festplatte gespeichert. Ein Neustart, Neuladen oder Update des Browsers oder der Erweiterung entfernt sie.",
+      "Die Anmeldung wird nicht auf der Festplatte gespeichert; ein Neustart oder Update entfernt sie.",
     required:
       "Um fortzufahren, ist für diese Aktion eine Anmeldung bei AWS erforderlich.",
   },

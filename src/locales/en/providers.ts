@@ -13,19 +13,13 @@ export const providersCopyEn = {
     loopback: "Local service",
     project: "Project list",
   },
-  sourceKindHelp: {
-    "identity-center":
-      "Reads the accounts and roles assigned to you in this IAM Identity Center. It has no settings.",
-    s3: "Reads one configuration object from S3. Enter its S3 URL below.",
-  },
   authStateNames: {
     connected: "Connected",
     unreachable: "Cannot reach AWS",
     expired: "Expired",
     "not-connected": "Not connected",
   },
-  providersIntro:
-    "Providers fetch the configuration for the script. Each enabled provider is passed to the script as a source. The config file is not a provider and has its own menu entry.",
+  providersIntro: "Each enabled provider is passed to the script as a source.",
   providersEmpty: "No providers configured yet.",
   providersUnreadable:
     "The provider list could not be read. Nothing has been deleted.",
@@ -43,8 +37,7 @@ export const providersCopyEn = {
   rowSignIn: "Sign in",
   listStatusScope: "Provider list:",
   refreshAll: "Refresh all",
-  refreshAllHelp:
-    "Fetches from every enabled provider and runs the script again. Each row shows its own result.",
+  refreshAllHelp: "Fetches again from every enabled provider.",
   refreshRunning: "Refreshing…",
   refreshSkipped: "Skipped: disabled.",
   refreshNone: "No provider is enabled. Turn one on first.",
@@ -82,7 +75,7 @@ export const providersCopyEn = {
   columnSources: "Data sources",
   providerSources: "Data sources",
   providerSourcesHelp:
-    "What to fetch from this connection. If you choose both, the script receives two sources from this provider.",
+    "Choose what to read; each one you choose reaches the script as a source.",
   providerSourcesRequired: "Choose at least one data source.",
   providerSourcesNone: "None",
   providerTags: "Tags",
@@ -90,31 +83,26 @@ export const providersCopyEn = {
   detailsTitle: "Provider details",
   detailsSettingsTitle: "Settings",
   providerName: "Name",
-  providerNameHelp:
-    "The name shown in the list. Renaming keeps the sign-in and the fetched data.",
+  providerNameHelp: "The name shown in the list.",
   providerNameFromSession:
-    "The name of the sso-session in the config file. To rename it, edit the config file.",
+    "The name of the [sso-session]. Change it in the config file.",
   saveAndConnect: "Save and connect",
   s3ListAfterConnect:
     "After you connect, you can choose the account and the permission set from a list.",
   providerKind: "Kind",
-  providerKindHelp:
-    "S3 signs in with IAM Identity Center. Local service is an HTTP endpoint on 127.0.0.1.",
   projectKindHelp:
-    'Reads the AWS projects (Builder ID) this browser is signed in to. No token is stored. A browser can have only one, and it is always named "AWS projects". It fetches once when you save it.',
+    "Reads the AWS projects (Builder ID) this browser is signed in to.",
   providerEnabled: "Enabled",
-  providerEnabledHelp:
-    "A disabled provider keeps its settings, but it is not fetched and is not passed to the script.",
+  providerEnabledHelp: "While off, it is not fetched or passed to the script.",
   cancel: "Cancel",
   stateDisabled: "Disabled",
   stateSignedOut: "Not signed in",
   stateNotFetched: "Not fetched yet",
   uri: "S3 URL (s3://bucket/key)",
   uriHelp:
-    "The configuration object, as s3://<bucket>/<key> or https://<bucket>.s3.<region>.amazonaws.com/<key>. Saving asks for access to that bucket's regional host only.",
+    "Enter s3://<bucket>/<key> (https://<bucket>.s3.<region>.amazonaws.com/<key> also works).",
   s3Region: "Bucket region",
-  s3RegionHelp:
-    "The region the bucket is in. It defaults to the sso-session's sso_region. With an https://<bucket>.s3.<region>.amazonaws.com/<key> URL, the region in the URL is used.",
+  s3RegionHelp: "The bucket's region. It defaults to sso_region.",
   s3RegionDefaultChoice: (region: string) => `Default (${region})`,
   s3RegionOther: "Enter a region",
   s3RegionTyped: "Region",
@@ -123,10 +111,7 @@ export const providersCopyEn = {
   bucketRegionUnverified:
     "The bucket's region could not be confirmed. Check the bucket name and region, then save again.",
   startUrl: "IAM Identity Center start URL",
-  startUrlHelp: "For example https://example.awsapps.com/start",
   oidcRegion: "OIDC region",
-  oidcRegionHelp:
-    "Region of the IAM Identity Center instance, for example ap-northeast-1.",
   accountId: "AWS account ID (12 digits)",
   accountIdHelp: "The account that owns the role reading the object.",
   roleName: "Permission set",
@@ -145,16 +130,14 @@ export const providersCopyEn = {
   ) =>
     `[sso-session ${sessionName}] in the config file. Connects to ${startUrl} (${region}). Change it there.`,
   identityCenterSessionHelp:
-    "Choose from the [sso-session …] sections in the config file. Sessions whose IAM Identity Center is already added are not listed.",
+    "Choose the [sso-session] in the config file for an IAM Identity Center not added yet.",
   identityCenterMethod: "Connection method",
   identityCenterMethodHelp:
-    "Portal session uses your browser's AWS access portal sign-in; the extension stores no token. OIDC also uses your browser's IAM Identity Center sign-in and stores only the client registration and a one-hour access token, with no refresh token. After the token expires, your next action opens the approval window again, and it closes by itself while you are still signed in. If the portal API stops working, you can switch to OIDC temporarily.",
+    "Portal session is the default; OIDC is for when the portal API does not work.",
   identityCenterMethodPortal: "Portal session (default)",
   identityCenterMethodOidc: "OIDC",
   identityCenterPortalNeedsAppAws:
-    "This start URL is in the awsapps.com form, so only OIDC is available. To use the portal session, change sso_start_url in the config file to the app.aws form (https://ssoins-….portal.<region>.app.aws). You can find that URL in sso_start_url in ~/.aws/config or in the IAM Identity Center console settings.",
-  identityCenterPortalUnavailable:
-    "The portal session needs a start URL in the app.aws form (https://ssoins-….portal.<region>.app.aws).",
+    "Only OIDC works with this start URL. To use the portal session, set sso_start_url to the app.aws form.",
   portalAwaitingSignIn:
     "The AWS access portal opened in a new window. After you sign in, the window closes and the action continues.",
   portalSessionRemaining: "Portal session remaining",
@@ -172,11 +155,11 @@ export const providersCopyEn = {
   portalTabStop: "Don't show again",
   detectOpenPortalsLabel: "Detect open IAM Identity Center portals",
   detectOpenPortalsHelp:
-    "When a tab shows an IAM Identity Center portal that is not configured yet, offer to add it here, on the toolbar icon and in the popup.",
+    "Offers to add an IAM Identity Center portal that is open in a tab but not configured yet.",
   providerCacheMaxAgeLabel: "Minutes before the list is fetched again",
   providerCacheManual: "Manual only",
   providerCacheMaxAgeHelp:
-    "When the popup or the options page opens, a provider last fetched longer ago than this is fetched again. Right after a sign-in or a connect, and on a manual refresh, providers are always fetched.",
+    "When the popup or this page opens, a provider fetched longer ago than this is fetched again.",
   portalTabDialogTitle: "Add the portal",
   portalTabDialogMessage: (startUrl: string) =>
     `Adds an [sso-session …] section with sso_start_url = ${startUrl} to the config file, then continues to adding the provider.`,
@@ -189,12 +172,11 @@ export const providersCopyEn = {
     `${orphaned} provider(s) use an sso-session that is no longer in the config file. Nothing was deleted. Add the session back or remove the provider.`,
   providersUnlinked: (unlinked: string) =>
     `${unlinked} provider(s) no longer have an [sso-session] in the config file. They are kept, and saving one adds it back.`,
-  roleNameHelp:
-    "Name of the IAM Identity Center permission set that reads the object. It can contain *, and you can list several separated by commas. The first pattern that matches exactly one assigned permission set is used.",
+  roleNameHelp: "The permission set name; * and comma-separated lists work.",
   signedInAs: "Signed in as",
   keyVariables: "Variables for the S3 key",
   keyVariablesHelp:
-    "Use these in the key of the S3 URL, for example users/{sso_user_name}/roles.ini. Each fetch fills them in with the signed-in user's values.",
+    "Use these in the S3 key, for example users/{sso_user_name}/roles.ini.",
   iniS3Problem: (session: string, problem: string) =>
     `[sso-session ${session}]: ${problem} Its provider does not read S3 until this is fixed.`,
   iniS3ProblemNames: {
@@ -250,10 +232,7 @@ export const providersCopyEn = {
   pendingState: "Waiting to connect",
   pendingFromManual: (session: string) =>
     `From [sso-session ${session}] in the config file.`,
-  pendingHelp:
-    "Connect asks for access to its IAM Identity Center and S3 bucket, then signs in. Nothing is saved or fetched until you allow it.",
-  pendingHelpIdentityCenter:
-    "Connect asks for access to its IAM Identity Center, then signs in. Nothing is saved or fetched until you allow it.",
+  pendingHelp: "Connect asks for access, then signs in.",
   iniSettingsWriteBackRefused: (section: string) =>
     `This change cannot be written to [${section}] in the config file, so nothing was saved.`,
   iniSettingsWriteBackFailed: (section: string) =>
@@ -289,12 +268,9 @@ export const providersCopyEn = {
     UTF8_REJECTED: "the body is not UTF-8 text",
   },
   lastFetchLastSuccess: (when: string) => `Last succeeded ${when}.`,
-  lastFetchLocal: "Recorded in this browser only. Not synced.",
   loopback: "Local service URL",
   loopbackHelp: "For example http://127.0.0.1:8765/config",
   optionsTitle: "Session Workspace settings",
-  optionsIntro:
-    "Manage providers, the config file and the diagnostics log here. The popup shows only connection state and actions.",
   sectionProvider: "Providers",
   sectionIdentityCenter: "IAM Identity Center",
   sectionManual: "Config file",
@@ -303,23 +279,18 @@ export const providersCopyEn = {
   sectionAssistant: "Set up with AI",
   sectionEffective: "Effective configuration",
   sectionTags: "Tags",
-  tagsIntro:
-    "Rules apply from the top. Among the rules that match a profile's tags, the highest one sets its color and sort weight. A profile's own color and sws_priority override every rule; for colors, the setting below can let the rules win.",
   tagPreferColorLabel: "Let tag colors override a profile's own color",
   tagPreferColorHelp:
-    "When on, a profile that matches a rule with a color takes the rule's color even when it has its own color. Use it when every profile has a color, as configurations brought over from AESR do. Sort weights are not affected.",
+    "When on, a rule's color wins over a profile's own color.",
   tagsDetail:
-    'Profiles with a tag set to "List only when searching" stay off the popup list until you search or pick the tag in the popup. Colors show in the popup list and in the AWS Console header. Sort weights apply only when the popup is sorted by sws_priority.',
+    'The highest matching rule sets a profile\'s color and sort weight. Profiles with a "List only when searching" tag appear only when you search or pick the tag.',
   tagRulesTitle: "Rules",
-  tagRulesEmpty:
-    "No rules yet. Pick a tag from the list below, or type a tag name to add one.",
+  tagRulesEmpty: "No rules yet.",
   tagRuleListed: "Listing",
   tagListingNames: {
     always: "Always list",
     search: "List only when searching",
   },
-  tagRuleListedSearchHint:
-    "Profiles with this tag stay off the popup list until you search, or pick the tag in the popup.",
   tagRuleColor: "Color",
   tagRuleNoColor: "No color",
   tagRuleColorCode: "Color code",
@@ -336,7 +307,7 @@ export const providersCopyEn = {
   tagRuleDeleteFor: (tag: string) => `Delete the ${tag} rule`,
   tagAddLabel: "Tag name",
   tagAddHelp:
-    "Lowercase letters, digits, '.', '_' and '-', up to 32 characters. A new rule starts as \"Always list\".",
+    "Lowercase letters, digits, '.', '_' and '-', up to 32 characters.",
   tagAddButton: "Add rule",
   tagAddInvalid:
     "A tag name is lowercase letters, digits, '.', '_' and '-', up to 32 characters.",
@@ -344,7 +315,7 @@ export const providersCopyEn = {
   tagAddFull: (limit: number) => `There can be at most ${limit} rules.`,
   tagsInConfigTitle: "Tags in the configuration",
   tagsInConfigHelp:
-    "Tags on the profiles in the effective configuration, with how many profiles have each. You can add a rule for any tag.",
+    "Tags in the effective configuration and how many profiles have each.",
   tagsInConfigEmpty:
     "No tags in the configuration yet. Write them in a profile's sws_tags and they appear here.",
   tagCount: (count: number) => `${count} profiles`,
@@ -355,13 +326,11 @@ export const providersCopyEn = {
   optionsProposalMark: "Proposal pending",
   sectionAppearance: "General",
   appearanceTitle: "Display",
-  appearanceIntro: "How this settings page and the popup look.",
   sectionSession: "Sessions",
-  sessionIntro: "How sessions are created and kept when you switch roles.",
   sectionConsole: "AWS Console",
   stateReportTitle: "Share this extension's state",
   stateReportIntro:
-    "Paste this when you report a problem. It includes profile names, account IDs and role names as they are. It does not include credentials or tokens.",
+    "Includes profile names, account IDs and role names, but no credentials or tokens.",
   stateReportCopy: "Copy",
   stateReportRefresh: "Refresh",
   stateReportSave: "Save to a file",
@@ -382,22 +351,16 @@ export const providersCopyEn = {
   localeSystem: "Match the browser",
   lifecycleAutomationLabel: "Session automation",
   lifecycleAutomationHelp:
-    "Continues a switched role's session automatically and renews it before it expires. When off, sessions are renewed and continued only when you ask.",
-  detailsSummary: "Details",
+    "Continues switched sessions and renews them before they expire, automatically.",
   helpButtonLabel: (name: string) => `About "${name}"`,
   featureHelp: {
     sameAccountRole:
-      "Pick another role in the same account in the popup, and you are asked whether to open it alongside the current session or to close the current session and go there. Opened alongside, both sessions stay open side by side.",
-    resume:
-      "When a session expires, the page shows a button to resume the role. Nothing happens until you press it. Pressing it resumes the role and opens the same page again.",
+      "Picking another role in the same account asks whether to open it alongside the current session or replace it.",
     sessionsSideBySide: (tabGroupingName: string) =>
-      `Switching to a role in another account opens a new session, so production and development can stay open at the same time. The AWS Console header shows each profile's color. While "${tabGroupingName}" is on, each account's tabs stay in a tab group of their own.`,
+      `Roles in other accounts open as separate sessions, so you can keep several open. While "${tabGroupingName}" is on, each account gets its own tab group.`,
     tagFilter:
-      "Tags that have a rule appear at the bottom of the popup's left column. Press tags to list only the profiles that have all of them, and press a tag again to take it out. Your selection stays on this device.",
+      "Press tags at the bottom of the popup's left column to list only the profiles that have all of them.",
   },
-  consoleEnhancementsLabel: "Changes made to the AWS Console",
-  consoleEnhancementsHelp:
-    "Changes this extension makes to AWS Console pages. You can turn each one off.",
   consoleEnhancementNames: {
     headerTint: "Tint the header with the profile's color",
     quietSignOut: "Keep the tab you are viewing when you sign out",
@@ -409,48 +372,33 @@ export const providersCopyEn = {
     resumePrompt: "Show a resume button on expired pages",
   },
   consoleEnhancementHelp: {
-    headerTint:
-      "If the profile you switch to has a color, the Console header uses it.",
+    headerTint: "Colors the Console header with the profile's color.",
     quietSignOut:
-      "AWS opens its session chooser after every sign-out. When on, this happens in a background tab and the page you are on stays open.",
+      "Opens AWS's session chooser in a background tab after sign-out, so your page stays open.",
     japaneseMenuFit:
-      "In Japanese, AWS's account menu is wider than its box, so the buttons at its edge can't be reached without scrolling. When on, the menu widens to fit.",
+      "Widens AWS's account menu to fit its content in Japanese.",
     tabGrouping:
-      "Groups Console tabs by account, named after aws_account_name or, if there is none, the AWS account alias. Accounts with neither are not grouped.",
+      "Groups Console tabs by account; groups you made yourself are left alone.",
     sessionChooserNames:
-      "AWS's session chooser lists sessions by account ID and role. This adds the profile name at the top of each card and changes nothing else.",
+      "Adds the profile name to each card on AWS's session chooser.",
     signedOutDialogGuard:
-      "When a session expires, AWS shows a dialog. Clicking outside it or pressing Esc moves the tab to another open session without asking. When on, those do nothing. The dialog's sign-in button reloads the same page.",
+      "Clicking outside the expired-session dialog or pressing Esc no longer moves you to another session.",
     resumePrompt:
-      'Shows a "Resume this role" button on a page whose session has expired. When off, you can still resume from the popup.',
+      "An expired page shows a button to resume the role; nothing happens until you press it.",
   },
-  consoleEnhancementDetail: {
-    tabGrouping: "Tabs in groups you created yourself are not moved.",
-  } as Record<string, string | undefined>,
   sameAccountSwitchingLabel: "Switch from an open session in the same account",
   sameAccountSwitchingHelp:
-    "If the source_profile session is not open, but exactly one session in the same account is, the switch is made from that one.",
-  sameAccountSwitchingDetail:
-    "In ~/.aws/config, a role_arn is reached from its source_profile, and by default the switch is made from there. This setting grants no extra permissions: the request is the same one the Console's Switch Role page sends, and the role's trust policy still decides. Only which of your sessions sends it changes.",
+    "Without an open source_profile session, switches from the one open session in the same account.",
   sameAccountEntryLegend: "When you pick another role in the same account",
-  sameAccountEntryHelp:
-    "What happens when you pick a role in the same account as the current tab. Picking a role in another account still adds a session, as before.",
   sameAccountEntryNames: {
     ask: "Ask each time",
     add: "Add a session (as before)",
     replace: "Replace the session",
   },
   sameAccountEntryHelps: {
-    ask: "Choose between adding and replacing each time. This is the default.",
-    add: "AWS's default. Each role opens as its own session, so you have one more session.",
-    replace:
-      "Closes the current session, switches, and opens the same page in the new session. The number of sessions stays the same.",
+    add: "Opens each role as its own session.",
+    replace: "Closes the current session, switches, and reopens your page.",
   },
-  sameAccountEntryDetail: {
-    ask: "Replacing closes a session, so it should not happen without asking.",
-    replace:
-      "The switch still starts from the source session, so roles do not need to trust each other.",
-  } as Record<string, string | undefined>,
   spanMinutes: (minutes: number) => `${minutes}m`,
   spanHoursMinutes: (hours: number, minutes: number) => `${hours}h ${minutes}m`,
   spanDays: (days: number) => (days === 1 ? "1 day" : `${days} days`),
