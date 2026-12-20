@@ -11,6 +11,7 @@ import {
 import type { ThemePreference } from "../domain/theme";
 import type { UiSettings } from "../domain/ui-settings";
 import { markAdministered, organizationCopy } from "./organization-copy";
+import { createGuideLink } from "./guide-link";
 import { providerCopy } from "./provider-ui";
 import { createThemeSelect } from "./theme-select";
 
@@ -41,7 +42,11 @@ export const createAppearanceSettingsSection = (options: {
 
   const title = document.createElement("h2");
   title.id = "options-appearance-title";
-  section.append(title);
+  const guide = createGuideLink(locale, "settings#appearance");
+  const titleRow = document.createElement("div");
+  titleRow.className = "options-help-row";
+  titleRow.append(title, guide.element);
+  section.append(titleRow);
 
   const theme = createThemeSelect({
     locale,
@@ -89,6 +94,7 @@ export const createAppearanceSettingsSection = (options: {
   const applyLocale = (): void => {
     const text = providerCopy(locale);
     title.textContent = text.appearanceTitle;
+    guide.setLocale(locale);
     localeCaption.textContent = text.localeLabel;
     for (const [value, item] of localeItems)
       item.textContent =

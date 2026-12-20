@@ -24,7 +24,8 @@ export type GuideTarget =
   | "privacy"
   | "settings#sync"
   | "settings#same-account"
-  | "settings#console";
+  | "settings#console"
+  | "settings#appearance";
 
 const GUIDE_LANGUAGE_PATH: Readonly<Record<Locale, string>> = {
   en: "",
