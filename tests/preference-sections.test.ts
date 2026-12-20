@@ -396,7 +396,7 @@ describe("the Appearance section", () => {
     ).toBe(true);
     // Merging rather than replacing is exercised in
     // tests/ui-settings-writer.test.ts, against the function that does it.
-    expect(read("src/options.ts")).toContain("persistUiSettingsPatch(");
+    expect(read("src/options.ts")).toContain("persistSettingsChange(");
   });
 });
 
