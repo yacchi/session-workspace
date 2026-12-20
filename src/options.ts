@@ -547,7 +547,7 @@ scriptTitleRow.append(scriptTitle, scriptGuide.element);
 scriptSection.append(scriptTitleRow);
 const scriptNotice = document.createElement("p");
 scriptNotice.id = "options-script-notice";
-scriptNotice.className = "field-help options-row";
+scriptNotice.className = "options-intro options-row";
 const scriptNoticeText = document.createElement("span");
 scriptNotice.append(scriptNoticeText);
 scriptSection.append(scriptNotice);
