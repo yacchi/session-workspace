@@ -9,9 +9,12 @@ import {
   type ProviderEntry,
   type SelectableProviderSourceKind,
 } from "./provider-integration";
-import type {
-  AwsCredentialDeployment,
-  ProviderFetchIdentity,
+import {
+  defaultIdentityCenterMethod,
+  withIdentityCenterMethod,
+  type AwsCredentialDeployment,
+  type IdentityCenterMethod,
+  type ProviderFetchIdentity,
 } from "./identity-center-authorization";
 import { isBoundedUtf8, MAX_SCRIPT_SOURCE_BYTES, utf8Size } from "./script";
 import {
@@ -53,6 +56,10 @@ export type OrganizationSettings = {
 export type OrganizationTagRule = TagRule & { strength: OrganizationStrength };
 
 export const ORGANIZATION_PROVIDER_ID_PREFIX = "s3-org-";
+export type OrganizationAwsDeployment = Omit<
+  AwsCredentialDeployment,
+  "method"
+> & { method?: IdentityCenterMethod };
 export interface OrganizationProvider {
   id: string;
   strength: OrganizationStrength;
@@ -62,7 +69,7 @@ export interface OrganizationProvider {
   region: string;
   bucket: string;
   key: string;
-  awsDeployment: AwsCredentialDeployment;
+  awsDeployment: OrganizationAwsDeployment;
   fetchIdentity: ProviderFetchIdentity | null;
 }
 export interface OrganizationDocument {
@@ -109,6 +116,12 @@ const PROVIDER_KEYS = keysOf<OrganizationProvider>({
   key: "required",
   awsDeployment: "required",
   fetchIdentity: "required",
+});
+const DEPLOYMENT_KEYS = keysOf<OrganizationAwsDeployment>({
+  kind: "required",
+  startUrl: "required",
+  oidcRegion: "required",
+  method: "optional",
 });
 const SCRIPT_KEYS = keysOf<{ source: string }>({ source: "required" });
 export const ORGANIZATION_POLICY_KEYS: readonly string[] = [];
@@ -163,9 +176,30 @@ const validateTagRuleItems = (value: unknown): value is OrganizationTagRule[] =>
     }),
   );
 
+const validateOrganizationDeployment = (
+  value: unknown,
+): value is OrganizationAwsDeployment =>
+  plain(value) &&
+  hasExactKeys(value, DEPLOYMENT_KEYS) &&
+  (!("method" in value) ||
+    value.method === "portal-session" ||
+    value.method === "oidc");
+
+const credentialDeployment = (
+  deployment: OrganizationAwsDeployment,
+): AwsCredentialDeployment => {
+  const { method, ...base } = deployment;
+  if (method === "oidc") return base;
+  if (method === "portal-session") return { ...base, method };
+  return withIdentityCenterMethod(
+    base,
+    defaultIdentityCenterMethod(base.startUrl),
+  );
+};
+
 export const organizationProviderEntry = (
   provider: OrganizationProvider,
-): ProviderEntry => ({
+): Extract<ProviderEntry, { kind: "s3" }> => ({
   id: ORGANIZATION_PROVIDER_ID_PREFIX + provider.id,
   name: provider.name,
   kind: "s3",
@@ -174,7 +208,7 @@ export const organizationProviderEntry = (
   region: provider.region,
   bucket: provider.bucket,
   key: provider.key,
-  awsDeployment: provider.awsDeployment,
+  awsDeployment: credentialDeployment(provider.awsDeployment),
   fetchIdentity: provider.fetchIdentity,
   derivedFrom: null,
 });
@@ -192,6 +226,7 @@ const validateProviderItems = (
       PROVIDER_ID_PATTERN.test(element.id) &&
       isStrength(element.strength) &&
       element.kind === "s3" &&
+      validateOrganizationDeployment(element.awsDeployment) &&
       validateProviderEntry(
         organizationProviderEntry(element as unknown as OrganizationProvider),
       ),

@@ -453,6 +453,74 @@ describe("validateOrganizationDocument providers", () => {
   });
 });
 
+describe("organization provider connection method", () => {
+  const portalUrl =
+    "https://ssoins-example000000000.portal.ap-northeast-1.app.aws";
+  const portal = (method?: unknown): Record<string, unknown> => ({
+    ...provider,
+    awsDeployment: {
+      kind: "identity-center",
+      startUrl: portalUrl,
+      oidcRegion: "ap-northeast-1",
+      ...(method === undefined ? {} : { method }),
+    },
+  });
+  const entryOf = (value: Record<string, unknown>) =>
+    organizationProviderEntry(value as unknown as OrganizationProvider)
+      .awsDeployment;
+  const accepts = (value: unknown) =>
+    validateOrganizationDocument({ version: 1, providers: [value] });
+
+  it("connects through the portal session when the method is omitted, like an sso-session", () => {
+    expect(entryOf(portal())).toEqual({
+      kind: "identity-center",
+      startUrl: portalUrl,
+      oidcRegion: "ap-northeast-1",
+      method: "portal-session",
+    });
+    expect(entryOf(portal("portal-session"))).toEqual(entryOf(portal()));
+  });
+
+  it('maps "oidc" to the entry without a method', () => {
+    const deployment = entryOf(portal("oidc"));
+    expect(deployment).toEqual({
+      kind: "identity-center",
+      startUrl: portalUrl,
+      oidcRegion: "ap-northeast-1",
+    });
+    expect(Object.hasOwn(deployment, "method")).toBe(false);
+  });
+
+  it("keeps OIDC for a start URL the portal session cannot serve", () => {
+    expect(entryOf(provider as unknown as Record<string, unknown>)).toEqual(
+      provider.awsDeployment,
+    );
+    expect(
+      accepts({
+        ...portal("portal-session"),
+        awsDeployment: { ...provider.awsDeployment, method: "portal-session" },
+      }),
+    ).toBe(false);
+  });
+
+  it("accepts only the known methods and keys", () => {
+    expect(accepts(portal())).toBe(true);
+    expect(accepts(portal("portal-session"))).toBe(true);
+    expect(accepts(portal("oidc"))).toBe(true);
+    for (const method of ["device", "OIDC", "", null, 1])
+      expect(accepts(portal(method)), String(method)).toBe(false);
+    expect(
+      accepts({
+        ...portal(),
+        awsDeployment: {
+          ...(portal().awsDeployment as object),
+          extra: true,
+        },
+      }),
+    ).toBe(false);
+  });
+});
+
 describe("validateOrganizationDocument script", () => {
   const script = (value: unknown) =>
     validateOrganizationDocument({ version: 1, script: value });

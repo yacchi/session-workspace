@@ -313,6 +313,41 @@ describe("applyOrganizationDocument", () => {
     expect(result.providers).toBeNull();
   });
 
+  it("rewrites an organization provider applied as OIDC to the portal session when the document omits the method", () => {
+    const portal = {
+      kind: "identity-center" as const,
+      startUrl: "https://ssoins-example000000000.portal.ap-northeast-1.app.aws",
+      oidcRegion: "ap-northeast-1",
+    };
+    for (const strength of ["fixed", "recommended"] as const) {
+      const provider: OrganizationProvider = {
+        ...roles,
+        strength,
+        awsDeployment: portal,
+      };
+      const earlier = {
+        ...organizationProviderEntry(provider),
+        awsDeployment: portal,
+      };
+      const result = applyOrganizationDocument(
+        input({
+          providers: { schemaVersion: 2, providers: [earlier] },
+          document: { version: 1, providers: [provider] },
+          ledger: {
+            ...EMPTY_ORGANIZATION_LEDGER,
+            providers: { [earlier.id]: earlier },
+          },
+        }),
+      );
+      expect(result.providers?.providers[0], strength).toMatchObject({
+        awsDeployment: {
+          ...portal,
+          method: "portal-session",
+        },
+      });
+    }
+  });
+
   it("returns no changes when the same document is applied to its own result", () => {
     const document: OrganizationDocument = {
       version: 1,
