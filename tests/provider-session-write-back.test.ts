@@ -454,6 +454,13 @@ describe("appending a provider's session to the config file", () => {
     );
   });
 
+  it("never writes an organization's Provider into the configuration", () => {
+    const org = { ...NEW_S3, id: "s3-org-corp" };
+    expect(planProviderSessionAppend(PROFILE_TEXT, [org], org)).toEqual({
+      kind: "skip",
+    });
+  });
+
   it("skips an S3 source that has no identity to read as", () => {
     const none = { ...NEW_S3, fetchIdentity: null };
     expect(planProviderSessionAppend(PROFILE_TEXT, [none], none)).toEqual({

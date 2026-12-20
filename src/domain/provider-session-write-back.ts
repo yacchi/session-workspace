@@ -1,3 +1,4 @@
+import { ORGANIZATION_PROVIDER_ID_PREFIX } from "./organization-document";
 import {
   applySessionDeclarations,
   iniLinkNotices,
@@ -241,6 +242,9 @@ export const planProviderSessionAppend = (
   const parsed = readIni(raw);
   if (parsed === null) return { kind: "skip" };
   if (entry.kind !== "s3") return { kind: "skip" };
+  if (entry.id.startsWith(ORGANIZATION_PROVIDER_ID_PREFIX)) {
+    return { kind: "skip" };
+  }
   if (entry.derivedFrom !== null) return { kind: "skip" };
   if (entry.sources.includes("s3") && entry.fetchIdentity === null) {
     return { kind: "skip" };

@@ -1,4 +1,3 @@
-import { ORGANIZATION_PROVIDER_ID_PREFIX } from "../domain/organization-document";
 import type {
   ProviderEntry,
   ProviderIntegrationSettings,
@@ -45,9 +44,7 @@ const guarded = async <T>(run: () => Promise<T>): Promise<T | null> => {
 };
 
 const legacySession = (entry: ProviderEntry): boolean =>
-  entry.kind === "s3" &&
-  entry.derivedFrom === null &&
-  !entry.id.startsWith(ORGANIZATION_PROVIDER_ID_PREFIX);
+  entry.kind === "s3" && entry.derivedFrom === null;
 
 const migrate = async (
   ports: ConfigFileMigrationPorts,
