@@ -36,6 +36,7 @@ export const organizationCopyZhCN: OrganizationCopy = {
   reviewIntro:
     "应用后将设置以下值。“固定”的值在应用期间无法更改。“推荐”的值可以稍后更改。",
   apply: "应用",
+  notConnected: "组织的部分 Provider 未连接。请在设置的 Provider 列表中连接。",
   fixed: "固定",
   recommended: "推荐",
   settingsHeading: "设置",

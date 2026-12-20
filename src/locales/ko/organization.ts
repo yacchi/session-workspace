@@ -39,6 +39,8 @@ export const organizationCopyKo: OrganizationCopy = {
   reviewIntro:
     "적용하면 아래 값이 설정됩니다. 적용되어 있는 동안 ‘고정’ 값은 변경할 수 없습니다. ‘권장’ 값은 나중에 변경할 수 있습니다.",
   apply: "적용",
+  notConnected:
+    "조직의 Provider 중 연결되지 않은 것이 있습니다. 설정의 Provider 목록에서 연결하세요.",
   fixed: "고정",
   recommended: "권장",
   settingsHeading: "설정",

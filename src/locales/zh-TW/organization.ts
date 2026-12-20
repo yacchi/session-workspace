@@ -36,6 +36,7 @@ export const organizationCopyZhTW: OrganizationCopy = {
   reviewIntro:
     "套用後會設定以下值。「固定」的值在套用期間無法變更。「推薦」的值可以稍後變更。",
   apply: "套用",
+  notConnected: "組織的部分 Provider 未連線。請在設定的 Provider 清單中連線。",
   fixed: "固定",
   recommended: "推薦",
   settingsHeading: "設定",

@@ -18,11 +18,13 @@ import type {
 } from "../shared/organization-messages";
 import { buildProviderEntry } from "./provider-ui";
 import { connectPermissionOrigins } from "./provider-connect-permissions";
+import type { ProviderConnections } from "./organization-apply-connect";
 
 export interface SetupPorts {
   readProviders(): Promise<ProviderIntegrationSettings | null>;
   saveProviders(settings: ProviderIntegrationSettings): Promise<boolean>;
-  connect(providerId: string): Promise<void>;
+  readConnections(): Promise<ProviderConnections | null>;
+  connect(providerId: string): Promise<boolean>;
   requestOrigins(origins: string[]): Promise<boolean>;
   send(request: OrganizationRequest): Promise<OrganizationResponse | null>;
   readRecord(): Promise<OrganizationRecord>;

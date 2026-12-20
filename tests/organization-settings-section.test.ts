@@ -17,6 +17,7 @@ import {
   type OrganizationLocation,
 } from "../src/domain/organization-location";
 import type { OrganizationDocument } from "../src/domain/organization-document";
+import type { ApplyConnectOutcome } from "../src/application/organization-apply-connect";
 import type {
   OrganizationRequest,
   OrganizationResponse,
@@ -102,10 +103,30 @@ const makeSend = () =>
     () => Promise.resolve(ok),
   );
 
+type Apply = (
+  document: OrganizationDocument,
+  checkedAt: number,
+) => Promise<ApplyConnectOutcome>;
+
+const approveThrough =
+  (send: ReturnType<typeof makeSend>): Apply =>
+  async (_document, checkedAt) => {
+    const response = await send({
+      protocolVersion: 1,
+      requestId: crypto.randomUUID(),
+      type: "ORGANIZATION_APPROVE",
+      payload: { checkedAt },
+    });
+    return response?.ok === true
+      ? { applied: true, notConnected: [] }
+      : { applied: false };
+  };
+
 const mount = (
   send = makeSend(),
   onOpenScript = vi.fn<(source: string) => void>(),
   onOpenSetup = vi.fn<(payload: string) => void>(),
+  apply: Apply = approveThrough(send),
 ): {
   section: OrganizationSettingsSection;
   root: FakeElement;
@@ -116,6 +137,7 @@ const mount = (
   const section = createOrganizationSettingsSection({
     locale: "en",
     send,
+    apply,
     onOpenScript,
     onOpenSetup,
   });
@@ -262,6 +284,46 @@ describe("the options page's Organization section", () => {
       type: "ORGANIZATION_APPROVE",
       payload: { checkedAt: NOW - 1000 },
     });
+  });
+
+  it("starts the apply within the click and says when applied providers are not connected", async () => {
+    const pending = deferred<ApplyConnectOutcome>();
+    const apply = vi.fn<Apply>(() => pending.promise);
+    const { section, root } = mount(makeSend(), vi.fn(), vi.fn(), apply);
+    section.show({
+      record: awaitingRecord,
+      iniOffers: [],
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+    const note = byId(root, "organization-not-connected");
+    expect(visible(note)).toBe(false);
+
+    byId(root, "organization-apply").dispatch("click");
+    expect(apply).toHaveBeenCalledWith(document, NOW - 1000);
+
+    pending.resolve({ applied: true, notConnected: ["s3-org-roles"] });
+    await flush();
+    expect(visible(note)).toBe(true);
+    expect(note.textContent).toBe(copy.notConnected);
+    expect(visible(byId(root, "organization-error"))).toBe(false);
+  });
+
+  it("shows no connection note when every applied provider connected", async () => {
+    const apply = vi.fn<Apply>(async () => ({
+      applied: true,
+      notConnected: [],
+    }));
+    const { section, root } = mount(makeSend(), vi.fn(), vi.fn(), apply);
+    section.show({
+      record: awaitingRecord,
+      iniOffers: [],
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+    byId(root, "organization-apply").dispatch("click");
+    await flush();
+    expect(visible(byId(root, "organization-not-connected"))).toBe(false);
   });
 
   it("disables Apply while its request is in flight and sends nothing on a second click", async () => {

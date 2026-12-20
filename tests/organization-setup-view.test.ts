@@ -7,6 +7,11 @@ import {
   type SetupPorts,
 } from "../src/application/organization-setup-flow";
 import type { OrganizationLocation } from "../src/domain/organization-location";
+import type { ProviderConnections } from "../src/application/organization-apply-connect";
+import {
+  organizationProviderEntry,
+  type OrganizationProvider,
+} from "../src/domain/organization-document";
 import {
   EMPTY_ORGANIZATION_RECORD,
   type OrganizationRecord,
@@ -80,8 +85,11 @@ const makePorts = (
 ) => ({
   readProviders: vi.fn(async () => settings),
   saveProviders: vi.fn(async () => true),
-  connect: vi.fn(async () => undefined),
-  requestOrigins: vi.fn(async () => true),
+  readConnections: vi.fn(async (): Promise<ProviderConnections | null> => null),
+  connect: vi.fn(async () => true),
+  requestOrigins: vi.fn<(origins: string[]) => Promise<boolean>>(
+    async () => true,
+  ),
   send: vi.fn(
     async (): Promise<OrganizationResponse | null> => ({
       protocolVersion: 1,
@@ -348,6 +356,56 @@ describe("organization setup view", () => {
         payload: { checkedAt: 1_234 },
       }),
     );
+  });
+
+  it("asks for the applied providers' access within the Apply click, connects them and says when one is left unconnected", async () => {
+    const provider: OrganizationProvider = {
+      id: "roles",
+      strength: "fixed",
+      kind: "s3",
+      name: "Roles",
+      sources: ["identity-center"],
+      region: "",
+      bucket: "",
+      key: "",
+      awsDeployment: {
+        kind: "identity-center",
+        startUrl:
+          "https://ssoins-example000000000.portal.ap-northeast-1.app.aws",
+        oidcRegion: "ap-northeast-1",
+      },
+      fetchIdentity: null,
+    };
+    const entry = organizationProviderEntry(provider);
+    const ports = makePorts();
+    const { view, onRecord } = await approveAndWatch(ports);
+    ports.readConnections.mockResolvedValue({
+      settings: { schemaVersion: 2, providers: [entry] },
+      auths: [],
+    });
+    ports.connect.mockResolvedValue(false);
+    const record = recordFor({
+      document: { version: 1, providers: [provider] },
+    });
+    onRecord(record);
+    await flush();
+    const requested = ports.requestOrigins.mock.calls.length;
+    const connected = ports.connect.mock.calls.length;
+
+    el(view, "organization-setup-apply").dispatch("click");
+    expect(ports.requestOrigins.mock.calls.length).toBe(requested + 1);
+    expect(ports.requestOrigins.mock.calls.at(-1)?.[0]).toContain(
+      "https://ssoins-example000000000.portal.ap-northeast-1.app.aws/*",
+    );
+    await flush();
+    expect(ports.connect.mock.calls.slice(connected)).toEqual([[entry.id]]);
+
+    onRecord({ ...record, status: "applied" });
+    await flush();
+    expect(message(view)).toBe(copy.setup.applied);
+    const note = el(view, "organization-setup-not-connected");
+    expect(note.hidden).toBe(false);
+    expect(note.textContent).toBe(copy.notConnected);
   });
 
   it("shows the reason and offers no button for an ambiguous permission set", async () => {

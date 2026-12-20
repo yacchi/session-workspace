@@ -22,6 +22,8 @@ import {
   type OrganizationReviewView,
 } from "./organization-review-view";
 import type { IniOrganizationOffer } from "./organization-offers";
+import type { OrganizationDocument } from "../domain/organization-document";
+import type { ApplyConnectOutcome } from "./organization-apply-connect";
 
 export const organizationSectionAvailable = (
   record: OrganizationRecord,
@@ -71,6 +73,10 @@ const button = (id: string): HTMLButtonElement => {
 export const createOrganizationSettingsSection = (options: {
   locale: Locale;
   send: (request: OrganizationRequest) => Promise<OrganizationResponse | null>;
+  apply: (
+    document: OrganizationDocument,
+    checkedAt: number,
+  ) => Promise<ApplyConnectOutcome>;
   onOpenScript: (source: string) => void;
   onOpenSetup: (payload: string) => void;
 }): OrganizationSettingsSection => {
@@ -78,6 +84,7 @@ export const createOrganizationSettingsSection = (options: {
   let input: SectionInput | null = null;
   const busy = new Set<OrganizationRequest["type"]>();
   let failed = false;
+  let unconnected = false;
   const review: OrganizationReviewView = createOrganizationReviewView({
     locale,
   });
@@ -105,6 +112,7 @@ export const createOrganizationSettingsSection = (options: {
   const forgetHelp = element("p", "organization-forget-help");
   const apply = button("organization-apply");
   const openScript = button("organization-open-script");
+  const connectNote = element("p", "organization-not-connected");
   const error = element("p", "organization-error");
   error.setAttribute("role", "alert");
   details.append(
@@ -118,6 +126,7 @@ export const createOrganizationSettingsSection = (options: {
     review.element,
     apply,
     openScript,
+    connectNote,
     error,
   );
 
@@ -291,6 +300,7 @@ export const createOrganizationSettingsSection = (options: {
     intro.textContent = copy.intro;
     error.hidden = !failed;
     error.textContent = failed ? copy.status.unreadable : "";
+    setText(connectNote, unconnected ? copy.notConnected : null);
 
     const rows = input === null ? [] : offerRowsOf(input, copy);
     offers.replaceChildren(...rows);
@@ -308,22 +318,28 @@ export const createOrganizationSettingsSection = (options: {
     renderDetails(input, copy);
   };
 
-  const request = async (message: OrganizationRequest): Promise<void> => {
-    const type = message.type;
+  const run = async (
+    type: OrganizationRequest["type"],
+    start: () => Promise<boolean>,
+  ): Promise<void> => {
     if (busy.has(type)) return;
     busy.add(type);
     failed = false;
+    unconnected = false;
     render();
-    let response: OrganizationResponse | null;
+    let ok: boolean;
     try {
-      response = await options.send(message);
+      ok = await start();
     } catch {
-      response = null;
+      ok = false;
     }
     busy.delete(type);
-    failed = response === null || !response.ok;
+    failed = !ok;
     render();
   };
+
+  const request = (message: OrganizationRequest): Promise<void> =>
+    run(message.type, async () => (await options.send(message))?.ok === true);
 
   refresh.addEventListener("click", () => {
     void request({
@@ -342,13 +358,14 @@ export const createOrganizationSettingsSection = (options: {
     });
   });
   apply.addEventListener("click", () => {
-    const current = input;
-    if (current === null || current.record.checkedAt === null) return;
-    void request({
-      protocolVersion: 1,
-      requestId: crypto.randomUUID(),
-      type: "ORGANIZATION_APPROVE",
-      payload: { checkedAt: current.record.checkedAt },
+    const record = input?.record;
+    if (!record || record.checkedAt === null || record.document === null)
+      return;
+    const { document, checkedAt } = record;
+    void run("ORGANIZATION_APPROVE", async () => {
+      const outcome = await options.apply(document, checkedAt);
+      if (outcome.applied) unconnected = outcome.notConnected.length > 0;
+      return outcome.applied;
     });
   });
   openScript.addEventListener("click", () => {

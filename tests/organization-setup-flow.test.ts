@@ -74,7 +74,8 @@ const fakePorts = (
   const ports: SetupPorts = {
     readProviders: vi.fn(async () => settingsOf()),
     saveProviders: vi.fn(async () => true),
-    connect: vi.fn(async () => undefined),
+    readConnections: vi.fn(async () => null),
+    connect: vi.fn(async () => true),
     requestOrigins: vi.fn(async () => true),
     send: vi.fn(async () => ({
       protocolVersion: 1 as const,
@@ -99,6 +100,7 @@ const fakePorts = (
   const trackedPorts: SetupPorts = {
     readProviders: tracked("readProviders") as SetupPorts["readProviders"],
     saveProviders: tracked("saveProviders") as SetupPorts["saveProviders"],
+    readConnections: ports.readConnections,
     connect: tracked("connect") as SetupPorts["connect"],
     requestOrigins: tracked("requestOrigins") as SetupPorts["requestOrigins"],
     send: tracked("send") as SetupPorts["send"],

@@ -10,6 +10,10 @@ import { readSettingsLocale } from "./application/settings-locale";
 import { createOrganizationSetupView } from "./application/organization-setup-view";
 import type { SetupPorts } from "./application/organization-setup-flow";
 import { sendProviderMessageWithRetry } from "./application/provider-ui";
+import {
+  connectConfigurationProvider,
+  readProviderConnections,
+} from "./application/organization-apply-connect";
 import { ChromeOptionalHostPermissionGateway } from "./application/s3-host-permission";
 import {
   ChromeStorageOrganizationRepository,
@@ -39,19 +43,8 @@ const main = async (): Promise<void> => {
   const optionalHosts = new ChromeOptionalHostPermissionGateway();
 
   const ports: SetupPorts = {
-    readProviders: async () => {
-      try {
-        const response = await sendProviderMessageWithRetry({
-          protocolVersion: 1,
-          requestId: crypto.randomUUID(),
-          type: "GET_PROVIDER_STATUS",
-          payload: {},
-        });
-        return response?.ok ? response.settings : null;
-      } catch {
-        return null;
-      }
-    },
+    readProviders: async () =>
+      (await readProviderConnections())?.settings ?? null,
     saveProviders: async (settings) => {
       try {
         const response = await sendProviderMessageWithRetry({
@@ -65,18 +58,8 @@ const main = async (): Promise<void> => {
         return false;
       }
     },
-    connect: async (providerId) => {
-      try {
-        await sendProviderMessageWithRetry({
-          protocolVersion: 1,
-          requestId: crypto.randomUUID(),
-          type: "CONNECT_CONFIGURATION_PROVIDER",
-          payload: { providerId },
-        });
-      } catch {
-        return;
-      }
-    },
+    readConnections: readProviderConnections,
+    connect: connectConfigurationProvider,
     requestOrigins: async (origins) => {
       try {
         return await optionalHosts.request(origins);

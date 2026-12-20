@@ -12,6 +12,10 @@ import { sha256Hex } from "../domain/script";
 import { organizationCopy } from "./organization-copy";
 import { createOrganizationReviewView } from "./organization-review-view";
 import {
+  applyOrganizationAndConnect,
+  type ApplyConnectPorts,
+} from "./organization-apply-connect";
+import {
   approveOrganizationSetup,
   planOrganizationSetup,
   type SetupApproval,
@@ -57,6 +61,7 @@ export const createOrganizationSetupView = (options: {
   let watched = false;
   let latest: OrganizationRecord | null = null;
   let shown: OrganizationRecord | null = null;
+  let unconnected = false;
 
   const root = document.createElement("main");
   root.id = "organization-setup";
@@ -94,6 +99,11 @@ export const createOrganizationSetupView = (options: {
   message.setAttribute("role", "status");
   message.hidden = true;
 
+  const connectNote = document.createElement("p");
+  connectNote.id = "organization-setup-not-connected";
+  connectNote.textContent = copy.notConnected;
+  connectNote.hidden = true;
+
   const review = createOrganizationReviewView({ locale });
   const reviewBox = document.createElement("div");
   reviewBox.id = "organization-setup-review";
@@ -109,7 +119,16 @@ export const createOrganizationSetupView = (options: {
   const apply = buttonOf("apply", copy.apply);
   const openSettings = buttonOf("open-settings", copy.setup.openSettings);
 
-  root.append(title, intro, details, existing, message, reviewBox, actions);
+  root.append(
+    title,
+    intro,
+    details,
+    existing,
+    message,
+    connectNote,
+    reviewBox,
+    actions,
+  );
 
   const setMessage = (text: string): void => {
     message.textContent = text;
@@ -128,6 +147,7 @@ export const createOrganizationSetupView = (options: {
   const show = async (record: OrganizationRecord): Promise<void> => {
     const current = ++generation;
     shown = record;
+    connectNote.hidden = true;
     hideReview();
     setActions([]);
 
@@ -161,6 +181,7 @@ export const createOrganizationSetupView = (options: {
       setMessage(copy.status["awaiting-review"]);
     } else if (status === "applied") {
       setMessage(copy.setup.applied);
+      connectNote.hidden = !unconnected;
       setActions([openSettings]);
     } else {
       setMessage(copy.status[status]);
@@ -191,16 +212,30 @@ export const createOrganizationSetupView = (options: {
     });
   };
 
-  const approveRecord = async (checkedAt: number): Promise<void> => {
-    const answer = await ports
-      .send({
+  const applyPorts: ApplyConnectPorts = {
+    requestOrigins: (origins) => ports.requestOrigins(origins),
+    approve: async (checkedAt) => {
+      const answer = await ports.send({
         protocolVersion: 1,
         requestId: crypto.randomUUID(),
         type: "ORGANIZATION_APPROVE",
         payload: { checkedAt },
-      })
-      .catch(() => null);
-    if (answer?.ok === true) return;
+      });
+      return answer?.ok === true;
+    },
+    readConnections: () => ports.readConnections(),
+    connect: (id) => ports.connect(id),
+  };
+
+  const finishApply = async (
+    pending: ReturnType<typeof applyOrganizationAndConnect>,
+  ): Promise<void> => {
+    const outcome = await pending;
+    if (outcome.applied) {
+      unconnected = outcome.notConnected.length > 0;
+      connectNote.hidden = !unconnected || shown?.status !== "applied";
+      return;
+    }
     applyingAt = null;
     if (latest !== null) void show(latest);
   };
@@ -256,12 +291,19 @@ export const createOrganizationSetupView = (options: {
   });
 
   apply.addEventListener("click", () => {
-    if (applyingAt !== null || shown === null || shown.checkedAt === null)
+    if (
+      applyingAt !== null ||
+      shown === null ||
+      shown.checkedAt === null ||
+      shown.document === null
+    )
       return;
     const checkedAt = shown.checkedAt;
     applyingAt = checkedAt;
     apply.disabled = true;
-    void approveRecord(checkedAt);
+    void finishApply(
+      applyOrganizationAndConnect(applyPorts, shown.document, checkedAt),
+    );
   });
 
   openSettings.addEventListener("click", () => {

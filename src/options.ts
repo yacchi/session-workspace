@@ -19,6 +19,12 @@ import {
 import { createOrganizationSetupCodeField } from "./application/organization-setup-code-field";
 import { sendOrganizationRequest } from "./shared/organization-messages";
 import {
+  applyOrganizationAndConnect,
+  connectConfigurationProvider,
+  readProviderConnections,
+} from "./application/organization-apply-connect";
+import { ChromeOptionalHostPermissionGateway } from "./application/s3-host-permission";
+import {
   ChromeStorageOrganizationRepository,
   watchOrganizationRecord,
 } from "./infrastructure/organization-repository";
@@ -455,9 +461,32 @@ document.addEventListener("visibilitychange", () => {
 });
 shell.panelOf("providers").append(providerList.element);
 shell.panelOf("providers").append(settingsIniNotes.element("providers"));
+const organizationHosts = new ChromeOptionalHostPermissionGateway();
 const organizationSection = createOrganizationSettingsSection({
   locale,
   send: sendOrganizationRequest,
+  apply: async (document, checkedAt) => {
+    const outcome = await applyOrganizationAndConnect(
+      {
+        requestOrigins: (origins) => organizationHosts.request(origins),
+        approve: async (at) =>
+          (
+            await sendOrganizationRequest({
+              protocolVersion: 1,
+              requestId: crypto.randomUUID(),
+              type: "ORGANIZATION_APPROVE",
+              payload: { checkedAt: at },
+            })
+          )?.ok === true,
+        readConnections: readProviderConnections,
+        connect: connectConfigurationProvider,
+      },
+      document,
+      checkedAt,
+    );
+    if (outcome.applied) void panel.settle();
+    return outcome;
+  },
   onOpenScript: (source) => {
     fillScriptEditor(source);
     renderScriptSaveable();

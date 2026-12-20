@@ -40,6 +40,8 @@ export const organizationCopyEn = {
   reviewIntro:
     'Applying sets the values below. You cannot change "Fixed" values while they are applied. You can change "Recommended" values later.',
   apply: "Apply",
+  notConnected:
+    "Some providers from your organization are not connected. Connect them from the provider list in the settings.",
   fixed: "Fixed",
   recommended: "Recommended",
   settingsHeading: "Settings",

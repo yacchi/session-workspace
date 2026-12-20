@@ -43,6 +43,8 @@ export const organizationCopyEs: OrganizationCopy = {
   reviewIntro:
     "Aplicar establece los valores de abajo. No puedes cambiar los valores «Fijo» mientras estén aplicados. Los valores «Recomendado» puedes cambiarlos más adelante.",
   apply: "Aplicar",
+  notConnected:
+    "Algunos providers de su organización no están conectados. Conéctelos desde la lista de providers en la configuración.",
   fixed: "Fijo",
   recommended: "Recomendado",
   settingsHeading: "Ajustes",

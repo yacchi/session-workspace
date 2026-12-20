@@ -44,6 +44,8 @@ export const organizationCopyDe: OrganizationCopy = {
   reviewIntro:
     "Beim Anwenden werden die folgenden Werte gesetzt. Werte mit „Festgelegt“ können Sie nicht ändern, solange sie angewendet sind. Werte mit „Empfohlen“ können Sie später ändern.",
   apply: "Anwenden",
+  notConnected:
+    "Einige Provider Ihrer Organisation sind nicht verbunden. Verbinden Sie sie über die Provider-Liste in den Einstellungen.",
   fixed: "Festgelegt",
   recommended: "Empfohlen",
   settingsHeading: "Einstellungen",

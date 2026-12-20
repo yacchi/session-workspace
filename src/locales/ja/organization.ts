@@ -41,6 +41,8 @@ export const organizationCopyJa: OrganizationCopy = {
   reviewIntro:
     "適用すると、次の値が設定されます。「固定」の値は適用中は変更できません。「推奨」の値はあとから変更できます。",
   apply: "適用",
+  notConnected:
+    "組織の Provider のうち、接続できなかったものがあります。設定の Provider の一覧から接続してください。",
   fixed: "固定",
   recommended: "推奨",
   settingsHeading: "設定",
