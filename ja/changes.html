@@ -64,7 +64,7 @@
 <li><code>sws_s3_profile</code> はやめました。設定ファイルに書かれていれば、指していたプロファイルのアカウントと許可セットの 2 行へ自動で書き換えます。書き換えられない場合（<code>role_arn</code> で連鎖している場合など）は、警告で新しい書き方を示します。</li>
 <li>Provider の編集画面で、接続済みならアカウントと許可セットを一覧から選べます。</li>
 <li>0.2.1 で入れた「取得した設定に <code>default</code> が無いとき、設定を読むときのプロファイルを <code>default</code> として扱う」動きはやめました。取得した設定の中で <code>sso_session</code> を持つプロファイルが、そのまま連鎖の起点になります。</li>
-<li><strong>自動更新をやめました。</strong> 期限が来たセッションは、ポップアップの「再開」で開き直します。頼まれないのに AWS のセッションを発行し直さないためです。<code>sws_auto_renew</code> と <code>renew_before_minutes</code> は、書かれていても無視します。</li>
+<li><strong>自動更新をやめました。</strong> 期限が来たセッションは、期限切れのページに出る <strong>このロールで再開</strong> か、ポップアップから開き直します。頼まれないのに AWS のセッションを発行し直さないためです。<code>sws_auto_renew</code> と <code>renew_before_minutes</code> は、書かれていても無視します。</li>
 <li><strong>同期するのは設定ファイルとスクリプトだけになりました。</strong> Provider と表示の設定は、各端末で設定ファイルから組み立てます。並び順・表の列・AWS のプロジェクトも設定ファイルに書けます（<code>profile_order</code>・<code>effective_columns</code>・<code>aws_projects</code>）。0.2 系が同期に残した分は、最初の起動で一度だけ取り込みます。新しい版の拡張機能が書いた同期のデータがあるときは、保存を止めて更新を促します。</li>
 <li><strong>開いている IAM Identity Center のポータルを見つけて、Provider の追加を案内します。</strong> start URL が <code>ssoins-….portal.&lt;リージョン&gt;.app.aws</code> の形なら、<code>sso_region</code> を省けます。</li>
 <li>Provider の一覧は、ポップアップか設定画面を開いたときに古ければ取り直します（既定は 60 分で、設定で変えられます）。</li>

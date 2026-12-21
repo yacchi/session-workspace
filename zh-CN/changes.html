@@ -64,7 +64,7 @@
 <li><code>sws_s3_profile</code> 已停用。配置文件中如果有它，会被改写为它所指向的配置文件的账户和 permission set。无法改写时（例如带有 <code>role_arn</code> 的链），警告中会显示新的键。</li>
 <li>在 Provider 编辑器中，连接后可以从列表中选择账户和 permission set。</li>
 <li>删除了 0.2.1 中加入的行为：获取到的配置中没有读取用配置文件时，将其视为 <code>default</code>。获取到的配置中带有 <code>sso_session</code> 的配置文件是链的起点。</li>
-<li><strong>取消自动续期。</strong> 已过期的会话通过弹出窗口中的“恢复”重新打开，因此扩展程序不会发起您没有要求的新 AWS 会话。<code>sws_auto_renew</code> 和 <code>renew_before_minutes</code> 即使存在也会被忽略。</li>
+<li><strong>取消自动续期。</strong> 已过期的会话通过过期页面上的 <strong>恢复此角色</strong> 按钮或弹出窗口重新打开，因此扩展程序不会发起您没有要求的新 AWS 会话。<code>sws_auto_renew</code> 和 <code>renew_before_minutes</code> 即使存在也会被忽略。</li>
 <li><strong>只同步配置文件和脚本。</strong> Provider 和显示设置在每台设备上根据配置文件重新生成。排序顺序、表格列和 AWS 项目现在也可以写在配置文件中（<code>profile_order</code>、<code>effective_columns</code>、<code>aws_projects</code>）。0.2.x 中仍在同步的内容会在首次启动时导入一次。如果同步的数据是由更新版本的扩展程序写入的，则会停止保存，并提示更新扩展程序。</li>
 <li><strong>检测已打开的 IAM Identity Center 门户，并作为新的 Provider 提示添加。</strong> 起始 URL 形如 <code>ssoins-….portal.&lt;region&gt;.app.aws</code> 时，可以省略 <code>sso_region</code>。</li>
 <li>打开弹出窗口或设置页面时，如果 Provider 列表比缓存时长（默认 60 分钟，可配置）更旧，会重新获取。</li>

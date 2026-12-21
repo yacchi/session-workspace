@@ -64,7 +64,7 @@
 <li><code>sws_s3_profile</code> 已停用。設定檔中如果有它，會被改寫為它所指向的設定檔的帳戶和 permission set。無法改寫時（例如帶有 <code>role_arn</code> 的鏈），警告中會顯示新的索引鍵。</li>
 <li>在 Provider 編輯器中，連線後可以從清單中選擇帳戶和 permission set。</li>
 <li>移除了 0.2.1 中加入的行為：擷取到的設定中沒有讀取用設定檔時，將其視為 <code>default</code>。擷取到的設定中帶有 <code>sso_session</code> 的設定檔是鏈的起點。</li>
-<li><strong>取消自動續期。</strong> 已過期的工作階段透過彈出式視窗中的「繼續」重新開啟，因此擴充功能不會發起您沒有要求的新 AWS 工作階段。<code>sws_auto_renew</code> 和 <code>renew_before_minutes</code> 即使存在也會被忽略。</li>
+<li><strong>取消自動續期。</strong> 已過期的工作階段透過過期頁面上的<strong>恢復此角色</strong>按鈕或彈出式視窗重新開啟，因此擴充功能不會發起您沒有要求的新 AWS 工作階段。<code>sws_auto_renew</code> 和 <code>renew_before_minutes</code> 即使存在也會被忽略。</li>
 <li><strong>只同步設定檔和指令碼。</strong> Provider 和顯示設定在每台裝置上根據設定檔重新建立。排序順序、表格欄位和 AWS 專案現在也可以寫在設定檔中（<code>profile_order</code>、<code>effective_columns</code>、<code>aws_projects</code>）。0.2.x 中仍在同步的內容會在首次啟動時匯入一次。如果同步的資料是由較新版本的擴充功能寫入的，則會停止儲存，並提示更新擴充功能。</li>
 <li><strong>偵測已開啟的 IAM Identity Center 入口網站，並作為新的 Provider 提示新增。</strong> 起始 URL 形如 <code>ssoins-….portal.&lt;region&gt;.app.aws</code> 時，可以省略 <code>sso_region</code>。</li>
 <li>開啟彈出式視窗或設定頁面時，如果 Provider 清單比快取時間（預設 60 分鐘，可設定）更舊，會重新擷取。</li>
