@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
 
-import { compareHashes, hashTree, parseHashes } from "./file-hashes.mjs";
+import {
+  compareHashes,
+  hashTree,
+  isEntryPoint,
+  parseHashes,
+} from "./file-hashes.mjs";
 
 export const NORMALIZED_LIST = "FILES.normalized.sha256";
 
@@ -36,7 +40,7 @@ export const report = (result) => {
   return lines.join("\n") + "\n";
 };
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isEntryPoint(import.meta.url)) {
   if (process.argv.length !== 4) {
     console.error("Usage: verify-installed.mjs <extension-dir> <FILES.sha256>");
     process.exit(2);
