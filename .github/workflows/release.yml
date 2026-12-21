@@ -71,11 +71,18 @@ jobs:
           (cd release && sha256sum "${zip_name}" > SHA256SUMS)
           echo "ZIP=release/${zip_name}" >> "$GITHUB_ENV"
       - uses: actions/attest-build-provenance@v4.2.2
+        id: attest
         with:
           subject-path: ${{ env.ZIP }}
+      - name: Provenance file
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "${BUNDLE}" "${ZIP}.intoto.jsonl"
+          gh attestation verify "${ZIP}" -R "${GITHUB_REPOSITORY}" --bundle "${ZIP}.intoto.jsonl"
       - name: Publish the release
         run: |
-          files=("${ZIP}" release/SHA256SUMS release/coverage-summary.txt release/FILES.sha256 release/FILES.normalized.sha256)
+          files=("${ZIP}" "${ZIP}.intoto.jsonl" release/SHA256SUMS release/coverage-summary.txt release/FILES.sha256 release/FILES.normalized.sha256)
           if gh release view "${TAG}" > /dev/null 2>&1; then
             gh release upload "${TAG}" "${files[@]}" --clobber
           else
