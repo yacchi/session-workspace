@@ -199,6 +199,27 @@
         switched = null;
         tabstrip.replaceChildren();
         viewport.replaceChildren();
+        if (ctx.scene === "chooser") {
+            const tab = document.createElement("div");
+            tab.className = "tab active";
+            tab.dataset.profile = "chooser";
+            const favicon = document.createElement("div");
+            favicon.className = "tab-favicon";
+            const title = document.createElement("div");
+            title.className = "tab-title";
+            tab.append(favicon, title);
+            tabstrip.append(tab);
+            const frame = document.createElement("iframe");
+            frame.className = "console-frame active";
+            frame.dataset.profile = "chooser";
+            frame.setAttribute("tabindex", "-1");
+            frame.setAttribute("title", "");
+            frame.addEventListener("load", () => loaded.add(frame));
+            navigate(frame, "./chooser.html?" + new URLSearchParams({ theme: ctx.themePreference }));
+            viewport.append(frame);
+            await ctx.until(() => loaded.has(frame) && frame.contentWindow.arwChooser, "chooser");
+            return;
+        }
         addTab("dev", "dev-admin");
         const frame = addFrame(ctx, "dev-admin", ctx.scene === "resume");
         select("dev-admin");
@@ -297,7 +318,22 @@
         await ctx.milestone("end");
     };
 
+    const chooser = async (ctx) => {
+        const frame = viewport.querySelector('.console-frame[data-profile="chooser"]');
+        await ctx.milestone("plain");
+        await ctx.wait(READ);
+        if (!frame.contentWindow.arwChooser.attach()) {
+            throw new Error("chooser script attached twice");
+        }
+        await ctx.until(() => frame.contentWindow.arwChooser.named() === 4, "chooser names");
+        await ctx.note("names", [...frame.contentDocument.querySelectorAll("[data-arw-session-name]")].map((e) => e.textContent).join(","));
+        await ctx.milestone("named");
+        await ctx.wait(READ);
+        await ctx.milestone("end");
+    };
+
     const SCENES = {
+        chooser,
         "same-account": sameAccount,
         resume,
         "side-by-side": sideBySide,

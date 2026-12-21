@@ -1,0 +1,184 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+    }
+
+    html {
+        --page: #f2f3f3;
+        --surface: #ffffff;
+        --border: #d5dbdb;
+        --bar: #c4cccc;
+        --text: #16191f;
+        --link: #0972d3;
+        --added: rgba(255, 153, 0, .18);
+        --added-edge: #ff9900;
+    }
+
+    html[data-arw-theme="dark"] {
+        --page: #16191f;
+        --surface: #232b33;
+        --border: #3d4852;
+        --bar: #4a555e;
+        --text: #e9ebed;
+        --link: #66b2ff;
+        --added: rgba(255, 153, 0, .22);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        html[data-arw-theme="system"] {
+            --page: #16191f;
+            --surface: #232b33;
+            --border: #3d4852;
+            --bar: #4a555e;
+            --text: #e9ebed;
+            --link: #66b2ff;
+            --added: rgba(255, 153, 0, .22);
+        }
+    }
+
+    body {
+        background: var(--page);
+        color: var(--text);
+        font: 15px/1.45 -apple-system, "Helvetica Neue", "Hiragino Sans", Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #chooser-header {
+        height: 40px;
+        flex: none;
+        background: #232f3e;
+    }
+
+    main {
+        flex: 1;
+        min-height: 0;
+        padding: 16px 0;
+    }
+
+    .panel {
+        width: 560px;
+        margin: 0 auto;
+        padding: 18px 24px 4px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+    }
+
+    .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .bar {
+        height: 12px;
+        border-radius: 6px;
+        background: var(--bar);
+    }
+
+    .title {
+        width: 46%;
+        height: 16px;
+        border-radius: 8px;
+    }
+
+    .new-session {
+        width: 150px;
+        height: 28px;
+        box-sizing: border-box;
+        border: 2px solid var(--link);
+        border-radius: 14px;
+        opacity: .7;
+    }
+
+    .lead {
+        width: 82%;
+        margin: 14px 0 6px;
+    }
+
+    [data-testid="session-list"] > div {
+        padding: 10px 0;
+        border-top: 1px solid var(--border);
+    }
+
+    [data-testid="session-list"] > div:first-child {
+        border-top: 0;
+    }
+
+    .account {
+        color: var(--link);
+    }
+
+    .ago {
+        width: 30%;
+        height: 9px;
+        margin-top: 8px;
+    }
+
+    [data-arw-session-name] {
+        margin: 0 -8px 4px !important;
+        padding: 1px 8px;
+        border-left: 3px solid var(--added-edge);
+        border-radius: 3px;
+        background: var(--added);
+        animation: added 600ms ease-out;
+    }
+
+    @keyframes added {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-arw-session-name] {
+            animation: none;
+        }
+    }
+</style>
+<script src="./chooser-shim.js"></script>
+</head>
+<body>
+<header id="chooser-header"></header>
+<main>
+    <div class="panel">
+        <div class="panel-head">
+            <div class="bar title"></div>
+            <div class="new-session"></div>
+        </div>
+        <div class="bar lead"></div>
+        <div data-testid="session-list">
+            <div data-testid="card-111122223333-k3v9xq2m">
+                <div class="account">prod (1111-2222-3333)</div>
+                <div>Administrator/alex</div>
+                <div class="bar ago"></div>
+            </div>
+            <div data-testid="card-444455556666-p7d2ws8n">
+                <div class="account">staging (4444-5555-6666)</div>
+                <div>Developer/alex</div>
+                <div class="bar ago"></div>
+            </div>
+            <div data-testid="card-777788889999-a4m8tc1r">
+                <div class="account">dev (7777-8888-9999)</div>
+                <div>Administrator/alex</div>
+                <div class="bar ago"></div>
+            </div>
+            <div data-testid="card-111122223333-h6z1nb5e">
+                <div class="account">prod (1111-2222-3333)</div>
+                <div>ReadOnly/alex</div>
+                <div class="bar ago"></div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

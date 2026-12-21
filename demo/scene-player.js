@@ -5,6 +5,7 @@
         "same-account": "dialog",
         resume: "prompt",
         "side-by-side": "end",
+        chooser: "named",
     };
 
     class Cancelled extends Error {
