@@ -27,20 +27,27 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="es",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="aesr.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=39c903da82">
+<link rel="stylesheet" href="../assets/site.css?v=ac7e2f2970">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/es/aesr.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/aesr.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/aesr.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/aesr.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/aesr.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/aesr.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/aesr.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/aesr.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/aesr.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/aesr.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/aesr.html">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Inicio</a><a href="getting-started.html">Primeros pasos</a><a href="providers.html">Providers</a><a href="customize.html">Personalizar la lista</a><a href="settings.html">Ajustes</a><a href="ai.html">Agente de IA</a><a href="aesr.html" aria-current="page">Desde AESR</a><a href="admin.html">Para administradores</a><a href="privacy.html">Privacidad</a><a href="../setup-code/">Código de configuración</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../aesr.html" data-lang="en">English</option><option value="../de/aesr.html" data-lang="de">Deutsch</option><option value="../es/aesr.html" data-lang="es" selected>Español</option><option value="../fr/aesr.html" data-lang="fr">Français</option><option value="../ja/aesr.html" data-lang="ja">日本語</option><option value="../ko/aesr.html" data-lang="ko">한국어</option><option value="../pt-BR/aesr.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/aesr.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/aesr.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Tema" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
     <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Add to Chrome</a>
   </div>
 </header>
+<div class="layout">
+<aside class="side">
+  <details class="side-menu">
+    <summary>Menú</summary>
+    <nav class="primary"><p class="nav-group">Primeros pasos</p><ul><li><a href="./">Inicio</a></li><li><a href="getting-started.html">Primeros pasos</a></li><li><a href="aesr.html" aria-current="page">Desde AESR</a></li></ul><p class="nav-group">Uso</p><ul><li><a href="providers.html">Providers</a></li><li><a href="customize.html">Personalizar la lista</a></li><li><a href="settings.html">Ajustes</a></li><li><a href="ai.html">Agente de IA</a></li></ul><p class="nav-group">Para organizaciones</p><ul><li><a href="admin.html">Para administradores</a></li><li><a href="../setup-code/">Código de configuración</a></li></ul><p class="nav-group">Información</p><ul><li><a href="changes.html">Cambios</a></li><li><a href="verify.html">Comprobar la versión instalada</a></li><li><a href="privacy.html">Privacidad</a></li></ul></nav>
+  </details>
+  <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
+</aside>
 <main class="page-aesr">
 <h1 id="migrar-desde-aws-extend-switch-roles">Migrar desde AWS Extend Switch Roles</h1>
 <p>Session Workspace lee tal cual tu configuración de AWS Extend Switch Roles (AESR). Usa el mismo formato INI que el archivo de configuración compartido de AWS (<code>~/.aws/config</code>), que Session Workspace también lee.</p>
@@ -62,6 +69,7 @@
 </ul>
 <p>Puedes tener instaladas las dos extensiones a la vez mientras la pruebas.</p>
 </main>
+</div>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Código fuente</a> · <a href="privacy.html">Privacidad</a> · <a href="verify.html">Comprobar la versión instalada</a> · <a href="changes.html">Cambios</a></p>
   <p class="fine">Un proyecto independiente, sin afiliación, patrocinio ni respaldo de Amazon Web Services, Inc. ni de sus filiales. AWS y los nombres de los servicios de AWS son marcas comerciales de Amazon.com, Inc. o de sus filiales.</p>

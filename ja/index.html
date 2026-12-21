@@ -28,20 +28,27 @@
 <meta property="og:locale:alternate" content="zh_TW">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Session Workspace for AWS", "description": "AWS Console のロールを切り替え、複数の Console セッションを同時に開いておける Chrome 拡張機能。AWS Extend Switch Roles（AESR）の設定はそのまま貼り付けて使えます。", "applicationCategory": "DeveloperApplication", "operatingSystem": "Chrome", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://yacchi.github.io/session-workspace/ja/", "inLanguage": "ja", "image": "https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png", "sameAs": ["https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf", "https://github.com/yacchi/session-workspace"]}</script>
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ja",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=39c903da82">
+<link rel="stylesheet" href="../assets/site.css?v=ac7e2f2970">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/ja/">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./" aria-current="page">ホーム</a><a href="getting-started.html">はじめに</a><a href="providers.html">Provider</a><a href="customize.html">一覧のカスタマイズ</a><a href="settings.html">設定ページ</a><a href="ai.html">AI エージェント</a><a href="aesr.html">AESR から移る</a><a href="admin.html">管理者向け</a><a href="privacy.html">プライバシー</a><a href="../setup-code/">初期設定のコード</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../" data-lang="en">English</option><option value="../de/" data-lang="de">Deutsch</option><option value="../es/" data-lang="es">Español</option><option value="../fr/" data-lang="fr">Français</option><option value="../ja/" data-lang="ja" selected>日本語</option><option value="../ko/" data-lang="ko">한국어</option><option value="../pt-BR/" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/" data-lang="zh-CN">简体中文</option><option value="../zh-TW/" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="テーマ" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
     <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome に追加</a>
   </div>
 </header>
+<div class="layout">
+<aside class="side">
+  <details class="side-menu">
+    <summary>メニュー</summary>
+    <nav class="primary"><p class="nav-group">使い始める</p><ul><li><a href="./" aria-current="page">ホーム</a></li><li><a href="getting-started.html">はじめに</a></li><li><a href="aesr.html">AESR から移る</a></li></ul><p class="nav-group">使い方</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">一覧のカスタマイズ</a></li><li><a href="settings.html">設定ページ</a></li><li><a href="ai.html">AI エージェント</a></li></ul><p class="nav-group">組織で使う</p><ul><li><a href="admin.html">管理者向け</a></li><li><a href="../setup-code/">初期設定のコード</a></li></ul><p class="nav-group">情報</p><ul><li><a href="changes.html">更新履歴</a></li><li><a href="verify.html">インストールした版を確かめる</a></li><li><a href="privacy.html">プライバシー</a></li></ul></nav>
+  </details>
+  <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
+</aside>
 <main class="page-index">
 <h1>Session Workspace for AWS</h1><p class="lead" markdown="0">AWS Console のロール切り替えを行い、複数の Console セッションを同時に開いておける Chrome 拡張機能です。</p>
 
@@ -73,6 +80,7 @@
 <h2 id="_3">プライバシー</h2>
 <p>この拡張機能は独自のサーバーを持たず、作者や分析サービス、広告向けにデータを送信することはありません。通信先は AWS、設定した S3 バケットやローカルサービス、127.0.0.1 のみです。ロールの認証情報や長期的なシークレットは保持しません。詳しくは<a href="privacy.html">プライバシーポリシー</a>を、ソースコードは <a href="https://github.com/yacchi/session-workspace">GitHub</a> を参照してください。</p>
 </main>
+</div>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">ソースコード</a> · <a href="privacy.html">プライバシー</a> · <a href="verify.html">インストールした版を確かめる</a> · <a href="changes.html">更新履歴</a></p>
   <p class="fine">これは独立したプロジェクトで、Amazon Web Services, Inc. およびその関連会社とは提携・後援・承認の関係にありません。AWS および AWS のサービス名は Amazon.com, Inc. またはその関連会社の商標です。</p>

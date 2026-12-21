@@ -27,20 +27,27 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="fr",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="providers.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=39c903da82">
+<link rel="stylesheet" href="../assets/site.css?v=ac7e2f2970">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/fr/providers.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/providers.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/providers.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/providers.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/providers.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/providers.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/providers.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/providers.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/providers.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/providers.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/providers.html">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
-  <nav class="primary"><a href="./">Accueil</a><a href="getting-started.html">Prise en main</a><a href="providers.html" aria-current="page">Providers</a><a href="customize.html">Adapter la liste</a><a href="settings.html">Paramètres</a><a href="ai.html">Agent IA</a><a href="aesr.html">Depuis AESR</a><a href="admin.html">Pour les administrateurs</a><a href="privacy.html">Confidentialité</a><a href="../setup-code/">Code de configuration</a></nav>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../providers.html" data-lang="en">English</option><option value="../de/providers.html" data-lang="de">Deutsch</option><option value="../es/providers.html" data-lang="es">Español</option><option value="../fr/providers.html" data-lang="fr" selected>Français</option><option value="../ja/providers.html" data-lang="ja">日本語</option><option value="../ko/providers.html" data-lang="ko">한국어</option><option value="../pt-BR/providers.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/providers.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/providers.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Thème" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Auto</option><option value="light">Clair</option><option value="dark">Sombre</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
     <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Ajouter à Chrome</a>
   </div>
 </header>
+<div class="layout">
+<aside class="side">
+  <details class="side-menu">
+    <summary>Menu</summary>
+    <nav class="primary"><p class="nav-group">Premiers pas</p><ul><li><a href="./">Accueil</a></li><li><a href="getting-started.html">Prise en main</a></li><li><a href="aesr.html">Depuis AESR</a></li></ul><p class="nav-group">Utilisation</p><ul><li><a href="providers.html" aria-current="page">Providers</a></li><li><a href="customize.html">Adapter la liste</a></li><li><a href="settings.html">Paramètres</a></li><li><a href="ai.html">Agent IA</a></li></ul><p class="nav-group">Pour les organisations</p><ul><li><a href="admin.html">Pour les administrateurs</a></li><li><a href="../setup-code/">Code de configuration</a></li></ul><p class="nav-group">À propos</p><ul><li><a href="changes.html">Modifications</a></li><li><a href="verify.html">Vérifier la version installée</a></li><li><a href="privacy.html">Confidentialité</a></li></ul></nav>
+  </details>
+  <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
+</aside>
 <main class="page-providers">
 <h1 id="providers">Providers</h1>
 <p>Un provider est une source de profils. Ajoutez-en un sous <strong>Providers</strong> dans la page des paramètres. Chaque provider activé est combiné à la configuration manuelle, puis passé dans le <a href="customize.html">script</a> pour produire la configuration effective.</p>
@@ -216,6 +223,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 <li>Si vous n'êtes pas connecté, le provider affiche un lien <strong>Se connecter</strong> vers <code>https://settings.aws.com/projects</code>, et la ligne d'état du pop-up indique que vous êtes déconnecté. Les derniers projets récupérés restent jusqu'à la prochaine récupération réussie.</li>
 </ol>
 </main>
+</div>
 <footer>
   <p><a href="https://github.com/yacchi/session-workspace">Code source</a> · <a href="privacy.html">Confidentialité</a> · <a href="verify.html">Vérifier la version installée</a> · <a href="changes.html">Modifications</a></p>
   <p class="fine">Projet indépendant, non affilié à Amazon Web Services, Inc. ou à ses sociétés affiliées, ni parrainé ou approuvé par celles-ci. AWS et les noms des services AWS sont des marques d&#x27;Amazon.com, Inc. ou de ses sociétés affiliées.</p>
