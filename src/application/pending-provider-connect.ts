@@ -31,7 +31,7 @@ export interface PendingConnectPorts {
   save: (providers: ProviderEntry[]) => Promise<boolean>;
   giveBack: (origins: readonly string[]) => Promise<unknown>;
   connect: (providerId: string) => Promise<ConnectAttempt>;
-  random?: () => number;
+  uuid?: () => string;
 }
 
 export const connectPendingProvider = async (
@@ -41,7 +41,7 @@ export const connectPendingProvider = async (
   const entry = derivedProviderEntry(
     connection,
     ports.settings.providers.map((provider) => provider.id),
-    ports.random,
+    ports.uuid,
   );
   const next: ProviderEntry[] = [...ports.settings.providers, entry];
   const candidate: ProviderIntegrationSettings = {

@@ -137,11 +137,11 @@ export const applySessionDeclarations = (
 export const derivedProviderEntry = (
   connection: DerivedIdentityCenterConnection,
   existingIds: readonly string[],
-  random?: () => number,
+  uuid?: () => string,
 ): S3Entry =>
   applySessionDeclarations(
     {
-      id: generateProviderEntryId("s3", existingIds, random),
+      id: generateProviderEntryId("s3", existingIds, uuid),
       name: derivedProviderName(connection),
       kind: "s3",
       enabled: true,

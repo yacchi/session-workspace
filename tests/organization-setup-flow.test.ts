@@ -22,7 +22,7 @@ const location: OrganizationLocation = {
   rolePatterns: ["ConfigReader"],
 };
 
-const random = () => 0;
+const uuid = () => "00000000-0000-4000-8000-000000000000";
 
 const identityEntry = (
   overrides: Partial<Extract<ProviderEntry, { kind: "s3" }>> = {},
@@ -115,7 +115,7 @@ const fakePorts = (
 
 describe("planOrganizationSetup", () => {
   it("creates an identity-center provider for an unknown location", () => {
-    const plan = planOrganizationSetup(settingsOf(), location, random);
+    const plan = planOrganizationSetup(settingsOf(), location, uuid);
 
     expect(plan).toEqual({
       kind: "new",
@@ -143,7 +143,7 @@ describe("planOrganizationSetup", () => {
   it("does not mutate the settings it was given", () => {
     const settings = settingsOf(unrelatedEntry(1));
 
-    const plan = planOrganizationSetup(settings, location, random);
+    const plan = planOrganizationSetup(settings, location, uuid);
 
     expect(settings.providers).toHaveLength(1);
     expect(plan.kind).toBe("new");
@@ -162,7 +162,7 @@ describe("planOrganizationSetup", () => {
       }),
     );
 
-    expect(planOrganizationSetup(settings, location, random)).toEqual({
+    expect(planOrganizationSetup(settings, location, uuid)).toEqual({
       kind: "existing",
       providerId: "s3-org1",
       settings,
@@ -172,7 +172,7 @@ describe("planOrganizationSetup", () => {
   it("reports a matching disabled entry as disabled", () => {
     const settings = settingsOf(identityEntry({ enabled: false }));
 
-    expect(planOrganizationSetup(settings, location, random)).toEqual({
+    expect(planOrganizationSetup(settings, location, uuid)).toEqual({
       kind: "disabled",
       providerId: "s3-org1",
     });
@@ -184,7 +184,7 @@ describe("planOrganizationSetup", () => {
       identityEntry({ id: "s3-second", enabled: true }),
     );
 
-    expect(planOrganizationSetup(settings, location, random)).toEqual({
+    expect(planOrganizationSetup(settings, location, uuid)).toEqual({
       kind: "disabled",
       providerId: "s3-first",
     });
@@ -211,7 +211,7 @@ describe("planOrganizationSetup", () => {
       identityEntry({ id: "s3-only", sources: ["s3"] }),
     );
 
-    expect(planOrganizationSetup(settings, location, random).kind).toBe("new");
+    expect(planOrganizationSetup(settings, location, uuid).kind).toBe("new");
   });
 
   it("reports full when the list is at capacity with no match", () => {
@@ -221,7 +221,7 @@ describe("planOrganizationSetup", () => {
       ),
     );
 
-    expect(planOrganizationSetup(settings, location, random)).toEqual({
+    expect(planOrganizationSetup(settings, location, uuid)).toEqual({
       kind: "full",
     });
   });
@@ -234,7 +234,7 @@ describe("planOrganizationSetup", () => {
       ),
     );
 
-    expect(planOrganizationSetup(settings, location, random)).toEqual({
+    expect(planOrganizationSetup(settings, location, uuid)).toEqual({
       kind: "existing",
       providerId: "s3-org1",
       settings,
@@ -245,13 +245,13 @@ describe("planOrganizationSetup", () => {
 describe("approveOrganizationSetup", () => {
   it("requests permissions first, saves, sends SET_SETUP, then connects", async () => {
     const settings = settingsOf();
-    const plan = planOrganizationSetup(settings, location, random);
+    const plan = planOrganizationSetup(settings, location, uuid);
     if (plan.kind !== "new") throw new Error("expected a new plan");
     const { ports, calls, args } = fakePorts({
       readProviders: vi.fn(async () => settings),
     });
 
-    const pending = approveOrganizationSetup({ ports, location, plan, random });
+    const pending = approveOrganizationSetup({ ports, location, plan, uuid });
 
     expect(calls).toEqual(["requestOrigins"]);
     const result = await pending;
@@ -283,7 +283,7 @@ describe("approveOrganizationSetup", () => {
   });
 
   it("does not save when the fresh list already has the matching entry", async () => {
-    const plan = planOrganizationSetup(settingsOf(), location, random);
+    const plan = planOrganizationSetup(settingsOf(), location, uuid);
     if (plan.kind !== "new") throw new Error("expected a new plan");
     const fresh = settingsOf(identityEntry({ id: "s3-fresh" }));
     const { ports, calls, args } = fakePorts({
@@ -294,7 +294,7 @@ describe("approveOrganizationSetup", () => {
       ports,
       location,
       plan,
-      random,
+      uuid,
     });
 
     expect(result).toEqual({ ok: true, providerId: "s3-fresh" });
@@ -307,14 +307,14 @@ describe("approveOrganizationSetup", () => {
 
   it("saves the fresh provider list, not the list the page loaded with", async () => {
     const pageSettings = settingsOf();
-    const plan = planOrganizationSetup(pageSettings, location, random);
+    const plan = planOrganizationSetup(pageSettings, location, uuid);
     if (plan.kind !== "new") throw new Error("expected a new plan");
     const fresh = settingsOf(unrelatedEntry(7));
     const { ports, args } = fakePorts({
       readProviders: vi.fn(async () => fresh),
     });
 
-    await approveOrganizationSetup({ ports, location, plan, random });
+    await approveOrganizationSetup({ ports, location, plan, uuid });
 
     const saved = args.saveProviders[0] as ProviderIntegrationSettings;
     expect(saved.providers.map((entry) => entry.id)).toEqual([
@@ -324,7 +324,7 @@ describe("approveOrganizationSetup", () => {
   });
 
   it("asks for permission once and returns PERMISSION_DENIED when refused", async () => {
-    const plan = planOrganizationSetup(settingsOf(), location, random);
+    const plan = planOrganizationSetup(settingsOf(), location, uuid);
     if (plan.kind !== "new") throw new Error("expected a new plan");
     const { ports, calls } = fakePorts({
       requestOrigins: vi.fn(async () => false),
@@ -334,7 +334,7 @@ describe("approveOrganizationSetup", () => {
       ports,
       location,
       plan,
-      random,
+      uuid,
     });
 
     expect(result).toEqual({ ok: false, code: "PERMISSION_DENIED" });
@@ -342,7 +342,7 @@ describe("approveOrganizationSetup", () => {
   });
 
   it("treats a rejected permission request as refused", async () => {
-    const plan = planOrganizationSetup(settingsOf(), location, random);
+    const plan = planOrganizationSetup(settingsOf(), location, uuid);
     if (plan.kind !== "new") throw new Error("expected a new plan");
     const { ports } = fakePorts({
       requestOrigins: vi.fn(async () => {
@@ -351,12 +351,12 @@ describe("approveOrganizationSetup", () => {
     });
 
     await expect(
-      approveOrganizationSetup({ ports, location, plan, random }),
+      approveOrganizationSetup({ ports, location, plan, uuid }),
     ).resolves.toEqual({ ok: false, code: "PERMISSION_DENIED" });
   });
 
   it("refuses to save when the fresh list has the match disabled", async () => {
-    const plan = planOrganizationSetup(settingsOf(), location, random);
+    const plan = planOrganizationSetup(settingsOf(), location, uuid);
     if (plan.kind !== "new") throw new Error("expected a new plan");
     const { ports, calls } = fakePorts({
       readProviders: vi.fn(async () =>
@@ -368,7 +368,7 @@ describe("approveOrganizationSetup", () => {
       ports,
       location,
       plan,
-      random,
+      uuid,
     });
 
     expect(result).toEqual({ ok: false, code: "PROVIDER_DISABLED" });
@@ -377,7 +377,7 @@ describe("approveOrganizationSetup", () => {
   });
 
   it("returns PROVIDERS_FULL when the fresh list is full without a match", async () => {
-    const plan = planOrganizationSetup(settingsOf(), location, random);
+    const plan = planOrganizationSetup(settingsOf(), location, uuid);
     if (plan.kind !== "new") throw new Error("expected a new plan");
     const { ports, calls } = fakePorts({
       readProviders: vi.fn(async () =>
@@ -393,7 +393,7 @@ describe("approveOrganizationSetup", () => {
       ports,
       location,
       plan,
-      random,
+      uuid,
     });
 
     expect(result).toEqual({ ok: false, code: "PROVIDERS_FULL" });
@@ -401,7 +401,7 @@ describe("approveOrganizationSetup", () => {
   });
 
   it("returns SETUP_FAILED when the provider list cannot be read", async () => {
-    const plan = planOrganizationSetup(settingsOf(), location, random);
+    const plan = planOrganizationSetup(settingsOf(), location, uuid);
     if (plan.kind !== "new") throw new Error("expected a new plan");
     const { ports, calls } = fakePorts({
       readProviders: vi.fn(async () => null),
@@ -411,7 +411,7 @@ describe("approveOrganizationSetup", () => {
       ports,
       location,
       plan,
-      random,
+      uuid,
     });
 
     expect(result).toEqual({ ok: false, code: "SETUP_FAILED" });
@@ -419,7 +419,7 @@ describe("approveOrganizationSetup", () => {
   });
 
   it("returns SAVE_FAILED without sending when saving is refused", async () => {
-    const plan = planOrganizationSetup(settingsOf(), location, random);
+    const plan = planOrganizationSetup(settingsOf(), location, uuid);
     if (plan.kind !== "new") throw new Error("expected a new plan");
     const { ports, calls } = fakePorts({
       saveProviders: vi.fn(async () => false),
@@ -429,7 +429,7 @@ describe("approveOrganizationSetup", () => {
       ports,
       location,
       plan,
-      random,
+      uuid,
     });
 
     expect(result).toEqual({ ok: false, code: "SAVE_FAILED" });
@@ -438,7 +438,7 @@ describe("approveOrganizationSetup", () => {
   });
 
   it("does not connect when SET_SETUP is refused", async () => {
-    const plan = planOrganizationSetup(settingsOf(), location, random);
+    const plan = planOrganizationSetup(settingsOf(), location, uuid);
     if (plan.kind !== "new") throw new Error("expected a new plan");
     const { ports, calls } = fakePorts({
       send: vi.fn(async () => ({
@@ -453,7 +453,7 @@ describe("approveOrganizationSetup", () => {
       ports,
       location,
       plan,
-      random,
+      uuid,
     });
 
     expect(result).toEqual({ ok: false, code: "SETUP_FAILED" });
@@ -466,7 +466,7 @@ describe("approveOrganizationSetup", () => {
   });
 
   it("turns a rejected port into SETUP_FAILED instead of rejecting", async () => {
-    const plan = planOrganizationSetup(settingsOf(), location, random);
+    const plan = planOrganizationSetup(settingsOf(), location, uuid);
     if (plan.kind !== "new") throw new Error("expected a new plan");
     const { ports } = fakePorts({
       connect: vi.fn(async () => {
@@ -475,7 +475,7 @@ describe("approveOrganizationSetup", () => {
     });
 
     await expect(
-      approveOrganizationSetup({ ports, location, plan, random }),
+      approveOrganizationSetup({ ports, location, plan, uuid }),
     ).resolves.toEqual({ ok: false, code: "SETUP_FAILED" });
   });
 });

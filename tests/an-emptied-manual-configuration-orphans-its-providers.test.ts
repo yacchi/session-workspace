@@ -35,7 +35,7 @@ const storedEntry = (): ProviderEntry =>
   derivedProviderEntry(
     identityCenterConnectionsOfIni(parseIni(A, "tolerant"))[0]!,
     [],
-    () => 0.5,
+    () => "11111111-1111-4111-8111-111111111111",
   );
 
 const storedSettings = (): ProviderIntegrationSettings => ({

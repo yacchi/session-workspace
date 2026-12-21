@@ -75,7 +75,7 @@ const harness = (
     giveBackResult?: Error;
     connectResult?: ConnectAttempt | Error;
     latest?: () => ProviderIntegrationSettings | null;
-    random?: () => number;
+    uuid?: () => string;
   } = {},
 ) => {
   const calls: string[] = [];
@@ -126,7 +126,7 @@ const harness = (
       received.connected = providerId;
       return settle(options.connectResult, connected);
     },
-    random: options.random ?? (() => 0),
+    uuid: options.uuid ?? (() => "00000000-0000-4000-8000-000000000000"),
   };
   return { ports, calls, received, saves };
 };
@@ -191,7 +191,7 @@ describe("Connect on a pending provider row", () => {
     const stored = providerWithId("s3-00000000");
     const { ports, saves } = harness({
       settings: settingsWith([stored]),
-      random: () => 0.5,
+      uuid: () => "11111111-1111-4111-8111-111111111111",
     });
 
     const outcome = await connectPendingProvider(connection, ports);

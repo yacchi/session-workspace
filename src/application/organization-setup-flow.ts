@@ -47,7 +47,7 @@ export type SetupPlan =
 export const planOrganizationSetup = (
   settings: ProviderIntegrationSettings,
   location: OrganizationLocation,
-  random?: () => number,
+  uuid?: () => string,
 ): SetupPlan => {
   const match = settings.providers.find(
     (entry) =>
@@ -64,7 +64,7 @@ export const planOrganizationSetup = (
     return { kind: "full" };
 
   const ids = settings.providers.map((entry) => entry.id);
-  const id = generateProviderEntryId("s3", ids, random);
+  const id = generateProviderEntryId("s3", ids, uuid);
   const entry = buildProviderEntry(
     {
       id,
@@ -110,12 +110,12 @@ export const approveOrganizationSetup = async ({
   ports,
   location,
   plan,
-  random,
+  uuid,
 }: {
   ports: SetupPorts;
   location: OrganizationLocation;
   plan: Extract<SetupPlan, { kind: "existing" | "new" }>;
-  random?: () => number;
+  uuid?: () => string;
 }): Promise<SetupApproval> => {
   let granted = false;
   try {
@@ -131,7 +131,7 @@ export const approveOrganizationSetup = async ({
   try {
     const fresh = await ports.readProviders();
     if (!fresh) return { ok: false, code: "SETUP_FAILED" };
-    const current = planOrganizationSetup(fresh, location, random);
+    const current = planOrganizationSetup(fresh, location, uuid);
     if (current.kind === "disabled")
       return { ok: false, code: "PROVIDER_DISABLED" };
     if (current.kind === "full") return { ok: false, code: "PROVIDERS_FULL" };

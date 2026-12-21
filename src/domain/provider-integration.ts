@@ -212,13 +212,10 @@ export const validateProviderIntegrationSettings = (
   return new Set(ids).size === ids.length;
 };
 
-const secureRandom = (): number =>
-  crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32;
-
 export const generateProviderEntryId = (
   kind: ProviderEntryKind,
   existingIds: readonly string[],
-  random: () => number = secureRandom,
+  uuid: () => string = () => crypto.randomUUID(),
 ): string => {
   if (kind === "project") {
     if (existingIds.includes(PROJECT_PROVIDER_ID))
@@ -227,10 +224,7 @@ export const generateProviderEntryId = (
   }
   const taken = new Set(existingIds);
   for (let attempt = 0; attempt < 64; attempt += 1) {
-    const tail = Array.from({ length: 8 }, () =>
-      Math.floor(Math.max(0, Math.min(0.999_999, random())) * 36).toString(36),
-    ).join("");
-    const id = `${kind}-${tail}`;
+    const id = `${kind}-${uuid().slice(0, 8)}`;
     if (!taken.has(id) && validateProviderEntryId(id)) return id;
   }
   throw new Error("PROVIDER_ID_UNAVAILABLE");

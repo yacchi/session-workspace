@@ -37,7 +37,7 @@ const unlinkedEntry = (): ProviderEntry => ({
   ...derivedProviderEntry(
     identityCenterConnectionsOfIni(parseIni(INI, "tolerant"))[0]!,
     [],
-    () => 0.5,
+    () => "11111111-1111-4111-8111-111111111111",
   ),
   derivedFrom: null,
 });

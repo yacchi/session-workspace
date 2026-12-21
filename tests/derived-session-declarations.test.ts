@@ -67,17 +67,13 @@ const settingsOf = (
   providers,
 });
 
-const fixedRandom = () => 0.5;
+const fixedUuid = () => "11111111-1111-4111-8111-111111111111";
 
 const names = (connections: DerivedIdentityCenterConnection[]): string[] =>
   connections.map((connection) => connection.sessionName);
 
 const storedS3 = (sessionExtra: string[]) => {
-  const entry = derivedProviderEntry(
-    connectionOf(sessionExtra),
-    [],
-    fixedRandom,
-  );
+  const entry = derivedProviderEntry(connectionOf(sessionExtra), [], fixedUuid);
   if (entry.kind !== "s3") {
     throw new Error("expected an s3 entry");
   }
@@ -86,7 +82,7 @@ const storedS3 = (sessionExtra: string[]) => {
 
 describe("derivedProviderEntry follows the session declarations", () => {
   it("keeps the identity-center base when the session declares nothing extra", () => {
-    const entry = derivedProviderEntry(connectionOf(), [], fixedRandom);
+    const entry = derivedProviderEntry(connectionOf(), [], fixedUuid);
     expect(entry).toMatchObject({
       sources: ["identity-center"],
       region: "",
@@ -99,7 +95,7 @@ describe("derivedProviderEntry follows the session declarations", () => {
   });
 
   it("adds the s3 source and its address from the S3 lines", () => {
-    const entry = derivedProviderEntry(connectionOf(S3_LINES), [], fixedRandom);
+    const entry = derivedProviderEntry(connectionOf(S3_LINES), [], fixedUuid);
     expect(entry).toMatchObject({
       sources: ["identity-center", "s3"],
       region: "ap-northeast-1",
@@ -116,7 +112,7 @@ describe("derivedProviderEntry follows the session declarations", () => {
     const entry = derivedProviderEntry(
       connectionOf(["sws_sources = s3", ...S3_LINES]),
       [],
-      fixedRandom,
+      fixedUuid,
     );
     expect(entry).toMatchObject({
       sources: ["s3"],
@@ -135,7 +131,7 @@ describe("derivedProviderEntry follows the session declarations", () => {
     const entry = derivedProviderEntry(
       connectionOf(["sws_sources = identity-center", ...S3_LINES]),
       [],
-      fixedRandom,
+      fixedUuid,
     );
     expect(entry).toMatchObject({
       sources: ["identity-center"],
@@ -150,7 +146,7 @@ describe("derivedProviderEntry follows the session declarations", () => {
     const entry = derivedProviderEntry(
       connectionOf(["sws_sources = S3, identity-center", ...S3_LINES]),
       [],
-      fixedRandom,
+      fixedUuid,
     );
     expect(entry).toMatchObject({
       sources: ["identity-center", "s3"],
@@ -162,7 +158,7 @@ describe("derivedProviderEntry follows the session declarations", () => {
     const entry = derivedProviderEntry(
       connectionOf(["sws_tags = team-a, prod"]),
       [],
-      fixedRandom,
+      fixedUuid,
     );
     expect(entry).toMatchObject({ sessionTags: ["team-a", "prod"] });
   });
@@ -170,7 +166,7 @@ describe("derivedProviderEntry follows the session declarations", () => {
   it.each([["sws_tags ="], ["sws_tags = Bad Tag!"]])(
     "keeps an empty sessionTags when sws_tags gives no valid tag: %s",
     (line) => {
-      const entry = derivedProviderEntry(connectionOf([line]), [], fixedRandom);
+      const entry = derivedProviderEntry(connectionOf([line]), [], fixedUuid);
       expect(entry).toHaveProperty("sessionTags", []);
     },
   );
@@ -179,7 +175,7 @@ describe("derivedProviderEntry follows the session declarations", () => {
     const entry = derivedProviderEntry(
       connectionOf(["sws_sources = s3"]),
       [],
-      fixedRandom,
+      fixedUuid,
     );
     expect(entry).toMatchObject({
       sources: ["identity-center"],

@@ -179,7 +179,11 @@ describe("a typed provider that matches a session of the same name", () => {
     const teamConnection = identityCenterConnectionsOfIni(
       parseIni(team, "tolerant"),
     )[0];
-    const derived = derivedProviderEntry(teamConnection, [], () => 0.5);
+    const derived = derivedProviderEntry(
+      teamConnection,
+      [],
+      () => "11111111-1111-4111-8111-111111111111",
+    );
     const stored = settingsOf([other, typed, derived]);
 
     const refreshed = refreshDerivedProviders(

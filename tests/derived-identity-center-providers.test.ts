@@ -44,7 +44,7 @@ const settingsOf = (
 const EMPTY = settingsOf([]);
 
 // A deterministic id, so a test can name the entry it expects.
-const fixedRandom = () => 0.5;
+const fixedUuid = () => "11111111-1111-4111-8111-111111111111";
 
 // What the reader does with the menu, in one step: take the first thing offered
 // and put it in the list. Every test below that needs an entry "already added"
@@ -64,7 +64,7 @@ const added = (
     derivedProviderEntry(
       connection,
       settings.providers.map((entry) => entry.id),
-      fixedRandom,
+      fixedUuid,
     ),
   ]);
 };
@@ -511,7 +511,7 @@ const typedS3Fields = (
 
 describe("the S3 source an INI declares", () => {
   it("gives a new entry the declared source and switches it on", () => {
-    const entry = derivedProviderEntry(connectionOf(DECLARED), [], fixedRandom);
+    const entry = derivedProviderEntry(connectionOf(DECLARED), [], fixedUuid);
 
     expect(entry).toMatchObject({
       name: "corp",
@@ -527,7 +527,7 @@ describe("the S3 source an INI declares", () => {
   });
 
   it("leaves an entry alone when the declaration is absent or broken", () => {
-    const entry = derivedProviderEntry(connectionOf(CONFIG), [], fixedRandom);
+    const entry = derivedProviderEntry(connectionOf(CONFIG), [], fixedUuid);
 
     expect(applyDeclaredS3Source(entry, { kind: "none" })).toBe(entry);
     expect(
@@ -537,7 +537,7 @@ describe("the S3 source an INI declares", () => {
 
   it("keeps the canonical source order and never repeats s3", () => {
     const declared = connectionOf(DECLARED).s3;
-    const entry = derivedProviderEntry(connectionOf(CONFIG), [], fixedRandom);
+    const entry = derivedProviderEntry(connectionOf(CONFIG), [], fixedUuid);
 
     expect(
       applyDeclaredS3Source({ ...entry, sources: ["s3"] }, declared).sources,
@@ -552,7 +552,7 @@ describe("the S3 source an INI declares", () => {
 
   it("fills in the S3 source of a stored entry that did not have one", () => {
     const stored = settingsOf([
-      derivedProviderEntry(connectionOf(CONFIG), [], fixedRandom),
+      derivedProviderEntry(connectionOf(CONFIG), [], fixedUuid),
     ]);
 
     const synced = refreshDerivedProviders(
@@ -581,7 +581,7 @@ describe("the S3 source an INI declares", () => {
 
   it("leaves a stored entry that already matches the declaration untouched", () => {
     const stored = settingsOf([
-      derivedProviderEntry(connectionOf(DECLARED), [], fixedRandom),
+      derivedProviderEntry(connectionOf(DECLARED), [], fixedUuid),
     ]);
 
     const synced = refreshDerivedProviders(
@@ -597,7 +597,7 @@ describe("the S3 source an INI declares", () => {
 
   it("follows a changed key in the declaration", () => {
     const stored = settingsOf([
-      derivedProviderEntry(connectionOf(DECLARED), [], fixedRandom),
+      derivedProviderEntry(connectionOf(DECLARED), [], fixedUuid),
     ]);
 
     const synced = refreshDerivedProviders(
@@ -615,9 +615,7 @@ describe("the S3 source an INI declares", () => {
 
   it("keeps the S3 fields the user typed when the declared URL is broken, and reports it", () => {
     const typed = settingsOf([
-      typedS3Fields(
-        derivedProviderEntry(connectionOf(CONFIG), [], fixedRandom),
-      ),
+      typedS3Fields(derivedProviderEntry(connectionOf(CONFIG), [], fixedUuid)),
     ]);
 
     const synced = refreshDerivedProviders(
@@ -634,9 +632,7 @@ describe("the S3 source an INI declares", () => {
 
   it("keeps the S3 fields the user typed when the session declares no source", () => {
     const typed = settingsOf([
-      typedS3Fields(
-        derivedProviderEntry(connectionOf(CONFIG), [], fixedRandom),
-      ),
+      typedS3Fields(derivedProviderEntry(connectionOf(CONFIG), [], fixedUuid)),
     ]);
 
     const synced = refreshDerivedProviders(typed, parseIni(CONFIG, "tolerant"));
@@ -652,7 +648,7 @@ describe("the S3 source an INI declares", () => {
         ...derivedProviderEntry(
           connectionOf(declaring(PORTAL_CONFIG, S3_URL)),
           [],
-          fixedRandom,
+          fixedUuid,
         ),
         name: "Production",
         enabled: false,
@@ -690,7 +686,7 @@ describe("the S3 source an INI declares", () => {
   it("finds an entry under the session it derives from, even when a twin session was collapsed", () => {
     const twins = `${DECLARED}\n\n[sso-session corp-again]\nsso_region = ap-northeast-1\nsso_start_url = https://example.awsapps.com/start\nsws_s3_url = s3://example-config-bucket/again.ini\nsws_s3_account_id = 111111111111\nsws_s3_role_name = Admin\n`;
     const stored = settingsOf([
-      derivedProviderEntry(connectionOf(twins, "corp-again"), [], fixedRandom),
+      derivedProviderEntry(connectionOf(twins, "corp-again"), [], fixedUuid),
     ]);
 
     const synced = refreshDerivedProviders(
