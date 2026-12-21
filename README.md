@@ -127,6 +127,7 @@ Report vulnerabilities privately through [GitHub private vulnerability reporting
 Each version published to the Chrome Web Store has a tag `v<version>` in this repository (for example `v0.2.1`), and a [GitHub release](https://github.com/yacchi/session-workspace/releases) with the build made by the `release` workflow from that tag:
 
 - `session-workspace-<version>.zip`: the built extension, zipped in a fixed order with fixed timestamps.
+- `session-workspace-<version>.zip.intoto.jsonl`: the build provenance attestation of the zip.
 - `SHA256SUMS`: the hash of the zip.
 - `FILES.sha256`: the hash of every file in the zip, one `<sha256>  <path>` line per file, sorted, with paths relative to the extension root.
 - `FILES.normalized.sha256`: for JSON and PNG files, the hash of their content independent of how they are encoded (see below).
@@ -138,6 +139,13 @@ A release proves where a build came from: this repository, this tag, built by th
 
 ```sh
 gh attestation verify session-workspace-<version>.zip -R yacchi/session-workspace
+```
+
+To use the attestation file from the release instead of fetching it from GitHub:
+
+```sh
+gh attestation verify session-workspace-<version>.zip -R yacchi/session-workspace \
+  --bundle session-workspace-<version>.zip.intoto.jsonl
 ```
 
 **Rebuild it yourself.** The build is reproducible: building the same commit gives the same files.

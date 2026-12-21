@@ -127,6 +127,7 @@
 发布到 Chrome 应用商店的每个版本，在本仓库中都有标签 `v<版本>`（例如 `v0.2.1`），以及一个 [GitHub 发布](https://github.com/yacchi/session-workspace/releases)，其中是 `release` 工作流从该标签构建的产物：
 
 - `session-workspace-<版本>.zip`：构建好的扩展程序，以固定的顺序和固定的时间戳打包。
+- `session-workspace-<version>.zip.intoto.jsonl`：zip 的构建来源证明。
 - `SHA256SUMS`：zip 的哈希。
 - `FILES.sha256`：zip 中每个文件的哈希，每个文件一行 `<sha256>  <路径>`，已排序，路径相对于扩展程序根目录。
 - `coverage-summary.txt`：该构建的测试覆盖率摘要。
@@ -138,6 +139,13 @@
 
 ```sh
 gh attestation verify session-workspace-<version>.zip -R yacchi/session-workspace
+```
+
+如果要使用发布中的证明文件，而不是从 GitHub 获取：
+
+```sh
+gh attestation verify session-workspace-<version>.zip -R yacchi/session-workspace \
+  --bundle session-workspace-<version>.zip.intoto.jsonl
 ```
 
 **自己重新构建。** 构建是可复现的：同一个提交会得到同样的文件。

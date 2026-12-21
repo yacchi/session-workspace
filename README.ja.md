@@ -127,6 +127,7 @@ Chrome の API から受け取った情報の利用と転送は、[Chrome ウェ
 Chrome ウェブストアに出した各版には、このリポジトリにタグ `v<版>`（例: `v0.2.1`）があり、そのタグから `release` ワークフローが作ったビルドを載せた [GitHub のリリース](https://github.com/yacchi/session-workspace/releases)があります。
 
 - `session-workspace-<版>.zip`: ビルドした拡張機能。並びと時刻を固定して zip にしたもの。
+- `session-workspace-<version>.zip.intoto.jsonl`: zip のビルドの来歴証明。
 - `SHA256SUMS`: zip のハッシュ。
 - `FILES.sha256`: zip の中のすべてのファイルのハッシュ。1 ファイル 1 行の `<sha256>  <パス>` で、並べ替え済み、パスは拡張機能のルートからの相対。
 - `coverage-summary.txt`: そのビルドのテストカバレッジの要約。
@@ -138,6 +139,13 @@ Chrome ウェブストアに出した各版には、このリポジトリにタ�
 
 ```sh
 gh attestation verify session-workspace-<version>.zip -R yacchi/session-workspace
+```
+
+GitHub から取得する代わりに、リリースにある証明のファイルを使う場合:
+
+```sh
+gh attestation verify session-workspace-<version>.zip -R yacchi/session-workspace \
+  --bundle session-workspace-<version>.zip.intoto.jsonl
 ```
 
 **自分で組み直す。** ビルドは再現できます。同じコミットからは同じファイルができます。
