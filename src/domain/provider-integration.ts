@@ -212,10 +212,13 @@ export const validateProviderIntegrationSettings = (
   return new Set(ids).size === ids.length;
 };
 
+const secureRandom = (): number =>
+  crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32;
+
 export const generateProviderEntryId = (
   kind: ProviderEntryKind,
   existingIds: readonly string[],
-  random: () => number = Math.random,
+  random: () => number = secureRandom,
 ): string => {
   if (kind === "project") {
     if (existingIds.includes(PROJECT_PROVIDER_ID))

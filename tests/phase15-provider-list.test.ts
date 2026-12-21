@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   CachedSourceScript,
@@ -648,6 +648,19 @@ describe("Phase 15 providers as a managed list", () => {
     const entry = { ...alpha(), name: "Renamed twice over" };
     expect(entry.id).toBe(alpha().id);
     expect(validateProviderEntry(entry)).toBe(true);
+  });
+
+  it("draws a generated id from the cryptographic random source", () => {
+    const insecure = vi.spyOn(Math, "random");
+    const secure = vi.spyOn(crypto, "getRandomValues");
+    try {
+      generateProviderEntryId("s3", []);
+      expect(insecure).not.toHaveBeenCalled();
+      expect(secure).toHaveBeenCalled();
+    } finally {
+      insecure.mockRestore();
+      secure.mockRestore();
+    }
   });
 
   it("rejects a list that exceeds the bound the synced item budget is sized for", () => {

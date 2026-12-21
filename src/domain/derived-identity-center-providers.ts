@@ -137,7 +137,7 @@ export const applySessionDeclarations = (
 export const derivedProviderEntry = (
   connection: DerivedIdentityCenterConnection,
   existingIds: readonly string[],
-  random: () => number = Math.random,
+  random?: () => number,
 ): S3Entry =>
   applySessionDeclarations(
     {
