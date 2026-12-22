@@ -71,7 +71,6 @@ If a Chrome permission dialog shows a bucket host you do not recognize, decline 
 | `tabGroups`                           | Grouping Console tabs by account, only while that setting is on (on by default)                          |
 | `scripting`                           | Injecting the content scripts into Console tabs that are already open, only within the hosts above       |
 | `alarms`                              | Session expiry checks                                                                                |
-| `idle`                                | Letting the background service worker stop when idle                                                     |
 | `offscreen`                           | Running scripts in the sandbox                                                                           |
 | `declarativeNetRequestWithHostAccess` | Redirecting the OIDC sign-in return address (`127.0.0.1`) to an extension page                           |
 

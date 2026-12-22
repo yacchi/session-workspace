@@ -72,7 +72,6 @@ import {
 import { ChromeStorageSessionRegistryRepository } from "../infrastructure/session-registry-repository";
 import { SnapshotCommitOwner } from "../infrastructure/snapshot-commit-owner";
 import { ChromeSessionNotedOnceRepository } from "../infrastructure/noted-once-repository";
-import { startKeepWarm } from "./keep-warm";
 import { TabLoadedRepository } from "../infrastructure/tab-loaded-repository";
 import {
   ChromeStorageUiSettingsRepository,
@@ -839,13 +838,6 @@ const listenForPermissionGrants = (): void => {
   }
 };
 listenForPermissionGrants();
-const keepWarm = startKeepWarm({
-  ping: () => chrome.runtime.getPlatformInfo(),
-  queryState: (seconds) => chrome.idle.queryState(seconds),
-});
-chrome.idle.onStateChanged.addListener((state) => {
-  keepWarm.observe(state);
-});
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === SESSION_EXPIRY_ALARM) {
     void reconcile();

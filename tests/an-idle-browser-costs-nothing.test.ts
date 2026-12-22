@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSIONS_LIST_URL } from "../src/domain/console-federation";
-import { KEEP_WARM_INTERVAL_MS } from "../src/background/keep-warm";
 
 // WHAT THE EXTENSION SPENDS WHEN NOBODY IS USING IT.
 //
@@ -43,11 +42,9 @@ const area = (name: string) => ({
         : {}
       : { ...stores[name] },
   set: async (items: Record<string, unknown>) => {
-    writes += 1;
     Object.assign(stores[name]!, items);
   },
   remove: async (key: string) => {
-    writes += 1;
     delete stores[name]![key];
   },
   onChanged: { addListener: () => undefined },
@@ -65,9 +62,6 @@ const event = (name: string) => ({
 let asked: string[] = [];
 // Every request that left for AWS. This is the number the reader pays for.
 let awsCalls = 0;
-let idleState: chrome.idle.IdleState = "idle";
-let pings = 0;
-let writes = 0;
 
 const observation = (requestId: string) => ({
   protocolVersion: 1,
@@ -112,10 +106,6 @@ const stubChrome = (tabs: (typeof consoleTab)[]): void => {
         onStartup: event("runtime.onStartup"),
         onInstalled: event("runtime.onInstalled"),
         getURL: (path: string) => `chrome-extension://test/${path}`,
-        getPlatformInfo: async () => {
-          pings += 1;
-          return { os: "mac", arch: "arm64", nacl_arch: "arm64" };
-        },
         lastError: undefined,
       },
       storage: {
@@ -123,11 +113,6 @@ const stubChrome = (tabs: (typeof consoleTab)[]): void => {
         session: area("session"),
         sync: area("local"),
         onChanged: { addListener: () => undefined },
-      },
-      idle: {
-        onStateChanged: event("idle.onStateChanged"),
-        queryState: async () => idleState,
-        setDetectionInterval: () => undefined,
       },
       commands: { onCommand: event("commands.onCommand") },
       alarms: {
@@ -204,8 +189,6 @@ const bootWorker = async (tabs = [consoleTab]): Promise<void> => {
   // What the boot itself spent is not what this file is about.
   asked = [];
   awsCalls = 0;
-  pings = 0;
-  writes = 0;
   delete stores.session[LAST_CONSOLE_SLOT];
 };
 
@@ -220,9 +203,6 @@ beforeEach(() => {
   stores.session = {};
   asked = [];
   awsCalls = 0;
-  idleState = "idle";
-  pings = 0;
-  writes = 0;
 });
 
 afterEach(() => {
@@ -325,55 +305,5 @@ describe("what an idle browser costs", () => {
     await fire("windows.onFocusChanged", 1);
 
     expect(noticedSlot()).toBe("console.aws.amazon.com|opaque-a");
-  }, 30_000);
-});
-
-describe("keeping the worker warm while the browser is in use", () => {
-  it("pings the worker once per interval while the browser is active, and spends nothing else", async () => {
-    idleState = "active";
-    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-    await bootWorker();
-
-    await vi.advanceTimersByTimeAsync(KEEP_WARM_INTERVAL_MS);
-    expect(pings).toBe(1);
-    await vi.advanceTimersByTimeAsync(2 * KEEP_WARM_INTERVAL_MS);
-    expect(pings).toBe(3);
-
-    await settle();
-    expect(writes).toBe(0);
-    expect(asked).toEqual([]);
-    expect(awsCalls).toBe(0);
-  }, 30_000);
-
-  it("does not keep the worker warm when it starts while the browser is idle", async () => {
-    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-    await bootWorker();
-
-    await vi.advanceTimersByTimeAsync(3 * KEEP_WARM_INTERVAL_MS);
-    expect(pings).toBe(0);
-  }, 30_000);
-
-  it("stops when the browser goes idle or locks and resumes when it is active again", async () => {
-    idleState = "active";
-    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-    await bootWorker();
-
-    await fire("idle.onStateChanged", "idle");
-    pings = 0;
-    await vi.advanceTimersByTimeAsync(3 * KEEP_WARM_INTERVAL_MS);
-    expect(pings).toBe(0);
-
-    await fire("idle.onStateChanged", "active");
-    await vi.advanceTimersByTimeAsync(KEEP_WARM_INTERVAL_MS);
-    expect(pings).toBe(1);
-
-    await fire("idle.onStateChanged", "locked");
-    pings = 0;
-    await vi.advanceTimersByTimeAsync(3 * KEEP_WARM_INTERVAL_MS);
-    expect(pings).toBe(0);
-
-    await fire("idle.onStateChanged", "active");
-    await vi.advanceTimersByTimeAsync(2 * KEEP_WARM_INTERVAL_MS);
-    expect(pings).toBe(2);
   }, 30_000);
 });
