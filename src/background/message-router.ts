@@ -101,6 +101,8 @@ import {
   validateElevationRequest,
   validateConfigurationSender,
   validateRequest,
+  validateWorkerPingRequest,
+  type WorkerPingResponse,
   validateSessionWorkspaceRequest,
   SESSION_WORKSPACE_PROTOCOL_VERSION,
   validateSessionSender,
@@ -2250,6 +2252,24 @@ export const registerMessageRouter = (
     };
   };
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    const pingRequest = validateWorkerPingRequest(message);
+    if (pingRequest) {
+      sendResponse(
+        extensionPageOf(sender) === null
+          ? ({
+              protocolVersion: 1,
+              requestId: pingRequest.requestId,
+              ok: false,
+              code: "UNSUPPORTED_SENDER",
+            } satisfies WorkerPingResponse)
+          : ({
+              protocolVersion: 1,
+              requestId: pingRequest.requestId,
+              ok: true,
+            } satisfies WorkerPingResponse),
+      );
+      return false;
+    }
     const organizationRequest = validateOrganizationRequest(message);
     if (organizationRequest) {
       if (
@@ -2546,6 +2566,8 @@ export const registerMessageRouter = (
             tokenTaken.delete(viewContext);
         });
       }
+      const held =
+        request.type === "GET_SESSION_VIEW" && request.payload.step === "held";
       let responseLocale: Locale = "en";
       const execute = async (): Promise<SessionViewResponse> => {
         const locale = await lifecycle.locale();
@@ -2553,11 +2575,20 @@ export const registerMessageRouter = (
         const localeSection: SessionViewSection = { kind: "locale", locale };
         const origin: RequestOrigin = await readRequestOrigin(request.windowId);
         if (request.type === "GET_SESSION_VIEW") {
-          await lifecycle.settleStrandedQuietSignOuts().catch(() => undefined);
-          const view = await sessions.serialize(async () => {
-            await observeSessionListing(sessions, service).catch(() => false);
-            return lifecycle.sessionView(viewContext, origin);
-          });
+          if (held)
+            await Promise.all([sessions.load(), providerRuntime?.whenReady()]);
+          else
+            await lifecycle
+              .settleStrandedQuietSignOuts()
+              .catch(() => undefined);
+          const view = held
+            ? await lifecycle.sessionView(viewContext, origin, "held")
+            : await sessions.serialize(async () => {
+                await observeSessionListing(sessions, service).catch(
+                  () => false,
+                );
+                return lifecycle.sessionView(viewContext, origin);
+              });
           return {
             protocolVersion: SESSION_VIEW_PROTOCOL_VERSION,
             requestId: request.requestId,
@@ -2652,7 +2683,7 @@ export const registerMessageRouter = (
       const run = async (): Promise<SessionViewResponse> => {
         responseLocale = await lifecycle.locale();
         if (request.type === "GET_SESSION_VIEW") {
-          await priorTaken;
+          if (!held) await priorTaken;
           return execute();
         }
         return mutationReplay.run(viewContext, request, execute, () =>

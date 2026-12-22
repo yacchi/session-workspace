@@ -21,6 +21,17 @@ import { TAG_SELECTION_STORAGE_KEY } from "../src/infrastructure/tag-selection-r
 // the page and what it asked for.
 
 const asked: string[] = [];
+let storedConfiguration: unknown;
+const configurationOf = (rawIni: string): unknown => {
+  const graph = resolveConfiguration(parseIni(rawIni));
+  return {
+    schemaVersion: 1,
+    rawIni,
+    revision: 1,
+    graph,
+    diagnostics: graph.diagnostics,
+  };
+};
 const storageListeners: Array<
   (
     changes: Record<string, { oldValue?: unknown; newValue?: unknown }>,
@@ -58,7 +69,9 @@ const stub = (mainElement: FakeElement): void => {
           get: async (key?: unknown) =>
             key === "settings.ui"
               ? { "settings.ui": { ...DEFAULT_UI_SETTINGS } }
-              : {},
+              : key === "configuration.active" && storedConfiguration
+                ? { "configuration.active": storedConfiguration }
+                : {},
           set: async () => undefined,
           remove: async () => undefined,
           onChanged: { addListener: () => undefined },
@@ -102,6 +115,7 @@ afterEach(() => {
   vi.resetModules();
   asked.length = 0;
   storageListeners.length = 0;
+  storedConfiguration = undefined;
 });
 
 describe("what the popup mounts", () => {
@@ -133,28 +147,6 @@ describe("what the popup mounts", () => {
     installFakeDocument();
     const main = new FakeElement("main");
     stub(main);
-    const chromeStub = globalThis.chrome as unknown as {
-      runtime: {
-        sendMessage: (
-          m: { type?: string; requestId?: string },
-          reply?: (response: unknown) => void,
-        ) => Promise<unknown>;
-      };
-    };
-    chromeStub.runtime.sendMessage = (message, reply) => {
-      asked.push(String(message.type));
-      const answer =
-        message.type === "GET_ACTIVE_CONFIGURATION"
-          ? {
-              protocolVersion: 1,
-              requestId: message.requestId,
-              ok: true,
-              active: null,
-            }
-          : undefined;
-      reply?.(answer);
-      return Promise.resolve(answer);
-    };
     const nodes = (): FakeElement[] => {
       const all: FakeElement[] = [];
       const walk = (node: FakeElement): void => {
@@ -170,7 +162,6 @@ describe("what the popup mounts", () => {
       nodes().find((node) => node.tagName === "ul");
 
     await import("../src/popup");
-    await untilAsked("GET_ACTIVE_CONFIGURATION");
     for (
       let tick = 0;
       tick < 100 && !(list()?.textContent ?? "").includes("No active");
@@ -278,37 +269,9 @@ describe("what the popup mounts", () => {
     installFakeDocument();
     const main = new FakeElement("main");
     stub(main);
-    const chromeStub = globalThis.chrome as unknown as {
-      runtime: {
-        sendMessage: (
-          m: { type?: string; requestId?: string },
-          reply?: (response: unknown) => void,
-        ) => Promise<unknown>;
-      };
-    };
-    chromeStub.runtime.sendMessage = (message, reply) => {
-      asked.push(String(message.type));
-      const rawIni =
-        "[working]\naws_account_id = 222222222222\nrole_name = Role\n";
-      const graph = resolveConfiguration(parseIni(rawIni));
-      const answer =
-        message.type === "GET_ACTIVE_CONFIGURATION"
-          ? {
-              protocolVersion: 1,
-              requestId: message.requestId,
-              ok: true,
-              active: {
-                schemaVersion: 1,
-                rawIni,
-                revision: 1,
-                graph,
-                diagnostics: graph.diagnostics,
-              },
-            }
-          : undefined;
-      reply?.(answer);
-      return Promise.resolve(answer);
-    };
+    storedConfiguration = configurationOf(
+      "[working]\naws_account_id = 222222222222\nrole_name = Role\n",
+    );
     const nodes = (): FakeElement[] => {
       const all: FakeElement[] = [];
       const walk = (node: FakeElement): void => {
@@ -344,6 +307,9 @@ describe("what the popup mounts", () => {
     const main = new FakeElement("main");
     stub(main);
     const slot = "console.aws.amazon.com|222222222222-one";
+    storedConfiguration = configurationOf(
+      "[working]\naws_account_id = 222222222222\nrole_name = Role\n",
+    );
     const sent: Array<{ type?: string; payload?: unknown }> = [];
     const chromeStub = globalThis.chrome as unknown as {
       runtime: {
@@ -361,24 +327,6 @@ describe("what the popup mounts", () => {
       type?: string;
       requestId?: string;
     }): unknown => {
-      // A list to draw the row in: the rows are drawn under a configuration.
-      if (message.type === "GET_ACTIVE_CONFIGURATION") {
-        const rawIni =
-          "[working]\naws_account_id = 222222222222\nrole_name = Role\n";
-        const graph = resolveConfiguration(parseIni(rawIni));
-        return {
-          protocolVersion: 1,
-          requestId: message.requestId,
-          ok: true,
-          active: {
-            schemaVersion: 1,
-            rawIni,
-            revision: 1,
-            graph,
-            diagnostics: graph.diagnostics,
-          },
-        };
-      }
       if (message.type !== "GET_SESSION_VIEW") return undefined;
       return {
         protocolVersion: 2,
@@ -422,8 +370,6 @@ describe("what the popup mounts", () => {
     };
 
     await import("../src/popup");
-    // The configuration is asked for after the first paint; the row is drawn
-    // once both answers are in.
     const iconOf = (): FakeElement | undefined => {
       const all: FakeElement[] = [];
       const walk = (node: FakeElement): void => {
@@ -472,56 +418,6 @@ describe("tag colours while the popup is open", () => {
   const ownColourIni =
     "[working]\naws_account_id = 222222222222\nrole_name = Role\ncolor = 3366ff\nsws_tags = prod\n";
 
-  const configurationAnswer = (
-    requestId: string | undefined,
-    rawIni: string,
-  ): unknown => {
-    const graph = resolveConfiguration(parseIni(rawIni));
-    return {
-      protocolVersion: 1,
-      requestId,
-      ok: true,
-      active: {
-        schemaVersion: 1,
-        rawIni,
-        revision: 1,
-        graph,
-        diagnostics: graph.diagnostics,
-      },
-    };
-  };
-
-  const answerWithConfiguration = (
-    held: { release?: () => void } | null = null,
-    rawIni: string = workingIni,
-  ): void => {
-    const chromeStub = globalThis.chrome as unknown as {
-      runtime: {
-        sendMessage: (
-          m: { type?: string; requestId?: string },
-          reply?: (response: unknown) => void,
-        ) => Promise<unknown>;
-      };
-    };
-    chromeStub.runtime.sendMessage = (message, reply) => {
-      asked.push(String(message.type));
-      const answer =
-        message.type === "GET_ACTIVE_CONFIGURATION"
-          ? configurationAnswer(message.requestId, rawIni)
-          : undefined;
-      if (held !== null && message.type === "GET_ACTIVE_CONFIGURATION") {
-        const earlier = held.release;
-        held.release = () => {
-          earlier?.();
-          reply?.(answer);
-        };
-        return Promise.resolve(undefined);
-      }
-      reply?.(answer);
-      return Promise.resolve(answer);
-    };
-  };
-
   const nodesOf = (main: FakeElement): FakeElement[] => {
     const all: FakeElement[] = [];
     const walk = (node: FakeElement): void => {
@@ -553,16 +449,13 @@ describe("tag colours while the popup is open", () => {
     installFakeDocument();
     const main = new FakeElement("main");
     stub(main);
-    answerWithConfiguration();
+    storedConfiguration = configurationOf(workingIni);
 
     await import("../src/popup");
     await untilTrue(() => rowOf(main) !== undefined);
     expect(
       rowOf(main)!.attributes.get("data-arw-profile-color"),
     ).toBeUndefined();
-    const configurationReads = (): number =>
-      asked.filter((type) => type === "GET_ACTIVE_CONFIGURATION").length;
-    const readsBefore = configurationReads();
 
     deliverSettingsChange({
       oldValue: { ...DEFAULT_UI_SETTINGS },
@@ -575,26 +468,36 @@ describe("tag colours while the popup is open", () => {
     expect(rowOf(main)!.attributes.get("data-arw-profile-color")).toBe(
       "#cc3300",
     );
-    expect(configurationReads()).toBe(readsBefore);
   }, 30_000);
 
   it("keeps the new colour when the configuration answers after the rule changed", async () => {
     installFakeDocument();
     const main = new FakeElement("main");
     stub(main);
-    const held: { release?: () => void } = {};
-    answerWithConfiguration(held);
+    storedConfiguration = configurationOf(workingIni);
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((done) => {
+      release = done;
+    });
+    const local = (
+      globalThis.chrome as unknown as {
+        storage: { local: { get: (key?: unknown) => Promise<unknown> } };
+      }
+    ).storage.local;
+    const get = local.get;
+    local.get = async (key?: unknown) => {
+      if (key === "configuration.active") await held;
+      return get(key);
+    };
 
     await import("../src/popup");
-    await untilTrue(
-      () => asked.includes("GET_ACTIVE_CONFIGURATION") && !main.hidden,
-    );
+    await untilTrue(() => !main.hidden);
 
     deliverSettingsChange({
       oldValue: { ...DEFAULT_UI_SETTINGS },
       newValue: { ...DEFAULT_UI_SETTINGS, tagRules: [colouredRule] },
     });
-    held.release?.();
+    release();
     await untilTrue(
       () => rowOf(main)?.attributes.get("data-arw-profile-color") === "#cc3300",
     );
@@ -608,7 +511,7 @@ describe("tag colours while the popup is open", () => {
     installFakeDocument();
     const main = new FakeElement("main");
     stub(main);
-    answerWithConfiguration();
+    storedConfiguration = configurationOf(workingIni);
 
     await import("../src/popup");
     await untilTrue(() => rowOf(main) !== undefined);
@@ -638,8 +541,12 @@ describe("tag colours while the popup is open", () => {
       preferTagColor: true,
     };
     chromeStub.storage.local.get = async (key?: unknown) =>
-      key === "settings.ui" ? { "settings.ui": storedSettings } : {};
-    answerWithConfiguration(null, ownColourIni);
+      key === "settings.ui"
+        ? { "settings.ui": storedSettings }
+        : key === "configuration.active"
+          ? { "configuration.active": storedConfiguration }
+          : {};
+    storedConfiguration = configurationOf(ownColourIni);
 
     await import("../src/popup");
     await untilTrue(
@@ -660,8 +567,12 @@ describe("tag colours while the popup is open", () => {
     };
     const storedSettings = { ...DEFAULT_UI_SETTINGS, tagRules: [colouredRule] };
     chromeStub.storage.local.get = async (key?: unknown) =>
-      key === "settings.ui" ? { "settings.ui": storedSettings } : {};
-    answerWithConfiguration(null, ownColourIni);
+      key === "settings.ui"
+        ? { "settings.ui": storedSettings }
+        : key === "configuration.active"
+          ? { "configuration.active": storedConfiguration }
+          : {};
+    storedConfiguration = configurationOf(ownColourIni);
 
     await import("../src/popup");
     await untilTrue(() => {
@@ -672,9 +583,6 @@ describe("tag colours while the popup is open", () => {
     expect(rowOf(main)!.attributes.get("data-arw-profile-color")).not.toBe(
       "#cc3300",
     );
-    const configurationReads = (): number =>
-      asked.filter((type) => type === "GET_ACTIVE_CONFIGURATION").length;
-    const readsBefore = configurationReads();
 
     deliverSettingsChange({
       oldValue: storedSettings,
@@ -687,7 +595,6 @@ describe("tag colours while the popup is open", () => {
     expect(rowOf(main)!.attributes.get("data-arw-profile-color")).toBe(
       "#cc3300",
     );
-    expect(configurationReads()).toBe(readsBefore);
     expect(nodesOf(main).some((node) => node.dataset.tag === "prod")).toBe(
       true,
     );
@@ -719,6 +626,8 @@ describe("tag colours while the popup is open", () => {
         const keys = Array.isArray(key) ? key : [key];
         const answer: Record<string, unknown> = {};
         if (keys.includes("settings.ui")) answer["settings.ui"] = settings;
+        if (keys.includes("configuration.active"))
+          answer["configuration.active"] = storedConfiguration;
         if (keys.includes(TAG_SELECTION_STORAGE_KEY) && selection !== undefined)
           answer[TAG_SELECTION_STORAGE_KEY] = selection;
         return answer;
@@ -758,7 +667,7 @@ describe("tag colours while the popup is open", () => {
       installFakeDocument();
       const main = new FakeElement("main");
       stub(main);
-      answerWithConfiguration(null, twoTagIni);
+      storedConfiguration = configurationOf(twoTagIni);
       storageAnswers(twoRuleSettings, ["prod"]);
 
       await import("../src/popup");
@@ -775,7 +684,7 @@ describe("tag colours while the popup is open", () => {
       installFakeDocument();
       const main = new FakeElement("main");
       stub(main);
-      answerWithConfiguration(null, twoTagIni);
+      storedConfiguration = configurationOf(twoTagIni);
       storageAnswers(twoRuleSettings, ["prod", "gone"]);
 
       await import("../src/popup");
@@ -790,7 +699,7 @@ describe("tag colours while the popup is open", () => {
       installFakeDocument();
       const main = new FakeElement("main");
       stub(main);
-      answerWithConfiguration(null, twoTagIni);
+      storedConfiguration = configurationOf(twoTagIni);
       storageAnswers("broken", ["prod"]);
 
       await import("../src/popup");
@@ -804,7 +713,7 @@ describe("tag colours while the popup is open", () => {
       installFakeDocument();
       const main = new FakeElement("main");
       stub(main);
-      answerWithConfiguration(null, twoTagIni);
+      storedConfiguration = configurationOf(twoTagIni);
       storageAnswers(twoRuleSettings, ["prod"]);
 
       await import("../src/popup");
@@ -828,7 +737,7 @@ describe("tag colours while the popup is open", () => {
       installFakeDocument();
       const main = new FakeElement("main");
       stub(main);
-      answerWithConfiguration(null, twoTagIni);
+      storedConfiguration = configurationOf(twoTagIni);
       storageAnswers(twoRuleSettings);
 
       await import("../src/popup");
@@ -850,7 +759,7 @@ describe("tag colours while the popup is open", () => {
       installFakeDocument();
       const main = new FakeElement("main");
       stub(main);
-      answerWithConfiguration(null, twoTagIni);
+      storedConfiguration = configurationOf(twoTagIni);
       storageAnswers(twoRuleSettings, ["prod", "dev"]);
 
       await import("../src/popup");
@@ -934,6 +843,8 @@ describe("remembering the same-account choice", () => {
         return { "settings.ui": { ...DEFAULT_UI_SETTINGS } };
       if (wanted === "configuration.manualIni" && values[wanted] !== undefined)
         return { [wanted]: values[wanted] };
+      if (wanted === "configuration.active")
+        return { [wanted]: configurationOf(manualIniWith("")) };
       return {};
     };
     chromeStub.tabs.query = async () => [currentTab];
@@ -945,24 +856,8 @@ describe("remembering the same-account choice", () => {
         onActivate(message, reply!);
         return Promise.resolve(undefined);
       }
-      const graph = resolveConfiguration(parseIni(manualIniWith("")));
-      const answer =
-        message.type === "GET_ACTIVE_CONFIGURATION"
-          ? {
-              protocolVersion: 1,
-              requestId: message.requestId,
-              ok: true,
-              active: {
-                schemaVersion: 1,
-                rawIni: manualIniWith(""),
-                revision: 1,
-                graph,
-                diagnostics: graph.diagnostics,
-              },
-            }
-          : undefined;
-      reply?.(answer);
-      return Promise.resolve(answer);
+      reply?.(undefined);
+      return Promise.resolve(undefined);
     };
     await import("../src/popup");
     for (let ticks = 0; ticks < 50 && !row(); ticks++) await tick();

@@ -371,6 +371,8 @@ describe("the state report", () => {
         commit: null,
         modified: null,
       },
+      worker: "answering",
+      serviceWorker: "unknown",
       settings: null,
       configuration: null,
       providers: null,

@@ -60,6 +60,8 @@ export interface StateReport {
     commit: string | null;
     modified: boolean | null;
   };
+  worker: "answering" | "unresponsive";
+  serviceWorker: "present" | "absent" | "unknown";
   settings: {
     locale: string;
     theme: string;
@@ -205,6 +207,7 @@ export const renderStateReport = (report: StateReport): string => {
     }  loaded ${
       report.loadedAt === null ? "—" : new Date(report.loadedAt).toISOString()
     }`,
+    `worker     ${report.worker === "answering" ? "answered" : "not answered"}  registration ${report.serviceWorker}`,
     "",
   ];
   const settings = report.settings;

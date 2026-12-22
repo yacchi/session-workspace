@@ -12,28 +12,40 @@ const isStoredShape = (value: unknown): value is ActiveConfiguration => {
   return validateActiveConfiguration(value);
 };
 
+export type StoredConfiguration =
+  | { kind: "none" }
+  | { kind: "unreadable" }
+  | { kind: "active"; active: ActiveConfiguration };
+
 export class ChromeStorageConfigurationRepository
   implements ConfigurationRepository
 {
   constructor(private readonly area: LocalOnlyArea = chrome.storage.local) {}
   async read(): Promise<ActiveConfiguration | null> {
+    const stored = await this.readStored();
+    return stored.kind === "active" ? stored.active : null;
+  }
+  async readStored(): Promise<StoredConfiguration> {
     try {
       const result = await this.area.get("configuration.active");
       const candidate = result["configuration.active"];
-      if (candidate === undefined) return null;
-      if (!isStoredShape(candidate)) return null;
+      if (candidate === undefined) return { kind: "none" };
+      if (!isStoredShape(candidate)) return { kind: "unreadable" };
       const graph = resolveConfiguration(
         parseIni(candidate.rawIni, "tolerant", { allowNoProfiles: true }),
       );
       return {
-        schemaVersion: 1,
-        rawIni: candidate.rawIni,
-        revision: candidate.revision,
-        graph,
-        diagnostics: graph.diagnostics,
+        kind: "active",
+        active: {
+          schemaVersion: 1,
+          rawIni: candidate.rawIni,
+          revision: candidate.revision,
+          graph,
+          diagnostics: graph.diagnostics,
+        },
       };
     } catch {
-      return null;
+      return { kind: "unreadable" };
     }
   }
   write(value: ActiveConfiguration): Promise<void> {

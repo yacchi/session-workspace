@@ -244,6 +244,77 @@ const pressSignOut = async (
   });
 };
 
+describe("a row from the sessions the worker already holds", () => {
+  type Row = {
+    instance: unknown;
+    parent: unknown;
+    commands: Array<{ kind: string; actionId: string }>;
+  };
+  type Answer = { ok?: boolean; sections?: Array<Record<string, unknown>> };
+  const rowOf = (answer: Answer): Row =>
+    (answer.sections?.find((s) => s.kind === "sessions")?.rows as Row[])[0];
+  const runOf = (row: Row) => ({
+    actionId: row.commands.find((c) => c.kind === "START_SIGN_OUT")!.actionId,
+    kind: "START_SIGN_OUT",
+    target: row.instance,
+    source: row.parent,
+  });
+  const holding = async () => {
+    const booted = await boot();
+    const { sessions, configuration } = booted;
+    await sessions.serialize(() =>
+      observeSessionListing(sessions, configuration),
+    );
+    const record = sessions.records()[0] as AwsSessionRecord;
+    record.matchedProfileName = "working";
+    record.matchConfidence = "confirmed";
+    record.originalProvenance = "managed_role";
+    SHARED_SESSION_LISTING.forget();
+    const answerAws = globalThis.fetch;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((done) => {
+      release = done;
+    });
+    vi.stubGlobal("fetch", async (url: string) => {
+      await gate;
+      return answerAws(url);
+    });
+    return { ...booted, release };
+  };
+
+  it("is answered while AWS is being asked, and its token outlives that answer", async () => {
+    const { ask, release, diagnostics } = await holding();
+    const observed = ask("GET_SESSION_VIEW", {});
+    const held = rowOf(await ask("GET_SESSION_VIEW", { step: "held" }));
+    release();
+    const later = rowOf(await observed);
+    expect(runOf(later)).toEqual(runOf(held));
+
+    expect((await ask("RUN_SESSION_VIEW_COMMAND", runOf(held))).ok).toBe(true);
+    expect((await ask("RUN_SESSION_VIEW_COMMAND", runOf(held))).ok).toBe(false);
+    expect(diagnostics).toEqual(["SESSION_VIEW_COMMAND_REFUSED"]);
+  }, 30_000);
+
+  it("loses its token when the session in the slot was replaced", async () => {
+    const { ask, release, sessions } = await holding();
+    const held = rowOf(await ask("GET_SESSION_VIEW", { step: "held" }));
+    const [record] = sessions.records();
+    sessions.confirmInPlaceReentry(
+      {
+        identitySlotKey: record.identitySlotKey,
+        activationEpoch: record.activationEpoch,
+      },
+      record.generation,
+      { requestedAt: Date.now(), observedAt: Date.now() + 1 },
+    );
+    release();
+    const later = rowOf(await ask("GET_SESSION_VIEW", {}));
+
+    expect(runOf(later).actionId).not.toBe(runOf(held).actionId);
+    expect((await ask("RUN_SESSION_VIEW_COMMAND", runOf(held))).ok).toBe(false);
+  }, 30_000);
+});
+
 describe("a sign-out pressed while the popup's own list read is still remembered", () => {
   it("is carried out, and the next list read is taken after the logout", async () => {
     const booted = await boot();

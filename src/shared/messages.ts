@@ -1313,6 +1313,46 @@ export const validateSwitchRoleContentResponse = (
     return value as SwitchRoleContentResponse;
   return null;
 };
+export type WorkerPingRequest = {
+  protocolVersion: 1;
+  requestId: string;
+  type: "WORKER_PING";
+  payload: Record<string, never>;
+};
+export type WorkerPingResponse =
+  | { protocolVersion: 1; requestId: string; ok: true }
+  | {
+      protocolVersion: 1;
+      requestId: string;
+      ok: false;
+      code: "UNSUPPORTED_SENDER";
+    };
+const WORKER_PING_RESPONSE_KEYS = keysOf<{
+  protocolVersion: unknown;
+  requestId: unknown;
+  ok: unknown;
+}>({
+  protocolVersion: "required",
+  requestId: "required",
+  ok: "required",
+});
+export const validateWorkerPingRequest = (
+  value: unknown,
+): WorkerPingRequest | null =>
+  validRequestEnvelope(value) &&
+  value.type === "WORKER_PING" &&
+  hasExactKeys(value.payload, NO_PAYLOAD_KEYS)
+    ? (value as unknown as WorkerPingRequest)
+    : null;
+export const validateWorkerPingResponse = (
+  value: unknown,
+  requestId: string,
+): boolean =>
+  plain(value) &&
+  hasExactKeys(value, WORKER_PING_RESPONSE_KEYS) &&
+  value.protocolVersion === 1 &&
+  value.requestId === requestId &&
+  value.ok === true;
 export const validateWorkerSender = (
   sender: chrome.runtime.MessageSender,
 ): boolean => {

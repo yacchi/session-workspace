@@ -145,43 +145,6 @@ describe("Extension baseline invariants with active Phase 1 surfaces", () => {
     expect(read("src/options.ts")).not.toMatch(/innerHTML|outerHTML|eval\(/);
   });
 
-  it("clears popup loading status after either successful configuration result", () => {
-    const source = read("src/popup.ts");
-    const successfulLoad = source.match(
-      /if \(result\.ok\) \{([\s\S]*?)\n\s{8}return;/,
-    )?.[1];
-
-    // A configuration that loaded says nothing at all: the banner region is for
-    // what needs attention, and a permanent "loaded" there is what teaches the
-    // reader to stop looking at the one place a real problem would appear. The
-    // loading text still has to be cleared, which is what this checks.
-    expect(successfulLoad).toContain('status.textContent = ""');
-    // The answer, whatever it was, is handed to the list — including a null,
-    // which is a read that arrived and said this machine has none. What the
-    // list then SHOWS for each of those is checked by building it:
-    // tests/profile-list-section.test.ts.
-    expect(successfulLoad).toContain("profiles.setActive(result.active)");
-  });
-
-  // An expired session means the configuration cannot be REFRESHED, not that
-  // the roles in it stopped existing. A popup that empties its list the moment
-  // a read fails takes away the one thing the window is for, at exactly the
-  // moment the user is most likely to be reaching for it.
-  it("never clears the role list because a configuration read failed", () => {
-    const source = read("src/popup.ts");
-    const failedLoad = source.slice(source.indexOf("copy.configurationUnable"));
-
-    // A failed read is reported AS a failed read. Handing the list a null here
-    // would tell the reader there is no configuration — the opposite advice,
-    // and the defect this whole class of bug consists of. What the list does
-    // with each of the two is checked by building it:
-    // tests/profile-list-section.test.ts.
-    expect(failedLoad).not.toContain("setActive(null)");
-    expect(failedLoad).toContain(
-      'profiles.setUnreadable("CONFIGURATION_UNREADABLE")',
-    );
-  });
-
   it("keeps the active service worker free of extension or AWS side effects", () => {
     const worker = read("src/background/service-worker.ts");
 

@@ -250,7 +250,9 @@ const boot = async (delays: AnswerDelays) => {
           get: async (key?: unknown) =>
             key === "settings.ui"
               ? { "settings.ui": { ...DEFAULT_UI_SETTINGS } }
-              : {},
+              : key === "configuration.active"
+                ? { "configuration.active": active }
+                : {},
           set: async () => undefined,
           remove: async () => undefined,
           onChanged: { addListener: () => undefined },
@@ -322,9 +324,9 @@ describe("a row's sign-out icon, against the worker that answers it", () => {
     answers.length = 0;
 
     icon!.dispatch("click", { stopPropagation: () => undefined });
-    for (let tick = 0; tick < 100 && browser.dialogs === 0; tick++)
-      await new Promise((done) => setTimeout(done, 0));
-    await new Promise((done) => setTimeout(done, 20));
+    await waitFor(() =>
+      answers.some((item) => item.type === "RUN_SESSION_VIEW_COMMAND"),
+    );
 
     const run = sent.find((item) => item.type === "RUN_SESSION_VIEW_COMMAND");
     expect(run?.payload).toMatchObject({ kind: "START_SIGN_OUT" });
@@ -345,7 +347,6 @@ describe("a row's sign-out icon, against the worker that answers it", () => {
 
   it("is not reported as refused when the startup reads are still unanswered", async () => {
     const { main, walk, iconOf, sent, answers, browser } = await boot({
-      GET_ACTIVE_CONFIGURATION: 300,
       GET_PROVIDER_STATUS: 300,
       GET_SESSION_WORKSPACE: 300,
     });

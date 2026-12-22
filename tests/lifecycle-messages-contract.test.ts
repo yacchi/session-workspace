@@ -60,6 +60,21 @@ describe("the lifecycle messages", () => {
     ).not.toBeNull();
   });
 
+  it("takes the held step of a session view and no other", () => {
+    const view = (payload: unknown) =>
+      parseSessionViewRequest({
+        protocolVersion: 2,
+        requestId: "view",
+        windowId: 11,
+        type: "GET_SESSION_VIEW",
+        payload,
+      });
+    expect(view({})?.kind).toBe("request");
+    expect(view({ step: "held" })?.kind).toBe("request");
+    expect(view({ step: "observed" })).toBeNull();
+    expect(view({ step: "held", extra: true })).toBeNull();
+  });
+
   it("refuses a payload field nobody declared", () => {
     const action = popupAction();
     expect(
