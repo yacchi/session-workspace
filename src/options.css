@@ -1503,6 +1503,10 @@ input[type="color"]:disabled {
   background: var(--arw-danger-soft);
   color: var(--arw-danger);
 }
+#worker-unresponsive .guide-link {
+  color: inherit;
+}
+
 #worker-unresponsive[hidden] {
   display: none;
 }

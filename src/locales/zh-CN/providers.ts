@@ -325,7 +325,8 @@ export const providersCopyZhCN: ProvidersCopy = {
   sessionDetailsOpen: "打开",
   sectionConsole: "AWS Console",
   stateReportTitle: "分享此扩展程序的状态",
-  stateReportIntro: "包含配置文件名、账号 ID 和角色名，不包含凭证和令牌。",
+  stateReportIntro:
+    "包含配置文件名、Provider 名称、账号 ID、角色名、标签，以及已打开会话的用户（可能是用户名或电子邮件地址），不包含凭证和令牌。",
   stateReportCopy: "复制",
   stateReportRefresh: "刷新",
   stateReportSave: "保存为文件",

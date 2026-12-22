@@ -75,6 +75,7 @@ import {
   probeWorker,
   workerUnresponsiveText,
 } from "./application/worker-liveness";
+import { createGuideLink } from "./application/guide-link";
 import {
   DEFAULT_PROFILE_ORDER,
   type ProfileOrder,
@@ -193,6 +194,9 @@ status.id = "status";
 status.className = "popup-note";
 status.setAttribute("role", "status");
 attention.append(status);
+const unresponsiveGuide = createGuideLink("en", "help#stays-on-loading");
+unresponsiveGuide.element.hidden = true;
+attention.append(unresponsiveGuide.element);
 const destination = document.createElement("div");
 destination.id = "popup-destination";
 destination.className = "popup-dead-end";
@@ -671,6 +675,8 @@ const showWorkerUnresponsive = (): void => {
   root.hidden = false;
   status.textContent = workerUnresponsiveText(lifecycleLocale);
   status.setAttribute("role", "alert");
+  unresponsiveGuide.setLocale(lifecycleLocale);
+  unresponsiveGuide.element.hidden = false;
   if (!configurationRead) profiles.setUnreadable("WORKER_UNRESPONSIVE");
 };
 const clearStatus = (text: string): void => {
@@ -682,6 +688,7 @@ function noteWorkerAnswer(): void {
   workerAnswered = true;
   if (!workerUnresponsive) return;
   workerUnresponsive = false;
+  unresponsiveGuide.element.hidden = true;
   clearStatus(workerUnresponsiveText(lifecycleLocale));
 }
 function refusedByUnresponsiveWorker(): boolean {

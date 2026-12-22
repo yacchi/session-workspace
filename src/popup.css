@@ -144,6 +144,13 @@ main[hidden] {
   border-left-color: var(--arw-danger);
   background: var(--arw-danger-soft);
 }
+.guide-link {
+  color: var(--arw-accent);
+  font-size: 12px;
+}
+.guide-link[hidden] {
+  display: none;
+}
 .popup-note:empty {
   display: none;
 }
