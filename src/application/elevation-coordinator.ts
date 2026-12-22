@@ -1436,7 +1436,7 @@ export class ElevationCoordinator {
       });
       return null;
     }
-    this.sessions.confirmTransition(
+    const confirmation = this.sessions.confirmTransition(
       confirmedTarget,
       {
         targetProfileName: target.profileName,
@@ -1458,6 +1458,15 @@ export class ElevationCoordinator {
         identity: evidence.identity,
       },
     );
+    if (confirmation.kind === "stale")
+      this.note("CONSOLE_SESSION_LANDING_REFUSED", {
+        profile: target.profileName,
+        slot:
+          differentiatorOf(evidence.identitySlotKey) ??
+          evidence.identitySlotKey,
+        code: confirmation.reason,
+        decision: confirmedTarget.kind,
+      });
     transition = advancePendingTransition(transition, "confirmed", {
       resultingIdentitySlotKey: evidence.identitySlotKey,
       confirmedAssumedAt: confirmedAt,

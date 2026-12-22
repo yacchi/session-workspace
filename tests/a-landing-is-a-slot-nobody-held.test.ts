@@ -323,4 +323,58 @@ describe("a landing is a slot nobody held", () => {
       });
     });
   });
+
+  it("renames a slot AWS handed back when the first id arrives before the confirmation", () => {
+    const registry = new AwsSessionRegistry();
+    registry.observe({ key: slot, identity: asRole, observedAt: 1_000 });
+    registry.evidence.confirmTransition(
+      landing(registry, 1_100),
+      evidence("op-first", { targetProfileName: "first" }),
+      { requestedAt: 900, observedAt: 1_100 },
+    );
+    registry.markEnded(slot, 2_000);
+    const before = listedAt(2_000, registry.values());
+    registry.observe({
+      key: slot,
+      identity: asRole,
+      observedAt: 3_000,
+      sessionId: "s-second",
+    });
+    expect(registry.get(slot)!.matchedProfileName).toBe("first");
+
+    const answer = registry.evidence.confirmTransition(
+      landingFrom(before, registry, 3_100),
+      evidence("op-second", { targetProfileName: "second" }),
+      { requestedAt: 2_500, observedAt: 3_100, identity: asRole },
+    );
+
+    expect(answer.kind).toBe("advance");
+    expect(registry.get(slot)!.matchedProfileName).toBe("second");
+    expect(registry.get(slot)!.activationEpoch).toBe(2);
+  });
+
+  it("does not rename a slot AWS handed back to another identity", () => {
+    const registry = new AwsSessionRegistry();
+    registry.observe({ key: slot, identity: asRole, observedAt: 1_000 });
+    registry.markEnded(slot, 2_000);
+    const before = listedAt(2_000, registry.values());
+    registry.observe({
+      key: slot,
+      identity: asRole,
+      observedAt: 3_000,
+      sessionId: "s-second",
+    });
+
+    const answer = registry.evidence.confirmTransition(
+      landingFrom(before, registry, 3_100),
+      evidence("op-second"),
+      {
+        requestedAt: 2_500,
+        observedAt: 3_100,
+        identity: { ...asRole, accountId: "222222222222" },
+      },
+    );
+
+    expect(answer.kind).toBe("stale");
+  });
 });
