@@ -38,6 +38,7 @@
     ).then(([recorded, synthesized, sessions]) => {
         const settings = recorded.storage.local["settings.ui"];
         if (settings) Object.assign(settings, { locale: lang, theme });
+        recorded.storage.local["configuration.active"] = recorded.messages.GET_ACTIVE_CONFIGURATION.response.active;
         const view = sessions.messages.GET_SESSION_VIEW.response;
         const now = Date.now();
         for (const section of view.sections)
