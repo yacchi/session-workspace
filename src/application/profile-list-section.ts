@@ -79,6 +79,7 @@ export interface ProfileListSection {
   setHere(identitySlotKey: string | null): void;
   setSessions(sessions: readonly SessionViewRow[] | null): void;
   moveSelection(delta: number): string | null;
+  selectedRowId(): string | null;
   activateSelected(): boolean;
   render(): void;
   hookInput(): ViewHookInput | null;
@@ -159,6 +160,7 @@ export const createProfileListSection = (
   let known: ActiveConfiguration | null = null;
   let state: ReadState<ActiveConfiguration | null> = unread();
   let selected: string | null = null;
+  let selectedName: string | null = null;
   let query = "";
   let order: ProfileOrder = DEFAULT_PROFILE_ORDER;
   let tagRules: readonly Pick<TagRule, "tag" | "listed">[] = [];
@@ -170,11 +172,16 @@ export const createProfileListSection = (
   let running = new Set<string>();
   let sessions: readonly SessionViewRow[] = [];
   let here: string | null = null;
-  let refocus: string | null = null;
   let rendered: string[] = [];
   let view: ListView | null = null;
   let painted: WindowRange | null = null;
-  let drawn: { key: string; button: HTMLButtonElement }[] = [];
+  let drawn: {
+    key: string;
+    part: "row" | "sign-out";
+    button: HTMLButtonElement;
+  }[] = [];
+  let drawnAs = "";
+  let arrived = false;
   let renderedQuery = "";
 
   const profileKey = (name: string): string => `p:${name}`;
@@ -229,17 +236,37 @@ export const createProfileListSection = (
     return rows;
   };
 
-  const appendSessionRow = (row: SessionRow, index: number): void => {
-    const text = copy();
-    const { action } = row;
-    const key = sessionKey(action.rowId);
+  const signOutOf = (row: SessionViewRow): SessionViewCommand | undefined =>
+    row.commands.find((command) => command.kind === "START_SIGN_OUT");
+
+  const sessionFaceOf = (action: SessionViewRow) => {
     const namedBy = action.profileName ?? action.entryProfileName;
     const profileOfRow = namedBy
       ? known?.graph.profilesByName[namedBy]
       : undefined;
-    const label = profileOfRow
-      ? profileLabelOf(profileOfRow)
-      : sessionViewLabelOf(action);
+    return {
+      namedBy,
+      color: profileOfRow?.color ?? null,
+      label: profileOfRow
+        ? profileLabelOf(profileOfRow)
+        : sessionViewLabelOf(action),
+      remaining:
+        action.expiresAt === null
+          ? null
+          : {
+              text: compactRemaining(action.expiresAt),
+              title: copy().sessionRemaining(
+                remainingSpan(action.expiresAt, deps.locale()),
+              ),
+            },
+    };
+  };
+
+  const appendSessionRow = (row: SessionRow, index: number): void => {
+    const text = copy();
+    const { action } = row;
+    const key = sessionKey(action.rowId);
+    const { namedBy, color, label, remaining } = sessionFaceOf(action);
     const inferred =
       action.profileName === null && action.entryProfileName !== null;
     const item = document.createElement("li");
@@ -255,7 +282,7 @@ export const createProfileListSection = (
     if (inferred) button.dataset.inferredProfile = "true";
     button.id = `profile-row-${index}`;
     if (selected === key) button.classList.add("selected");
-    applyProfileRowColor(button, profileOfRow?.color ?? null);
+    applyProfileRowColor(button, color);
     const name = document.createElement("span");
     name.className = "session-name";
     name.textContent = bounded(label, 120);
@@ -273,13 +300,11 @@ export const createProfileListSection = (
       mark.textContent = text.sessionHere;
       button.append(mark);
     }
-    if (action.expiresAt !== null) {
+    if (remaining !== null) {
       const left = document.createElement("span");
       left.className = "profile-remaining";
-      left.textContent = compactRemaining(action.expiresAt);
-      left.title = text.sessionRemaining(
-        remainingSpan(action.expiresAt, deps.locale()),
-      );
+      left.textContent = remaining.text;
+      left.title = remaining.title;
       button.append(left);
     }
     button.setAttribute(
@@ -290,8 +315,7 @@ export const createProfileListSection = (
     );
     const profileName = action.entryProfileName;
     button.addEventListener("click", () => {
-      if (document.activeElement === button) refocus = key;
-      selected = key;
+      select(key);
       render();
       if (profileName) deps.onSwitch(profileName);
       else deps.onEnterSession?.(action.rowId);
@@ -307,10 +331,8 @@ export const createProfileListSection = (
       item.append(branch);
     }
     item.append(button);
-    const signOut = action.commands.find(
-      (command) => command.kind === "START_SIGN_OUT",
-    );
-    if (signOut && deps.onSignOut) {
+    drawn.push({ key, part: "row", button });
+    if (signOutOf(action) && deps.onSignOut) {
       const onSignOut = deps.onSignOut;
       const leave = document.createElement("button");
       leave.type = "button";
@@ -318,24 +340,41 @@ export const createProfileListSection = (
       leave.setAttribute("aria-label", lifecycleCopy(deps.locale()).signOut);
       leave.addEventListener("click", (event?: Event) => {
         event?.stopPropagation();
-        onSignOut(action, signOut);
+        const row = sessions.find((item) => item.rowId === action.rowId);
+        const command = row && signOutOf(row);
+        if (command) onSignOut(row, command);
       });
       item.append(leave);
+      drawn.push({ key, part: "sign-out", button: leave });
     }
-    drawn.push({ key, button });
     list.append(item);
-    if (refocus === key) {
-      refocus = null;
-      button.focus();
-    }
   };
 
-  const selectedProfile = (): string | null => {
-    if (selected === null) return null;
-    if (selected.startsWith("p:")) return selected.slice(2);
-    const slot = selected.slice(2);
+  const profileOfKey = (key: string): string | null => {
+    if (key.startsWith("p:")) return key.slice(2);
+    const slot = key.slice(2);
     const row = sessions.find((item) => item.rowId === slot);
     return row?.profileName ?? row?.entryProfileName ?? null;
+  };
+
+  const select = (key: string | null): void => {
+    selected = key;
+    selectedName = key === null ? null : profileOfKey(key);
+  };
+
+  const relocated = (key: string, name: string | null): string | null => {
+    if (rendered.includes(key)) return key;
+    if (name === null) return null;
+    return rendered.find((other) => profileOfKey(other) === name) ?? null;
+  };
+
+  const focusedEntry = () =>
+    drawn.find((entry) => entry.button === document.activeElement);
+  const focusedKey = (): string | null => {
+    const entry = focusedEntry();
+    return entry
+      ? relocated(entry.key, entry.button.dataset.profileName ?? null)
+      : null;
   };
 
   const appendProfileRow = (
@@ -367,18 +406,13 @@ export const createProfileListSection = (
       text.switchProfile(bounded(profile.profileName, 120)),
     );
     button.addEventListener("click", () => {
-      if (document.activeElement === button) refocus = key;
-      selected = key;
+      select(key);
       render();
       deps.onSwitch(name);
     });
     item.append(button);
-    drawn.push({ key, button });
+    drawn.push({ key, part: "row", button });
     list.append(item);
-    if (refocus === key) {
-      refocus = null;
-      button.focus();
-    }
   };
 
   const appendNoticeRow = (text: string): void => {
@@ -392,14 +426,19 @@ export const createProfileListSection = (
       deps.onClearTagFilter?.();
     });
     item.append(button);
-    drawn.push({ key: "notice", button });
+    drawn.push({ key: "notice", part: "row", button });
     list.append(item);
   };
 
-  const windowOf = (current: ListView): WindowRange => {
-    const base = viewport
-      ? visibleRange(current.offsets, viewport.scrollTop, viewport.clientHeight)
-      : visibleRange(current.offsets, 0, 0);
+  const windowOf = (
+    current: ListView,
+    top = viewport?.scrollTop ?? 0,
+  ): WindowRange => {
+    const base = visibleRange(
+      current.offsets,
+      top,
+      viewport?.clientHeight ?? 0,
+    );
     return includeIndex(
       base,
       selected === null ? null : (current.positions.get(selected) ?? null),
@@ -407,8 +446,50 @@ export const createProfileListSection = (
     );
   };
 
+  const faceOf = (row: ListRow, current: ListView): unknown[] => {
+    if (row.kind === "heading") return [row.title];
+    if (row.kind === "notice") return [row.text];
+    if (row.kind === "profile") {
+      const profile = current.active.graph.profilesByName[row.name];
+      return [
+        row.key,
+        row.index,
+        profileLabelOf(profile),
+        profile.profileName,
+        profile.color,
+        current.matches.get(row.name)?.indicesByField[0],
+      ];
+    }
+    const { action, depth, attached } = row.session;
+    return [
+      row.key,
+      row.index,
+      depth,
+      attached,
+      sessionFaceOf(action),
+      action.profileName,
+      action.entryProfileName,
+      action.rowId === here,
+      signOutOf(action) !== undefined,
+    ];
+  };
+
   const paint = (current: ListView, range: WindowRange): void => {
     painted = range;
+    const next = JSON.stringify([
+      deps.locale(),
+      selected,
+      current.offsets[range.start],
+      current.offsets[range.end],
+      current.offsets[current.rows.length],
+      current.rows
+        .slice(range.start, range.end)
+        .map((row) => faceOf(row, current)),
+    ]);
+    if (next === drawnAs) return;
+    drawnAs = next;
+    const focused = focusedEntry();
+    const focusOn = focusedKey() ?? focused?.key;
     drawn = [];
     list.replaceChildren();
     list.style.setProperty("padding-top", `${current.offsets[range.start]}px`);
@@ -428,22 +509,46 @@ export const createProfileListSection = (
         appendProfileRow(row.name, row.index, current.active, current.matches);
       }
     }
+    if (focused)
+      drawn
+        .find((entry) => entry.key === focusOn && entry.part === focused.part)
+        ?.button.focus({ preventScroll: true });
+  };
+
+  const anchoredTop = (from: ListView, to: ListView): number => {
+    const top = viewport?.scrollTop ?? 0;
+    if (top <= 0) return top;
+    const bottom = top + (viewport?.clientHeight ?? 0);
+    for (const [position, row] of from.rows.entries()) {
+      if (from.offsets[position + 1] <= top) continue;
+      if (from.offsets[position] >= bottom) break;
+      const at = "key" in row ? to.positions.get(row.key) : undefined;
+      if (at !== undefined)
+        return Math.max(0, to.offsets[at] + top - from.offsets[position]);
+    }
+    return top;
   };
 
   const showAbsence = (message: string): void => {
-    selected = null;
+    select(null);
     rendered = [];
     view = null;
+    if (drawnAs === message) return;
+    drawnAs = message;
+    drawn = [];
+    list.replaceChildren();
     list.style.removeProperty("padding-top");
     list.style.removeProperty("padding-bottom");
     list.textContent = message;
   };
 
   const render = (): void => {
-    list.replaceChildren();
     const text = copy();
+    const previous = arrived ? view : null;
+    arrived = false;
     list.setAttribute("aria-label", text.initialSelection);
-    if (query !== renderedQuery) {
+    const searched = query !== renderedQuery;
+    if (searched) {
       renderedQuery = query;
       if (viewport) {
         viewport.scrollTop = 0;
@@ -583,8 +688,8 @@ export const createProfileListSection = (
       return;
     }
     if (selected && !rendered.includes(selected))
-      selected = rendered[0] ?? null;
-    else if (!selected && query.trim()) selected = rendered[0] ?? null;
+      select(searched ? null : relocated(selected, selectedName));
+    if (!selected && query.trim()) select(rendered[0] ?? null);
     const headingAt = new Map<string, string>();
     if (heads) {
       const titleOf = (group: string[]): string => {
@@ -632,7 +737,18 @@ export const createProfileListSection = (
       }
     }
     view = { active, matches, rows, offsets, positions };
-    paint(view, windowOf(view));
+    const focus = focusedKey();
+    const top = previous ? anchoredTop(previous, view) : viewport?.scrollTop;
+    paint(
+      view,
+      includeIndex(
+        windowOf(view, top),
+        focus === null ? null : (positions.get(focus) ?? null),
+        rows.length,
+      ),
+    );
+    if (viewport && top !== undefined && viewport.scrollTop !== top)
+      viewport.scrollTop = top;
   };
 
   viewport?.addEventListener("scroll", () => {
@@ -643,15 +759,7 @@ export const createProfileListSection = (
     if (range.start === painted?.start && range.end === painted?.end) {
       return;
     }
-    const held = drawn.find(
-      (entry) => entry.button === document.activeElement,
-    )?.key;
     paint(view, range);
-    if (held !== undefined) {
-      drawn
-        .find((entry) => entry.key === held)
-        ?.button.focus({ preventScroll: true });
-    }
   });
 
   return {
@@ -659,7 +767,7 @@ export const createProfileListSection = (
     setActive(value) {
       known = value;
       state = loaded(value);
-      selected = null;
+      arrived = true;
       render();
     },
     setUnreadable(code) {
@@ -697,6 +805,7 @@ export const createProfileListSection = (
     setSessions(value) {
       if (value === null) return;
       sessions = value;
+      arrived = true;
       running = new Set(
         value.flatMap((session) => {
           const name = session.profileName ?? session.entryProfileName;
@@ -713,9 +822,9 @@ export const createProfileListSection = (
             ? 0
             : rendered.length - 1
           : Math.min(Math.max(at + delta, 0), rendered.length - 1);
-      selected = rendered[next];
+      select(rendered[next]);
       if (viewport && view) {
-        const position = view.positions.get(selected);
+        const position = view.positions.get(rendered[next]);
         if (typeof position === "number") {
           viewport.scrollTop = scrollTopToReveal(
             view.offsets,
@@ -728,8 +837,12 @@ export const createProfileListSection = (
       render();
       return `profile-row-${next}`;
     },
+    selectedRowId() {
+      const at = selected === null ? -1 : rendered.indexOf(selected);
+      return at === -1 ? null : `profile-row-${at}`;
+    },
     activateSelected() {
-      const name = selectedProfile();
+      const name = selected === null ? null : profileOfKey(selected);
       if (selected === null || !rendered.includes(selected) || name === null)
         return false;
       deps.onSwitch(name);

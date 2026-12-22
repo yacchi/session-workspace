@@ -33,7 +33,7 @@ class MemoryArea {
 type Message = { type?: string; requestId?: string };
 type Reply = (message: Message, respond: (response: unknown) => void) => void;
 
-const boot = async (reply: Reply) => {
+const boot = async (reply: Reply, localReads = async () => ({})) => {
   installFakeDocument();
   const main = new FakeElement("main");
   const surface = document as unknown as {
@@ -57,7 +57,7 @@ const boot = async (reply: Reply) => {
       },
       storage: {
         local: {
-          get: async () => ({}),
+          get: localReads,
           set: async () => undefined,
           remove: async () => undefined,
         },
@@ -116,8 +116,11 @@ afterEach(() => {
 });
 
 describe("the popup paints without waiting for the worker", () => {
-  it("shows the popup at the deadline when the worker never answers", async () => {
-    const { main, session } = await boot(() => undefined);
+  it("shows the popup at the deadline when the browser's own reads hang", async () => {
+    const { main, session } = await boot(
+      () => undefined,
+      () => new Promise<never>(() => undefined),
+    );
     expect(main.hidden).toBe(true);
 
     await waitFor(() => !main.hidden, 400);

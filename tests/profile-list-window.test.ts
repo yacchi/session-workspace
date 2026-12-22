@@ -365,6 +365,72 @@ describe("Profile list windows", () => {
     expect(onSignOut).toHaveBeenCalledWith(child, child.commands[0]);
   });
 
+  it("keeps the rows in view, the selection and the focus when sessions arrive", () => {
+    const viewport = viewportWithLayout();
+    const section = sectionWith(viewport);
+    section.setActive(configuration(names100));
+    section.moveSelection(1);
+    section.moveSelection(54);
+    scroll(viewport, 2000);
+    rowsOf(section)
+      .find((button) => button.dataset.profileName === "p052")!
+      .focus();
+
+    section.setSessions([
+      session({ rowId: slot("a"), profileName: "p090" }),
+      session({ rowId: slot("b"), profileName: "p054" }),
+    ]);
+    section.render();
+
+    expect(viewport.scrollTop).toBe(2000 + 30 + 30 + 80);
+    expect(
+      rowsOf(section).find(
+        (button) => button.getAttribute("aria-selected") === "true",
+      )?.dataset.profileName,
+    ).toBe("p054");
+    expect(section.selectedRowId()).toBe("profile-row-1");
+    const focused = document.activeElement as unknown as FakeElement;
+    expect(focused.dataset.profileName).toBe("p052");
+    expect(rowsOf(section)).toContain(focused);
+  });
+
+  it("keeps the selected row when a new configuration still has it", () => {
+    const section = sectionWith();
+    section.setActive(configuration(["alpha", "beta"]));
+    section.moveSelection(1);
+    section.setActive(configuration(["aaa", "alpha", "beta"]));
+    expect(section.selectedRowId()).toBe("profile-row-1");
+    section.setActive(configuration(["aaa", "beta"]));
+    expect(section.selectedRowId()).toBeNull();
+  });
+
+  it("leaves the drawn rows alone for an equal answer and still presses its token", () => {
+    const onSignOut = vi.fn();
+    const section = sectionWith(undefined, { onSignOut });
+    const row = (actionId: string) =>
+      session({
+        rowId: slot("a"),
+        profileName: "alpha",
+        commands: [{ kind: "START_SIGN_OUT", actionId }],
+      });
+    section.setActive(configuration(["alpha", "beta"]));
+    section.setSessions([row("first")]);
+    section.render();
+    const before = [...listOf(section).children];
+    section.setSessions([row("second")]);
+    section.render();
+
+    expect(listOf(section).children).toEqual(before);
+    expect(listOf(section).children[1]).toBe(before[1]);
+    before[1].children
+      .find((button) => button.className === "session-sign-out")!
+      .dispatch("click");
+    expect(onSignOut).toHaveBeenCalledWith(
+      row("second"),
+      row("second").commands[0],
+    );
+  });
+
   it("restores focus on scroll without reviving focus after the row leaves", () => {
     const viewport = viewportWithLayout();
     const section = sectionWith(viewport);

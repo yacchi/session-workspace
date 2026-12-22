@@ -454,6 +454,7 @@ export class SessionLifecycleCoordinator {
   async sessionView(
     senderContext: string,
     origin: RequestOrigin,
+    step: "held" | "observed" = "observed",
   ): Promise<{
     rows: SessionViewRow[];
     recoveries: RecoveryViewRow[];
@@ -472,7 +473,6 @@ export class SessionLifecycleCoordinator {
     if (!active) return { rows: [], recoveries: [], actions: [] };
     const automated =
       !setting.malformed && setting.settings.lifecycleAutomationEnabled;
-    this.viewCapabilities.revokeFor(senderContext);
     const records = this.sessions.records();
     const plans = entryPlansOf(
       records,
@@ -481,7 +481,12 @@ export class SessionLifecycleCoordinator {
         await this.issuerCapabilities(records, active),
       ),
     );
-    this.recordDecisions(entryDecisionsOf(plans.values()));
+    if (step === "observed")
+      this.recordDecisions(entryDecisionsOf(plans.values()));
+    const issue =
+      step === "observed"
+        ? this.viewCapabilities.replaceFor(senderContext)
+        : this.viewCapabilities.issueHeld.bind(this.viewCapabilities);
     const attribution = attributionAgainst(
       new Set(Object.keys(active.graph.profilesByName)),
     );
@@ -505,7 +510,7 @@ export class SessionLifecycleCoordinator {
           : sessionViewCommandKindsOf(record, plan).map(
               (kind): SessionViewCommand => ({
                 kind,
-                actionId: this.viewCapabilities.issue({
+                actionId: issue({
                   senderContext,
                   realm: origin.realm,
                   windowId: origin.windowId,
@@ -542,7 +547,7 @@ export class SessionLifecycleCoordinator {
         return recoveryViewCommandKindsOf(recovery).map(
           (kind): SessionViewCommand => ({
             kind,
-            actionId: this.viewCapabilities.issue({
+            actionId: issue({
               senderContext,
               realm: origin.realm,
               windowId: origin.windowId,

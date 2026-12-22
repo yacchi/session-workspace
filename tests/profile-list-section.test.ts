@@ -526,6 +526,7 @@ describe("What the list deliberately does not say", () => {
       "list",
       "moveSelection",
       "render",
+      "selectedRowId",
       "setActive",
       // Which account is on screen. Its roles are offered first, and that is a
       // fact about the tab, so it is told to the list rather than looked up by
