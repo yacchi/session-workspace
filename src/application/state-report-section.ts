@@ -1,5 +1,6 @@
 import type { Locale } from "../domain/locale";
 import { renderStateReport, type StateReport } from "../domain/state-report";
+import { createGuideLink } from "./guide-link";
 import { providerCopy } from "./provider-ui";
 
 export interface StateReportSection {
@@ -26,7 +27,11 @@ export const createStateReportSection = (options: {
   title.id = "state-report-title";
   const intro = document.createElement("p");
   intro.className = "options-intro";
-  section.append(title, intro);
+  const guide = createGuideLink(locale, "help#report-problem");
+  const titleRow = document.createElement("div");
+  titleRow.className = "options-row";
+  titleRow.append(title, guide.element);
+  section.append(titleRow, intro);
 
   const actions = document.createElement("div");
   actions.className = "options-actions";
@@ -77,6 +82,7 @@ export const createStateReportSection = (options: {
   const applyLocale = (): void => {
     const text = copy();
     title.textContent = text.stateReportTitle;
+    guide.setLocale(locale);
     intro.textContent = text.stateReportIntro;
     copyButton.textContent = text.stateReportCopy;
     saveButton.textContent = text.stateReportSave;

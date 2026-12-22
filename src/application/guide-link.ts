@@ -21,6 +21,8 @@ export type GuideTarget =
   | "customize#effective-configuration"
   | "ai#what-is-sent"
   | "admin#member-view"
+  | "help#stays-on-loading"
+  | "help#report-problem"
   | "privacy"
   | "settings#sync"
   | "settings#same-account"

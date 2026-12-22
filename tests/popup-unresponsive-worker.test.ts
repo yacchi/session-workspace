@@ -123,6 +123,12 @@ const boot = async (
   return status;
 };
 
+const troubleshootingLink = () =>
+  created.find((element) => element.className === "guide-link")! as unknown as {
+    hidden: boolean;
+    href: string;
+  };
+
 beforeEach(() => {
   created.length = 0;
   vi.useFakeTimers();
@@ -142,6 +148,8 @@ describe("the popup when the worker never answers", () => {
     await vi.advanceTimersByTimeAsync(200);
     expect(status.textContent).toBe(UNRESPONSIVE_TEXT);
     expect(status.getAttribute("role")).toBe("alert");
+    expect(troubleshootingLink().hidden).toBe(false);
+    expect(troubleshootingLink().href).toContain("/help.html#stays-on-loading");
     expect(
       created.filter((element) => element.textContent === LOADING_TEXT),
     ).toEqual([]);
@@ -154,5 +162,6 @@ describe("the popup when the worker never answers", () => {
     await vi.advanceTimersByTimeAsync(2_000);
     expect(status.textContent).toBe("");
     expect(status.getAttribute("role")).toBe("status");
+    expect(troubleshootingLink().hidden).toBe(true);
   });
 });

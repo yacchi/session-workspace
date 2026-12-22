@@ -340,7 +340,7 @@ export const providersCopyEn = {
   sectionConsole: "AWS Console",
   stateReportTitle: "Share this extension's state",
   stateReportIntro:
-    "Includes profile names, account IDs and role names, but no credentials or tokens.",
+    "Includes profile names, provider names, account IDs, role names, tags and the users of your open sessions (often a user name or email address), but no credentials or tokens.",
   stateReportCopy: "Copy",
   stateReportRefresh: "Refresh",
   stateReportSave: "Save to a file",

@@ -2093,7 +2093,8 @@ workerNotice.hidden = true;
 root.prepend(workerNotice);
 const showWorkerUnresponsive = (): void => {
   workerUnresponsive = true;
-  workerNotice.textContent = workerUnresponsiveText(locale);
+  workerNotice.textContent = `${workerUnresponsiveText(locale)} `;
+  workerNotice.append(createGuideLink(locale, "help#stays-on-loading").element);
   workerNotice.setAttribute("role", "alert");
   workerNotice.hidden = false;
   panel.setBusy(false);

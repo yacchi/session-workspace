@@ -353,7 +353,7 @@ export const providersCopyFr: ProvidersCopy = {
   sectionConsole: "Console AWS",
   stateReportTitle: "Partager l'état de cette extension",
   stateReportIntro:
-    "Contient les noms de profils, les ID de compte et les noms de rôles, mais aucun identifiant ni jeton.",
+    "Contient les noms de profils et de Providers, les ID de compte, les noms de rôles, les tags et les utilisateurs des sessions ouvertes (souvent un nom d'utilisateur ou une adresse e-mail), mais aucun identifiant de connexion ni jeton.",
   stateReportCopy: "Copier",
   stateReportRefresh: "Actualiser",
   stateReportSave: "Enregistrer dans un fichier",

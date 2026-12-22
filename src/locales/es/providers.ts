@@ -346,7 +346,7 @@ export const providersCopyEs: ProvidersCopy = {
   sectionConsole: "Consola de AWS",
   stateReportTitle: "Compartir el estado de esta extensión",
   stateReportIntro:
-    "Incluye nombres de perfiles, ID de cuenta y nombres de roles, pero no credenciales ni tokens.",
+    "Incluye nombres de perfiles y de Providers, ID de cuenta, nombres de roles, etiquetas y los usuarios de las sesiones abiertas (a menudo un nombre de usuario o un correo electrónico), pero no credenciales ni tokens.",
   stateReportCopy: "Copiar",
   stateReportRefresh: "Actualizar",
   stateReportSave: "Guardar en un archivo",

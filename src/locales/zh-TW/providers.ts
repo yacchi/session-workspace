@@ -326,7 +326,8 @@ export const providersCopyZhTW: ProvidersCopy = {
   sessionDetailsOpen: "開啟",
   sectionConsole: "AWS 管理主控台",
   stateReportTitle: "分享此擴充功能的狀態",
-  stateReportIntro: "包含設定檔名稱、帳戶 ID 與角色名稱，不包含憑證與權杖。",
+  stateReportIntro:
+    "包含設定檔名稱、Provider 名稱、帳戶 ID、角色名稱、標籤，以及已開啟工作階段的使用者（可能是使用者名稱或電子郵件地址），不包含憑證與權杖。",
   stateReportCopy: "複製",
   stateReportRefresh: "重新整理",
   stateReportSave: "儲存為檔案",

@@ -240,6 +240,10 @@ describe("the settings page when the worker never answers", () => {
     const notice = findById(main, "worker-unresponsive");
     expect(notice?.hidden).toBe(false);
     expect(notice?.getAttribute("role")).toBe("alert");
+    const links = (notice?.children ?? []) as unknown as { href: string }[];
+    expect(links.map((link) => link.href)).toEqual([
+      "https://yacchi.github.io/session-workspace/help.html#stays-on-loading",
+    ]);
 
     const effectivePanel = findById(main, "options-panel-effective");
     expect(textOf(effectivePanel!)).toContain("stored-profile");
