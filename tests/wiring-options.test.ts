@@ -92,6 +92,12 @@ const stub = (
               message.type === "GET_ACTIVE_CONFIGURATION" ||
               message.type === "ACTIVATE_MANUAL_CONFIGURATION";
             const answer = (): unknown => {
+              if (message.type === "WORKER_PING")
+                return {
+                  protocolVersion: 1,
+                  requestId: message.requestId,
+                  ok: true,
+                };
               if (
                 rejection !== undefined &&
                 message.type === "ACTIVATE_MANUAL_CONFIGURATION"

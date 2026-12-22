@@ -47,6 +47,8 @@ const blankReport: StateReport = {
   generatedAt: 2_000,
   loadedAt: null,
   product: { version: "0", revision: "0", commit: null, modified: null },
+  worker: "answering",
+  serviceWorker: "unknown",
   settings: null,
   configuration: null,
   providers: null,

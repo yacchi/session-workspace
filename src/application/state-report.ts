@@ -27,6 +27,7 @@ import {
   entryDecisionFreshnessOf,
   validateEntryDecisionLog,
 } from "../domain/entry-decision-log";
+import { WORKER_PING_BUDGET_MS } from "./worker-liveness";
 
 const LOCAL_KEYS = {
   settings: "settings.ui",
@@ -53,11 +54,24 @@ const text = (value: unknown, fallback = "—"): string =>
   typeof value === "string" ? value : fallback;
 const count = (value: unknown): number =>
   typeof value === "number" && Number.isFinite(value) ? value : 0;
+const within = <T>(run: () => Promise<T>, fallback: T): Promise<T> =>
+  new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), WORKER_PING_BUDGET_MS);
+    Promise.resolve()
+      .then(run)
+      .then(
+        (value) => resolve(value),
+        () => resolve(fallback),
+      )
+      .finally(() => clearTimeout(timer));
+  });
 export const collectStateReport = async (input: {
   local: StateReportArea;
   session: StateReportArea;
   product: StateReport["product"];
   now: () => number;
+  worker?: () => Promise<StateReport["worker"]>;
+  serviceWorker?: () => Promise<StateReport["serviceWorker"]>;
   tabs?: () => Promise<StateReport["tabs"]>;
   providers?: () => Promise<StateReport["providers"]>;
   iniLinks?: () => Promise<StateReport["iniLinks"]>;
@@ -72,11 +86,19 @@ export const collectStateReport = async (input: {
     input.inspectStore.inspect(input.now()),
   ]);
   const local = localRead ?? empty;
+  const [worker, serviceWorker] = await Promise.all([
+    input.worker?.() ?? Promise.resolve("answering" as const),
+    within(
+      () => input.serviceWorker?.() ?? Promise.resolve("unknown" as const),
+      "unknown" as const,
+    ),
+  ]);
   const tabs = await (input.tabs?.() ??
     Promise.resolve({ open: 0, here: null, console: [] }));
-  const providers = await (input.providers?.() ?? Promise.resolve(null)).catch(
-    () => null,
-  );
+  const providers =
+    worker === "answering"
+      ? await within(() => input.providers?.() ?? Promise.resolve(null), null)
+      : null;
   const readIniLinks = input.iniLinks;
   const iniLinks = readIniLinks
     ? await Promise.resolve()
@@ -175,6 +197,8 @@ export const collectStateReport = async (input: {
         ? (local[LOCAL_KEYS.loadedAt] as number)
         : null,
     product: input.product,
+    worker,
+    serviceWorker,
     settings: plain(rawSettings)
       ? {
           locale: text(rawSettings.locale, "system"),
