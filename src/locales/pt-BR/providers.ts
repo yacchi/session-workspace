@@ -352,6 +352,7 @@ export const providersCopyPtBR: ProvidersCopy = {
   stateReportCopy: "Copiar",
   stateReportRefresh: "Atualizar",
   stateReportSave: "Salvar em um arquivo",
+  stateReportProblem: "Informar um problema",
   stateReportSaved: (name: string) => `Salvo em downloads como ${name}.`,
   stateReportSavedNameCopied: (name: string) =>
     `Salvo em downloads como ${name}. O nome está na área de transferência.`,

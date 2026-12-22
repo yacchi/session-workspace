@@ -347,6 +347,7 @@ export const providersCopyEn = {
   stateReportCopy: "Copy",
   stateReportRefresh: "Refresh",
   stateReportSave: "Save to a file",
+  stateReportProblem: "Report a problem",
   stateReportSaved: (name: string) => `Saved to your downloads as ${name}.`,
   stateReportSavedNameCopied: (name: string) =>
     `Saved to your downloads as ${name}. The name is on your clipboard.`,

@@ -123,4 +123,11 @@ describe("the state report section", () => {
       "names      anonymized",
     );
   });
+
+  it("opens the report page without carrying the report in the address", () => {
+    const link = build().element(
+      "state-report-problem",
+    ) as unknown as HTMLAnchorElement;
+    expect(link.href).toBe("https://session-workspace.dmgw.net/report.html");
+  });
 });

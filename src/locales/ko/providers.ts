@@ -348,6 +348,7 @@ export const providersCopyKo: ProvidersCopy = {
   stateReportCopy: "복사",
   stateReportRefresh: "새로 고침",
   stateReportSave: "파일로 저장",
+  stateReportProblem: "문제 보고",
   stateReportSaved: (name: string) =>
     `다운로드 폴더에 ${name} 파일로 저장했습니다.`,
   stateReportSavedNameCopied: (name: string) =>

@@ -360,6 +360,7 @@ export const providersCopyDe: ProvidersCopy = {
   stateReportCopy: "Kopieren",
   stateReportRefresh: "Aktualisieren",
   stateReportSave: "In Datei speichern",
+  stateReportProblem: "Problem melden",
   stateReportSaved: (name: string) =>
     `In Ihren Downloads als ${name} gespeichert.`,
   stateReportSavedNameCopied: (name: string) =>

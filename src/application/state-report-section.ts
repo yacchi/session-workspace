@@ -4,7 +4,7 @@ import {
   type StateReport,
   type StateReportNames,
 } from "../domain/state-report";
-import { createGuideLink } from "./guide-link";
+import { createGuideLink, REPORT_PROBLEM_URL } from "./guide-link";
 import { providerCopy } from "./provider-ui";
 
 export interface StateReportSection {
@@ -49,7 +49,13 @@ export const createStateReportSection = (options: {
   saveButton.id = "state-report-save";
   saveButton.type = "button";
   saveButton.hidden = options.saveFile === undefined;
-  actions.append(copyButton, saveButton, refreshButton);
+  const problemLink = document.createElement("a");
+  problemLink.id = "state-report-problem";
+  problemLink.className = "guide-link";
+  problemLink.href = REPORT_PROBLEM_URL;
+  problemLink.target = "_blank";
+  problemLink.rel = "noopener noreferrer";
+  actions.append(copyButton, saveButton, refreshButton, problemLink);
   section.append(actions);
 
   const status = document.createElement("p");
@@ -121,6 +127,7 @@ export const createStateReportSection = (options: {
     copyButton.textContent = text.stateReportCopy;
     saveButton.textContent = text.stateReportSave;
     refreshButton.textContent = text.stateReportRefresh;
+    problemLink.textContent = text.stateReportProblem;
     namesCaption.textContent = text.stateReportNames;
     namesHint.textContent = text.stateReportNamesHint;
     output.setAttribute("aria-label", text.stateReportTitle);

@@ -10,6 +10,8 @@ import { guideCopyEs } from "../locales/es/guide";
 import { guideCopyPtBR } from "../locales/pt-BR/guide";
 
 export const GUIDE_BASE_URL = "https://yacchi.github.io/session-workspace";
+export const REPORT_PROBLEM_URL =
+  "https://session-workspace.dmgw.net/report.html";
 
 export type GuideTarget =
   | "providers"

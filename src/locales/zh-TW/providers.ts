@@ -334,6 +334,7 @@ export const providersCopyZhTW: ProvidersCopy = {
   stateReportCopy: "複製",
   stateReportRefresh: "重新整理",
   stateReportSave: "儲存為檔案",
+  stateReportProblem: "回報問題",
   stateReportSaved: (name: string) => `已儲存至下載項目，檔名為 ${name}。`,
   stateReportSavedNameCopied: (name: string) =>
     `已儲存至下載項目，檔名為 ${name}。檔名已複製到剪貼簿。`,

@@ -333,6 +333,7 @@ export const providersCopyZhCN: ProvidersCopy = {
   stateReportCopy: "复制",
   stateReportRefresh: "刷新",
   stateReportSave: "保存为文件",
+  stateReportProblem: "报告问题",
   stateReportSaved: (name: string) => `已保存到下载文件夹，文件名为 ${name}。`,
   stateReportSavedNameCopied: (name: string) =>
     `已保存到下载文件夹，文件名为 ${name}。名称已复制到剪贴板。`,

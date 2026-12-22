@@ -348,6 +348,7 @@ export const providersCopyJa: ProvidersCopy = {
   stateReportCopy: "コピー",
   stateReportRefresh: "再読み込み",
   stateReportSave: "ファイルに保存",
+  stateReportProblem: "問題を報告",
   stateReportSaved: (name: string) => `${name} としてダウンロードしました。`,
   stateReportSavedNameCopied: (name: string) =>
     `${name} としてダウンロードしました。ファイル名はクリップボードにコピーしてあります。`,
