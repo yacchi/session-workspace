@@ -42,7 +42,6 @@ describe("Extension baseline invariants with active Phase 1 surfaces", () => {
       // and until it does nothing can observe the session they hold. It does
       // NOT widen reach: injection is confined to `host_permissions` below.
       "scripting",
-      "idle",
       // Redirecting the loopback sign-in callback (127.0.0.1:53682) onto the
       // extension's page only acts on hosts the extension holds permission for,
       // and unlike plain declarativeNetRequest carries no install warning.

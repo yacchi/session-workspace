@@ -217,10 +217,6 @@ const stubChrome = (tabs: Tab[], pages: Pages): number => {
         sync: area("local", bootNo),
         onChanged: { addListener: () => undefined },
       },
-      idle: {
-        onStateChanged: event("idle.onStateChanged"),
-        setDetectionInterval: () => undefined,
-      },
       commands: { onCommand: event("commands.onCommand") },
       alarms: {
         onAlarm: event("alarms.onAlarm"),
