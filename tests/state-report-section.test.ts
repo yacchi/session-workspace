@@ -124,10 +124,14 @@ describe("the state report section", () => {
     );
   });
 
-  it("opens the report page without carrying the report in the address", () => {
-    const link = build().element(
+  it("opens the report page in the reader's language, without the report in the address", () => {
+    const { section, element } = build();
+    const link = element(
       "state-report-problem",
     ) as unknown as HTMLAnchorElement;
-    expect(link.href).toBe("https://session-workspace.dmgw.net/report.html");
+    const site = "https://yacchi.github.io/session-workspace";
+    expect(link.href).toBe(`${site}/report.html`);
+    section.setLocale("ja");
+    expect(link.href).toBe(`${site}/ja/report.html`);
   });
 });
