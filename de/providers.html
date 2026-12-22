@@ -27,13 +27,21 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="de",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="providers.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=ac7e2f2970">
+<link rel="stylesheet" href="../assets/site.css?v=b5c7af1378">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/de/providers.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/providers.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/providers.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/providers.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/providers.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/providers.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/providers.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/providers.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/providers.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/providers.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/providers.html">
+<link rel="alternate" type="text/markdown" href="providers.md">
+<script src="../assets/search.js" defer></script>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <div class="search" role="search" data-index="search.json">
+    <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sw-search-results" aria-keyshortcuts="/" aria-label="Suche" placeholder="Suche" autocomplete="off" spellcheck="false">
+    <ul id="sw-search-results" role="listbox" aria-label="Suche" hidden></ul>
+    <p class="sr-only" role="status" aria-live="polite"></p>
+    <script type="application/json" class="search-strings">{"label": "Suche", "placeholder": "Suche", "empty": "Keine Treffer", "failed": "Die Suche ist nicht verfügbar.", "count": "{n} Treffer", "count1": "1 Treffer", "loading": "Suche wird vorbereitet …"}</script>
+  </div>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../providers.html" data-lang="en">English</option><option value="../de/providers.html" data-lang="de" selected>Deutsch</option><option value="../es/providers.html" data-lang="es">Español</option><option value="../fr/providers.html" data-lang="fr">Français</option><option value="../ja/providers.html" data-lang="ja">日本語</option><option value="../ko/providers.html" data-lang="ko">한국어</option><option value="../pt-BR/providers.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/providers.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/providers.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="Design" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -44,7 +52,7 @@
 <aside class="side">
   <details class="side-menu">
     <summary>Menü</summary>
-    <nav class="primary"><p class="nav-group">Erste Schritte</p><ul><li><a href="./">Startseite</a></li><li><a href="getting-started.html">Erste Schritte</a></li><li><a href="aesr.html">Von AESR</a></li></ul><p class="nav-group">Verwendung</p><ul><li><a href="providers.html" aria-current="page">Provider</a></li><li><a href="customize.html">Die Liste anpassen</a></li><li><a href="settings.html">Einstellungen</a></li><li><a href="ai.html">KI-Agent</a></li></ul><p class="nav-group">Für Organisationen</p><ul><li><a href="admin.html">Für Administratoren</a></li><li><a href="../setup-code/">Einrichtungscode</a></li></ul><p class="nav-group">Info</p><ul><li><a href="changes.html">Änderungen</a></li><li><a href="verify.html">Die installierte Version überprüfen</a></li><li><a href="privacy.html">Datenschutz</a></li></ul></nav>
+    <nav class="primary"><p class="nav-group">Erste Schritte</p><ul><li><a href="./">Startseite</a></li><li><a href="getting-started.html">Erste Schritte</a></li><li><a href="aesr.html">Von AESR</a></li></ul><p class="nav-group">Verwendung</p><ul><li><a href="providers.html" aria-current="page">Provider</a></li><li><a href="customize.html">Die Liste anpassen</a></li><li><a href="settings.html">Einstellungen</a></li><li><a href="ai.html">KI-Agent</a></li><li><a href="help.html">Fehlerbehebung und FAQ</a></li></ul><p class="nav-group">Für Organisationen</p><ul><li><a href="admin.html">Für Administratoren</a></li><li><a href="../setup-code/">Einrichtungscode</a></li></ul><p class="nav-group">Info</p><ul><li><a href="changes.html">Änderungen</a></li><li><a href="verify.html">Die installierte Version überprüfen</a></li><li><a href="privacy.html">Datenschutz</a></li></ul></nav>
   </details>
   <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
 </aside>
@@ -225,7 +233,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ~/aws-profiles
 </main>
 </div>
 <footer>
-  <p><a href="https://github.com/yacchi/session-workspace">Quellcode</a> · <a href="privacy.html">Datenschutz</a> · <a href="verify.html">Die installierte Version überprüfen</a> · <a href="changes.html">Änderungen</a></p>
+  <p><a href="https://github.com/yacchi/session-workspace">Quellcode</a> · <a href="help.html">Fehlerbehebung und FAQ</a> · <a href="privacy.html">Datenschutz</a> · <a href="verify.html">Die installierte Version überprüfen</a> · <a href="changes.html">Änderungen</a></p>
   <p class="fine">Ein unabhängiges Projekt, das weder mit Amazon Web Services, Inc. oder deren Tochtergesellschaften verbunden ist noch von diesen gesponsert oder unterstützt wird. AWS und die Namen der AWS-Dienste sind Marken von Amazon.com, Inc. oder deren Tochtergesellschaften.</p>
 </footer>
 </body>

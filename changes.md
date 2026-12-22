@@ -1,0 +1,50 @@
+# Changes
+
+## 0.3.2 (2026-12-22)
+
+- **The popup shows your saved role list right away.** It used to wait for AWS to return the list of sessions, so a slow answer delayed every role. Open sessions are now filled in as the answers arrive.
+- When the extension's background process does not respond, the popup and the options page no longer stay on loading. They show how to recover (turn the extension off and on again), your saved settings stay visible, and the diagnostic report can still be saved.
+- The extension no longer keeps its background process running while it is not needed. The `idle` permission is no longer requested.
+
+## 0.3.1 (2026-12-21)
+
+- **The effective configuration table can be narrowed with the same tag buttons as the popup.** Only profiles carrying every pressed tag remain, and the buttons work together with the search field.
+- The right side of the options page now reaches the bottom of the window; the version moved under the menu. The controls above the effective configuration table share one row, and the column chooser folds away.
+- Short one- or two-sentence explanations no longer wrap early when the page has room for them.
+- In the provider list, the label column has the same width on every card.
+
+## 0.3.0 (2026-12-21)
+
+- **Organization settings.** An administrator can distribute providers, tag rules and settings with a document in a bucket of the organization's AWS account (`session-workspace-<account>-<region>-an`). Each item is either "fixed" (users cannot change it) or "recommended" (a starting value). Where to read it is given by Chrome's managed policy, a setup code, or an `[sso-session]` in the config file. Users review the content once before it is first applied. See the [administrators' page](https://yacchi.github.io/session-workspace/admin.html).
+- **The identity that reads S3 can be written as an account and a permission set.** Write `sws_s3_account_id` and `sws_s3_role_name` in the `[sso-session]`. The permission set may be a pattern such as `User*, GroupDev`: the patterns are tried from the left against your assigned permission sets, and the first one that matches exactly one is used. The same few lines can go to everyone on a team.
+- `sws_s3_profile` is retired. If the config file has it, it is rewritten to the account and permission set of the profile it pointed to. When that is not possible (for example a chain with `role_arn`), a warning shows the new keys.
+- In the provider editor, when connected, the account and permission set can be chosen from lists.
+- The behavior added in 0.2.1 that treated the reading profile as `default` when the fetched config had none is removed. Profiles with `sso_session` in the fetched config are the starting points of chains.
+- **Automatic renewal is removed.** An expired session is reopened with the **Resume this role** button on the expired page, or from the popup, so the extension never issues a new AWS session you did not ask for. `sws_auto_renew` and `renew_before_minutes` are ignored if present.
+- **Only the config file and the script sync.** Providers and display settings are rebuilt from the config file on each device. Sort order, table columns and AWS projects can now be written there too (`profile_order`, `effective_columns`, `aws_projects`). What 0.2.x left in sync is taken in once on first start. When synced data was written by a newer version of the extension, saving stops and the extension asks to be updated.
+- **An open IAM Identity Center portal is detected and offered as a new provider.** With a start URL of the form `ssoins-….portal.<region>.app.aws`, `sso_region` can be omitted.
+- The provider list is fetched again when the popup or options page opens and the list is older than the cache age (60 minutes by default; configurable).
+- **The options page is reorganized.** The menu follows the order in which a configuration is built, tags are one table (profile counts, drag to reorder), and explanations are short lines next to each field with links to this guide.
+- Fixed hand-written profiles sometimes disappearing from the list after a provider was saved.
+- The options page shows the version and links to its GitHub release. You can check that the Chrome Web Store version was built from this repository's code with the steps in [Verify the version you installed](https://yacchi.github.io/session-workspace/verify.html).
+
+## 0.2.1 (2026-12-18)
+
+- When several providers are connected, a `source_profile` name is now looked up only among the profiles of the provider it came from. Before, a name used by two providers — `default`, most often — could start a role chain from the other organization's profile, and AWS refused the switch.
+- A provider's `default` that is not written in its own configuration now means the profile the provider reads its configuration with, matched by Identity Center, account and permission set rather than by name.
+- Account names guessed from profile names are worked out for each provider separately, so one provider's names no longer appear on another's profiles.
+
+## 0.2.0 (2026-12-18)
+
+- **Tags colour the list.** The default script tags each profile `admin`, `poweruser` or `readonly` from its role name, and the Tags section of the settings gives these tags a colour. The rules are added once and are yours to change. A colour can be typed as a code (`#c0392b`). One setting decides whether a tag's colour wins over a `color` the profile itself says, for configurations pasted from AESR.
+- **Every profile carries its provider's name as a tag.**
+- **Choose several tags in the popup.** The list shows the profiles that have all of them, and the choice stays when the popup is opened again. It is kept on this device only, so a work computer and a personal one can each start from their own tags.
+- **Help beside each setting.** A "?" next to a setting opens a short explanation with an animation of what it does.
+- **Providers in the config file.** A provider can be declared in an `[sso-session]` section, and tag rules and settings are kept in the configuration as INI, so one file describes the whole setup.
+- **S3 keys with variables.** An S3 URL can contain the signed-in user's name or e-mail (`{sso_user_name}`, `{sso_email}`, `{sso_attr:localpart}`); the provider details show the key with them filled in.
+- A failed fetch is now reported instead of keeping the old profiles silently, and S3 objects stored as `binary/octet-stream` are read.
+- Screen text was rewritten in plain wording, using the names AWS uses.
+
+## 0.1.0 (2026-12-14)
+
+The first release.

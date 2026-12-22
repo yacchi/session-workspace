@@ -1,0 +1,29 @@
+# Konfigurieren mit einem KI-Agenten
+
+Auf der Einstellungsseite können Sie Ihre Konfiguration auf zwei Arten mit einer KI teilen:
+
+- **Nachricht kopieren** kopiert eine Nachricht mit den Typen, dem aktuellen Skript und der Form Ihrer Eingaben. Fügen Sie sie in einen Chat wie claude.ai ein und kopieren Sie die Antwort selbst zurück.
+- **AI-Agenten fragen** kopiert eine Anfrage für einen Coding-Agenten wie Claude Code. Die Anfrage enthält ein kleines Bridge-Programm, das der Agent mit Node.js auf Ihrem Rechner ausführt. Darüber kann der Agent Ihre Konfiguration lesen, einen Entwurf prüfen und in der Vorschau ansehen, eine Änderung senden und die Provider erneut abrufen.
+
+Änderungen, die die KI sendet, erscheinen auf der Einstellungsseite und werden erst wirksam, wenn Sie sie übernehmen.
+
+## Was gesendet wird {#what-is-sent}
+
+**Die tatsächlichen Eingabewerte einbeziehen** legt fest, was die KI erhält:
+
+- **Aus**: die Arten und Anzahlen der Quellen, die Form der manuellen und der wirksamen Konfiguration, bekannte Schlüsselnamen, das aktuelle Skript im Wortlaut und Ihre Einstellungen; die Tag-Regeln werden nur als Anzahl gesendet. Profilnamen und Werte werden nicht gesendet.
+- **An**: zusätzlich die tatsächlichen Werte, darunter Konto-IDs, Rollennamen, Start-URLs und Profilnamen.
+
+Alles, was gesendet wird, geht an den Dienst der KI.
+
+## KI übernehmen lassen
+
+Standardmäßig ist das aus, und es gilt nur für die aktuelle Verbindung. Die Einstellung wird nie gespeichert. Solange sie an ist, kann die KI ihre eigenen Änderungen an der manuellen Konfiguration, den Einstellungen und dem Skript selbst übernehmen. Das Gleiche gilt bei einem bestehenden Provider für den Namen, den Aktivierungsstatus und das Profil, unter dem gelesen wird.
+
+Die KI fügt nie einen Provider hinzu oder löscht einen, ändert nicht, woher einer liest, und berührt weder Anmeldung noch Synchronisierung noch Multi-Session. Das erledigen Sie selbst auf der Einstellungsseite.
+
+## Die lokale Bridge
+
+- Sie lauscht nur auf 127.0.0.1 und weist jeden anderen Host-Header ab.
+- Die kopierte Anfrage und die gespeicherte Datei `arw-bridge.mjs` enthalten ein Geheimnis. Wer es kennt, wird als der Agent behandelt. Behandeln Sie beide wie ein Passwort.
+- Die Einstellungsseite sendet dieses Geheimnis erst, nachdem die Bridge nachgewiesen hat, dass sie ein zweites Geheimnis aus derselben Anfrage kennt.

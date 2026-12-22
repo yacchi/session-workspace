@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>Fehlerbehebung und häufige Fragen zu Session Workspace for AWS | Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="Was zu tun ist, wenn das Popup hängen bleibt, eine Rolle sich nicht öffnet, eine Sitzung abläuft oder die Liste veraltet ist, und Antworten auf häufige Fragen zu Einrichtung, Daten, Berechtigungen und Teilen.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="Fehlerbehebung und häufige Fragen zu Session Workspace for AWS | Session Workspace for AWS">
+<meta property="og:description" content="Was zu tun ist, wenn das Popup hängen bleibt, eine Rolle sich nicht öffnet, eine Sitzung abläuft oder die Liste veraltet ist, und Antworten auf häufige Fragen zu Einrichtung, Daten, Berechtigungen und Teilen.">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/de/help.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/de/light/popup.png">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fehlerbehebung und häufige Fragen zu Session Workspace for AWS | Session Workspace for AWS">
+<meta name="twitter:description" content="Was zu tun ist, wenn das Popup hängen bleibt, eine Rolle sich nicht öffnet, eine Sitzung abläuft oder die Liste veraltet ist, und Antworten auf häufige Fragen zu Einrichtung, Daten, Berechtigungen und Teilen.">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/de/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="de",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="help.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=b5c7af1378">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/de/help.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/help.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/help.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/help.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/help.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/help.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/help.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/help.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/help.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/help.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/help.html">
+<link rel="alternate" type="text/markdown" href="help.md">
+<script src="../assets/search.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <div class="search" role="search" data-index="search.json">
+    <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sw-search-results" aria-keyshortcuts="/" aria-label="Suche" placeholder="Suche" autocomplete="off" spellcheck="false">
+    <ul id="sw-search-results" role="listbox" aria-label="Suche" hidden></ul>
+    <p class="sr-only" role="status" aria-live="polite"></p>
+    <script type="application/json" class="search-strings">{"label": "Suche", "placeholder": "Suche", "empty": "Keine Treffer", "failed": "Die Suche ist nicht verfügbar.", "count": "{n} Treffer", "count1": "1 Treffer", "loading": "Suche wird vorbereitet …"}</script>
+  </div>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../help.html" data-lang="en">English</option><option value="../de/help.html" data-lang="de" selected>Deutsch</option><option value="../es/help.html" data-lang="es">Español</option><option value="../fr/help.html" data-lang="fr">Français</option><option value="../ja/help.html" data-lang="ja">日本語</option><option value="../ko/help.html" data-lang="ko">한국어</option><option value="../pt-BR/help.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/help.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/help.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="Design" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Zu Chrome hinzufügen</a>
+  </div>
+</header>
+<div class="layout">
+<aside class="side">
+  <details class="side-menu">
+    <summary>Menü</summary>
+    <nav class="primary"><p class="nav-group">Erste Schritte</p><ul><li><a href="./">Startseite</a></li><li><a href="getting-started.html">Erste Schritte</a></li><li><a href="aesr.html">Von AESR</a></li></ul><p class="nav-group">Verwendung</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">Die Liste anpassen</a></li><li><a href="settings.html">Einstellungen</a></li><li><a href="ai.html">KI-Agent</a></li><li><a href="help.html" aria-current="page">Fehlerbehebung und FAQ</a></li></ul><p class="nav-group">Für Organisationen</p><ul><li><a href="admin.html">Für Administratoren</a></li><li><a href="../setup-code/">Einrichtungscode</a></li></ul><p class="nav-group">Info</p><ul><li><a href="changes.html">Änderungen</a></li><li><a href="verify.html">Die installierte Version überprüfen</a></li><li><a href="privacy.html">Datenschutz</a></li></ul></nav>
+  </details>
+  <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
+</aside>
+<main class="page-help">
+<h1 id="fehlerbehebung-und-haufige-fragen">Fehlerbehebung und häufige Fragen</h1>
+<p>Ein Problem finden Sie unter Fehlerbehebung, eine Frage unter häufige Fragen. Jeder Eintrag nennt zuerst das, was Sie als Erstes versuchen können, und verlinkt auf die Seite mit den Einzelheiten.</p>
+<h2 id="troubleshooting">Fehlerbehebung</h2>
+<h3 id="stays-on-loading">Das Popup oder die Einstellungsseite bleibt im Laden hängen</h3>
+<p>Der Hintergrundprozess der Erweiterung antwortet nicht mehr. Schalten Sie die Erweiterung aus und wieder ein. Ihre Einstellungen bleiben erhalten.</p>
+<ol>
+<li>Öffnen Sie <code>chrome://extensions</code>.</li>
+<li>Schalten Sie <strong>Session Workspace for AWS</strong> aus und dann wieder ein.</li>
+<li>Öffnen Sie das Popup oder die Einstellungsseite erneut. Ab Version 0.3.2 zeigt die Seite selbst an, wenn dieser Zustand auftritt („Der Hintergrundprozess der Erweiterung antwortet nicht“).</li>
+</ol>
+<p>Entfernen Sie die Erweiterung nicht. Dabei werden Ihre Einstellungen gelöscht. Unter Umständen müssen Sie sich bei AWS erneut anmelden. Wenn die Seite weiterhin nicht lädt, starten Sie Chrome neu, speichern Sie den Diagnosebericht wie unter <a href="#report-problem">Ein Problem melden</a> beschrieben und eröffnen Sie ein Issue auf <a href="https://github.com/yacchi/session-workspace/issues">GitHub</a>.</p>
+<h3 id="role-does-not-open">Eine Rolle öffnet sich nicht</h3>
+<p>Eine Ursache ist, dass Multi-Session in der AWS Console ausgeschaltet ist. Das Popup zeigt dann „In dieser AWS Console ist Multi-Session deaktiviert. Aktivieren Sie sie, um Rollen zu wechseln.“ an.</p>
+<ol>
+<li>Öffnen Sie oben rechts in der AWS Console das Kontomenü und aktivieren Sie die Multi-Session-Unterstützung. Dabei werden keine Sitzungen abgemeldet.</li>
+<li>Klicken Sie im Popup erneut auf die Rolle.</li>
+</ol>
+<p>Erscheint eine andere Meldung, nennt sie, was Sie prüfen müssen. „Die Sitzung, aus der Sie wechseln, ist nicht geöffnet“ bedeutet, dass Sie den Tab der Sitzung öffnen müssen, aus der gewechselt wird. „Laut AWS darf die Sitzung, aus der Sie wechseln, diese Rolle nicht übernehmen“ bedeutet, dass das <code>source_profile</code> des Profils diese Rolle nicht übernehmen darf. Details finden Sie unter <a href="getting-started.html#multi-session">Erste Schritte</a>.</p>
+<h3 id="session-expired">Die Sitzung ist abgelaufen</h3>
+<p>Läuft eine Sitzung ab, zeigt die Seite die Schaltfläche <strong>Diese Rolle fortsetzen</strong>. Die Erweiterung erneuert Sitzungen nicht selbst.</p>
+<ol>
+<li>Klicken Sie auf der abgelaufenen Seite auf <strong>Diese Rolle fortsetzen</strong> oder im Popup auf das Profil.</li>
+<li>Öffnet sich ein Anmeldefenster für IAM Identity Center, bestätigen Sie dort. Danach wird die Rolle fortgesetzt.</li>
+</ol>
+<p>Erscheint die Schaltfläche nicht, ist die Option möglicherweise ausgeschaltet. Siehe <a href="settings.html#console">Änderungen an der AWS Console</a>.</p>
+<h3 id="roles-missing">Eine Rolle fehlt in der Liste oder ist veraltet</h3>
+<p>Prüfen Sie diese Punkte der Reihe nach.</p>
+<ol>
+<li><strong>Tag-Filter.</strong> Das Popup zeigt nur die Profile des gedrückten Tags. Drücken Sie denselben Tag erneut, um den Filter aufzuheben. Ein Tag mit der Einstellung <strong>Nur bei Suche auflisten</strong> blendet seine Profile aus, bis Sie suchen oder den Tag wählen.</li>
+<li><strong>Erneut abrufen.</strong> Drücken Sie auf der Einstellungsseite unter <strong>Provider</strong> <strong>Alle aktualisieren</strong> oder bei einem Provider <strong>Abrufen / aktualisieren</strong>. Die Liste wird außerdem beim Öffnen des Popups oder der Einstellungsseite erneut abgerufen, wenn die Zeit aus <a href="settings.html#cache">Wann Provider erneut abgerufen werden</a> verstrichen ist.</li>
+<li><strong>Fehler beim Provider.</strong> Zeigt das Popup „Abruf der Einstellungen fehlgeschlagen“ oder meldet <strong>Letzter Abruf</strong> einen Fehler, öffnen Sie auf der Einstellungsseite <strong>Diagnose</strong>. Dort steht, warum der Abruf fehlgeschlagen ist.</li>
+</ol>
+<p>Die Tag-Regeln finden Sie unter <a href="customize.html#tag-rules">Die Liste anpassen</a>.</p>
+<h3 id="fetch-fails">Der Abruf von IAM Identity Center oder S3 schlägt fehl</h3>
+<p>Öffnen Sie auf der Einstellungsseite den Abschnitt <strong>Diagnose</strong> und lesen Sie ihn. Dort stehen jede Anfrage und der Grund, warum eine abgerufene Konfiguration abgelehnt wurde.</p>
+<ol>
+<li>Bei <strong>Portal-Sitzung</strong> muss die Start-URL die Form <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code> haben. Eine Start-URL mit <code>awsapps.com</code> benötigt <strong>OIDC</strong>.</li>
+<li>Bei einem S3-Objekt muss <strong>Bucket-Region</strong> die Region des Buckets sein.</li>
+<li>Bei einem S3-Objekt werden die Muster des Berechtigungssatzes von links nach rechts geprüft. Verwendet wird das erste Muster, das genau einem Ihnen zugewiesenen Berechtigungssatz entspricht. Ein Muster ohne Treffer wird übersprungen. Das Abrufen schlägt fehl, wenn ein Muster mehrere Berechtigungssätze trifft oder wenn kein Muster einen trifft.</li>
+</ol>
+<p>Zu den einzelnen Einstellungen siehe <a href="providers.html#identity-center">Provider: IAM Identity Center</a>.</p>
+<h3 id="settings-not-synced">Einstellungen werden nicht synchronisiert, oder das Speichern bricht ab</h3>
+<ul>
+<li><strong>Das Speichern bricht ab und fordert ein Update der Erweiterung.</strong> Ein anderes Gerät hat die synchronisierten Einstellungen mit einer neueren Version der Erweiterung geschrieben. Aktualisieren Sie die Erweiterung auf diesem Gerät. Danach wird weiter synchronisiert.</li>
+<li><strong>Einige Einträge werden nicht synchronisiert.</strong> Die Chrome-Synchronisierung hat ein Limit von 96 KB, das sich Konfigurationsdatei und Skript teilen. Unter <strong>Nutzung der Synchronisierung</strong> auf der Einstellungsseite sehen Sie, wie viel belegt ist. Was nicht hineinpasst, bleibt nur in diesem Browser.</li>
+<li><strong>Es wird gar nichts synchronisiert.</strong> Die Synchronisierung ist nur aktiv, wenn Sie unter <strong>Synchronisierung der Konfiguration</strong> <strong>Chrome sync</strong> gewählt haben. Siehe <a href="settings.html#sync">Synchronisierung der Einstellungen</a>.</li>
+</ul>
+<h3 id="session-limit">Das Limit für geöffnete Sitzungen ist erreicht</h3>
+<p>AWS erlaubt höchstens fünf Sitzungen gleichzeitig, einschließlich der Sitzung, mit der Sie angemeldet sind. Das Popup meldet dies ebenfalls.</p>
+<ol>
+<li>Melden Sie sich in der AWS Console von einer der Sitzungen ab.</li>
+<li>Wechseln Sie danach erneut zur Rolle.</li>
+</ol>
+<h3 id="report-problem">Ein Problem melden</h3>
+<ol>
+<li>Öffnen Sie die Einstellungsseite und wechseln Sie zu <strong>Diagnose</strong>.</li>
+<li>Drücken Sie unter <strong>Zustand dieser Erweiterung teilen</strong> auf <strong>Aktualisieren</strong> und dann auf <strong>In Datei speichern</strong>. Mit <strong>Kopieren</strong> landet derselbe Text in der Zwischenablage.</li>
+<li>Eröffnen Sie ein Issue auf <a href="https://github.com/yacchi/session-workspace/issues">GitHub</a> und hängen Sie die Datei an oder fügen Sie ihren Inhalt ein.</li>
+</ol>
+<p>Der Bericht enthält Profilnamen, Konto-IDs, Rollennamen, den Principal jeder geöffneten Sitzung (die ARN der angenommenen Rolle; ihr letzter Teil ist der Sitzungsname, bei IAM Identity Center meist Ihr Benutzername oder Ihre E-Mail-Adresse) sowie Provider-Namen und Tags. Zugangsdaten und Token enthält er nicht. Prüfen Sie die Datei vor dem Anhängen an ein öffentliches GitHub-Issue auf Ihren Benutzernamen oder Ihre E-Mail-Adresse, Konto-IDs und Rollennamen.</p>
+<h2 id="faq">Häufige Fragen</h2>
+<h3 id="aesr">Wie unterscheidet sich das von AESR, und kann ich wechseln?</h3>
+<p>Session Workspace liest Ihre AESR-Konfiguration unverändert mit denselben Schlüsseln, Sie können sie also einfach einfügen. Der Hauptunterschied: Jede Rolle öffnet sich als eigene AWS-Console-Sitzung über die Multi-Session-Anmeldung von AWS. Während Sie es ausprobieren, dürfen beide Erweiterungen gleichzeitig installiert sein. Siehe <a href="aesr.html">Von AESR wechseln</a>.</p>
+<h3 id="aws-config">Kann ich meine <code>~/.aws/config</code> unverändert verwenden?</h3>
+<p>Ja. Fügen Sie die Datei auf der Einstellungsseite unter <strong>Konfigurationsdatei</strong> ein und klicken Sie auf <strong>Konfiguration aktivieren</strong>. Single-Sign-on-Profile werden geöffnet, sobald Sie einen IAM-Identity-Center-Provider verbinden. Fügen Sie keine <code>~/.aws/credentials</code> ein, denn die Erweiterung verwendet keine Zugriffsschlüssel. Siehe <a href="getting-started.html">Erste Schritte</a>.</p>
+<h3 id="same-account-roles">Kann ich mehrere Rollen im selben Konto öffnen?</h3>
+<p>Ja. Eine Rolle im selben Konto öffnet sich neben der aktuellen oder ersetzt sie. Das Popup fragt nach, sofern Sie auf der Einstellungsseite keine Standardaktion gewählt haben. Siehe <a href="settings.html#same-account">Rollen im selben Konto</a>.</p>
+<h3 id="data">Speichert die Erweiterung Zugangsdaten, und wohin gehen meine Daten?</h3>
+<p>Sie speichert keine Zugangsdaten für Rollen und kein langlebiges Geheimnis. Die OIDC-Methode behält ein Zugriffstoken, das etwa eine Stunde gültig ist, nur im Speicher der Sitzung. Profile und Einstellungen speichert Chrome auf diesem Gerät. Wenn Sie unter <strong>Synchronisierung der Konfiguration</strong> <strong>Chrome sync</strong> wählen, werden Konfigurationsdatei und Skript zusätzlich in der Chrome-Synchronisierung Ihres Google-Kontos gespeichert. Daten gehen nur an AWS, an den S3-Bucket oder den lokalen Dienst, den Sie konfigurieren, und an <code>127.0.0.1</code> auf Ihrem Rechner. Daten erreichen einen KI-Dienst nur, wenn Sie <strong>Nachricht kopieren</strong> verwenden und die Nachricht selbst einfügen, oder wenn Sie <strong>KI-Agenten fragen</strong> mit einem Agenten Ihrer Wahl ausführen. Siehe <a href="privacy.html">Datenschutz</a>.</p>
+<h3 id="permissions">Welche Berechtigungen braucht die Erweiterung, und warum?</h3>
+<p>Die Berechtigungen und die Hosts, für die sie verwendet werden, stehen in der <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a>. Die Erweiterung fragt Chrome nach dem Zugriff auf den Host eines Providers erst, wenn Sie diesen Provider speichern oder verbinden.</p>
+<h3 id="browsers">Funktioniert es in Edge, Brave oder Firefox?</h3>
+<p>Die Erweiterung ist für Chrome ab Version 127 veröffentlicht. Diese Seite sagt nicht, dass sie in anderen Browsern funktioniert. Verwenden Sie daher Chrome.</p>
+<h3 id="renew">Erneuert die Erweiterung Sitzungen automatisch?</h3>
+<p>Nein. Die automatische Erneuerung wurde in Version 0.3.0 entfernt. Die Erweiterung startet nie eine neue AWS-Sitzung, die Sie nicht angefordert haben. Wenn eine Sitzung abläuft, drücken Sie <strong>Diese Rolle fortsetzen</strong>. Siehe <a href="settings.html#console">Änderungen an der AWS Console</a>.</p>
+<h3 id="team">Kann ich Einstellungen mit meinem Team teilen?</h3>
+<p>Ja, auf zwei Wegen. Ihr Team kann eine INI-Datei aus S3 über einen IAM-Identity-Center-Provider lesen, siehe <a href="providers.html#what-to-publish">Was in S3 oder den lokalen Dienst gehört</a>. Ein Administrator kann außerdem eine Organisationskonfiguration veröffentlichen, in der einige Einstellungen festgelegt sind und Mitglieder sie nicht ändern können. Siehe <a href="admin.html">Für Administratoren</a>.</p>
+<h3 id="free">Ist es kostenlos, und ist der Quellcode offen?</h3>
+<p>Ja, es ist kostenlos, und der Quellcode steht unter der MIT-Lizenz. Der Quellcode ist auf <a href="https://github.com/yacchi/session-workspace">GitHub</a> zu finden.</p>
+<h3 id="backup">Wie wechsle ich auf einen anderen PC, oder wie sichere ich meine Einstellungen?</h3>
+<p>Wählen Sie auf der Einstellungsseite unter <strong>Synchronisierung der Konfiguration</strong> die Option <strong>Chrome sync</strong>. Konfigurationsdatei und Skript erreichen dann Ihre anderen Geräte. Ohne Synchronisierung kopieren Sie den Text von <strong>Konfigurationsdatei</strong> und <strong>Skript</strong> in eigene Dateien. Siehe <a href="settings.html#sync">Synchronisierung der Einstellungen</a>.</p>
+<h3 id="recommended-setup">Empfohlene Einrichtung nach Situation</h3>
+<p>Suchen Sie Ihre Situation in der Tabelle. Der Link führt zur Seite mit den Schritten.</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Was verwenden</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sie wechseln von AESR</td>
+<td>Ihre AESR-Konfiguration unverändert einfügen</td>
+<td><a href="aesr.html">Von AESR wechseln</a></td>
+</tr>
+<tr>
+<td>Sie haben eine <code>~/.aws/config</code></td>
+<td>In <strong>Konfigurationsdatei</strong> einfügen</td>
+<td><a href="getting-started.html">Erste Schritte</a></td>
+</tr>
+<tr>
+<td>Ihr Unternehmen nutzt IAM Identity Center</td>
+<td>Ein IAM-Identity-Center-Provider</td>
+<td><a href="providers.html#identity-center">Provider: IAM Identity Center</a></td>
+</tr>
+<tr>
+<td>Ihr Team teilt eine Konfiguration aus S3</td>
+<td>Eine INI-Datei in S3, gelesen über einen IAM-Identity-Center-Provider</td>
+<td><a href="providers.html#what-to-publish">Was in S3 oder den lokalen Dienst gehört</a></td>
+</tr>
+<tr>
+<td>Ein Administrator rollt es im ganzen Unternehmen aus</td>
+<td><code>organization.json</code> in S3, verteilt über Setup-Code, Chrome-Richtlinie oder Konfigurationsdatei</td>
+<td><a href="admin.html">Für Administratoren</a></td>
+</tr>
+<tr>
+<td>Ihr eigenes Werkzeug erzeugt die Profile</td>
+<td>Ein nativer lokaler Dienst auf <code>127.0.0.1</code></td>
+<td><a href="providers.html#native-local-service">Provider</a></td>
+</tr>
+<tr>
+<td>Sie haben viele Rollen und wollen eingrenzen</td>
+<td>Tags und Skript</td>
+<td><a href="customize.html">Die Liste anpassen</a></td>
+</tr>
+</tbody>
+</table>
+</main>
+</div>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">Quellcode</a> · <a href="help.html">Fehlerbehebung und FAQ</a> · <a href="privacy.html">Datenschutz</a> · <a href="verify.html">Die installierte Version überprüfen</a> · <a href="changes.html">Änderungen</a></p>
+  <p class="fine">Ein unabhängiges Projekt, das weder mit Amazon Web Services, Inc. oder deren Tochtergesellschaften verbunden ist noch von diesen gesponsert oder unterstützt wird. AWS und die Namen der AWS-Dienste sind Marken von Amazon.com, Inc. oder deren Tochtergesellschaften.</p>
+</footer>
+</body>
+</html>

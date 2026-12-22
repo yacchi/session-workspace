@@ -1,0 +1,27 @@
+# Session Workspace for AWS
+
+> Session Workspace for AWS is a Chrome extension that switches AWS roles in the AWS Console. Each role opens as its own Console session through AWS multi-session sign-in. Profiles come from a pasted AWS config file (~/.aws/config) or AESR configuration, IAM Identity Center, an S3 object, a local service on 127.0.0.1, or AWS projects. The extension has no server of its own and sends data only to AWS and to the sources you configure. It is free and open source under the MIT License.
+
+Start with the [Recommended setup by situation](https://yacchi.github.io/session-workspace/help.html#recommended-setup) to choose the setup that fits you, then read the guides below.
+
+## Guides
+
+- [Session Workspace for AWS](https://yacchi.github.io/session-workspace/index.md): A Chrome extension to switch AWS roles and keep several AWS Console sessions open at once. Paste your AWS Extend Switch Roles (AESR) settings as they are.
+- [Getting started](https://yacchi.github.io/session-workspace/getting-started.md): Install the extension, turn on multi-session in the AWS Console, paste your AWS config or AESR settings, and open your first role in its own session.
+- [Providers](https://yacchi.github.io/session-workspace/providers.md): Choose where your AWS profiles come from: IAM Identity Center, an S3 bucket, a local service on 127.0.0.1 or AWS projects. How each one signs in and what it needs.
+- [Shaping the list](https://yacchi.github.io/session-workspace/customize.md): Add tags with colors, filter the popup by tag, and use a script to name, tag and filter your AWS role profiles. Everything stays on your device.
+- [Settings page](https://yacchi.github.io/session-workspace/settings.md): What the settings page does in detail - syncing, switching roles in the same account, changes to the AWS Console, when Providers are fetched again, and appearance.
+- [Configuring with an AI agent](https://yacchi.github.io/session-workspace/ai.md): Let an AI agent help write your AWS role configuration. See what is sent, what the AI can change, and why nothing takes effect until you adopt it.
+- [Moving from AESR](https://yacchi.github.io/session-workspace/aesr.md): Copy your AESR configuration, paste it into Session Workspace and keep using the same keys. See what changes: multi-session, resume, tags and more.
+- [For administrators: organization settings](https://yacchi.github.io/session-workspace/admin.md): Give a team the same AWS role settings. Put organization.json in S3 and deliver the entry by setup code, Chrome policy (Google Admin, Intune, macOS) or config file.
+- [Privacy](https://yacchi.github.io/session-workspace/privacy.md): What Session Workspace for AWS handles, where data goes and how to delete it. No server of its own, no analytics, no advertising, no role credentials kept.
+- [Verify the version you installed](https://yacchi.github.io/session-workspace/verify.md): Compare the files Chrome installed with the build published for that version on GitHub, check where the build came from with gh attestation verify, and see what this does and does not prove.
+- [Changes](https://yacchi.github.io/session-workspace/changes.md): What changed in each version of Session Workspace for AWS, newest first.
+- [Troubleshooting and FAQ](https://yacchi.github.io/session-workspace/help.md): What to do when the popup stops loading, a role does not open, a session expires or the list is out of date, and answers to common questions about setup, data, permissions and sharing.
+
+## Links
+
+- [Chrome Web Store listing](https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf): install the extension
+- [Source code](https://github.com/yacchi/session-workspace): the code, for audit
+- [Script type definitions](https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts): the types of the script's input and output
+- [README](https://github.com/yacchi/session-workspace/blob/main/README.md): what the extension connects to, what it keeps and how to verify a release

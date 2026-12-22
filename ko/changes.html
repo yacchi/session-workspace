@@ -27,13 +27,21 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ko",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="changes.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=ac7e2f2970">
+<link rel="stylesheet" href="../assets/site.css?v=b5c7af1378">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/ko/changes.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/changes.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/changes.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/changes.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/changes.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/changes.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/changes.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/changes.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/changes.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/changes.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/changes.html">
+<link rel="alternate" type="text/markdown" href="changes.md">
+<script src="../assets/search.js" defer></script>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <div class="search" role="search" data-index="search.json">
+    <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sw-search-results" aria-keyshortcuts="/" aria-label="검색" placeholder="검색" autocomplete="off" spellcheck="false">
+    <ul id="sw-search-results" role="listbox" aria-label="검색" hidden></ul>
+    <p class="sr-only" role="status" aria-live="polite"></p>
+    <script type="application/json" class="search-strings">{"label": "검색", "placeholder": "검색", "empty": "결과가 없습니다", "failed": "검색을 사용할 수 없습니다.", "count": "{n}개 결과", "count1": "1개 결과", "loading": "검색을 준비하는 중…"}</script>
+  </div>
   <div class="tools">
     <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../changes.html" data-lang="en">English</option><option value="../de/changes.html" data-lang="de">Deutsch</option><option value="../es/changes.html" data-lang="es">Español</option><option value="../fr/changes.html" data-lang="fr">Français</option><option value="../ja/changes.html" data-lang="ja">日本語</option><option value="../ko/changes.html" data-lang="ko" selected>한국어</option><option value="../pt-BR/changes.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/changes.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/changes.html" data-lang="zh-TW">繁體中文</option></select>
     <select class="theme" aria-label="테마" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">자동</option><option value="light">라이트</option><option value="dark">다크</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
@@ -44,7 +52,7 @@
 <aside class="side">
   <details class="side-menu">
     <summary>메뉴</summary>
-    <nav class="primary"><p class="nav-group">시작하기</p><ul><li><a href="./">홈</a></li><li><a href="getting-started.html">시작하기</a></li><li><a href="aesr.html">AESR에서 옮겨 오기</a></li></ul><p class="nav-group">사용하기</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">목록 구성하기</a></li><li><a href="settings.html">설정 페이지</a></li><li><a href="ai.html">AI로 설정하기</a></li></ul><p class="nav-group">조직에서 사용</p><ul><li><a href="admin.html">관리자용</a></li><li><a href="../setup-code/">설정 코드</a></li></ul><p class="nav-group">정보</p><ul><li><a href="changes.html" aria-current="page">변경 내역</a></li><li><a href="verify.html">설치한 버전 확인하기</a></li><li><a href="privacy.html">개인정보 보호</a></li></ul></nav>
+    <nav class="primary"><p class="nav-group">시작하기</p><ul><li><a href="./">홈</a></li><li><a href="getting-started.html">시작하기</a></li><li><a href="aesr.html">AESR에서 옮겨 오기</a></li></ul><p class="nav-group">사용하기</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">목록 구성하기</a></li><li><a href="settings.html">설정 페이지</a></li><li><a href="ai.html">AI로 설정하기</a></li><li><a href="help.html">문제 해결 및 FAQ</a></li></ul><p class="nav-group">조직에서 사용</p><ul><li><a href="admin.html">관리자용</a></li><li><a href="../setup-code/">설정 코드</a></li></ul><p class="nav-group">정보</p><ul><li><a href="changes.html" aria-current="page">변경 내역</a></li><li><a href="verify.html">설치한 버전 확인하기</a></li><li><a href="privacy.html">개인정보 보호</a></li></ul></nav>
   </details>
   <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
 </aside>
@@ -100,7 +108,7 @@
 </main>
 </div>
 <footer>
-  <p><a href="https://github.com/yacchi/session-workspace">소스 코드</a> · <a href="privacy.html">개인정보 보호</a> · <a href="verify.html">설치한 버전 확인하기</a> · <a href="changes.html">변경 내역</a></p>
+  <p><a href="https://github.com/yacchi/session-workspace">소스 코드</a> · <a href="help.html">문제 해결 및 FAQ</a> · <a href="privacy.html">개인정보 보호</a> · <a href="verify.html">설치한 버전 확인하기</a> · <a href="changes.html">변경 내역</a></p>
   <p class="fine">독립적인 프로젝트이며, Amazon Web Services, Inc. 및 그 계열사와 제휴, 후원, 보증 관계가 없습니다. AWS와 AWS 서비스의 이름은 Amazon.com, Inc. 또는 그 계열사의 상표입니다.</p>
 </footer>
 </body>

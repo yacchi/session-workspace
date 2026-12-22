@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>困ったとき・よくある質問（Session Workspace for AWS） | Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="ポップアップが読み込み中から進まない、ロールが開かない、セッションの期限が切れた、一覧が古いときの対処と、設定・データ・権限・共有についてのよくある質問。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="困ったとき・よくある質問（Session Workspace for AWS） | Session Workspace for AWS">
+<meta property="og:description" content="ポップアップが読み込み中から進まない、ロールが開かない、セッションの期限が切れた、一覧が古いときの対処と、設定・データ・権限・共有についてのよくある質問。">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/ja/help.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="困ったとき・よくある質問（Session Workspace for AWS） | Session Workspace for AWS">
+<meta name="twitter:description" content="ポップアップが読み込み中から進まない、ロールが開かない、セッションの期限が切れた、一覧が古いときの対処と、設定・データ・権限・共有についてのよくある質問。">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ja",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="help.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=b5c7af1378">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/ja/help.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/help.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/help.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/help.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/help.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/help.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/help.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/help.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/help.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/help.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/help.html">
+<link rel="alternate" type="text/markdown" href="help.md">
+<script src="../assets/search.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <div class="search" role="search" data-index="search.json">
+    <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sw-search-results" aria-keyshortcuts="/" aria-label="検索" placeholder="検索" autocomplete="off" spellcheck="false">
+    <ul id="sw-search-results" role="listbox" aria-label="検索" hidden></ul>
+    <p class="sr-only" role="status" aria-live="polite"></p>
+    <script type="application/json" class="search-strings">{"label": "検索", "placeholder": "検索", "empty": "一致するページはありません", "failed": "検索できません。", "count": "{n} 件", "count1": "1 件", "loading": "検索を準備しています…"}</script>
+  </div>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../help.html" data-lang="en">English</option><option value="../de/help.html" data-lang="de">Deutsch</option><option value="../es/help.html" data-lang="es">Español</option><option value="../fr/help.html" data-lang="fr">Français</option><option value="../ja/help.html" data-lang="ja" selected>日本語</option><option value="../ko/help.html" data-lang="ko">한국어</option><option value="../pt-BR/help.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/help.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/help.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="テーマ" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome に追加</a>
+  </div>
+</header>
+<div class="layout">
+<aside class="side">
+  <details class="side-menu">
+    <summary>メニュー</summary>
+    <nav class="primary"><p class="nav-group">使い始める</p><ul><li><a href="./">ホーム</a></li><li><a href="getting-started.html">はじめに</a></li><li><a href="aesr.html">AESR から移る</a></li></ul><p class="nav-group">使い方</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">一覧のカスタマイズ</a></li><li><a href="settings.html">設定ページ</a></li><li><a href="ai.html">AI エージェント</a></li><li><a href="help.html" aria-current="page">困ったとき・よくある質問</a></li></ul><p class="nav-group">組織で使う</p><ul><li><a href="admin.html">管理者向け</a></li><li><a href="../setup-code/">初期設定のコード</a></li></ul><p class="nav-group">情報</p><ul><li><a href="changes.html">更新履歴</a></li><li><a href="verify.html">インストールした版を確かめる</a></li><li><a href="privacy.html">プライバシー</a></li></ul></nav>
+  </details>
+  <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
+</aside>
+<main class="page-help">
+<h1 id="_1">困ったとき・よくある質問</h1>
+<p>困ったことは「困ったとき」から、疑問は「よくある質問」から探してください。各項目は最初に試すことを書き、詳しく書いたページへのリンクを付けています。</p>
+<h2 id="troubleshooting">困ったとき</h2>
+<h3 id="stays-on-loading">ポップアップや設定ページが動かない、読み込み中から進まない</h3>
+<p>拡張機能のバックグラウンドの処理が応答しなくなっています。拡張機能をオフにしてからオンに戻してください。設定は残ります。</p>
+<ol>
+<li><code>chrome://extensions</code> を開きます。</li>
+<li><strong>Session Workspace for AWS</strong> をオフにしてから、もう一度オンにします。</li>
+<li>ポップアップか設定ページを開き直します。バージョン 0.3.2 からは、この状態になるとページ自身がそう伝えます（「拡張機能の本体が応答しません」）。</li>
+</ol>
+<p>拡張機能を削除しないでください。削除すると設定も消えます。AWS へのサインインをやり直す必要がある場合もあります。それでも直らないときは Chrome を再起動し、<a href="#report-problem">問題を報告するには</a>の手順で診断レポートを保存してから、<a href="https://github.com/yacchi/session-workspace/issues">GitHub</a> に Issue を立ててください。</p>
+<h3 id="role-does-not-open">ロールが開かない</h3>
+<p>AWS Console でマルチセッションが無効になっていることが原因の一つです。ポップアップには「AWS Console のマルチセッションが無効です。有効にするまでロールを切り替えられません。」と表示されます。</p>
+<ol>
+<li>AWS Console の右上にあるアカウントメニューを開き、マルチセッションを有効にします。有効にしてもサインアウトされるセッションはありません。</li>
+<li>ポップアップでもう一度ロールをクリックします。</li>
+</ol>
+<p>別のメッセージが出た場合は、その内容に従って確認してください。「切り替え元のセッションが開いていません」は、ロールを切り替える元になるセッションのタブを開く必要があるという意味です。「切り替え元のセッションからはこのロールを引き受けられない」は、そのプロファイルの <code>source_profile</code> にこのロールを引き受ける権限がないという意味です。詳しくは<a href="getting-started.html#multi-session">はじめに</a>を参照してください。</p>
+<h3 id="session-expired">セッションの期限が切れた</h3>
+<p>セッションの期限が切れると、そのページには <strong>このロールで再開</strong> ボタンが出ます。拡張機能がセッションを自動で更新することはありません。</p>
+<ol>
+<li>期限が切れたページの <strong>このロールで再開</strong> を押すか、ポップアップでプロファイルをクリックします。</li>
+<li>IAM Identity Center のサインインウィンドウが開いたら、そこで承認します。承認するとロールが再開します。</li>
+</ol>
+<p>ボタンが出ない場合は、この機能がオフになっている可能性があります。<a href="settings.html#console">AWS Console への変更</a>を参照してください。</p>
+<h3 id="roles-missing">一覧にロールがない、または古い</h3>
+<p>次の順に確認してください。</p>
+<ol>
+<li><strong>タグの絞り込み。</strong> ポップアップには、押されたタグのプロファイルだけが出ます。同じタグをもう一度押すと絞り込みが解除されます。<strong>検索したときだけ出す</strong> に設定されたタグのプロファイルは、検索するかそのタグを選ぶまで一覧に出ません。</li>
+<li><strong>取り直す。</strong> 設定ページの <strong>Provider</strong> で <strong>すべて Fetch</strong> を押すか、一つの Provider の <strong>Fetch</strong> を押します。ポップアップまたは設定ページを開いたとき、<a href="settings.html#cache">Provider を取り直すまでの時間</a>が過ぎていれば、一覧は取り直されます。</li>
+<li><strong>Provider のエラー。</strong> ポップアップに「設定の取得に失敗」と出る場合、または Provider の <strong>前回の Fetch</strong> が失敗を示す場合は、設定ページの <strong>診断</strong> を開いて理由を確認してください。</li>
+</ol>
+<p>タグの規則については<a href="customize.html#tag-rules">一覧のカスタマイズ</a>を参照してください。</p>
+<h3 id="fetch-fails">IAM Identity Center や S3 から取得できない</h3>
+<p>設定ページの <strong>診断</strong> を開いて読んでください。各リクエストと、取得した設定が受け付けられなかった理由が表示されます。</p>
+<ol>
+<li><strong>ポータルのセッション</strong> を使う場合、開始 URL は <code>https://ssoins-….portal.&lt;region&gt;.app.aws</code> の形式である必要があります。<code>awsapps.com</code> の開始 URL では <strong>OIDC</strong> を使います。</li>
+<li>S3 のオブジェクトを読む場合、<strong>バケットのリージョン</strong> はバケットのあるリージョンにしてください。</li>
+<li>S3 のオブジェクトを読む場合、許可セットのパターンは左から順に試され、割り当てられた許可セットのうち一つだけに一致する最初のパターンが使われます。どのパターンにも一致しないものは飛ばします。一つのパターンが複数の許可セットに一致する場合、またはどのパターンも一致しない場合は、取得に失敗します。</li>
+</ol>
+<p>各設定の詳細は <a href="providers.html#identity-center">Provider: IAM Identity Center</a> を参照してください。</p>
+<h3 id="settings-not-synced">設定が同期されない、または保存できない</h3>
+<ul>
+<li><strong>保存が止まり、拡張機能の更新を求められる。</strong> 別のデバイスが新しいバージョンの拡張機能で同期された設定を書き込んでいます。このデバイスの拡張機能を更新してください。更新すると同期は続きます。</li>
+<li><strong>一部の項目が同期されない。</strong> Chrome 同期には 96 KB の上限があり、設定ファイルとスクリプトで共有されます。設定ページの <strong>同期の使用量</strong> で使用量を確認できます。入りきらない項目はこのブラウザだけに残ります。</li>
+<li><strong>まったく同期されない。</strong> <strong>設定の同期</strong> で <strong>Chrome sync</strong> を選んでいるときだけ同期されます。<a href="settings.html#sync">設定ページの同期</a>を参照してください。</li>
+</ul>
+<h3 id="session-limit">セッションの上限に達した</h3>
+<p>AWS は、サインインに使ったセッションを含めて同時に開けるセッションを 5 つまでとしています。ポップアップにも「AWS Console のセッション数が上限の 5 つに達しています」と表示されます。</p>
+<ol>
+<li>AWS Console で、どれかのセッションからサインアウトします。</li>
+<li>もう一度ロールに切り替えます。</li>
+</ol>
+<h3 id="report-problem">問題を報告するには</h3>
+<ol>
+<li>設定ページを開き、<strong>診断</strong> へ進みます。</li>
+<li><strong>状態の共有</strong> の欄で <strong>再読み込み</strong> を押し、<strong>ファイルに保存</strong> を押します。<strong>コピー</strong> を押すと同じ内容がクリップボードに入ります。</li>
+<li><a href="https://github.com/yacchi/session-workspace/issues">GitHub</a> に Issue を立て、保存したファイルを添付するか、内容を貼り付けます。</li>
+</ol>
+<p>診断レポートには、プロファイル名、アカウント ID、ロール名、開いているセッションごとのプリンシパル（引き受けたロールの ARN。末尾がセッション名で、IAM Identity Center では多くの場合ユーザー名やメールアドレス）、Provider の名前とタグが含まれます。認証情報やトークンは含まれません。公開の GitHub Issue に添付する前に、ファイルを開き、ユーザー名やメールアドレス、アカウント ID、ロール名が入っていないか確認してください。</p>
+<h2 id="faq">よくある質問</h2>
+<h3 id="aesr">AESR とどう違うか、移れるか</h3>
+<p>Session Workspace は、AESR の設定をキーも含めてそのまま読めます。そのまま貼り付けて使えます。主な違いは、ロールごとに AWS Console のセッションを一つずつ、AWS のマルチセッションサインインで開くことです。試している間は両方を同時に入れても構いません。詳しくは <a href="aesr.html">AESR から移る</a>を参照してください。</p>
+<h3 id="aws-config"><code>~/.aws/config</code> をそのまま使えるか</h3>
+<p>使えます。設定ページの <strong>設定ファイル</strong> に貼り付け、<strong>設定を有効化</strong> を押してください。シングルサインオンのプロファイルは、IAM Identity Center の Provider を接続すると開けるようになります。<code>~/.aws/credentials</code> は貼り付けないでください。この拡張機能はアクセスキーを使いません。詳しくは<a href="getting-started.html">はじめに</a>を参照してください。</p>
+<h3 id="same-account-roles">同じアカウントのロールを複数開けるか</h3>
+<p>開けます。同じアカウントのロールは、今使っているロールの隣に開くか、そのロールと入れ替えるかを選べます。ポップアップが都度尋ねます。設定ページで既定の動きを決めていれば、尋ねません。詳しくは<a href="settings.html#same-account">同じアカウントのロール</a>を参照してください。</p>
+<h3 id="data">認証情報を保存するか、データはどこへ送られるか</h3>
+<p>ロールの認証情報や長期的なシークレットは保持しません。OIDC の方式では、約 1 時間有効なアクセストークンをセッションのメモリにだけ保持します。プロファイルや設定は、このデバイス上で Chrome が保存します。<strong>設定の同期</strong> で <strong>Chrome sync</strong> を選ぶと、設定ファイルとスクリプトは Google アカウントの Chrome 同期にも保存されます。データが送られるのは、AWS、設定した S3 バケットやローカルサービス、そしてお使いのマシンの <code>127.0.0.1</code> だけです。データが AI のサービスに届くのは、<strong>メッセージをコピー</strong> を押して自分で貼り付けるとき、または <strong>AI エージェントに頼む</strong> を実行するときだけです。詳しくは<a href="privacy.html">プライバシー</a>を参照してください。</p>
+<h3 id="permissions">どんな権限が必要で、なぜか</h3>
+<p>権限と、それぞれを何に使うかは <a href="https://github.com/yacchi/session-workspace#network-access-and-permissions">README</a> にまとめてあります。拡張機能が Chrome にホストへのアクセスを求めるのは、そのホストを使う Provider を保存または接続するときだけです。</p>
+<h3 id="browsers">Edge、Brave、Firefox で動くか</h3>
+<p>この拡張機能は Chrome 127 以降向けに公開されています。このサイトは他のブラウザでの動作を保証していないので、Chrome を使ってください。</p>
+<h3 id="renew">セッションは自動で更新されるか</h3>
+<p>いいえ。自動更新は 0.3.0 で取り除かれました。拡張機能が、頼んでいない AWS のセッションを新たに開くことはありません。セッションの期限が切れたら <strong>このロールで再開</strong> を押してください。<a href="settings.html#console">AWS Console への変更</a>を参照してください。</p>
+<h3 id="team">チームで設定を共有できるか</h3>
+<p>できます。方法は二つあります。チームは、IAM Identity Center の Provider を通して S3 の INI ファイルを一つ読めます。詳しくは <a href="providers.html#what-to-publish">S3 やローカルサービスに置くもの</a>を参照してください。管理者は組織向けの設定を公開することもできます。その設定には、メンバーが変更できない項目を含められます。詳しくは<a href="admin.html">組織で使う</a>を参照してください。</p>
+<h3 id="free">無料か、ソースコードは公開されているか</h3>
+<p>無料です。ソースコードは MIT ライセンスで公開されています。ソースコードは <a href="https://github.com/yacchi/session-workspace">GitHub</a> にあります。</p>
+<h3 id="backup">別の PC へ移す、設定をバックアップするには</h3>
+<p>設定ページの <strong>設定の同期</strong> で <strong>Chrome sync</strong> を選んでください。設定ファイルとスクリプトが、ほかのデバイスに届きます。同期を使わない場合は、<strong>設定ファイル</strong> と <strong>スクリプト</strong> の文面を、自分で保存したファイルにコピーしてください。詳しくは<a href="settings.html#sync">設定ページの同期</a>を参照してください。</p>
+<h3 id="recommended-setup">状況別のおすすめの設定</h3>
+<p>あなたの状況を表から探してください。リンク先に手順があります。</p>
+<table>
+<thead>
+<tr>
+<th>状況</th>
+<th>使うもの</th>
+<th>詳しく</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AESR から移る</td>
+<td>AESR の設定をそのまま貼り付ける</td>
+<td><a href="aesr.html">AESR から移る</a></td>
+</tr>
+<tr>
+<td><code>~/.aws/config</code> がある</td>
+<td><strong>設定ファイル</strong> に貼り付ける</td>
+<td><a href="getting-started.html">はじめに</a></td>
+</tr>
+<tr>
+<td>会社で IAM Identity Center を使っている</td>
+<td>IAM Identity Center の Provider</td>
+<td><a href="providers.html#identity-center">Provider: IAM Identity Center</a></td>
+</tr>
+<tr>
+<td>チームで一つの設定を S3 から共有する</td>
+<td>S3 に置いた INI ファイルを、IAM Identity Center の Provider で読む</td>
+<td><a href="providers.html#what-to-publish">S3 やローカルサービスに置くもの</a></td>
+</tr>
+<tr>
+<td>管理者が組織全体に配る</td>
+<td>S3 に置いた <code>organization.json</code>。設定のコード、Chrome のポリシー、または設定ファイルで届ける</td>
+<td><a href="admin.html">組織で使う</a></td>
+</tr>
+<tr>
+<td>自分のツールがプロファイルを作る</td>
+<td><code>127.0.0.1</code> のネイティブのローカルサービス</td>
+<td><a href="providers.html#native-local-service">Provider</a></td>
+</tr>
+<tr>
+<td>ロールが多く、絞り込みたい</td>
+<td>タグとスクリプト</td>
+<td><a href="customize.html">一覧のカスタマイズ</a></td>
+</tr>
+</tbody>
+</table>
+</main>
+</div>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">ソースコード</a> · <a href="help.html">困ったとき・よくある質問</a> · <a href="privacy.html">プライバシー</a> · <a href="verify.html">インストールした版を確かめる</a> · <a href="changes.html">更新履歴</a></p>
+  <p class="fine">これは独立したプロジェクトで、Amazon Web Services, Inc. およびその関連会社とは提携・後援・承認の関係にありません。AWS および AWS のサービス名は Amazon.com, Inc. またはその関連会社の商標です。</p>
+</footer>
+</body>
+</html>

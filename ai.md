@@ -1,0 +1,29 @@
+# Configuring with an AI agent
+
+You can share your configuration with an AI from the settings page in two ways:
+
+- **Copy message** copies one message with the types, the current script and the shape of your input. Paste it into a chat such as claude.ai, and copy the answer back yourself.
+- **Ask an AI agent** copies a request for a coding agent such as Claude Code. The request includes a small bridge program that the agent runs with Node.js on your machine. Through it the agent can read your configuration, check and preview a draft, send a change and fetch the providers again.
+
+Changes the AI sends appear on the settings page and do not take effect until you adopt them.
+
+## What is sent {#what-is-sent}
+
+**Include the actual input values** decides what reaches the AI:
+
+- **Off**: the kinds and counts of the sources, the shape of the manual and effective configuration, well-known key names, the current script as written, and your settings except the tag rules, which are sent only as counts. Profile names and values are not sent.
+- **On**: the actual values too, including account IDs, role names, start URLs and profile names.
+
+Everything that is sent is transmitted to the AI's service.
+
+## Let the AI adopt
+
+Off by default, and only for the current connection; it is never saved. While it is on, the AI can adopt its own changes to the manual configuration, the settings, the script, and an existing provider's name, enabled state and fetch identity.
+
+The AI never adds or deletes a provider, changes where one reads from, or touches sign-in, sync or multi-session. Those stay on the settings page for you to change.
+
+## The local bridge
+
+- It listens on 127.0.0.1 only and refuses any other Host header.
+- The copied request and the saved `arw-bridge.mjs` contain a secret, and anything that has it is treated as the agent. Handle them like a password.
+- The settings page sends that secret only after the bridge proves it has a second secret from the same request.

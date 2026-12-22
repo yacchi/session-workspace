@@ -1,0 +1,23 @@
+# Política de privacidade
+
+O Session Workspace for AWS não opera servidor próprio, não coleta dados para o autor e não envia dados a serviços de análise ou publicidade. Ele não executa código remoto: todo script que ele executa vem embutido na extensão, foi escrito por você na página de configurações ou foi proposto por um agente de IA que você executa e adotado ali. Os scripts rodam em uma página isolada (sandbox) que não consegue se conectar a lugar nenhum.
+
+## O que ele trata
+
+Tudo isso é usado apenas para oferecer os recursos da extensão.
+
+- Para trocar de função, listar sessões e fazer login, a extensão usa as sessões do AWS Console e do portal de acesso que já existem no navegador. Ela não lê cookies. Com o método OIDC, mantém um token de acesso que dura cerca de uma hora, apenas na memória da sessão. Não guarda credenciais de função nem segredos de longa duração.
+- Os content scripts da extensão leem a conta, a função e a lista de sessões exibidas nas páginas do AWS Console e de login. A permissão `tabs` é usada para encontrar guias do AWS Console e abrir sessões nelas.
+- Perfis, providers, o script, as tags e as configurações ficam armazenados pelo Chrome neste dispositivo. Se você ativar a sincronização, somente o arquivo de configuração e o script são guardados no Chrome Sync, que pertence à sua conta do Google. O estado de login, as sessões e os diagnósticos nunca são sincronizados.
+- Os dados vão apenas para a AWS, para o bucket do S3 ou para o serviço local que você configurar e para 127.0.0.1 na sua máquina. Os hosts exatos estão listados no [README](https://github.com/yacchi/session-workspace#network-access-and-permissions).
+- Os dados só chegam a um serviço de IA quando você usa **Copiar mensagem** e cola você mesmo, ou executa **Perguntar a um agente de AI** com um agente que você escolhe. Veja [o que é enviado](https://yacchi.github.io/session-workspace/pt-BR/ai.html#what-is-sent).
+
+O uso e a transferência de informações recebidas de APIs do Chrome seguem a [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/), incluindo os requisitos de Uso Limitado. Nenhum dado é vendido, usado para publicidade ou avaliação de crédito, nem lido por pessoas.
+
+## Excluindo seus dados
+
+Desinstale a extensão. Para remover também os dados que você sincronizou, limpe os dados do Chrome sync na sua conta do Google.
+
+## Contato
+
+Em caso de dúvidas, use as [GitHub Issues](https://github.com/yacchi/session-workspace/issues). Relate problemas de segurança pelo [relatório privado de vulnerabilidades](https://github.com/yacchi/session-workspace/security/advisories/new).

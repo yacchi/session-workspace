@@ -1,0 +1,50 @@
+# Cambios
+
+## 0.3.2 (2026-12-22)
+
+- **La ventana emergente muestra de inmediato la lista de roles guardada.** Antes esperaba la lista de sesiones de AWS, así que una respuesta lenta retrasaba todos los roles. Las sesiones abiertas se añaden a medida que llegan las respuestas.
+- Cuando el proceso en segundo plano de la extensión no responde, la ventana emergente y la página de configuración ya no se quedan cargando. Muestran cómo recuperarla (desactivar la extensión y volver a activarla), la configuración guardada sigue visible y el informe de diagnóstico se puede guardar.
+- La extensión ya no mantiene activo su proceso en segundo plano cuando no hace falta. Ya no se solicita el permiso `idle`.
+
+## 0.3.1 (2026-12-21)
+
+- **La tabla de la configuración efectiva se puede filtrar con los mismos botones de etiqueta que la ventana emergente.** Solo quedan los perfiles que tienen todas las etiquetas pulsadas, y los botones funcionan junto con el campo de búsqueda.
+- La parte derecha de la página de configuración llega ahora hasta el borde inferior de la ventana; la versión pasó debajo del menú. Los controles sobre la tabla comparten una fila y el selector de columnas se puede plegar.
+- Las explicaciones cortas de una o dos frases ya no se cortan antes de tiempo cuando hay espacio.
+- En la lista de proveedores, la columna de etiquetas tiene el mismo ancho en todas las tarjetas.
+
+## 0.3.0 (2026-12-21)
+
+- **Ajustes de la organización.** Un administrador puede distribuir Providers, reglas de etiquetas y ajustes con un documento en un bucket de la cuenta de AWS de la organización (`session-workspace-<account>-<region>-an`). Cada elemento es «fijo» (los usuarios no pueden cambiarlo) o «recomendado» (un valor inicial). El lugar donde se lee lo indican la política administrada de Chrome, un código de configuración o un `[sso-session]` del archivo de configuración. Los usuarios revisan el contenido una vez antes de que se aplique por primera vez. Consulte la [página para administradores](https://yacchi.github.io/session-workspace/es/admin.html).
+- **La identidad que lee S3 se puede escribir como una cuenta y un permission set.** Escriba `sws_s3_account_id` y `sws_s3_role_name` en el `[sso-session]`. El permission set puede ser un patrón como `User*, GroupDev`: los patrones se prueban de izquierda a derecha contra los permission sets que tiene asignados, y se usa el primero que coincide con exactamente uno. Las mismas pocas líneas pueden ir a todo un equipo.
+- `sws_s3_profile` se retira. Si el archivo de configuración lo contiene, se reescribe con la cuenta y el permission set del perfil al que apuntaba. Cuando eso no es posible (por ejemplo, una cadena con `role_arn`), una advertencia muestra las nuevas claves.
+- En el editor de Providers, con la conexión establecida, la cuenta y el permission set se pueden elegir en listas.
+- Se elimina el comportamiento añadido en 0.2.1 que trataba el perfil de lectura como `default` cuando la configuración obtenida no tenía ninguno. Los perfiles con `sso_session` en la configuración obtenida son los puntos de partida de las cadenas.
+- **Se elimina la renovación automática.** Una sesión caducada se reabre con el botón **Reanudar este rol** de la página caducada, o desde el popup, de modo que la extensión nunca emite una nueva sesión de AWS que usted no haya pedido. `sws_auto_renew` y `renew_before_minutes` se ignoran si existen.
+- **Solo se sincronizan el archivo de configuración y el script.** Los Providers y los ajustes de visualización se reconstruyen desde el archivo de configuración en cada dispositivo. El orden, las columnas de la tabla y los proyectos de AWS ahora también se pueden escribir allí (`profile_order`, `effective_columns`, `aws_projects`). Lo que 0.2.x dejaba sincronizado se incorpora una vez en el primer inicio. Si los datos sincronizados los escribió una versión más reciente de la extensión, se detiene el guardado y la extensión pide que se actualice.
+- **Se detecta un portal de IAM Identity Center abierto y se ofrece como nuevo Provider.** Con una URL de inicio de la forma `ssoins-….portal.<region>.app.aws`, `sso_region` se puede omitir.
+- La lista de Providers se vuelve a obtener cuando se abre el popup o la página de ajustes y la lista es más antigua que la duración de la caché (60 minutos por defecto; configurable).
+- **La página de ajustes se ha reorganizado.** El menú sigue el orden en que se construye una configuración, las etiquetas son una sola tabla (número de perfiles, arrastrar para reordenar) y las explicaciones son líneas breves junto a cada campo con enlaces a esta guía.
+- Corregido: los perfiles escritos a mano a veces desaparecían de la lista después de guardar un Provider.
+- La página de ajustes muestra la versión y enlaza a su release de GitHub. Con los pasos de [Verificar la versión instalada](https://yacchi.github.io/session-workspace/es/verify.html) puede comprobar que la versión de Chrome Web Store se compiló a partir del código de este repositorio.
+
+## 0.2.1 (2026-12-18)
+
+- Cuando hay varios Providers conectados, un nombre de `source_profile` ahora se busca solo entre los perfiles del Provider del que procede. Antes, un nombre usado por dos Providers (casi siempre `default`) podía iniciar una cadena de roles desde el perfil de la otra organización, y AWS rechazaba el cambio.
+- El `default` de un Provider que no está escrito en su propia configuración ahora significa el perfil con el que el Provider lee su configuración, identificado por Identity Center, cuenta y permission set en lugar de por nombre.
+- Los nombres de cuenta deducidos de los nombres de perfil se calculan por separado para cada Provider, de modo que los nombres de un Provider ya no aparecen en los perfiles de otro.
+
+## 0.2.0 (2026-12-18)
+
+- **Las etiquetas colorean la lista.** El script predeterminado etiqueta cada perfil como `admin`, `poweruser` o `readonly` según el nombre de su rol, y la sección Etiquetas de los ajustes da un color a esas etiquetas. Las reglas se añaden una vez y puede cambiarlas. Un color se puede escribir como código (`#c0392b`). Un ajuste decide si el color de una etiqueta prevalece sobre un `color` que indique el propio perfil, para configuraciones pegadas desde AESR.
+- **Cada perfil lleva el nombre de su Provider como etiqueta.**
+- **Elija varias etiquetas en el popup.** La lista muestra los perfiles que tienen todas ellas, y la selección se conserva al volver a abrir el popup. Se guarda solo en este dispositivo, de modo que un ordenador de trabajo y uno personal pueden empezar cada uno con sus propias etiquetas.
+- **Ayuda junto a cada ajuste.** Un «?» junto a un ajuste abre una breve explicación con una animación de lo que hace.
+- **Providers en el archivo de configuración.** Un Provider se puede declarar en una sección `[sso-session]`, y las reglas de etiquetas y los ajustes se guardan en la configuración como INI, de modo que un solo archivo describe toda la configuración.
+- **Claves de S3 con variables.** Una URL de S3 puede contener el nombre o el correo del usuario que ha iniciado sesión (`{sso_user_name}`, `{sso_email}`, `{sso_attr:localpart}`); los detalles del Provider muestran la clave con ellos ya sustituidos.
+- Ahora se informa de una obtención fallida en lugar de conservar en silencio los perfiles antiguos, y se leen los objetos de S3 almacenados como `binary/octet-stream`.
+- Los textos de la pantalla se reescribieron con palabras sencillas, usando los nombres que usa AWS.
+
+## 0.1.0 (2026-12-14)
+
+La primera versión.
