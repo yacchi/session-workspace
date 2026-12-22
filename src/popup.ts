@@ -68,6 +68,10 @@ import { browserUiLanguage } from "./infrastructure/browser-language";
 import type { ActiveConfiguration } from "./application/configuration-service";
 import { requestFromBackground } from "./application/extension-request";
 import {
+  probeWorker,
+  workerUnresponsiveText,
+} from "./application/worker-liveness";
+import {
   DEFAULT_PROFILE_ORDER,
   type ProfileOrder,
 } from "./domain/profile-order";
@@ -635,10 +639,21 @@ const currentConsoleTab = async (): Promise<{ url: string } | null> => {
     return null;
   }
 };
+let workerUnresponsive = false;
+let configurationAnswered = false;
+const showWorkerUnresponsive = (): void => {
+  workerUnresponsive = true;
+  root.hidden = false;
+  status.textContent = workerUnresponsiveText(lifecycleLocale);
+  status.setAttribute("role", "alert");
+  profiles.setUnreadable("WORKER_UNRESPONSIVE");
+};
 const load = async (): Promise<void> => {
   const copy = popupText();
-  status.setAttribute("role", "status");
-  status.textContent = copy.configurationLoading;
+  if (!workerUnresponsive) {
+    status.setAttribute("role", "status");
+    status.textContent = copy.configurationLoading;
+  }
   for (let attempt = 1; attempt <= 5; attempt += 1) {
     try {
       const answer = await send({
@@ -647,6 +662,8 @@ const load = async (): Promise<void> => {
         type: "GET_ACTIVE_CONFIGURATION",
         payload: {},
       });
+      configurationAnswered = true;
+      workerUnresponsive = false;
       const result =
         answer.ok && answer.active !== null
           ? { ...answer, active: withTagRules(answer.active, tagRuleSettings) }
@@ -668,8 +685,10 @@ const load = async (): Promise<void> => {
       await new Promise((done) => setTimeout(done, 200 * attempt));
     }
   }
-  status.textContent = copy.configurationUnable;
-  status.setAttribute("role", "alert");
+  if (!workerUnresponsive) {
+    status.textContent = copy.configurationUnable;
+    status.setAttribute("role", "alert");
+  }
   profiles.setUnreadable("CONFIGURATION_UNREADABLE");
 };
 const reloadActive = async (): Promise<void> => {
@@ -854,6 +873,10 @@ const FIRST_PAINT_DEADLINE_MS = 1500;
 root.hidden = true;
 void (async () => {
   viewHooks.start();
+  void probeWorker().then((state) => {
+    if (state === "unresponsive" && !configurationAnswered)
+      showWorkerUnresponsive();
+  });
   const batch = Promise.allSettled([
     loadSessions(),
     loadProfileOrder(),

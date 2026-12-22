@@ -24,7 +24,10 @@ import {
   readProviderConnections,
 } from "./application/organization-apply-connect";
 import { ChromeOptionalHostPermissionGateway } from "./application/s3-host-permission";
-import { watchProviderSettings } from "./infrastructure/provider-integration-settings-repository";
+import {
+  ChromeStorageProviderIntegrationSettingsRepository,
+  watchProviderSettings,
+} from "./infrastructure/provider-integration-settings-repository";
 import {
   ChromeStorageOrganizationRepository,
   watchOrganizationRecord,
@@ -124,6 +127,10 @@ import {
 import { ChromeSessionProviderDiagnosticsRepository } from "./infrastructure/provider-diagnostics-repository";
 import { createStateReportSection } from "./application/state-report-section";
 import { collectStateReport } from "./application/state-report";
+import {
+  probeWorker,
+  workerUnresponsiveText,
+} from "./application/worker-liveness";
 import { ChromeStorageSessionRegistryReader } from "./infrastructure/session-registry-repository";
 import { consoleSessionKey } from "./domain/session";
 import { ChromeStorageManualIniRepository } from "./infrastructure/manual-ini-repository";
@@ -876,6 +883,8 @@ iniEditor.addEventListener("input", () => {
 
 const syncStack = createSyncStack();
 const manualIniStore = new ChromeStorageManualIniRepository(syncStack.area);
+const providerSettingsStore =
+  new ChromeStorageProviderIntegrationSettingsRepository(syncStack.local);
 const storageModes = new StorageModeService(
   syncStack.local,
   syncStack.store,
@@ -934,6 +943,12 @@ const stateReport = createStateReportSection({
         modified: __ARW_VCS_MODIFIED__,
       },
       now: Date.now,
+      worker: () => probeWorker(),
+      serviceWorker: async () => {
+        const registration = navigator.serviceWorker?.getRegistration();
+        if (registration === undefined) return "unknown";
+        return (await registration) ? "present" : "absent";
+      },
       inspectStore: new ChromeStorageSessionRegistryReader(),
       iniLinks: async () =>
         reportLinksOf(
@@ -1105,7 +1120,9 @@ const effectiveContributions = async (
   return contributions;
 };
 
+let workerUnresponsive = false;
 const rejectionDiagnostics = async (): Promise<Diagnostic[]> => {
+  if (workerUnresponsive) return [];
   try {
     const response = await sendProviderMessage({
       protocolVersion: 1,
@@ -1633,6 +1650,10 @@ const saveScript = async (
   source: string = scriptEditor.value,
 ): Promise<AdoptResult> => {
   const text = copy();
+  if (workerUnresponsive && !scriptEditorPrefilled) {
+    setScriptStatus(text.failure, true);
+    return { ok: false, reason: text.failure };
+  }
   const fromEditor = source === scriptEditor.value;
   if (fromEditor) showFieldError(scriptEditor, null);
   saveScriptButton.disabled = true;
@@ -1728,6 +1749,7 @@ const sendConfiguration = (
     );
   });
 
+let savedManualIniRead = false;
 const loadActiveConfiguration = async (): Promise<void> => {
   try {
     const result = await sendConfiguration("GET_ACTIVE_CONFIGURATION", {});
@@ -1737,8 +1759,22 @@ const loadActiveConfiguration = async (): Promise<void> => {
     const parsed = manualConfigurationOf(iniEditor.value);
     const applied = appliedManualTextOf(stored);
     adoptSavedManualIni(stored);
+    savedManualIniRead = true;
     providerList.setManualConfiguration(parsed, applied);
     void deriveFromConfiguration(parsed, applied, stored);
+  } catch {
+    showConfigurationFailure();
+  }
+};
+const loadSavedManualIniWithoutWorker = async (): Promise<void> => {
+  try {
+    const stored = await manualIniStore.read();
+    setIniEditorText(stored ?? "");
+    const parsed = manualConfigurationOf(iniEditor.value);
+    const applied = appliedManualTextOf(stored);
+    adoptSavedManualIni(stored);
+    savedManualIniRead = true;
+    providerList.setManualConfiguration(parsed, applied);
   } catch {
     showConfigurationFailure();
   }
@@ -1822,6 +1858,10 @@ const MAX_REASON_DIAGNOSTICS = 3;
 const activateManualConfiguration = async (
   rawIni: string = iniEditor.value,
 ): Promise<AdoptResult> => {
+  if (workerUnresponsive && !savedManualIniRead) {
+    showConfigurationFailure();
+    return { ok: false, reason: copy().failure };
+  }
   activateConfiguration.disabled = true;
   const text = copy();
   const fromEditor = rawIni === iniEditor.value;
@@ -2047,27 +2087,47 @@ watchProviderSettings(() => {
   void panel.refreshAuth();
 });
 
+const workerNotice = document.createElement("p");
+workerNotice.id = "worker-unresponsive";
+workerNotice.hidden = true;
+root.prepend(workerNotice);
+const showWorkerUnresponsive = (): void => {
+  workerUnresponsive = true;
+  workerNotice.textContent = workerUnresponsiveText(locale);
+  workerNotice.setAttribute("role", "alert");
+  workerNotice.hidden = false;
+  panel.setBusy(false);
+  panel.reportUnreadable("WORKER_UNRESPONSIVE");
+  providerList.setUnreadable("WORKER_UNRESPONSIVE");
+};
+
 const requestedPortal = requestedPortalOf(location.hash);
 if (location.hash !== "")
   history.replaceState(null, "", location.pathname + location.search);
 
 void (async () => {
+  const liveness = probeWorker();
   const { settings } = await uiSettings.read();
   reflectUiSettings(settings);
   const remembered =
     requestedPortal === null ? await rememberedSection.read() : "providers";
   if (remembered !== "organization") shell.select(remembered);
-  await panel.load();
+  const answering = (await liveness) === "answering";
+  if (answering) await panel.load();
+  else {
+    showWorkerUnresponsive();
+    latestSettings = await providerSettingsStore.read();
+  }
   await Promise.allSettled([
-    loadActiveConfiguration(),
+    answering ? loadActiveConfiguration() : loadSavedManualIniWithoutWorker(),
     loadInstalledScript(),
     loadOrganizationRecord(),
-    diagnostics.refresh(),
+    answering ? diagnostics.refresh() : Promise.resolve(),
     stateReport.refresh(),
     refreshEffective(),
     storagePanel.refresh(),
   ]);
   if (remembered === "organization") shell.select(remembered);
-  if (requestedPortal !== null)
+  if (requestedPortal !== null && answering)
     await providerList.openRequestedPortal(requestedPortal);
 })();

@@ -1495,3 +1495,14 @@ input[type="color"]:disabled {
   width: 100%;
   padding: 3px;
 }
+#worker-unresponsive {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--arw-danger-border);
+  border-radius: 6px;
+  background: var(--arw-danger-soft);
+  color: var(--arw-danger);
+}
+#worker-unresponsive[hidden] {
+  display: none;
+}

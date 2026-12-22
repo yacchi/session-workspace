@@ -101,6 +101,8 @@ import {
   validateElevationRequest,
   validateConfigurationSender,
   validateRequest,
+  validateWorkerPingRequest,
+  type WorkerPingResponse,
   validateSessionWorkspaceRequest,
   SESSION_WORKSPACE_PROTOCOL_VERSION,
   validateSessionSender,
@@ -2250,6 +2252,24 @@ export const registerMessageRouter = (
     };
   };
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    const pingRequest = validateWorkerPingRequest(message);
+    if (pingRequest) {
+      sendResponse(
+        extensionPageOf(sender) === null
+          ? ({
+              protocolVersion: 1,
+              requestId: pingRequest.requestId,
+              ok: false,
+              code: "UNSUPPORTED_SENDER",
+            } satisfies WorkerPingResponse)
+          : ({
+              protocolVersion: 1,
+              requestId: pingRequest.requestId,
+              ok: true,
+            } satisfies WorkerPingResponse),
+      );
+      return false;
+    }
     const organizationRequest = validateOrganizationRequest(message);
     if (organizationRequest) {
       if (
