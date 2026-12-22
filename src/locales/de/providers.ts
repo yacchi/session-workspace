@@ -353,7 +353,10 @@ export const providersCopyDe: ProvidersCopy = {
   sectionConsole: "AWS Console",
   stateReportTitle: "Zustand dieser Erweiterung teilen",
   stateReportIntro:
-    "Enthält Profilnamen, Provider-Namen, Konto-IDs, Rollennamen, Tags und die Benutzer der geöffneten Sitzungen (oft Benutzername oder E-Mail-Adresse), aber keine Anmeldedaten oder Token.",
+    "Wenn Sie ein Problem melden, teilen Sie bitte diesen Text. Namen von Profilen, Konten, Rollen und Benutzern werden durch Platzhalter wie profile-1 ersetzt, und derselbe Name erhält immer denselben Platzhalter. Er enthält keine Anmeldedaten oder Token.",
+  stateReportNames: "Echte Namen einschließen",
+  stateReportNamesHint:
+    "Profilnamen, Konto-IDs, Rollennamen sowie Namen oder E-Mail-Adressen der Benutzer sind enthalten. Bitte nicht an einem öffentlichen Ort veröffentlichen.",
   stateReportCopy: "Kopieren",
   stateReportRefresh: "Aktualisieren",
   stateReportSave: "In Datei speichern",

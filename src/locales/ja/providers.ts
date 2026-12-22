@@ -341,7 +341,10 @@ export const providersCopyJa: ProvidersCopy = {
   sectionConsole: "AWS Console",
   stateReportTitle: "状態の共有",
   stateReportIntro:
-    "Profile 名・Provider 名・アカウント番号・ロール名・タグと、開いているセッションの利用者（ユーザー名やメールアドレスのことがあります）を含みます。認証情報とトークンは含みません。",
+    "問題を報告するときに、この内容を共有してください。Profile、アカウント、ロール、利用者などの名前は、profile-1 のような仮の名前に置き換えてあります。同じものには同じ仮の名前が付きます。認証情報とトークンは含みません。",
+  stateReportNames: "実際の名前を含める",
+  stateReportNamesHint:
+    "Profile 名、アカウント ID、ロール名、利用者の名前やメールアドレスが含まれます。公開の場所には貼らないでください。",
   stateReportCopy: "コピー",
   stateReportRefresh: "再読み込み",
   stateReportSave: "ファイルに保存",

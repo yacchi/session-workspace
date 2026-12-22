@@ -326,7 +326,10 @@ export const providersCopyZhCN: ProvidersCopy = {
   sectionConsole: "AWS Console",
   stateReportTitle: "分享此扩展程序的状态",
   stateReportIntro:
-    "包含配置文件名、Provider 名称、账号 ID、角色名、标签，以及已打开会话的用户（可能是用户名或电子邮件地址），不包含凭证和令牌。",
+    "报告问题时，请分享这段内容。配置文件、账号、角色和用户的名称已替换为 profile-1 这样的临时名称，相同的内容始终使用相同的临时名称。不包含凭证和令牌。",
+  stateReportNames: "包含真实名称",
+  stateReportNamesHint:
+    "包含配置文件名、账号 ID、角色名，以及用户的名称或电子邮件地址。请勿贴到公开场所。",
   stateReportCopy: "复制",
   stateReportRefresh: "刷新",
   stateReportSave: "保存为文件",

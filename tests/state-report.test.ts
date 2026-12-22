@@ -196,7 +196,7 @@ describe("the state report", () => {
 
   it("says the things a fault is diagnosed from", async () => {
     const { report } = await collect();
-    const rendered = renderStateReport(report);
+    const rendered = renderStateReport(report, "included");
 
     // The reader's own identifiers, on purpose: they are what makes a report
     // answerable. 決定 2026-08-24.
@@ -327,7 +327,7 @@ describe("the state report", () => {
   // is what the EXTENSION believes. 実測 2026-08-25.
   it("says what the reader's own window holds", async () => {
     const { report } = await collect();
-    const rendered = renderStateReport(report);
+    const rendered = renderStateReport(report, "included");
 
     // WHERE THE EXTENSION BELIEVES THE READER IS. Not which tab is in front:
     // this report is made BY the options page, so that answer is always the
@@ -557,46 +557,49 @@ describe("the state report", () => {
 
   it("renders provider authorization and fetch state", async () => {
     const { report } = await collect();
-    const rendered = renderStateReport({
-      ...report,
-      providers: [
-        {
-          id: "p-1",
-          name: "Example Org",
-          kind: "s3",
-          enabled: true,
-          method: "identity-center",
-          authState: "expired",
-          originsGranted: true,
-          expiresAt: null,
-          phase: "failure",
-          failureCode: "AUTHORIZATION_EXPIRED",
-          fetch: {
-            lastAttemptAt: 995_000,
-            lastOutcome: "failed",
-            lastSuccessAt: 980_000,
-            lastFailureCode: "AUTHORIZATION_EXPIRED",
+    const rendered = renderStateReport(
+      {
+        ...report,
+        providers: [
+          {
+            id: "p-1",
+            name: "Example Org",
+            kind: "s3",
+            enabled: true,
+            method: "identity-center",
+            authState: "expired",
+            originsGranted: true,
+            expiresAt: null,
+            phase: "failure",
+            failureCode: "AUTHORIZATION_EXPIRED",
+            fetch: {
+              lastAttemptAt: 995_000,
+              lastOutcome: "failed",
+              lastSuccessAt: 980_000,
+              lastFailureCode: "AUTHORIZATION_EXPIRED",
+            },
+            derivedFrom: "corp",
+            tags: ["home", "work"],
           },
-          derivedFrom: "corp",
-          tags: ["home", "work"],
-        },
-        {
-          id: "p-2",
-          name: "Other",
-          kind: "s3",
-          enabled: false,
-          method: null,
-          authState: null,
-          originsGranted: null,
-          expiresAt: null,
-          phase: null,
-          failureCode: null,
-          fetch: null,
-          derivedFrom: null,
-          tags: [],
-        },
-      ],
-    });
+          {
+            id: "p-2",
+            name: "Other",
+            kind: "s3",
+            enabled: false,
+            method: null,
+            authState: null,
+            originsGranted: null,
+            expiresAt: null,
+            phase: null,
+            failureCode: null,
+            fetch: null,
+            derivedFrom: null,
+            tags: [],
+          },
+        ],
+      },
+      "included",
+    );
 
     expect(rendered).toContain("providers (2)");
     expect(rendered).toContain(
@@ -715,13 +718,16 @@ describe("the state report", () => {
 
   it("lists the linked tags and keys in the settings block", async () => {
     const { report } = await collect();
-    const withLinks = renderStateReport({
-      ...report,
-      iniLinks: {
-        tags: ["prod", "dev"],
-        settings: ["theme", "console_header_tint"],
+    const withLinks = renderStateReport(
+      {
+        ...report,
+        iniLinks: {
+          tags: ["prod", "dev"],
+          settings: ["theme", "console_header_tint"],
+        },
       },
-    });
+      "included",
+    );
     expect(withLinks).toContain(
       "  linked tags prod,dev  settings theme,console_header_tint\n\nconfiguration",
     );
@@ -732,10 +738,13 @@ describe("the state report", () => {
     });
     expect(empty).toContain("  linked tags —  settings —");
 
-    const partial = renderStateReport({
-      ...report,
-      iniLinks: { tags: ["prod"], settings: [] },
-    });
+    const partial = renderStateReport(
+      {
+        ...report,
+        iniLinks: { tags: ["prod"], settings: [] },
+      },
+      "included",
+    );
     expect(partial).toContain("  linked tags prod  settings —");
 
     expect(renderStateReport({ ...report, iniLinks: null })).toContain(

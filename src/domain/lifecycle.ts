@@ -13,21 +13,25 @@ import {
 export const LIFECYCLE_TTL_MS = 15 * 60 * 1000;
 export const RECOVERY_TTL_MS = 15 * 60 * 1000;
 
-export type LifecycleKind =
-  | "sign_out"
-  | "automatic_reentry"
-  | "expired_recovery"
-  | "hard_renewal"
-  | "multi_session_enable";
-export type LifecycleState =
-  | "requested"
-  | "native_control_opened"
-  | "awaiting_user_action"
-  | "aws_state_observed"
-  | "confirmed"
-  | "manual_fallback"
-  | "expired"
-  | "cancelled";
+export const LIFECYCLE_KINDS = [
+  "sign_out",
+  "automatic_reentry",
+  "expired_recovery",
+  "hard_renewal",
+  "multi_session_enable",
+] as const;
+export type LifecycleKind = (typeof LIFECYCLE_KINDS)[number];
+export const LIFECYCLE_STATES = [
+  "requested",
+  "native_control_opened",
+  "awaiting_user_action",
+  "aws_state_observed",
+  "confirmed",
+  "manual_fallback",
+  "expired",
+  "cancelled",
+] as const;
+export type LifecycleState = (typeof LIFECYCLE_STATES)[number];
 export type LifecycleFailureCode =
   | "CONFIGURATION_CHANGED"
   | "TARGET_UNSAFE"
@@ -98,15 +102,17 @@ export const lifecycleTargetBinding = (
         generation: operation.generationBefore,
       };
 
-export type RecoveryState =
-  | "detected"
-  | "authorized"
-  | "switching"
-  | "target-confirmed"
-  | "reloading"
-  | "manual_fallback"
-  | "completed"
-  | "failed";
+export const RECOVERY_STATES = [
+  "detected",
+  "authorized",
+  "switching",
+  "target-confirmed",
+  "reloading",
+  "manual_fallback",
+  "completed",
+  "failed",
+] as const;
+export type RecoveryState = (typeof RECOVERY_STATES)[number];
 
 export type SessionRowCommandKind =
   | "START_SIGN_OUT"
@@ -192,23 +198,8 @@ export const retainTabRecovery = (
   (tab.restorePending ||
     recoveryParents.has(tabRecoveryParent(tab.identitySlotKey, tab.expiresAt)));
 
-const lifecycleKinds = new Set<LifecycleKind>([
-  "sign_out",
-  "automatic_reentry",
-  "expired_recovery",
-  "hard_renewal",
-  "multi_session_enable",
-]);
-const lifecycleStates = new Set<LifecycleState>([
-  "requested",
-  "native_control_opened",
-  "awaiting_user_action",
-  "aws_state_observed",
-  "confirmed",
-  "manual_fallback",
-  "expired",
-  "cancelled",
-]);
+const lifecycleKinds = new Set<LifecycleKind>(LIFECYCLE_KINDS);
+const lifecycleStates = new Set<LifecycleState>(LIFECYCLE_STATES);
 export const LIFECYCLE_FAILURE_CODES = membersOf<LifecycleFailureCode>({
   CONFIGURATION_CHANGED: true,
   TARGET_UNSAFE: true,

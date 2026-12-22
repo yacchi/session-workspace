@@ -1,5 +1,9 @@
 import type { Locale } from "../domain/locale";
-import { renderStateReport, type StateReport } from "../domain/state-report";
+import {
+  renderStateReport,
+  type StateReport,
+  type StateReportNames,
+} from "../domain/state-report";
 import { createGuideLink } from "./guide-link";
 import { providerCopy } from "./provider-ui";
 
@@ -53,6 +57,25 @@ export const createStateReportSection = (options: {
   status.setAttribute("role", "status");
   section.append(status);
 
+  const namesField = document.createElement("div");
+  namesField.className = "options-field options-check options-row";
+  const namesLabel = document.createElement("label");
+  namesLabel.htmlFor = "state-report-names";
+  const namesBox = document.createElement("input");
+  namesBox.id = namesLabel.htmlFor;
+  namesBox.type = "checkbox";
+  namesBox.checked = false;
+  namesBox.autocomplete = "off";
+  const namesCaption = document.createElement("span");
+  namesLabel.append(namesBox, namesCaption);
+  namesField.append(namesLabel);
+  const namesHint = document.createElement("p");
+  namesHint.id = "state-report-names-hint";
+  namesHint.className = "options-intro";
+  namesHint.hidden = true;
+  namesBox.setAttribute("aria-describedby", namesHint.id);
+  section.append(namesField, namesHint);
+
   const output = document.createElement("textarea");
   output.id = "state-report-text";
   output.className = "options-editor";
@@ -60,15 +83,26 @@ export const createStateReportSection = (options: {
   output.spellcheck = false;
   section.append(output);
 
+  let latest: StateReport | null = null;
+  const modeOf = (): StateReportNames =>
+    namesBox.checked ? "included" : "anonymized";
+
   const read = async (): Promise<void> => {
     try {
-      output.value = renderStateReport(await options.collect());
+      latest = await options.collect();
+      output.value = renderStateReport(latest, modeOf());
       status.textContent = "";
     } catch {
+      latest = null;
       output.value = "";
       status.textContent = copy().stateReportFailed;
     }
   };
+
+  namesBox.addEventListener("change", () => {
+    namesHint.hidden = !namesBox.checked;
+    if (latest !== null) output.value = renderStateReport(latest, modeOf());
+  });
 
   let reading: Promise<void> | null = null;
   const refresh = (): Promise<void> => {
@@ -87,6 +121,8 @@ export const createStateReportSection = (options: {
     copyButton.textContent = text.stateReportCopy;
     saveButton.textContent = text.stateReportSave;
     refreshButton.textContent = text.stateReportRefresh;
+    namesCaption.textContent = text.stateReportNames;
+    namesHint.textContent = text.stateReportNamesHint;
     output.setAttribute("aria-label", text.stateReportTitle);
   };
   applyLocale();
@@ -107,7 +143,10 @@ export const createStateReportSection = (options: {
     void (async () => {
       await refresh();
       if (!output.value) return;
-      const name = `arw-state-${new Date().toISOString().replace(/[:.]/g, "-")}.txt`;
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const name = namesBox.checked
+        ? `arw-state-with-names-${stamp}.txt`
+        : `arw-state-${stamp}.txt`;
       options.saveFile?.(name, output.value);
       try {
         await options.writeClipboard(name);

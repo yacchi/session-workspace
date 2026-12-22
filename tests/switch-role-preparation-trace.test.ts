@@ -690,9 +690,9 @@ describe("Replacing the session the reader was in", () => {
     const act = h.diagnostics.find("CONSOLE_SESSION_LANDED")!;
     expect(act.detail).toMatch(/observedBefore=\d+/);
     expect(act.detail).toMatch(/observedAfter=\d+/);
-    expect(renderStateReport({ ...blankReport, acts: [act] })).toContain(
-      act.detail,
-    );
+    expect(
+      renderStateReport({ ...blankReport, acts: [act] }, "included"),
+    ).toContain(act.detail);
   });
 
   // No way to see a quiet arrival at all, so the tab is what reports it. The

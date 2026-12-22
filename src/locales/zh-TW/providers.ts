@@ -327,7 +327,10 @@ export const providersCopyZhTW: ProvidersCopy = {
   sectionConsole: "AWS 管理主控台",
   stateReportTitle: "分享此擴充功能的狀態",
   stateReportIntro:
-    "包含設定檔名稱、Provider 名稱、帳戶 ID、角色名稱、標籤，以及已開啟工作階段的使用者（可能是使用者名稱或電子郵件地址），不包含憑證與權杖。",
+    "回報問題時，請分享這段內容。設定檔、帳戶、角色和使用者的名稱已換成 profile-1 這類暫時名稱，相同的內容一律使用相同的暫時名稱。不包含憑證與權杖。",
+  stateReportNames: "包含真實名稱",
+  stateReportNamesHint:
+    "包含設定檔名稱、帳戶 ID、角色名稱，以及使用者的名稱或電子郵件地址。請勿貼到公開場所。",
   stateReportCopy: "複製",
   stateReportRefresh: "重新整理",
   stateReportSave: "儲存為檔案",

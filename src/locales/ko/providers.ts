@@ -341,7 +341,10 @@ export const providersCopyKo: ProvidersCopy = {
   sectionConsole: "AWS Console",
   stateReportTitle: "이 확장 프로그램의 상태 공유",
   stateReportIntro:
-    "프로필 이름, Provider 이름, 계정 ID, 역할 이름, 태그와 열려 있는 세션의 사용자(사용자 이름이나 이메일 주소일 수 있음)가 포함되며 자격 증명과 토큰은 포함되지 않습니다.",
+    "문제를 보고할 때 이 내용을 공유해 주세요. 프로필, 계정, 역할, 사용자 이름은 profile-1 같은 임시 이름으로 바뀌어 있으며, 같은 것에는 항상 같은 임시 이름이 붙습니다. 자격 증명과 토큰은 포함되지 않습니다.",
+  stateReportNames: "실제 이름 포함",
+  stateReportNamesHint:
+    "프로필 이름, 계정 ID, 역할 이름, 사용자의 이름이나 이메일 주소가 포함됩니다. 공개된 곳에는 붙여 넣지 마세요.",
   stateReportCopy: "복사",
   stateReportRefresh: "새로 고침",
   stateReportSave: "파일로 저장",
