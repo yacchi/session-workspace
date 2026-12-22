@@ -110,6 +110,10 @@ shasum -a 256 -c /path/to/FILES.sha256
 <pre><code class="language-sh">gh attestation verify session-workspace-&lt;version&gt;.zip -R yacchi/session-workspace
 </code></pre>
 <p>It confirms that the zip was built by the <code>release</code> workflow of <code>yacchi/session-workspace</code>. The statement covers the zip only. To tie it to the lists you compared, unzip it into an empty folder and run <code>node verify-installed.mjs &lt;that folder&gt; FILES.sha256</code>; it must end with <code>OK</code>.</p>
+<p>The release also has the provenance statement as a file, <code>session-workspace-&lt;version&gt;.zip.intoto.jsonl</code>. To check against that file instead of fetching the statement from GitHub, download it next to the zip and run:</p>
+<pre><code class="language-sh">gh attestation verify session-workspace-&lt;version&gt;.zip -R yacchi/session-workspace \
+  --bundle session-workspace-&lt;version&gt;.zip.intoto.jsonl
+</code></pre>
 <h3 id="5-or-build-it-yourself">5. Or build it yourself</h3>
 <p>The build is reproducible: the same commit gives the same files. The <a href="https://github.com/yacchi/session-workspace#verifying-a-release">README</a> lists the commands to build a tag and compare <code>dist/</code> with <code>FILES.sha256</code>.</p>
 </main>

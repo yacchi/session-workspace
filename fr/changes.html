@@ -50,6 +50,12 @@
 </aside>
 <main class="page-changes">
 <h1 id="modifications">Modifications</h1>
+<h2 id="032-2026-12-22">0.3.2 (2026-12-22)</h2>
+<ul>
+<li><strong>La popup affiche immédiatement la liste des rôles enregistrée.</strong> Elle attendait auparavant la liste des sessions d'AWS, et une réponse lente retardait tous les rôles. Les sessions ouvertes s'ajoutent à mesure que les réponses arrivent.</li>
+<li>Quand le processus d'arrière-plan de l'extension ne répond pas, la popup et la page des paramètres ne restent plus bloquées sur le chargement. Elles indiquent comment rétablir la situation (désactiver puis réactiver l'extension), les paramètres enregistrés restent visibles et le rapport de diagnostic peut toujours être enregistré.</li>
+<li>L'extension ne maintient plus son processus d'arrière-plan actif quand il n'est pas nécessaire. L'autorisation <code>idle</code> n'est plus demandée.</li>
+</ul>
 <h2 id="031-2026-12-21">0.3.1 (2026-12-21)</h2>
 <ul>
 <li><strong>Le tableau de la configuration effective se filtre avec les mêmes boutons d'étiquette que la popup.</strong> Seuls restent les profils qui portent toutes les étiquettes enfoncées, et les boutons se combinent avec le champ de recherche.</li>

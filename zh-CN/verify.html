@@ -110,6 +110,10 @@ shasum -a 256 -c /path/to/FILES.sha256
 <pre><code class="language-sh">gh attestation verify session-workspace-&lt;版本&gt;.zip -R yacchi/session-workspace
 </code></pre>
 <p>这能确认该 zip 由 <code>yacchi/session-workspace</code> 的 <code>release</code> 工作流构建。该声明只涵盖 zip。要把它与您比对过的清单联系起来，请把 zip 解压到空文件夹，运行 <code>node verify-installed.mjs &lt;该文件夹&gt; FILES.sha256</code>，结果必须以 <code>OK</code> 结束。</p>
+<p>发布中还以文件 <code>session-workspace-&lt;版本&gt;.zip.intoto.jsonl</code> 提供了来源声明。如果想用这个文件验证，而不是从 GitHub 获取声明，请把它下载到 zip 所在的文件夹，然后运行：</p>
+<pre><code class="language-sh">gh attestation verify session-workspace-&lt;版本&gt;.zip -R yacchi/session-workspace \
+  --bundle session-workspace-&lt;版本&gt;.zip.intoto.jsonl
+</code></pre>
 <h3 id="5">5. 或者自己构建</h3>
 <p>构建是可复现的：同一个提交会得到相同的文件。<a href="https://github.com/yacchi/session-workspace#verifying-a-release">README</a> 列出了构建某个标签并将 <code>dist/</code> 与 <code>FILES.sha256</code> 比对的命令。</p>
 </main>

@@ -110,6 +110,10 @@ shasum -a 256 -c /path/to/FILES.sha256
 <pre><code class="language-sh">gh attestation verify session-workspace-&lt;Version&gt;.zip -R yacchi/session-workspace
 </code></pre>
 <p>Das bestätigt, dass die ZIP-Datei vom Workflow <code>release</code> von <code>yacchi/session-workspace</code> gebaut wurde. Die Aussage gilt nur für die ZIP-Datei. Um sie mit den verglichenen Listen zu verbinden, entpacken Sie die Datei in einen leeren Ordner und führen Sie <code>node verify-installed.mjs &lt;dieser Ordner&gt; FILES.sha256</code> aus; es muss mit <code>OK</code> enden.</p>
+<p>Das Release enthält die Herkunftsaussage auch als Datei <code>session-workspace-&lt;Version&gt;.zip.intoto.jsonl</code>. Um mit dieser Datei zu prüfen, statt die Aussage von GitHub abzurufen, laden Sie sie in denselben Ordner wie die ZIP-Datei herunter und führen Sie Folgendes aus:</p>
+<pre><code class="language-sh">gh attestation verify session-workspace-&lt;Version&gt;.zip -R yacchi/session-workspace \
+  --bundle session-workspace-&lt;Version&gt;.zip.intoto.jsonl
+</code></pre>
 <h3 id="5-oder-selbst-bauen">5. Oder selbst bauen</h3>
 <p>Der Build ist reproduzierbar: derselbe Commit ergibt dieselben Dateien. Die <a href="https://github.com/yacchi/session-workspace#verifying-a-release">README</a> nennt die Befehle, um ein Tag zu bauen und <code>dist/</code> mit <code>FILES.sha256</code> zu vergleichen.</p>
 </main>

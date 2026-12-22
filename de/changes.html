@@ -50,6 +50,12 @@
 </aside>
 <main class="page-changes">
 <h1 id="anderungen">Änderungen</h1>
+<h2 id="032-2026-12-22">0.3.2 (2026-12-22)</h2>
+<ul>
+<li><strong>Das Popup zeigt die gespeicherte Rollenliste sofort an.</strong> Bisher wartete es auf die Sitzungsliste von AWS, sodass eine langsame Antwort alle Rollen verzögerte. Offene Sitzungen werden ergänzt, sobald die Antworten eintreffen.</li>
+<li>Wenn der Hintergrundprozess der Erweiterung nicht antwortet, bleiben Popup und Einstellungsseite nicht mehr beim Laden stehen. Sie zeigen, wie sich das beheben lässt (Erweiterung aus- und wieder einschalten), die gespeicherten Einstellungen bleiben sichtbar, und der Diagnosebericht lässt sich weiterhin speichern.</li>
+<li>Die Erweiterung hält ihren Hintergrundprozess nicht mehr aktiv, wenn er nicht gebraucht wird. Die Berechtigung <code>idle</code> wird nicht mehr angefordert.</li>
+</ul>
 <h2 id="031-2026-12-21">0.3.1 (2026-12-21)</h2>
 <ul>
 <li><strong>Die Tabelle der wirksamen Konfiguration lässt sich mit denselben Tag-Schaltflächen wie im Popup filtern.</strong> Es bleiben nur Profile, die alle gedrückten Tags tragen; die Schaltflächen wirken zusammen mit dem Suchfeld.</li>

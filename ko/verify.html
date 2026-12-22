@@ -110,6 +110,10 @@ shasum -a 256 -c /path/to/FILES.sha256
 <pre><code class="language-sh">gh attestation verify session-workspace-&lt;버전&gt;.zip -R yacchi/session-workspace
 </code></pre>
 <p>zip이 <code>yacchi/session-workspace</code>의 <code>release</code> 워크플로로 빌드되었음을 확인해 줍니다. 이 기록은 zip만 보증합니다. 비교한 목록과 연결하려면 zip을 빈 폴더에 풀고 <code>node verify-installed.mjs &lt;그 폴더&gt; FILES.sha256</code>을 실행해 <code>OK</code>로 끝나는지 확인하세요.</p>
+<p>릴리스에는 출처 기록이 <code>session-workspace-&lt;버전&gt;.zip.intoto.jsonl</code> 파일로도 들어 있습니다. GitHub에서 기록을 가져오는 대신 이 파일로 확인하려면 zip과 같은 폴더에 다운로드한 뒤 실행하세요.</p>
+<pre><code class="language-sh">gh attestation verify session-workspace-&lt;버전&gt;.zip -R yacchi/session-workspace \
+  --bundle session-workspace-&lt;버전&gt;.zip.intoto.jsonl
+</code></pre>
 <h3 id="5">5. 직접 빌드하기</h3>
 <p>빌드는 재현됩니다. 같은 커밋에서는 같은 파일이 만들어집니다. 태그를 빌드하고 <code>dist/</code>를 <code>FILES.sha256</code>과 비교하는 명령은 <a href="https://github.com/yacchi/session-workspace#verifying-a-release">README</a>에 있습니다.</p>
 </main>

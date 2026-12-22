@@ -110,6 +110,10 @@ shasum -a 256 -c /path/to/FILES.sha256
 <pre><code class="language-sh">gh attestation verify session-workspace-&lt;versão&gt;.zip -R yacchi/session-workspace
 </code></pre>
 <p>Isso confirma que o zip foi compilado pelo workflow <code>release</code> de <code>yacchi/session-workspace</code>. A declaração cobre apenas o zip. Para ligá-la às listas comparadas, descompacte-o em uma pasta vazia e execute <code>node verify-installed.mjs &lt;essa pasta&gt; FILES.sha256</code>; deve terminar com <code>OK</code>.</p>
+<p>A release também traz a declaração de origem como arquivo, <code>session-workspace-&lt;versão&gt;.zip.intoto.jsonl</code>. Para verificar com esse arquivo em vez de obter a declaração do GitHub, baixe-o na mesma pasta do zip e execute:</p>
+<pre><code class="language-sh">gh attestation verify session-workspace-&lt;versão&gt;.zip -R yacchi/session-workspace \
+  --bundle session-workspace-&lt;versão&gt;.zip.intoto.jsonl
+</code></pre>
 <h3 id="5-ou-compilar-voce-mesmo">5. Ou compilar você mesmo</h3>
 <p>A compilação é reproduzível: o mesmo commit gera os mesmos arquivos. O <a href="https://github.com/yacchi/session-workspace#verifying-a-release">README</a> traz os comandos para compilar uma tag e comparar <code>dist/</code> com <code>FILES.sha256</code>.</p>
 </main>

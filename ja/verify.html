@@ -110,6 +110,10 @@ shasum -a 256 -c /path/to/FILES.sha256
 <pre><code class="language-sh">gh attestation verify session-workspace-&lt;版&gt;.zip -R yacchi/session-workspace
 </code></pre>
 <p>zip が <code>yacchi/session-workspace</code> の <code>release</code> ワークフローで作られたことが確かめられます。記録が保証するのは zip だけです。照合した一覧と結びつけるには、zip を空のフォルダに展開して <code>node verify-installed.mjs &lt;そのフォルダ&gt; FILES.sha256</code> を実行し、最後に <code>OK</code> と出ることを確かめます。</p>
+<p>リリースには、出どころの記録が <code>session-workspace-&lt;版&gt;.zip.intoto.jsonl</code> というファイルでも置いてあります。GitHub から記録を取得せずにこのファイルで確かめるなら、zip と同じフォルダにダウンロードして実行します。</p>
+<pre><code class="language-sh">gh attestation verify session-workspace-&lt;版&gt;.zip -R yacchi/session-workspace \
+  --bundle session-workspace-&lt;版&gt;.zip.intoto.jsonl
+</code></pre>
 <h3 id="5">5. 自分でビルドする</h3>
 <p>ビルドは再現します。同じコミットからは同じファイルができます。タグをビルドして <code>dist/</code> を <code>FILES.sha256</code> と比べる手順は、<a href="https://github.com/yacchi/session-workspace#verifying-a-release">README</a> にあります。</p>
 </main>
