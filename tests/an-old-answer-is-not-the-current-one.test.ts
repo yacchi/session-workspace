@@ -145,7 +145,10 @@ describe("whether a decision that was written down is still the answer", () => {
     // reader: dropping it would report a session nothing was ever decided
     // about.
     expect(
-      renderStateReport(await report({ decisions: log(decision()) })),
+      renderStateReport(
+        await report({ decisions: log(decision()) }),
+        "included",
+      ),
     ).toContain(SLOT);
   });
 

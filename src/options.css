@@ -404,6 +404,9 @@ select[aria-invalid="true"] {
 .provider-row-primary > button[hidden] {
   display: none;
 }
+.options-actions > .guide-link {
+  align-self: center;
+}
 .options-actions {
   margin-top: 18px;
 }

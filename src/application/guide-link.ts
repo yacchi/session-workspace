@@ -24,6 +24,7 @@ export type GuideTarget =
   | "help#stays-on-loading"
   | "help#report-problem"
   | "privacy"
+  | "report"
   | "settings#sync"
   | "settings#same-account"
   | "settings#console"

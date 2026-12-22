@@ -5,6 +5,7 @@ import type {
 import type { OrganizationStrength } from "./organization-document";
 import type { ProviderDiagnosticEvent } from "./provider-diagnostics";
 import type { EntryDecisionFreshness } from "./entry-decision-log";
+import { anonymizeStateReport } from "./state-report-anonymity";
 import type {
   ObservedLegacyCleanup,
   ObservedMigrationDeferral,
@@ -192,10 +193,17 @@ const when = (at: number | null, now: number): string => {
   return `${new Date(at).toISOString().slice(0, 19)}Z (${minutes >= 0 ? "+" : ""}${minutes}m)`;
 };
 
-export const renderStateReport = (report: StateReport): string => {
+export type StateReportNames = "anonymized" | "included";
+
+export const renderStateReport = (
+  input: StateReport,
+  names: StateReportNames = "anonymized",
+): string => {
+  const report = names === "anonymized" ? anonymizeStateReport(input) : input;
   const now = report.generatedAt;
   const out: string[] = [
     "session-workspace state report",
+    `names      ${names}`,
     `generated  ${new Date(now).toISOString()}`,
     `product    ${report.product.version} (${report.product.revision})`,
     `build      ${report.product.commit ?? "—"}${

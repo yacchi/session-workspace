@@ -340,10 +340,14 @@ export const providersCopyEn = {
   sectionConsole: "AWS Console",
   stateReportTitle: "Share this extension's state",
   stateReportIntro:
-    "Includes profile names, provider names, account IDs, role names, tags and the users of your open sessions (often a user name or email address), but no credentials or tokens.",
+    "When you report a problem, share this text. Profile, account, role and user names are replaced with placeholders such as profile-1, and the same name always gets the same placeholder. It contains no credentials or tokens.",
+  stateReportNames: "Include real names",
+  stateReportNamesHint:
+    "Profile names, account IDs, role names, and the names or email addresses of users are included. Do not post it in a public place.",
   stateReportCopy: "Copy",
   stateReportRefresh: "Refresh",
   stateReportSave: "Save to a file",
+  stateReportProblem: "Report a problem",
   stateReportSaved: (name: string) => `Saved to your downloads as ${name}.`,
   stateReportSavedNameCopied: (name: string) =>
     `Saved to your downloads as ${name}. The name is on your clipboard.`,
