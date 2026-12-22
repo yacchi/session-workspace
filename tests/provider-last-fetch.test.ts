@@ -258,7 +258,6 @@ describe("what the service worker is wired to", () => {
       // sign-in. It acts only on hosts the user has granted (127.0.0.1 is
       // requested at connect time), so it adds no reach by itself.
       "declarativeNetRequestWithHostAccess",
-      "idle",
       "offscreen",
       // Injecting the content script into Console tabs that were already open
       // when this extension started — a declared script never reaches them,

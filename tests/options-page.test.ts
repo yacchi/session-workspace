@@ -60,7 +60,6 @@ describe("Options page surface", () => {
       // and until it does nothing can observe the session they hold. It does
       // NOT widen reach: injection is confined to `host_permissions` below.
       "scripting",
-      "idle",
       // Redirecting the loopback sign-in callback only acts on hosts the
       // extension holds permission for, and carries no install warning.
       "declarativeNetRequestWithHostAccess",

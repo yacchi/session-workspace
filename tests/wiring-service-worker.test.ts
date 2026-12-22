@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
 import type { ConfigurationService } from "../src/application/configuration-service";
@@ -119,10 +118,6 @@ const stubChrome = (): void => {
       },
       action: { openPopup: async () => undefined },
       i18n: { getUILanguage: () => "en" },
-      idle: {
-        onStateChanged: event("idle.onStateChanged"),
-        setDetectionInterval: () => undefined,
-      },
     },
   });
 };
@@ -363,8 +358,6 @@ const freshWorker = (): void => {
   stubChrome();
   freshStorage();
   resetRecorders();
-  delete listeners["idle.onStateChanged"];
-  handlers["idle.onStateChanged"] = [];
   delete listeners["runtime.onInstalled"];
   handlers["runtime.onInstalled"] = [];
   delete listeners["runtime.onStartup"];
@@ -985,23 +978,6 @@ describe("what the service worker is wired to", () => {
         .pressesAwaitingSignIn,
     ).toBe(holders[0]);
   }, 30_000);
-
-  it("adds exactly one idle listener when the worker is imported", async () => {
-    freshWorker();
-
-    await import("../src/background/service-worker");
-
-    expect(listeners["idle.onStateChanged"]).toBe(1);
-  }, 30_000);
-
-  it("registers the idle listener synchronously, not inside a callback", () => {
-    const source = readFileSync(
-      new URL("../src/background/service-worker.ts", import.meta.url),
-      "utf8",
-    );
-
-    expect(source).toMatch(/^chrome\.idle\.onStateChanged\.addListener\(/m);
-  });
 
   it("fetches through the runtime once a provider is signed in to", async () => {
     freshWorker();

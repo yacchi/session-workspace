@@ -45,7 +45,6 @@
     "offscreen",
     "tabGroups",
     "scripting",
-    "idle",
     "declarativeNetRequestWithHostAccess"
   ],
   "host_permissions": [

@@ -71,7 +71,6 @@
 | `tabGroups`                           | 按账户为控制台标签页分组，仅在该设置开启时（默认开启）                        |
 | `scripting`                           | 向已打开的控制台标签页注入内容脚本，仅限于上述主机                            |
 | `alarms`                              | 检查会话到期                                                            |
-| `idle`                                | 空闲时让后台 service worker 停止                                              |
 | `offscreen`                           | 在沙盒中运行脚本                                                              |
 | `declarativeNetRequestWithHostAccess` | 将 OIDC 登录的返回地址（`127.0.0.1`）重定向到扩展程序页面                     |
 

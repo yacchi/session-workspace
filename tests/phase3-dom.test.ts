@@ -347,7 +347,6 @@ describe("Phase 3 sign-in content and manifest boundary", () => {
       // and until it does nothing can observe the session they hold. It does
       // NOT widen reach: injection is confined to `host_permissions` below.
       "scripting",
-      "idle",
       // Redirects the Identity Center authorization-code callback to the
       // extension's own page. Carries host access only for granted hosts.
       "declarativeNetRequestWithHostAccess",
