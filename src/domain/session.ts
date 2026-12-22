@@ -793,6 +793,13 @@ export const resolveTransition = (
     );
   if (target.kind === "landing") {
     const landing = target.witness;
+    const recordPredatesTheEmptySlot =
+      isLandingWitness(landing) &&
+      landing.targetAbsent &&
+      landing.appearedAt < landing.beforeObservedAt &&
+      landing.beforeObservedAt <= landing.afterObservedAt &&
+      witness.requestedAt <= witness.observedAt;
+    if (recordPredatesTheEmptySlot && !contradicted) return { kind: "advance" };
     return !isLandingWitness(landing) ||
       !landing.targetAbsent ||
       landing.beforeObservedAt > landing.appearedAt ||
