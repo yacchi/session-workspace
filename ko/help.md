@@ -12,7 +12,7 @@
 2. **Session Workspace for AWS**를 끈 다음 다시 켭니다.
 3. 팝업이나 설정 페이지를 다시 엽니다. 0.3.2 버전부터는 이런 상태가 되면 페이지에 그 내용이 표시됩니다 (‘확장 프로그램의 백그라운드 프로세스가 응답하지 않습니다’).
 
-확장 프로그램을 삭제하지 마세요. 삭제하면 설정도 지워집니다. AWS에 다시 로그인해야 할 수도 있습니다. 그래도 페이지가 열리지 않으면 Chrome을 다시 시작한 다음, [문제를 보고하는 방법](https://yacchi.github.io/session-workspace/ko/help.html#report-problem)에 따라 진단 보고서를 저장하고 [GitHub](https://github.com/yacchi/session-workspace/issues)에 이슈를 등록하세요.
+확장 프로그램을 삭제하지 마세요. 삭제하면 설정도 지워집니다. AWS에 다시 로그인해야 할 수도 있습니다. 그래도 페이지가 열리지 않으면 Chrome을 다시 시작하세요. 그런 다음 [문제를 보고하는 방법](https://yacchi.github.io/session-workspace/ko/help.html#report-problem)에 따라 알려 주세요.
 
 ### 역할이 열리지 않습니다 {#role-does-not-open}
 
@@ -67,11 +67,11 @@ AWS는 로그인에 사용한 세션을 포함해 동시에 열 수 있는 세�
 
 ### 문제를 보고하는 방법 {#report-problem}
 
-1. 설정 페이지를 열고 **진단**으로 이동합니다.
-2. **이 확장 프로그램의 상태 공유** 영역에서 **새로 고침**을 누른 다음 **파일로 저장**을 누릅니다. **복사**를 누르면 같은 내용이 클립보드에 들어갑니다.
-3. [GitHub](https://github.com/yacchi/session-workspace/issues)에 이슈를 등록하고 파일을 첨부하거나 내용을 붙여 넣습니다.
+1. [문제 보고](https://yacchi.github.io/session-workspace/ko/report.html)를 열고 무슨 일이 있었는지 적습니다. 로그인이나 GitHub 계정은 필요하지 않습니다.
+2. 설정 페이지가 열리면 **진단**으로 이동합니다. **이 확장 프로그램의 상태 공유**에서 **복사**를 누르고 보고 페이지에 붙여 넣습니다.
+3. **보내기**를 누르고 접수 번호를 적어 둡니다. [GitHub](https://github.com/yacchi/session-workspace/issues)에 공개 이슈도 등록할 때는 보고서를 첨부하지 말고 이 번호를 적어 주세요.
 
-보고서에는 프로필 이름, 계정 ID, 역할 이름, 열려 있는 각 세션의 프린시펄(가정된 역할의 ARN, 마지막 부분이 세션 이름이며 IAM Identity Center에서는 보통 사용자 이름이나 이메일 주소), 그리고 Provider 이름과 태그가 들어 있습니다. 인증 정보나 토큰은 들어 있지 않습니다. 공개 GitHub 이슈에 올리기 전에 파일을 열어 사용자 이름이나 이메일 주소, 계정 ID, 역할 이름이 있는지 확인하세요.
+보낸 내용은 공개되지 않습니다. 제작자만 받아 문제 조사에만 사용하며, 90일 후 자동으로 삭제됩니다. 보고서에 있는 프로필, 계정, 역할, 사용자 등의 이름은 `profile-1` 같은 임시 이름으로 바뀌어 있습니다. 인증 정보나 토큰은 들어 있지 않습니다. **0.3.2 이하 버전의 보고서에는 실제 이름이 들어 있습니다.** 보고 페이지에서 받지 않으므로 무슨 일이 있었는지만 보내 주시고, 공개 이슈에도 붙여 넣지 마세요. 자세한 내용은 [개인정보](https://yacchi.github.io/session-workspace/ko/privacy.html#problem-reports)를 참고하세요.
 
 ## 자주 묻는 질문 {#faq}
 

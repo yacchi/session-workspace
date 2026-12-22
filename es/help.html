@@ -27,7 +27,7 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="es",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="help.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=b5c7af1378">
+<link rel="stylesheet" href="../assets/site.css?v=df59cabcbc">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/es/help.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/help.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/help.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/help.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/help.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/help.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/help.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/help.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/help.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/help.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/help.html">
 <link rel="alternate" type="text/markdown" href="help.md">
@@ -52,7 +52,7 @@
 <aside class="side">
   <details class="side-menu">
     <summary>Menú</summary>
-    <nav class="primary"><p class="nav-group">Primeros pasos</p><ul><li><a href="./">Inicio</a></li><li><a href="getting-started.html">Primeros pasos</a></li><li><a href="aesr.html">Desde AESR</a></li></ul><p class="nav-group">Uso</p><ul><li><a href="providers.html">Providers</a></li><li><a href="customize.html">Personalizar la lista</a></li><li><a href="settings.html">Ajustes</a></li><li><a href="ai.html">Agente de IA</a></li><li><a href="help.html" aria-current="page">Solución de problemas y FAQ</a></li></ul><p class="nav-group">Para organizaciones</p><ul><li><a href="admin.html">Para administradores</a></li><li><a href="../setup-code/">Código de configuración</a></li></ul><p class="nav-group">Información</p><ul><li><a href="changes.html">Cambios</a></li><li><a href="verify.html">Comprobar la versión instalada</a></li><li><a href="privacy.html">Privacidad</a></li></ul></nav>
+    <nav class="primary"><p class="nav-group">Primeros pasos</p><ul><li><a href="./">Inicio</a></li><li><a href="getting-started.html">Primeros pasos</a></li><li><a href="aesr.html">Desde AESR</a></li></ul><p class="nav-group">Uso</p><ul><li><a href="providers.html">Providers</a></li><li><a href="customize.html">Personalizar la lista</a></li><li><a href="settings.html">Ajustes</a></li><li><a href="ai.html">Agente de IA</a></li><li><a href="help.html" aria-current="page">Solución de problemas y FAQ</a></li><li><a href="report.html">Informar de un problema</a></li></ul><p class="nav-group">Para organizaciones</p><ul><li><a href="admin.html">Para administradores</a></li><li><a href="../setup-code/">Código de configuración</a></li></ul><p class="nav-group">Información</p><ul><li><a href="changes.html">Cambios</a></li><li><a href="verify.html">Comprobar la versión instalada</a></li><li><a href="privacy.html">Privacidad</a></li></ul></nav>
   </details>
   <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
 </aside>
@@ -67,7 +67,7 @@
 <li>Desactive <strong>Session Workspace for AWS</strong> y vuelva a activarla.</li>
 <li>Abra de nuevo el popup o la página de configuración. Desde la versión 0.3.2, la propia página lo indica cuando ocurre («El proceso en segundo plano de la extensión no responde»).</li>
 </ol>
-<p>No elimine la extensión. Al eliminarla se borra la configuración. Puede que también tenga que volver a iniciar sesión en AWS. Si la página sigue sin cargar, reinicie Chrome, guarde el informe de diagnóstico como se explica en <a href="#report-problem">Cómo informar de un problema</a> y abra un issue en <a href="https://github.com/yacchi/session-workspace/issues">GitHub</a>.</p>
+<p>No elimine la extensión. Al eliminarla se borra la configuración. Puede que también tenga que volver a iniciar sesión en AWS. Si la página sigue sin cargar, reinicie Chrome. Después, informe del problema como se explica en <a href="#report-problem">Cómo informar de un problema</a>.</p>
 <h3 id="role-does-not-open">Un rol no se abre</h3>
 <p>Una causa es que la multisesión está desactivada en la Consola de AWS. El popup muestra entonces «La multisesión está desactivada en esta Consola de AWS. Actívala para cambiar de rol.»</p>
 <ol>
@@ -112,11 +112,11 @@
 </ol>
 <h3 id="report-problem">Cómo informar de un problema</h3>
 <ol>
-<li>Abra la página de configuración y vaya a <strong>Diagnóstico</strong>.</li>
-<li>En <strong>Compartir el estado de esta extensión</strong>, pulse <strong>Actualizar</strong> y después <strong>Guardar en un archivo</strong>. <strong>Copiar</strong> pone el mismo texto en el portapapeles.</li>
-<li>Abra un issue en <a href="https://github.com/yacchi/session-workspace/issues">GitHub</a> y adjunte el archivo o pegue su contenido.</li>
+<li>Abra <a href="report.html">Informar de un problema</a> y escriba qué ha pasado. No hace falta iniciar sesión ni tener una cuenta de GitHub.</li>
+<li>Si la página de configuración se abre, vaya a <strong>Diagnóstico</strong>. En <strong>Compartir el estado de esta extensión</strong>, pulse <strong>Copiar</strong> y pegue el texto en la página del informe.</li>
+<li>Pulse <strong>Enviar</strong> y anote el número de recepción. Si también abre un issue público en <a href="https://github.com/yacchi/session-workspace/issues">GitHub</a>, escriba ese número en lugar de adjuntar el informe.</li>
 </ol>
-<p>El informe contiene nombres de perfiles, ID de cuenta, nombres de roles, el principal de cada sesión abierta (el ARN del rol asumido; su última parte es el nombre de la sesión, que con IAM Identity Center suele ser su nombre de usuario o su correo electrónico) y los nombres y etiquetas de los Providers. No contiene credenciales ni tokens. Antes de adjuntarlo a un issue público de GitHub, ábralo y compruebe que no contiene su nombre de usuario ni su correo electrónico, ni IDs de cuenta ni nombres de roles.</p>
+<p>Lo que envíe no se publica. Solo lo recibe el autor, lo usa únicamente para investigar el problema y se elimina automáticamente a los 90 días. En el informe, los nombres de perfiles, cuentas, roles y usuarios se sustituyen por nombres ficticios como <code>profile-1</code>. No contiene credenciales ni tokens. <strong>Hasta la versión 0.3.2, el informe contiene los nombres reales.</strong> La página no lo acepta: envíe solo la descripción del problema y no pegue ese texto en un issue público. Más información en <a href="privacy.html#problem-reports">Privacidad</a>.</p>
 <h2 id="faq">Preguntas frecuentes</h2>
 <h3 id="aesr">¿En qué se diferencia de AESR, y puedo cambiarme?</h3>
 <p>Session Workspace lee su configuración de AESR tal cual, con las mismas claves, así que puede pegarla sin cambios. La principal diferencia es que cada rol se abre como su propia sesión de la Consola de AWS mediante el inicio de sesión con multisesión de AWS. Mientras lo prueba, puede tener instaladas ambas extensiones a la vez. Consulte <a href="aesr.html">Cambiarse desde AESR</a>.</p>

@@ -12,7 +12,7 @@ Le processus d'arrière-plan de l'extension ne répond plus. Désactivez l'exten
 2. Désactivez **Session Workspace for AWS**, puis réactivez-la.
 3. Rouvrez le popup ou la page des paramètres. Depuis la version 0.3.2, la page indique elle-même ce cas (« Le processus d'arrière-plan de l'extension ne répond pas »).
 
-Ne supprimez pas l'extension : cela efface vos paramètres. Il se peut aussi que vous deviez vous reconnecter à AWS. Si la page ne se charge toujours pas, redémarrez Chrome, enregistrez le rapport de diagnostic comme indiqué dans [Signaler un problème](https://yacchi.github.io/session-workspace/fr/help.html#report-problem), puis ouvrez un ticket sur [GitHub](https://github.com/yacchi/session-workspace/issues).
+Ne supprimez pas l'extension : cela efface vos paramètres. Il se peut aussi que vous deviez vous reconnecter à AWS. Si la page ne se charge toujours pas, redémarrez Chrome. Signalez ensuite le problème comme indiqué dans [Signaler un problème](https://yacchi.github.io/session-workspace/fr/help.html#report-problem).
 
 ### Un rôle ne s'ouvre pas {#role-does-not-open}
 
@@ -67,11 +67,11 @@ AWS autorise cinq sessions à la fois, y compris celle avec laquelle vous vous �
 
 ### Signaler un problème {#report-problem}
 
-1. Ouvrez la page des paramètres et allez dans **Diagnostic**.
-2. Sous **Partager l'état de cette extension**, cliquez sur **Actualiser**, puis sur **Enregistrer dans un fichier**. **Copier** place le même texte dans le presse-papiers.
-3. Ouvrez un ticket sur [GitHub](https://github.com/yacchi/session-workspace/issues) et joignez le fichier ou collez son contenu.
+1. Ouvrez [la page de signalement](https://yacchi.github.io/session-workspace/fr/report.html) et décrivez ce qui s'est passé. Aucune connexion ni aucun compte GitHub n'est nécessaire.
+2. Si la page des paramètres s'ouvre, allez dans **Diagnostic**. Sous **Partager l'état de cette extension**, cliquez sur **Copier** et collez le texte dans la page de signalement.
+3. Cliquez sur **Envoyer** et notez le numéro de réception. Si vous ouvrez aussi un ticket public sur [GitHub](https://github.com/yacchi/session-workspace/issues), indiquez ce numéro au lieu de joindre le rapport.
 
-Le rapport contient les noms de profils, les identifiants de compte, les noms de rôles, le principal de chaque session ouverte (l'ARN du rôle assumé ; sa dernière partie est le nom de session, qui avec IAM Identity Center est souvent votre nom d'utilisateur ou votre adresse e-mail), ainsi que les noms et les étiquettes des Providers. Il ne contient ni identifiants ni jetons. Avant de le joindre à un ticket public sur GitHub, ouvrez le fichier et vérifiez qu'il ne contient pas votre nom d'utilisateur ou votre adresse e-mail, ni d'identifiants de compte ou de noms de rôles.
+Ce que vous envoyez n'est pas publié. Seul l'auteur le reçoit, il ne l'utilise que pour étudier le problème, et tout est supprimé automatiquement après 90 jours. Dans le rapport, les noms de profils, de comptes, de rôles et d'utilisateurs sont remplacés par des noms fictifs comme `profile-1`. Il ne contient ni identifiants ni jetons. **Jusqu'à la version 0.3.2, le rapport contient les vrais noms.** La page le refuse : envoyez seulement une description du problème, et ne collez pas ce texte dans un ticket public. Pour en savoir plus, consultez [Confidentialité](https://yacchi.github.io/session-workspace/fr/privacy.html#problem-reports).
 
 ## Questions fréquentes {#faq}
 

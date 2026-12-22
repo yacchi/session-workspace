@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-Session Workspace for AWS n'exploite pas de serveur propre, ne collecte pas de données pour l'auteur et n'en envoie pas à des services d'analyse ou de publicité. Il n'exécute pas de code distant : chaque script exécuté est fourni avec l'extension, écrit par vous dans la page des paramètres, ou proposé par un agent IA que vous lancez, puis adopté dans cette page. Les scripts s'exécutent dans une page en bac à sable qui ne peut se connecter nulle part.
+Session Workspace for AWS ne se connecte à aucun serveur de l'auteur, ne collecte pas de données pour l'auteur et n'en envoie pas à des services d'analyse ou de publicité. Il n'exécute pas de code distant : chaque script exécuté est fourni avec l'extension, écrit par vous dans la page des paramètres, ou proposé par un agent IA que vous lancez, puis adopté dans cette page. Les scripts s'exécutent dans une page en bac à sable qui ne peut se connecter nulle part.
 
 ## Ce que l'extension traite
 
@@ -13,6 +13,10 @@ Tout ceci ne sert qu'à fournir les fonctions de l'extension.
 - Des données n'arrivent à un service d'IA que si vous utilisez **Copier le message** et collez le résultat vous-même, ou si vous lancez **Demander à un agent AI** avec un agent de votre choix. Voir [ce qui est envoyé](https://yacchi.github.io/session-workspace/fr/ai.html#what-is-sent).
 
 L'utilisation et le transfert des informations reçues des API de Chrome respectent la [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/), y compris les exigences d'utilisation limitée. Aucune donnée n'est vendue, utilisée à des fins publicitaires ou d'évaluation de solvabilité, ni lue par des personnes.
+
+## Signalements de problèmes {#problem-reports}
+
+L'extension n'envoie jamais de rapport d'elle-même. Lorsque vous en envoyez un depuis [la page de signalement](https://yacchi.github.io/session-workspace/fr/report.html), votre description, le rapport d'état si vous l'avez collé, votre adresse e-mail si vous l'avez indiquée et l'heure de réception sont conservés sur AWS, dans la région de Tokyo. Les rapports contenant de vrais noms sont refusés. Seul l'auteur les reçoit et ne les utilise que pour étudier le problème et vous répondre. Un service d'IA peut être utilisé pour cette étude ; votre adresse e-mail ne lui est pas transmise. Le signalement est supprimé automatiquement après 90 jours ; la suppression peut prendre quelques jours de plus. Pour une suppression plus rapide, indiquez-nous le numéro de réception.
 
 ## Supprimer vos données
 

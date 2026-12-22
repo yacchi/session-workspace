@@ -12,7 +12,7 @@ El proceso en segundo plano de la extensión dejó de responder. Desactive la ex
 2. Desactive **Session Workspace for AWS** y vuelva a activarla.
 3. Abra de nuevo el popup o la página de configuración. Desde la versión 0.3.2, la propia página lo indica cuando ocurre («El proceso en segundo plano de la extensión no responde»).
 
-No elimine la extensión. Al eliminarla se borra la configuración. Puede que también tenga que volver a iniciar sesión en AWS. Si la página sigue sin cargar, reinicie Chrome, guarde el informe de diagnóstico como se explica en [Cómo informar de un problema](https://yacchi.github.io/session-workspace/es/help.html#report-problem) y abra un issue en [GitHub](https://github.com/yacchi/session-workspace/issues).
+No elimine la extensión. Al eliminarla se borra la configuración. Puede que también tenga que volver a iniciar sesión en AWS. Si la página sigue sin cargar, reinicie Chrome. Después, informe del problema como se explica en [Cómo informar de un problema](https://yacchi.github.io/session-workspace/es/help.html#report-problem).
 
 ### Un rol no se abre {#role-does-not-open}
 
@@ -67,11 +67,11 @@ AWS permite como máximo cinco sesiones a la vez, incluida la que usó para inic
 
 ### Cómo informar de un problema {#report-problem}
 
-1. Abra la página de configuración y vaya a **Diagnóstico**.
-2. En **Compartir el estado de esta extensión**, pulse **Actualizar** y después **Guardar en un archivo**. **Copiar** pone el mismo texto en el portapapeles.
-3. Abra un issue en [GitHub](https://github.com/yacchi/session-workspace/issues) y adjunte el archivo o pegue su contenido.
+1. Abra [Informar de un problema](https://yacchi.github.io/session-workspace/es/report.html) y escriba qué ha pasado. No hace falta iniciar sesión ni tener una cuenta de GitHub.
+2. Si la página de configuración se abre, vaya a **Diagnóstico**. En **Compartir el estado de esta extensión**, pulse **Copiar** y pegue el texto en la página del informe.
+3. Pulse **Enviar** y anote el número de recepción. Si también abre un issue público en [GitHub](https://github.com/yacchi/session-workspace/issues), escriba ese número en lugar de adjuntar el informe.
 
-El informe contiene nombres de perfiles, ID de cuenta, nombres de roles, el principal de cada sesión abierta (el ARN del rol asumido; su última parte es el nombre de la sesión, que con IAM Identity Center suele ser su nombre de usuario o su correo electrónico) y los nombres y etiquetas de los Providers. No contiene credenciales ni tokens. Antes de adjuntarlo a un issue público de GitHub, ábralo y compruebe que no contiene su nombre de usuario ni su correo electrónico, ni IDs de cuenta ni nombres de roles.
+Lo que envíe no se publica. Solo lo recibe el autor, lo usa únicamente para investigar el problema y se elimina automáticamente a los 90 días. En el informe, los nombres de perfiles, cuentas, roles y usuarios se sustituyen por nombres ficticios como `profile-1`. No contiene credenciales ni tokens. **Hasta la versión 0.3.2, el informe contiene los nombres reales.** La página no lo acepta: envíe solo la descripción del problema y no pegue ese texto en un issue público. Más información en [Privacidad](https://yacchi.github.io/session-workspace/es/privacy.html#problem-reports).
 
 ## Preguntas frecuentes {#faq}
 

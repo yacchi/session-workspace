@@ -704,7 +704,7 @@ The account ID, start URL and permission set above are placeholders.
 
 # Privacy policy
 
-Session Workspace for AWS does not operate a server of its own, does not collect data for the author, and does not send data to analytics or advertising services. It does not run remote code: every script it runs is bundled with the extension, written by you on the settings page, or proposed by an AI agent you run and adopted there. Scripts run in a sandbox page that cannot connect anywhere.
+Session Workspace for AWS does not connect to any server run by the author, does not collect data for the author, and does not send data to analytics or advertising services. It does not run remote code: every script it runs is bundled with the extension, written by you on the settings page, or proposed by an AI agent you run and adopted there. Scripts run in a sandbox page that cannot connect anywhere.
 
 ## What it handles
 
@@ -717,6 +717,10 @@ All of this is used only to provide the features of the extension.
 - Data reaches an AI service only when you use **Copy message** and paste it yourself, or run **Ask an AI agent** with an agent you choose. See [what is sent](https://yacchi.github.io/session-workspace/ai.html#what-is-sent).
 
 The use and transfer of information received from Chrome APIs adheres to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/), including the Limited Use requirements. No data is sold, used for advertising or creditworthiness, or read by people.
+
+## Problem reports {#problem-reports}
+
+The extension never sends reports by itself. When you send one yourself from [Report a problem](https://yacchi.github.io/session-workspace/report.html), what you wrote, the state report if you pasted one, your email address if you entered one, and the time of receipt are stored on AWS in the Tokyo region. State reports that contain real names are refused. Only the author receives it and uses it only to investigate the problem and to reply to you. An AI service may be used in the investigation, but your email address is not given to it. It is deleted automatically after 90 days; the deletion can take a few more days to finish. To have it deleted earlier, tell us the receipt number.
 
 ## Deleting your data
 
@@ -871,7 +875,7 @@ The extension's background process has stopped answering. Turn the extension off
 2. Turn off **Session Workspace for AWS**, then turn it on again.
 3. Reopen the popup or the settings page. From version 0.3.2 the page itself tells you this when it happens (“The extension's background process is not responding”).
 
-Do not remove the extension. Removing it deletes your settings. You may also need to sign in to AWS again. If the page still does not load, restart Chrome. Then save the diagnostic report as described in [How to report a problem](https://yacchi.github.io/session-workspace/help.html#report-problem), and open an issue on [GitHub](https://github.com/yacchi/session-workspace/issues).
+Do not remove the extension. Removing it deletes your settings. You may also need to sign in to AWS again. If the page still does not load, restart Chrome. Then report it as described in [How to report a problem](https://yacchi.github.io/session-workspace/help.html#report-problem).
 
 ### A role does not open {#role-does-not-open}
 
@@ -926,11 +930,11 @@ AWS allows five sessions at a time, including the one you signed in with. The po
 
 ### How to report a problem {#report-problem}
 
-1. Open the settings page and go to **Diagnostics**.
-2. Under **Share this extension's state**, press **Refresh**, then **Save to a file**. **Copy** puts the same text on the clipboard.
-3. Open an issue on [GitHub](https://github.com/yacchi/session-workspace/issues) and attach the file or paste its text.
+1. Open [Report a problem](https://yacchi.github.io/session-workspace/report.html) and write what happened. You do not need to sign in or have a GitHub account.
+2. If the settings page opens, go to **Diagnostics**. Under **Share this extension's state**, press **Copy** and paste the text into the report page.
+3. Press **Send** and note the receipt number. If you also open a public issue on [GitHub](https://github.com/yacchi/session-workspace/issues), write that number instead of attaching the report.
 
-The report contains profile names, account IDs, role names, the principal of each open session (its assumed-role ARN, whose last part is the session name, which with IAM Identity Center is often your user name or e-mail address), and provider names and tags. It does not contain credentials or tokens. Before you attach it to a public GitHub issue, open the file and check it for your user name or e-mail address, account IDs and role names.
+What you send is not published. Only the author receives it, uses it only to investigate the problem, and it is deleted automatically after 90 days. In the report text, names such as profiles, accounts, roles and users are replaced with placeholders like `profile-1`. It does not contain credentials or tokens. **In version 0.3.2 and earlier the text contains the real names.** The report page does not accept it, so send only a description of the problem, and do not paste that text into a public issue. See [Privacy](https://yacchi.github.io/session-workspace/privacy.html#problem-reports) for details.
 
 ## FAQ {#faq}
 
@@ -987,3 +991,9 @@ Find your situation in the table. The link goes to the page with the steps.
 | An administrator rolls it out to the organization | `organization.json` in S3, delivered by setup code, Chrome policy or the config file | [For administrators](https://yacchi.github.io/session-workspace/admin.html) |
 | Your own tool generates the profiles | A native local service on `127.0.0.1` | [Providers](https://yacchi.github.io/session-workspace/providers.html#native-local-service) |
 | You have many roles to narrow down | Tags, and the script | [Shaping the list](https://yacchi.github.io/session-workspace/customize.html) |
+
+# Report a problem
+
+First check [Troubleshooting](https://yacchi.github.io/session-workspace/help.html#troubleshooting): the problem may already have a fix there.
+
+What you send is not published. It goes to the author's site (session-workspace.dmgw.net), not to GitHub. Only the author receives it, uses it only to investigate the problem and to reply to you, and it is deleted automatically after 90 days. An AI service may be used in the investigation, but your email address is not given to it. See [Privacy](https://yacchi.github.io/session-workspace/privacy.html#problem-reports) for details.

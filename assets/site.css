@@ -7,6 +7,7 @@
   --accent: #1769aa;
   --accent-soft: #ddf4ff;
   --code: #eff2f5;
+  --danger: #b42318;
   color-scheme: light dark;
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -19,6 +20,7 @@
     --accent: #4493f8;
     --accent-soft: #11253f;
     --code: #1f2630;
+    --danger: #ff8a80;
     color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -31,6 +33,7 @@
       --accent: #4493f8;
       --accent-soft: #11253f;
       --code: #1f2630;
+      --danger: #ff8a80;
     }
 }
 * { box-sizing: border-box; }
@@ -135,3 +138,23 @@ main [id] { scroll-margin-top: 88px; }
   .tools select { min-width: 0; }
   main table { display: block; max-width: 100%; overflow-x: auto; }
 }
+#report-form [hidden] { display: none; }
+#report-form form { margin: 24px 0; }
+#report-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+#report-form .field { display: flex; flex-direction: column; margin-bottom: 24px; }
+#report-form label { font-weight: 600; }
+#report-form .field-hint { margin: 2px 0 8px; font-size: 14px; color: var(--muted); }
+#report-form .field-error { margin: 6px 0 0; font-size: 14px; color: var(--danger); }
+#report-form textarea, #report-form input { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
+#report-form textarea { resize: vertical; }
+#report-form .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+#report-form [aria-invalid="true"] { border-color: var(--danger); }
+#report-form button { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+#report-form button.small { font-size: 14px; }
+#report-form fieldset:disabled button { opacity: 0.6; cursor: default; }
+#report-form .report-file { align-self: flex-start; margin-top: 8px; }
+#report-form .form-alert { margin: 0 0 20px; padding: 10px 14px; border: 1px solid var(--danger); border-radius: 8px; color: var(--danger); }
+#report-form .receipt { display: flex; gap: 8px; }
+#report-form .receipt input { flex: 1; min-width: 0; }
+#report-form .receipt button { flex: none; }
+#report-form .report-sent { outline: none; }

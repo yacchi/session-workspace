@@ -12,7 +12,7 @@
 2. 關閉 **Session Workspace for AWS**，然後重新開啟。
 3. 重新開啟彈出視窗或設定頁面。從 0.3.2 版開始，發生這種情況時頁面會直接提示（「擴充功能的背景程序沒有回應」）。
 
-請不要移除擴充功能，移除會清除您的設定。您可能也需要重新登入 AWS。如果頁面仍然無法載入，請重新啟動 Chrome，依照[如何回報問題](https://yacchi.github.io/session-workspace/zh-TW/help.html#report-problem)儲存診斷報告，然後在 [GitHub](https://github.com/yacchi/session-workspace/issues) 提出 Issue。
+請不要移除擴充功能，移除會清除您的設定。您可能也需要重新登入 AWS。如果頁面仍然無法載入，請重新啟動 Chrome。還是不行時，請依照[如何回報問題](https://yacchi.github.io/session-workspace/zh-TW/help.html#report-problem)告訴我們。
 
 ### 角色無法開啟 {#role-does-not-open}
 
@@ -67,11 +67,11 @@ AWS 允許同時開啟的工作階段最多五個，包括您登入時使用的�
 
 ### 如何回報問題 {#report-problem}
 
-1. 開啟設定頁面，進入 **診斷**。
-2. 在 **分享此擴充功能的狀態** 下點選 **重新整理**，然後點選 **儲存為檔案**。點選 **複製** 可將相同內容複製到剪貼簿。
-3. 在 [GitHub](https://github.com/yacchi/session-workspace/issues) 提出 Issue，並附上該檔案或貼上其內容。
+1. 開啟[回報問題](https://yacchi.github.io/session-workspace/zh-TW/report.html)，寫下發生了什麼事。不需要登入，也不需要 GitHub 帳號。
+2. 如果設定頁面能開啟，請進入 **診斷**，在 **分享此擴充功能的狀態** 下點選 **複製**，然後貼到回報頁面。
+3. 點選 **送出**，並記下受理編號。如果也要在 [GitHub](https://github.com/yacchi/session-workspace/issues) 提出公開的 Issue，請寫上這個編號，不要附上報告。
 
-報告中包含設定檔名稱、帳戶 ID、角色名稱、每個已開啟工作階段的主體（承擔角色的 ARN，其最後一段是工作階段名稱，使用 IAM Identity Center 時通常是使用者名稱或電子郵件地址），以及 Provider 名稱和標籤。不包含憑證或權杖。在將其附到公開的 GitHub Issue 前，請開啟檔案檢查其中是否有您的使用者名稱或電子郵件地址、帳戶 ID 和角色名稱。
+您送出的內容不會公開。只有作者會收到，僅用於調查問題，並在 90 天後自動刪除。報告中的設定檔、帳戶、角色、使用者等名稱已替換為 `profile-1` 這樣的代稱，不包含憑證或權杖。**0.3.2 及更早版本的報告包含真實名稱。** 回報頁面不會接受，請只送出問題描述，也不要貼到公開的 Issue。詳情請參閱[隱私權](https://yacchi.github.io/session-workspace/zh-TW/privacy.html#problem-reports)。
 
 ## 常見問題 {#faq}
 

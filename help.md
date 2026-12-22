@@ -12,7 +12,7 @@ The extension's background process has stopped answering. Turn the extension off
 2. Turn off **Session Workspace for AWS**, then turn it on again.
 3. Reopen the popup or the settings page. From version 0.3.2 the page itself tells you this when it happens (“The extension's background process is not responding”).
 
-Do not remove the extension. Removing it deletes your settings. You may also need to sign in to AWS again. If the page still does not load, restart Chrome. Then save the diagnostic report as described in [How to report a problem](https://yacchi.github.io/session-workspace/help.html#report-problem), and open an issue on [GitHub](https://github.com/yacchi/session-workspace/issues).
+Do not remove the extension. Removing it deletes your settings. You may also need to sign in to AWS again. If the page still does not load, restart Chrome. Then report it as described in [How to report a problem](https://yacchi.github.io/session-workspace/help.html#report-problem).
 
 ### A role does not open {#role-does-not-open}
 
@@ -67,11 +67,11 @@ AWS allows five sessions at a time, including the one you signed in with. The po
 
 ### How to report a problem {#report-problem}
 
-1. Open the settings page and go to **Diagnostics**.
-2. Under **Share this extension's state**, press **Refresh**, then **Save to a file**. **Copy** puts the same text on the clipboard.
-3. Open an issue on [GitHub](https://github.com/yacchi/session-workspace/issues) and attach the file or paste its text.
+1. Open [Report a problem](https://yacchi.github.io/session-workspace/report.html) and write what happened. You do not need to sign in or have a GitHub account.
+2. If the settings page opens, go to **Diagnostics**. Under **Share this extension's state**, press **Copy** and paste the text into the report page.
+3. Press **Send** and note the receipt number. If you also open a public issue on [GitHub](https://github.com/yacchi/session-workspace/issues), write that number instead of attaching the report.
 
-The report contains profile names, account IDs, role names, the principal of each open session (its assumed-role ARN, whose last part is the session name, which with IAM Identity Center is often your user name or e-mail address), and provider names and tags. It does not contain credentials or tokens. Before you attach it to a public GitHub issue, open the file and check it for your user name or e-mail address, account IDs and role names.
+What you send is not published. Only the author receives it, uses it only to investigate the problem, and it is deleted automatically after 90 days. In the report text, names such as profiles, accounts, roles and users are replaced with placeholders like `profile-1`. It does not contain credentials or tokens. **In version 0.3.2 and earlier the text contains the real names.** The report page does not accept it, so send only a description of the problem, and do not paste that text into a public issue. See [Privacy](https://yacchi.github.io/session-workspace/privacy.html#problem-reports) for details.
 
 ## FAQ {#faq}
 

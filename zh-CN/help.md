@@ -12,7 +12,7 @@
 2. 关闭 **Session Workspace for AWS**，然后重新开启。
 3. 重新打开弹出窗口或设置页面。从 0.3.2 版本开始，出现这种情况时页面会直接提示（“扩展程序的后台进程没有响应”）。
 
-请不要删除扩展程序，删除会清除您的设置。您可能还需要重新登录 AWS。如果页面仍然无法加载，请重启 Chrome，按照[如何报告问题](https://yacchi.github.io/session-workspace/zh-CN/help.html#report-problem)保存诊断报告，然后在 [GitHub](https://github.com/yacchi/session-workspace/issues) 上提交 Issue。
+请不要删除扩展程序，删除会清除您的设置。您可能还需要重新登录 AWS。如果页面仍然无法加载，请重启 Chrome。还是不行时，请按照[如何报告问题](https://yacchi.github.io/session-workspace/zh-CN/help.html#report-problem)告诉我们。
 
 ### 角色无法打开 {#role-does-not-open}
 
@@ -67,11 +67,11 @@ AWS 允许同时打开的会话最多为 5 个，包括您登录时使用的那�
 
 ### 如何报告问题 {#report-problem}
 
-1. 打开设置页面，进入 **诊断**。
-2. 在 **分享此扩展程序的状态** 下点击 **刷新**，然后点击 **保存为文件**。点击 **复制** 可将同样的内容复制到剪贴板。
-3. 在 [GitHub](https://github.com/yacchi/session-workspace/issues) 上提交 Issue，并附上该文件或粘贴其内容。
+1. 打开[报告问题](https://yacchi.github.io/session-workspace/zh-CN/report.html)，写下发生了什么。无需登录，也不需要 GitHub 账号。
+2. 如果设置页面能打开，请进入 **诊断**，在 **分享此扩展程序的状态** 下点击 **复制**，然后粘贴到报告页面。
+3. 点击 **发送**，并记下受理编号。如果还要在 [GitHub](https://github.com/yacchi/session-workspace/issues) 上提交公开的 Issue，请写上这个编号，不要附上报告。
 
-报告中包含配置文件名称、账户 ID、角色名称、每个已打开会话的主体（承担角色的 ARN，其最后一部分是会话名称，使用 IAM Identity Center 时通常是用户名或电子邮件地址），以及 Provider 名称和标签。不包含凭证或令牌。在将其附到公开的 GitHub Issue 之前，请打开文件检查其中是否有您的用户名或电子邮件地址、账户 ID 和角色名称。
+您发送的内容不会公开。只有作者会收到，仅用于调查问题，并在 90 天后自动删除。报告中的配置文件、账户、角色、用户等名称已替换为 `profile-1` 这样的代称，不包含凭证或令牌。**0.3.2 及更早版本的报告包含真实名称。** 报告页面不会接受，请只发送问题描述，也不要粘贴到公开的 Issue 中。详情请参阅[隐私](https://yacchi.github.io/session-workspace/zh-CN/privacy.html#problem-reports)。
 
 ## 常见问题 {#faq}
 

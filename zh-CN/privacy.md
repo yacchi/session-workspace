@@ -1,6 +1,6 @@
 # 隐私政策
 
-Session Workspace for AWS 不运营自己的服务器，不为作者收集数据，也不向分析服务或广告服务发送数据。它不运行远程代码：它运行的每一段脚本，要么随扩展程序打包，要么由你在设置页面编写，要么由你运行的 AI 代理提出、经你在设置页面采用。脚本在一个无法连接任何地方的沙箱页面中运行。
+Session Workspace for AWS 不连接作者的任何服务器，不为作者收集数据，也不向分析服务或广告服务发送数据。它不运行远程代码：它运行的每一段脚本，要么随扩展程序打包，要么由你在设置页面编写，要么由你运行的 AI 代理提出、经你在设置页面采用。脚本在一个无法连接任何地方的沙箱页面中运行。
 
 ## 它会处理什么
 
@@ -13,6 +13,10 @@ Session Workspace for AWS 不运营自己的服务器，不为作者收集数据
 - 只有当你使用 **复制消息** 并自己粘贴，或者用你选择的代理运行 **交给 AI 代理** 时，数据才会到达 AI 服务。见[会发送什么](https://yacchi.github.io/session-workspace/zh-CN/ai.html#what-is-sent)。
 
 从 Chrome API 获得的信息，其使用和传输遵守 [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/)，包括 Limited Use 的要求。数据不会出售，不会用于广告或信用评估，也不会被人查看。
+
+## 问题报告 {#problem-reports}
+
+扩展程序不会自动发送报告。当你自己在[报告问题](https://yacchi.github.io/session-workspace/zh-CN/report.html)发送时，你写的内容、粘贴的状态报告（如有）、填写的电子邮件地址（如有）以及接收时间会保存在 AWS 东京区域。包含真实名称的报告不会被接受。只有作者会收到，仅用于调查问题和回复你。调查时可能会使用 AI 服务，但不会向其提供你的电子邮件地址。报告会在 90 天后自动删除，删除完成可能还需要几天。如需提前删除，请告诉我们受理编号。
 
 ## 删除你的数据
 

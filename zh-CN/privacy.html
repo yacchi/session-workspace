@@ -27,7 +27,7 @@
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="zh-CN",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="privacy.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=b5c7af1378">
+<link rel="stylesheet" href="../assets/site.css?v=df59cabcbc">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/zh-CN/privacy.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/privacy.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/privacy.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/privacy.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/privacy.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/privacy.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/privacy.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/privacy.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/privacy.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/privacy.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/privacy.html">
 <link rel="alternate" type="text/markdown" href="privacy.md">
@@ -52,13 +52,13 @@
 <aside class="side">
   <details class="side-menu">
     <summary>菜单</summary>
-    <nav class="primary"><p class="nav-group">入门</p><ul><li><a href="./">首页</a></li><li><a href="getting-started.html">开始使用</a></li><li><a href="aesr.html">从 AESR 迁移</a></li></ul><p class="nav-group">使用</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">自定义列表</a></li><li><a href="settings.html">设置页面</a></li><li><a href="ai.html">AI 代理</a></li><li><a href="help.html">故障排除与常见问题</a></li></ul><p class="nav-group">组织</p><ul><li><a href="admin.html">管理员指南</a></li><li><a href="../setup-code/">设置代码</a></li></ul><p class="nav-group">关于</p><ul><li><a href="changes.html">更新记录</a></li><li><a href="verify.html">核对已安装的版本</a></li><li><a href="privacy.html" aria-current="page">隐私</a></li></ul></nav>
+    <nav class="primary"><p class="nav-group">入门</p><ul><li><a href="./">首页</a></li><li><a href="getting-started.html">开始使用</a></li><li><a href="aesr.html">从 AESR 迁移</a></li></ul><p class="nav-group">使用</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">自定义列表</a></li><li><a href="settings.html">设置页面</a></li><li><a href="ai.html">AI 代理</a></li><li><a href="help.html">故障排除与常见问题</a></li><li><a href="report.html">报告问题</a></li></ul><p class="nav-group">组织</p><ul><li><a href="admin.html">管理员指南</a></li><li><a href="../setup-code/">设置代码</a></li></ul><p class="nav-group">关于</p><ul><li><a href="changes.html">更新记录</a></li><li><a href="verify.html">核对已安装的版本</a></li><li><a href="privacy.html" aria-current="page">隐私</a></li></ul></nav>
   </details>
   <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
 </aside>
 <main class="page-privacy">
 <h1 id="_1">隐私政策</h1>
-<p>Session Workspace for AWS 不运营自己的服务器，不为作者收集数据，也不向分析服务或广告服务发送数据。它不运行远程代码：它运行的每一段脚本，要么随扩展程序打包，要么由你在设置页面编写，要么由你运行的 AI 代理提出、经你在设置页面采用。脚本在一个无法连接任何地方的沙箱页面中运行。</p>
+<p>Session Workspace for AWS 不连接作者的任何服务器，不为作者收集数据，也不向分析服务或广告服务发送数据。它不运行远程代码：它运行的每一段脚本，要么随扩展程序打包，要么由你在设置页面编写，要么由你运行的 AI 代理提出、经你在设置页面采用。脚本在一个无法连接任何地方的沙箱页面中运行。</p>
 <h2 id="_2">它会处理什么</h2>
 <p>以下内容都只用于提供扩展程序的功能。</p>
 <ul>
@@ -69,6 +69,8 @@
 <li>只有当你使用 <strong>复制消息</strong> 并自己粘贴，或者用你选择的代理运行 <strong>交给 AI 代理</strong> 时，数据才会到达 AI 服务。见<a href="ai.html#what-is-sent">会发送什么</a>。</li>
 </ul>
 <p>从 Chrome API 获得的信息，其使用和传输遵守 <a href="https://developer.chrome.com/docs/webstore/program-policies/">Chrome Web Store User Data Policy</a>，包括 Limited Use 的要求。数据不会出售，不会用于广告或信用评估，也不会被人查看。</p>
+<h2 id="problem-reports">问题报告</h2>
+<p>扩展程序不会自动发送报告。当你自己在<a href="report.html">报告问题</a>发送时，你写的内容、粘贴的状态报告（如有）、填写的电子邮件地址（如有）以及接收时间会保存在 AWS 东京区域。包含真实名称的报告不会被接受。只有作者会收到，仅用于调查问题和回复你。调查时可能会使用 AI 服务，但不会向其提供你的电子邮件地址。报告会在 90 天后自动删除，删除完成可能还需要几天。如需提前删除，请告诉我们受理编号。</p>
 <h2 id="_3">删除你的数据</h2>
 <p>卸载扩展程序即可。你选择同步的数据，也可以在 Google 账号中清除 Chrome 同步数据来删除。</p>
 <h2 id="_4">联系方式</h2>

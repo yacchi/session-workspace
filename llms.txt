@@ -18,6 +18,7 @@ Start with the [Recommended setup by situation](https://yacchi.github.io/session
 - [Verify the version you installed](https://yacchi.github.io/session-workspace/verify.md): Compare the files Chrome installed with the build published for that version on GitHub, check where the build came from with gh attestation verify, and see what this does and does not prove.
 - [Changes](https://yacchi.github.io/session-workspace/changes.md): What changed in each version of Session Workspace for AWS, newest first.
 - [Troubleshooting and FAQ](https://yacchi.github.io/session-workspace/help.md): What to do when the popup stops loading, a role does not open, a session expires or the list is out of date, and answers to common questions about setup, data, permissions and sharing.
+- [Report a problem](https://yacchi.github.io/session-workspace/report.md): Tell the author about a problem with Session Workspace for AWS without posting it in public. No sign-in is needed.
 
 ## Links
 

@@ -27,7 +27,7 @@
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:locale:alternate" content="zh_CN">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="zh-TW",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="help.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=b5c7af1378">
+<link rel="stylesheet" href="../assets/site.css?v=df59cabcbc">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/zh-TW/help.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/help.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/help.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/help.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/help.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/help.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/help.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/help.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/help.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/help.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/help.html">
 <link rel="alternate" type="text/markdown" href="help.md">
@@ -52,7 +52,7 @@
 <aside class="side">
   <details class="side-menu">
     <summary>選單</summary>
-    <nav class="primary"><p class="nav-group">入門</p><ul><li><a href="./">首頁</a></li><li><a href="getting-started.html">開始使用</a></li><li><a href="aesr.html">從 AESR 轉移</a></li></ul><p class="nav-group">使用</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">自訂清單</a></li><li><a href="settings.html">設定頁面</a></li><li><a href="ai.html">AI 代理程式</a></li><li><a href="help.html" aria-current="page">疑難排解與常見問題</a></li></ul><p class="nav-group">組織</p><ul><li><a href="admin.html">管理員指南</a></li><li><a href="../setup-code/">設定代碼</a></li></ul><p class="nav-group">關於</p><ul><li><a href="changes.html">更新紀錄</a></li><li><a href="verify.html">核對已安裝的版本</a></li><li><a href="privacy.html">隱私權</a></li></ul></nav>
+    <nav class="primary"><p class="nav-group">入門</p><ul><li><a href="./">首頁</a></li><li><a href="getting-started.html">開始使用</a></li><li><a href="aesr.html">從 AESR 轉移</a></li></ul><p class="nav-group">使用</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">自訂清單</a></li><li><a href="settings.html">設定頁面</a></li><li><a href="ai.html">AI 代理程式</a></li><li><a href="help.html" aria-current="page">疑難排解與常見問題</a></li><li><a href="report.html">回報問題</a></li></ul><p class="nav-group">組織</p><ul><li><a href="admin.html">管理員指南</a></li><li><a href="../setup-code/">設定代碼</a></li></ul><p class="nav-group">關於</p><ul><li><a href="changes.html">更新紀錄</a></li><li><a href="verify.html">核對已安裝的版本</a></li><li><a href="privacy.html">隱私權</a></li></ul></nav>
   </details>
   <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
 </aside>
@@ -67,7 +67,7 @@
 <li>關閉 <strong>Session Workspace for AWS</strong>，然後重新開啟。</li>
 <li>重新開啟彈出視窗或設定頁面。從 0.3.2 版開始，發生這種情況時頁面會直接提示（「擴充功能的背景程序沒有回應」）。</li>
 </ol>
-<p>請不要移除擴充功能，移除會清除您的設定。您可能也需要重新登入 AWS。如果頁面仍然無法載入，請重新啟動 Chrome，依照<a href="#report-problem">如何回報問題</a>儲存診斷報告，然後在 <a href="https://github.com/yacchi/session-workspace/issues">GitHub</a> 提出 Issue。</p>
+<p>請不要移除擴充功能，移除會清除您的設定。您可能也需要重新登入 AWS。如果頁面仍然無法載入，請重新啟動 Chrome。還是不行時，請依照<a href="#report-problem">如何回報問題</a>告訴我們。</p>
 <h3 id="role-does-not-open">角色無法開啟</h3>
 <p>一個原因是 AWS 管理主控台中的多工作階段已關閉。此時彈出視窗會顯示「此 AWS 管理主控台已停用多工作階段。請啟用後再切換角色。」</p>
 <ol>
@@ -112,11 +112,11 @@
 </ol>
 <h3 id="report-problem">如何回報問題</h3>
 <ol>
-<li>開啟設定頁面，進入 <strong>診斷</strong>。</li>
-<li>在 <strong>分享此擴充功能的狀態</strong> 下點選 <strong>重新整理</strong>，然後點選 <strong>儲存為檔案</strong>。點選 <strong>複製</strong> 可將相同內容複製到剪貼簿。</li>
-<li>在 <a href="https://github.com/yacchi/session-workspace/issues">GitHub</a> 提出 Issue，並附上該檔案或貼上其內容。</li>
+<li>開啟<a href="report.html">回報問題</a>，寫下發生了什麼事。不需要登入，也不需要 GitHub 帳號。</li>
+<li>如果設定頁面能開啟，請進入 <strong>診斷</strong>，在 <strong>分享此擴充功能的狀態</strong> 下點選 <strong>複製</strong>，然後貼到回報頁面。</li>
+<li>點選 <strong>送出</strong>，並記下受理編號。如果也要在 <a href="https://github.com/yacchi/session-workspace/issues">GitHub</a> 提出公開的 Issue，請寫上這個編號，不要附上報告。</li>
 </ol>
-<p>報告中包含設定檔名稱、帳戶 ID、角色名稱、每個已開啟工作階段的主體（承擔角色的 ARN，其最後一段是工作階段名稱，使用 IAM Identity Center 時通常是使用者名稱或電子郵件地址），以及 Provider 名稱和標籤。不包含憑證或權杖。在將其附到公開的 GitHub Issue 前，請開啟檔案檢查其中是否有您的使用者名稱或電子郵件地址、帳戶 ID 和角色名稱。</p>
+<p>您送出的內容不會公開。只有作者會收到，僅用於調查問題，並在 90 天後自動刪除。報告中的設定檔、帳戶、角色、使用者等名稱已替換為 <code>profile-1</code> 這樣的代稱，不包含憑證或權杖。<strong>0.3.2 及更早版本的報告包含真實名稱。</strong> 回報頁面不會接受，請只送出問題描述，也不要貼到公開的 Issue。詳情請參閱<a href="privacy.html#problem-reports">隱私權</a>。</p>
 <h2 id="faq">常見問題</h2>
 <h3 id="aesr">與 AESR 有什麼不同，可以遷移過來嗎？</h3>
 <p>Session Workspace 會原樣讀取您的 AESR 設定，使用相同的鍵，因此可以直接貼上。主要差別在於，每個角色都會透過 AWS 多工作階段登入，作為各自獨立的 AWS 管理主控台工作階段開啟。試用期間，兩個擴充功能可以同時安裝。請參閱<a href="aesr.html">從 AESR 遷移</a>。</p>

@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Session Workspace for AWS no opera un servidor propio, no recopila datos para el autor y no envía datos a servicios de analítica ni de publicidad. No ejecuta código remoto: todo script que ejecuta viene incluido con la extensión, lo has escrito tú en la página de configuración, o lo ha propuesto un agente de IA que ejecutas tú y lo has adoptado ahí. Los scripts se ejecutan en una página aislada (sandbox) que no puede conectarse a ningún sitio.
+Session Workspace for AWS no se conecta a ningún servidor del autor, no recopila datos para el autor y no envía datos a servicios de analítica ni de publicidad. No ejecuta código remoto: todo script que ejecuta viene incluido con la extensión, lo has escrito tú en la página de configuración, o lo ha propuesto un agente de IA que ejecutas tú y lo has adoptado ahí. Los scripts se ejecutan en una página aislada (sandbox) que no puede conectarse a ningún sitio.
 
 ## Qué datos trata
 
@@ -13,6 +13,10 @@ Todo esto se usa únicamente para ofrecer las funciones de la extensión.
 - Los datos llegan a un servicio de IA solo cuando usas **Copiar mensaje** y lo pegas tú mismo, o ejecutas **Pedírselo a un agente de AI** con un agente que elijas. Consulta [qué se envía](https://yacchi.github.io/session-workspace/es/ai.html#what-is-sent).
 
 El uso y la transferencia de la información recibida de las API de Chrome cumplen la [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/), incluidos los requisitos de uso limitado (Limited Use). No se venden datos, no se usan para publicidad ni para evaluar la solvencia crediticia, y no los lee ninguna persona.
+
+## Informes de problemas {#problem-reports}
+
+La extensión nunca envía informes por sí sola. Cuando usted envía uno desde [Informar de un problema](https://yacchi.github.io/session-workspace/es/report.html), se guardan en AWS, en la región de Tokio, lo que escribió, el informe de estado si lo pegó, su correo electrónico si lo indicó y la hora de recepción. Los informes con nombres reales se rechazan. Solo lo recibe el autor, que lo usa únicamente para investigar el problema y responderle. En la investigación puede usarse un servicio de IA, al que no se le facilita su correo electrónico. Se elimina automáticamente a los 90 días; la eliminación puede tardar unos días más en completarse. Si quiere que se elimine antes, indíquenos el número de recepción.
 
 ## Eliminar tus datos
 

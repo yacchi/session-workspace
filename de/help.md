@@ -12,7 +12,7 @@ Der Hintergrundprozess der Erweiterung antwortet nicht mehr. Schalten Sie die Er
 2. Schalten Sie **Session Workspace for AWS** aus und dann wieder ein.
 3. Öffnen Sie das Popup oder die Einstellungsseite erneut. Ab Version 0.3.2 zeigt die Seite selbst an, wenn dieser Zustand auftritt („Der Hintergrundprozess der Erweiterung antwortet nicht“).
 
-Entfernen Sie die Erweiterung nicht. Dabei werden Ihre Einstellungen gelöscht. Unter Umständen müssen Sie sich bei AWS erneut anmelden. Wenn die Seite weiterhin nicht lädt, starten Sie Chrome neu, speichern Sie den Diagnosebericht wie unter [Ein Problem melden](https://yacchi.github.io/session-workspace/de/help.html#report-problem) beschrieben und eröffnen Sie ein Issue auf [GitHub](https://github.com/yacchi/session-workspace/issues).
+Entfernen Sie die Erweiterung nicht. Dabei werden Ihre Einstellungen gelöscht. Unter Umständen müssen Sie sich bei AWS erneut anmelden. Wenn die Seite weiterhin nicht lädt, starten Sie Chrome neu. Melden Sie es dann wie unter [Ein Problem melden](https://yacchi.github.io/session-workspace/de/help.html#report-problem) beschrieben.
 
 ### Eine Rolle öffnet sich nicht {#role-does-not-open}
 
@@ -67,11 +67,11 @@ AWS erlaubt höchstens fünf Sitzungen gleichzeitig, einschließlich der Sitzung
 
 ### Ein Problem melden {#report-problem}
 
-1. Öffnen Sie die Einstellungsseite und wechseln Sie zu **Diagnose**.
-2. Drücken Sie unter **Zustand dieser Erweiterung teilen** auf **Aktualisieren** und dann auf **In Datei speichern**. Mit **Kopieren** landet derselbe Text in der Zwischenablage.
-3. Eröffnen Sie ein Issue auf [GitHub](https://github.com/yacchi/session-workspace/issues) und hängen Sie die Datei an oder fügen Sie ihren Inhalt ein.
+1. Öffnen Sie [Problem melden](https://yacchi.github.io/session-workspace/de/report.html) und beschreiben Sie, was passiert ist. Eine Anmeldung oder ein GitHub-Konto ist nicht nötig.
+2. Wenn sich die Einstellungsseite öffnen lässt, wechseln Sie zu **Diagnose**. Drücken Sie unter **Zustand dieser Erweiterung teilen** auf **Kopieren** und fügen Sie den Text auf der Meldeseite ein.
+3. Senden Sie die Meldung mit **Senden** ab und notieren Sie die Empfangsnummer. Wenn Sie zusätzlich ein öffentliches Issue auf [GitHub](https://github.com/yacchi/session-workspace/issues) eröffnen, geben Sie dort diese Nummer an, statt den Bericht anzuhängen.
 
-Der Bericht enthält Profilnamen, Konto-IDs, Rollennamen, den Principal jeder geöffneten Sitzung (die ARN der angenommenen Rolle; ihr letzter Teil ist der Sitzungsname, bei IAM Identity Center meist Ihr Benutzername oder Ihre E-Mail-Adresse) sowie Provider-Namen und Tags. Zugangsdaten und Token enthält er nicht. Prüfen Sie die Datei vor dem Anhängen an ein öffentliches GitHub-Issue auf Ihren Benutzernamen oder Ihre E-Mail-Adresse, Konto-IDs und Rollennamen.
+Ihre Meldung wird nicht veröffentlicht. Nur der Autor erhält sie, verwendet sie ausschließlich zur Untersuchung des Problems, und sie wird nach 90 Tagen automatisch gelöscht. Im Bericht sind Namen von Profilen, Konten, Rollen und Benutzern durch Platzhalter wie `profile-1` ersetzt. Zugangsdaten und Token enthält er nicht. **Bis Version 0.3.2 enthält der Bericht die echten Namen.** Die Meldeseite nimmt ihn dann nicht an; senden Sie in diesem Fall nur eine Beschreibung und fügen Sie den Bericht auch nicht in ein öffentliches Issue ein. Näheres unter [Datenschutz](https://yacchi.github.io/session-workspace/de/privacy.html#problem-reports).
 
 ## Häufige Fragen {#faq}
 

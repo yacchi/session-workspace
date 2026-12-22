@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-Session Workspace for AWS betreibt keinen eigenen Server, erhebt keine Daten für den Autor und sendet keine Daten an Analyse- oder Werbedienste. Es führt keinen Remote-Code aus: Jedes Skript, das es ausführt, ist entweder in der Erweiterung enthalten, wurde von Ihnen auf der Einstellungsseite geschrieben oder von einem KI-Agenten vorgeschlagen, den Sie ausführen, und dort von Ihnen übernommen. Skripte laufen in einer Sandbox-Seite, die keine Verbindung nach außen herstellen kann.
+Session Workspace for AWS stellt keine Verbindung zu einem Server des Autors her, erhebt keine Daten für den Autor und sendet keine Daten an Analyse- oder Werbedienste. Es führt keinen Remote-Code aus: Jedes Skript, das es ausführt, ist entweder in der Erweiterung enthalten, wurde von Ihnen auf der Einstellungsseite geschrieben oder von einem KI-Agenten vorgeschlagen, den Sie ausführen, und dort von Ihnen übernommen. Skripte laufen in einer Sandbox-Seite, die keine Verbindung nach außen herstellen kann.
 
 ## Was verarbeitet wird
 
@@ -13,6 +13,10 @@ All dies wird ausschließlich verwendet, um die Funktionen der Erweiterung berei
 - Daten gelangen nur dann an einen KI-Dienst, wenn Sie **Nachricht kopieren** verwenden und die Nachricht selbst einfügen oder **AI-Agenten fragen** mit einem von Ihnen gewählten Agenten ausführen. Siehe [Was gesendet wird](https://yacchi.github.io/session-workspace/de/ai.html#what-is-sent).
 
 Die Verwendung und Weitergabe von Informationen, die über Chrome-APIs empfangen werden, entspricht der [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/), einschließlich der Anforderungen zur eingeschränkten Nutzung (Limited Use). Es werden keine Daten verkauft, für Werbung oder zur Bonitätsbewertung verwendet oder von Menschen gelesen.
+
+## Problemmeldungen {#problem-reports}
+
+Die Erweiterung sendet Berichte nie von selbst. Wenn Sie selbst über [Problem melden](https://yacchi.github.io/session-workspace/de/report.html) eine Meldung senden, werden Ihre Beschreibung, der Zustandsbericht (falls eingefügt), Ihre E-Mail-Adresse (falls angegeben) und die Empfangszeit bei AWS in der Region Tokio gespeichert. Berichte mit echten Namen werden abgelehnt. Nur der Autor erhält die Meldung und verwendet sie ausschließlich, um das Problem zu untersuchen und Ihnen zu antworten. Bei der Untersuchung kann ein KI-Dienst eingesetzt werden; Ihre E-Mail-Adresse wird nicht an ihn weitergegeben. Die Meldung wird nach 90 Tagen automatisch gelöscht; bis die Löschung abgeschlossen ist, können einige weitere Tage vergehen. Wenn sie früher gelöscht werden soll, nennen Sie uns die Empfangsnummer.
 
 ## Ihre Daten löschen
 
