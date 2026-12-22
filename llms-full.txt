@@ -720,7 +720,7 @@ The use and transfer of information received from Chrome APIs adheres to the [Ch
 
 ## Problem reports {#problem-reports}
 
-The extension never sends reports by itself. When you send one yourself from [Report a problem](https://yacchi.github.io/session-workspace/report.html), what you wrote, the state report if you pasted one, your email address if you entered one, and the time of receipt are stored on AWS in the Tokyo region. State reports that contain real names are refused. Only the author receives it and uses it only to investigate the problem and to reply to you. An AI service may be used in the investigation, but your email address is not given to it. It is deleted automatically after 90 days; the deletion can take a few more days to finish. To have it deleted earlier, tell us the receipt number.
+The extension never sends reports by itself. When you send one yourself from [Report a problem](https://yacchi.github.io/session-workspace/report.html), what you wrote, the state report if you pasted one, your email address if you entered one, and the time of receipt are stored on AWS in the Tokyo region. State reports that contain real names are refused. Only the author receives it and uses it only to investigate the problem and to reply to you. An AI service may be used in the investigation, but your email address is not given to it. It is deleted automatically after 90 days; the deletion can take a few more days to finish. The notification email to the author holds only the receipt number, a summary without names (version, error codes, whether you want a reply) and a link that stops working after 90 days; that email can remain longer. To have it deleted earlier, tell us the receipt number.
 
 ## Deleting your data
 

@@ -16,7 +16,7 @@ O uso e a transferência de informações recebidas de APIs do Chrome seguem a [
 
 ## Relatos de problemas {#problem-reports}
 
-A extensão nunca envia relatórios sozinha. Quando você envia um em [Informar um problema](https://yacchi.github.io/session-workspace/pt-BR/report.html), o que você escreveu, o relatório de estado (se colado), seu e-mail (se informado) e a hora do recebimento são armazenados na AWS, na região de Tóquio. Relatórios com nomes reais são recusados. Só o autor recebe e usa apenas para investigar o problema e responder a você. Um serviço de IA pode ser usado na investigação, mas seu e-mail não é repassado a ele. O relato é excluído automaticamente após 90 dias; a exclusão pode levar mais alguns dias para terminar. Para excluir antes, informe o número de recebimento.
+A extensão nunca envia relatórios sozinha. Quando você envia um em [Informar um problema](https://yacchi.github.io/session-workspace/pt-BR/report.html), o que você escreveu, o relatório de estado (se colado), seu e-mail (se informado) e a hora do recebimento são armazenados na AWS, na região de Tóquio. Relatórios com nomes reais são recusados. Só o autor recebe e usa apenas para investigar o problema e responder a você. Um serviço de IA pode ser usado na investigação, mas seu e-mail não é repassado a ele. O relato é excluído automaticamente após 90 dias; a exclusão pode levar mais alguns dias para terminar. O e-mail de aviso ao autor contém apenas o número de recebimento, um resumo sem nomes (versão, códigos de erro e se você quer resposta) e um link que deixa de funcionar após 90 dias; esse e-mail pode ser mantido por mais tempo. Para excluir antes, informe o número de recebimento.
 
 ## Excluindo seus dados
 
