@@ -121,16 +121,31 @@ export const capabilityRefusal = (
   return null;
 };
 
+type SessionViewCapabilityOffer = Omit<
+  SessionViewCapabilityBinding,
+  "expiresAt"
+>;
+
+const sameOffer = (
+  left: SessionViewCapabilityBinding,
+  right: SessionViewCapabilityOffer,
+): boolean =>
+  JSON.stringify({ ...left, expiresAt: null }) ===
+  JSON.stringify({ ...right, expiresAt: null });
+
 export class SessionViewCapabilityBroker {
   private readonly tokens = new Map<string, SessionViewCapabilityBinding>();
+  private readonly held = new Set<string>();
   constructor(
     private readonly now: () => number,
     private readonly id: () => string,
     private readonly ttlMs: number,
     private readonly limit: number,
   ) {}
-  issue(binding: Omit<SessionViewCapabilityBinding, "expiresAt">): string {
-    const actionId = this.id();
+  issue(
+    binding: SessionViewCapabilityOffer,
+    actionId: string = this.id(),
+  ): string {
     this.tokens.set(actionId, {
       ...binding,
       expiresAt: this.now() + this.ttlMs,
@@ -138,19 +153,44 @@ export class SessionViewCapabilityBroker {
     while (this.tokens.size > this.limit) {
       const oldest = this.tokens.keys().next().value;
       if (typeof oldest !== "string") break;
-      this.tokens.delete(oldest);
+      this.drop(oldest);
     }
     return actionId;
   }
+  issueHeld(binding: SessionViewCapabilityOffer): string {
+    for (const [actionId, live] of this.tokens)
+      if (live.expiresAt > this.now() && sameOffer(live, binding))
+        return actionId;
+    const actionId = this.issue(binding);
+    this.held.add(actionId);
+    return actionId;
+  }
+  replaceFor(
+    senderContext: string,
+  ): (binding: SessionViewCapabilityOffer) => string {
+    const carried = [...this.tokens].filter(([actionId]) =>
+      this.held.has(actionId),
+    );
+    this.revokeFor(senderContext);
+    return (binding) =>
+      this.issue(
+        binding,
+        carried.find(([, prior]) => sameOffer(prior, binding))?.[0],
+      );
+  }
+  private drop(actionId: string): void {
+    this.tokens.delete(actionId);
+    this.held.delete(actionId);
+  }
   revokeFor(senderContext: string): void {
     for (const [actionId, binding] of this.tokens)
-      if (binding.senderContext === senderContext) this.tokens.delete(actionId);
+      if (binding.senderContext === senderContext) this.drop(actionId);
   }
   claim(actionId: string): SessionViewCapabilityBinding | null {
     const binding = this.tokens.get(actionId) ?? null;
-    this.tokens.delete(actionId);
+    this.drop(actionId);
     for (const [key, other] of this.tokens)
-      if (other.expiresAt <= this.now()) this.tokens.delete(key);
+      if (other.expiresAt <= this.now()) this.drop(key);
     return binding;
   }
 }

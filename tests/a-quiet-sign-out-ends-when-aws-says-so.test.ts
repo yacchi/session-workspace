@@ -155,7 +155,9 @@ const boot = async (options: {
           get: async (key?: unknown) =>
             key === "settings.ui"
               ? { "settings.ui": { ...DEFAULT_UI_SETTINGS } }
-              : {},
+              : key === "configuration.active"
+                ? { "configuration.active": active }
+                : {},
           set: async () => undefined,
           remove: async () => undefined,
           onChanged: { addListener: () => undefined },

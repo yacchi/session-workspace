@@ -87,13 +87,17 @@ export type SessionViewRefusalCode =
 
 export const SESSION_VIEW_PROTOCOL_VERSION = 2 as const;
 
+export interface SessionViewQuery {
+  step?: "held";
+}
+
 export type SessionViewRequest =
   | {
       protocolVersion: typeof SESSION_VIEW_PROTOCOL_VERSION;
       requestId: string;
       windowId: number;
       type: "GET_SESSION_VIEW";
-      payload: Record<string, never>;
+      payload: SessionViewQuery;
     }
   | {
       protocolVersion: typeof SESSION_VIEW_PROTOCOL_VERSION;
@@ -174,6 +178,7 @@ const REQUEST_KEYS = keysOf<{
   payload: "required",
 });
 const EMPTY_PAYLOAD_KEYS = keysOf<Record<string, never>>({});
+const QUERY_PAYLOAD_KEYS = keysOf<SessionViewQuery>({ step: "optional" });
 const COMMAND_PAYLOAD_KEYS = keysOf<
   Extract<SessionViewRequest, { type: "RUN_SESSION_VIEW_COMMAND" }>["payload"]
 >({
@@ -347,6 +352,12 @@ export const parseSessionViewRequest = (
       isSessionInstanceRef(value.payload.target) &&
       (value.payload.source === null ||
         isSessionInstanceRef(value.payload.source))
+      ? { kind: "request", request: value as unknown as SessionViewRequest }
+      : null;
+  }
+  if (value.type === "GET_SESSION_VIEW") {
+    return hasExactKeys(value.payload, QUERY_PAYLOAD_KEYS) &&
+      (value.payload.step === undefined || value.payload.step === "held")
       ? { kind: "request", request: value as unknown as SessionViewRequest }
       : null;
   }

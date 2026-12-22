@@ -155,11 +155,4 @@ describe("the popup when the worker never answers", () => {
     expect(status.textContent).toBe("");
     expect(status.getAttribute("role")).toBe("status");
   });
-
-  it("keeps the message when every configuration request fails afterwards", async () => {
-    const status = await boot(5_100, false);
-    await vi.advanceTimersByTimeAsync(10_000);
-    expect(status.textContent).toBe(UNRESPONSIVE_TEXT);
-    expect(status.getAttribute("role")).toBe("alert");
-  });
 });

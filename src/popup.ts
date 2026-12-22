@@ -28,6 +28,7 @@ import {
   SESSION_VIEW_PROTOCOL_VERSION,
   type SessionViewCommand,
   type SessionViewPayload,
+  type SessionViewQuery,
   type SessionViewRequest,
   type SessionViewRow,
 } from "./shared/session-view-messages";
@@ -66,7 +67,10 @@ import {
 } from "./domain/ui-settings";
 import { browserUiLanguage } from "./infrastructure/browser-language";
 import type { ActiveConfiguration } from "./application/configuration-service";
-import { requestFromBackground } from "./application/extension-request";
+import {
+  requestFromBackground,
+  type ExtensionRequestOptions,
+} from "./application/extension-request";
 import {
   probeWorker,
   workerUnresponsiveText,
@@ -80,6 +84,10 @@ import {
   recordProfileUse,
   type ProfileUsage,
 } from "./domain/profile-usage";
+import {
+  ChromeStorageConfigurationRepository,
+  type StoredConfiguration,
+} from "./infrastructure/storage-repository";
 import { ChromeStorageProfileUsageRepository } from "./infrastructure/profile-usage-repository";
 import { ChromeStorageTagSelectionRepository } from "./infrastructure/tag-selection-repository";
 import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
@@ -233,6 +241,7 @@ const consoleHomeOf = (url: string): string => {
   return parsed.href;
 };
 async function enterSession(identitySlotKey: string): Promise<void> {
+  if (refusedByUnresponsiveWorker()) return;
   const differentiator = differentiatorOf(identitySlotKey);
   if (!differentiator) return;
   try {
@@ -344,8 +353,15 @@ const requestIdOf = (message: unknown): string | null =>
   typeof (message as { requestId?: unknown }).requestId === "string"
     ? (message as { requestId: string }).requestId
     : null;
+const askWorker = async <T>(
+  options: ExtensionRequestOptions<T>,
+): Promise<T> => {
+  const answer = await requestFromBackground(options);
+  noteWorkerAnswer();
+  return answer;
+};
 const send = (message: unknown): Promise<Response> =>
-  requestFromBackground({
+  askWorker({
     message: () => message,
     validate: (response: unknown) => {
       const requestId = requestIdOf(message);
@@ -369,7 +385,7 @@ const sendSession = async (
   type: SessionWorkspaceRequest["type"],
 ): Promise<SessionResponse> => {
   const asked = await named();
-  return requestFromBackground({
+  return askWorker({
     message: (requestId: string) => ({
       protocolVersion: SESSION_WORKSPACE_PROTOCOL_VERSION,
       requestId,
@@ -389,7 +405,7 @@ const sendElevation = async (
   payload: ElevationRequest["payload"],
 ): Promise<ElevationResponse> => {
   const asked = await named();
-  return requestFromBackground({
+  return askWorker({
     message: (requestId: string) => ({
       protocolVersion: ELEVATION_PROTOCOL_VERSION,
       requestId,
@@ -407,14 +423,14 @@ const sendElevation = async (
 const sendSessionView = async (
   type: SessionViewRequest["type"],
   payload:
-    | Record<string, never>
+    | SessionViewQuery
     | Extract<
         SessionViewRequest,
         { type: "RUN_SESSION_VIEW_COMMAND" }
       >["payload"],
 ): Promise<SessionViewPayload> => {
   const asked = await named();
-  return requestFromBackground({
+  return askWorker({
     message: (requestId: string) => ({
       protocolVersion: SESSION_VIEW_PROTOCOL_VERSION,
       requestId,
@@ -478,33 +494,39 @@ window.addEventListener("unhandledrejection", (event) => {
     name === null ? undefined : { code: name },
   );
 });
-const loadSessions = async (): Promise<SessionViewPayload | null> => {
-  let answered: SessionViewPayload | null = null;
+let sessionAsks = 0;
+let sessionsApplied = 0;
+const loadSessions = async (
+  step?: SessionViewQuery["step"],
+): Promise<SessionViewPayload | null> => {
+  sessionAsks += 1;
+  const ask = sessionAsks;
+  let view: SessionViewPayload;
   try {
-    const view = await sendSessionView("GET_SESSION_VIEW", {});
-    if (view.locale !== null) {
-      workerAnsweredLocale = true;
+    view = await sendSessionView("GET_SESSION_VIEW", step ? { step } : {});
+  } catch (error) {
+    const code = stringProperty(error, "code");
+    recordPopupDiagnostic("error", "POPUP_VIEW_FAILED", {
+      ...(code === null ? {} : { code }),
+      ...(step ? { phase: step } : {}),
+    });
+    return null;
+  }
+  if (ask < sessionsApplied) return view;
+  if (view.locale !== null) {
+    workerAnsweredLocale = true;
+    if (view.locale !== lifecycleLocale) {
       lifecycleLocale = view.locale;
       applyLocale();
     }
-    profiles.setSessions(
-      view.refusal === null
-        ? withoutSpentSignOut(view.rows, view.actions)
-        : null,
-    );
-    answered = view;
-  } catch (error) {
-    profiles.setSessions(null);
-    const code = stringProperty(error, "code");
-    recordPopupDiagnostic(
-      "error",
-      "POPUP_VIEW_FAILED",
-      code === null ? undefined : { code },
-    );
   }
+  if (view.refusal !== null) return view;
+  sessionsApplied = ask;
+  profiles.setSessions(withoutSpentSignOut(view.rows, view.actions));
   profiles.render();
+  filters.setActiveRow(profiles.selectedRowId());
   void viewHooks.refresh();
-  return answered;
+  return view;
 };
 const SIGN_OUT_LINE_MS = 6_000;
 let signingOut = false;
@@ -529,6 +551,7 @@ async function signOut(
   row: SessionViewRow,
   command: SessionViewCommand,
 ): Promise<void> {
+  if (refusedByUnresponsiveWorker()) return;
   if (signingOut) return;
   signingOut = true;
   sayAboutSignOut({
@@ -539,7 +562,7 @@ async function signOut(
     const outcome = await pressLifecycleAction({
       send: (payload) => sendSessionView("RUN_SESSION_VIEW_COMMAND", payload),
       request: { command, target: row.instance, source: row.parent },
-      reload: loadSessions,
+      reload: () => loadSessions(),
     });
     const view = await loadSessions();
     const line = lifecyclePressLine(
@@ -597,6 +620,7 @@ const directSwitch = createDirectSwitchRunner({
   },
 });
 async function runDirectSwitch(targetProfileName: string): Promise<void> {
+  if (refusedByUnresponsiveWorker()) return;
   if (activeDeadEnd !== null) {
     void directSwitch.run(targetProfileName);
     return;
@@ -640,76 +664,84 @@ const currentConsoleTab = async (): Promise<{ url: string } | null> => {
   }
 };
 let workerUnresponsive = false;
-let configurationAnswered = false;
+let workerAnswered = false;
+let configurationRead = false;
 const showWorkerUnresponsive = (): void => {
   workerUnresponsive = true;
   root.hidden = false;
   status.textContent = workerUnresponsiveText(lifecycleLocale);
   status.setAttribute("role", "alert");
-  profiles.setUnreadable("WORKER_UNRESPONSIVE");
+  if (!configurationRead) profiles.setUnreadable("WORKER_UNRESPONSIVE");
+};
+const clearStatus = (text: string): void => {
+  if (status.textContent !== text) return;
+  status.textContent = "";
+  status.setAttribute("role", "status");
+};
+function noteWorkerAnswer(): void {
+  workerAnswered = true;
+  if (!workerUnresponsive) return;
+  workerUnresponsive = false;
+  clearStatus(workerUnresponsiveText(lifecycleLocale));
+}
+function refusedByUnresponsiveWorker(): boolean {
+  if (!workerUnresponsive) return false;
+  showWorkerUnresponsive();
+  void probeWorker().then((state) => {
+    if (state === "answering") noteWorkerAnswer();
+  });
+  return true;
+}
+const configurationStore = new ChromeStorageConfigurationRepository();
+let storedRead = configurationStore.readStored();
+const latestStored = async (): Promise<StoredConfiguration> => {
+  for (;;) {
+    const asked = storedRead;
+    const stored = await asked;
+    if (asked === storedRead) return stored;
+  }
+};
+const showConfiguration = (active: ActiveConfiguration | null): void => {
+  activeConfiguration = active && withTagRules(active, tagRuleSettings);
+  profiles.setActive(activeConfiguration);
+  filters.setActiveRow(profiles.selectedRowId());
+  void viewHooks.refresh();
 };
 const load = async (): Promise<void> => {
-  const copy = popupText();
-  if (!workerUnresponsive) {
-    status.setAttribute("role", "status");
-    status.textContent = copy.configurationLoading;
-  }
-  for (let attempt = 1; attempt <= 5; attempt += 1) {
-    try {
-      const answer = await send({
-        protocolVersion: 1,
-        requestId: crypto.randomUUID(),
-        type: "GET_ACTIVE_CONFIGURATION",
-        payload: {},
-      });
-      configurationAnswered = true;
-      workerUnresponsive = false;
-      const result =
-        answer.ok && answer.active !== null
-          ? { ...answer, active: withTagRules(answer.active, tagRuleSettings) }
-          : answer;
-      if (result.ok) {
-        status.textContent = "";
-        status.setAttribute("role", "status");
-        activeConfiguration = result.active;
-        if (await viewHooks.declaresVisible()) {
-          profiles.setVisibleProfiles("pending");
-        }
-        profiles.setActive(result.active);
-        void viewHooks.refresh();
-        return;
-      }
-      break;
-    } catch {
-      if (attempt === 5) break;
-      await new Promise((done) => setTimeout(done, 200 * attempt));
+  const loading = popupText().configurationLoading;
+  status.setAttribute("role", "status");
+  status.textContent = loading;
+  await Promise.allSettled([
+    loadProfileOrder(),
+    loadCurrentAccount(),
+    refreshActiveDeadEnd(),
+  ]);
+  const hooked = await viewHooks.declaresVisible();
+  const stored = await latestStored();
+  configurationRead = true;
+  clearStatus(loading);
+  if (stored.kind === "unreadable") {
+    if (!workerUnresponsive) {
+      status.textContent = popupText().configurationUnable;
+      status.setAttribute("role", "alert");
     }
-  }
-  if (!workerUnresponsive) {
-    status.textContent = copy.configurationUnable;
-    status.setAttribute("role", "alert");
-  }
-  profiles.setUnreadable("CONFIGURATION_UNREADABLE");
-};
-const reloadActive = async (): Promise<void> => {
-  try {
-    const answer = await send({
-      protocolVersion: 1,
-      requestId: crypto.randomUUID(),
-      type: "GET_ACTIVE_CONFIGURATION",
-      payload: {},
-    });
-    if (!answer.ok || answer.active === null) return;
-    activeConfiguration = withTagRules(answer.active, tagRuleSettings);
-    profiles.setActive(activeConfiguration);
-    void viewHooks.refresh();
-  } catch {
+    profiles.setUnreadable("CONFIGURATION_UNREADABLE");
     return;
   }
+  if (hooked) profiles.setVisibleProfiles("pending");
+  showConfiguration(stored.kind === "active" ? stored.active : null);
+  if (hooked && profiles.hookInput() !== null) await hooksApplied;
+};
+const reloadActive = async (): Promise<void> => {
+  const stored = await latestStored();
+  if (stored.kind !== "active") return;
+  clearStatus(popupText().configurationUnable);
+  showConfiguration(stored.active);
 };
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local" || !("configuration.active" in changes)) return;
-  void reloadActive();
+  storedRead = configurationStore.readStored();
+  if (configurationRead) void reloadActive();
 });
 const syncStack = createSyncStack();
 const uiSettingsStore = new ChromeStorageUiSettingsRepository(syncStack.local);
@@ -731,6 +763,10 @@ const settingsWritePorts = {
 const scriptStore = new ChromeStorageScriptRepository(syncStack.area);
 const profileUsageStore = new ChromeStorageProfileUsageRepository();
 const tagSelectionStore = new ChromeStorageTagSelectionRepository();
+let noteHooksApplied: () => void = () => undefined;
+const hooksApplied = new Promise<void>((done) => {
+  noteHooksApplied = done;
+});
 const viewHooks = createPopupViewHooks({
   readSource: async () => (await scriptStore.read())?.source ?? null,
   executor: () =>
@@ -745,6 +781,8 @@ const viewHooks = createPopupViewHooks({
   apply: (names) => {
     profiles.setVisibleProfiles(names);
     profiles.render();
+    filters.setActiveRow(profiles.selectedRowId());
+    noteHooksApplied();
   },
   showControls: (controls, states) => viewControls.show(controls, states),
   record: ({ phase, code }) =>
@@ -874,55 +912,54 @@ root.hidden = true;
 void (async () => {
   viewHooks.start();
   void probeWorker().then((state) => {
-    if (state === "unresponsive" && !configurationAnswered)
-      showWorkerUnresponsive();
+    if (state === "unresponsive" && !workerAnswered) showWorkerUnresponsive();
   });
-  const batch = Promise.allSettled([
-    loadSessions(),
-    loadProfileOrder(),
-    loadCurrentAccount(),
-  ]);
+  const held = loadSessions("held");
+  const observed = loadSessions();
+  const elapsedMs = (): number =>
+    Math.round(performance.now() - scriptStartedAt);
+  void observed.then((view) => {
+    if (view !== null && view.refusal === null)
+      recordPopupDiagnostic("info", "POPUP_SESSIONS_OBSERVED", {
+        elapsedMs: elapsedMs(),
+      });
+  });
+  const listed = load();
   let deadlineTimer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<"late">((done) => {
     deadlineTimer = setTimeout(() => done("late"), FIRST_PAINT_DEADLINE_MS);
   });
   const first = await Promise.race([
-    batch.then(() => "settled" as const),
+    listed.then(() => "settled" as const),
     deadline,
   ]);
   clearTimeout(deadlineTimer);
   applyLocale();
   root.hidden = false;
   recordPopupDiagnostic("info", "POPUP_PAINTED", {
-    elapsedMs: Math.round(performance.now() - scriptStartedAt),
+    elapsedMs: elapsedMs(),
     startedMs: Math.round(scriptStartedAt),
     ...(first === "late" ? { decision: "late" } : {}),
   });
   filters.focus();
-  const results = await batch;
-  const firstView = results[0].status === "fulfilled" ? results[0].value : null;
   const toolsReady = Promise.race([
-    Promise.allSettled([
-      loadReturnToBasis(),
-      shareUrl.refresh(),
-      refreshActiveDeadEnd(),
-    ]),
+    Promise.allSettled([loadReturnToBasis(), shareUrl.refresh()]),
     new Promise<void>((done) => setTimeout(done, TOOLS_DEADLINE_MS)),
   ]).then(() => {
     tools.hidden = false;
   });
   await Promise.all([
-    load().finally(() => {
+    listed.then(async () => {
       const [navigation] = performance.getEntriesByType("navigation") as
         | PerformanceNavigationTiming[]
         | [];
       recordPopupDiagnostic("info", "POPUP_LISTED", {
-        elapsedMs: Math.round(performance.now() - scriptStartedAt),
+        elapsedMs: elapsedMs(),
         ...(navigation !== undefined && navigation.loadEventEnd > 0
           ? { loadedMs: Math.round(navigation.loadEventEnd) }
           : {}),
       });
-      sayIssueDecline(firstView);
+      sayIssueDecline((await observed) ?? (await held));
     }),
     statusLine.load(),
     portalOffer.load(),
