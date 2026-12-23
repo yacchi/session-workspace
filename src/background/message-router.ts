@@ -232,7 +232,7 @@ export type MessageRouterHooks = {
   onReconcile?: () => void;
   onSubmitEvidence?: (tabId: number) => void;
 };
-export type SupportedTab = { id: number; url: string };
+export type SupportedTab = { id: number; url: string; frozen?: true };
 
 const fromOptionsPage = (sender: chrome.runtime.MessageSender): boolean =>
   extensionPageOf(sender) === "options";
@@ -325,12 +325,14 @@ type ObservedExpiry =
 const observeExpiredTab = async (tabId: number): Promise<ObservedExpiry> => {
   const requestId = crypto.randomUUID();
   try {
-    const raw: unknown = await chrome.tabs.sendMessage(tabId, {
-      protocolVersion: 1,
-      requestId,
-      type: "OBSERVE_EXPIRED_STATE",
-      payload: {},
-    });
+    const raw: unknown = await withinDeadline(
+      chrome.tabs.sendMessage(tabId, {
+        protocolVersion: 1,
+        requestId,
+        type: "OBSERVE_EXPIRED_STATE",
+        payload: {},
+      }),
+    );
     const response = validateConsoleLifecycleResponse(raw, requestId);
     if (!response?.ok) return null;
     return response.result.kind === "expired"
@@ -575,6 +577,7 @@ export class ChromeElevationBrowser implements ElevationBrowser {
       tab.id === source?.id ? 0 : tab.windowId === asked?.windowId ? 1 : 2;
     const expiredFlags = await Promise.all(
       open.map(async (tab) => {
+        if (tab.frozen === true) return false;
         try {
           return (await observeExpiredTab(tab.id))?.expired === true;
         } catch {
@@ -1641,7 +1644,7 @@ export class ChromeLifecycleBrowser implements LifecycleBrowser {
     excludedSlotKey: IdentitySlotKey,
   ): Promise<ObservedSessionRow | null> {
     const tabs = (await querySupportedTabs()).filter(
-      (tab) => consoleSessionKey(tab.url) !== excludedSlotKey,
+      (tab) => !tab.frozen && consoleSessionKey(tab.url) !== excludedSlotKey,
     );
     for (const tab of tabs) {
       const result = await sendContent(tab.id, "CONSOLE_OBSERVATION_REQUEST");
@@ -1887,7 +1890,13 @@ const activeRegularTabUrlIn = async (
 export const querySupportedTabs = async (): Promise<SupportedTab[]> =>
   (await chrome.tabs.query({})).flatMap((tab) =>
     regularRealmTab(tab) && consoleSessionKey(tab.url)
-      ? [{ id: tab.id, url: tab.url }]
+      ? [
+          {
+            id: tab.id,
+            url: tab.url,
+            ...(tab.frozen === true ? { frozen: true as const } : {}),
+          },
+        ]
       : [],
   );
 
@@ -1990,14 +1999,17 @@ export const distributeLabels = async (
   await Promise.allSettled(
     tabs.map(async (tab) => {
       const requestId = crypto.randomUUID();
-      const raw: unknown = await withinDeadline(
-        chrome.tabs.sendMessage(tab.id, {
-          protocolVersion: 1,
-          requestId,
-          type: "APPLY_SESSION_LABELS",
-          payload: { labels, configurationRevision: revision, enhancements },
-        }),
-      );
+      const answer = chrome.tabs.sendMessage(tab.id, {
+        protocolVersion: 1,
+        requestId,
+        type: "APPLY_SESSION_LABELS",
+        payload: { labels, configurationRevision: revision, enhancements },
+      });
+      if (tab.frozen) {
+        void Promise.resolve(answer).catch(() => undefined);
+        return;
+      }
+      const raw: unknown = await withinDeadline(answer);
       validateContentResponse(raw, requestId);
     }),
   );
@@ -2052,11 +2064,12 @@ export const coordinateSessionWorkspace = async (
     "temporarilyUnavailable";
   let observation: ConsoleObservationResult | null = null;
   let freshCurrent: CoordinationResult["freshCurrent"] = null;
-  if (requestObservation && tabs[0]) {
-    observation = await sendContent(tabs[0].id, "CONSOLE_OBSERVATION_REQUEST");
+  const awake = tabs.find((tab) => !tab.frozen);
+  if (requestObservation && awake) {
+    observation = await sendContent(awake.id, "CONSOLE_OBSERVATION_REQUEST");
     availability = observation.kind;
     if (observation.kind === "supported") {
-      const senderKey = consoleSessionKey(tabs[0].url);
+      const senderKey = consoleSessionKey(awake.url);
       if (
         !senderKey ||
         !observation.value.current ||
@@ -2066,7 +2079,7 @@ export const coordinateSessionWorkspace = async (
         availability = "unsupported";
       } else {
         freshCurrent = {
-          tabId: tabs[0].id,
+          tabId: awake.id,
           identitySlotKey: observation.value.current.slotKey,
           identity: observation.value.current.identity,
           observedAt: observation.value.observedAt,

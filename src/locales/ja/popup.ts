@@ -43,6 +43,7 @@ export const popupCopyJa: PopupCopy = {
   otherAccountsGroup: "他のアカウント",
   switchProfile: (name: string) => `${name} にロールを切り替える`,
   enterSession: (name: string) => `${name} のセッションを開く`,
+  openingProfile: (name: string) => `${name} を開いています…`,
   switchAlreadyStarting: (name: string) =>
     `${name} に切り替えています。完了までお待ちください。`,
   sessionRemaining: (span: string) => `残り ${span}`,

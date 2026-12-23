@@ -367,3 +367,25 @@ describe("two rapid clicks on different profiles", () => {
     expect(ui.statuses.at(-1)?.alert).toBe(false);
   });
 });
+
+describe("while a pressed role is being opened", () => {
+  it("says so, and then says how it ended", async () => {
+    const statuses: { text: string; alert: boolean }[] = [];
+    let refuse: (error: Error) => void = () => undefined;
+    const run = createDirectSwitchRunner({
+      locale: "en",
+      send: () => new Promise((_resolve, reject) => (refuse = reject)),
+      setStatus: (text, alert) => statuses.push({ text, alert }),
+    }).run("leaf");
+    expect(statuses).toEqual([
+      { text: popupCopy("en").openingProfile("leaf"), alert: false },
+    ]);
+
+    refuse(new Error("gone"));
+    await run;
+    expect(statuses.at(-1)).toEqual({
+      text: popupCopy("en").nativeFormFailure,
+      alert: true,
+    });
+  });
+});

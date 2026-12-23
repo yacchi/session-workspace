@@ -45,6 +45,7 @@ export const popupCopyEn = {
   otherAccountsGroup: "Other accounts",
   switchProfile: (name: string) => `Switch role to ${name}`,
   enterSession: (name: string) => `Go to the ${name} session`,
+  openingProfile: (name: string) => `Opening ${name}…`,
   switchAlreadyStarting: (name: string) =>
     `A switch to ${name} is already starting. Wait for it to finish.`,
   sessionRemaining: (span: string) => `${span} left`,

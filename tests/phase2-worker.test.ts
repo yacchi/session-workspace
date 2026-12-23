@@ -298,6 +298,26 @@ describe("Phase 2 worker coordination", () => {
       /profilesByName|accountId|principal|tabIds/,
     );
   });
+  it("sends labels to a frozen tab without waiting for it", async () => {
+    sendMessage.mockImplementation(() => new Promise(() => undefined));
+
+    await distributeLabels(
+      {
+        canReturnToBasis: false,
+        awsReportedSessionCount: 0,
+        observedTabCount: 1,
+        trackedSessionCount: 0,
+        multiSessionState: "enabled",
+        canAddIdentity: true,
+        capacity: "available",
+        sessions: [],
+      },
+      3,
+      [{ id: 1, url, frozen: true }],
+    );
+
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
 });
 
 // A CONSOLE TAB THAT NEVER ANSWERS.

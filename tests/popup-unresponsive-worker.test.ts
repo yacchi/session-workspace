@@ -5,10 +5,10 @@ import {
   removeFakeDocument,
 } from "./fake-dom";
 import { popupCopyEn } from "../src/locales/en/popup";
+import { workerLivenessCopyEn } from "../src/locales/en/worker-liveness";
 
 const EXTENSION_ID = "test-extension";
-const UNRESPONSIVE_TEXT =
-  "The extension's background process is not responding. Open chrome://extensions, turn this extension off, then on again. Your settings are kept.";
+const UNRESPONSIVE_TEXT = workerLivenessCopyEn.unresponsive;
 
 const LOADING_TEXT = popupCopyEn.configurationLoading;
 
@@ -123,6 +123,11 @@ const boot = async (
   return status;
 };
 
+const restartButton = () =>
+  created.find(
+    (element) => element.className === "restart-extension",
+  )! as unknown as FakeElement & { hidden: boolean };
+
 const troubleshootingLink = () =>
   created.find((element) => element.className === "guide-link")! as unknown as {
     hidden: boolean;
@@ -153,6 +158,18 @@ describe("the popup when the worker never answers", () => {
     expect(
       created.filter((element) => element.textContent === LOADING_TEXT),
     ).toEqual([]);
+  });
+
+  it("restarts the extension only when the button is pressed", async () => {
+    await boot(null);
+    const reload = vi.fn();
+    Object.assign(chrome.runtime, { reload });
+    expect(restartButton().hidden).toBe(true);
+    await vi.advanceTimersByTimeAsync(5_100);
+    expect(restartButton().hidden).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+    restartButton().dispatch("click");
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it("clears the message when a real answer arrives late", async () => {

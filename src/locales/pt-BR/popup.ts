@@ -48,6 +48,7 @@ export const popupCopyPtBR: PopupCopy = {
   otherAccountsGroup: "Outras contas",
   switchProfile: (name: string) => `Alternar para a função ${name}`,
   enterSession: (name: string) => `Ir para a sessão ${name}`,
+  openingProfile: (name: string) => `Abrindo ${name}…`,
   switchAlreadyStarting: (name: string) =>
     `A alternância para ${name} já está começando. Aguarde a conclusão.`,
   sessionRemaining: (span: string) => `Expira em ${span}`,

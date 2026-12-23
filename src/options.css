@@ -1510,6 +1510,11 @@ input[type="color"]:disabled {
   color: inherit;
 }
 
+#worker-unresponsive .restart-extension {
+  display: block;
+  margin-top: 8px;
+}
+
 #worker-unresponsive[hidden] {
   display: none;
 }

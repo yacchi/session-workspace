@@ -92,3 +92,28 @@ const COPY: Record<Locale, WorkerLivenessCopy> = {
 
 export const workerUnresponsiveText = (locale: Locale): string =>
   COPY[locale].unresponsive;
+
+export interface RestartButton {
+  readonly element: HTMLButtonElement;
+  setLocale(locale: Locale): void;
+}
+
+export const createRestartButton = (
+  locale: Locale,
+  restart: () => void = () => chrome.runtime.reload(),
+): RestartButton => {
+  const element = document.createElement("button");
+  element.type = "button";
+  element.className = "restart-extension";
+  element.textContent = COPY[locale].restart;
+  element.addEventListener("click", () => {
+    element.disabled = true;
+    restart();
+  });
+  return {
+    element,
+    setLocale: (next) => {
+      element.textContent = COPY[next].restart;
+    },
+  };
+};

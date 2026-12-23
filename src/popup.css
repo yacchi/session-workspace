@@ -401,6 +401,9 @@ ul {
   font-size: 11px;
   font-weight: 650;
 }
+.restart-extension[hidden] {
+  display: none;
+}
 .profile-remaining {
   float: right;
   margin-left: 8px;

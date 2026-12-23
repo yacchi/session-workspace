@@ -49,6 +49,7 @@ export const popupCopyFr: PopupCopy = {
   otherAccountsGroup: "Autres comptes",
   switchProfile: (name: string) => `Passer au rôle ${name}`,
   enterSession: (name: string) => `Aller à la session ${name}`,
+  openingProfile: (name: string) => `Ouverture de ${name}…`,
   switchAlreadyStarting: (name: string) =>
     `Un changement de rôle vers ${name} est déjà en cours. Attendez qu'il se termine.`,
   sessionRemaining: (span: string) => `encore ${span}`,

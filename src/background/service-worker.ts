@@ -1007,7 +1007,12 @@ const sweepTabGroups = (): void => {
     )
     .catch(() => undefined);
 };
-void adoptConsoleTabs()
+let adoption: Promise<unknown> = Promise.resolve();
+const adoptInTurn = (): Promise<unknown> => {
+  adoption = adoption.then(adoptConsoleTabs).catch(() => undefined);
+  return adoption;
+};
+void adoptInTurn()
   .then(() => reconcile())
   .finally(() => sweepTabGroups());
 chrome.storage.onChanged.addListener((changes) => {
@@ -1068,6 +1073,8 @@ const observeIfNeeded = (
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (tab.incognito !== false) return;
+  if (changeInfo.frozen === false && consoleSessionKey(tab.url ?? "") !== null)
+    void adoptInTurn().then(() => reconcile());
   const url = changeInfo.url ?? tab.url;
   const elsewhere = isElsewhere(url);
   if (elsewhere && !changeInfo.url) return;
