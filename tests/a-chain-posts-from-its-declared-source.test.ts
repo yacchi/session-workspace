@@ -11,6 +11,7 @@ import {
 import {
   declaredSourceMatcherOf,
   evaluateDirectSwitch,
+  namedByUnconfirmedLandings,
 } from "../src/application/elevation-service";
 import { SessionService } from "../src/application/session-service";
 import { resolveConfiguration } from "../src/domain/configuration";
@@ -24,6 +25,10 @@ import {
   type AwsSessionRecord,
   type AwsSessionSnapshot,
 } from "../src/domain/session";
+import {
+  advancePendingTransition,
+  createPendingTransition,
+} from "../src/domain/transition";
 import type { PendingTransitionRepository } from "../src/infrastructure/transition-repository";
 
 const rawIni = `[profile root]
@@ -445,5 +450,70 @@ describe("a chain-declared source posting, end to end", () => {
     expect(calls.resolved).toEqual([
       { source: null, preferred: extractIdentitySlotKey(rootUrl) },
     ]);
+  });
+});
+
+describe("switching on before the last landing is confirmed", () => {
+  const named: AwsSessionRecord = {
+    ...hopOneOpen,
+    matchedProfileName: "another-way-to-hop-one",
+    matchConfidence: "confirmed",
+    confirmedAssumedAt: 50,
+  };
+
+  const landingOnHopOne = (live: readonly AwsSessionRecord[]) => {
+    const created = createPendingTransition({
+      transitionId: "landing",
+      configurationRevision: 4,
+      sourceProfileName: null,
+      targetProfileName: "hop-one",
+      sourceIdentitySlotKey: null,
+      origin: "switch",
+      accountRef: "222222222222",
+      roleName: "HopOneRole",
+      requestedAt: 90,
+      occupancyBefore: { observedAt: 90, live },
+    });
+    return advancePendingTransition(
+      advancePendingTransition(created, "console_tab_selected", {
+        consoleTabId: 42,
+      }),
+      "switch_submitted",
+    );
+  };
+
+  const choiceFrom = (
+    record: AwsSessionRecord,
+    ...landings: ReturnType<typeof landingOnHopOne>[]
+  ) => {
+    const configuration = active();
+    return evaluateDirectSwitch(
+      configuration,
+      "hop-two",
+      namedByUnconfirmedLandings(
+        [record],
+        landings,
+        configuration.graph.profilesByName,
+      ),
+      openSet(record),
+    )?.sourceChoice;
+  };
+
+  it("does not find the source under the name the slot had before", () => {
+    expect(choiceFrom(named)).toBe("none");
+  });
+
+  it("finds the source in a slot that was empty when the landing was requested", () => {
+    expect(choiceFrom(named, landingOnHopOne([]))).toBe("declared-source");
+  });
+
+  it("keeps the name of a session that was already open", () => {
+    expect(choiceFrom(named, landingOnHopOne([named]))).toBe("none");
+  });
+
+  it("keeps a name confirmed after the landing was requested", () => {
+    expect(
+      choiceFrom({ ...named, confirmedAssumedAt: 95 }, landingOnHopOne([])),
+    ).toBe("none");
   });
 });

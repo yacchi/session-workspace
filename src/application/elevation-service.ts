@@ -10,10 +10,14 @@ import {
   type ObservedIdentity,
   identifiedProfileName,
   isSingleSessionKey,
+  occupantOf,
 } from "../domain/session";
 import { identityCenterRoot } from "../domain/issuing-connection";
 import { sessionRouteOf, type SessionRoute } from "../domain/session-route";
-import type { PendingTransitionFailureCode } from "../domain/transition";
+import type {
+  PendingTransition,
+  PendingTransitionFailureCode,
+} from "../domain/transition";
 
 export interface DirectSwitchOption {
   targetProfileName: string;
@@ -94,6 +98,36 @@ export const buildOfficialSwitchRoleUrl = (
   url.searchParams.set("account", accountRef);
   url.searchParams.set("roleName", roleName);
   return url.toString();
+};
+
+export const namedByUnconfirmedLandings = (
+  records: ReadonlyArray<AwsSessionRecord>,
+  transitions: ReadonlyArray<PendingTransition>,
+  profilesByName: Readonly<Record<string, ResolvedRoleProfile | undefined>>,
+): ReadonlyArray<AwsSessionRecord> => {
+  const landings = transitions
+    .filter((transition) => transition.state === "switch_submitted")
+    .sort((a, b) => b.requestedAt - a.requestedAt);
+  if (landings.length === 0) return records;
+  return records.map((record) => {
+    if (record.status !== "active" || identifiedProfileName(record) === null)
+      return record;
+    const landing = landings.find((transition) => {
+      const profile = profilesByName[transition.targetProfileName];
+      return (
+        profile !== undefined &&
+        transition.occupancyBefore !== null &&
+        occupantOf(transition.occupancyBefore, record.identitySlotKey) ===
+          null &&
+        (record.confirmedAssumedAt === null ||
+          record.confirmedAssumedAt < transition.requestedAt) &&
+        identityMatchesProfile(profile, record.identity)
+      );
+    });
+    return landing
+      ? { ...record, matchedProfileName: landing.targetProfileName }
+      : record;
+  });
 };
 
 export const evaluateDirectSwitch = (
