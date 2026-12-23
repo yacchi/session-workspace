@@ -453,3 +453,53 @@ describe("Profile list windows", () => {
     expect(rowsOf(section)[5].focused).toBe(0);
   });
 });
+
+describe("pressing a row that has just moved", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const opened = () => {
+    const switched: string[] = [];
+    const section = sectionWith(viewportWithLayout(), {
+      onSwitch: (name) => switched.push(name),
+    });
+    section.setActive(configuration(["first", "second", "third"]));
+    const press = (name: string, detail: number) =>
+      rowsOf(section)
+        .find((button) => button.dataset.profileName === name)!
+        .dispatch("click", { detail });
+    const sessionsArrive = () => {
+      section.setSessions([session({ profileName: "third" })]);
+      section.render();
+    };
+    return { switched, press, sessionsArrive };
+  };
+
+  it("takes a press on a row that stayed where it was", () => {
+    const { switched, press } = opened();
+    press("first", 1);
+    expect(switched).toEqual(["first"]);
+  });
+
+  it("ignores a pointer press until the moved row has been in place", () => {
+    const { switched, press, sessionsArrive } = opened();
+    sessionsArrive();
+    press("first", 1);
+    expect(switched).toEqual([]);
+
+    vi.advanceTimersByTime(500);
+    press("first", 1);
+    expect(switched).toEqual(["first"]);
+  });
+
+  it("takes the keyboard, which follows the row and not the place", () => {
+    const { switched, press, sessionsArrive } = opened();
+    sessionsArrive();
+    press("first", 0);
+    expect(switched).toEqual(["first"]);
+  });
+});
