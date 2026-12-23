@@ -812,6 +812,12 @@ The build is reproducible: the same commit gives the same files. The [README](ht
 
 # Changes
 
+## 0.3.4 (2026-12-23)
+
+- **Fixed the extension not working in other tabs while an AWS Console tab had been in the background for a long time.** It kept waiting for an answer from a tab the browser had put to sleep.
+- **After you press a role, the left side of the popup says “Opening …” until the role opens.**
+- The notice shown when the background process does not respond now has a **Restart the extension** button. Your settings are kept. See [Troubleshooting](https://yacchi.github.io/session-workspace/help.html#stays-on-loading).
+
 ## 0.3.3 (2026-12-23)
 
 - **Fixed a press right after opening the popup switching to a different role from the one you aimed at.** Open sessions join the top of the list a moment later and push the rows down. A row that has just moved now ignores the mouse for half a second. If a press does nothing, press again.
@@ -878,6 +884,8 @@ Find your problem under Troubleshooting, or your question under FAQ. Each answer
 ### The popup or settings page does not work or keeps loading {#stays-on-loading}
 
 The extension's background process has stopped answering. Turn the extension off and on again. Your settings are kept.
+
+**From version 0.3.4,** the popup and the settings page show a **Restart the extension** button when this happens. Press it first, then reopen the page. If there is no button, or it does not help, follow these steps.
 
 1. Open `chrome://extensions`.
 2. Turn off **Session Workspace for AWS**, then turn it on again.

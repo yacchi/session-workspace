@@ -8,6 +8,8 @@ Trouvez votre problème dans Dépannage, ou votre question dans Questions fréqu
 
 Le processus d'arrière-plan de l'extension ne répond plus. Désactivez l'extension, puis réactivez-la. Vos paramètres sont conservés.
 
+**Depuis la version 0.3.4,** le popup et la page des paramètres affichent dans ce cas le bouton **Redémarrer l'extension**. Cliquez d'abord dessus, puis rouvrez la page. Si le bouton n'apparaît pas ou ne suffit pas, suivez ces étapes.
+
 1. Ouvrez `chrome://extensions`.
 2. Désactivez **Session Workspace for AWS**, puis réactivez-la.
 3. Rouvrez le popup ou la page des paramètres. Depuis la version 0.3.2, la page indique elle-même ce cas (« Le processus d'arrière-plan de l'extension ne répond pas »).

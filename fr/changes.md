@@ -1,5 +1,11 @@
 # Modifications
 
+## 0.3.4 (2026-12-23)
+
+- **Correction : l'extension pouvait cesser de fonctionner dans les autres onglets quand un onglet de la Console AWS était resté longtemps en arrière-plan.** Elle attendait la réponse d'un onglet que le navigateur avait mis en veille.
+- **Quand vous cliquez sur un rôle, la partie gauche du popup affiche « Ouverture de … » jusqu'à son ouverture.**
+- Le message affiché quand le processus d'arrière-plan ne répond pas comporte désormais le bouton **Redémarrer l'extension**. Vos paramètres sont conservés. Voir [Dépannage](https://yacchi.github.io/session-workspace/fr/help.html#stays-on-loading).
+
 ## 0.3.3 (2026-12-23)
 
 - **Correction d'un clic qui, juste après l'ouverture de la fenêtre contextuelle, pouvait faire passer à un autre rôle que celui visé.** Les sessions ouvertes s'ajoutent en haut de la liste un instant plus tard et décalent les lignes vers le bas. Une ligne qui vient de bouger ignore désormais la souris pendant une demi-seconde. Si un clic reste sans effet, cliquez de nouveau.

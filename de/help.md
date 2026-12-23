@@ -8,6 +8,8 @@ Ein Problem finden Sie unter Fehlerbehebung, eine Frage unter häufige Fragen. J
 
 Der Hintergrundprozess der Erweiterung antwortet nicht mehr. Schalten Sie die Erweiterung aus und wieder ein. Ihre Einstellungen bleiben erhalten.
 
+**Ab Version 0.3.4** zeigen das Popup und die Einstellungsseite in diesem Fall die Schaltfläche **Erweiterung neu starten**. Klicken Sie zuerst darauf und öffnen Sie die Seite dann erneut. Wenn die Schaltfläche fehlt oder nicht hilft, gehen Sie so vor.
+
 1. Öffnen Sie `chrome://extensions`.
 2. Schalten Sie **Session Workspace for AWS** aus und dann wieder ein.
 3. Öffnen Sie das Popup oder die Einstellungsseite erneut. Ab Version 0.3.2 zeigt die Seite selbst an, wenn dieser Zustand auftritt („Der Hintergrundprozess der Erweiterung antwortet nicht“).

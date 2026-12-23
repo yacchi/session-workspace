@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.3.4 (2026-12-23)
+
+- **Se corrigió que la extensión dejara de funcionar en otras pestañas cuando una pestaña de la Consola de AWS llevaba mucho tiempo en segundo plano.** Se quedaba esperando la respuesta de una pestaña que el navegador había suspendido.
+- **Al pulsar un rol, la parte izquierda del popup muestra «Abriendo …» hasta que se abre.**
+- El aviso que aparece cuando el proceso en segundo plano no responde tiene ahora el botón **Reiniciar la extensión**. Su configuración se conserva. Consulte [Solución de problemas](https://yacchi.github.io/session-workspace/es/help.html#stays-on-loading).
+
 ## 0.3.3 (2026-12-23)
 
 - **Se corrigió que, al pulsar justo después de abrir la ventana emergente, se pudiera cambiar a un rol distinto del elegido.** Las sesiones abiertas se añaden al principio de la lista un momento después y desplazan las filas hacia abajo. Una fila que acaba de moverse ignora ahora el ratón durante medio segundo. Si al pulsar no ocurre nada, vuelva a pulsar.

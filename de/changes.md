@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.3.4 (2026-12-23)
+
+- **Behoben: Lag ein Tab der AWS Console lange im Hintergrund, funktionierte die Erweiterung in anderen Tabs unter Umständen nicht mehr.** Sie wartete auf die Antwort eines Tabs, den der Browser in den Ruhezustand versetzt hatte.
+- **Nach dem Klick auf eine Rolle steht links im Popup „… wird geöffnet…“, bis die Rolle geöffnet ist.**
+- Der Hinweis bei nicht antwortendem Hintergrundprozess hat jetzt die Schaltfläche **Erweiterung neu starten**. Ihre Einstellungen bleiben erhalten. Siehe [Fehlerbehebung](https://yacchi.github.io/session-workspace/de/help.html#stays-on-loading).
+
 ## 0.3.3 (2026-12-23)
 
 - **Behoben: Ein Klick direkt nach dem Öffnen des Popups konnte zu einer anderen als der gewünschten Rolle wechseln.** Offene Sitzungen kommen kurz darauf oben in die Liste und schieben die Zeilen nach unten. Eine gerade verschobene Zeile reagiert jetzt eine halbe Sekunde lang nicht auf die Maus. Wenn ein Klick nichts bewirkt, klicken Sie noch einmal.

@@ -8,6 +8,8 @@ Busque su problema en Solución de problemas, o su pregunta en Preguntas frecuen
 
 El proceso en segundo plano de la extensión dejó de responder. Desactive la extensión y vuelva a activarla. Su configuración se conserva.
 
+**Desde la versión 0.3.4,** el popup y la página de configuración muestran en este caso el botón **Reiniciar la extensión**. Púlselo primero y vuelva a abrir la página. Si el botón no aparece o no lo soluciona, siga estos pasos.
+
 1. Abra `chrome://extensions`.
 2. Desactive **Session Workspace for AWS** y vuelva a activarla.
 3. Abra de nuevo el popup o la página de configuración. Desde la versión 0.3.2, la propia página lo indica cuando ocurre («El proceso en segundo plano de la extensión no responde»).

@@ -1,5 +1,11 @@
 # Alterações
 
+## 0.3.4 (2026-12-23)
+
+- **Corrigido o problema em que a extensão podia parar de funcionar em outras guias quando uma guia do AWS Console ficava muito tempo em segundo plano.** Ela ficava esperando a resposta de uma guia que o navegador havia suspendido.
+- **Ao clicar em uma função, o lado esquerdo do pop-up mostra “Abrindo …” até ela ser aberta.**
+- O aviso exibido quando o processo em segundo plano não responde agora tem o botão **Reiniciar a extensão**. Suas configurações são mantidas. Consulte [Solução de problemas](https://yacchi.github.io/session-workspace/pt-BR/help.html#stays-on-loading).
+
 ## 0.3.3 (2026-12-23)
 
 - **Corrigido o problema em que um clique logo após abrir o pop-up podia trocar para uma função diferente da escolhida.** As sessões abertas entram no topo da lista um instante depois e empurram as linhas para baixo. Uma linha que acabou de se mover agora ignora o mouse por meio segundo. Se o clique não fizer nada, clique de novo.

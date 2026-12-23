@@ -8,6 +8,8 @@ Find your problem under Troubleshooting, or your question under FAQ. Each answer
 
 The extension's background process has stopped answering. Turn the extension off and on again. Your settings are kept.
 
+**From version 0.3.4,** the popup and the settings page show a **Restart the extension** button when this happens. Press it first, then reopen the page. If there is no button, or it does not help, follow these steps.
+
 1. Open `chrome://extensions`.
 2. Turn off **Session Workspace for AWS**, then turn it on again.
 3. Reopen the popup or the settings page. From version 0.3.2 the page itself tells you this when it happens (“The extension's background process is not responding”).

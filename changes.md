@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.4 (2026-12-23)
+
+- **Fixed the extension not working in other tabs while an AWS Console tab had been in the background for a long time.** It kept waiting for an answer from a tab the browser had put to sleep.
+- **After you press a role, the left side of the popup says “Opening …” until the role opens.**
+- The notice shown when the background process does not respond now has a **Restart the extension** button. Your settings are kept. See [Troubleshooting](https://yacchi.github.io/session-workspace/help.html#stays-on-loading).
+
 ## 0.3.3 (2026-12-23)
 
 - **Fixed a press right after opening the popup switching to a different role from the one you aimed at.** Open sessions join the top of the list a moment later and push the rows down. A row that has just moved now ignores the mouse for half a second. If a press does nothing, press again.
