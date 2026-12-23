@@ -53,6 +53,7 @@ import {
 
 export const LIST_ROW_HEIGHT_PX = 40;
 export const LIST_HEADING_HEIGHT_PX = 30;
+export const MOVED_ROW_PRESS_GUARD_MS = 500;
 
 export interface ProfileListSectionDeps {
   document: Document;
@@ -183,6 +184,14 @@ export const createProfileListSection = (
   let drawnAs = "";
   let arrived = false;
   let renderedQuery = "";
+  const movedAt = new Map<string, number>();
+
+  const pressedWhereAnotherRowWas = (
+    key: string,
+    event: MouseEvent | undefined,
+  ): boolean =>
+    (event?.detail ?? 0) > 0 &&
+    Date.now() - (movedAt.get(key) ?? -Infinity) < MOVED_ROW_PRESS_GUARD_MS;
 
   const profileKey = (name: string): string => `p:${name}`;
   const sessionKey = (slot: string): string => `s:${slot}`;
@@ -314,7 +323,8 @@ export const createProfileListSection = (
         : text.enterSession(bounded(label, 120)),
     );
     const profileName = action.entryProfileName;
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event?: MouseEvent) => {
+      if (pressedWhereAnotherRowWas(key, event)) return;
       select(key);
       render();
       if (profileName) deps.onSwitch(profileName);
@@ -338,8 +348,9 @@ export const createProfileListSection = (
       leave.type = "button";
       leave.className = "session-sign-out";
       leave.setAttribute("aria-label", lifecycleCopy(deps.locale()).signOut);
-      leave.addEventListener("click", (event?: Event) => {
+      leave.addEventListener("click", (event?: MouseEvent) => {
         event?.stopPropagation();
+        if (pressedWhereAnotherRowWas(key, event)) return;
         const row = sessions.find((item) => item.rowId === action.rowId);
         const command = row && signOutOf(row);
         if (command) onSignOut(row, command);
@@ -405,7 +416,8 @@ export const createProfileListSection = (
       "aria-label",
       text.switchProfile(bounded(profile.profileName, 120)),
     );
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event?: MouseEvent) => {
+      if (pressedWhereAnotherRowWas(key, event)) return;
       select(key);
       render();
       deps.onSwitch(name);
@@ -529,6 +541,22 @@ export const createProfileListSection = (
     return top;
   };
 
+  const rowsMoved = (
+    from: ListView,
+    fromTop: number,
+    to: ListView,
+    toTop: number,
+  ): string[] =>
+    [...to.positions]
+      .filter(([key, position]) => {
+        const before = from.positions.get(key);
+        return (
+          before === undefined ||
+          from.offsets[before] - fromTop !== to.offsets[position] - toTop
+        );
+      })
+      .map(([key]) => key);
+
   const showAbsence = (message: string): void => {
     select(null);
     rendered = [];
@@ -545,6 +573,8 @@ export const createProfileListSection = (
   const render = (): void => {
     const text = copy();
     const previous = arrived ? view : null;
+    const shown = view;
+    const shownTop = viewport?.scrollTop ?? 0;
     arrived = false;
     list.setAttribute("aria-label", text.initialSelection);
     const searched = query !== renderedQuery;
@@ -749,6 +779,15 @@ export const createProfileListSection = (
     );
     if (viewport && top !== undefined && viewport.scrollTop !== top)
       viewport.scrollTop = top;
+    if (shown === null || searched) return;
+    const at = Date.now();
+    for (const key of rowsMoved(
+      shown,
+      shownTop,
+      view,
+      viewport?.scrollTop ?? 0,
+    ))
+      movedAt.set(key, at);
   };
 
   viewport?.addEventListener("scroll", () => {

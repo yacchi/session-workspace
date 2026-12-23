@@ -2,6 +2,7 @@ import type { ConfigurationService } from "./configuration-service";
 import {
   evaluateDirectSwitch,
   identityMatchesProfile,
+  namedByUnconfirmedLandings,
 } from "./elevation-service";
 import { sessionRouteLabel, type SessionRoute } from "../domain/session-route";
 import type { SessionService } from "./session-service";
@@ -460,11 +461,16 @@ export class ElevationCoordinator {
         return this.refuse(targetProfileName, "MULTI_SESSION_DISABLED");
     }
     const sameAccountFallback = await this.sameAccountSwitchingEnabled();
+    const landings = await this.transitions.readAll(this.now());
     const evaluateNow = () =>
       evaluateDirectSwitch(
         active,
         targetProfileName,
-        this.sessions.records(),
+        namedByUnconfirmedLandings(
+          this.sessions.records(),
+          landings,
+          active.graph.profilesByName,
+        ),
         this.sessions.visibleSlotKeys(),
         sameAccountFallback,
       );
