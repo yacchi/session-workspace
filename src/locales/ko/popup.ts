@@ -43,6 +43,7 @@ export const popupCopyKo: PopupCopy = {
   otherAccountsGroup: "다른 계정",
   switchProfile: (name: string) => `역할 전환: ${name}`,
   enterSession: (name: string) => `${name} 세션으로 이동`,
+  openingProfile: (name: string) => `${name} 여는 중…`,
   switchAlreadyStarting: (name: string) =>
     `${name} 전환이 이미 시작되었습니다. 완료될 때까지 기다려 주세요.`,
   sessionRemaining: (span: string) => `${span} 남음`,

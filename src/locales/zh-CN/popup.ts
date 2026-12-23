@@ -40,6 +40,7 @@ export const popupCopyZhCN: PopupCopy = {
   otherAccountsGroup: "其他账号",
   switchProfile: (name: string) => `将角色切换为 ${name}`,
   enterSession: (name: string) => `前往 ${name} 会话`,
+  openingProfile: (name: string) => `正在打开 ${name}…`,
   switchAlreadyStarting: (name: string) =>
     `切换到 ${name} 已开始，请等待其完成。`,
   sessionRemaining: (span: string) => `剩余 ${span}`,

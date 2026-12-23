@@ -240,7 +240,14 @@ describe("the settings page when the worker never answers", () => {
     const notice = findById(main, "worker-unresponsive");
     expect(notice?.hidden).toBe(false);
     expect(notice?.getAttribute("role")).toBe("alert");
-    const links = (notice?.children ?? []) as unknown as { href: string }[];
+    const links = (notice?.children ?? []).filter(
+      (child) => child.className === "guide-link",
+    ) as unknown as { href: string }[];
+    expect(
+      (notice?.children ?? []).some(
+        (child) => child.className === "restart-extension",
+      ),
+    ).toBe(true);
     expect(links.map((link) => link.href)).toEqual([
       "https://yacchi.github.io/session-workspace/help.html#stays-on-loading",
     ]);

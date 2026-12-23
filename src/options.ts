@@ -129,6 +129,7 @@ import { createStateReportSection } from "./application/state-report-section";
 import { collectStateReport } from "./application/state-report";
 import {
   probeWorker,
+  createRestartButton,
   workerUnresponsiveText,
 } from "./application/worker-liveness";
 import { ChromeStorageSessionRegistryReader } from "./infrastructure/session-registry-repository";
@@ -2094,7 +2095,10 @@ root.prepend(workerNotice);
 const showWorkerUnresponsive = (): void => {
   workerUnresponsive = true;
   workerNotice.textContent = `${workerUnresponsiveText(locale)} `;
-  workerNotice.append(createGuideLink(locale, "help#stays-on-loading").element);
+  workerNotice.append(
+    createGuideLink(locale, "help#stays-on-loading").element,
+    createRestartButton(locale).element,
+  );
   workerNotice.setAttribute("role", "alert");
   workerNotice.hidden = false;
   panel.setBusy(false);

@@ -100,6 +100,10 @@ export const createDirectSwitchRunner = (
         return;
       }
       inFlight = targetProfileName;
+      deps.setStatus(
+        copy.openingProfile(boundedText(targetProfileName, 120)),
+        false,
+      );
       try {
         await startDirectSwitch(targetProfileName, deps, replaceSlotKey);
       } finally {

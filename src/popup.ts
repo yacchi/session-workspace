@@ -73,6 +73,7 @@ import {
 } from "./application/extension-request";
 import {
   probeWorker,
+  createRestartButton,
   workerUnresponsiveText,
 } from "./application/worker-liveness";
 import { createGuideLink } from "./application/guide-link";
@@ -196,7 +197,9 @@ status.setAttribute("role", "status");
 attention.append(status);
 const unresponsiveGuide = createGuideLink("en", "help#stays-on-loading");
 unresponsiveGuide.element.hidden = true;
-attention.append(unresponsiveGuide.element);
+const restartButton = createRestartButton("en");
+restartButton.element.hidden = true;
+attention.append(restartButton.element, unresponsiveGuide.element);
 const destination = document.createElement("div");
 destination.id = "popup-destination";
 destination.className = "popup-dead-end";
@@ -677,6 +680,8 @@ const showWorkerUnresponsive = (): void => {
   status.setAttribute("role", "alert");
   unresponsiveGuide.setLocale(lifecycleLocale);
   unresponsiveGuide.element.hidden = false;
+  restartButton.setLocale(lifecycleLocale);
+  restartButton.element.hidden = false;
   if (!configurationRead) profiles.setUnreadable("WORKER_UNRESPONSIVE");
 };
 const clearStatus = (text: string): void => {
@@ -689,6 +694,7 @@ function noteWorkerAnswer(): void {
   if (!workerUnresponsive) return;
   workerUnresponsive = false;
   unresponsiveGuide.element.hidden = true;
+  restartButton.element.hidden = true;
   clearStatus(workerUnresponsiveText(lifecycleLocale));
 }
 function refusedByUnresponsiveWorker(): boolean {
