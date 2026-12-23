@@ -1,5 +1,13 @@
 # Alterações
 
+## 0.3.3 (2026-12-23)
+
+- **Corrigido o problema em que um clique logo após abrir o pop-up podia trocar para uma função diferente da escolhida.** As sessões abertas entram no topo da lista um instante depois e empurram as linhas para baixo. Uma linha que acabou de se mover agora ignora o mouse por meio segundo. Se o clique não fizer nada, clique de novo.
+- **Corrigida a troca para outra função a partir de uma função acessada por dois perfis.** Ao fechar uma sessão aberta com um perfil e abrir a mesma função com o outro, a sessão podia manter o nome do primeiro perfil, e não era mais possível trocar para a função seguinte.
+- **“Compartilhe o estado desta extensão”, em “Diagnóstico”, agora substitui os nomes por nomes fictícios.** Perfis, contas, funções, usuários e outros nomes aparecem como `profile-1` e assim por diante, e o mesmo nome recebe sempre o mesmo substituto. Se precisar dos originais, escolha “Incluir os nomes reais”.
+- “Diagnóstico” traz um link para a [página de relato](https://yacchi.github.io/session-workspace/pt-BR/report.html), que avisa o autor sobre um problema sem publicá-lo. A extensão nunca envia o relatório sozinha.
+- O aviso exibido quando o processo em segundo plano não responde e “Diagnóstico” agora têm link para a [Solução de problemas](https://yacchi.github.io/session-workspace/pt-BR/help.html).
+
 ## 0.3.2 (2026-12-22)
 
 - **O popup mostra imediatamente a lista de funções salva.** Antes ele esperava a lista de sessões da AWS, e uma resposta lenta atrasava todas as funções. As sessões abertas são incluídas conforme as respostas chegam.

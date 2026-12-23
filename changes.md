@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.3 (2026-12-23)
+
+- **Fixed a press right after opening the popup switching to a different role from the one you aimed at.** Open sessions join the top of the list a moment later and push the rows down. A row that has just moved now ignores the mouse for half a second. If a press does nothing, press again.
+- **Fixed switching onward from a role that two profiles lead to.** When a session opened from one profile was closed and the same role was opened from the other, the session could keep the first profile's name, and switching on from there stopped working.
+- **“Share this extension's state” under Diagnostics now replaces names with placeholders.** Profiles, accounts, roles, users and other names appear as `profile-1` and so on, and the same name always gets the same placeholder. Choose “Include real names” when you need the originals.
+- Diagnostics links to a [report page](https://yacchi.github.io/session-workspace/report.html) that tells the author about a problem without posting it in public. The extension never sends the report by itself.
+- The notice shown when the background process does not respond, and Diagnostics, now link to [Troubleshooting](https://yacchi.github.io/session-workspace/help.html).
+
 ## 0.3.2 (2026-12-22)
 
 - **The popup shows your saved role list right away.** It used to wait for AWS to return the list of sessions, so a slow answer delayed every role. Open sessions are now filled in as the answers arrive.

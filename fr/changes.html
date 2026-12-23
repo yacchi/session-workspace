@@ -58,6 +58,14 @@
 </aside>
 <main class="page-changes">
 <h1 id="modifications">Modifications</h1>
+<h2 id="033-2026-12-23">0.3.3 (2026-12-23)</h2>
+<ul>
+<li><strong>Correction d'un clic qui, juste après l'ouverture de la fenêtre contextuelle, pouvait faire passer à un autre rôle que celui visé.</strong> Les sessions ouvertes s'ajoutent en haut de la liste un instant plus tard et décalent les lignes vers le bas. Une ligne qui vient de bouger ignore désormais la souris pendant une demi-seconde. Si un clic reste sans effet, cliquez de nouveau.</li>
+<li><strong>Correction du passage à un autre rôle depuis un rôle auquel mènent deux profils.</strong> Quand une session ouverte avec un profil était fermée, puis le même rôle ouvert avec l'autre, la session pouvait garder le nom du premier profil et il n'était plus possible de passer au rôle suivant.</li>
+<li><strong>« Partager l'état de cette extension », dans « Diagnostic », remplace désormais les noms par des noms fictifs.</strong> Profils, comptes, rôles, utilisateurs et autres noms apparaissent sous la forme <code>profile-1</code>, etc., et un même nom reçoit toujours le même substitut. Si vous avez besoin des originaux, choisissez « Inclure les vrais noms ».</li>
+<li>« Diagnostic » renvoie vers une <a href="report.html">page de signalement</a> qui permet d'informer l'auteur d'un problème sans le rendre public. L'extension n'envoie jamais le rapport d'elle-même.</li>
+<li>Le message affiché quand le processus d'arrière-plan ne répond pas et « Diagnostic » renvoient désormais vers le <a href="help.html">Dépannage</a>.</li>
+</ul>
 <h2 id="032-2026-12-22">0.3.2 (2026-12-22)</h2>
 <ul>
 <li><strong>La popup affiche immédiatement la liste des rôles enregistrée.</strong> Elle attendait auparavant la liste des sessions d'AWS, et une réponse lente retardait tous les rôles. Les sessions ouvertes s'ajoutent à mesure que les réponses arrivent.</li>

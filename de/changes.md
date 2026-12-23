@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.3.3 (2026-12-23)
+
+- **Behoben: Ein Klick direkt nach dem Öffnen des Popups konnte zu einer anderen als der gewünschten Rolle wechseln.** Offene Sitzungen kommen kurz darauf oben in die Liste und schieben die Zeilen nach unten. Eine gerade verschobene Zeile reagiert jetzt eine halbe Sekunde lang nicht auf die Maus. Wenn ein Klick nichts bewirkt, klicken Sie noch einmal.
+- **Das Weiterwechseln von einer Rolle, zu der zwei Profile führen, funktioniert wieder zuverlässig.** Wurde eine Sitzung des einen Profils geschlossen und dieselbe Rolle über das andere geöffnet, konnte der Name des ersten Profils erhalten bleiben, und der Wechsel zur nächsten Rolle schlug fehl.
+- **„Zustand dieser Erweiterung teilen“ unter „Diagnose“ ersetzt Namen jetzt durch Platzhalter.** Profile, Konten, Rollen, Benutzer und andere Namen erscheinen als `profile-1` usw.; derselbe Name erhält immer denselben Platzhalter. Wenn Sie die echten Namen brauchen, wählen Sie „Echte Namen einschließen“.
+- „Diagnose“ verlinkt auf eine [Seite zum Melden von Problemen](https://yacchi.github.io/session-workspace/de/report.html), über die Sie den Autor informieren, ohne etwas zu veröffentlichen. Die Erweiterung sendet den Bericht nie von selbst.
+- Der Hinweis bei nicht antwortendem Hintergrundprozess und „Diagnose“ verlinken jetzt auf die [Fehlerbehebung](https://yacchi.github.io/session-workspace/de/help.html).
+
 ## 0.3.2 (2026-12-22)
 
 - **Das Popup zeigt die gespeicherte Rollenliste sofort an.** Bisher wartete es auf die Sitzungsliste von AWS, sodass eine langsame Antwort alle Rollen verzögerte. Offene Sitzungen werden ergänzt, sobald die Antworten eintreffen.

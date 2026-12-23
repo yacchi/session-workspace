@@ -1,5 +1,13 @@
 # Modifications
 
+## 0.3.3 (2026-12-23)
+
+- **Correction d'un clic qui, juste après l'ouverture de la fenêtre contextuelle, pouvait faire passer à un autre rôle que celui visé.** Les sessions ouvertes s'ajoutent en haut de la liste un instant plus tard et décalent les lignes vers le bas. Une ligne qui vient de bouger ignore désormais la souris pendant une demi-seconde. Si un clic reste sans effet, cliquez de nouveau.
+- **Correction du passage à un autre rôle depuis un rôle auquel mènent deux profils.** Quand une session ouverte avec un profil était fermée, puis le même rôle ouvert avec l'autre, la session pouvait garder le nom du premier profil et il n'était plus possible de passer au rôle suivant.
+- **« Partager l'état de cette extension », dans « Diagnostic », remplace désormais les noms par des noms fictifs.** Profils, comptes, rôles, utilisateurs et autres noms apparaissent sous la forme `profile-1`, etc., et un même nom reçoit toujours le même substitut. Si vous avez besoin des originaux, choisissez « Inclure les vrais noms ».
+- « Diagnostic » renvoie vers une [page de signalement](https://yacchi.github.io/session-workspace/fr/report.html) qui permet d'informer l'auteur d'un problème sans le rendre public. L'extension n'envoie jamais le rapport d'elle-même.
+- Le message affiché quand le processus d'arrière-plan ne répond pas et « Diagnostic » renvoient désormais vers le [Dépannage](https://yacchi.github.io/session-workspace/fr/help.html).
+
 ## 0.3.2 (2026-12-22)
 
 - **La popup affiche immédiatement la liste des rôles enregistrée.** Elle attendait auparavant la liste des sessions d'AWS, et une réponse lente retardait tous les rôles. Les sessions ouvertes s'ajoutent à mesure que les réponses arrivent.

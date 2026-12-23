@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.3.3 (2026-12-23)
+
+- **Se corrigió que, al pulsar justo después de abrir la ventana emergente, se pudiera cambiar a un rol distinto del elegido.** Las sesiones abiertas se añaden al principio de la lista un momento después y desplazan las filas hacia abajo. Una fila que acaba de moverse ignora ahora el ratón durante medio segundo. Si al pulsar no ocurre nada, vuelva a pulsar.
+- **Se corrigió el cambio a otro rol desde un rol al que llegan dos perfiles.** Al cerrar una sesión abierta con un perfil y abrir el mismo rol con el otro, la sesión podía conservar el nombre del primer perfil y ya no se podía cambiar al siguiente rol.
+- **«Compartir el estado de esta extensión», en «Diagnóstico», ahora sustituye los nombres por nombres ficticios.** Perfiles, cuentas, roles, usuarios y otros nombres aparecen como `profile-1`, etc., y el mismo nombre recibe siempre el mismo sustituto. Si necesita los originales, elija «Incluir los nombres reales».
+- «Diagnóstico» enlaza con una [página para informar de problemas](https://yacchi.github.io/session-workspace/es/report.html) al autor sin publicarlos. La extensión nunca envía el informe por sí sola.
+- El aviso que aparece cuando el proceso en segundo plano no responde y «Diagnóstico» enlazan ahora con [Solución de problemas](https://yacchi.github.io/session-workspace/es/help.html).
+
 ## 0.3.2 (2026-12-22)
 
 - **La ventana emergente muestra de inmediato la lista de roles guardada.** Antes esperaba la lista de sesiones de AWS, así que una respuesta lenta retrasaba todos los roles. Las sesiones abiertas se añaden a medida que llegan las respuestas.

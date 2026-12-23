@@ -58,6 +58,14 @@
 </aside>
 <main class="page-changes">
 <h1 id="alteracoes">Alterações</h1>
+<h2 id="033-2026-12-23">0.3.3 (2026-12-23)</h2>
+<ul>
+<li><strong>Corrigido o problema em que um clique logo após abrir o pop-up podia trocar para uma função diferente da escolhida.</strong> As sessões abertas entram no topo da lista um instante depois e empurram as linhas para baixo. Uma linha que acabou de se mover agora ignora o mouse por meio segundo. Se o clique não fizer nada, clique de novo.</li>
+<li><strong>Corrigida a troca para outra função a partir de uma função acessada por dois perfis.</strong> Ao fechar uma sessão aberta com um perfil e abrir a mesma função com o outro, a sessão podia manter o nome do primeiro perfil, e não era mais possível trocar para a função seguinte.</li>
+<li><strong>“Compartilhe o estado desta extensão”, em “Diagnóstico”, agora substitui os nomes por nomes fictícios.</strong> Perfis, contas, funções, usuários e outros nomes aparecem como <code>profile-1</code> e assim por diante, e o mesmo nome recebe sempre o mesmo substituto. Se precisar dos originais, escolha “Incluir os nomes reais”.</li>
+<li>“Diagnóstico” traz um link para a <a href="report.html">página de relato</a>, que avisa o autor sobre um problema sem publicá-lo. A extensão nunca envia o relatório sozinha.</li>
+<li>O aviso exibido quando o processo em segundo plano não responde e “Diagnóstico” agora têm link para a <a href="help.html">Solução de problemas</a>.</li>
+</ul>
 <h2 id="032-2026-12-22">0.3.2 (2026-12-22)</h2>
 <ul>
 <li><strong>O popup mostra imediatamente a lista de funções salva.</strong> Antes ele esperava a lista de sessões da AWS, e uma resposta lenta atrasava todas as funções. As sessões abertas são incluídas conforme as respostas chegam.</li>
