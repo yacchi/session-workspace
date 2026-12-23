@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { adoptOpenTabs } from "../src/background/adopt-open-tabs";
 
@@ -12,7 +12,12 @@ import { adoptOpenTabs } from "../src/background/adopt-open-tabs";
 // popup's session list, and it is never filed into a tab group. One cause.
 
 const tabsFor = (
-  entries: ReadonlyArray<{ id?: number; url?: string; listening?: boolean }>,
+  entries: ReadonlyArray<{
+    id?: number;
+    url?: string;
+    listening?: boolean;
+    frozen?: boolean;
+  }>,
 ) => {
   const injected: number[] = [];
   const refuse = new Set<number>();
@@ -21,7 +26,12 @@ const tabsFor = (
     refuse,
     port: {
       query: async () =>
-        entries.map(({ id, url }) => ({ id, url, incognito: false })),
+        entries.map(({ id, url, frozen }) => ({
+          id,
+          url,
+          frozen,
+          incognito: false,
+        })),
       ping: async (tabId: number) => {
         const found = entries.find((entry) => entry.id === tabId);
         if (!found?.listening) throw new Error("no receiving end");
@@ -80,5 +90,35 @@ describe("Adopting the Console tabs that were already open", () => {
     tabs.refuse.add(1);
 
     expect(await adoptOpenTabs(tabs.port, isConsole, "cs.js")).toEqual([2]);
+  });
+
+  it("reaches the other tabs when one never answers", async () => {
+    vi.useFakeTimers();
+    try {
+      const tabs = tabsFor([
+        { id: 1, url: "https://a.console.aws.amazon.com/" },
+        { id: 2, url: "https://b.console.aws.amazon.com/" },
+      ]);
+      const inject = tabs.port.inject;
+      tabs.port.inject = (tabId) =>
+        tabId === 1 ? new Promise(() => undefined) : inject(tabId);
+
+      const adopted = adoptOpenTabs(tabs.port, isConsole, "cs.js");
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(await adopted).toEqual([2]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("leaves a frozen tab alone, so that thawing does not run two copies", async () => {
+    const tabs = tabsFor([
+      { id: 1, url: "https://a.console.aws.amazon.com/", frozen: true },
+      { id: 2, url: "https://b.console.aws.amazon.com/" },
+    ]);
+
+    expect(await adoptOpenTabs(tabs.port, isConsole, "cs.js")).toEqual([2]);
+    expect(tabs.injected).toEqual([2]);
   });
 });

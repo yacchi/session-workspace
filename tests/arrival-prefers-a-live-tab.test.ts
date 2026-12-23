@@ -42,7 +42,7 @@ const listed = {
   ],
 };
 
-type Observation = "expired" | "live" | "unobservable" | "throws";
+type Observation = "expired" | "live" | "unobservable" | "throws" | "frozen";
 
 interface FakeTab {
   id: number;
@@ -62,6 +62,7 @@ const setup = (tabs: FakeTab[], sourceTabId: number) => {
     lastAccessed: tab.lastAccessed,
     active: tab.id === sourceTabId,
     incognito: false,
+    frozen: tab.observation === "frozen",
   });
   vi.stubGlobal(
     "fetch",
@@ -89,6 +90,7 @@ const setup = (tabs: FakeTab[], sourceTabId: number) => {
         const tab = tabs.find((candidate) => candidate.id === tabId);
         if (!tab || tab.observation === "throws")
           throw new Error("no content script");
+        if (tab.observation === "frozen") return new Promise(() => undefined);
         if (tab.observation === "unobservable") return undefined;
         return {
           protocolVersion: 1,
@@ -264,5 +266,26 @@ describe("arriving at a session whose slot is already open in tabs", () => {
     expect(result).toMatchObject({ ok: true, tabId: 1 });
     expect(updated).toEqual([[1, { active: true }]]);
     expect(reloaded).toEqual([]);
+  });
+
+  it("shows a frozen tab without waiting for it to answer", async () => {
+    const { updated } = setup(
+      [
+        {
+          id: 2,
+          windowId: OTHER_WINDOW,
+          lastAccessed: 1,
+          observation: "frozen",
+        },
+      ],
+      1,
+    );
+
+    const result = await new ChromeElevationBrowser().arriveAtConsoleSession(
+      press,
+    );
+
+    expect(result).toMatchObject({ ok: true, tabId: 2, openedTab: false });
+    expect(updated).toEqual([[2, { active: true }]]);
   });
 });
