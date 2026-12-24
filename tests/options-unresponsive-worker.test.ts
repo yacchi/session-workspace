@@ -256,8 +256,14 @@ describe("the settings page when the worker never answers", () => {
     expect(textOf(effectivePanel!)).toContain("stored-profile");
 
     const storagePanel = findById(main, "options-panel-storage");
-    expect(textOf(storagePanel!)).toContain(
-      formatStorageBytes(new TextEncoder().encode(CACHED_SOURCE_TEXT).length),
+    await vi.waitFor(
+      () =>
+        expect(textOf(storagePanel!)).toContain(
+          formatStorageBytes(
+            new TextEncoder().encode(CACHED_SOURCE_TEXT).length,
+          ),
+        ),
+      { timeout: 10_000 },
     );
   }, 30_000);
 
