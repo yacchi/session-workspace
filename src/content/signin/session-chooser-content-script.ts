@@ -91,6 +91,8 @@ const BUTTON_STYLE = [
   "cursor:pointer",
   "white-space:nowrap",
 ].join(";");
+const SIGN_INS_BAND_STYLE = `${BAND_STYLE};border-radius:0`;
+const SIGN_INS_BUTTON_STYLE = `${BUTTON_STYLE};color:inherit;border-width:1px;border-radius:4px;padding:4px 12px`;
 
 const nameFor = async (
   slots: ReadonlyArray<string>,
@@ -210,10 +212,14 @@ const failBand = (band: ChooserNode): void => {
   partOf(band, "button")?.remove();
 };
 
-const buildBand = (root: ChooserDocument): ChooserOwnLine => {
+const buildBand = (
+  root: ChooserDocument,
+  list: ChooserNode,
+): ChooserOwnLine => {
+  const signIns = list.getAttribute("data-testid") === "sign-in-grid";
   const band = root.createElement("div");
   band.setAttribute(CHOOSER_DEAD_END_MARKER, "");
-  band.style.cssText = BAND_STYLE;
+  band.style.cssText = signIns ? SIGN_INS_BAND_STYLE : BAND_STYLE;
   const icon = createPart(root, "img", "icon", ICON_STYLE);
   icon.setAttribute("src", ICON_SRC);
   icon.setAttribute("alt", "");
@@ -222,7 +228,12 @@ const buildBand = (root: ChooserDocument): ChooserOwnLine => {
   const body = createPart(root, "div", "body", BODY_STYLE);
   body.append(createPart(root, "div", "title", TITLE_STYLE) as never);
   body.append(createPart(root, "div", "detail", DETAIL_STYLE) as never);
-  const button = createPart(root, "button", "button", BUTTON_STYLE);
+  const button = createPart(
+    root,
+    "button",
+    "button",
+    signIns ? SIGN_INS_BUTTON_STYLE : BUTTON_STYLE,
+  );
   button.setAttribute("type", "button");
   button.addEventListener("click", () => {
     void openPopup().then(
@@ -245,7 +256,7 @@ const placeBand = (
   accountId: string | null,
 ): void => {
   const band =
-    root.querySelector(`[${CHOOSER_DEAD_END_MARKER}]`) ?? buildBand(root);
+    root.querySelector(`[${CHOOSER_DEAD_END_MARKER}]`) ?? buildBand(root, list);
   if (band.getAttribute("lang") !== locale) band.setAttribute("lang", locale);
   if (list.previousElementSibling !== band) list.before(band as never);
   if (band.getAttribute(CHOOSER_DEAD_END_FAILED_MARKER) !== null) return;
