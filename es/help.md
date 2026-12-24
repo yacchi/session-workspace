@@ -67,6 +67,17 @@ AWS permite como máximo cinco sesiones a la vez, incluida la que usó para inic
 1. En la Consola de AWS, cierre sesión en una de las sesiones.
 2. Vuelva a cambiar al rol.
 
+### Un enlace muestra el selector de sesiones {#session-chooser}
+
+Cuando un enlace de la Console no indica para qué cuenta es, AWS muestra su selector de sesiones. Si solo hay una sesión abierta, AWS normalmente lo omite y abre el enlace en esa sesión, aunque fuera para otra cuenta. **Esta extensión muestra el selector también en ese caso**, para que no trabajes en la cuenta equivocada.
+
+- **Para usar una sesión de la lista**, elígela. Se abre la página que querías.
+- **Para usar otro rol**, pulsa **Elegir un rol** en la página y elígelo en la ventana emergente.
+
+Si no hay ninguna sesión abierta, aparece la página de inicio de sesión de AWS como siempre. Un enlace que indica la cuenta se abre sin preguntar si tienes una sesión de esa cuenta.
+
+Para volver al comportamiento original de AWS, desactiva **Mostrar el selector de sesiones para los enlaces sin cuenta, aunque solo haya una sesión** en la página de configuración ([lista de cambios](https://yacchi.github.io/session-workspace/es/settings.html#console)).
+
 ### Cómo informar de un problema {#report-problem}
 
 1. Abra [Informar de un problema](https://yacchi.github.io/session-workspace/es/report.html) y escriba qué ha pasado. No hace falta iniciar sesión ni tener una cuenta de GitHub.

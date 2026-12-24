@@ -121,7 +121,7 @@
 <p><span class="scene"><iframe src="../demo/scene.html?scene=same-account&amp;lang=de&amp;theme=system" title="Eine andere Rolle im selben Konto wählen" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">Eine andere Rolle im selben Konto wählen</span></span></p>
 <h2 id="console">Änderungen an der AWS Console</h2>
 <p>Das sind die Änderungen, die die Erweiterung an AWS-Console-Seiten vornimmt. Jede lässt sich einzeln ausschalten. In der Konfigurationsdatei verwenden Sie diese Schlüssel in <code>[sws-settings]</code>.</p>
-<p>Alle sieben sind standardmäßig an.</p>
+<p>Alle acht sind standardmäßig an.</p>
 <table>
 <thead>
 <tr>
@@ -155,6 +155,11 @@
 <td>Profile-Namen in der Sitzungsauswahl anzeigen</td>
 <td><code>console_session_chooser_names</code></td>
 <td>Die AWS-Sitzungsauswahl zeigt Sitzungen als Kontonummer und Rollenname. Dies fügt oben auf jeder Karte den Profile-Namen hinzu. Der AWS-Text bleibt unverändert.</td>
+</tr>
+<tr>
+<td>Auch bei nur einer Sitzung die Sitzungsauswahl für Links ohne Konto anzeigen</td>
+<td><code>console_ask_before_sole_session</code></td>
+<td>Hat ein Console-Link kein Konto und ist nur eine Sitzung offen, öffnet AWS ihn ohne Rückfrage in dieser Sitzung, auch wenn er für ein anderes Konto gedacht war. Mit dieser Option erscheint zuerst die AWS-Sitzungsauswahl. Siehe <a href="help.html#session-chooser">Hilfe</a>.</td>
 </tr>
 <tr>
 <td>Beim Schließen des Ablauf-Dialogs nicht zu einer anderen Sitzung wechseln</td>

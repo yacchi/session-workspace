@@ -73,7 +73,7 @@ Picking another role in the same account
 
 These are the changes the extension makes to AWS Console pages. Each one can be turned off separately. In the configuration file, use these keys in `[sws-settings]`.
 
-All seven are on by default.
+All eight are on by default.
 
 | Item | Key | What it does |
 | --- | --- | --- |
@@ -82,6 +82,7 @@ All seven are on by default.
 | Keep the account menu from being cut off in Japanese | `console_japanese_menu_fit` | In Japanese, AWS's account menu does not fit its width and the buttons at the edge need scrolling. This widens the menu to its content. |
 | Group Console tabs by account | `console_tab_grouping` | Puts the tabs of each account in a tab group. On by default. The group name is `aws_account_name`, or the account alias if there is none; accounts without a name are not grouped. Tabs in groups you made yourself are not moved. |
 | Show Profile names on the session chooser | `console_session_chooser_names` | AWS's session chooser shows sessions as an account number and role name. This adds the Profile name at the top of each card. AWS's own text is unchanged. |
+| Show the session chooser for links without an account, even with only one session | `console_ask_before_sole_session` | AWS normally enters the open session without asking when a Console link has no account and only one session is open, even if the link was meant for another account. This shows AWS's session chooser first. See [Help](https://yacchi.github.io/session-workspace/help.html#session-chooser). |
 | Do not move to another session when the expired dialog is dismissed | `console_signed_out_dialog_guard` | When a session expires, AWS shows a dialog, and clicking outside it or pressing Esc moves you to another session without asking. This turns those off. When you press "Sign in again", the same page is reloaded. |
 | Show a resume button on expired pages | `console_resume_prompt` | Shows a "Resume this role" button on a page whose session expired. Nothing happens until you press it. When this is off, you can still reopen the profile from the popup. |
 

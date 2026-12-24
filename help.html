@@ -111,6 +111,14 @@
 <li>In the AWS Console, sign out of one of the sessions.</li>
 <li>Switch to the role again.</li>
 </ol>
+<h3 id="session-chooser">A link shows the session chooser instead of opening</h3>
+<p>When a Console link does not say which account it is for, AWS shows its session chooser. With only one session open, AWS normally skips the chooser and opens the link in that session, even if the link was meant for another account. <strong>This extension shows the chooser in that case too</strong>, so that you do not work in the wrong account.</p>
+<ul>
+<li><strong>To use a session in the list</strong>, choose it. The page you wanted opens.</li>
+<li><strong>To use another role</strong>, press <strong>Choose a role</strong> on the page and pick one in the popup.</li>
+</ul>
+<p>With no session open, you get the AWS sign-in page as usual. A link that names an account opens without asking when you have one session for that account.</p>
+<p>To go back to AWS's own behavior, turn off <strong>Show the session chooser for links without an account, even with only one session</strong> on the settings page (<a href="settings.html#console">list of changes</a>).</p>
 <h3 id="report-problem">How to report a problem</h3>
 <ol>
 <li>Open <a href="report.html">Report a problem</a> and write what happened. You do not need to sign in or have a GitHub account.</li>

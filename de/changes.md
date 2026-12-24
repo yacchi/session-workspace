@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.4.0 (2026-12-25)
+
+- **Ein Console-Link ohne Konto zeigt jetzt auch dann die AWS-Sitzungsauswahl, wenn nur eine Sitzung offen ist.** AWS öffnet einen solchen Link ohne Rückfrage in dieser Sitzung, auch wenn er für ein anderes Konto gedacht war. Um dieses Verhalten wiederherzustellen, schalten Sie auf der Einstellungsseite **Auch bei nur einer Sitzung die Sitzungsauswahl für Links ohne Konto anzeigen** aus. Siehe [Hilfe](https://yacchi.github.io/session-workspace/de/help.html#session-chooser).
+- Ein Anmeldelink mit Kontonummer (`https://<Konto>.signin.aws.amazon.com/console`) wird nicht mehr in einer Sitzung eines anderen Kontos geöffnet.
+- **Rolle wählen** und die Profile-Namen erscheinen jetzt auch auf der neuen AWS-Sitzungsseite „AWS sign-ins“.
+
 ## 0.3.4 (2026-12-23)
 
 - **Behoben: Lag ein Tab der AWS Console lange im Hintergrund, funktionierte die Erweiterung in anderen Tabs unter Umständen nicht mehr.** Sie wartete auf die Antwort eines Tabs, den der Browser in den Ruhezustand versetzt hatte.

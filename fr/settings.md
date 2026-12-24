@@ -73,7 +73,7 @@ Choisir un autre rôle du même compte
 
 Ce sont les modifications que l'extension apporte aux pages de la AWS Console. Chacune peut être désactivée séparément. Dans le fichier de configuration, utilisez ces clés dans `[sws-settings]`.
 
-Les sept sont activées par défaut.
+Les huit sont activées par défaut.
 
 | Élément | Clé | Effet |
 | --- | --- | --- |
@@ -82,6 +82,7 @@ Les sept sont activées par défaut.
 | Éviter que le menu du compte soit tronqué en japonais | `console_japanese_menu_fit` | En japonais, le menu du compte AWS ne tient pas dans sa largeur et les boutons du bord obligent à faire défiler. Le menu est élargi à son contenu. |
 | Grouper les onglets de la Console par compte | `console_tab_grouping` | Place les onglets de chaque compte dans un groupe d'onglets. Activé par défaut. Le nom du groupe est `aws_account_name` ou, à défaut, l'alias du compte ; les comptes sans nom ne sont pas groupés. Les onglets des groupes que vous avez créés ne sont pas déplacés. |
 | Afficher les noms de Profile dans le sélecteur de sessions | `console_session_chooser_names` | Le sélecteur de sessions d'AWS affiche les sessions sous la forme numéro de compte et nom de rôle. Cela ajoute le nom du Profile en tête de chaque carte. Le texte d'AWS ne change pas. |
+| Afficher le sélecteur de sessions pour les liens sans compte, même avec une seule session | `console_ask_before_sole_session` | Quand un lien Console n'indique pas de compte et qu'une seule session est ouverte, AWS l'ouvre dans cette session sans demander, même s'il était destiné à un autre compte. Cette option affiche d'abord le sélecteur de sessions d'AWS. Voir l'[aide](https://yacchi.github.io/session-workspace/fr/help.html#session-chooser). |
 | Ne pas passer à une autre session à la fermeture de la boîte de session expirée | `console_signed_out_dialog_guard` | Quand une session expire, AWS affiche une boîte de dialogue ; un clic à l'extérieur ou la touche Échap vous envoie vers une autre session sans confirmation. Cela les désactive. Avec « Se reconnecter », la même page est rechargée. |
 | Afficher un bouton de reprise sur les pages expirées | `console_resume_prompt` | Affiche le bouton « Reprendre ce rôle » sur une page dont la session a expiré. Rien ne se passe tant que vous ne l'avez pas pressé. Désactivé, vous pouvez toujours rouvrir le profil depuis le pop-up. |
 

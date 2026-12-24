@@ -58,6 +58,12 @@
 </aside>
 <main class="page-changes">
 <h1 id="_1">변경 내역</h1>
+<h2 id="040-2026-12-25">0.4.0 (2026-12-25)</h2>
+<ul>
+<li><strong>계정이 없는 Console 링크를 열면 세션이 하나뿐이어도 AWS의 세션 선택 페이지를 표시합니다.</strong> AWS는 다른 계정용 링크라도 확인 없이 그 세션으로 열기 때문입니다. 원래 동작으로 되돌리려면 설정 페이지에서 <strong>세션이 하나뿐이어도 계정이 없는 링크를 열 때 세션 선택 화면 표시</strong> 항목을 끄세요. <a href="help.html#session-chooser">도움말</a>을 참고하세요.</li>
+<li>계정 번호가 있는 로그인 링크(<code>https://&lt;계정&gt;.signin.aws.amazon.com/console</code>)가 다른 계정의 세션으로 열리지 않습니다.</li>
+<li>AWS의 새 세션 선택 페이지(‘AWS sign-ins’)에도 <strong>역할 선택</strong> 안내와 Profile 이름을 표시합니다.</li>
+</ul>
 <h2 id="034-2026-12-23">0.3.4 (2026-12-23)</h2>
 <ul>
 <li><strong>오랫동안 백그라운드에 둔 AWS Console 탭이 있으면 다른 탭에서 확장 프로그램이 작동하지 않을 수 있던 문제를 수정했습니다.</strong> 브라우저가 절전 상태로 만든 탭의 응답을 계속 기다렸기 때문입니다.</li>

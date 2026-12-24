@@ -67,6 +67,17 @@ AWS allows five sessions at a time, including the one you signed in with. The po
 1. In the AWS Console, sign out of one of the sessions.
 2. Switch to the role again.
 
+### A link shows the session chooser instead of opening {#session-chooser}
+
+When a Console link does not say which account it is for, AWS shows its session chooser. With only one session open, AWS normally skips the chooser and opens the link in that session, even if the link was meant for another account. **This extension shows the chooser in that case too**, so that you do not work in the wrong account.
+
+- **To use a session in the list**, choose it. The page you wanted opens.
+- **To use another role**, press **Choose a role** on the page and pick one in the popup.
+
+With no session open, you get the AWS sign-in page as usual. A link that names an account opens without asking when you have one session for that account.
+
+To go back to AWS's own behavior, turn off **Show the session chooser for links without an account, even with only one session** on the settings page ([list of changes](https://yacchi.github.io/session-workspace/settings.html#console)).
+
 ### How to report a problem {#report-problem}
 
 1. Open [Report a problem](https://yacchi.github.io/session-workspace/report.html) and write what happened. You do not need to sign in or have a GitHub account.

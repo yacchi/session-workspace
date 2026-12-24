@@ -73,7 +73,7 @@ Chrome sync 有容量上限。設定檔與指令碼共用一個上限，頁面�
 
 這是擴充功能對 AWS Console 頁面所做的變更。每一項都可以單獨關閉。在設定檔中，使用 `[sws-settings]` 的下列索引鍵來指定。
 
-七項預設全部開啟。
+八項預設全部開啟。
 
 | 項目 | 索引鍵 | 內容 |
 | --- | --- | --- |
@@ -82,6 +82,7 @@ Chrome sync 有容量上限。設定檔與指令碼共用一個上限，頁面�
 | 日文顯示時避免帳戶選單被截斷 | `console_japanese_menu_fit` | 日文顯示下，AWS 的帳戶選單放不進寬度，邊緣的按鈕需要捲動才能點到。此項會把選單拓寬到內容的寬度。 |
 | 依帳戶歸併 Console 的分頁 | `console_tab_grouping` | 依帳戶把分頁歸入分頁群組。預設開啟。群組名稱為 `aws_account_name`，沒有則使用帳戶別名；無法決定名稱的帳戶不歸併。自己建立的分頁群組中的分頁不會移動。 |
 | 在工作階段選擇頁面顯示 Profile 名稱 | `console_session_chooser_names` | AWS 的工作階段選擇頁面以帳戶編號與角色名稱顯示工作階段。此項會在每張卡片的開頭加上 Profile 名稱。AWS 自己的顯示不變。 |
+| 即使只有一個工作階段，開啟沒有帳戶的連結時也顯示工作階段選擇頁面 | `console_ask_before_sole_session` | 開啟沒有帳戶的 Console 連結時，如果只有一個工作階段，AWS 會不經確認直接以該工作階段開啟，即使連結是給其他帳戶的。啟用此項後，會先顯示 AWS 的工作階段選擇頁面。請參閱[說明](https://yacchi.github.io/session-workspace/zh-TW/help.html#session-chooser)。 |
 | 關閉過期對話方塊時不跳轉到其他工作階段 | `console_signed_out_dialog_guard` | 工作階段過期時 AWS 會顯示對話方塊，點擊其外側或按 Esc 鍵會不經確認跳轉到其他工作階段。此項會停用這些操作。按下「重新登入」時，會重新載入同一頁面。 |
 | 在已過期的頁面顯示繼續按鈕 | `console_resume_prompt` | 在工作階段已過期的頁面顯示「恢復此角色」按鈕。在按下之前什麼都不會發生。關閉後，仍可從彈出式視窗重新開啟該設定檔。 |
 

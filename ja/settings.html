@@ -121,7 +121,7 @@
 <p><span class="scene"><iframe src="../demo/scene.html?scene=same-account&amp;lang=ja&amp;theme=system" title="同じアカウントの別ロールを選ぶ" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">同じアカウントの別ロールを選ぶ</span></span></p>
 <h2 id="console">AWS Console に加える変更</h2>
 <p>拡張機能が AWS Console のページに加える変更です。それぞれ個別にオフにできます。設定ファイルでは <code>[sws-settings]</code> の次のキーで指定します。</p>
-<p>7 つとも既定で有効です。</p>
+<p>8 つとも既定で有効です。</p>
 <table>
 <thead>
 <tr>
@@ -155,6 +155,11 @@
 <td>セッション選択ページに Profile 名を表示する</td>
 <td><code>console_session_chooser_names</code></td>
 <td>AWS のセッション選択ページは、セッションをアカウント番号とロール名で表示します。各カードの先頭に Profile 名を追加します。AWS の表示は変えません。</td>
+</tr>
+<tr>
+<td>アカウントの付いていないリンクを開くとき、セッションが1つでも選択画面を出す</td>
+<td><code>console_ask_before_sole_session</code></td>
+<td>アカウントの付いていない Console のリンクを開くと、セッションが 1 つだけのとき、AWS は別のアカウント向けのリンクでも確認なしにそのセッションで開きます。この項目が有効なら、先に AWS のセッション選択ページを表示します。<a href="help.html#session-chooser">困ったとき</a>を参照してください。</td>
 </tr>
 <tr>
 <td>期限切れのダイアログを閉じても、別のセッションに移らないようにする</td>

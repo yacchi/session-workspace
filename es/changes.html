@@ -58,6 +58,12 @@
 </aside>
 <main class="page-changes">
 <h1 id="cambios">Cambios</h1>
+<h2 id="040-2026-12-25">0.4.0 (2026-12-25)</h2>
+<ul>
+<li><strong>Un enlace de la Console sin cuenta muestra ahora el selector de sesiones de AWS aunque solo haya una sesión abierta.</strong> AWS abre ese enlace en esa sesión sin preguntar, aunque fuera para otra cuenta. Para volver a ese comportamiento, desactiva <strong>Mostrar el selector de sesiones para los enlaces sin cuenta, aunque solo haya una sesión</strong> en la página de configuración. Consulta la <a href="help.html#session-chooser">ayuda</a>.</li>
+<li>Un enlace de inicio de sesión con número de cuenta (<code>https://&lt;cuenta&gt;.signin.aws.amazon.com/console</code>) ya no se abre en una sesión de otra cuenta.</li>
+<li><strong>Elegir un rol</strong> y los nombres de Profile aparecen también en la nueva página de sesiones de AWS, «AWS sign-ins».</li>
+</ul>
 <h2 id="034-2026-12-23">0.3.4 (2026-12-23)</h2>
 <ul>
 <li><strong>Se corrigió que la extensión dejara de funcionar en otras pestañas cuando una pestaña de la Consola de AWS llevaba mucho tiempo en segundo plano.</strong> Se quedaba esperando la respuesta de una pestaña que el navegador había suspendido.</li>

@@ -73,7 +73,7 @@ Eine andere Rolle im selben Konto wählen
 
 Das sind die Änderungen, die die Erweiterung an AWS-Console-Seiten vornimmt. Jede lässt sich einzeln ausschalten. In der Konfigurationsdatei verwenden Sie diese Schlüssel in `[sws-settings]`.
 
-Alle sieben sind standardmäßig an.
+Alle acht sind standardmäßig an.
 
 | Eintrag | Schlüssel | Wirkung |
 | --- | --- | --- |
@@ -82,6 +82,7 @@ Alle sieben sind standardmäßig an.
 | Kontomenü auf Japanisch nicht abschneiden | `console_japanese_menu_fit` | Auf Japanisch passt das AWS-Kontomenü nicht in seine Breite, und die Schaltflächen am Rand erfordern Scrollen. Das Menü wird auf die Breite des Inhalts erweitert. |
 | Console-Tabs nach Konto gruppieren | `console_tab_grouping` | Legt die Tabs jedes Kontos in eine Tab-Gruppe. Standardmäßig an. Der Gruppenname ist `aws_account_name`, sonst der Konto-Alias; Konten ohne Namen werden nicht gruppiert. Tabs in selbst erstellten Gruppen werden nicht verschoben. |
 | Profile-Namen in der Sitzungsauswahl anzeigen | `console_session_chooser_names` | Die AWS-Sitzungsauswahl zeigt Sitzungen als Kontonummer und Rollenname. Dies fügt oben auf jeder Karte den Profile-Namen hinzu. Der AWS-Text bleibt unverändert. |
+| Auch bei nur einer Sitzung die Sitzungsauswahl für Links ohne Konto anzeigen | `console_ask_before_sole_session` | Hat ein Console-Link kein Konto und ist nur eine Sitzung offen, öffnet AWS ihn ohne Rückfrage in dieser Sitzung, auch wenn er für ein anderes Konto gedacht war. Mit dieser Option erscheint zuerst die AWS-Sitzungsauswahl. Siehe [Hilfe](https://yacchi.github.io/session-workspace/de/help.html#session-chooser). |
 | Beim Schließen des Ablauf-Dialogs nicht zu einer anderen Sitzung wechseln | `console_signed_out_dialog_guard` | Läuft eine Sitzung ab, zeigt AWS einen Dialog; ein Klick daneben oder Esc wechselt ohne Rückfrage zu einer anderen Sitzung. Das wird unterbunden. Bei „Erneut anmelden“ wird dieselbe Seite neu geladen. |
 | Auf abgelaufenen Seiten eine Fortsetzen-Schaltfläche zeigen | `console_resume_prompt` | Zeigt auf einer Seite mit abgelaufener Sitzung die Schaltfläche „Diese Rolle fortsetzen“. Erst nach dem Klick passiert etwas. Auch bei ausgeschalteter Option können Sie das Profil über das Popup wieder öffnen. |
 

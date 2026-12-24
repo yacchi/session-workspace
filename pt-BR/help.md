@@ -67,6 +67,17 @@ A AWS permite cinco sessões ao mesmo tempo, contando a que você usou para faze
 1. No AWS Console, saia de uma das sessões.
 2. Alterne para a função de novo.
 
+### Um link mostra o seletor de sessões {#session-chooser}
+
+Quando um link do Console não indica para qual conta ele é, a AWS mostra o seletor de sessões. Com só uma sessão aberta, a AWS normalmente pula essa etapa e abre o link nessa sessão, mesmo que ele fosse para outra conta. **Esta extensão mostra o seletor também nesse caso**, para que você não trabalhe na conta errada.
+
+- **Para usar uma sessão da lista**, escolha-a. A página desejada é aberta.
+- **Para usar outra função**, clique em **Escolher uma função** na página e escolha-a no popup.
+
+Sem nenhuma sessão aberta, a página de login da AWS aparece como de costume. Um link que indica a conta abre sem perguntar se você tem uma sessão dessa conta.
+
+Para voltar ao comportamento original da AWS, desative **Mostrar o seletor de sessões para links sem conta, mesmo com apenas uma sessão** na página de configurações ([lista de mudanças](https://yacchi.github.io/session-workspace/pt-BR/settings.html#console)).
+
 ### Como informar um problema {#report-problem}
 
 1. Abra [Informar um problema](https://yacchi.github.io/session-workspace/pt-BR/report.html) e escreva o que aconteceu. Não é preciso fazer login nem ter conta no GitHub.

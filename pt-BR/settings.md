@@ -73,7 +73,7 @@ Escolhendo outro papel da mesma conta
 
 São as mudanças que a extensão faz nas páginas do AWS Console. Cada uma pode ser desativada separadamente. No arquivo de configuração, use estas chaves em `[sws-settings]`.
 
-As sete vêm ativadas por padrão.
+As oito vêm ativadas por padrão.
 
 | Item | Chave | O que faz |
 | --- | --- | --- |
@@ -82,6 +82,7 @@ As sete vêm ativadas por padrão.
 | Evitar que o menu da conta fique cortado em japonês | `console_japanese_menu_fit` | Em japonês, o menu da conta da AWS não cabe na largura e os botões da borda exigem rolagem. O menu é alargado até a largura do conteúdo. |
 | Agrupar as abas do Console por conta | `console_tab_grouping` | Coloca as abas de cada conta em um grupo de abas. Ativado por padrão. O nome do grupo é `aws_account_name` ou, se não houver, o alias da conta; contas sem nome não são agrupadas. Abas de grupos criados por você não são movidas. |
 | Mostrar nomes de Profile no seletor de sessões | `console_session_chooser_names` | O seletor de sessões da AWS mostra as sessões como número da conta e nome do papel. Isso adiciona o nome do Profile no início de cada cartão. O texto da AWS não muda. |
+| Mostrar o seletor de sessões para links sem conta, mesmo com apenas uma sessão | `console_ask_before_sole_session` | Quando um link do Console não indica a conta e há só uma sessão aberta, a AWS abre o link nessa sessão sem perguntar, mesmo que ele fosse para outra conta. Esta opção mostra antes o seletor de sessões da AWS. Veja a [ajuda](https://yacchi.github.io/session-workspace/pt-BR/help.html#session-chooser). |
 | Não ir para outra sessão ao fechar a caixa de sessão expirada | `console_signed_out_dialog_guard` | Quando uma sessão expira, a AWS mostra uma caixa; clicar fora ou pressionar Esc leva a outra sessão sem perguntar. Isso desativa essas ações. Ao pressionar "Entrar novamente", a mesma página é recarregada. |
 | Mostrar um botão de retomar em páginas expiradas | `console_resume_prompt` | Mostra o botão "Retomar esta função" em uma página cuja sessão expirou. Nada acontece até você pressioná-lo. Com a opção desativada, ainda é possível reabrir o perfil pelo pop-up. |
 

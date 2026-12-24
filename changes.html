@@ -58,6 +58,12 @@
 </aside>
 <main class="page-changes">
 <h1 id="changes">Changes</h1>
+<h2 id="040-2026-12-25">0.4.0 (2026-12-25)</h2>
+<ul>
+<li><strong>A Console link that names no account now shows the AWS session chooser even when only one session is open.</strong> AWS opens such a link in that session without asking, even if it was meant for another account. To go back to that behavior, turn off <strong>Show the session chooser for links without an account, even with only one session</strong> on the settings page. See <a href="help.html#session-chooser">Help</a>.</li>
+<li>A sign-in link with an account number (<code>https://&lt;account&gt;.signin.aws.amazon.com/console</code>) no longer opens in a session of another account.</li>
+<li><strong>Choose a role</strong> and Profile names now also appear on AWS's new session page, “AWS sign-ins”.</li>
+</ul>
 <h2 id="034-2026-12-23">0.3.4 (2026-12-23)</h2>
 <ul>
 <li><strong>Fixed the extension not working in other tabs while an AWS Console tab had been in the background for a long time.</strong> It kept waiting for an answer from a tab the browser had put to sleep.</li>

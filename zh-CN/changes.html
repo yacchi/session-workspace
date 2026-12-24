@@ -58,6 +58,12 @@
 </aside>
 <main class="page-changes">
 <h1 id="_1">更新记录</h1>
+<h2 id="040-2026-12-25">0.4.0 (2026-12-25)</h2>
+<ul>
+<li><strong>打开不带账户的 Console 链接时，即使只有一个会话，现在也会显示 AWS 的会话选择页面。</strong> AWS 会不经确认直接用该会话打开，即使链接是给其他账户的。要恢复原来的行为，请在设置页面关闭 <strong>即使只有一个会话，打开不带账户的链接时也显示会话选择页面</strong>。请参阅<a href="help.html#session-chooser">帮助</a>。</li>
+<li>带有账户编号的登录链接（<code>https://&lt;账户&gt;.signin.aws.amazon.com/console</code>）不再用其他账户的会话打开。</li>
+<li>AWS 新的会话选择页面（“AWS sign-ins”）上现在也会显示 <strong>选择角色</strong> 和 Profile 名称。</li>
+</ul>
 <h2 id="034-2026-12-23">0.3.4 (2026-12-23)</h2>
 <ul>
 <li><strong>修复了 AWS Console 标签页长时间处于后台时，扩展程序可能在其他标签页中失效的问题。</strong> 原因是扩展程序一直在等待已被浏览器休眠的标签页响应。</li>

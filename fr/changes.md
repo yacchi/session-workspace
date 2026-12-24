@@ -1,5 +1,11 @@
 # Modifications
 
+## 0.4.0 (2026-12-25)
+
+- **Un lien Console sans compte affiche désormais le sélecteur de sessions d'AWS même si une seule session est ouverte.** AWS ouvre un tel lien dans cette session sans demander, même s'il était destiné à un autre compte. Pour retrouver ce comportement, désactivez **Afficher le sélecteur de sessions pour les liens sans compte, même avec une seule session** dans la page des paramètres. Voir l'[aide](https://yacchi.github.io/session-workspace/fr/help.html#session-chooser).
+- Un lien de connexion avec un numéro de compte (`https://<compte>.signin.aws.amazon.com/console`) ne s'ouvre plus dans une session d'un autre compte.
+- **Choisir un rôle** et les noms de Profile apparaissent aussi sur la nouvelle page de sessions d'AWS, « AWS sign-ins ».
+
 ## 0.3.4 (2026-12-23)
 
 - **Correction : l'extension pouvait cesser de fonctionner dans les autres onglets quand un onglet de la Console AWS était resté longtemps en arrière-plan.** Elle attendait la réponse d'un onglet que le navigateur avait mis en veille.

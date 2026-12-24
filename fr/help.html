@@ -111,6 +111,14 @@
 <li>Dans la Console AWS, déconnectez-vous d'une des sessions.</li>
 <li>Changez de rôle à nouveau.</li>
 </ol>
+<h3 id="session-chooser">Un lien affiche le sélecteur de sessions</h3>
+<p>Quand un lien Console n'indique pas à quel compte il est destiné, AWS affiche son sélecteur de sessions. Si une seule session est ouverte, AWS ignore normalement cette étape et ouvre le lien dans cette session, même s'il était destiné à un autre compte. <strong>Cette extension affiche le sélecteur dans ce cas aussi</strong>, pour vous éviter de travailler dans le mauvais compte.</p>
+<ul>
+<li><strong>Pour utiliser une session de la liste</strong>, choisissez-la. La page voulue s'ouvre.</li>
+<li><strong>Pour utiliser un autre rôle</strong>, cliquez sur <strong>Choisir un rôle</strong> dans la page, puis choisissez-le dans la popup.</li>
+</ul>
+<p>Si aucune session n'est ouverte, la page de connexion AWS s'affiche comme d'habitude. Un lien qui indique un compte s'ouvre sans demander si vous avez une session pour ce compte.</p>
+<p>Pour retrouver le comportement d'origine d'AWS, désactivez <strong>Afficher le sélecteur de sessions pour les liens sans compte, même avec une seule session</strong> dans la page des paramètres (<a href="settings.html#console">liste des modifications</a>).</p>
 <h3 id="report-problem">Signaler un problème</h3>
 <ol>
 <li>Ouvrez <a href="report.html">la page de signalement</a> et décrivez ce qui s'est passé. Aucune connexion ni aucun compte GitHub n'est nécessaire.</li>

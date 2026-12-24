@@ -1,5 +1,11 @@
 # Alterações
 
+## 0.4.0 (2026-12-25)
+
+- **Um link do Console sem conta agora mostra o seletor de sessões da AWS mesmo com só uma sessão aberta.** A AWS abre esse link nessa sessão sem perguntar, mesmo que ele fosse para outra conta. Para voltar a esse comportamento, desative **Mostrar o seletor de sessões para links sem conta, mesmo com apenas uma sessão** na página de configurações. Veja a [ajuda](https://yacchi.github.io/session-workspace/pt-BR/help.html#session-chooser).
+- Um link de login com número da conta (`https://<conta>.signin.aws.amazon.com/console`) não abre mais em uma sessão de outra conta.
+- **Escolher uma função** e os nomes de Profile agora também aparecem na nova página de sessões da AWS, “AWS sign-ins”.
+
 ## 0.3.4 (2026-12-23)
 
 - **Corrigido o problema em que a extensão podia parar de funcionar em outras guias quando uma guia do AWS Console ficava muito tempo em segundo plano.** Ela ficava esperando a resposta de uma guia que o navegador havia suspendido.

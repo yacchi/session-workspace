@@ -67,6 +67,17 @@ AWS erlaubt höchstens fünf Sitzungen gleichzeitig, einschließlich der Sitzung
 1. Melden Sie sich in der AWS Console von einer der Sitzungen ab.
 2. Wechseln Sie danach erneut zur Rolle.
 
+### Ein Link zeigt die Sitzungsauswahl {#session-chooser}
+
+Gibt ein Console-Link nicht an, für welches Konto er gilt, zeigt AWS die Sitzungsauswahl. Ist nur eine Sitzung offen, überspringt AWS sie normalerweise und öffnet den Link in dieser Sitzung, auch wenn er für ein anderes Konto gedacht war. **Diese Erweiterung zeigt die Auswahl auch in diesem Fall**, damit Sie nicht im falschen Konto arbeiten.
+
+- **Eine Sitzung aus der Liste verwenden:** Wählen Sie die Sitzung. Die gewünschte Seite wird geöffnet.
+- **Eine andere Rolle verwenden:** Klicken Sie auf der Seite auf **Rolle wählen** und wählen Sie die Rolle im Popup.
+
+Ist keine Sitzung offen, erscheint wie gewohnt die AWS-Anmeldeseite. Ein Link mit Kontoangabe wird ohne Rückfrage geöffnet, wenn Sie eine Sitzung für dieses Konto haben.
+
+Um das ursprüngliche Verhalten von AWS wiederherzustellen, schalten Sie auf der Einstellungsseite **Auch bei nur einer Sitzung die Sitzungsauswahl für Links ohne Konto anzeigen** aus ([Liste der Änderungen](https://yacchi.github.io/session-workspace/de/settings.html#console)).
+
 ### Ein Problem melden {#report-problem}
 
 1. Öffnen Sie [Problem melden](https://yacchi.github.io/session-workspace/de/report.html) und beschreiben Sie, was passiert ist. Eine Anmeldung oder ein GitHub-Konto ist nicht nötig.

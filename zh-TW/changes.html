@@ -58,6 +58,12 @@
 </aside>
 <main class="page-changes">
 <h1 id="_1">更新紀錄</h1>
+<h2 id="040-2026-12-25">0.4.0 (2026-12-25)</h2>
+<ul>
+<li><strong>開啟沒有帳戶的 Console 連結時，即使只有一個工作階段，現在也會顯示 AWS 的工作階段選擇頁面。</strong> AWS 會不經確認直接以該工作階段開啟，即使連結是給其他帳戶的。若要恢復原本的行為，請在設定頁面關閉 <strong>即使只有一個工作階段，開啟沒有帳戶的連結時也顯示工作階段選擇頁面</strong>。請參閱<a href="help.html#session-chooser">說明</a>。</li>
+<li>帶有帳戶編號的登入連結（<code>https://&lt;帳戶&gt;.signin.aws.amazon.com/console</code>）不再以其他帳戶的工作階段開啟。</li>
+<li>AWS 新的工作階段選擇頁面（「AWS sign-ins」）上現在也會顯示 <strong>選擇角色</strong> 和 Profile 名稱。</li>
+</ul>
 <h2 id="034-2026-12-23">0.3.4 (2026-12-23)</h2>
 <ul>
 <li><strong>修正了 AWS 管理主控台分頁長時間處於背景時，擴充功能可能在其他分頁中失效的問題。</strong> 原因是擴充功能一直在等待已被瀏覽器休眠的分頁回應。</li>

@@ -121,7 +121,7 @@
 <p><span class="scene"><iframe src="../demo/scene.html?scene=same-account&amp;lang=fr&amp;theme=system" title="Choisir un autre rôle du même compte" width="1120" height="700" loading="lazy" onload="var t=document.documentElement.dataset.theme;if(t)this.contentWindow.postMessage({source:'arw-demo-host',theme:t},'*')"></iframe><span class="scene-caption">Choisir un autre rôle du même compte</span></span></p>
 <h2 id="console">Modifications de la AWS Console</h2>
 <p>Ce sont les modifications que l'extension apporte aux pages de la AWS Console. Chacune peut être désactivée séparément. Dans le fichier de configuration, utilisez ces clés dans <code>[sws-settings]</code>.</p>
-<p>Les sept sont activées par défaut.</p>
+<p>Les huit sont activées par défaut.</p>
 <table>
 <thead>
 <tr>
@@ -155,6 +155,11 @@
 <td>Afficher les noms de Profile dans le sélecteur de sessions</td>
 <td><code>console_session_chooser_names</code></td>
 <td>Le sélecteur de sessions d'AWS affiche les sessions sous la forme numéro de compte et nom de rôle. Cela ajoute le nom du Profile en tête de chaque carte. Le texte d'AWS ne change pas.</td>
+</tr>
+<tr>
+<td>Afficher le sélecteur de sessions pour les liens sans compte, même avec une seule session</td>
+<td><code>console_ask_before_sole_session</code></td>
+<td>Quand un lien Console n'indique pas de compte et qu'une seule session est ouverte, AWS l'ouvre dans cette session sans demander, même s'il était destiné à un autre compte. Cette option affiche d'abord le sélecteur de sessions d'AWS. Voir l'<a href="help.html#session-chooser">aide</a>.</td>
 </tr>
 <tr>
 <td>Ne pas passer à une autre session à la fermeture de la boîte de session expirée</td>

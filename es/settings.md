@@ -73,7 +73,7 @@ Elegir otro rol de la misma cuenta
 
 Son los cambios que la extensión hace en las páginas de la AWS Console. Cada uno se puede desactivar por separado. En el archivo de configuración, usa estas claves en `[sws-settings]`.
 
-Las siete están activadas de forma predeterminada.
+Las ocho están activadas de forma predeterminada.
 
 | Elemento | Clave | Qué hace |
 | --- | --- | --- |
@@ -82,6 +82,7 @@ Las siete están activadas de forma predeterminada.
 | Evitar que el menú de cuenta se corte en japonés | `console_japanese_menu_fit` | En japonés, el menú de cuenta de AWS no cabe en su ancho y los botones del borde obligan a desplazarse. Esto ensancha el menú hasta su contenido. |
 | Agrupar las pestañas de la Console por cuenta | `console_tab_grouping` | Pone las pestañas de cada cuenta en un grupo de pestañas. Activado de forma predeterminada. El nombre del grupo es `aws_account_name` o, si no hay, el alias de la cuenta; las cuentas sin nombre no se agrupan. Las pestañas de grupos creados por ti no se mueven. |
 | Mostrar los nombres de Profile en el selector de sesiones | `console_session_chooser_names` | El selector de sesiones de AWS muestra las sesiones como número de cuenta y nombre de rol. Esto añade el nombre del Profile al principio de cada tarjeta. El texto de AWS no cambia. |
+| Mostrar el selector de sesiones para los enlaces sin cuenta, aunque solo haya una sesión | `console_ask_before_sole_session` | Cuando un enlace de la Console no indica la cuenta y solo hay una sesión abierta, AWS lo abre en esa sesión sin preguntar, aunque fuera para otra cuenta. Esta opción muestra antes el selector de sesiones de AWS. Consulta la [ayuda](https://yacchi.github.io/session-workspace/es/help.html#session-chooser). |
 | No pasar a otra sesión al cerrar el cuadro de sesión caducada | `console_signed_out_dialog_guard` | Cuando una sesión caduca, AWS muestra un cuadro; hacer clic fuera o pulsar Esc te lleva a otra sesión sin preguntar. Esto lo desactiva. Al pulsar «Iniciar sesión de nuevo», se recarga la misma página. |
 | Mostrar un botón de reanudar en las páginas caducadas | `console_resume_prompt` | Muestra el botón «Reanudar este rol» en una página cuya sesión caducó. No ocurre nada hasta que lo pulsas. Con esta opción desactivada, aún puedes reabrir el perfil desde el popup. |
 

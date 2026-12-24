@@ -73,7 +73,7 @@ Chrome sync 有容量上限。配置文件和脚本共用一个上限，页面�
 
 这是扩展程序对 AWS Console 页面所做的更改。每一项都可以单独关闭。在配置文件中，使用 `[sws-settings]` 的下列键来指定。
 
-七项默认全部开启。
+八项默认全部开启。
 
 | 项目 | 键 | 内容 |
 | --- | --- | --- |
@@ -82,6 +82,7 @@ Chrome sync 有容量上限。配置文件和脚本共用一个上限，页面�
 | 日文显示时避免账户菜单被截断 | `console_japanese_menu_fit` | 日文显示下，AWS 的账户菜单放不进宽度，边缘的按钮需要滚动才能点到。此项会把菜单拓宽到内容的宽度。 |
 | 按账户归并 Console 的标签页 | `console_tab_grouping` | 按账户把标签页归入标签组。默认开启。组名为 `aws_account_name`，没有则用账户别名；无法确定名称的账户不归并。自己创建的标签组中的标签页不会移动。 |
 | 在会话选择页面显示 Profile 名称 | `console_session_chooser_names` | AWS 的会话选择页面以账户编号和角色名显示会话。此项会在每张卡片的开头加上 Profile 名称。AWS 自己的显示不变。 |
+| 即使只有一个会话，打开不带账户的链接时也显示会话选择页面 | `console_ask_before_sole_session` | 打开不带账户的 Console 链接时，如果只有一个会话，AWS 会不经确认直接用该会话打开，即使链接是给其他账户的。启用此项后，会先显示 AWS 的会话选择页面。请参阅[帮助](https://yacchi.github.io/session-workspace/zh-CN/help.html#session-chooser)。 |
 | 关闭过期对话框时不跳转到其他会话 | `console_signed_out_dialog_guard` | 会话过期时 AWS 会显示对话框，点击其外侧或按 Esc 键会不经确认跳转到其他会话。此项会禁用这些操作。点击“重新登录”时，会重新加载同一页面。 |
 | 在已过期的页面显示恢复按钮 | `console_resume_prompt` | 在会话已过期的页面显示“恢复此角色”按钮。在按下之前什么都不会发生。关闭后，仍可从弹出窗口重新打开该配置文件。 |
 

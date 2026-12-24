@@ -1,5 +1,11 @@
 # Changes
 
+## 0.4.0 (2026-12-25)
+
+- **A Console link that names no account now shows the AWS session chooser even when only one session is open.** AWS opens such a link in that session without asking, even if it was meant for another account. To go back to that behavior, turn off **Show the session chooser for links without an account, even with only one session** on the settings page. See [Help](https://yacchi.github.io/session-workspace/help.html#session-chooser).
+- A sign-in link with an account number (`https://<account>.signin.aws.amazon.com/console`) no longer opens in a session of another account.
+- **Choose a role** and Profile names now also appear on AWS's new session page, “AWS sign-ins”.
+
 ## 0.3.4 (2026-12-23)
 
 - **Fixed the extension not working in other tabs while an AWS Console tab had been in the background for a long time.** It kept waiting for an answer from a tab the browser had put to sleep.

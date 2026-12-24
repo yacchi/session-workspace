@@ -67,6 +67,17 @@ AWS autorise cinq sessions à la fois, y compris celle avec laquelle vous vous �
 1. Dans la Console AWS, déconnectez-vous d'une des sessions.
 2. Changez de rôle à nouveau.
 
+### Un lien affiche le sélecteur de sessions {#session-chooser}
+
+Quand un lien Console n'indique pas à quel compte il est destiné, AWS affiche son sélecteur de sessions. Si une seule session est ouverte, AWS ignore normalement cette étape et ouvre le lien dans cette session, même s'il était destiné à un autre compte. **Cette extension affiche le sélecteur dans ce cas aussi**, pour vous éviter de travailler dans le mauvais compte.
+
+- **Pour utiliser une session de la liste**, choisissez-la. La page voulue s'ouvre.
+- **Pour utiliser un autre rôle**, cliquez sur **Choisir un rôle** dans la page, puis choisissez-le dans la popup.
+
+Si aucune session n'est ouverte, la page de connexion AWS s'affiche comme d'habitude. Un lien qui indique un compte s'ouvre sans demander si vous avez une session pour ce compte.
+
+Pour retrouver le comportement d'origine d'AWS, désactivez **Afficher le sélecteur de sessions pour les liens sans compte, même avec une seule session** dans la page des paramètres ([liste des modifications](https://yacchi.github.io/session-workspace/fr/settings.html#console)).
+
 ### Signaler un problème {#report-problem}
 
 1. Ouvrez [la page de signalement](https://yacchi.github.io/session-workspace/fr/report.html) et décrivez ce qui s'est passé. Aucune connexion ni aucun compte GitHub n'est nécessaire.

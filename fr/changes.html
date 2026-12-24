@@ -58,6 +58,12 @@
 </aside>
 <main class="page-changes">
 <h1 id="modifications">Modifications</h1>
+<h2 id="040-2026-12-25">0.4.0 (2026-12-25)</h2>
+<ul>
+<li><strong>Un lien Console sans compte affiche désormais le sélecteur de sessions d'AWS même si une seule session est ouverte.</strong> AWS ouvre un tel lien dans cette session sans demander, même s'il était destiné à un autre compte. Pour retrouver ce comportement, désactivez <strong>Afficher le sélecteur de sessions pour les liens sans compte, même avec une seule session</strong> dans la page des paramètres. Voir l'<a href="help.html#session-chooser">aide</a>.</li>
+<li>Un lien de connexion avec un numéro de compte (<code>https://&lt;compte&gt;.signin.aws.amazon.com/console</code>) ne s'ouvre plus dans une session d'un autre compte.</li>
+<li><strong>Choisir un rôle</strong> et les noms de Profile apparaissent aussi sur la nouvelle page de sessions d'AWS, « AWS sign-ins ».</li>
+</ul>
 <h2 id="034-2026-12-23">0.3.4 (2026-12-23)</h2>
 <ul>
 <li><strong>Correction : l'extension pouvait cesser de fonctionner dans les autres onglets quand un onglet de la Console AWS était resté longtemps en arrière-plan.</strong> Elle attendait la réponse d'un onglet que le navigateur avait mis en veille.</li>
