@@ -650,11 +650,10 @@ describe("what the service worker is wired to", () => {
     await vi.waitFor(() =>
       expect(dynamicRuleUpdates).toContainEqual(
         expect.objectContaining({
-          removeRuleIds: [2, 3],
-          addRules: [
-            expect.objectContaining({ id: 2 }),
-            expect.objectContaining({ id: 3 }),
-          ],
+          removeRuleIds: [2, 3, 4, 5, 6],
+          addRules: [2, 3, 4, 5, 6].map((id) =>
+            expect.objectContaining({ id }),
+          ),
         }),
       ),
     );
@@ -670,7 +669,9 @@ describe("what the service worker is wired to", () => {
     fire(undefined, stores.local["settings.ui"]);
 
     await vi.waitFor(() =>
-      expect(dynamicRuleUpdates).toContainEqual({ removeRuleIds: [2, 3] }),
+      expect(dynamicRuleUpdates).toContainEqual({
+        removeRuleIds: [2, 3, 4, 5, 6],
+      }),
     );
     expect(
       dynamicRuleUpdates.some(

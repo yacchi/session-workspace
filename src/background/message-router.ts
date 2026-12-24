@@ -2207,7 +2207,11 @@ export const registerMessageRouter = (
     const enhancements = runtime.consoleEnhancements
       ? await runtime.consoleEnhancements()
       : DEFAULT_CONSOLE_ENHANCEMENTS;
-    if (!enhancements.sessionChooserNames) return false;
+    const wanted =
+      accountId === null
+        ? enhancements.askBeforeSoleSession
+        : enhancements.sessionChooserNames;
+    if (!wanted) return false;
     const active = await service.getActive();
     const profiles = Object.values(active?.graph.profilesByName ?? {});
     return accountId === null

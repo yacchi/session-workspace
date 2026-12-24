@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CHOOSER_PLACEHOLDER_HINT } from "../src/domain/dead-end";
 import {
+  ACCOUNT_SIGN_IN_ALLOW_RULE_ID,
+  ACCOUNT_SIGN_IN_RULE_ID,
+  ACCOUNT_SIGN_IN_WITH_QUERY_RULE_ID,
   SOLE_SESSION_CHOOSER_ALLOW_RULE_ID,
   SOLE_SESSION_CHOOSER_HINT_RULE_ID,
   SoleSessionChooserRules,
@@ -15,9 +18,17 @@ const REDIRECT = encodeURIComponent(
 );
 const HINT = "210987654321";
 
-const [allow, hint] = soleSessionChooserRules();
-const patternOf = (rule: chrome.declarativeNetRequest.Rule | undefined) =>
-  new RegExp(rule?.condition.regexFilter ?? "");
+const [allow, hint, signInAllow, ...signInRules] = soleSessionChooserRules();
+const patternOf = (rule: chrome.declarativeNetRequest.Rule | undefined) => {
+  const { regexFilter, urlFilter } = rule?.condition ?? {};
+  if (regexFilter !== undefined) return new RegExp(regexFilter);
+  const body = (urlFilter ?? "")
+    .replace(/^\|\|/, "")
+    .split("*")
+    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+    .join(".*");
+  return new RegExp(`^https://([a-z0-9-]+\\.)*${body}`);
+};
 const allowPattern = patternOf(allow);
 const hintPattern = patternOf(hint);
 
@@ -66,12 +77,26 @@ describe("the chooser rules' address patterns", () => {
   it("leaves other sign-in pages and other hosts alone", () => {
     for (const url of [
       `${HOST}/oauth?redirect_uri=${REDIRECT}`,
-      `https://signin.aws.amazon.com/sessions/selector?redirect_uri=${REDIRECT}`,
       `https://ap-northeast-1.signin.aws.amazon.com.example.test/sessions/selector?redirect_uri=${REDIRECT}`,
     ]) {
       expect(hintPattern.test(url), url).toBe(false);
       expect(allowPattern.test(url), url).toBe(false);
     }
+  });
+
+  it("adds the hint only when the sign-in returns to the Console", () => {
+    const returning = (destination: string) =>
+      `${HOST}/sessions/selector?client_id=x&redirect_uri=${encodeURIComponent(destination)}&scope=openid`;
+    for (const destination of [
+      "https://console.aws.amazon.com/console/home",
+      "https://resource-explorer.console.aws.amazon.com/resource-explorer/home?a=b",
+    ])
+      expect(hintPattern.test(returning(destination)), destination).toBe(true);
+    for (const destination of [
+      "https://other.aws.amazon.com/start",
+      "https://console.aws.amazon.com.example.test/home",
+    ])
+      expect(hintPattern.test(returning(destination)), destination).toBe(false);
   });
 
   it("adds the placeholder hint, and only the hint, to the selector", () => {
@@ -101,6 +126,50 @@ describe("the chooser rules' address patterns", () => {
   });
 });
 
+describe("the account sign-in address", () => {
+  const SIGN_IN = `https://${HINT}.signin.aws.amazon.com/console`;
+  const rewrite = (url: string): string => {
+    if (patternOf(signInAllow).test(url)) return url;
+    for (const rule of signInRules) {
+      const pattern = patternOf(rule);
+      if (!pattern.test(url)) continue;
+      return url.replace(
+        pattern,
+        (rule.action.redirect?.regexSubstitution ?? "").replace(
+          /\\(\d)/g,
+          "$$$1",
+        ),
+      );
+    }
+    return url;
+  };
+
+  it("carries the account, keeping the path and the query", () => {
+    for (const [from, to] of [
+      [SIGN_IN, `${SIGN_IN}?login_hint=${HINT}`],
+      [`${SIGN_IN}/`, `${SIGN_IN}/?login_hint=${HINT}`],
+      [`${SIGN_IN}/ec2`, `${SIGN_IN}/ec2?login_hint=${HINT}`],
+      [
+        `${SIGN_IN}/ec2?region=eu-west-1&a=b`,
+        `${SIGN_IN}/ec2?login_hint=${HINT}&region=eu-west-1&a=b`,
+      ],
+    ] as const) {
+      expect(rewrite(from)).toBe(to);
+      expect(rewrite(to), "a rewritten address is final").toBe(to);
+    }
+  });
+
+  it("leaves aliases, other pages and an existing hint alone", () => {
+    for (const url of [
+      "https://my-alias.signin.aws.amazon.com/console",
+      `https://${HINT}.signin.aws.amazon.com/oauth?a=b`,
+      `https://${HINT}.signin.aws.amazon.com/consoles`,
+      `${SIGN_IN}?a=b&login_hint=210987654321-abcd1234`,
+    ])
+      expect(rewrite(url)).toBe(url);
+  });
+});
+
 type Update = chrome.declarativeNetRequest.UpdateRuleOptions;
 
 const fakeRules = (behaviour?: (update: Update) => Promise<void>) => {
@@ -119,6 +188,9 @@ const fakeRules = (behaviour?: (update: Update) => Promise<void>) => {
 const ENABLED_UPDATE_IDS = [
   SOLE_SESSION_CHOOSER_ALLOW_RULE_ID,
   SOLE_SESSION_CHOOSER_HINT_RULE_ID,
+  ACCOUNT_SIGN_IN_ALLOW_RULE_ID,
+  ACCOUNT_SIGN_IN_RULE_ID,
+  ACCOUNT_SIGN_IN_WITH_QUERY_RULE_ID,
 ];
 
 const touchesRuleOne = (update: Update): boolean =>
@@ -128,7 +200,7 @@ const touchesRuleOne = (update: Update): boolean =>
   ].includes(IDENTITY_CENTER_REDIRECT_RULE_ID);
 
 describe("reconciling the chooser rules", () => {
-  it("adds both rules, replacing any earlier copies, when the setting is on", async () => {
+  it("adds every rule, replacing any earlier copies, when the setting is on", async () => {
     const { updates, rules } = fakeRules();
     const reconciler = new SoleSessionChooserRules(
       async () => true,
@@ -146,7 +218,7 @@ describe("reconciling the chooser rules", () => {
     ]);
   });
 
-  it("only removes both rules when the setting is off", async () => {
+  it("only removes the rules when the setting is off", async () => {
     const { updates, rules } = fakeRules();
     const reconciler = new SoleSessionChooserRules(
       async () => false,

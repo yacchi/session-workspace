@@ -284,7 +284,11 @@ const uiSettings = new ChromeStorageUiSettingsRepository(syncStack.local);
 const consoleEnhancements = async (): Promise<ConsoleEnhancements> =>
   (await uiSettings.read()).settings.consoleEnhancements;
 const soleSessionChooser = new SoleSessionChooserRules(
-  async () => (await consoleEnhancements()).askBeforeSoleSession,
+  async () => {
+    const { settings, malformed } = await uiSettings.read();
+    if (malformed) throw new Error("UI settings could not be read");
+    return settings.consoleEnhancements.askBeforeSoleSession;
+  },
   chrome.declarativeNetRequest,
   () =>
     attemptReport(() =>
