@@ -387,6 +387,8 @@ export const providersCopyPtBR: ProvidersCopy = {
       "Ajustar o menu da conta em japonês (contorna um problema da AWS)",
     tabGrouping: "Agrupar as guias do Console por conta",
     sessionChooserNames: "Mostrar nomes de perfil no seletor de sessões da AWS",
+    askBeforeSoleSession:
+      "Mostrar o seletor de sessões para links sem conta, mesmo com apenas uma sessão",
     signedOutDialogGuard:
       "Não mudar para outra sessão quando o diálogo de sessão expirada for fechado",
     resumePrompt: "Mostrar um botão de retomar nas páginas com sessão expirada",
@@ -401,6 +403,8 @@ export const providersCopyPtBR: ProvidersCopy = {
       "Agrupa as abas do console por conta; os grupos que você criou ficam como estão.",
     sessionChooserNames:
       "Adiciona o nome do perfil a cada cartão do seletor de sessões da AWS.",
+    askBeforeSoleSession:
+      "Ao abrir um link do Console sem conta, a AWS mostra o seletor de sessões mesmo com apenas uma sessão, em vez de entrar diretamente nela.",
     signedOutDialogGuard:
       "Clicar fora da caixa de diálogo de sessão expirada ou pressionar Esc não leva mais a outra sessão.",
     resumePrompt:

@@ -72,7 +72,7 @@ If a Chrome permission dialog shows a bucket host you do not recognize, decline 
 | `scripting`                           | Injecting the content scripts into Console tabs that are already open, only within the hosts above       |
 | `alarms`                              | Session expiry checks                                                                                |
 | `offscreen`                           | Running scripts in the sandbox                                                                           |
-| `declarativeNetRequestWithHostAccess` | Redirecting the OIDC sign-in return address (`127.0.0.1`) to an extension page                           |
+| `declarativeNetRequestWithHostAccess` | Redirecting the OIDC sign-in return address (`127.0.0.1`) to an extension page. It also adds a parameter (`login_hint`) to the address of AWS's session chooser so that the chooser appears, even with one session; this can be turned off in the settings |
 
 ## What it keeps, what it does not do, and what it cannot protect against
 

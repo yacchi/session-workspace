@@ -111,7 +111,7 @@ const nameFor = async (
 };
 
 const answerDeadEnd = async (
-  accountId: string,
+  accountId: string | null,
 ): Promise<{ available: boolean; locale: Locale }> => {
   const answer: unknown = await chrome.runtime.sendMessage({
     protocolVersion: 1,
@@ -141,9 +141,15 @@ const openPopup = async (): Promise<boolean> => {
   return (answer as { ok?: unknown } | null)?.ok === true;
 };
 
+const nameHostOf = (card: ChooserNode, slot: string): ChooserNode =>
+  card.getAttribute("data-testid")?.startsWith("session-card-")
+    ? (card.querySelector(`[data-testid="session-content-${slot}"]`) ?? card)
+    : card;
+
 const apply = (
   root: ChooserDocument,
   card: ChooserNode,
+  slot: string,
   name: string | undefined,
 ): void => {
   const existing = card.querySelector(`[${CHOOSER_NAME_MARKER}]`);
@@ -159,7 +165,7 @@ const apply = (
   line.setAttribute(CHOOSER_NAME_MARKER, "");
   line.textContent = name;
   line.style.cssText = "margin:0 0 2px;font-weight:700;";
-  card.prepend(line as never);
+  nameHostOf(card, slot).prepend(line as never);
 };
 
 const decorate = async (root: ChooserDocument): Promise<void> => {
@@ -172,7 +178,7 @@ const decorate = async (root: ChooserDocument): Promise<void> => {
   }
   if (cards.size === 0) return;
   const names = await nameFor([...new Set(cards.values())]);
-  for (const [card, slot] of cards) apply(root, card, names.get(slot));
+  for (const [card, slot] of cards) apply(root, card, slot, names.get(slot));
 };
 
 const setText = (node: ChooserNode, text: string): void => {
@@ -236,7 +242,7 @@ const placeBand = (
   root: ChooserDocument,
   list: ChooserNode,
   locale: Locale,
-  accountId: string,
+  accountId: string | null,
 ): void => {
   const band =
     root.querySelector(`[${CHOOSER_DEAD_END_MARKER}]`) ?? buildBand(root);
@@ -248,7 +254,13 @@ const placeBand = (
   const detail = partOf(band, "detail");
   const button = partOf(band, "button");
   if (title) setText(title, copy.title);
-  if (detail) setText(detail, copy.detail(groupedAccountId(accountId)));
+  if (detail)
+    setText(
+      detail,
+      accountId === null
+        ? copy.detailWithoutAccount
+        : copy.detail(groupedAccountId(accountId)),
+    );
   if (button) setText(button, copy.button);
 };
 
@@ -256,14 +268,15 @@ const decorateDeadEnd = async (
   root: ChooserDocument,
   href: () => string,
 ): Promise<void> => {
-  const accountId = deadEndOf(href())?.accountId ?? null;
-  const answer = accountId === null ? null : await answerDeadEnd(accountId);
+  const deadEnd = deadEndOf(href());
+  const answer =
+    deadEnd === null ? null : await answerDeadEnd(deadEnd.accountId);
   const list = root.querySelector(CHOOSER_LIST_SELECTOR);
-  if (accountId === null || answer === null || !answer.available || !list) {
+  if (deadEnd === null || answer === null || !answer.available || !list) {
     root.querySelector(`[${CHOOSER_DEAD_END_MARKER}]`)?.remove();
     return;
   }
-  placeBand(root, list, answer.locale, accountId);
+  placeBand(root, list, answer.locale, deadEnd.accountId);
 };
 
 export const startSessionChooserContent = (

@@ -366,6 +366,8 @@ export const providersCopyZhCN: ProvidersCopy = {
     japaneseMenuFit: "日语显示时调整账号菜单宽度",
     tabGrouping: "按账号为 Console 标签页分组",
     sessionChooserNames: "在 AWS 的会话选择页面上显示配置文件名称",
+    askBeforeSoleSession:
+      "即使只有一个会话，打开不带账户的链接时也显示会话选择页面",
     signedOutDialogGuard: "关闭会话过期对话框时，不切换到其他会话",
     resumePrompt: "在已过期的页面上显示恢复按钮",
   },
@@ -376,6 +378,8 @@ export const providersCopyZhCN: ProvidersCopy = {
     japaneseMenuFit: "在日语界面中将 AWS 的账号菜单加宽到适合内容的宽度。",
     tabGrouping: "按账号将控制台标签页归入分组；不会移动您自己创建的分组。",
     sessionChooserNames: "在 AWS 会话选择页面的每张卡片上添加配置文件名。",
+    askBeforeSoleSession:
+      "打开不带账户的 Console 链接时，即使只有一个会话，也会显示 AWS 的会话选择页面，而不是直接进入该会话。",
     signedOutDialogGuard:
       "点击会话过期对话框外部或按 Esc 时，不再跳转到其他会话。",
     resumePrompt:

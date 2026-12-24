@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
+import { DEFAULT_CONSOLE_ENHANCEMENTS } from "../src/domain/console-enhancements";
 import type { ConfigurationService } from "../src/application/configuration-service";
 import { resolveConfiguration } from "../src/domain/configuration";
 import { parseIni } from "../src/domain/ini";
@@ -641,6 +642,45 @@ describe("what the service worker is wired to", () => {
         ),
       );
     }
+  }, 30_000);
+
+  it("adds the chooser rules, takes them off when the setting goes off, and leaves the redirect rule alone", async () => {
+    freshWorker();
+    await import("../src/background/service-worker");
+    await vi.waitFor(() =>
+      expect(dynamicRuleUpdates).toContainEqual(
+        expect.objectContaining({
+          removeRuleIds: [2, 3],
+          addRules: [
+            expect.objectContaining({ id: 2 }),
+            expect.objectContaining({ id: 3 }),
+          ],
+        }),
+      ),
+    );
+
+    dynamicRuleUpdates.length = 0;
+    stores.local["settings.ui"] = {
+      ...DEFAULT_UI_SETTINGS,
+      consoleEnhancements: {
+        ...DEFAULT_CONSOLE_ENHANCEMENTS,
+        askBeforeSoleSession: false,
+      },
+    };
+    fire(undefined, stores.local["settings.ui"]);
+
+    await vi.waitFor(() =>
+      expect(dynamicRuleUpdates).toContainEqual({ removeRuleIds: [2, 3] }),
+    );
+    expect(
+      dynamicRuleUpdates.some(
+        (update) =>
+          JSON.stringify(update).includes('"id":1') ||
+          (update as { removeRuleIds?: number[] }).removeRuleIds?.includes(
+            IDENTITY_CENTER_REDIRECT_RULE_ID,
+          ),
+      ),
+    ).toBe(false);
   }, 30_000);
 
   it("remembers the slot of a Console tab that is activated", async () => {

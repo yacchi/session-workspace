@@ -4,6 +4,7 @@ export const CONSOLE_ENHANCEMENTS = [
   "japaneseMenuFit",
   "tabGrouping",
   "sessionChooserNames",
+  "askBeforeSoleSession",
   "signedOutDialogGuard",
   "resumePrompt",
 ] as const;
@@ -15,6 +16,7 @@ export const DEFAULT_CONSOLE_ENHANCEMENTS: ConsoleEnhancements = {
   headerTint: true,
   quietSignOut: true,
   sessionChooserNames: true,
+  askBeforeSoleSession: true,
   japaneseMenuFit: true,
   tabGrouping: true,
   signedOutDialogGuard: true,

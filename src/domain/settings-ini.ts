@@ -48,6 +48,7 @@ export const CONSOLE_ENHANCEMENT_INI_KEYS: {
   japaneseMenuFit: "console_japanese_menu_fit",
   tabGrouping: "console_tab_grouping",
   sessionChooserNames: "console_session_chooser_names",
+  askBeforeSoleSession: "console_ask_before_sole_session",
   signedOutDialogGuard: "console_signed_out_dialog_guard",
   resumePrompt: "console_resume_prompt",
 };

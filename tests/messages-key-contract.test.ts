@@ -298,6 +298,7 @@ describe("the request envelopes", () => {
           japaneseMenuFit: false,
           tabGrouping: false,
           sessionChooserNames: true,
+          askBeforeSoleSession: true,
           signedOutDialogGuard: true,
           resumePrompt: true,
         },

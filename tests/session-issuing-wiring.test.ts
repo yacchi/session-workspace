@@ -297,6 +297,7 @@ describe("Which console switches a message-driven refresh distributes", () => {
       japaneseMenuFit: true,
       tabGrouping: true,
       sessionChooserNames: false,
+      askBeforeSoleSession: true,
       signedOutDialogGuard: false,
       resumePrompt: false,
     };

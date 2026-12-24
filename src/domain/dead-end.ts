@@ -1,3 +1,5 @@
+export const CHOOSER_PLACEHOLDER_HINT = "000000000000";
+
 export interface DeadEnd {
   readonly accountId: string | null;
   readonly destination: string;
@@ -46,7 +48,7 @@ export const deadEndOf = (url: string): DeadEnd | null => {
   const isSelector =
     path.startsWith("/sessions/selector") &&
     hint !== null &&
-    ACCOUNT_ID.test(hint);
+    (ACCOUNT_ID.test(hint) || hint === CHOOSER_PLACEHOLDER_HINT);
   if (!isOauth && !isSelector) return null;
 
   const redirectRaw = signin.searchParams.get("redirect_uri");
@@ -62,7 +64,7 @@ export const deadEndOf = (url: string): DeadEnd | null => {
 
   let accountId: string | null;
   if (isSelector) {
-    accountId = hint;
+    accountId = hint === CHOOSER_PLACEHOLDER_HINT ? null : hint;
   } else {
     const account = signin.searchParams.get("account");
     accountId =

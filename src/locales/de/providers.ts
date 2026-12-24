@@ -395,6 +395,8 @@ export const providersCopyDe: ProvidersCopy = {
     japaneseMenuFit: "Kontomenü bei japanischer Anzeige passend verbreitern",
     tabGrouping: "Console-Tabs nach Konto gruppieren",
     sessionChooserNames: "Profilnamen in der Sitzungsauswahl von AWS anzeigen",
+    askBeforeSoleSession:
+      "Auch bei nur einer Sitzung die Sitzungsauswahl für Links ohne Konto anzeigen",
     signedOutDialogGuard:
       "In der Sitzung bleiben, wenn der Dialog für abgelaufene Sitzungen geschlossen wird",
     resumePrompt:
@@ -410,6 +412,8 @@ export const providersCopyDe: ProvidersCopy = {
       "Gruppiert Console-Tabs nach Konto; selbst angelegte Gruppen bleiben unberührt.",
     sessionChooserNames:
       "Ergänzt jede Karte in der Sitzungsauswahl von AWS um den Profilnamen.",
+    askBeforeSoleSession:
+      "Beim Öffnen eines Console-Links ohne Konto zeigt AWS die Sitzungsauswahl, auch wenn nur eine Sitzung offen ist, statt direkt in diese Sitzung zu wechseln.",
     signedOutDialogGuard:
       "Ein Klick neben den Dialog zur abgelaufenen Sitzung oder Esc wechselt nicht mehr zu einer anderen Sitzung.",
     resumePrompt:

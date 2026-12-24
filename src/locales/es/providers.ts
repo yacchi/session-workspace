@@ -389,6 +389,8 @@ export const providersCopyEs: ProvidersCopy = {
     tabGrouping: "Agrupar las pestañas de la Consola por cuenta",
     sessionChooserNames:
       "Mostrar los nombres de perfil en el selector de sesiones de AWS",
+    askBeforeSoleSession:
+      "Mostrar el selector de sesiones para los enlaces sin cuenta, aunque solo haya una sesión",
     signedOutDialogGuard:
       "Permanecer en la sesión al cerrar el diálogo de sesión caducada",
     resumePrompt: "Mostrar un botón para reanudar en las páginas caducadas",
@@ -403,6 +405,8 @@ export const providersCopyEs: ProvidersCopy = {
       "Agrupa las pestañas de la consola por cuenta; los grupos que creaste tú no se tocan.",
     sessionChooserNames:
       "Añade el nombre del perfil a cada tarjeta del selector de sesiones de AWS.",
+    askBeforeSoleSession:
+      "Al abrir un enlace de la Console sin cuenta, AWS muestra el selector de sesiones aunque solo haya una sesión, en lugar de entrar directamente en ella.",
     signedOutDialogGuard:
       "Hacer clic fuera del diálogo de sesión caducada o pulsar Esc ya no te lleva a otra sesión.",
     resumePrompt:
