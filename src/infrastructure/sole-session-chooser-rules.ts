@@ -14,7 +14,7 @@ const SOLE_SESSION_CHOOSER_RULE_IDS = [
 ];
 
 const ACCOUNT_SIGN_IN =
-  "^https://([0-9]{12})\\.signin\\.aws\\.amazon\\.com/console(/[^?]*)?";
+  "^https://([0-9]{12})\\.signin\\.aws\\.amazon\\.com/console(/[^?#]*)?";
 const HINTED_SIGN_IN =
   "https://\\1.signin.aws.amazon.com/console\\2?login_hint=\\1";
 
@@ -35,7 +35,7 @@ export const soleSessionChooserRules =
       action: { type: "allow" },
       condition: pageLoad({
         regexFilter:
-          "^https://[a-z0-9-]+\\.signin\\.aws\\.amazon\\.com/sessions/selector\\?(.*&)?login_hint=",
+          "^https://([a-z0-9-]+\\.)?signin\\.aws\\.amazon\\.com/sessions/selector\\?(.*&)?login_hint=",
       }),
     },
     {
@@ -71,9 +71,9 @@ export const soleSessionChooserRules =
       priority: 1,
       action: {
         type: "redirect",
-        redirect: { regexSubstitution: HINTED_SIGN_IN },
+        redirect: { regexSubstitution: `${HINTED_SIGN_IN}\\3` },
       },
-      condition: pageLoad({ regexFilter: `${ACCOUNT_SIGN_IN}$` }),
+      condition: pageLoad({ regexFilter: `${ACCOUNT_SIGN_IN}(#.*)?$` }),
     },
     {
       id: ACCOUNT_SIGN_IN_WITH_QUERY_RULE_ID,

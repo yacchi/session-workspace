@@ -38,6 +38,7 @@ describe("the chooser rules' address patterns", () => {
       `${HOST}/sessions/selector?login_hint=${HINT}&redirect_uri=${REDIRECT}`,
       `${HOST}/sessions/selector?redirect_uri=${REDIRECT}&login_hint=${HINT}`,
       `${HOST}/sessions/selector?a=1&login_hint=${HINT}&b=2`,
+      `https://signin.aws.amazon.com/sessions/selector?login_hint=${HINT}&redirect_uri=${REDIRECT}`,
       `${HOST}/sessions/selector?login_hint=${CHOOSER_PLACEHOLDER_HINT}&redirect_uri=${REDIRECT}`,
     ])
       expect(allowPattern.test(url), url).toBe(true);
@@ -149,6 +150,12 @@ describe("the account sign-in address", () => {
       [SIGN_IN, `${SIGN_IN}?login_hint=${HINT}`],
       [`${SIGN_IN}/`, `${SIGN_IN}/?login_hint=${HINT}`],
       [`${SIGN_IN}/ec2`, `${SIGN_IN}/ec2?login_hint=${HINT}`],
+      [`${SIGN_IN}#a`, `${SIGN_IN}?login_hint=${HINT}#a`],
+      [`${SIGN_IN}/ec2#a?b`, `${SIGN_IN}/ec2?login_hint=${HINT}#a?b`],
+      [
+        `${SIGN_IN}/ec2?region=eu-west-1#a`,
+        `${SIGN_IN}/ec2?login_hint=${HINT}&region=eu-west-1#a`,
+      ],
       [
         `${SIGN_IN}/ec2?region=eu-west-1&a=b`,
         `${SIGN_IN}/ec2?login_hint=${HINT}&region=eu-west-1&a=b`,

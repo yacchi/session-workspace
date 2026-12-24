@@ -31,10 +31,25 @@ describe("deadEndOf", () => {
       deadEndOf(
         signin("/sessions/selector", {
           login_hint: CHOOSER_PLACEHOLDER_HINT,
-          redirect_uri: REDIRECT,
+          redirect_uri: DESTINATION,
         }),
       ),
     ).toEqual({ accountId: null, destination: DESTINATION });
+  });
+
+  it("reads the account from the destination when the hint is the placeholder", () => {
+    expect(
+      deadEndOf(
+        signin("/sessions/selector", {
+          login_hint: CHOOSER_PLACEHOLDER_HINT,
+          redirect_uri:
+            "https://210987654321.ap-northeast-1.console.aws.amazon.com/ec2/home",
+        }),
+      ),
+    ).toEqual({
+      accountId: "210987654321",
+      destination: "https://ap-northeast-1.console.aws.amazon.com/ec2/home",
+    });
   });
 
   it("rejects a selector with no login_hint at all", () => {
