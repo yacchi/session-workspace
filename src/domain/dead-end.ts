@@ -1,3 +1,5 @@
+export const CHOOSER_PLACEHOLDER_HINT = "000000000000";
+
 export interface DeadEnd {
   readonly accountId: string | null;
   readonly destination: string;
@@ -62,7 +64,7 @@ export const deadEndOf = (url: string): DeadEnd | null => {
 
   let accountId: string | null;
   if (isSelector) {
-    accountId = hint;
+    accountId = hint === CHOOSER_PLACEHOLDER_HINT ? droppedAccount : hint;
   } else {
     const account = signin.searchParams.get("account");
     accountId =

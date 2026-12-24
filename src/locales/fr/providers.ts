@@ -396,6 +396,8 @@ export const providersCopyFr: ProvidersCopy = {
     tabGrouping: "Regrouper les onglets de la Console par compte",
     sessionChooserNames:
       "Afficher les noms de profil dans le sélecteur de sessions d'AWS",
+    askBeforeSoleSession:
+      "Afficher le sélecteur de sessions pour les liens sans compte, même avec une seule session",
     signedOutDialogGuard:
       "Ne pas passer à une autre session quand la boîte de dialogue de session expirée est fermée",
     resumePrompt: "Afficher un bouton de reprise sur les pages expirées",
@@ -410,6 +412,8 @@ export const providersCopyFr: ProvidersCopy = {
       "Regroupe les onglets de la console par compte ; les groupes que vous avez créés restent intacts.",
     sessionChooserNames:
       "Ajoute le nom du profil à chaque carte du sélecteur de sessions d'AWS.",
+    askBeforeSoleSession:
+      "Lors de l'ouverture d'un lien Console sans compte, AWS affiche le sélecteur de sessions même s'il n'y a qu'une seule session, au lieu d'y entrer directement.",
     signedOutDialogGuard:
       "Cliquer hors de la boîte de dialogue de session expirée ou appuyer sur Échap ne vous fait plus changer de session.",
     resumePrompt:

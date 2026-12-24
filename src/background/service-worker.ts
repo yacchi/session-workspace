@@ -90,6 +90,7 @@ import {
 import { probeLifecycleTabs } from "./lifecycle-observation";
 import { SplitProviderAuthRuntimeStore } from "../infrastructure/provider-auth-runtime-repository";
 import { ChromeIdentityCenterRedirectCapture } from "../infrastructure/identity-center-redirect-capture";
+import { SoleSessionChooserRules } from "../infrastructure/sole-session-chooser-rules";
 import { ChromeStorageProviderSignInHistory } from "../infrastructure/provider-sign-in-history";
 import { purgeDurableProviderAuth } from "../infrastructure/provider-auth-durable-purge";
 import { PressAwaitingAuthorization } from "../application/press-awaiting-authorization";
@@ -282,6 +283,34 @@ const sourceScript = new CachedSourceScript(
 const uiSettings = new ChromeStorageUiSettingsRepository(syncStack.local);
 const consoleEnhancements = async (): Promise<ConsoleEnhancements> =>
   (await uiSettings.read()).settings.consoleEnhancements;
+const soleSessionChooser = new SoleSessionChooserRules(
+  async () => {
+    const { settings, malformed } = await uiSettings.read();
+    if (malformed) throw new Error("UI settings could not be read");
+    return settings.consoleEnhancements.askBeforeSoleSession;
+  },
+  chrome.declarativeNetRequest,
+  () =>
+    attemptReport(() =>
+      providerDiagnostics.append(
+        diagnosticEvent({
+          at: Date.now(),
+          providerId: "session-chooser",
+          area: "session",
+          level: "error",
+          code: "SOLE_SESSION_CHOOSER_RULES_FAILED",
+        }),
+      ),
+    ),
+);
+void soleSessionChooser.reconcile();
+chrome.runtime.onInstalled.addListener(
+  () => void soleSessionChooser.reconcile(),
+);
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === "local" && UI_SETTINGS_STORAGE_KEY in changes)
+    void soleSessionChooser.reconcile();
+});
 const refreshStates = new ChromeStorageProviderRefreshStateRepository();
 const refreshRecorder = createProviderRefreshRecorder({
   settings: async () => {

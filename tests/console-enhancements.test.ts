@@ -137,6 +137,24 @@ describe("What the extension may change about the AWS Console", () => {
     ).toBe(false);
   });
 
+  it("reads a stored record that predates the chooser switch as having it on", () => {
+    const stored = Object.fromEntries(
+      Object.entries(DEFAULT_CONSOLE_ENHANCEMENTS).filter(
+        ([key]) => key !== "askBeforeSoleSession",
+      ),
+    );
+    expect(parseConsoleEnhancements(stored)).toEqual({
+      ...DEFAULT_CONSOLE_ENHANCEMENTS,
+      askBeforeSoleSession: true,
+    });
+    expect(
+      parseConsoleEnhancements({
+        ...stored,
+        askBeforeSoleSession: false,
+      })?.askBeforeSoleSession,
+    ).toBe(false);
+  });
+
   it("tints the header when allowed, and takes the tint back off when not", () => {
     const on = decoratorFor(DEFAULT_CONSOLE_ENHANCEMENTS);
     on.decorate();

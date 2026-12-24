@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { deadEndOf } from "../src/domain/dead-end";
+import { CHOOSER_PLACEHOLDER_HINT, deadEndOf } from "../src/domain/dead-end";
 
 const REDIRECT_PATH =
   "/systems-manager/parameters/x/y/description?region=ap-northeast-1";
@@ -24,6 +24,38 @@ describe("deadEndOf", () => {
         }),
       ),
     ).toEqual({ accountId: "210987654321", destination: DESTINATION });
+  });
+
+  it("reads the chooser placeholder hint as a link with no account", () => {
+    expect(
+      deadEndOf(
+        signin("/sessions/selector", {
+          login_hint: CHOOSER_PLACEHOLDER_HINT,
+          redirect_uri: DESTINATION,
+        }),
+      ),
+    ).toEqual({ accountId: null, destination: DESTINATION });
+  });
+
+  it("reads the account from the destination when the hint is the placeholder", () => {
+    expect(
+      deadEndOf(
+        signin("/sessions/selector", {
+          login_hint: CHOOSER_PLACEHOLDER_HINT,
+          redirect_uri:
+            "https://210987654321.ap-northeast-1.console.aws.amazon.com/ec2/home",
+        }),
+      ),
+    ).toEqual({
+      accountId: "210987654321",
+      destination: "https://ap-northeast-1.console.aws.amazon.com/ec2/home",
+    });
+  });
+
+  it("rejects a selector with no login_hint at all", () => {
+    expect(
+      deadEndOf(signin("/sessions/selector", { redirect_uri: REDIRECT })),
+    ).toBeNull();
   });
 
   it("rejects a selector whose login_hint is a slot", () => {

@@ -381,6 +381,8 @@ export const providersCopyEn = {
     japaneseMenuFit: "Fit the account menu in Japanese",
     tabGrouping: "Group Console tabs by account",
     sessionChooserNames: "Show profile names on AWS's session chooser",
+    askBeforeSoleSession:
+      "Show the session chooser for links without an account, even with only one session",
     signedOutDialogGuard:
       "Don't move to another session when the expired-session dialog is dismissed",
     resumePrompt: "Show a resume button on expired pages",
@@ -395,6 +397,8 @@ export const providersCopyEn = {
       "Groups Console tabs by account; groups you made yourself are left alone.",
     sessionChooserNames:
       "Adds the profile name to each card on AWS's session chooser.",
+    askBeforeSoleSession:
+      "When a Console link has no account and only one session is open, AWS's session chooser is shown instead of entering that session.",
     signedOutDialogGuard:
       "Clicking outside the expired-session dialog or pressing Esc no longer moves you to another session.",
     resumePrompt:

@@ -367,6 +367,8 @@ export const providersCopyZhTW: ProvidersCopy = {
     japaneseMenuFit: "在日文介面中調整帳戶選單的寬度",
     tabGrouping: "依帳戶將主控台分頁分組",
     sessionChooserNames: "在 AWS 的工作階段選擇器上顯示設定檔名稱",
+    askBeforeSoleSession:
+      "即使只有一個工作階段，開啟沒有帳戶的連結時也顯示工作階段選擇頁面",
     signedOutDialogGuard: "關閉工作階段過期對話方塊時，留在目前的工作階段",
     resumePrompt: "在已過期的頁面上顯示恢復按鈕",
   },
@@ -377,6 +379,8 @@ export const providersCopyZhTW: ProvidersCopy = {
     japaneseMenuFit: "在日文介面中將 AWS 的帳戶選單加寬到適合內容的寬度。",
     tabGrouping: "依帳戶將主控台分頁歸入群組；不會移動您自己建立的群組。",
     sessionChooserNames: "在 AWS 工作階段選擇頁面的每張卡片上加上設定檔名稱。",
+    askBeforeSoleSession:
+      "開啟沒有帳戶的 Console 連結時，即使只有一個工作階段，也會顯示 AWS 的工作階段選擇頁面，而不是直接進入該工作階段。",
     signedOutDialogGuard:
       "點擊工作階段過期對話方塊外部或按 Esc 時，不再移到其他工作階段。",
     resumePrompt:

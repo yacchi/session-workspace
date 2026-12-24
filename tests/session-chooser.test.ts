@@ -68,8 +68,25 @@ describe("which session a card is about", () => {
       "card-not-an-account-gqgzckk4",
       "session-list",
       "card-210987654321",
+      "session-card-",
+      "session-card-210987654321",
+      "session-card-not-an-account-gqgzckk4",
+      "xsession-card-210987654321-gqgzckk4",
     ])
       expect(chooserSlotOf(id), String(id)).toBeNull();
+  });
+
+  it("reads the slot of the newer page's card, and nothing around it", () => {
+    expect(chooserSlotOf("session-card-210987654321-abcd1234")).toBe(
+      "210987654321-abcd1234",
+    );
+    for (const id of [
+      "session-content-210987654321-abcd1234",
+      "session-content-210987654321-abcd1234-badge",
+      "session-link-210987654321-abcd1234",
+      "signout-btn-210987654321-abcd1234",
+    ])
+      expect(chooserSlotOf(id), id).toBeNull();
   });
 });
 
@@ -124,6 +141,8 @@ class Node {
     this.parent = null;
   }
   private matches(selector: string): boolean {
+    if (selector.includes(","))
+      return selector.split(",").some((part) => this.matches(part.trim()));
     if (selector === this.tag) return true;
     const exact = /^\[([\w-]+)="(.+)"\]$/.exec(selector);
     if (exact) return this.getAttribute(exact[1]) === exact[2];
@@ -532,9 +551,10 @@ describe("what the chooser may ask of the worker about the band", () => {
       payload: { accountId },
     });
 
-  it("accepts an account number and nothing else", () => {
+  it("accepts an account number, or null for a link without one, and nothing else", () => {
     expect(ask("210987654321")).not.toBeNull();
-    for (const accountId of ["21098765432", "210987654321-gqgzckk4", 42, null])
+    expect(ask(null)).not.toBeNull();
+    for (const accountId of ["21098765432", "210987654321-gqgzckk4", 42])
       expect(ask(accountId), String(accountId)).toBeNull();
     expect(
       validateSessionChooserDeadEndRequest({
@@ -556,5 +576,200 @@ describe("what the chooser may ask of the worker about the band", () => {
       });
     expect(open({})).not.toBeNull();
     expect(open({ windowId: 1 })).toBeNull();
+  });
+});
+
+const newPageWith = (slots: ReadonlyArray<string>) => {
+  const root = new Node("html");
+  const wrapper = new Node("div");
+  const grid = new Node("div");
+  grid.setAttribute("data-testid", "sign-in-grid");
+  wrapper.append(grid);
+  root.append(wrapper);
+  const cards = slots.map((slot) => {
+    const card = new Node("div");
+    card.setAttribute("data-testid", `session-card-${slot}`);
+    const content = new Node("div");
+    content.setAttribute("data-testid", `session-content-${slot}`);
+    const inner = new Node("div");
+    const heading = new Node("div");
+    const title = new Node("h3");
+    const link = new Node("a");
+    link.setAttribute("data-testid", `session-link-${slot}`);
+    link.setAttribute("role", "button");
+    link.textContent = "role";
+    title.append(link);
+    heading.append(title);
+    inner.append(heading);
+    const badgeWrap = new Node("div");
+    const badge = new Node("span");
+    badge.setAttribute("data-testid", `session-content-${slot}-badge`);
+    badgeWrap.append(badge);
+    inner.append(badgeWrap);
+    content.append(inner);
+    const footer = new Node("div");
+    footer.append(new Node("small"));
+    const signOut = new Node("button");
+    signOut.setAttribute("data-testid", `signout-btn-${slot}`);
+    footer.append(signOut);
+    card.append(content);
+    card.append(footer);
+    grid.append(card);
+    return card;
+  });
+  return {
+    cards,
+    grid,
+    wrapper,
+    document: {
+      documentElement: root,
+      createElement: (tag: string) => new Node(tag),
+      querySelector: (selector: string) => root.querySelector(selector),
+    },
+  };
+};
+
+const NO_ACCOUNT_SELECTOR = `https://signin.aws.amazon.com/sessions/selector?login_hint=000000000000&redirect_uri=${encodeURIComponent("https://ap-northeast-1.console.aws.amazon.com/cloudwatch/home?region=ap-northeast-1#alarmsV2")}`;
+const NO_HINT_SELECTOR = `https://signin.aws.amazon.com/sessions/selector?redirect_uri=${encodeURIComponent("https://ap-northeast-1.console.aws.amazon.com/cloudwatch/home")}`;
+
+describe("the newer chooser page", () => {
+  it("puts the name line first in the card's content, away from the link and sign-out", async () => {
+    const page = newPageWith(["210987654321-abcd1234"]);
+    answerWith([
+      { slot: "210987654321-abcd1234", name: "team-platform-admin" },
+    ]);
+
+    startSessionChooserContent(page.document as never);
+    await vi.waitFor(() =>
+      expect(named(page.cards[0])).toBe("team-platform-admin"),
+    );
+
+    const content = page.cards[0].children[0];
+    expect(content.getAttribute("data-testid")).toBe(
+      "session-content-210987654321-abcd1234",
+    );
+    expect(
+      content.children[0].getAttribute(CHOOSER_NAME_MARKER),
+    ).not.toBeNull();
+    expect(
+      page.cards[0].children[1].querySelector(`[${CHOOSER_NAME_MARKER}]`),
+    ).toBeNull();
+    expect(
+      page.cards[0].querySelectorAll(`[${CHOOSER_NAME_MARKER}]`),
+    ).toHaveLength(1);
+  });
+
+  it("falls back to the card when there is no content element to hold the line", async () => {
+    const page = newPageWith(["210987654321-abcd1234"]);
+    page.cards[0].children[0].remove();
+    answerWith([
+      { slot: "210987654321-abcd1234", name: "team-platform-admin" },
+    ]);
+
+    startSessionChooserContent(page.document as never);
+    await vi.waitFor(() =>
+      expect(named(page.cards[0])).toBe("team-platform-admin"),
+    );
+
+    expect(
+      page.cards[0].children[0].getAttribute(CHOOSER_NAME_MARKER),
+    ).not.toBeNull();
+  });
+
+  it("asks about the slot of each card, and nothing inside it", async () => {
+    const page = newPageWith(["210987654321-abcd1234"]);
+    const sendMessage = answerWith([]);
+
+    startSessionChooserContent(page.document as never);
+    await vi.waitFor(() =>
+      expect(callsOf(sendMessage, "SESSION_CHOOSER_NAMES")).toHaveLength(1),
+    );
+
+    expect(
+      (
+        callsOf(sendMessage, "SESSION_CHOOSER_NAMES")[0][0] as {
+          payload: { slots: string[] };
+        }
+      ).payload.slots,
+    ).toEqual(["210987654321-abcd1234"]);
+  });
+
+  it("puts one name line on a card however many times the page redraws", async () => {
+    const page = newPageWith(["210987654321-abcd1234"]);
+    answerWith([
+      { slot: "210987654321-abcd1234", name: "team-platform-admin" },
+    ]);
+
+    startSessionChooserContent(page.document as never);
+    await vi.waitFor(() =>
+      expect(named(page.cards[0])).toBe("team-platform-admin"),
+    );
+    startSessionChooserContent(page.document as never);
+    await settle();
+
+    expect(
+      page.cards[0].querySelectorAll(`[${CHOOSER_NAME_MARKER}]`),
+    ).toHaveLength(1);
+  });
+
+  it("places the band before the grid, as its sibling and never inside it", async () => {
+    const page = newPageWith(["210987654321-abcd1234"]);
+    replying(deadEndAnswer());
+
+    startSessionChooserContent(page.document as never, () => ACCOUNT_SELECTOR);
+    await vi.waitFor(() => expect(bandOf(page)).not.toBeNull());
+
+    expect(page.wrapper.children[0]).toBe(bandOf(page));
+    expect(page.wrapper.children[1]).toBe(page.grid);
+    expect(page.grid.children).toHaveLength(1);
+    expect(page.grid.children[0]).toBe(page.cards[0]);
+  });
+});
+
+describe("the band for a link with no account", () => {
+  it("is shown with the account-less detail, and asks with a null account", async () => {
+    const page = pageWith(["210987654321-gqgzckk4"]);
+    const sendMessage = replying(deadEndAnswer());
+
+    startSessionChooserContent(
+      page.document as never,
+      () => NO_ACCOUNT_SELECTOR,
+    );
+    await vi.waitFor(() => expect(bandOf(page)).not.toBeNull());
+
+    expect(
+      callsOf(sendMessage, "SESSION_CHOOSER_DEAD_END").map(
+        (call) => (call[0] as { payload: unknown }).payload,
+      ),
+    ).toEqual([{ accountId: null }]);
+    expect(part(page, "detail")?.textContent).toBe(
+      "Session Workspace からロールを選んで、このリンクを開けます",
+    );
+    expect(part(page, "detail")?.textContent).not.toContain("2109");
+    expect(part(page, "button")?.textContent).toBe("ロールを選ぶ");
+  });
+
+  it("is not shown when no configured profile can open it", async () => {
+    const page = pageWith(["210987654321-gqgzckk4"]);
+    replying(deadEndAnswer({ available: false }));
+
+    startSessionChooserContent(
+      page.document as never,
+      () => NO_ACCOUNT_SELECTOR,
+    );
+    await settle();
+
+    expect(bandOf(page)).toBeNull();
+  });
+
+  it("is not shown on a selector that has no dead end at all", async () => {
+    const page = pageWith(["210987654321-gqgzckk4"]);
+    const sendMessage = replying(deadEndAnswer());
+
+    startSessionChooserContent(page.document as never, () => NO_HINT_SELECTOR);
+    await settle();
+
+    expect(callsOf(sendMessage, "SESSION_CHOOSER_DEAD_END")).toHaveLength(0);
+    expect(bandOf(page)).toBeNull();
   });
 });

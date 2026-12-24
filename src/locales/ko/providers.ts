@@ -383,6 +383,8 @@ export const providersCopyKo: ProvidersCopy = {
     japaneseMenuFit: "일본어 화면에서 계정 메뉴를 내용에 맞게 넓히기",
     tabGrouping: "계정별로 Console 탭 묶기",
     sessionChooserNames: "AWS 세션 선택 화면에 프로필 이름 표시",
+    askBeforeSoleSession:
+      "세션이 하나뿐이어도 계정이 없는 링크를 열 때 세션 선택 화면 표시",
     signedOutDialogGuard:
       "만료된 세션 대화 상자를 닫아도 다른 세션으로 이동하지 않음",
     resumePrompt: "만료된 페이지에 재개 버튼 표시",
@@ -396,6 +398,8 @@ export const providersCopyKo: ProvidersCopy = {
       "콘솔 탭을 계정별 탭 그룹으로 묶습니다. 직접 만든 그룹은 건드리지 않습니다.",
     sessionChooserNames:
       "AWS 세션 선택 페이지의 각 카드에 프로필 이름을 더합니다.",
+    askBeforeSoleSession:
+      "계정이 없는 Console 링크를 열 때 세션이 하나뿐이어도 그 세션으로 바로 들어가지 않고 AWS의 세션 선택 화면을 보여 줍니다.",
     signedOutDialogGuard:
       "만료 대화 상자 바깥을 클릭하거나 Esc를 눌러도 다른 세션으로 이동하지 않게 합니다.",
     resumePrompt:

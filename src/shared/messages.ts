@@ -234,7 +234,7 @@ export interface SessionChooserDeadEndRequest {
   protocolVersion: 1;
   requestId: string;
   type: "SESSION_CHOOSER_DEAD_END";
-  payload: { accountId: string };
+  payload: { accountId: string | null };
 }
 export interface SessionChooserDeadEndResponse {
   protocolVersion: 1;
@@ -1055,8 +1055,9 @@ export const validateSessionChooserDeadEndRequest = (
   validRequestEnvelope(value) &&
   value.type === "SESSION_CHOOSER_DEAD_END" &&
   hasExactKeys(value.payload, DEAD_END_PAYLOAD_KEYS) &&
-  typeof value.payload.accountId === "string" &&
-  /^\d{12}$/.test(value.payload.accountId)
+  (value.payload.accountId === null ||
+    (typeof value.payload.accountId === "string" &&
+      /^\d{12}$/.test(value.payload.accountId)))
     ? (value as unknown as SessionChooserDeadEndRequest)
     : null;
 

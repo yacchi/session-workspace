@@ -72,7 +72,7 @@
 | `scripting`                           | 向已打开的控制台标签页注入内容脚本，仅限于上述主机                            |
 | `alarms`                              | 检查会话到期                                                            |
 | `offscreen`                           | 在沙盒中运行脚本                                                              |
-| `declarativeNetRequestWithHostAccess` | 将 OIDC 登录的返回地址（`127.0.0.1`）重定向到扩展程序页面                     |
+| `declarativeNetRequestWithHostAccess` | 将 OIDC 登录的返回地址（`127.0.0.1`）重定向到扩展程序页面。另外，会在 AWS 的会话选择页面和账户登录页面的地址上添加参数（`login_hint`），以便即使只有一个会话也显示选择页面，并保留链接中的账户；可在设置中关闭 |
 
 ## 它不保存什么、不做什么、无法防范什么
 

@@ -2201,15 +2201,22 @@ export const registerMessageRouter = (
   const elevation = runtime.elevation;
   const lifecycle = runtime.lifecycle;
   const providerRuntime = runtime.provider;
-  const deadEndAvailable = async (accountId: string): Promise<boolean> => {
+  const deadEndAvailable = async (
+    accountId: string | null,
+  ): Promise<boolean> => {
     const enhancements = runtime.consoleEnhancements
       ? await runtime.consoleEnhancements()
       : DEFAULT_CONSOLE_ENHANCEMENTS;
-    if (!enhancements.sessionChooserNames) return false;
+    const wanted =
+      accountId === null
+        ? enhancements.askBeforeSoleSession
+        : enhancements.sessionChooserNames;
+    if (!wanted) return false;
     const active = await service.getActive();
-    return Object.values(active?.graph.profilesByName ?? {}).some(
-      (profile) => profile.accountRef === accountId,
-    );
+    const profiles = Object.values(active?.graph.profilesByName ?? {});
+    return accountId === null
+      ? profiles.length > 0
+      : profiles.some((profile) => profile.accountRef === accountId);
   };
   const awaitingConfirmation = (
     result: StartElevationResult,

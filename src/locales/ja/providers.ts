@@ -382,6 +382,8 @@ export const providersCopyJa: ProvidersCopy = {
     japaneseMenuFit: "日本語表示でアカウントメニューが見切れないようにする",
     tabGrouping: "AWS Console のタブをアカウントごとにまとめる",
     sessionChooserNames: "AWS のセッション選択ページに Profile 名を表示する",
+    askBeforeSoleSession:
+      "アカウントの付いていないリンクを開くとき、セッションが1つでも選択画面を出す",
     signedOutDialogGuard:
       "期限切れのダイアログを閉じても、別のセッションに移らないようにする",
     resumePrompt: "期限切れのページに再開ボタンを表示する",
@@ -395,6 +397,8 @@ export const providersCopyJa: ProvidersCopy = {
       "アカウントごとにタブグループにまとめます。自分で作ったグループは動かしません。",
     sessionChooserNames:
       "セッション選択ページの各カードに Profile 名を足します。",
+    askBeforeSoleSession:
+      "アカウントの付いていない Console の URL を開くとき、セッションが1つだけでも AWS の選択画面を出します。",
     signedOutDialogGuard:
       "期限切れのダイアログの外側をクリックしたり Esc を押したりしても、別のセッションに移らないようにします。",
     resumePrompt:

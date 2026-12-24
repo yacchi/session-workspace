@@ -3,12 +3,20 @@ export const CHOOSER_DEAD_END_MARKER = "data-arw-dead-end-band";
 export const CHOOSER_DEAD_END_FAILED_MARKER = "data-arw-dead-end-failed";
 export const CHOOSER_DEAD_END_PART = "data-arw-dead-end-part";
 
-export const CHOOSER_LIST_SELECTOR = '[data-testid="session-list"]';
-export const CHOOSER_CARD_SELECTOR = '[data-testid^="card-"]';
+export const CHOOSER_LIST_SELECTOR =
+  '[data-testid="session-list"], [data-testid="sign-in-grid"]';
+export const CHOOSER_CARD_SELECTOR =
+  '[data-testid^="card-"], [data-testid^="session-card-"]';
+
+const CHOOSER_CARD_PREFIXES = ["card-", "session-card-"] as const;
 
 export const chooserSlotOf = (testId: string | null): string | null => {
-  if (!testId?.startsWith("card-")) return null;
-  const slot = testId.slice("card-".length);
+  if (testId === null) return null;
+  const prefix = CHOOSER_CARD_PREFIXES.find((known) =>
+    testId.startsWith(known),
+  );
+  if (prefix === undefined) return null;
+  const slot = testId.slice(prefix.length);
   return /^\d{12}-[a-z0-9]+$/.test(slot) ? slot : null;
 };
 
