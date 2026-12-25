@@ -5,6 +5,7 @@ import {
 import { hasExactKeys, keysOf, type KeyList } from "./exact-keys";
 import {
   MAX_PROVIDER_ENTRIES,
+  s3KeyMatchesPatterns,
   validateProviderEntry,
   type ProviderEntry,
   type SelectableProviderSourceKind,
@@ -16,6 +17,7 @@ import {
   type IdentityCenterMethod,
   type ProviderFetchIdentity,
 } from "./identity-center-authorization";
+import { s3ObjectKeyOf, type S3ObjectKey } from "./s3-configuration";
 import { isBoundedUtf8, MAX_SCRIPT_SOURCE_BYTES, utf8Size } from "./script";
 import {
   DEFAULT_UI_SETTINGS,
@@ -67,7 +69,7 @@ export interface OrganizationProvider {
   sources: SelectableProviderSourceKind[];
   region: string;
   bucket: string;
-  key: string;
+  key: S3ObjectKey;
   awsDeployment: OrganizationAwsDeployment;
   fetchIdentity: ProviderFetchIdentity | null;
 }
@@ -206,7 +208,7 @@ export const organizationProviderEntry = (
   sources: provider.sources,
   region: provider.region,
   bucket: provider.bucket,
-  key: provider.key,
+  key: Array.isArray(provider.key) ? s3ObjectKeyOf(provider.key) : provider.key,
   awsDeployment: credentialDeployment(provider.awsDeployment),
   fetchIdentity: provider.fetchIdentity,
   derivedFrom: null,
@@ -226,6 +228,7 @@ const validateProviderItems = (
       isStrength(element.strength) &&
       element.kind === "s3" &&
       validateOrganizationDeployment(element.awsDeployment) &&
+      s3KeyMatchesPatterns(element.key, element.fetchIdentity) &&
       validateProviderEntry(
         organizationProviderEntry(element as unknown as OrganizationProvider),
       ),

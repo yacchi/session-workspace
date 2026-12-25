@@ -41,6 +41,7 @@ import {
   exactS3ObjectUrl,
   exactS3PermissionOrigin,
   isCommercialAwsRegion,
+  type S3ObjectKey,
 } from "../domain/s3-configuration";
 import {
   isHeldLocally,
@@ -612,7 +613,7 @@ export interface ProviderEntryInput {
   kind: ProviderEntryKind;
   enabled: boolean;
   sources: SelectableProviderSourceKind[];
-  s3: { bucket: string; key: string; region: string } | null;
+  s3: { bucket: string; key: S3ObjectKey; region: string } | null;
   deployment: AwsCredentialDeployment | null;
   fetchIdentity?: ProviderFetchIdentity | null;
   endpoint: string;

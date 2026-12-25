@@ -890,7 +890,11 @@ export class ProviderRuntimeController {
     if (identity === null) return null;
     const literal = literalRolePatternName(identity.rolePatterns);
     if (literal !== null)
-      return { accountId: identity.accountId, roleName: literal };
+      return {
+        accountId: identity.accountId,
+        roleName: literal,
+        patternIndex: 0,
+      };
     const assigned = await this.assignedRolesForEntry(
       entry,
       identity.accountId,
@@ -913,7 +917,11 @@ export class ProviderRuntimeController {
       })
       .catch(() => undefined);
     return outcome.kind === "resolved"
-      ? { accountId: identity.accountId, roleName: outcome.roleName }
+      ? {
+          accountId: identity.accountId,
+          roleName: outcome.roleName,
+          patternIndex: identity.rolePatterns.indexOf(outcome.pattern),
+        }
       : null;
   }
 

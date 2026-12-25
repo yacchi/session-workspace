@@ -856,6 +856,31 @@ select[aria-invalid="true"] {
 .provider-source-settings {
   margin-top: 8px;
 }
+.provider-editor-s3-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 0 10px;
+  align-items: start;
+}
+.provider-editor-s3-row > .options-field {
+  margin-top: 0;
+}
+.provider-editor-s3-row > button {
+  margin-top: 22px;
+}
+.provider-editor-s3-row[hidden] {
+  display: none;
+}
+@media (max-width: 640px) {
+  .provider-editor-s3-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 10px;
+  }
+  .provider-editor-s3-row > button {
+    justify-self: start;
+    margin-top: 0;
+  }
+}
 .options-field-inert {
   opacity: 0.55;
 }

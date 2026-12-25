@@ -119,6 +119,11 @@ export const providersCopyEn = {
   accountChoice: "AWS account",
   accountChoicePlaceholder: "Choose an account",
   accountChoiceOther: "Enter an account ID",
+  s3UrlPerRole: "Use a separate S3 URL for each permission set",
+  s3UrlPerRoleNote:
+    "The first row that matches an assigned permission set is used.",
+  s3UrlRowAdd: "Add a permission set",
+  s3UrlsDiffer: "All S3 URLs must use the same bucket and region.",
   roleChoice: "Assigned permission sets",
   roleChoicePlaceholder: "Choose to fill in the field below",
   identityCenterSession: "sso-session",
@@ -184,6 +189,10 @@ export const providersCopyEn = {
   iniS3ProblemNames: {
     "key-unknown": "It has an sws_s3_ key the extension does not know.",
     "url-invalid": "sws_s3_url is not an S3 URL (s3://bucket/key).",
+    "url-count-differs":
+      "sws_s3_url must have one URL, or one for each permission set in sws_s3_role_name.",
+    "urls-differ":
+      "The URLs in sws_s3_url must use the same bucket and region.",
     "region-invalid": "The S3 region is not one the extension can read from.",
     "profile-retired":
       "sws_s3_profile is no longer read. Use sws_s3_account_id and sws_s3_role_name instead.",

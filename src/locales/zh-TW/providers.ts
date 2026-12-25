@@ -114,6 +114,10 @@ export const providersCopyZhTW: ProvidersCopy = {
   accountChoice: "AWS 帳戶",
   accountChoicePlaceholder: "選擇帳戶",
   accountChoiceOther: "輸入帳戶 ID",
+  s3UrlPerRole: "為每個許可集分別設定 S3 URL",
+  s3UrlPerRoleNote: "使用第一個與已指派的許可集相符的列。",
+  s3UrlRowAdd: "新增許可集",
+  s3UrlsDiffer: "所有 S3 URL 必須使用相同的儲存貯體和區域。",
   roleChoice: "已指派的許可集",
   roleChoicePlaceholder: "選擇後填入下方欄位",
   identityCenterSession: "sso-session",
@@ -177,6 +181,9 @@ export const providersCopyZhTW: ProvidersCopy = {
   iniS3ProblemNames: {
     "key-unknown": "含有擴充功能無法識別的 sws_s3_ 金鑰。",
     "url-invalid": "sws_s3_url 不是 S3 URL（s3://bucket/key）格式。",
+    "url-count-differs":
+      "sws_s3_url 必須只有一個 URL，或與 sws_s3_role_name 中的許可集數量相同。",
+    "urls-differ": "sws_s3_url 中的 URL 必須使用相同的儲存貯體和區域。",
     "region-invalid": "擴充功能無法從此 S3 區域讀取。",
     "profile-retired":
       "不再讀取 sws_s3_profile。請改用 sws_s3_account_id 和 sws_s3_role_name。",

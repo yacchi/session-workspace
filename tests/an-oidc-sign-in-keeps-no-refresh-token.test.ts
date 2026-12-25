@@ -48,6 +48,7 @@ const user: SignedInUser = {
 const identity = async () => ({
   accountId: "210987654321",
   roleName: "example-role",
+  patternIndex: 0,
 });
 let clock = now;
 
@@ -329,6 +330,7 @@ describe("an OIDC sign-in keeps only the access token", () => {
     expect(await next.provider.accessToken()).toEqual(liveToken);
     expect(await next.provider.credentials()).toMatchObject({
       kind: "credentials",
+      patternIndex: 0,
     });
     expect(next.transport.getRoleCredentials).toHaveBeenCalledTimes(1);
     expect(next.transport.getRoleCredentials).toHaveBeenCalledWith({

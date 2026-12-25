@@ -68,7 +68,11 @@ export type ProviderConnectResult =
   | { kind: "failed"; code: string };
 
 export type ProviderCredentialsResult =
-  | { kind: "credentials"; credentials: ProviderTemporaryCredentials }
+  | {
+      kind: "credentials";
+      credentials: ProviderTemporaryCredentials;
+      patternIndex: number;
+    }
   | { kind: "none" }
   | { kind: "expired" }
   | { kind: "denied"; code: string }

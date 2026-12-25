@@ -42,12 +42,14 @@ import {
   type TrustedProviderExtensionAction,
 } from "../src/shared/provider-messages";
 
+type LiteralS3Settings = S3ProviderSettings & { key: string };
+
 const now = Date.parse("2025-01-02T03:04:05.000Z");
 const goodIni = "[safe]\naws_account_id=000000000000\nrole_name=SanitizedRole";
 const etag = '"00000000000000000000000000000000"';
 const settings = (
-  overrides: Partial<S3ProviderSettings> = {},
-): S3ProviderSettings => ({
+  overrides: Partial<LiteralS3Settings> = {},
+): LiteralS3Settings => ({
   schemaVersion: 1,
   providerId: "s3-config",
   region: "us-east-1",
@@ -83,6 +85,7 @@ const authorization: S3AuthorizationGateway = {
   credentials: vi.fn(
     async (): Promise<ProviderCredentialsResult> => ({
       kind: "credentials",
+      patternIndex: 0,
       credentials: temporaryCredentials,
     }),
   ),
@@ -120,7 +123,7 @@ const bytes = (value: string): Uint8Array => new TextEncoder().encode(value);
 
 const response = (
   options: {
-    settings?: S3ProviderSettings;
+    settings?: LiteralS3Settings;
     status?: number;
     type?: ResponseType;
     redirected?: boolean;
@@ -478,6 +481,7 @@ describe("Phase 6 Unit S exact GetObject acquisition", () => {
     [
       {
         kind: "credentials",
+        patternIndex: 0,
         credentials: { ...temporaryCredentials, expiresAt: now },
       },
       { kind: "failed", code: "CREDENTIALS_INVALID" },

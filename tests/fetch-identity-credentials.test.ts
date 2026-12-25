@@ -17,6 +17,7 @@ const role = {
 const identity: ResolvedFetchIdentity = {
   accountId: "210987654321",
   roleName: "ExampleRole",
+  patternIndex: 0,
 };
 
 describe("readFetchIdentityCredentials", () => {
@@ -45,6 +46,6 @@ describe("readFetchIdentityCredentials", () => {
       > => ({ ok: true, value: { roleCredentials: role } }),
       roleEndpoint: "sso:getRoleCredentials",
     });
-    expect(outcome).toEqual({ ok: true, value: role });
+    expect(outcome).toEqual({ ok: true, value: role, patternIndex: 0 });
   });
 });

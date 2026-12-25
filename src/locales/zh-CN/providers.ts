@@ -114,6 +114,10 @@ export const providersCopyZhCN: ProvidersCopy = {
   accountChoice: "AWS 账号",
   accountChoicePlaceholder: "选择账号",
   accountChoiceOther: "输入账号 ID",
+  s3UrlPerRole: "为每个权限集分别设置 S3 URL",
+  s3UrlPerRoleNote: "使用第一个与已分配的权限集匹配的行。",
+  s3UrlRowAdd: "添加权限集",
+  s3UrlsDiffer: "所有 S3 URL 必须使用相同的存储桶和区域。",
   roleChoice: "已分配的权限集",
   roleChoicePlaceholder: "选择后填入下方字段",
   identityCenterSession: "sso-session",
@@ -176,6 +180,9 @@ export const providersCopyZhCN: ProvidersCopy = {
   iniS3ProblemNames: {
     "key-unknown": "含有扩展不认识的 sws_s3_ 键。",
     "url-invalid": "sws_s3_url 不是 S3 URL（s3://bucket/key）格式。",
+    "url-count-differs":
+      "sws_s3_url 必须只有一个 URL，或与 sws_s3_role_name 中的权限集数量相同。",
+    "urls-differ": "sws_s3_url 中的 URL 必须使用相同的存储桶和区域。",
     "region-invalid": "该 S3 区域不是扩展可以读取的区域。",
     "profile-retired":
       "不再读取 sws_s3_profile。请改用 sws_s3_account_id 和 sws_s3_role_name。",

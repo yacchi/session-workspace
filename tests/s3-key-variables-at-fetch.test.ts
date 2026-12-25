@@ -16,6 +16,8 @@ import {
   type S3FetchGateway,
 } from "../src/application/s3-configuration-provider";
 
+type LiteralS3Settings = S3ProviderSettings & { key: string };
+
 const now = Date.parse("2025-01-02T03:04:05.000Z");
 const goodIni = "[safe]\naws_account_id=000000000000\nrole_name=SanitizedRole";
 const etag = '"00000000000000000000000000000000"';
@@ -29,8 +31,8 @@ const user: SignedInUser = {
 };
 
 const settings = (
-  overrides: Partial<S3ProviderSettings> = {},
-): S3ProviderSettings => ({
+  overrides: Partial<LiteralS3Settings> = {},
+): LiteralS3Settings => ({
   schemaVersion: 1,
   providerId: "s3-config",
   region: "us-east-1",
@@ -68,6 +70,7 @@ const makeAuthorization = (): S3AuthorizationGateway & {
   credentials: vi.fn(
     async (): Promise<ProviderCredentialsResult> => ({
       kind: "credentials",
+      patternIndex: 0,
       credentials: temporaryCredentials,
     }),
   ),
@@ -85,7 +88,7 @@ const allowedPermissions = (): OptionalHostPermissionGateway => ({
 
 const bytes = (value: string): Uint8Array => new TextEncoder().encode(value);
 
-const response = (selected: S3ProviderSettings): Response => {
+const response = (selected: LiteralS3Settings): Response => {
   const body = bytes(goodIni);
   return {
     status: 200,
@@ -301,5 +304,81 @@ describe("S3 key variables filled at fetch", () => {
 
     expect(result).toEqual({ kind: "auth-failed" });
     expect(keyIdentity).toHaveBeenCalledTimes(0);
+  });
+});
+
+describe("one S3 key per permission-set pattern", () => {
+  const keys = ["users/{sso_attr:localpart}/roles", "groups/a", "groups/b"];
+  const fetchWith = async (
+    key: string[],
+    patternIndex: number,
+    status = 200,
+  ) => {
+    const authorization = makeAuthorization();
+    authorization.credentials.mockResolvedValue({
+      kind: "credentials",
+      credentials: temporaryCredentials,
+      patternIndex,
+    });
+    const fetchGateway = vi.fn<S3FetchGateway>(async (input) =>
+      Object.assign(response(settings()), { url: String(input), status }),
+    );
+    const result = await new S3ConfigurationProvider(
+      { ...settings(), key },
+      authorization,
+      allowedPermissions(),
+      fetchGateway,
+      () => now,
+      new WebCryptoSigV4Gateway(),
+      15_000,
+      undefined,
+      async () => user,
+    ).fetchCandidate(authRuntime());
+    return {
+      result,
+      paths: fetchGateway.mock.calls.map(
+        ([input]) => new URL(String(input)).pathname,
+      ),
+    };
+  };
+
+  it("reads the key of the resolved pattern, without the variables of the others", async () => {
+    const { result, paths } = await fetchWith(keys, 1);
+    expect(paths).toEqual(["/groups/a"]);
+    expect(result).toMatchObject({
+      kind: "candidate",
+      candidate: { sourceIdentity: { key: "groups/a" } },
+    });
+  });
+
+  it("needs the variables of the key it reads", async () => {
+    expect(await fetchWith(keys, 0)).toEqual({
+      result: { kind: "failed", code: "S3_KEY_VARIABLE_MISSING" },
+      paths: [],
+    });
+  });
+
+  it.each([
+    [403, "ACCESS_DENIED"],
+    [404, "STATUS_REJECTED"],
+  ])("does not try another key after %i", async (status, code) => {
+    expect(await fetchWith(keys, 1, status)).toEqual({
+      result: { kind: "failed", code },
+      paths: ["/groups/a"],
+    });
+  });
+
+  it("reads nothing when no key belongs to the pattern", async () => {
+    expect(await fetchWith(keys, 3)).toEqual({
+      result: { kind: "failed", code: "S3_SETTINGS_INVALID" },
+      paths: [],
+    });
+  });
+
+  it("refuses an unknown variable even in a key it would not read", async () => {
+    expect(await fetchWith(["{nope}", "groups/a"], 1)).toEqual({
+      result: { kind: "failed", code: "S3_KEY_VARIABLE_UNKNOWN" },
+      paths: [],
+    });
   });
 });

@@ -19,16 +19,19 @@ import {
 import { invalidS3KeyVariable } from "./s3-key-template";
 import {
   isCommercialAwsRegion,
-  parseS3Location,
+  parseS3Urls,
   RETIRED_S3_PROFILE_KEY,
   S3_SOURCE_INI_KEY_PREFIX,
   S3_SOURCE_INI_KEYS,
+  s3ObjectKeyOf,
+  type S3LocationsProblem,
+  type S3ObjectKey,
 } from "./s3-configuration";
 
 export type DerivedS3Source = {
   region: string;
   bucket: string;
-  key: string;
+  key: S3ObjectKey;
   accountId: string;
   rolePatterns: string[];
 };
@@ -41,7 +44,8 @@ export const derivedS3FetchIdentity = (
 });
 export type DerivedS3SourceProblem =
   | "key-unknown"
-  | "url-invalid"
+  | S3LocationsProblem
+  | "url-count-differs"
   | "key-variable-invalid"
   | "region-invalid"
   | "profile-retired"
@@ -158,14 +162,12 @@ const s3DeclarationOf = (section: IniSection): DerivedS3Declaration => {
       ? identity
       : { kind: "organization", ...identity };
   }
-  const location = parseS3Location(
-    text(section.values, S3_SOURCE_INI_KEYS.url),
-  );
-  if (location === null) {
-    return invalid("url-invalid");
+  const location = parseS3Urls(text(section.values, S3_SOURCE_INI_KEYS.url));
+  if (!location.ok) {
+    return invalid(location.problem);
   }
-  const token = invalidS3KeyVariable(location.key);
-  if (token !== null) {
+  const token = location.keys.map(invalidS3KeyVariable).find(Boolean);
+  if (token) {
     return { kind: "invalid", problem: "key-variable-invalid", token };
   }
   const given = section.values[S3_SOURCE_INI_KEYS.region];
@@ -182,14 +184,28 @@ const s3DeclarationOf = (section: IniSection): DerivedS3Declaration => {
   if (!isCommercialAwsRegion(region)) {
     return invalid("region-invalid");
   }
-  const base = { region, bucket: location.bucket, key: location.key };
   if (section.values[RETIRED_S3_PROFILE_KEY] !== undefined) {
     return invalid("profile-retired");
   }
   const identity = fetchIdentityOf(section);
-  return "kind" in identity
-    ? identity
-    : { kind: "declared", source: { ...base, ...identity } };
+  if ("kind" in identity) {
+    return identity;
+  }
+  if (
+    location.keys.length > 1 &&
+    location.keys.length !== identity.rolePatterns.length
+  ) {
+    return invalid("url-count-differs");
+  }
+  return {
+    kind: "declared",
+    source: {
+      region,
+      bucket: location.bucket,
+      key: s3ObjectKeyOf(location.keys),
+      ...identity,
+    },
+  };
 };
 
 const clip40 = (text: string): string => {
@@ -380,4 +396,5 @@ export const distinctIdentityCenterConnections = (
 export interface ResolvedFetchIdentity {
   accountId: string;
   roleName: string;
+  patternIndex: number;
 }

@@ -123,6 +123,12 @@ export const providersCopyPtBR: ProvidersCopy = {
   accountChoice: "Conta da AWS",
   accountChoicePlaceholder: "Escolher uma conta",
   accountChoiceOther: "Digitar um ID de conta",
+  s3UrlPerRole: "Usar uma URL do S3 para cada conjunto de permissões",
+  s3UrlPerRoleNote:
+    "É usada a primeira linha que corresponde a um conjunto de permissões atribuído.",
+  s3UrlRowAdd: "Adicionar um conjunto de permissões",
+  s3UrlsDiffer:
+    "Todas as URLs do S3 devem usar o mesmo bucket e a mesma região.",
   roleChoice: "Conjuntos de permissões atribuídos",
   roleChoicePlaceholder: "Escolher para preencher o campo abaixo",
   identityCenterSession: "sso-session",
@@ -188,6 +194,10 @@ export const providersCopyPtBR: ProvidersCopy = {
   iniS3ProblemNames: {
     "key-unknown": "Tem uma chave sws_s3_ que a extensão não conhece.",
     "url-invalid": "sws_s3_url não é uma URL do S3 (s3://bucket/key).",
+    "url-count-differs":
+      "sws_s3_url deve ter uma única URL, ou uma para cada conjunto de permissões em sws_s3_role_name.",
+    "urls-differ":
+      "As URLs em sws_s3_url devem usar o mesmo bucket e a mesma região.",
     "region-invalid":
       "A região do S3 não é uma das que a extensão consegue ler.",
     "profile-retired":

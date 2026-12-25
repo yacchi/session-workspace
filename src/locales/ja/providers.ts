@@ -119,6 +119,11 @@ export const providersCopyJa: ProvidersCopy = {
   accountChoice: "AWS アカウント",
   accountChoicePlaceholder: "アカウントを選択",
   accountChoiceOther: "アカウント ID を入力",
+  s3UrlPerRole: "許可セットごとに S3 の URL を分ける",
+  s3UrlPerRoleNote:
+    "上から順に調べ、割り当てられた許可セットに最初に一致した行を使います。",
+  s3UrlRowAdd: "許可セットを追加",
+  s3UrlsDiffer: "S3 の URL は、すべて同じバケットとリージョンにしてください。",
   roleChoice: "割り当てられた許可セット",
   roleChoicePlaceholder: "選ぶと下の欄に入ります",
   identityCenterSession: "sso-session",
@@ -184,6 +189,10 @@ export const providersCopyJa: ProvidersCopy = {
     "key-unknown": "対応していない sws_s3_ のキーがあります。",
     "url-invalid":
       "sws_s3_url が S3 の URL（s3://bucket/key）になっていません。",
+    "url-count-differs":
+      "sws_s3_url の URL は 1 個にするか、sws_s3_role_name の許可セットと同じ数にしてください。",
+    "urls-differ":
+      "sws_s3_url の URL は、すべて同じバケットとリージョンにしてください。",
     "region-invalid":
       "S3 のリージョンに、対応していないリージョンが指定されています。",
     "profile-retired":

@@ -42,6 +42,8 @@ import { singleProviderAuthRuntimeStore } from "../src/infrastructure/provider-a
 import { validateProviderExtensionAction } from "../src/shared/provider-messages";
 import { passThroughScript } from "./pass-through-script";
 
+type LiteralS3Settings = S3ProviderSettings & { key: string };
+
 const now = Date.parse("2025-01-02T03:04:05.000Z");
 const goodIni = "[safe]\naws_account_id=000000000000\nrole_name=SanitizedRole";
 const etag = '"00000000000000000000000000000000"';
@@ -56,7 +58,7 @@ const deployment: AwsCredentialDeployment = {
   oidcRegion: "ap-northeast-1",
 };
 
-const s3Settings: S3ProviderSettings = {
+const s3Settings: LiteralS3Settings = {
   schemaVersion: 1,
   providerId: "s3-config",
   region: "us-east-1",
@@ -267,6 +269,7 @@ const harnessFor = async (
         : {
             accountId: "000000000000",
             roleName: "SanitizedRole",
+            patternIndex: 0,
           },
     () => now,
   );

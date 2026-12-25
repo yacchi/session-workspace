@@ -37,6 +37,7 @@ const DEPLOYMENT: AwsCredentialDeployment = {
 const IDENTITY: ResolvedFetchIdentity = {
   accountId: "210987654321",
   roleName: "ExampleRole",
+  patternIndex: 0,
 };
 const ROLE_CREDENTIALS: GetRoleCredentialsResponse = {
   roleCredentials: {
@@ -719,6 +720,7 @@ describe("IdentityCenterPortalSessionProvider.credentials", () => {
 
     await expect(h.provider.credentials()).resolves.toEqual({
       kind: "credentials",
+      patternIndex: 0,
       credentials: {
         accessKeyId: "a",
         secretAccessKey: "s",
@@ -816,6 +818,7 @@ describe("IdentityCenterPortalSessionProvider.credentials", () => {
 
     await expect(h.provider.credentials()).resolves.toMatchObject({
       kind: "credentials",
+      patternIndex: 0,
     });
     expect(h.provider.status()).toEqual(status("idle"));
   });

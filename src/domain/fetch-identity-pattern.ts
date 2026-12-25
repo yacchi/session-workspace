@@ -114,10 +114,14 @@ export const resolvedPatternIdentity = (
   resolution: FetchIdentityResolution | null | undefined,
   accountId: string,
   patterns: readonly string[],
-): { accountId: string; roleName: string } | null =>
+): { accountId: string; roleName: string; patternIndex: number } | null =>
   resolution !== null &&
   resolution !== undefined &&
   resolution.signature === fetchIdentitySignature(accountId, patterns) &&
   resolution.outcome.kind === "resolved"
-    ? { accountId, roleName: resolution.outcome.roleName }
+    ? {
+        accountId,
+        roleName: resolution.outcome.roleName,
+        patternIndex: patterns.indexOf(resolution.outcome.pattern),
+      }
     : null;

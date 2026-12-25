@@ -123,6 +123,10 @@ export const providersCopyKo: ProvidersCopy = {
   accountChoice: "AWS 계정",
   accountChoicePlaceholder: "계정 선택",
   accountChoiceOther: "계정 ID 입력",
+  s3UrlPerRole: "권한 세트마다 S3 URL을 따로 지정",
+  s3UrlPerRoleNote: "할당된 권한 세트와 일치하는 첫 번째 행을 사용합니다.",
+  s3UrlRowAdd: "권한 세트 추가",
+  s3UrlsDiffer: "모든 S3 URL은 같은 버킷과 리전을 사용해야 합니다.",
   roleChoice: "할당된 권한 세트",
   roleChoicePlaceholder: "선택하면 아래 입력란에 채워집니다",
   identityCenterSession: "sso-session",
@@ -187,6 +191,10 @@ export const providersCopyKo: ProvidersCopy = {
   iniS3ProblemNames: {
     "key-unknown": "확장 프로그램이 모르는 sws_s3_ 키가 있습니다.",
     "url-invalid": "sws_s3_url이 S3 URL(s3://bucket/key) 형식이 아닙니다.",
+    "url-count-differs":
+      "sws_s3_url에는 URL을 하나만 쓰거나 sws_s3_role_name의 권한 세트와 같은 수만큼 써야 합니다.",
+    "urls-differ":
+      "sws_s3_url의 URL은 모두 같은 버킷과 리전을 사용해야 합니다.",
     "region-invalid": "확장 프로그램이 읽을 수 없는 S3 리전입니다.",
     "profile-retired":
       "sws_s3_profile은 더 이상 읽지 않습니다. 대신 sws_s3_account_id와 sws_s3_role_name을 사용하세요.",
