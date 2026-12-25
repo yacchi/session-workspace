@@ -206,6 +206,7 @@ const stubChrome = (tabs: Tab[], pages: Pages): number => {
         id: "test-extension",
         onMessage: event("runtime.onMessage"),
         onStartup: event("runtime.onStartup"),
+        onUpdateAvailable: event("runtime.onUpdateAvailable"),
         onInstalled: event("runtime.onInstalled"),
         getURL: (path: string) => `chrome-extension://test/${path}`,
         getManifest: () => ({ version: "0.1.0" }),

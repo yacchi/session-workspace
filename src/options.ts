@@ -59,6 +59,7 @@ import type { Locale } from "./domain/locale";
 import { createProviderListSection } from "./application/provider-list-section";
 import { requestedPortalOf } from "./domain/portal-tab-session";
 import { createHostAccessSection } from "./application/host-access-section";
+import { createUpdateNoticeSection } from "./application/update-notice";
 import { ChromeHostPermissionLedger } from "./application/host-permission-ledger";
 import {
   ELEVATION_PROTOCOL_VERSION,
@@ -290,6 +291,12 @@ versionLink.href = releaseUrl(chrome.runtime.getManifest().version);
 versionLink.target = "_blank";
 versionLink.rel = "noopener noreferrer";
 versionNote.append(versionLink);
+const updateNotice = createUpdateNoticeSection({
+  document,
+  locale: () => locale,
+});
+versionNote.append(updateNotice.element);
+void updateNotice.load();
 shell.side.append(versionNote);
 if (__ARW_DEV_SURFACE__) {
   void (async () => {
@@ -1554,6 +1561,7 @@ const applyLocale = (): void => {
   versionLink.textContent = text.optionsVersion(
     chrome.runtime.getManifest().version,
   );
+  updateNotice.render();
   manualTitle.textContent = text.sectionManual;
   manualLabel.textContent = text.manualFieldLabel;
   manualIntro.textContent = text.manualIntro;

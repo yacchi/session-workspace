@@ -344,6 +344,11 @@ h3 {
 .options-version a {
   color: inherit;
 }
+.update-notice {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
 .options-intro {
   color: var(--arw-text-muted);
   margin: 0 0 16px;
