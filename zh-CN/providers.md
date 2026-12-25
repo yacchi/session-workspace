@@ -63,6 +63,20 @@ S3 对象使用所指定账户中某个权限集的角色来读取（sso-session
 - 遇到匹配多个权限集的模式时，因为有歧义，不会获取 S3 对象。请缩小模式范围。
 - 没有任何模式匹配时同样不会获取。界面会列出分配给你的权限集。
 
+### 为每个权限集分别设置 S3 URL {#s3-url-per-permission-set}
+
+要让个人的权限集和组的权限集读取不同的对象，请在 Provider 的编辑界面打开 **为每个权限集分别设置 S3 URL**，并为每个权限集填写一行。在配置文件中，按照 `sws_s3_role_name` 中模式的顺序，在 `sws_s3_url` 中用逗号分隔写入 URL。
+
+```ini
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+- 只读取与所用模式配对的 URL。如果无法读取，获取就会失败，不会尝试其他 URL。
+- URL 只写一个，或与模式数量相同。所有 URL 必须使用相同的存储桶和区域。
+- 此设置只选择读取哪个文件，并不限制访问。请用权限集策略或存储桶策略限制谁可以读取。
+- 使用多个 URL 之前，请将所有浏览器中的扩展更新到 0.4.1 或更高版本。旧版本无法读取这样的 Provider；如果 `organization.json` 中包含它，旧版本会拒绝整个文件。
+
 ### 门户会话（默认） {#portal-session}
 
 扩展程序使用浏览器中已有的 AWS access portal 会话，不注册 OIDC 客户端，也不保存令牌或凭证。角色凭证每次使用时都重新获取。

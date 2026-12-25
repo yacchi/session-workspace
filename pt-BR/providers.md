@@ -63,6 +63,20 @@ O objeto do S3 é lido com o papel de um conjunto de permissões da conta indica
 - Se um padrão corresponder a vários conjuntos de permissões, ele é ambíguo e o objeto do S3 não é buscado. Restrinja o padrão.
 - Se nenhum padrão corresponder, nada é buscado também. A tela lista os conjuntos de permissões atribuídos a você.
 
+### Uma URL do S3 para cada conjunto de permissões {#s3-url-per-permission-set}
+
+Para ler objetos diferentes com o conjunto de permissões próprio e com o de um grupo, ative **Usar uma URL do S3 para cada conjunto de permissões** no editor do Provider e preencha uma linha por conjunto de permissões. No arquivo de configuração, escreva as URLs em `sws_s3_url`, separadas por vírgulas e na mesma ordem dos padrões de `sws_s3_role_name`.
+
+```ini
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+- Só é lida a URL associada ao padrão usado. Se ela não puder ser lida, a busca falha; nenhuma outra URL é tentada.
+- Escreva uma única URL ou tantas quantos forem os padrões. Todas devem usar o mesmo bucket e a mesma região.
+- Isso escolhe o que é lido; não restringe o acesso. Limite quem pode ler cada objeto com as políticas dos conjuntos de permissões ou com a política do bucket.
+- Atualize a extensão para a versão 0.4.1 ou posterior em todos os navegadores antes de usar várias URLs. As versões anteriores não leem um Provider assim e rejeitam por inteiro um `organization.json` que o contenha.
+
 ### Sessão do portal (padrão) {#portal-session}
 
 A extensão usa a sessão do portal de acesso da AWS que já existe no navegador. Não registra um cliente OIDC nem armazena tokens ou credenciais. As credenciais de função são buscadas de novo a cada uso.

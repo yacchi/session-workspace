@@ -58,6 +58,10 @@
 </aside>
 <main class="page-changes">
 <h1 id="changes">Changes</h1>
+<h2 id="041-2026-12-25">0.4.1 (2026-12-25)</h2>
+<ul>
+<li><strong>Fixed: several permission sets could be listed for reading S3, but only one S3 URL.</strong> Each permission set can now have its own URL. People with their own permission set can read their own file, and others their group's, from one shared configuration. See <a href="providers.html#s3-url-per-permission-set">Providers</a>. Update every browser to 0.4.1 before using several URLs.</li>
+</ul>
 <h2 id="040-2026-12-25">0.4.0 (2026-12-25)</h2>
 <ul>
 <li><strong>A Console link that names no account now shows the AWS session chooser even when only one session is open.</strong> AWS opens such a link in that session without asking, even if it was meant for another account. To go back to that behavior, turn off <strong>Show the session chooser for links without an account, even with only one session</strong> on the settings page. See <a href="help.html#session-chooser">Help</a>.</li>

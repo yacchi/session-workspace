@@ -143,6 +143,17 @@
 <li>Si un motif correspond à plusieurs ensembles d'autorisations, il est ambigu et l'objet S3 n'est pas récupéré. Précisez le motif.</li>
 <li>Si aucun motif ne correspond, rien n'est récupéré non plus. L'écran liste les ensembles d'autorisations qui vous sont attribués.</li>
 </ul>
+<h3 id="s3-url-per-permission-set">Une URL S3 par ensemble d'autorisations</h3>
+<p>Pour lire des objets différents selon l'ensemble d'autorisations personnel ou celui d'un groupe, activez <strong>Une URL S3 par ensemble d'autorisations</strong> dans l'éditeur du Provider et remplissez une ligne par ensemble d'autorisations. Dans le fichier de configuration, écrivez les URL dans <code>sws_s3_url</code>, séparées par des virgules, dans le même ordre que les motifs de <code>sws_s3_role_name</code>.</p>
+<pre><code class="language-ini">sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+</code></pre>
+<ul>
+<li>Seule l'URL associée au motif utilisé est lue. Si elle ne peut pas être lue, la récupération échoue ; aucune autre URL n'est essayée.</li>
+<li>Indiquez une seule URL, ou autant d'URL que de motifs. Toutes doivent utiliser le même compartiment et la même région.</li>
+<li>Ce réglage choisit ce qui est lu ; il ne restreint pas l'accès. Limitez qui peut lire chaque objet avec les politiques des ensembles d'autorisations ou la politique du compartiment.</li>
+<li>Mettez à jour l'extension vers la version 0.4.1 ou ultérieure dans tous les navigateurs avant d'utiliser plusieurs URL. Les versions antérieures ne lisent pas un tel Provider et refusent en entier un <code>organization.json</code> qui en contient un.</li>
+</ul>
 <h3 id="portal-session">Session du portail (par défaut)</h3>
 <p>L'extension utilise la session que le navigateur a déjà ouverte sur le portail d'accès AWS. Elle n'enregistre pas de client OIDC et ne stocke ni jetons ni identifiants. Les identifiants de rôle sont récupérés de nouveau à chaque utilisation.</p>
 <ul>

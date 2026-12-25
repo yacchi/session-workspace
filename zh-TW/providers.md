@@ -63,6 +63,20 @@ S3 物件使用所指定帳戶中某個權限集的角色來讀取（sso-session
 - 遇到符合多個權限集的模式時，因為有歧義，不會擷取 S3 物件。請縮小模式範圍。
 - 沒有任何模式符合時同樣不會擷取。畫面會列出指派給您的權限集。
 
+### 為每個權限集分別設定 S3 URL {#s3-url-per-permission-set}
+
+若要讓個人的權限集與群組的權限集讀取不同的物件，請在 Provider 的編輯畫面開啟 **為每個許可集分別設定 S3 URL**，並為每個權限集填寫一列。在設定檔中，依照 `sws_s3_role_name` 中模式的順序，在 `sws_s3_url` 以逗號分隔寫入 URL。
+
+```ini
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+- 只讀取與所用模式配對的 URL。如果無法讀取，擷取就會失敗，不會嘗試其他 URL。
+- URL 只寫一個，或與模式數量相同。所有 URL 必須使用相同的儲存貯體和區域。
+- 此設定只選擇讀取哪個檔案，並不限制存取。請以權限集政策或儲存貯體政策限制誰可以讀取。
+- 使用多個 URL 之前，請將所有瀏覽器中的擴充功能更新至 0.4.1 或更新版本。舊版本無法讀取這樣的 Provider；如果 `organization.json` 中包含它，舊版本會拒絕整個檔案。
+
 ### 入口網站工作階段（預設） {#portal-session}
 
 擴充功能使用瀏覽器中既有的 AWS 存取入口網站工作階段，不註冊 OIDC 用戶端，也不儲存權杖或憑證。每次使用時都會重新取得角色憑證。

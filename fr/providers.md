@@ -63,6 +63,20 @@ L'objet S3 est lu avec le rôle d'un ensemble d'autorisations du compte indiqué
 - Si un motif correspond à plusieurs ensembles d'autorisations, il est ambigu et l'objet S3 n'est pas récupéré. Précisez le motif.
 - Si aucun motif ne correspond, rien n'est récupéré non plus. L'écran liste les ensembles d'autorisations qui vous sont attribués.
 
+### Une URL S3 par ensemble d'autorisations {#s3-url-per-permission-set}
+
+Pour lire des objets différents selon l'ensemble d'autorisations personnel ou celui d'un groupe, activez **Une URL S3 par ensemble d'autorisations** dans l'éditeur du Provider et remplissez une ligne par ensemble d'autorisations. Dans le fichier de configuration, écrivez les URL dans `sws_s3_url`, séparées par des virgules, dans le même ordre que les motifs de `sws_s3_role_name`.
+
+```ini
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+- Seule l'URL associée au motif utilisé est lue. Si elle ne peut pas être lue, la récupération échoue ; aucune autre URL n'est essayée.
+- Indiquez une seule URL, ou autant d'URL que de motifs. Toutes doivent utiliser le même compartiment et la même région.
+- Ce réglage choisit ce qui est lu ; il ne restreint pas l'accès. Limitez qui peut lire chaque objet avec les politiques des ensembles d'autorisations ou la politique du compartiment.
+- Mettez à jour l'extension vers la version 0.4.1 ou ultérieure dans tous les navigateurs avant d'utiliser plusieurs URL. Les versions antérieures ne lisent pas un tel Provider et refusent en entier un `organization.json` qui en contient un.
+
 ### Session du portail (par défaut) {#portal-session}
 
 L'extension utilise la session que le navigateur a déjà ouverte sur le portail d'accès AWS. Elle n'enregistre pas de client OIDC et ne stocke ni jetons ni identifiants. Les identifiants de rôle sont récupérés de nouveau à chaque utilisation.

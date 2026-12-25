@@ -1,5 +1,9 @@
 # 更新紀錄
 
+## 0.4.1 (2026-12-25)
+
+- **修正了讀取 S3 的權限集可以寫多個，S3 URL 卻只能指定一個的問題。** 現在可以為每個權限集分別設定 URL。 使用同一份設定，有個人權限集的人讀取自己的檔案，其他人讀取所屬群組的檔案。請參閱 [Provider](https://yacchi.github.io/session-workspace/zh-TW/providers.html#s3-url-per-permission-set)。使用多個 URL 之前，請將所有瀏覽器更新至 0.4.1。
+
 ## 0.4.0 (2026-12-25)
 
 - **開啟沒有帳戶的 Console 連結時，即使只有一個工作階段，現在也會顯示 AWS 的工作階段選擇頁面。** AWS 會不經確認直接以該工作階段開啟，即使連結是給其他帳戶的。若要恢復原本的行為，請在設定頁面關閉 **即使只有一個工作階段，開啟沒有帳戶的連結時也顯示工作階段選擇頁面**。請參閱[說明](https://yacchi.github.io/session-workspace/zh-TW/help.html#session-chooser)。

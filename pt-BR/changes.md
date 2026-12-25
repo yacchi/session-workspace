@@ -1,5 +1,9 @@
 # Alterações
 
+## 0.4.1 (2026-12-25)
+
+- **Corrigido: era possível indicar vários conjuntos de permissões para ler o S3, mas só uma URL do S3.** Agora cada conjunto de permissões pode ter sua própria URL. Com a mesma configuração, quem tem seu próprio conjunto de permissões lê o seu arquivo e os demais leem o do grupo. Veja [Providers](https://yacchi.github.io/session-workspace/pt-BR/providers.html#s3-url-per-permission-set). Atualize todos os navegadores para a versão 0.4.1 antes de usar várias URLs.
+
 ## 0.4.0 (2026-12-25)
 
 - **Um link do Console sem conta agora mostra o seletor de sessões da AWS mesmo com só uma sessão aberta.** A AWS abre esse link nessa sessão sem perguntar, mesmo que ele fosse para outra conta. Para voltar a esse comportamento, desative **Mostrar o seletor de sessões para links sem conta, mesmo com apenas uma sessão** na página de configurações. Veja a [ajuda](https://yacchi.github.io/session-workspace/pt-BR/help.html#session-chooser).

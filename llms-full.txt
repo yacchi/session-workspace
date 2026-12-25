@@ -159,6 +159,20 @@ The S3 object is read with the role of a permission set in the account you set (
 - If a pattern matches several permission sets, it is ambiguous and the S3 object is not fetched. Narrow the pattern.
 - If no pattern matches, nothing is fetched either. The screen lists the permission sets assigned to you.
 
+### A separate S3 URL for each permission set {#s3-url-per-permission-set}
+
+To read different objects for a user's own permission set and for a group's, turn on **Use a separate S3 URL for each permission set** in the Provider editor and enter one row per permission set. In the configuration file, write the URLs in `sws_s3_url` in the same order as the patterns in `sws_s3_role_name`, separated by commas.
+
+```ini
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+- Only the URL paired with the pattern that was used is read. If it cannot be read, the fetch fails; no other URL is tried.
+- Write either one URL, or as many as there are patterns. All URLs must use the same bucket and region.
+- This chooses what is read; it does not restrict access. Restrict who can read each object with permission set policies or the bucket policy.
+- Update the extension in every browser to 0.4.1 or later before using several URLs. Earlier versions do not read such a Provider, and reject the whole of an `organization.json` that contains one.
+
 ### Portal session (default) {#portal-session}
 
 The extension uses the browser's existing AWS access portal session without registering an OIDC client or storing tokens or credentials. Role credentials are fetched fresh on each use.
@@ -812,6 +826,10 @@ gh attestation verify session-workspace-<version>.zip -R yacchi/session-workspac
 The build is reproducible: the same commit gives the same files. The [README](https://github.com/yacchi/session-workspace#verifying-a-release) lists the commands to build a tag and compare `dist/` with `FILES.sha256`.
 
 # Changes
+
+## 0.4.1 (2026-12-25)
+
+- **Fixed: several permission sets could be listed for reading S3, but only one S3 URL.** Each permission set can now have its own URL. People with their own permission set can read their own file, and others their group's, from one shared configuration. See [Providers](https://yacchi.github.io/session-workspace/providers.html#s3-url-per-permission-set). Update every browser to 0.4.1 before using several URLs.
 
 ## 0.4.0 (2026-12-25)
 

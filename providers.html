@@ -143,6 +143,17 @@
 <li>If a pattern matches several permission sets, it is ambiguous and the S3 object is not fetched. Narrow the pattern.</li>
 <li>If no pattern matches, nothing is fetched either. The screen lists the permission sets assigned to you.</li>
 </ul>
+<h3 id="s3-url-per-permission-set">A separate S3 URL for each permission set</h3>
+<p>To read different objects for a user's own permission set and for a group's, turn on <strong>Use a separate S3 URL for each permission set</strong> in the Provider editor and enter one row per permission set. In the configuration file, write the URLs in <code>sws_s3_url</code> in the same order as the patterns in <code>sws_s3_role_name</code>, separated by commas.</p>
+<pre><code class="language-ini">sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+</code></pre>
+<ul>
+<li>Only the URL paired with the pattern that was used is read. If it cannot be read, the fetch fails; no other URL is tried.</li>
+<li>Write either one URL, or as many as there are patterns. All URLs must use the same bucket and region.</li>
+<li>This chooses what is read; it does not restrict access. Restrict who can read each object with permission set policies or the bucket policy.</li>
+<li>Update the extension in every browser to 0.4.1 or later before using several URLs. Earlier versions do not read such a Provider, and reject the whole of an <code>organization.json</code> that contains one.</li>
+</ul>
 <h3 id="portal-session">Portal session (default)</h3>
 <p>The extension uses the browser's existing AWS access portal session without registering an OIDC client or storing tokens or credentials. Role credentials are fetched fresh on each use.</p>
 <ul>

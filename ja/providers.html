@@ -143,6 +143,17 @@
 <li>一致する許可セットが複数あるパターンに当たったときは、曖昧なので S3 のオブジェクトを取得しません。パターンを絞ってください。</li>
 <li>どのパターンにも一致しないときも取得しません。画面には、割り当てられている許可セットが表示されます。</li>
 </ul>
+<h3 id="s3-url-per-permission-set">許可セットごとに S3 の URL を分ける</h3>
+<p>個人の許可セットとグループの許可セットで別のオブジェクトを読むには、Provider の編集画面で <strong>許可セットごとに S3 の URL を分ける</strong> をオンにし、許可セットごとに 1 行ずつ入力します。設定ファイルでは、<code>sws_s3_role_name</code> のパターンと同じ順に、<code>sws_s3_url</code> へ URL をカンマで区切って並べます。</p>
+<pre><code class="language-ini">sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+</code></pre>
+<ul>
+<li>使われたパターンと組になっている URL だけを読みます。読めなければ取得は失敗し、ほかの URL は試しません。</li>
+<li>URL は 1 つだけ書くか、パターンと同じ数だけ書きます。すべて同じバケットとリージョンにしてください。</li>
+<li>これは読むファイルを選ぶ設定で、アクセスの制限ではありません。だれが読めるかは、許可セットのポリシーかバケットポリシーで制限してください。</li>
+<li>複数の URL を使う前に、すべてのブラウザの拡張機能を 0.4.1 以降に更新してください。以前の版はその Provider を読めず、<code>organization.json</code> に含まれているときはファイル全体を受け付けません。</li>
+</ul>
 <h3 id="portal-session">ポータルのセッション（既定）</h3>
 <p>拡張機能は、ブラウザ上の AWS access portal のセッションをそのまま利用します。OIDC クライアントもトークンも持たず、認証情報も保持しません。ロールの認証情報は、使うたびに取得し直します。</p>
 <ul>

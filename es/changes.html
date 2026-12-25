@@ -58,6 +58,10 @@
 </aside>
 <main class="page-changes">
 <h1 id="cambios">Cambios</h1>
+<h2 id="041-2026-12-25">0.4.1 (2026-12-25)</h2>
+<ul>
+<li><strong>Corregido: se podían indicar varios conjuntos de permisos para leer S3, pero solo una URL de S3.</strong> Ahora cada conjunto de permisos puede tener su propia URL. Con una misma configuración, quien tiene su propio conjunto de permisos lee su archivo y los demás, el de su grupo. Consulta <a href="providers.html#s3-url-per-permission-set">Providers</a>. Actualiza todos los navegadores a la versión 0.4.1 antes de usar varias URL.</li>
+</ul>
 <h2 id="040-2026-12-25">0.4.0 (2026-12-25)</h2>
 <ul>
 <li><strong>Un enlace de la Console sin cuenta muestra ahora el selector de sesiones de AWS aunque solo haya una sesión abierta.</strong> AWS abre ese enlace en esa sesión sin preguntar, aunque fuera para otra cuenta. Para volver a ese comportamiento, desactiva <strong>Mostrar el selector de sesiones para los enlaces sin cuenta, aunque solo haya una sesión</strong> en la página de configuración. Consulta la <a href="help.html#session-chooser">ayuda</a>.</li>

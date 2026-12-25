@@ -143,6 +143,17 @@
 <li>Si un patrón coincide con varios conjuntos de permisos, es ambiguo y el objeto de S3 no se obtiene. Acota el patrón.</li>
 <li>Si ningún patrón coincide, tampoco se obtiene nada. La pantalla muestra los conjuntos de permisos que tienes asignados.</li>
 </ul>
+<h3 id="s3-url-per-permission-set">Una URL de S3 para cada conjunto de permisos</h3>
+<p>Para leer objetos distintos con el conjunto de permisos propio y con el de un grupo, activa <strong>Usar una URL de S3 para cada conjunto de permisos</strong> en el editor del Provider y rellena una fila por conjunto de permisos. En el archivo de configuración, escribe las URL en <code>sws_s3_url</code>, separadas por comas y en el mismo orden que los patrones de <code>sws_s3_role_name</code>.</p>
+<pre><code class="language-ini">sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+</code></pre>
+<ul>
+<li>Solo se lee la URL emparejada con el patrón que se usó. Si no se puede leer, la obtención falla; no se prueba ninguna otra URL.</li>
+<li>Escribe una sola URL o tantas como patrones haya. Todas deben usar el mismo bucket y la misma región.</li>
+<li>Esto elige qué se lee; no restringe el acceso. Limita quién puede leer cada objeto con las políticas de los conjuntos de permisos o la política del bucket.</li>
+<li>Actualiza la extensión a la versión 0.4.1 o posterior en todos los navegadores antes de usar varias URL. Las versiones anteriores no leen un Provider así y rechazan por completo un <code>organization.json</code> que lo contenga.</li>
+</ul>
 <h3 id="portal-session">Sesión del portal (predeterminado)</h3>
 <p>La extensión usa la sesión existente del navegador en el portal de acceso de AWS, sin registrar un cliente OIDC y sin almacenar tokens ni credenciales. Las credenciales de rol se obtienen de nuevo en cada uso.</p>
 <ul>

@@ -143,6 +143,17 @@
 <li>일치하는 권한 세트가 여럿인 패턴을 만나면 모호하므로 S3 객체를 가져오지 않습니다. 패턴을 좁혀 주세요.</li>
 <li>어느 패턴에도 일치하지 않을 때도 가져오지 않습니다. 화면에는 할당된 권한 세트가 표시됩니다.</li>
 </ul>
+<h3 id="s3-url-per-permission-set">권한 세트마다 S3 URL 따로 지정</h3>
+<p>개인 권한 세트와 그룹 권한 세트가 서로 다른 객체를 읽게 하려면 Provider 편집 화면에서 <strong>권한 세트마다 S3 URL을 따로 지정</strong> 항목을 켜고 권한 세트마다 한 행씩 입력하세요. 설정 파일에서는 <code>sws_s3_role_name</code>의 패턴과 같은 순서로 <code>sws_s3_url</code>에 URL을 쉼표로 구분해 적습니다.</p>
+<pre><code class="language-ini">sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+</code></pre>
+<ul>
+<li>사용된 패턴과 짝이 되는 URL만 읽습니다. 읽을 수 없으면 가져오기가 실패하며 다른 URL은 시도하지 않습니다.</li>
+<li>URL은 하나만 쓰거나 패턴과 같은 수만큼 씁니다. 모두 같은 버킷과 리전을 사용해야 합니다.</li>
+<li>이 설정은 읽을 파일을 고를 뿐 접근을 제한하지 않습니다. 누가 읽을 수 있는지는 권한 세트 정책이나 버킷 정책으로 제한하세요.</li>
+<li>여러 URL을 사용하기 전에 모든 브라우저의 확장 프로그램을 0.4.1 이상으로 업데이트하세요. 이전 버전은 이러한 Provider를 읽지 못하며, <code>organization.json</code>에 들어 있으면 파일 전체를 거부합니다.</li>
+</ul>
 <h3 id="portal-session">포털 세션(기본값)</h3>
 <p>확장 프로그램은 브라우저에 이미 있는 AWS 액세스 포털 세션을 사용합니다. OIDC 클라이언트를 등록하지 않고, 토큰이나 자격 증명도 저장하지 않습니다. 역할 자격 증명은 사용할 때마다 새로 가져옵니다.</p>
 <ul>

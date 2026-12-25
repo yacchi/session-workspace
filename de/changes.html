@@ -58,6 +58,10 @@
 </aside>
 <main class="page-changes">
 <h1 id="anderungen">Änderungen</h1>
+<h2 id="041-2026-12-25">0.4.1 (2026-12-25)</h2>
+<ul>
+<li><strong>Behoben: Zum Lesen aus S3 ließen sich mehrere Berechtigungssätze angeben, aber nur eine S3-URL.</strong> Jeder Berechtigungssatz kann jetzt eine eigene URL haben. Mit einer gemeinsamen Konfiguration lesen Personen mit eigenem Berechtigungssatz ihre eigene Datei, alle anderen die ihrer Gruppe. Siehe <a href="providers.html#s3-url-per-permission-set">Provider</a>. Aktualisieren Sie alle Browser auf 0.4.1, bevor Sie mehrere URLs verwenden.</li>
+</ul>
 <h2 id="040-2026-12-25">0.4.0 (2026-12-25)</h2>
 <ul>
 <li><strong>Ein Console-Link ohne Konto zeigt jetzt auch dann die AWS-Sitzungsauswahl, wenn nur eine Sitzung offen ist.</strong> AWS öffnet einen solchen Link ohne Rückfrage in dieser Sitzung, auch wenn er für ein anderes Konto gedacht war. Um dieses Verhalten wiederherzustellen, schalten Sie auf der Einstellungsseite <strong>Auch bei nur einer Sitzung die Sitzungsauswahl für Links ohne Konto anzeigen</strong> aus. Siehe <a href="help.html#session-chooser">Hilfe</a>.</li>

@@ -63,6 +63,20 @@ Das S3-Objekt wird mit der Rolle eines Berechtigungssatzes im angegebenen Konto 
 - Passt ein Muster auf mehrere Berechtigungssätze, ist es mehrdeutig, und das S3-Objekt wird nicht abgerufen. Grenzen Sie das Muster ein.
 - Passt kein Muster, wird ebenfalls nichts abgerufen. Die Seite listet die Ihnen zugewiesenen Berechtigungssätze auf.
 
+### Eigene S3-URL für jeden Berechtigungssatz {#s3-url-per-permission-set}
+
+Sollen der persönliche Berechtigungssatz und der einer Gruppe verschiedene Objekte lesen, schalten Sie im Provider-Editor **Eigene S3-URL für jeden Berechtigungssatz** ein und füllen Sie eine Zeile pro Berechtigungssatz aus. In der Konfigurationsdatei stehen die URLs in `sws_s3_url`, durch Kommas getrennt und in derselben Reihenfolge wie die Muster in `sws_s3_role_name`.
+
+```ini
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+- Gelesen wird nur die URL, die zum verwendeten Muster gehört. Ist sie nicht lesbar, schlägt der Abruf fehl; andere URLs werden nicht versucht.
+- Geben Sie entweder eine URL an oder so viele, wie es Muster gibt. Alle URLs müssen denselben Bucket und dieselbe Region verwenden.
+- Damit wird nur ausgewählt, was gelesen wird; der Zugriff wird nicht eingeschränkt. Wer ein Objekt lesen darf, legen Sie mit den Richtlinien der Berechtigungssätze oder der Bucket-Richtlinie fest.
+- Aktualisieren Sie die Erweiterung in allen Browsern auf 0.4.1 oder neuer, bevor Sie mehrere URLs verwenden. Ältere Versionen lesen einen solchen Provider nicht und lehnen eine `organization.json`, die ihn enthält, vollständig ab.
+
 ### Portal-Sitzung (Standard) {#portal-session}
 
 Die Erweiterung nutzt die bestehende Sitzung des AWS-Zugriffsportals im Browser, ohne einen OIDC-Client zu registrieren oder Token oder Anmeldeinformationen zu speichern. Rollen-Anmeldeinformationen werden bei jeder Verwendung neu abgerufen.

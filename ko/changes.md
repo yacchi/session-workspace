@@ -1,5 +1,9 @@
 # 변경 내역
 
+## 0.4.1 (2026-12-25)
+
+- **S3를 읽을 권한 세트는 여러 개 적을 수 있는데 S3 URL은 하나만 지정할 수 있던 문제를 수정했습니다.** 이제 권한 세트마다 URL을 따로 지정할 수 있습니다. 같은 설정으로 개인 권한 세트가 있는 사람은 자신의 파일을, 나머지는 그룹의 파일을 읽을 수 있습니다. [Provider](https://yacchi.github.io/session-workspace/ko/providers.html#s3-url-per-permission-set)를 참고하세요. 여러 URL을 사용하기 전에 모든 브라우저를 0.4.1으로 업데이트하세요.
+
 ## 0.4.0 (2026-12-25)
 
 - **계정이 없는 Console 링크를 열면 세션이 하나뿐이어도 AWS의 세션 선택 페이지를 표시합니다.** AWS는 다른 계정용 링크라도 확인 없이 그 세션으로 열기 때문입니다. 원래 동작으로 되돌리려면 설정 페이지에서 **세션이 하나뿐이어도 계정이 없는 링크를 열 때 세션 선택 화면 표시** 항목을 끄세요. [도움말](https://yacchi.github.io/session-workspace/ko/help.html#session-chooser)을 참고하세요.

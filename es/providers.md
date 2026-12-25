@@ -63,6 +63,20 @@ El objeto de S3 se lee con el rol de un conjunto de permisos de la cuenta indica
 - Si un patrón coincide con varios conjuntos de permisos, es ambiguo y el objeto de S3 no se obtiene. Acota el patrón.
 - Si ningún patrón coincide, tampoco se obtiene nada. La pantalla muestra los conjuntos de permisos que tienes asignados.
 
+### Una URL de S3 para cada conjunto de permisos {#s3-url-per-permission-set}
+
+Para leer objetos distintos con el conjunto de permisos propio y con el de un grupo, activa **Usar una URL de S3 para cada conjunto de permisos** en el editor del Provider y rellena una fila por conjunto de permisos. En el archivo de configuración, escribe las URL en `sws_s3_url`, separadas por comas y en el mismo orden que los patrones de `sws_s3_role_name`.
+
+```ini
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+- Solo se lee la URL emparejada con el patrón que se usó. Si no se puede leer, la obtención falla; no se prueba ninguna otra URL.
+- Escribe una sola URL o tantas como patrones haya. Todas deben usar el mismo bucket y la misma región.
+- Esto elige qué se lee; no restringe el acceso. Limita quién puede leer cada objeto con las políticas de los conjuntos de permisos o la política del bucket.
+- Actualiza la extensión a la versión 0.4.1 o posterior en todos los navegadores antes de usar varias URL. Las versiones anteriores no leen un Provider así y rechazan por completo un `organization.json` que lo contenga.
+
 ### Sesión del portal (predeterminado) {#portal-session}
 
 La extensión usa la sesión existente del navegador en el portal de acceso de AWS, sin registrar un cliente OIDC y sin almacenar tokens ni credenciales. Las credenciales de rol se obtienen de nuevo en cada uso.
