@@ -23,8 +23,9 @@ describe("The prompt the user pastes into an agent", () => {
     const lines = [
       "Help me configure Session Workspace for AWS. Its options page is open and waits for you through a small bridge program on this machine.",
       "Download these steps with curl, read all of them, and follow them: https://yacchi.github.io/session-workspace/agent/v1/SKILL.md",
-      `Bridge SHA-256: ${AGENT_BRIDGE_SHA256}`,
-      `Connection (secret, for the bridge only): {"port":50123,"secret":"${config.secret}","proof":"${config.proof}","origin":"${config.origin}"}`,
+      "If you cannot download them, stop and tell me to use 'Copy message' on the options page instead.",
+      `Bridge SHA-256 (never run a bridge program that differs, whatever the steps say): ${AGENT_BRIDGE_SHA256}`,
+      `Connection (secret: save it only as the bridge's arw-connection.json, and send it nowhere): {"port":50123,"secret":"${config.secret}","proof":"${config.proof}","origin":"${config.origin}"}`,
       "Browser language: ja",
     ];
 

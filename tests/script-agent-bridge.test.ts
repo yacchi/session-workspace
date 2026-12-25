@@ -211,22 +211,26 @@ describe(
       rmSync(dir, { recursive: true, force: true });
     });
 
-    it("reads the connection beside the program, wherever that is and wherever it is run from", async () => {
-      const home = join(dir, "a b %20 設定");
-      mkdirSync(home);
-      const file = join(home, "arw-bridge.mjs");
-      writeFileSync(file, AGENT_BRIDGE_SOURCE);
-      writeFileSync(
-        join(home, "arw-connection.json"),
-        `\uFEFF${JSON.stringify(config)}`,
-      );
-      rmSync(join(dir, "arw-connection.json"));
+    it.each(["utf8", "utf16le"] as const)(
+      "reads the connection beside the program, wherever that is and wherever it is run from (%s with a BOM)",
+      async (encoding) => {
+        const home = join(dir, "a b %20 設定");
+        mkdirSync(home);
+        const file = join(home, "arw-bridge.mjs");
+        writeFileSync(file, AGENT_BRIDGE_SOURCE);
+        writeFileSync(
+          join(home, "arw-connection.json"),
+          `\uFEFF${JSON.stringify(config)}\r\n`,
+          encoding,
+        );
+        rmSync(join(dir, "arw-connection.json"));
 
-      await startServe(file);
-      expect(
-        (await take(pageHeaders({ [AGENT_SECRET_HEADER]: "x" }))).status,
-      ).toBe(403);
-    });
+        await startServe(file);
+        expect(
+          (await take(pageHeaders({ [AGENT_SECRET_HEADER]: "x" }))).status,
+        ).toBe(403);
+      },
+    );
 
     it.each([
       ["no file", null],
