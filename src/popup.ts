@@ -44,6 +44,7 @@ import { deadEndNotice, popupCopy } from "./application/popup-localization";
 import { deadEndOf, type DeadEnd } from "./domain/dead-end";
 import { createSyncStack } from "./infrastructure/sync-stack";
 import { createPopupStatusLine } from "./application/popup-status-line";
+import { watchPendingUpdate } from "./infrastructure/pending-update-repository";
 import { offeredPortalOf } from "./application/portal-offer";
 import { createPopupPortalOffer } from "./application/popup-portal-offer";
 import { ChromeStorageProviderIntegrationSettingsRepository } from "./infrastructure/provider-integration-settings-repository";
@@ -296,6 +297,7 @@ const statusLine = createPopupStatusLine({
   readUpdateRequired: () => syncStack.updateRequired(),
   openOptions: showOptions,
 });
+watchPendingUpdate((version) => statusLine.setPendingUpdate(version));
 const portalOffer = createPopupPortalOffer({
   document,
   locale: () => lifecycleLocale,

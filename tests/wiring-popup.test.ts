@@ -8,6 +8,8 @@ import { DEFAULT_UI_SETTINGS } from "../src/domain/ui-settings";
 import { resolveConfiguration } from "../src/domain/configuration";
 import { parseIni } from "../src/domain/ini";
 import { TAG_SELECTION_STORAGE_KEY } from "../src/infrastructure/tag-selection-repository";
+import { defaultProviderIntegrationSettings } from "../src/domain/provider-integration";
+import { updateNoticeCopy } from "../src/application/update-notice";
 
 // WHAT THE POPUP DOES BEFORE ANYBODY CLICKS ANYTHING.
 //
@@ -983,4 +985,57 @@ describe("remembering the same-account choice", () => {
     },
     30_000,
   );
+});
+
+describe("a pending update that arrives while the popup is open", () => {
+  it("shows the Update button when the worker records the update", async () => {
+    installFakeDocument();
+    const main = new FakeElement("main");
+    stub(main);
+    const chromeStub = globalThis.chrome as unknown as {
+      runtime: {
+        sendMessage: (
+          message: { type?: string; requestId?: string },
+          reply?: (raw: unknown) => void,
+        ) => unknown;
+        getManifest: () => { version: string };
+      };
+    };
+    const original = chromeStub.runtime.sendMessage;
+    chromeStub.runtime.sendMessage = (message, reply) => {
+      if (message.type !== "GET_PROVIDER_STATUS")
+        return original(message, reply);
+      asked.push(String(message.type));
+      reply?.({
+        protocolVersion: 1,
+        requestId: message.requestId,
+        ok: true,
+        code: null,
+        status: null,
+        settings: defaultProviderIntegrationSettings(),
+        auths: [],
+        refreshes: [],
+      });
+      return undefined;
+    };
+    chromeStub.runtime.getManifest = () => ({ version: "0.4.3" });
+
+    await import("../src/popup");
+    await untilAsked("GET_PROVIDER_STATUS");
+    await new Promise((done) => setTimeout(done, 0));
+
+    for (const listener of storageListeners)
+      listener({ "extension.pendingUpdate": { newValue: "0.4.4" } }, "session");
+
+    const nodes: FakeElement[] = [];
+    const walk = (node: FakeElement): void => {
+      nodes.push(node);
+      node.children.forEach(walk);
+    };
+    walk(main);
+    const line = nodes.find((node) => node.id === "popup-status-line");
+    const button = line?.children.find((child) => child.tagName === "button");
+    expect(line?.hidden).toBe(false);
+    expect(button?.textContent).toBe(updateNoticeCopy("en").update);
+  }, 30_000);
 });

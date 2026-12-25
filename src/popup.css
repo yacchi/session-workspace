@@ -79,6 +79,11 @@ main[hidden] {
 .popup-status-line.problem {
   color: var(--arw-danger);
 }
+.popup-status-update {
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
 .popup-portal-offer {
   display: block;
   max-width: 100%;
