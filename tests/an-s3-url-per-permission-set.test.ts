@@ -404,6 +404,17 @@ describe("the provider editor", () => {
     expect(ui.row(1, "-role").value).toBe("User*");
   });
 
+  it("adds a row for a picked permission set when no row was used", () => {
+    const ui = open(entry());
+    const choice = ui.byId("provider-editor-ic-fetch-role-choice");
+    choice.value = "UserExample";
+    choice.dispatch("change");
+    expect(ui.row(3, "-role").value).toBe("GroupB");
+    expect(ui.row(3, "-uri").value).toBe(s3(B));
+    expect(ui.row(4, "-role").value).toBe("UserExample");
+    expect(ui.row(4, "-uri").value).toBe("");
+  });
+
   it("gives the rows back when separate URLs are turned off and on again", () => {
     const ui = open(entry());
     ui.check("provider-editor-s3-per-role", false);

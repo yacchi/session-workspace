@@ -931,8 +931,9 @@ export const createProviderListSection = (
   });
   const fillS3RowPattern = (role: string): void => {
     const blank = s3RowValues.findIndex((row) => row.pattern.trim() === "");
-    const index = s3RowFocused ?? (blank >= 0 ? blank : s3RowValues.length - 1);
-    s3RowValues[index] = { ...s3RowValues[index], pattern: role };
+    const index = s3RowFocused ?? (blank >= 0 ? blank : s3RowValues.length);
+    if (index >= MAX_ROLE_PATTERNS) return;
+    s3RowValues[index] = { url: s3RowValues[index]?.url ?? "", pattern: role };
     showS3Rows();
   };
 
