@@ -99,6 +99,12 @@ export const accountFilterOf = (
     ? accountId
     : null;
 
+export const accountIsConfigured = (
+  profilesByName: Readonly<Record<string, { readonly accountRef: string }>>,
+  accountId: string | null,
+): boolean =>
+  accountId === null || accountFilterOf(profilesByName, accountId) !== null;
+
 const profileFields = (
   name: string,
   config: ActiveConfiguration,

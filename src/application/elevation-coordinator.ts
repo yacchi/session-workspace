@@ -24,6 +24,7 @@ import type {
 } from "../domain/project-entry";
 import {
   canIssueSession,
+  CONSOLE_HOME_URL,
   MAX_AWS_SESSIONS,
 } from "../domain/console-federation";
 import type { PendingTransitionRepository } from "../infrastructure/transition-repository";
@@ -500,13 +501,14 @@ export class ElevationCoordinator {
       return this.refuse(targetProfileName, "CONSOLE_SWITCH_TARGET_INVALID");
     const option = {
       ...evaluated,
-      region: landing
-        ? evaluated.region
-        : await this.destinationRegion(
-            evaluated.region,
-            evaluated.route,
-            targetProfileName,
-          ),
+      region:
+        landing && landing.destination !== CONSOLE_HOME_URL
+          ? evaluated.region
+          : await this.destinationRegion(
+              evaluated.region,
+              evaluated.route,
+              targetProfileName,
+            ),
     };
     const projectRoot = option.route.entry === "project";
     const strategy = grantingStrategyOf(option.route);

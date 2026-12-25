@@ -9,6 +9,7 @@ import { deadEndOf } from "../src/domain/dead-end";
 import {
   createProfileListSection,
   accountFilterOf,
+  accountIsConfigured,
 } from "../src/application/profile-list-section";
 import { deadEndNotice } from "../src/application/popup-localization";
 import type { ActiveConfiguration } from "../src/application/configuration-service";
@@ -96,6 +97,19 @@ describe("accountFilterOf", () => {
     expect(accountFilterOf(profilesByName, "222222222222")).toBe(
       "222222222222",
     );
+  });
+});
+
+describe("accountIsConfigured", () => {
+  const profilesByName = { a: { accountRef: "111111111111" } };
+
+  it("offers a link only when one of the profiles can open its account", () => {
+    expect(accountIsConfigured(profilesByName, "111111111111")).toBe(true);
+    expect(accountIsConfigured(profilesByName, "333333333333")).toBe(false);
+  });
+
+  it("offers a link that names no account", () => {
+    expect(accountIsConfigured(profilesByName, null)).toBe(true);
   });
 });
 

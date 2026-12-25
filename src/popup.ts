@@ -12,7 +12,10 @@ import {
 } from "./shared/messages";
 import type { WarmIssuingRequest } from "./shared/provider-messages";
 import "./popup.css";
-import { createProfileListSection } from "./application/profile-list-section";
+import {
+  accountIsConfigured,
+  createProfileListSection,
+} from "./application/profile-list-section";
 import { createPopupViewControls } from "./application/popup-view-controls";
 import {
   createPopupViewHooks,
@@ -137,6 +140,7 @@ void readThemePreference().then((preference) => {
 let lifecycleLocale: Locale = "en";
 let workerAnsweredLocale = false;
 let selectedTags: readonly string[] = [];
+let tabDeadEnd: { tabId: number; deadEnd: DeadEnd } | null = null;
 let activeDeadEnd: { tabId: number; deadEnd: DeadEnd } | null = null;
 const popupText = () => popupCopy(lifecycleLocale);
 const root = document.querySelector("main");
@@ -712,6 +716,7 @@ const latestStored = async (): Promise<StoredConfiguration> => {
 };
 const showConfiguration = (active: ActiveConfiguration | null): void => {
   activeConfiguration = active && withTagRules(active, tagRuleSettings);
+  applyDeadEnd();
   profiles.setActive(activeConfiguration);
   filters.setActiveRow(profiles.selectedRowId());
   void viewHooks.refresh();
@@ -900,13 +905,25 @@ const activeDeadEndOf = async (): Promise<{
     return null;
   }
 };
-const refreshActiveDeadEnd = async (): Promise<void> => {
-  activeDeadEnd = await activeDeadEndOf();
+const applyDeadEnd = (): void => {
+  activeDeadEnd =
+    tabDeadEnd !== null &&
+    activeConfiguration &&
+    !accountIsConfigured(
+      activeConfiguration.graph.profilesByName,
+      tabDeadEnd.deadEnd.accountId,
+    )
+      ? null
+      : tabDeadEnd;
   profiles.setDeadEnd(
     activeDeadEnd?.deadEnd.accountId ?? null,
     activeDeadEnd !== null,
   );
   renderDestination();
+};
+const refreshActiveDeadEnd = async (): Promise<void> => {
+  tabDeadEnd = await activeDeadEndOf();
+  applyDeadEnd();
   profiles.render();
 };
 
