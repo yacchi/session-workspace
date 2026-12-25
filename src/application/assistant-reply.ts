@@ -2,10 +2,18 @@ import type { Diagnostic } from "../domain/diagnostics";
 import type { EffectiveConfiguration } from "../domain/effective-configuration";
 import type { IdentityCenterBase } from "../domain/console-federation";
 import type { SignedInUser } from "../domain/identity-center-authorization";
+import { SESSION_INI_KEYS } from "../domain/identity-center-from-config";
 import { parseIni, type ParsedIni } from "../domain/ini";
+import { S3_SOURCE_INI_KEYS } from "../domain/s3-configuration";
 import type { ScriptSource } from "../domain/script";
 import { scriptTypesPathOf, scriptTypesSourceOf } from "../domain/script-types";
 import type { ProviderEntry } from "../domain/provider-integration";
+import {
+  AWS_PROJECTS_INI_KEY,
+  CONSOLE_ENHANCEMENT_INI_KEYS,
+  SETTINGS_INI_KEYS,
+  TAG_RULE_INI_KEYS,
+} from "../domain/settings-ini";
 import type { UiSettings } from "../domain/ui-settings";
 import {
   effectiveDeltaReply,
@@ -210,7 +218,18 @@ const settingsContext = (settings: UiSettings, includeValues: boolean) => {
   return { ...settings, tagRules: counts };
 };
 
+const quotedKeys = (keys: readonly string[]): string =>
+  keys.map((key) => `\`${key}\``).join(", ");
+
+const pairedKeys = (keys: Readonly<Record<string, string>>): string =>
+  Object.entries(keys)
+    .map(([name, key]) => `\`${key}\` (\`${name}\`)`)
+    .join(", ");
+
+const CONFIG_FILE_KEYS = `In the config file, \`[sws-settings]\` takes these keys, each holding the setting named in brackets as \`context.settings\` shows it: ${pairedKeys(SETTINGS_INI_KEYS)}; and these, each holding a key of \`consoleEnhancements\`: ${pairedKeys(CONSOLE_ENHANCEMENT_INI_KEYS)}; and \`${AWS_PROJECTS_INI_KEY}\`, which adds the AWS projects provider when \`true\`. A boolean is \`true\` or \`false\`, and a list is comma-separated. A \`[sws-tag <tag>]\` section takes ${quotedKeys(Object.values(TAG_RULE_INI_KEYS))}, as a rule in \`tagRules\` does. An \`[sso-session <name>]\` section with \`sso_start_url\` and \`sso_region\` is an IAM Identity Center provider; it may also take ${quotedKeys([...Object.values(SESSION_INI_KEYS), ...Object.values(S3_SOURCE_INI_KEYS)])}.`;
+
 export const buildAgentContextReply = (input: {
+  extensionVersion: string;
   script: string;
   input: {
     sources: readonly ScriptSource[];
@@ -228,6 +247,8 @@ export const buildAgentContextReply = (input: {
   return {
     kind: "context" as const,
     ok: true as const,
+    extensionVersion: input.extensionVersion,
+    configFileKeys: CONFIG_FILE_KEYS,
     types: scriptTypesSourceOf("en"),
     typesPath: scriptTypesPathOf("en"),
     script: script.text,
