@@ -1,3 +1,5 @@
+import { CONSOLE_HOME_URL } from "./console-federation";
+
 export const CHOOSER_PLACEHOLDER_HINT = "000000000000";
 
 export interface DeadEnd {
@@ -38,11 +40,21 @@ const parseHttps = (raw: string, domain: string): URL | null => {
   return url;
 };
 
+const roleLinkOf = (link: URL): DeadEnd | null => {
+  const account = link.searchParams.get("account");
+  if (!account || !link.searchParams.get("roleName")) return null;
+  return {
+    accountId: ACCOUNT_ID.test(account) ? account : null,
+    destination: CONSOLE_HOME_URL,
+  };
+};
+
 export const deadEndOf = (url: string): DeadEnd | null => {
   const signin = parseHttps(url, "signin.aws.amazon.com");
   if (signin === null) return null;
 
   const path = signin.pathname;
+  if (path === "/switchrole") return roleLinkOf(signin);
   const hint = signin.searchParams.get("login_hint");
   const isOauth = path === "/oauth";
   const isSelector =

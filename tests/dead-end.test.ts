@@ -154,9 +154,6 @@ describe("deadEndOf", () => {
 
   it("rejects an unknown oauth or selector path", () => {
     expect(
-      deadEndOf(signin("/switchrole", { redirect_uri: REDIRECT })),
-    ).toBeNull();
-    expect(
       deadEndOf(
         signin("/oauth/extra", {
           account: "210987654321",
@@ -218,15 +215,42 @@ describe("deadEndOf", () => {
     ).toBeNull();
   });
 
-  it("rejects a switchrole URL on signin", () => {
+  it("reads the account of a role link in either parameter order", () => {
+    const expected = {
+      accountId: "210987654321",
+      destination: "https://console.aws.amazon.com/console/home",
+    };
+    expect(
+      deadEndOf(
+        signin("/switchrole", {
+          roleName: "OrgReadOnlyAccess",
+          account: "210987654321",
+        }),
+      ),
+    ).toEqual(expected);
     expect(
       deadEndOf(
         signin("/switchrole", {
           account: "210987654321",
           roleName: "OrgReadOnlyAccess",
-          redirect_uri: REDIRECT,
+          displayName: "Audit",
         }),
       ),
+    ).toEqual(expected);
+  });
+
+  it("reads a role link that names an account alias as one with no account", () => {
+    expect(
+      deadEndOf(
+        signin("/switchrole", { account: "my-alias", roleName: "Admin" }),
+      )?.accountId,
+    ).toBeNull();
+  });
+
+  it("leaves the switch-role form alone when no role was linked", () => {
+    expect(deadEndOf(signin("/switchrole", {}))).toBeNull();
+    expect(
+      deadEndOf(signin("/switchrole", { account: "210987654321" })),
     ).toBeNull();
   });
 
