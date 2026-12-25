@@ -77,6 +77,29 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 - Isso escolhe o que é lido; não restringe o acesso. Limite quem pode ler cada objeto com as políticas dos conjuntos de permissões ou com a política do bucket.
 - Atualize a extensão para a versão 0.4.1 ou posterior em todos os navegadores antes de usar várias URLs. As versões anteriores não leem um Provider assim e rejeitam por inteiro um `organization.json` que o contenha.
 
+### Chaves do arquivo de configuração {#ini-keys}
+
+Em uma seção `[sso-session …]` da configuração manual, estas chaves descrevem o Provider. Uma seção colada que tenha alguma delas aparece na lista de **Providers**, aguardando a conexão.
+
+```ini
+[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+| Chave | Significado |
+| --- | --- |
+| `sws_sources` | O que é lido: `identity-center`, `s3` ou ambos separados por vírgula. Se omitida, ambos são lidos quando há uma URL do S3; caso contrário, só `identity-center` |
+| `sws_s3_url` | A URL do S3, ou uma para cada padrão de conjunto de permissões |
+| `sws_s3_region` | A região do bucket. Só é necessária se for diferente de `sso_region` e não constar na URL |
+| `sws_s3_account_id` | A conta da função que lê o objeto |
+| `sws_s3_role_name` | Os padrões de conjuntos de permissões, separados por vírgulas |
+| `sws_tags` | Tags para todos os perfis deste Provider |
+
 ### Sessão do portal (padrão) {#portal-session}
 
 A extensão usa a sessão do portal de acesso da AWS que já existe no navegador. Não registra um cliente OIDC nem armazena tokens ou credenciais. As credenciais de função são buscadas de novo a cada uso.

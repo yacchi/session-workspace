@@ -80,6 +80,19 @@
 <li>La demande copiée et le fichier <code>arw-bridge.mjs</code> enregistré contiennent un secret, et tout ce qui le détient est traité comme l'agent. Manipulez-les comme un mot de passe.</li>
 <li>La page des paramètres n'envoie ce secret qu'après que la passerelle a prouvé qu'elle détient un second secret, issu de la même demande.</li>
 </ul>
+<h2 id="skill">Un skill pour écrire la configuration</h2>
+<p>Pour faire écrire des fichiers de configuration par un agent sans le connecter à la page des paramètres, par exemple une configuration S3 pour une équipe, utilisez le skill publié sur ce site. Il contient les étapes et les points à vérifier, et ne lit ce guide qu'en cas de besoin.</p>
+<pre><code class="language-sh"># L'utiliser une fois, sans installation (Claude Code)
+npx skills use https://yacchi.github.io/session-workspace/agent/v1/SKILL.md | claude
+
+# L'installer
+npx skills add https://yacchi.github.io/session-workspace/agent/v1/SKILL.md
+</code></pre>
+<ul>
+<li>Dans Claude Code, une fois installé, appelez-le avec <code>/session-workspace-config</code>. Claude ne le charge pas de lui-même.</li>
+<li><code>npx skills</code> est un outil tiers qui envoie des données d'utilisation anonymes. Pour l'empêcher, définissez <code>DISABLE_TELEMETRY=1</code>.</li>
+<li>Sans <code>npx</code>, enregistrez le <a href="https://yacchi.github.io/session-workspace/agent/v1/SKILL.md">SKILL.md</a> sous <code>~/.claude/skills/session-workspace-config/SKILL.md</code> (Claude Code), ou donnez son URL à l'agent.</li>
+</ul>
 </main>
 </div>
 <footer>

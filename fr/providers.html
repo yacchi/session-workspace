@@ -154,6 +154,50 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 <li>Ce réglage choisit ce qui est lu ; il ne restreint pas l'accès. Limitez qui peut lire chaque objet avec les politiques des ensembles d'autorisations ou la politique du compartiment.</li>
 <li>Mettez à jour l'extension vers la version 0.4.1 ou ultérieure dans tous les navigateurs avant d'utiliser plusieurs URL. Les versions antérieures ne lisent pas un tel Provider et refusent en entier un <code>organization.json</code> qui en contient un.</li>
 </ul>
+<h3 id="ini-keys">Clés du fichier de configuration</h3>
+<p>Dans une section <code>[sso-session …]</code> de la configuration manuelle, ces clés décrivent le Provider. Une section collée qui en contient au moins une apparaît dans la liste des <strong>Providers</strong>, en attente de connexion.</p>
+<pre><code class="language-ini">[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Clé</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sws_sources</code></td>
+<td>Ce qui est lu : <code>identity-center</code>, <code>s3</code>, ou les deux séparés par une virgule. Sans cette clé, les deux sont lus s'il y a une URL S3, sinon seulement <code>identity-center</code></td>
+</tr>
+<tr>
+<td><code>sws_s3_url</code></td>
+<td>L'URL S3, ou une par motif d'ensemble d'autorisations</td>
+</tr>
+<tr>
+<td><code>sws_s3_region</code></td>
+<td>La région du compartiment. Nécessaire seulement si elle diffère de <code>sso_region</code> et ne figure pas dans l'URL</td>
+</tr>
+<tr>
+<td><code>sws_s3_account_id</code></td>
+<td>Le compte du rôle qui lit l'objet</td>
+</tr>
+<tr>
+<td><code>sws_s3_role_name</code></td>
+<td>Les motifs d'ensembles d'autorisations, séparés par des virgules</td>
+</tr>
+<tr>
+<td><code>sws_tags</code></td>
+<td>Les tags de tous les profils de ce Provider</td>
+</tr>
+</tbody>
+</table>
 <h3 id="portal-session">Session du portail (par défaut)</h3>
 <p>L'extension utilise la session que le navigateur a déjà ouverte sur le portail d'accès AWS. Elle n'enregistre pas de client OIDC et ne stocke ni jetons ni identifiants. Les identifiants de rôle sont récupérés de nouveau à chaque utilisation.</p>
 <ul>

@@ -77,6 +77,29 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 - 此設定只選擇讀取哪個檔案，並不限制存取。請以權限集政策或儲存貯體政策限制誰可以讀取。
 - 使用多個 URL 之前，請將所有瀏覽器中的擴充功能更新至 0.4.1 或更新版本。舊版本無法讀取這樣的 Provider；如果 `organization.json` 中包含它，舊版本會拒絕整個檔案。
 
+### 設定檔中的鍵 {#ini-keys}
+
+在手動設定的 `[sso-session …]` 區段中，以下列鍵描述 Provider。貼上包含其中任一鍵的區段後，它會顯示在 **Provider** 清單中，等待連線。
+
+```ini
+[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+| 鍵 | 意義 |
+| --- | --- |
+| `sws_sources` | 要讀取的內容：`identity-center`、`s3`，或以逗號分隔的兩者。省略時，有 S3 URL 則讀取兩者，否則只讀取 `identity-center` |
+| `sws_s3_url` | S3 URL，也可以為每個權限集模式各寫一個 |
+| `sws_s3_region` | 儲存貯體的區域。僅在與 `sso_region` 不同且 URL 中不包含區域時才需要 |
+| `sws_s3_account_id` | 讀取該物件的角色所在的帳戶 |
+| `sws_s3_role_name` | 權限集模式，以逗號分隔 |
+| `sws_tags` | 加到此 Provider 所有設定檔的標籤 |
+
 ### 入口網站工作階段（預設） {#portal-session}
 
 擴充功能使用瀏覽器中既有的 AWS 存取入口網站工作階段，不註冊 OIDC 用戶端，也不儲存權杖或憑證。每次使用時都會重新取得角色憑證。

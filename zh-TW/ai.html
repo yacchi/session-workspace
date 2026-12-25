@@ -80,6 +80,19 @@
 <li>複製的請求與儲存的 <code>arw-bridge.mjs</code> 中包含一個金鑰，任何持有它的對象都會被視為該代理程式。請像對待密碼一樣對待它們。</li>
 <li>只有當橋接程式證明自己持有來自同一個請求的第二個金鑰之後，設定頁才會送出那個金鑰。</li>
 </ul>
+<h2 id="skill">用於撰寫設定的技能</h2>
+<p>若要讓代理程式在不連接設定頁面的情況下撰寫設定檔（例如團隊使用的 S3 設定），可以使用本站發布的技能。它包含步驟與檢查要點，只在需要時讀取本指南。</p>
+<pre><code class="language-sh"># 不安裝，只使用一次（Claude Code）
+npx skills use https://yacchi.github.io/session-workspace/agent/v1/SKILL.md | claude
+
+# 安裝
+npx skills add https://yacchi.github.io/session-workspace/agent/v1/SKILL.md
+</code></pre>
+<ul>
+<li>在 Claude Code 中安裝後，以 <code>/session-workspace-config</code> 呼叫。Claude 不會自行載入它。</li>
+<li><code>npx skills</code> 是第三方工具，會傳送匿名使用資料。若要停止傳送，請設定 <code>DISABLE_TELEMETRY=1</code>。</li>
+<li>不使用 <code>npx</code> 時，請將 <a href="https://yacchi.github.io/session-workspace/agent/v1/SKILL.md">SKILL.md</a> 儲存為 <code>~/.claude/skills/session-workspace-config/SKILL.md</code>（Claude Code），或將其 URL 告訴代理程式。</li>
+</ul>
 </main>
 </div>
 <footer>

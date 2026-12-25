@@ -154,6 +154,50 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 <li>Isso escolhe o que é lido; não restringe o acesso. Limite quem pode ler cada objeto com as políticas dos conjuntos de permissões ou com a política do bucket.</li>
 <li>Atualize a extensão para a versão 0.4.1 ou posterior em todos os navegadores antes de usar várias URLs. As versões anteriores não leem um Provider assim e rejeitam por inteiro um <code>organization.json</code> que o contenha.</li>
 </ul>
+<h3 id="ini-keys">Chaves do arquivo de configuração</h3>
+<p>Em uma seção <code>[sso-session …]</code> da configuração manual, estas chaves descrevem o Provider. Uma seção colada que tenha alguma delas aparece na lista de <strong>Providers</strong>, aguardando a conexão.</p>
+<pre><code class="language-ini">[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Chave</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sws_sources</code></td>
+<td>O que é lido: <code>identity-center</code>, <code>s3</code> ou ambos separados por vírgula. Se omitida, ambos são lidos quando há uma URL do S3; caso contrário, só <code>identity-center</code></td>
+</tr>
+<tr>
+<td><code>sws_s3_url</code></td>
+<td>A URL do S3, ou uma para cada padrão de conjunto de permissões</td>
+</tr>
+<tr>
+<td><code>sws_s3_region</code></td>
+<td>A região do bucket. Só é necessária se for diferente de <code>sso_region</code> e não constar na URL</td>
+</tr>
+<tr>
+<td><code>sws_s3_account_id</code></td>
+<td>A conta da função que lê o objeto</td>
+</tr>
+<tr>
+<td><code>sws_s3_role_name</code></td>
+<td>Os padrões de conjuntos de permissões, separados por vírgulas</td>
+</tr>
+<tr>
+<td><code>sws_tags</code></td>
+<td>Tags para todos os perfis deste Provider</td>
+</tr>
+</tbody>
+</table>
 <h3 id="portal-session">Sessão do portal (padrão)</h3>
 <p>A extensão usa a sessão do portal de acesso da AWS que já existe no navegador. Não registra um cliente OIDC nem armazena tokens ou credenciais. As credenciais de função são buscadas de novo a cada uso.</p>
 <ul>

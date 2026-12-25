@@ -77,6 +77,29 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 - 此设置只选择读取哪个文件，并不限制访问。请用权限集策略或存储桶策略限制谁可以读取。
 - 使用多个 URL 之前，请将所有浏览器中的扩展更新到 0.4.1 或更高版本。旧版本无法读取这样的 Provider；如果 `organization.json` 中包含它，旧版本会拒绝整个文件。
 
+### 配置文件中的键 {#ini-keys}
+
+在手动配置的 `[sso-session …]` 节中，用以下键描述 Provider。粘贴包含其中任意一个键的节后，它会显示在 **Provider** 列表中，等待连接。
+
+```ini
+[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+| 键 | 含义 |
+| --- | --- |
+| `sws_sources` | 要读取的内容：`identity-center`、`s3`，或用逗号分隔的两者。省略时，有 S3 URL 则读取两者，否则只读取 `identity-center` |
+| `sws_s3_url` | S3 URL，也可以为每个权限集模式各写一个 |
+| `sws_s3_region` | 存储桶的区域。仅当与 `sso_region` 不同且 URL 中不包含区域时才需要 |
+| `sws_s3_account_id` | 读取该对象的角色所在的账户 |
+| `sws_s3_role_name` | 权限集模式，用逗号分隔 |
+| `sws_tags` | 添加到此 Provider 所有配置文件的标签 |
+
 ### 门户会话（默认） {#portal-session}
 
 扩展程序使用浏览器中已有的 AWS access portal 会话，不注册 OIDC 客户端，也不保存令牌或凭证。角色凭证每次使用时都重新获取。

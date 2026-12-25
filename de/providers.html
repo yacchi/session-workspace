@@ -154,6 +154,50 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 <li>Damit wird nur ausgewählt, was gelesen wird; der Zugriff wird nicht eingeschränkt. Wer ein Objekt lesen darf, legen Sie mit den Richtlinien der Berechtigungssätze oder der Bucket-Richtlinie fest.</li>
 <li>Aktualisieren Sie die Erweiterung in allen Browsern auf 0.4.1 oder neuer, bevor Sie mehrere URLs verwenden. Ältere Versionen lesen einen solchen Provider nicht und lehnen eine <code>organization.json</code>, die ihn enthält, vollständig ab.</li>
 </ul>
+<h3 id="ini-keys">Schlüssel in der Konfigurationsdatei</h3>
+<p>In einem Abschnitt <code>[sso-session …]</code> der manuellen Konfiguration beschreiben diese Schlüssel den Provider. Ein eingefügter Abschnitt mit mindestens einem davon erscheint in der Liste der <strong>Provider</strong> und wartet auf die Verbindung.</p>
+<pre><code class="language-ini">[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Schlüssel</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sws_sources</code></td>
+<td>Was gelesen wird: <code>identity-center</code>, <code>s3</code> oder beides, durch ein Komma getrennt. Ohne Angabe wird beides gelesen, wenn es eine S3-URL gibt, sonst nur <code>identity-center</code></td>
+</tr>
+<tr>
+<td><code>sws_s3_url</code></td>
+<td>Die S3-URL oder eine pro Muster für Berechtigungssätze</td>
+</tr>
+<tr>
+<td><code>sws_s3_region</code></td>
+<td>Die Region des Buckets. Nur nötig, wenn sie von <code>sso_region</code> abweicht und nicht in der URL steht</td>
+</tr>
+<tr>
+<td><code>sws_s3_account_id</code></td>
+<td>Das Konto der Rolle, die das Objekt liest</td>
+</tr>
+<tr>
+<td><code>sws_s3_role_name</code></td>
+<td>Die Muster für Berechtigungssätze, durch Kommas getrennt</td>
+</tr>
+<tr>
+<td><code>sws_tags</code></td>
+<td>Tags für alle Profile dieses Providers</td>
+</tr>
+</tbody>
+</table>
 <h3 id="portal-session">Portal-Sitzung (Standard)</h3>
 <p>Die Erweiterung nutzt die bestehende Sitzung des AWS-Zugriffsportals im Browser, ohne einen OIDC-Client zu registrieren oder Token oder Anmeldeinformationen zu speichern. Rollen-Anmeldeinformationen werden bei jeder Verwendung neu abgerufen.</p>
 <ul>

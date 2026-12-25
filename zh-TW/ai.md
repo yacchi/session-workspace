@@ -27,3 +27,19 @@ AI 不會新增或刪除 Provider，不會變更 Provider 的讀取來源，也�
 - 它只監聽 127.0.0.1，並拒絕任何其他 Host 標頭。
 - 複製的請求與儲存的 `arw-bridge.mjs` 中包含一個金鑰，任何持有它的對象都會被視為該代理程式。請像對待密碼一樣對待它們。
 - 只有當橋接程式證明自己持有來自同一個請求的第二個金鑰之後，設定頁才會送出那個金鑰。
+
+## 用於撰寫設定的技能 {#skill}
+
+若要讓代理程式在不連接設定頁面的情況下撰寫設定檔（例如團隊使用的 S3 設定），可以使用本站發布的技能。它包含步驟與檢查要點，只在需要時讀取本指南。
+
+```sh
+# 不安裝，只使用一次（Claude Code）
+npx skills use https://yacchi.github.io/session-workspace/agent/v1/SKILL.md | claude
+
+# 安裝
+npx skills add https://yacchi.github.io/session-workspace/agent/v1/SKILL.md
+```
+
+- 在 Claude Code 中安裝後，以 `/session-workspace-config` 呼叫。Claude 不會自行載入它。
+- `npx skills` 是第三方工具，會傳送匿名使用資料。若要停止傳送，請設定 `DISABLE_TELEMETRY=1`。
+- 不使用 `npx` 時，請將 [SKILL.md](https://yacchi.github.io/session-workspace/agent/v1/SKILL.md) 儲存為 `~/.claude/skills/session-workspace-config/SKILL.md`（Claude Code），或將其 URL 告訴代理程式。

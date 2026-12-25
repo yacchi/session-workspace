@@ -77,6 +77,29 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 - 이 설정은 읽을 파일을 고를 뿐 접근을 제한하지 않습니다. 누가 읽을 수 있는지는 권한 세트 정책이나 버킷 정책으로 제한하세요.
 - 여러 URL을 사용하기 전에 모든 브라우저의 확장 프로그램을 0.4.1 이상으로 업데이트하세요. 이전 버전은 이러한 Provider를 읽지 못하며, `organization.json`에 들어 있으면 파일 전체를 거부합니다.
 
+### 설정 파일의 키 {#ini-keys}
+
+수동 설정의 `[sso-session …]` 섹션에 다음 키를 적어 Provider를 설정합니다. 이 중 하나라도 있는 섹션을 붙여 넣으면 **Provider** 목록에 연결 대기 상태로 표시됩니다.
+
+```ini
+[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+| 키 | 의미 |
+| --- | --- |
+| `sws_sources` | 읽을 대상: `identity-center`, `s3` 또는 쉼표로 구분한 둘 다. 생략하면 S3 URL이 있을 때는 둘 다, 없으면 `identity-center`만 읽습니다 |
+| `sws_s3_url` | S3 URL. 권한 세트 패턴마다 하나씩 적을 수도 있습니다 |
+| `sws_s3_region` | 버킷의 리전. `sso_region`과 다르고 URL에도 없을 때만 필요합니다 |
+| `sws_s3_account_id` | 객체를 읽는 역할의 계정 |
+| `sws_s3_role_name` | 쉼표로 구분한 권한 세트 패턴 |
+| `sws_tags` | 이 Provider의 모든 프로필에 붙일 태그 |
+
 ### 포털 세션(기본값) {#portal-session}
 
 확장 프로그램은 브라우저에 이미 있는 AWS 액세스 포털 세션을 사용합니다. OIDC 클라이언트를 등록하지 않고, 토큰이나 자격 증명도 저장하지 않습니다. 역할 자격 증명은 사용할 때마다 새로 가져옵니다.

@@ -154,6 +154,50 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 <li>此設定只選擇讀取哪個檔案，並不限制存取。請以權限集政策或儲存貯體政策限制誰可以讀取。</li>
 <li>使用多個 URL 之前，請將所有瀏覽器中的擴充功能更新至 0.4.1 或更新版本。舊版本無法讀取這樣的 Provider；如果 <code>organization.json</code> 中包含它，舊版本會拒絕整個檔案。</li>
 </ul>
+<h3 id="ini-keys">設定檔中的鍵</h3>
+<p>在手動設定的 <code>[sso-session …]</code> 區段中，以下列鍵描述 Provider。貼上包含其中任一鍵的區段後，它會顯示在 <strong>Provider</strong> 清單中，等待連線。</p>
+<pre><code class="language-ini">[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>鍵</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sws_sources</code></td>
+<td>要讀取的內容：<code>identity-center</code>、<code>s3</code>，或以逗號分隔的兩者。省略時，有 S3 URL 則讀取兩者，否則只讀取 <code>identity-center</code></td>
+</tr>
+<tr>
+<td><code>sws_s3_url</code></td>
+<td>S3 URL，也可以為每個權限集模式各寫一個</td>
+</tr>
+<tr>
+<td><code>sws_s3_region</code></td>
+<td>儲存貯體的區域。僅在與 <code>sso_region</code> 不同且 URL 中不包含區域時才需要</td>
+</tr>
+<tr>
+<td><code>sws_s3_account_id</code></td>
+<td>讀取該物件的角色所在的帳戶</td>
+</tr>
+<tr>
+<td><code>sws_s3_role_name</code></td>
+<td>權限集模式，以逗號分隔</td>
+</tr>
+<tr>
+<td><code>sws_tags</code></td>
+<td>加到此 Provider 所有設定檔的標籤</td>
+</tr>
+</tbody>
+</table>
 <h3 id="portal-session">入口網站工作階段（預設）</h3>
 <p>擴充功能使用瀏覽器中既有的 AWS 存取入口網站工作階段，不註冊 OIDC 用戶端，也不儲存權杖或憑證。每次使用時都會重新取得角色憑證。</p>
 <ul>

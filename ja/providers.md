@@ -77,6 +77,29 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 - これは読むファイルを選ぶ設定で、アクセスの制限ではありません。だれが読めるかは、許可セットのポリシーかバケットポリシーで制限してください。
 - 複数の URL を使う前に、すべてのブラウザの拡張機能を 0.4.1 以降に更新してください。以前の版はその Provider を読めず、`organization.json` に含まれているときはファイル全体を受け付けません。
 
+### 設定ファイルのキー {#ini-keys}
+
+手動設定の `[sso-session …]` に次のキーを書くと、Provider を設定できます。どれかを含む節を貼り付けると、**Provider** の一覧に接続待ちとして表示されます。
+
+```ini
+[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+| キー | 意味 |
+| --- | --- |
+| `sws_sources` | 読み取るもの。`identity-center`、`s3`、またはその両方をカンマで区切って書きます。省略すると、S3 の URL があれば両方、なければ `identity-center` だけを読みます |
+| `sws_s3_url` | S3 の URL。許可セットのパターンごとに 1 つずつ並べることもできます |
+| `sws_s3_region` | バケットのリージョン。`sso_region` と異なり、URL にも含まれないときだけ必要です |
+| `sws_s3_account_id` | オブジェクトを読み取るロールのアカウント |
+| `sws_s3_role_name` | 許可セットのパターン（カンマ区切り） |
+| `sws_tags` | この Provider のすべてのプロファイルに付けるタグ |
+
 ### ポータルのセッション（既定） {#portal-session}
 
 拡張機能は、ブラウザ上の AWS access portal のセッションをそのまま利用します。OIDC クライアントもトークンも持たず、認証情報も保持しません。ロールの認証情報は、使うたびに取得し直します。

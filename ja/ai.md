@@ -27,3 +27,19 @@ AI が Provider を追加したり削除したり、Provider の読み取り先�
 - 127.0.0.1 だけで待ち受け、それ以外の Host ヘッダーは拒否します。
 - コピーした依頼文と保存した `arw-bridge.mjs` にはシークレットが含まれています。これを持つ相手はエージェントとして扱われるため、パスワードと同じように扱ってください。
 - 設定ページがシークレットを送るのは、同じ依頼文に含まれる 2 つ目のシークレットをブリッジが持っていると示したあとだけです。
+
+## 設定を書くためのスキル {#skill}
+
+設定ページにつながずに、チーム用の S3 の構成などの設定ファイルをエージェントに書かせるときは、このサイトで配っているスキルを使えます。手順と確認する点をまとめたもので、このガイドは必要なときだけ読みます。
+
+```sh
+# インストールせずに 1 回だけ使う（Claude Code）
+npx skills use https://yacchi.github.io/session-workspace/agent/v1/SKILL.md | claude
+
+# インストールする
+npx skills add https://yacchi.github.io/session-workspace/agent/v1/SKILL.md
+```
+
+- Claude Code では、インストールした後に `/session-workspace-config` で呼び出します。Claude が自分から読み込むことはありません。
+- `npx skills` は第三者のツールで、匿名の利用情報を送信します。止めるには `DISABLE_TELEMETRY=1` を設定してください。
+- `npx` を使わない場合は、[SKILL.md](https://yacchi.github.io/session-workspace/agent/v1/SKILL.md) を `~/.claude/skills/session-workspace-config/SKILL.md` に保存するか（Claude Code）、URL をエージェントに伝えてください。

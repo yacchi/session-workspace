@@ -27,3 +27,19 @@ La IA nunca añade ni elimina un provider, ni cambia de dónde lee, ni toca el i
 - Escucha solo en 127.0.0.1 y rechaza cualquier otra cabecera Host.
 - La petición copiada y el `arw-bridge.mjs` guardado contienen un secreto, y quien lo tenga puede actuar como el agente. Trátalos como una contraseña.
 - La página de configuración envía ese secreto solo después de que el puente demuestre que tiene un segundo secreto de la misma petición.
+
+## Un skill para escribir la configuración {#skill}
+
+Para que un agente escriba archivos de configuración sin conectarlo a la página de configuración, por ejemplo una configuración de S3 para un equipo, usa el skill publicado en este sitio. Contiene los pasos y los puntos que hay que comprobar, y solo lee esta guía cuando hace falta.
+
+```sh
+# Usarlo una vez, sin instalarlo (Claude Code)
+npx skills use https://yacchi.github.io/session-workspace/agent/v1/SKILL.md | claude
+
+# Instalarlo
+npx skills add https://yacchi.github.io/session-workspace/agent/v1/SKILL.md
+```
+
+- En Claude Code, una vez instalado, llámalo con `/session-workspace-config`. Claude no lo carga por su cuenta.
+- `npx skills` es una herramienta de terceros que envía datos de uso anónimos. Para evitarlo, define `DISABLE_TELEMETRY=1`.
+- Sin `npx`, guarda el [SKILL.md](https://yacchi.github.io/session-workspace/agent/v1/SKILL.md) como `~/.claude/skills/session-workspace-config/SKILL.md` (Claude Code) o dale la URL al agente.

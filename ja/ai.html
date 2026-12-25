@@ -80,6 +80,19 @@
 <li>コピーした依頼文と保存した <code>arw-bridge.mjs</code> にはシークレットが含まれています。これを持つ相手はエージェントとして扱われるため、パスワードと同じように扱ってください。</li>
 <li>設定ページがシークレットを送るのは、同じ依頼文に含まれる 2 つ目のシークレットをブリッジが持っていると示したあとだけです。</li>
 </ul>
+<h2 id="skill">設定を書くためのスキル</h2>
+<p>設定ページにつながずに、チーム用の S3 の構成などの設定ファイルをエージェントに書かせるときは、このサイトで配っているスキルを使えます。手順と確認する点をまとめたもので、このガイドは必要なときだけ読みます。</p>
+<pre><code class="language-sh"># インストールせずに 1 回だけ使う（Claude Code）
+npx skills use https://yacchi.github.io/session-workspace/agent/v1/SKILL.md | claude
+
+# インストールする
+npx skills add https://yacchi.github.io/session-workspace/agent/v1/SKILL.md
+</code></pre>
+<ul>
+<li>Claude Code では、インストールした後に <code>/session-workspace-config</code> で呼び出します。Claude が自分から読み込むことはありません。</li>
+<li><code>npx skills</code> は第三者のツールで、匿名の利用情報を送信します。止めるには <code>DISABLE_TELEMETRY=1</code> を設定してください。</li>
+<li><code>npx</code> を使わない場合は、<a href="https://yacchi.github.io/session-workspace/agent/v1/SKILL.md">SKILL.md</a> を <code>~/.claude/skills/session-workspace-config/SKILL.md</code> に保存するか（Claude Code）、URL をエージェントに伝えてください。</li>
+</ul>
 </main>
 </div>
 <footer>

@@ -154,6 +154,50 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 <li>This chooses what is read; it does not restrict access. Restrict who can read each object with permission set policies or the bucket policy.</li>
 <li>Update the extension in every browser to 0.4.1 or later before using several URLs. Earlier versions do not read such a Provider, and reject the whole of an <code>organization.json</code> that contains one.</li>
 </ul>
+<h3 id="ini-keys">Keys in the configuration file</h3>
+<p>In an <code>[sso-session …]</code> section of the manual configuration, these keys describe the provider. A pasted section that has any of them appears under <strong>Providers</strong>, waiting to be connected.</p>
+<pre><code class="language-ini">[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sws_sources</code></td>
+<td>What to read: <code>identity-center</code>, <code>s3</code>, or both separated by a comma. Without it, both are read when there is an S3 URL, otherwise only <code>identity-center</code></td>
+</tr>
+<tr>
+<td><code>sws_s3_url</code></td>
+<td>The S3 URL, or one per permission set pattern</td>
+</tr>
+<tr>
+<td><code>sws_s3_region</code></td>
+<td>The bucket's region. Needed only when it differs from <code>sso_region</code> and the URL does not contain it</td>
+</tr>
+<tr>
+<td><code>sws_s3_account_id</code></td>
+<td>The account of the role that reads the object</td>
+</tr>
+<tr>
+<td><code>sws_s3_role_name</code></td>
+<td>The permission set patterns, separated by commas</td>
+</tr>
+<tr>
+<td><code>sws_tags</code></td>
+<td>Tags for every profile from this provider</td>
+</tr>
+</tbody>
+</table>
 <h3 id="portal-session">Portal session (default)</h3>
 <p>The extension uses the browser's existing AWS access portal session without registering an OIDC client or storing tokens or credentials. Role credentials are fetched fresh on each use.</p>
 <ul>

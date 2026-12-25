@@ -80,6 +80,19 @@
 <li>복사한 요청과 저장한 <code>arw-bridge.mjs</code>에는 시크릿이 들어 있으며, 이를 가진 것은 무엇이든 에이전트로 취급됩니다. 비밀번호처럼 다루세요.</li>
 <li>설정 페이지는 브리지가 같은 요청에서 나온 두 번째 시크릿을 가지고 있음을 확인한 뒤에만 그 시크릿을 보냅니다.</li>
 </ul>
+<h2 id="skill">설정 작성용 스킬</h2>
+<p>설정 페이지에 연결하지 않고 팀용 S3 구성 같은 설정 파일을 에이전트에게 작성하게 하려면 이 사이트에서 배포하는 스킬을 사용할 수 있습니다. 절차와 확인할 점을 담고 있으며, 이 가이드는 필요할 때만 읽습니다.</p>
+<pre><code class="language-sh"># 설치하지 않고 한 번만 사용(Claude Code)
+npx skills use https://yacchi.github.io/session-workspace/agent/v1/SKILL.md | claude
+
+# 설치
+npx skills add https://yacchi.github.io/session-workspace/agent/v1/SKILL.md
+</code></pre>
+<ul>
+<li>Claude Code에서는 설치한 뒤 <code>/session-workspace-config</code>로 호출합니다. Claude가 스스로 불러오지는 않습니다.</li>
+<li><code>npx skills</code>는 타사 도구이며 익명 사용 정보를 전송합니다. 전송을 막으려면 <code>DISABLE_TELEMETRY=1</code>을 설정하세요.</li>
+<li><code>npx</code>를 사용하지 않으려면 <a href="https://yacchi.github.io/session-workspace/agent/v1/SKILL.md">SKILL.md</a>를 <code>~/.claude/skills/session-workspace-config/SKILL.md</code>로 저장하거나(Claude Code) 에이전트에게 URL을 알려 주세요.</li>
+</ul>
 </main>
 </div>
 <footer>

@@ -25,4 +25,5 @@ Start with the [Recommended setup by situation](https://yacchi.github.io/session
 - [Chrome Web Store listing](https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf): install the extension
 - [Source code](https://github.com/yacchi/session-workspace): the code, for audit
 - [Script type definitions](https://github.com/yacchi/session-workspace/blob/main/examples/script.d.ts): the types of the script's input and output
+- [Agent skill](https://yacchi.github.io/session-workspace/agent/v1/SKILL.md): steps for an AI agent that writes configuration for this extension
 - [README](https://github.com/yacchi/session-workspace/blob/main/README.md): what the extension connects to, what it keeps and how to verify a release

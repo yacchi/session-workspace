@@ -77,6 +77,29 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 - Damit wird nur ausgewählt, was gelesen wird; der Zugriff wird nicht eingeschränkt. Wer ein Objekt lesen darf, legen Sie mit den Richtlinien der Berechtigungssätze oder der Bucket-Richtlinie fest.
 - Aktualisieren Sie die Erweiterung in allen Browsern auf 0.4.1 oder neuer, bevor Sie mehrere URLs verwenden. Ältere Versionen lesen einen solchen Provider nicht und lehnen eine `organization.json`, die ihn enthält, vollständig ab.
 
+### Schlüssel in der Konfigurationsdatei {#ini-keys}
+
+In einem Abschnitt `[sso-session …]` der manuellen Konfiguration beschreiben diese Schlüssel den Provider. Ein eingefügter Abschnitt mit mindestens einem davon erscheint in der Liste der **Provider** und wartet auf die Verbindung.
+
+```ini
+[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+| Schlüssel | Bedeutung |
+| --- | --- |
+| `sws_sources` | Was gelesen wird: `identity-center`, `s3` oder beides, durch ein Komma getrennt. Ohne Angabe wird beides gelesen, wenn es eine S3-URL gibt, sonst nur `identity-center` |
+| `sws_s3_url` | Die S3-URL oder eine pro Muster für Berechtigungssätze |
+| `sws_s3_region` | Die Region des Buckets. Nur nötig, wenn sie von `sso_region` abweicht und nicht in der URL steht |
+| `sws_s3_account_id` | Das Konto der Rolle, die das Objekt liest |
+| `sws_s3_role_name` | Die Muster für Berechtigungssätze, durch Kommas getrennt |
+| `sws_tags` | Tags für alle Profile dieses Providers |
+
 ### Portal-Sitzung (Standard) {#portal-session}
 
 Die Erweiterung nutzt die bestehende Sitzung des AWS-Zugriffsportals im Browser, ohne einen OIDC-Client zu registrieren oder Token oder Anmeldeinformationen zu speichern. Rollen-Anmeldeinformationen werden bei jeder Verwendung neu abgerufen.

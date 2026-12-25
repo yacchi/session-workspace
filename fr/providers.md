@@ -77,6 +77,29 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
 - Ce réglage choisit ce qui est lu ; il ne restreint pas l'accès. Limitez qui peut lire chaque objet avec les politiques des ensembles d'autorisations ou la politique du compartiment.
 - Mettez à jour l'extension vers la version 0.4.1 ou ultérieure dans tous les navigateurs avant d'utiliser plusieurs URL. Les versions antérieures ne lisent pas un tel Provider et refusent en entier un `organization.json` qui en contient un.
 
+### Clés du fichier de configuration {#ini-keys}
+
+Dans une section `[sso-session …]` de la configuration manuelle, ces clés décrivent le Provider. Une section collée qui en contient au moins une apparaît dans la liste des **Providers**, en attente de connexion.
+
+```ini
+[sso-session corp]
+sso_start_url = https://ssoins-example000000000.portal.us-east-1.app.aws
+sso_region = us-east-1
+sws_sources = s3
+sws_s3_account_id = 111122223333
+sws_s3_role_name = User*, GroupDev
+sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-bucket/groups/dev/roles.ini
+```
+
+| Clé | Signification |
+| --- | --- |
+| `sws_sources` | Ce qui est lu : `identity-center`, `s3`, ou les deux séparés par une virgule. Sans cette clé, les deux sont lus s'il y a une URL S3, sinon seulement `identity-center` |
+| `sws_s3_url` | L'URL S3, ou une par motif d'ensemble d'autorisations |
+| `sws_s3_region` | La région du compartiment. Nécessaire seulement si elle diffère de `sso_region` et ne figure pas dans l'URL |
+| `sws_s3_account_id` | Le compte du rôle qui lit l'objet |
+| `sws_s3_role_name` | Les motifs d'ensembles d'autorisations, séparés par des virgules |
+| `sws_tags` | Les tags de tous les profils de ce Provider |
+
 ### Session du portail (par défaut) {#portal-session}
 
 L'extension utilise la session que le navigateur a déjà ouverte sur le portail d'accès AWS. Elle n'enregistre pas de client OIDC et ne stocke ni jetons ni identifiants. Les identifiants de rôle sont récupérés de nouveau à chaque utilisation.
