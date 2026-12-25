@@ -11,7 +11,6 @@ export interface DirectSwitchDeps {
     replaceSlotKey?: IdentitySlotKey,
   ) => Promise<ElevationResponse>;
   setStatus: (text: string, alert: boolean) => void;
-  recordUse?: (targetProfileName: string) => void;
 }
 
 export const startDirectSwitch = async (
@@ -66,7 +65,6 @@ export const startDirectSwitch = async (
     refuse(copy.manualSwitchRole);
     return;
   }
-  deps.recordUse?.(targetProfileName);
   deps.setStatus(
     response.transition.openedConsoleTab
       ? copy.switchSubmittedInNewTab

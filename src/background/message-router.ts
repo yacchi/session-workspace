@@ -2182,6 +2182,7 @@ export const registerMessageRouter = (
     manualIni?: ManualIniRepository;
     onProviderObserved?: () => void;
     onSwitchAwaitingConfirmation?: (tabId: number) => void;
+    recordUse?: (targetProfileName: string) => void;
     consoleEnhancements?: () => Promise<ConsoleEnhancements>;
     onContentFailure?: (
       where: string,
@@ -2228,8 +2229,8 @@ export const registerMessageRouter = (
   };
   const directSwitch = async (
     request: DirectSwitchRequest,
-  ): Promise<StartElevationResult> =>
-    awaitingConfirmation(
+  ): Promise<StartElevationResult> => {
+    const result = awaitingConfirmation(
       await sessions.serialize(() =>
         elevation.startDirect(
           request.targetProfileName,
@@ -2239,6 +2240,10 @@ export const registerMessageRouter = (
         ),
       ),
     );
+    if (result.ok && result.transition.state !== "manual_fallback")
+      runtime.recordUse?.(request.targetProfileName);
+    return result;
+  };
   const pressDirectSwitch = async (
     request: DirectSwitchRequest,
   ): Promise<StartElevationResult> => {
