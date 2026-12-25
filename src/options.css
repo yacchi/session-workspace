@@ -866,7 +866,7 @@ select[aria-invalid="true"] {
   margin-top: 0;
 }
 .provider-editor-s3-row > button {
-  margin-top: 22px;
+  margin-top: 30px;
 }
 .provider-editor-s3-row[hidden] {
   display: none;
