@@ -2089,7 +2089,11 @@ describe("The region a profile opens in", () => {
 
   // Every way in is asked and each declines except the POST, so each is seen
   // to be handed its region.
-  const regionsSeen = async (profile: string, declaredOpen = false) => {
+  const regionsSeen = async (
+    profile: string,
+    declaredOpen = false,
+    linkedTo: string | null = null,
+  ) => {
     const seen: Record<"arrive" | "issue" | "post", (string | null)[]> = {
       arrive: [],
       issue: [],
@@ -2126,6 +2130,8 @@ describe("The region a profile opens in", () => {
           return null;
         },
         identityCenterRegion: async () => IDC_REGION,
+        deadEndOfTab: async () =>
+          linkedTo === null ? null : { accountId: null, destination: linkedTo },
       } satisfies ElevationBrowser,
       () => 100,
       () => "region-1",
@@ -2159,7 +2165,12 @@ describe("The region a profile opens in", () => {
         })),
       );
     } else observedEmpty(sessions, 50);
-    await coordinator.startDirect(profile);
+    await coordinator.startDirect(
+      profile,
+      null,
+      null,
+      linkedTo === null ? null : 7,
+    );
     return seen;
   };
 
@@ -2167,6 +2178,26 @@ describe("The region a profile opens in", () => {
     const seen = await regionsSeen("idc");
     expect(seen.arrive).toEqual([IDC_REGION]);
     expect(seen.issue).toEqual([IDC_REGION]);
+  });
+
+  it("is the Identity Center's when a link has no destination of its own", async () => {
+    const seen = await regionsSeen(
+      "idc",
+      false,
+      "https://console.aws.amazon.com/console/home",
+    );
+    expect(seen.arrive).toEqual([IDC_REGION]);
+    expect(seen.issue).toEqual([IDC_REGION]);
+  });
+
+  it("is left to the link when the link names a page", async () => {
+    const seen = await regionsSeen(
+      "idc",
+      false,
+      "https://us-west-2.console.aws.amazon.com/ec2/home?region=us-west-2",
+    );
+    expect(seen.arrive).toEqual([null]);
+    expect(seen.issue).toEqual([null]);
   });
 
   it("is the Identity Center's when posted from the declared source", async () => {
