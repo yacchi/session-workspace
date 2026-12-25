@@ -428,9 +428,16 @@ describe("the provider editor", () => {
   it("saves a valid provider when the S3 source is turned off", async () => {
     const ui = open(entry());
     ui.check("provider-editor-source-s3", false);
+    expect(ui.byId("provider-editor-ic-fetch-role-choice").disabled).toBe(true);
+    ui.type(ui.byId("provider-editor-ic-fetch-account"), "123456789012");
     await ui.save();
     expect(ui.saved).toHaveLength(1);
     expect(validateProviderEntry(ui.saved[0])).toBe(true);
+    expect(ui.saved[0]?.key).toEqual([USER, A, B]);
+    expect(ui.saved[0]?.fetchIdentity).toEqual({
+      accountId: "123456789012",
+      rolePatterns: PATTERNS,
+    });
   });
 
   it("shows the list of an [sso-session] as locked rows", () => {

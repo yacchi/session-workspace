@@ -1294,7 +1294,8 @@ export const createProviderListSection = (
     icFetchAccount.disabled = iniS3Locked;
     icFetchAccountChoice.disabled = iniS3Locked;
     icFetchRole.disabled = iniS3Locked;
-    icFetchRoleChoice.disabled = iniS3Locked;
+    icFetchRoleChoice.disabled =
+      iniS3Locked || (s3PerRole.checked && s3Uri.disabled);
     if (iniS3Locked) {
       s3Uri.disabled = true;
       s3Region.disabled = true;
@@ -2592,11 +2593,11 @@ export const createProviderListSection = (
         s3PerRole.checked && sources.includes("s3")
           ? s3Rows.slice(0, s3RowValues.length)
           : null;
-      const keptIdentity =
+      const keptPatterns =
         s3PerRole.checked && s3RowsRead === null
           ? ((existingEntry?.kind === "s3"
-              ? existingEntry.fetchIdentity
-              : null) ?? { accountId: "", rolePatterns: [] })
+              ? existingEntry.fetchIdentity?.rolePatterns
+              : undefined) ?? [])
           : null;
       const badPattern = s3RowsRead?.find(
         (row) => !validateRolePattern(row.pattern.value.trim()),
@@ -2604,13 +2605,12 @@ export const createProviderListSection = (
       const identityCenter = identityCenterDeploymentFromValues({
         startUrl: chosen.startUrl,
         oidcRegion: chosen.oidcRegion,
-        accountId: deferS3
-          ? ""
-          : (keptIdentity?.accountId ?? icFetchAccount.value),
+        accountId:
+          deferS3 || keptPatterns?.length === 0 ? "" : icFetchAccount.value,
         roleName: deferS3
           ? ""
-          : keptIdentity !== null
-            ? formatRolePatterns(keptIdentity.rolePatterns)
+          : keptPatterns !== null
+            ? formatRolePatterns(keptPatterns)
             : (s3RowsRead?.map((row) => row.pattern.value).join(",") ??
               icFetchRole.value),
         readsS3: sources.includes("s3"),
