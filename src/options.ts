@@ -1345,6 +1345,7 @@ const agentSession = createAgentSessionController({
       const includeValues = aiMessagePanel.includeValues();
       const active = await configurationService.getActive().catch(() => null);
       return buildAgentContextReply({
+        extensionVersion: chrome.runtime.getManifest().version,
         script: scriptEditor.value,
         input: await readScriptInput().catch(() => null),
         manualIni: iniEditor.value,

@@ -130,6 +130,7 @@ describe("The context reply the agent receives", () => {
       previousIni: "[profile secret-profile-name]\n",
     };
     const off = buildAgentContextReply({
+      extensionVersion: "1.2.3",
       script: "const pipeline = [];",
       input,
       manualIni: "",
@@ -137,6 +138,7 @@ describe("The context reply the agent receives", () => {
       includeValues: false,
     });
     const on = buildAgentContextReply({
+      extensionVersion: "1.2.3",
       script: "const pipeline = [];",
       input,
       manualIni: "",
@@ -165,11 +167,13 @@ describe("The context reply the agent receives", () => {
       effective: null,
     };
     const on = buildAgentContextReply({
+      extensionVersion: "1.2.3",
       ...common,
       signedIn: base,
       includeValues: true,
     });
     const off = buildAgentContextReply({
+      extensionVersion: "1.2.3",
       ...common,
       signedIn: base,
       includeValues: false,
@@ -193,10 +197,18 @@ describe("The context reply the agent receives", () => {
     };
 
     expect(
-      buildAgentContextReply({ ...common, includeValues: true }).signedIn,
+      buildAgentContextReply({
+        extensionVersion: "1.2.3",
+        ...common,
+        includeValues: true,
+      }).signedIn,
     ).toBeNull();
     expect(
-      buildAgentContextReply({ ...common, includeValues: false }).signedIn,
+      buildAgentContextReply({
+        extensionVersion: "1.2.3",
+        ...common,
+        includeValues: false,
+      }).signedIn,
     ).toEqual({
       observed: false,
     });
@@ -204,6 +216,7 @@ describe("The context reply the agent receives", () => {
 
   it("omits signedIn when the caller did not read it", () => {
     const reply = buildAgentContextReply({
+      extensionVersion: "1.2.3",
       script: "const pipeline = [];",
       input: null,
       manualIni: "",
@@ -216,6 +229,7 @@ describe("The context reply the agent receives", () => {
 
   it("says when there is no input yet and when the script was cut, in English", () => {
     const reply = buildAgentContextReply({
+      extensionVersion: "1.2.3",
       script: "a".repeat(120_010),
       input: null,
       manualIni: "",

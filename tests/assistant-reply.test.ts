@@ -149,6 +149,7 @@ const contextReply = (
   settings: UiSettings = DEFAULT_UI_SETTINGS,
 ) =>
   buildAgentContextReply({
+    extensionVersion: "1.2.3",
     script: "const pipeline = [];",
     input: { sources: [manualSource], previousIni: BEFORE_INI },
     manualIni: MANUAL_INI,
@@ -169,6 +170,32 @@ const tagSettings: UiSettings = {
 };
 
 const sentinels = Object.values(S);
+
+describe("What the agent is told whether or not the values are included", () => {
+  it.each([true, false])(
+    "names this version and the config file keys it accepts (values %s)",
+    (includeValues) => {
+      const reply = buildAgentContextReply({
+        extensionVersion: "1.2.3",
+        script: "",
+        input: null,
+        manualIni: "",
+        effective: null,
+        includeValues,
+      });
+      expect(reply.extensionVersion).toBe("1.2.3");
+      for (const key of [
+        "locale",
+        "console_header_tint",
+        "aws_projects",
+        "listed",
+        "sws_sources",
+        "sws_s3_url",
+      ])
+        expect(reply.configFileKeys).toContain(`\`${key}\``);
+    },
+  );
+});
 
 describe("What the agent is told with the values left out", () => {
   it("carries no name, value, diagnostic text or failure detail in a preview", () => {
@@ -255,6 +282,7 @@ describe("What the agent is told with the values left out", () => {
   it("gives only the size of a manual configuration that does not read as INI", () => {
     const text = `[profile ${S.kept}\n${S.value}`;
     const reply = buildAgentContextReply({
+      extensionVersion: "1.2.3",
       script: "",
       input: null,
       manualIni: text,
@@ -355,6 +383,7 @@ describe("What the agent is told about the providers", () => {
 
   it("gives each Identity Center provider only whether someone is signed in when the values are off", () => {
     const reply = buildAgentContextReply({
+      extensionVersion: "1.2.3",
       script: "",
       input: null,
       manualIni: "",
@@ -380,6 +409,7 @@ describe("What the agent is told about the providers", () => {
   it("gives the name and the email, and null when nobody is signed in, when the values are included", () => {
     const build = (user: { email: string; name: string } | null) =>
       buildAgentContextReply({
+        extensionVersion: "1.2.3",
         script: "",
         input: null,
         manualIni: "",
@@ -410,6 +440,7 @@ describe("What the agent is told about the providers", () => {
 
   it("says the providers are unreadable without naming anything", () => {
     const reply = buildAgentContextReply({
+      extensionVersion: "1.2.3",
       script: "",
       input: null,
       manualIni: "",

@@ -1,8 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { createHmac } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createHmac, randomInt } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, request as httpRequest, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -11,10 +10,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   AGENT_CHALLENGE_HEADER,
   AGENT_JOB_HEADER,
+  AGENT_PORT_MAX,
+  AGENT_PORT_MIN,
   AGENT_PROOF_HEADER,
   AGENT_SECRET_HEADER,
   AGENT_SESSION_TTL_MS,
-  buildAgentBridgeSource,
+  AGENT_BRIDGE_SOURCE,
   type AgentBridgeConfig,
 } from "../src/application/script-agent-bridge";
 import { MAX_MANUAL_INI_CHARS } from "../src/domain/configuration";
@@ -24,13 +25,11 @@ const MARKER = "const pipeline = []; // MARKER-7f3a";
 const INI_MARKER = "[profile marker-7f3a]";
 
 const freePort = (): Promise<number> =>
-  new Promise((resolve, reject) => {
+  new Promise((resolve) => {
+    const port = randomInt(AGENT_PORT_MIN, AGENT_PORT_MAX + 1);
     const server = createServer();
-    server.on("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address() as AddressInfo;
-      server.close(() => resolve(port));
-    });
+    server.on("error", () => resolve(freePort()));
+    server.listen(port, "127.0.0.1", () => server.close(() => resolve(port)));
   });
 
 const sleep = (ms: number): Promise<void> =>
@@ -118,7 +117,7 @@ describe(
       name: string,
       constants: Record<string, number> = {},
     ): string => {
-      let source = buildAgentBridgeSource(config);
+      let source = AGENT_BRIDGE_SOURCE;
       for (const [constant, value] of Object.entries(constants)) {
         const pattern = new RegExp(`^const ${constant} = .*$`, "m");
         expect(source).toMatch(pattern);
@@ -199,6 +198,7 @@ describe(
         origin: "chrome-extension://testextensionid",
       };
       writeBridge("arw-bridge.mjs");
+      writeFileSync(join(dir, "arw-connection.json"), JSON.stringify(config));
       scriptFile = join(dir, "script.js");
       iniFile = join(dir, "manual.ini");
       writeFileSync(scriptFile, `${MARKER}\n`);
@@ -210,6 +210,59 @@ describe(
       for (const server of servers) server.close();
       rmSync(dir, { recursive: true, force: true });
     });
+
+    it.each(["utf8", "utf16le"] as const)(
+      "reads the connection beside the program, wherever that is and wherever it is run from (%s with a BOM)",
+      async (encoding) => {
+        const home = join(dir, "a b %20 設定");
+        mkdirSync(home);
+        const file = join(home, "arw-bridge.mjs");
+        writeFileSync(file, AGENT_BRIDGE_SOURCE);
+        writeFileSync(
+          join(home, "arw-connection.json"),
+          `\uFEFF${JSON.stringify(config)}\r\n`,
+          encoding,
+        );
+        rmSync(join(dir, "arw-connection.json"));
+
+        await startServe(file);
+        expect(
+          (await take(pageHeaders({ [AGENT_SECRET_HEADER]: "x" }))).status,
+        ).toBe(403);
+      },
+    );
+
+    it.each([
+      ["no file", null],
+      ["broken JSON", (c: AgentBridgeConfig) => `${JSON.stringify(c)}}`],
+      ["not an object", () => "null"],
+      [
+        "a port out of range",
+        (c: AgentBridgeConfig) => JSON.stringify({ ...c, port: 80 }),
+      ],
+      [
+        "an empty proof",
+        (c: AgentBridgeConfig) => JSON.stringify({ ...c, proof: "" }),
+      ],
+      [
+        "no origin",
+        (c: AgentBridgeConfig) => JSON.stringify({ ...c, origin: undefined }),
+      ],
+    ] as const)(
+      "stops before listening and says what to save, without the secrets: %s",
+      async (_, content) => {
+        const file = join(dir, "arw-connection.json");
+        if (content === null) rmSync(file);
+        else writeFileSync(file, content(config));
+
+        const serve = spawnBridge(["serve"]);
+        expect(await serve.closed).toBe(1);
+        expect(serve.stdout()).toBe("");
+        expect(serve.stderr()).toContain("Connection line");
+        expect(serve.stderr()).not.toContain(config.secret);
+        expect(serve.stderr()).not.toContain(config.proof);
+      },
+    );
 
     it("carries a command to the page and the page's result back to stdout, while serve keeps running", async () => {
       const serve = await startServe();
@@ -269,9 +322,7 @@ describe(
     });
 
     it("holds /next for the long-poll time and then answers 204, and the job still arrives on the next ask", async () => {
-      expect(buildAgentBridgeSource(config)).toContain(
-        "const LONG_POLL_MS = 25000;",
-      );
+      expect(AGENT_BRIDGE_SOURCE).toContain("const LONG_POLL_MS = 25000;");
       await startServe(writeBridge("short-poll.mjs", { LONG_POLL_MS: 300 }));
 
       const started = Date.now();
@@ -413,7 +464,7 @@ describe(
       const serve = await startServe(
         writeBridge("short-ttl.mjs", { SESSION_TTL_MS: 1500 }),
       );
-      expect(buildAgentBridgeSource(config)).toContain(
+      expect(AGENT_BRIDGE_SOURCE).toContain(
         `const SESSION_TTL_MS = ${AGENT_SESSION_TTL_MS};`,
       );
 
@@ -431,9 +482,7 @@ describe(
 
     it("tells the agent which side is missing when no result comes within the limit", async () => {
       await startServe(writeBridge("short-wait.mjs", { RESULT_WAIT_MS: 400 }));
-      expect(buildAgentBridgeSource(config)).toContain(
-        "const RESULT_WAIT_MS = 180000;",
-      );
+      expect(AGENT_BRIDGE_SOURCE).toContain("const RESULT_WAIT_MS = 180000;");
 
       const unpicked = spawnBridge(["context"]);
       expect(await unpicked.closed).toBe(2);
@@ -756,9 +805,7 @@ describe(
 
         expect(await client.closed).toBe(0);
         expect(client.stdout()).toBe("[]\n");
-        expect(buildAgentBridgeSource(config)).toMatch(
-          /const EVENT_WAIT_MS = \d+;/,
-        );
+        expect(AGENT_BRIDGE_SOURCE).toMatch(/const EVENT_WAIT_MS = \d+;/);
       });
 
       it("keeps the newest events when the queue overflows and says how many were dropped", async () => {
