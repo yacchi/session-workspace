@@ -195,6 +195,20 @@ describe("verify-installed", () => {
     );
   });
 
+  it("still compares when the scripts are reached through a symbolic link", () => {
+    const linked = join(dirname(built), "linked");
+    symlinkSync(join(root, "scripts"), linked);
+    const list = writeLists();
+    put(installed, "popup.js", "changed\n");
+
+    expect(run(join(linked, "file-hashes.mjs"), built).stdout).toBe(
+      run(hashes, built).stdout,
+    );
+    const result = run(join(linked, "verify-installed.mjs"), installed, list);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain("MISMATCH  popup.js");
+  });
+
   it("agrees with shasum on the listing", () => {
     const check = spawnSync(
       "shasum",

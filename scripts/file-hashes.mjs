@@ -4,10 +4,12 @@ import { createHash } from "node:crypto";
 import {
   closeSync,
   constants,
+  existsSync,
   fstatSync,
   openSync,
   readdirSync,
   readFileSync,
+  realpathSync,
 } from "node:fs";
 import { join, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -212,7 +214,16 @@ export const compareHashes = (expected, actual, expectedNormalized = []) => {
   };
 };
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+export const isEntryPoint = (moduleUrl) => {
+  const script = process.argv[1];
+  return (
+    script !== undefined &&
+    existsSync(script) &&
+    moduleUrl === pathToFileURL(realpathSync(script)).href
+  );
+};
+
+if (isEntryPoint(import.meta.url)) {
   const [dir, flag] = process.argv.slice(2);
   if (!dir || process.argv.length > 4 || (flag && flag !== "--normalized")) {
     console.error("Usage: file-hashes.mjs <extension-dir> [--normalized]");
