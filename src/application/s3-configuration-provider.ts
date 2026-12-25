@@ -10,6 +10,7 @@ import {
   DEFAULT_S3_TIMEOUT_MS,
   MAX_S3_SOURCE_BYTES,
   exactS3ObjectUrl,
+  s3ObjectKeyAt,
   validateS3ProviderSettings,
   type S3ProviderSettings,
 } from "../domain/s3-configuration";
@@ -25,6 +26,7 @@ import {
   type OptionalHostPermissionGateway,
 } from "./s3-host-permission";
 import {
+  invalidS3KeyVariable,
   resolveS3KeyTemplate,
   s3KeyHasVariables,
 } from "../domain/s3-key-template";
@@ -176,18 +178,15 @@ export class S3ConfigurationProvider implements ConfigurationProvider {
     if (authRuntime.providerId !== this.providerId)
       return authFailed("provider-mismatch");
     if (authRuntime.expiresAt <= now) return authFailed("runtime-expired");
-    let key = this.settings.key;
-    if (s3KeyHasVariables(key)) {
-      let identity: SignedInUser | null;
-      try {
-        identity = await this.keyIdentity();
-      } catch {
-        identity = null;
-      }
-      const resolved = resolveS3KeyTemplate(key, identity);
-      if (!resolved.ok) return { kind: "failed", code: resolved.code };
-      key = resolved.key;
-    }
+    const configured = this.settings.key;
+    if (
+      typeof configured !== "string" &&
+      configured.some((key) => invalidS3KeyVariable(key) !== null)
+    )
+      return { kind: "failed", code: "S3_KEY_VARIABLE_UNKNOWN" };
+    const shared =
+      typeof configured === "string" ? await this.fillKey(configured) : null;
+    if (shared?.ok === false) return { kind: "failed", code: shared.code };
     const obtained = await this.authorization.credentials();
     if (obtained.kind === "cancelled") return { kind: "cancelled" };
     if (obtained.kind === "retryable" || obtained.kind === "denied")
@@ -204,6 +203,12 @@ export class S3ConfigurationProvider implements ConfigurationProvider {
       credentials.sessionToken.trim() !== credentials.sessionToken
     )
       return { kind: "failed", code: "CREDENTIALS_INVALID" };
+    const selected = s3ObjectKeyAt(configured, obtained.patternIndex);
+    if (selected === null)
+      return { kind: "failed", code: "S3_SETTINGS_INVALID" };
+    const filled = shared ?? (await this.fillKey(selected));
+    if (!filled.ok) return { kind: "failed", code: filled.code };
+    const { key } = filled;
     const target = exactS3ObjectUrl({ ...this.settings, key });
     let signed;
     try {
@@ -238,6 +243,19 @@ export class S3ConfigurationProvider implements ConfigurationProvider {
     } finally {
       if (timeout !== undefined) clearTimeout(timeout);
     }
+  }
+
+  private async fillKey(
+    key: string,
+  ): Promise<ReturnType<typeof resolveS3KeyTemplate>> {
+    if (!s3KeyHasVariables(key)) return { ok: true, key };
+    let identity: SignedInUser | null;
+    try {
+      identity = await this.keyIdentity();
+    } catch {
+      identity = null;
+    }
+    return resolveS3KeyTemplate(key, identity);
   }
 
   private async fetchSignedCandidate(

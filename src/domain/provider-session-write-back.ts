@@ -37,9 +37,10 @@ import {
   withSessionTags,
 } from "./provider-integration";
 import {
-  formatS3Uri,
+  formatS3Urls,
   RETIRED_S3_PROFILE_KEY,
   S3_SOURCE_INI_KEYS,
+  sameS3ObjectKey,
 } from "./s3-configuration";
 
 type S3ProviderEntry = Extract<ProviderEntry, { kind: "s3" }>;
@@ -82,7 +83,7 @@ const sameList = (left: readonly string[], right: readonly string[]): boolean =>
 const sameS3Source = (left: DerivedS3Source, right: DerivedS3Source): boolean =>
   left.region === right.region &&
   left.bucket === right.bucket &&
-  left.key === right.key &&
+  sameS3ObjectKey(left.key, right.key) &&
   JSON.stringify(derivedS3FetchIdentity(left)) ===
     JSON.stringify(derivedS3FetchIdentity(right));
 
@@ -154,7 +155,7 @@ export const writeProviderEditBack = (
   const s3Keys: Record<string, string> =
     s3Source !== null && !s3Kept
       ? {
-          [S3_SOURCE_INI_KEYS.url]: formatS3Uri(entry),
+          [S3_SOURCE_INI_KEYS.url]: formatS3Urls(entry),
           [S3_SOURCE_INI_KEYS.region]: s3Source.region,
           [S3_SOURCE_INI_KEYS.accountId]: s3Source.accountId,
           [S3_SOURCE_INI_KEYS.roleName]: formatRolePatterns(

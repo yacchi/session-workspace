@@ -17,6 +17,9 @@ import {
   isCommercialAwsRegion,
   isDnsCompatibleS3Bucket,
   isExactS3Key,
+  isS3ObjectKey,
+  s3ObjectKeyList,
+  type S3ObjectKey,
   type S3ProviderSettings,
 } from "./s3-configuration";
 import { CONNECTED_ACCOUNTS_URL, PROJECT_PROVIDER_ID } from "./project-entry";
@@ -61,7 +64,7 @@ export type ProviderEntry =
       sources: SelectableProviderSourceKind[];
       region: string;
       bucket: string;
-      key: string;
+      key: S3ObjectKey;
       awsDeployment: AwsCredentialDeployment;
       fetchIdentity: ProviderFetchIdentity | null;
       derivedFrom: string | null;
@@ -117,7 +120,15 @@ export const validateProviderSourceKinds = (
 const validS3Address = (value: Record<string, unknown>): boolean =>
   isCommercialAwsRegion(value.region) &&
   isDnsCompatibleS3Bucket(value.bucket) &&
-  isExactS3Key(value.key);
+  isS3ObjectKey(value.key);
+
+export const s3KeyMatchesPatterns = (
+  key: unknown,
+  fetchIdentity: unknown,
+): boolean =>
+  !Array.isArray(key) ||
+  (validateProviderFetchIdentity(fetchIdentity) &&
+    fetchIdentity.rolePatterns.length === key.length);
 
 const emptyS3Address = (value: Record<string, unknown>): boolean =>
   value.region === "" && value.bucket === "" && value.key === "";
@@ -171,6 +182,7 @@ export const validateProviderEntry = (
       validateAwsCredentialDeployment(value.awsDeployment) &&
       (value.fetchIdentity === null ||
         validateProviderFetchIdentity(value.fetchIdentity)) &&
+      s3KeyMatchesPatterns(value.key, value.fetchIdentity) &&
       (value.derivedFrom === null ||
         (typeof value.derivedFrom === "string" &&
           value.derivedFrom.length > 0 &&
@@ -309,7 +321,9 @@ export const providerEntryTargets = (entry: ProviderEntry): string[] => {
   if (entry.sources.includes("identity-center"))
     targets.push(entry.awsDeployment.startUrl);
   if (entry.sources.includes("s3"))
-    targets.push(`s3://${entry.bucket}/${entry.key}`);
+    targets.push(
+      ...s3ObjectKeyList(entry.key).map((key) => `s3://${entry.bucket}/${key}`),
+    );
   return targets;
 };
 
@@ -345,7 +359,7 @@ interface LegacyProviderIntegrationSettings {
   schemaVersion: 1;
   selectedProviderId: "manual" | "s3-config" | "loopback-config";
   awsDeployment: AwsCredentialDeployment | null;
-  s3: S3ProviderSettings | null;
+  s3: (S3ProviderSettings & { key: string }) | null;
   loopback: LoopbackProviderSettings | null;
 }
 

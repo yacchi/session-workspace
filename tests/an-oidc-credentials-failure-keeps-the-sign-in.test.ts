@@ -1,3 +1,4 @@
+import type { ResolvedFetchIdentity } from "../src/domain/identity-center-from-config";
 import { describe, expect, it } from "vitest";
 import {
   IC_ACCESS_TOKEN_MARGIN_MS,
@@ -162,6 +163,7 @@ const harnessFor = async (
   options: {
     script?: CredentialsScript;
     identity?: "none" | "assigned";
+    fetchIdentity?: () => Promise<ResolvedFetchIdentity | null>;
     deployment?: Partial<AwsCredentialDeployment>;
   } = {},
 ): Promise<Harness> => {
@@ -184,13 +186,15 @@ const harnessFor = async (
       },
     },
     credentialsAuthorizationPorts(),
-    async () =>
-      options.identity === "none"
-        ? null
-        : {
-            accountId: "000000000000",
-            roleName: "SanitizedRole",
-          },
+    options.fetchIdentity ??
+      (async () =>
+        options.identity === "none"
+          ? null
+          : {
+              accountId: "000000000000",
+              roleName: "SanitizedRole",
+              patternIndex: 0,
+            }),
     () => now,
   );
   return { identityCenter, auth, session, local, transport, events };
@@ -249,5 +253,25 @@ describe("What a failed fetch identity leaves behind", () => {
     });
     await untouched(harness);
     expect(harness.transport.credentialRequests).toHaveLength(0);
+  });
+
+  it("names the pattern of the permission set whose credentials it returns", async () => {
+    const answers = [
+      { accountId: "111122223333", roleName: "UserExample", patternIndex: 0 },
+      { accountId: "111122223333", roleName: "GroupA", patternIndex: 1 },
+    ];
+    let asked = 0;
+    const harness = await harnessFor({
+      fetchIdentity: async () => answers[Math.min(asked++, 1)] ?? null,
+    });
+
+    const result = await harness.identityCenter.credentials();
+    const issued = harness.transport.credentialRequests[0]?.roleName;
+    expect(result).toMatchObject({
+      kind: "credentials",
+      patternIndex: answers.find((answer) => answer.roleName === issued)
+        ?.patternIndex,
+    });
+    expect(issued).toBe("GroupA");
   });
 });

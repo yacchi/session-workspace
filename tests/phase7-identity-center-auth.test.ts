@@ -297,6 +297,7 @@ const harnessFor = (
     async () => ({
       accountId: "000000000000",
       roleName: "SanitizedRole",
+      patternIndex: 0,
     }),
     () => now,
   );

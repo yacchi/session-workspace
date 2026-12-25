@@ -1,7 +1,7 @@
 import type { IniSection, ParsedIni } from "./ini";
 import { formatRolePatterns } from "./fetch-identity-pattern";
 import { formatIni, isEmittableIniName, isEmittableIniValue } from "./ini";
-import { formatS3Uri, S3_SOURCE_INI_KEYS } from "./s3-configuration";
+import { formatS3Urls, S3_SOURCE_INI_KEYS } from "./s3-configuration";
 import { SESSION_INI_KEYS } from "./identity-center-from-config";
 import type { ProviderEntry } from "./provider-integration";
 
@@ -61,7 +61,7 @@ const sectionFor = (
     values[SESSION_INI_KEYS.sources] = "identity-center";
   }
   if (entry.sources.includes("s3")) {
-    values[S3_SOURCE_INI_KEYS.url] = formatS3Uri(entry);
+    values[S3_SOURCE_INI_KEYS.url] = formatS3Urls(entry);
     values[S3_SOURCE_INI_KEYS.region] = entry.region;
     if (entry.fetchIdentity !== null) {
       values[S3_SOURCE_INI_KEYS.accountId] = entry.fetchIdentity.accountId;

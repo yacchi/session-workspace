@@ -670,6 +670,38 @@ describe("Provider controller wiring per Identity Center method", () => {
     },
   );
 
+  it.each([
+    { rolePatterns: ["User*", "ExampleRole"], keys: ["users", "groups"] },
+    {
+      rolePatterns: ["User*", "ExampleRole", "ExampleRole"],
+      keys: ["users", "groups", "again"],
+    },
+  ])(
+    "reads the S3 key of the pattern that matched ($keys)",
+    async ({ rolePatterns, keys }) => {
+      const harnessed = await harness({
+        providers: [
+          portalEntry("portal-config", {
+            sources: ["s3"],
+            bucket: "example-bucket",
+            key: keys,
+            fetchIdentity: { accountId: "210987654321", rolePatterns },
+          }),
+        ],
+      });
+      await harnessed.controller.connect(connectAction("portal-config"));
+      await harnessed.controller.refreshProvider("portal-config");
+      const objects = harnessed.fetchMock.mock.calls
+        .map(([input]) => String(input))
+        .filter((url) => url.includes(".s3."));
+      expect(new Set(objects)).toEqual(
+        new Set([
+          "https://example-bucket.s3.ap-northeast-1.amazonaws.com/groups",
+        ]),
+      );
+    },
+  );
+
   it("gives each portal entry one transport for session, credentials and listing", async () => {
     const getJson = vi.spyOn(
       FetchIdentityCenterPortalTransport.prototype,

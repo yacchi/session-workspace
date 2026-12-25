@@ -127,6 +127,12 @@ export const providersCopyDe: ProvidersCopy = {
   accountChoice: "AWS-Konto",
   accountChoicePlaceholder: "Konto auswählen",
   accountChoiceOther: "Konto-ID eingeben",
+  s3UrlPerRole: "Eigene S3-URL für jeden Berechtigungssatz",
+  s3UrlPerRoleNote:
+    "Es gilt die erste Zeile, die zu einem zugewiesenen Berechtigungssatz passt.",
+  s3UrlRowAdd: "Berechtigungssatz hinzufügen",
+  s3UrlsDiffer:
+    "Alle S3-URLs müssen denselben Bucket und dieselbe Region verwenden.",
   roleChoice: "Zugewiesene Berechtigungssätze",
   roleChoicePlaceholder: "Auswählen, um das Feld unten auszufüllen",
   identityCenterSession: "sso-session",
@@ -193,6 +199,10 @@ export const providersCopyDe: ProvidersCopy = {
     "key-unknown":
       "Er hat einen sws_s3_-Schlüssel, den die Erweiterung nicht kennt.",
     "url-invalid": "sws_s3_url ist keine S3-URL (s3://bucket/key).",
+    "url-count-differs":
+      "sws_s3_url muss eine URL enthalten oder genau eine für jeden Berechtigungssatz in sws_s3_role_name.",
+    "urls-differ":
+      "Die URLs in sws_s3_url müssen denselben Bucket und dieselbe Region verwenden.",
     "region-invalid":
       "Die S3-Region ist keine, aus der die Erweiterung lesen kann.",
     "profile-retired":

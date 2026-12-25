@@ -83,6 +83,7 @@ const roleCredentials = () => ({
 const identity = async () => ({
   accountId: "000000000000",
   roleName: "example-role",
+  patternIndex: 0,
 });
 
 const pendingRecord = (): PendingIdentityCenterAuthorization => ({

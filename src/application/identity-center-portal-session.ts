@@ -186,6 +186,7 @@ export class IdentityCenterPortalSessionProvider
     if (outcome.ok) {
       return {
         kind: "credentials",
+        patternIndex: outcome.patternIndex,
         credentials: {
           accessKeyId: outcome.value.accessKeyId,
           secretAccessKey: outcome.value.secretAccessKey,

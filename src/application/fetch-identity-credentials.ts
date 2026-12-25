@@ -7,7 +7,7 @@ import type {
 } from "../domain/identity-center-authorization";
 
 export type FetchIdentityOutcome =
-  | { ok: true; value: IdentityCenterRoleCredentials }
+  | { ok: true; value: IdentityCenterRoleCredentials; patternIndex: number }
   | { ok: false; code: IdentityCenterTransportCode; endpoint: string };
 
 export const readFetchIdentityCredentials = async (input: {
@@ -24,5 +24,9 @@ export const readFetchIdentityCredentials = async (input: {
       code: assignment.code,
       endpoint: input.roleEndpoint,
     };
-  return { ok: true, value: assignment.value.roleCredentials };
+  return {
+    ok: true,
+    value: assignment.value.roleCredentials,
+    patternIndex: input.identity.patternIndex,
+  };
 };

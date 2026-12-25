@@ -12,6 +12,9 @@ import {
 import {
   formatRolePatterns,
   type FetchIdentityResolution,
+  MAX_ROLE_PATTERNS,
+  resolvedPatternIdentity,
+  validateRolePattern,
 } from "../domain/fetch-identity-pattern";
 import { parseExactLoopbackEndpoint } from "../domain/loopback-configuration";
 import type { AssignedAccount } from "./assigned-roles";
@@ -128,11 +131,16 @@ import {
   isCommercialAwsRegion,
   KNOWN_COMMERCIAL_AWS_REGIONS,
   parseS3Location,
+  readS3Locations,
+  s3ObjectKeyAt,
+  s3ObjectKeyList,
+  s3ObjectKeyOf,
+  type S3ObjectKey,
 } from "../domain/s3-configuration";
 import {
   resolveS3KeyTemplate,
-  s3KeyHasVariables,
   s3KeyVariablesOf,
+  invalidS3KeyVariable,
 } from "../domain/s3-key-template";
 import { describeIniSessionProblems } from "./ini-session-problems";
 import {
@@ -203,6 +211,11 @@ export interface ProviderListSection {
   setStatus(text: string, alert?: boolean): void;
   refreshPortalTabs(): Promise<void>;
   openRequestedPortal(startUrl: string): Promise<void>;
+}
+
+interface S3RowValue {
+  pattern: string;
+  url: string;
 }
 
 interface EditorField {
@@ -549,9 +562,9 @@ export const createProviderListSection = (
   };
   const fieldLabelOf = (control: HTMLElement): string =>
     fields.get(control)?.caption.textContent ?? "";
-  const reportFieldError = (shown: HTMLElement): void => {
+  const reportFieldError = (shown: HTMLElement, reason?: string): void => {
     const control = shownControl(shown);
-    const message = copy().fieldInvalid(fieldLabelOf(control));
+    const message = reason ?? copy().fieldInvalid(fieldLabelOf(control));
     showFieldError(control, message);
     setStatus(message, true);
     control.focus();
@@ -648,7 +661,51 @@ export const createProviderListSection = (
   });
   const s3Settings = document.createElement("div");
   s3Settings.className = "options-field provider-source-settings";
-  s3Settings.append(s3UriField, s3RegionChoiceField, s3RegionField);
+  const s3PerRoleField = document.createElement("div");
+  s3PerRoleField.className = "options-check";
+  const s3PerRoleLabel = document.createElement("label");
+  const s3PerRole = document.createElement("input");
+  s3PerRole.id = "provider-editor-s3-per-role";
+  s3PerRole.type = "checkbox";
+  s3PerRoleLabel.htmlFor = s3PerRole.id;
+  const s3PerRoleCaption = document.createElement("span");
+  s3PerRoleLabel.append(s3PerRole, s3PerRoleCaption);
+  s3PerRoleField.append(s3PerRoleLabel);
+  s3Settings.append(
+    s3PerRoleField,
+    s3UriField,
+    s3RegionChoiceField,
+    s3RegionField,
+  );
+  const s3Rows = Array.from({ length: MAX_ROLE_PATTERNS }, (_, index) => {
+    const id = `provider-editor-s3-row-${index + 1}`;
+    const element = document.createElement("div");
+    element.className = "provider-editor-s3-row";
+    element.id = id;
+    const pattern = document.createElement("input");
+    pattern.maxLength = 64;
+    const url = document.createElement("input");
+    const remove = document.createElement("button");
+    remove.id = `${id}-remove`;
+    remove.type = "button";
+    element.append(
+      field(`${id}-role`, pattern),
+      field(`${id}-uri`, url),
+      remove,
+    );
+    return { element, pattern, url, remove };
+  });
+  const s3RowList = document.createElement("div");
+  s3RowList.id = "provider-editor-s3-rows";
+  const s3RowNote = document.createElement("p");
+  s3RowNote.className = "field-help";
+  const s3RowAdd = document.createElement("button");
+  s3RowAdd.id = "provider-editor-s3-row-add";
+  s3RowAdd.type = "button";
+  s3RowList.append(s3RowNote, ...s3Rows.map((row) => row.element), s3RowAdd);
+  let s3RowValues: S3RowValue[] = [];
+  let s3RowsLeftAs = "";
+  let s3RowFocused: number | null = null;
   const clearRegionRefusal = (): void => {
     if (regionRefusal === null) return;
     const refusal = regionRefusal;
@@ -663,14 +720,15 @@ export const createProviderListSection = (
       if (owned.text === refusal) rowStatus.delete(providerId);
     renderStatus();
   };
-  s3Uri.addEventListener("input", () => {
+  const adoptUrlRegion = (url: string): void => {
     clearRegionRefusal();
-    const region = parseS3Location(s3Uri.value.trim())?.region ?? null;
+    const region = parseS3Location(url.trim())?.region ?? null;
     if (region !== null) {
       s3Region.value = region;
       showS3RegionChoice();
     }
-  });
+  };
+  s3Uri.addEventListener("input", () => adoptUrlRegion(s3Uri.value));
   s3Region.addEventListener("input", clearRegionRefusal);
   const sourceSettings: Partial<
     Record<SelectableProviderSourceKind, HTMLDivElement>
@@ -767,16 +825,117 @@ export const createProviderListSection = (
   listAfterConnect.id = "provider-editor-list-after-connect";
   listAfterConnect.className = "field-help";
   listAfterConnect.hidden = true;
+  const icFetchRoleField = field("provider-editor-ic-fetch-role", icFetchRole, {
+    help: true,
+    note: true,
+  });
   s3Settings.append(
     icFetchAccountChoiceField,
     icFetchAccountField,
     icFetchRoleChoiceField,
-    field("provider-editor-ic-fetch-role", icFetchRole, {
-      help: true,
-      note: true,
-    }),
+    icFetchRoleField,
+    s3RowList,
     listAfterConnect,
   );
+  const showS3Rows = (): void => {
+    const perRole = s3PerRole.checked;
+    s3UriField.hidden = perRole;
+    icFetchRoleField.hidden = perRole;
+    s3RowList.hidden = !perRole;
+    for (const [index, row] of s3Rows.entries()) {
+      const value = s3RowValues[index];
+      row.element.hidden = value === undefined;
+      row.pattern.value = value?.pattern ?? "";
+      row.url.value = value?.url ?? "";
+      row.remove.hidden = s3RowValues.length <= 1;
+    }
+    s3RowAdd.hidden = s3RowValues.length >= MAX_ROLE_PATTERNS;
+  };
+  const clearS3RowErrors = (): void => {
+    for (const row of s3Rows) {
+      showFieldError(row.pattern, null);
+      showFieldError(row.url, null);
+    }
+  };
+  const sharedS3Fields = (): string =>
+    JSON.stringify([icFetchRole.value, s3Uri.value]);
+  const fillS3Fields = (
+    source: { bucket: string; key: S3ObjectKey } | null,
+    patterns: readonly string[],
+  ): void => {
+    const urls =
+      source === null
+        ? []
+        : s3ObjectKeyList(source.key).map((key) =>
+            formatS3Uri({ bucket: source.bucket, key }),
+          );
+    icFetchRole.value = formatRolePatterns(patterns);
+    s3Uri.value = urls[0] ?? "";
+    s3PerRole.checked = urls.length > 1;
+    s3RowValues =
+      urls.length > 1
+        ? urls.map((url, index) => ({ pattern: patterns[index] ?? "", url }))
+        : [];
+    s3RowsLeftAs = "";
+    s3RowFocused = null;
+    showS3Rows();
+  };
+  s3PerRole.addEventListener("change", () => {
+    clearRegionRefusal();
+    if (!s3PerRole.checked) {
+      icFetchRole.value = s3RowValues
+        .map((row) => row.pattern.trim())
+        .filter((pattern) => pattern !== "")
+        .join(", ");
+      s3Uri.value = s3RowValues[0]?.url ?? "";
+      s3RowsLeftAs = sharedS3Fields();
+    } else if (s3RowsLeftAs !== sharedS3Fields()) {
+      s3RowValues = icFetchRole.value
+        .split(",")
+        .slice(0, MAX_ROLE_PATTERNS)
+        .map((pattern) => ({ pattern: pattern.trim(), url: s3Uri.value }));
+    }
+    s3RowFocused = null;
+    clearS3RowErrors();
+    showS3Rows();
+  });
+  for (const [index, row] of s3Rows.entries()) {
+    const store = (): void => {
+      s3RowValues[index] = { pattern: row.pattern.value, url: row.url.value };
+    };
+    row.pattern.addEventListener("input", store);
+    row.pattern.addEventListener("focus", () => {
+      s3RowFocused = index;
+    });
+    row.url.addEventListener("input", () => {
+      store();
+      adoptUrlRegion(row.url.value);
+    });
+    row.url.addEventListener("focus", () => {
+      s3RowFocused = index;
+    });
+    row.remove.addEventListener("click", () => {
+      s3RowValues.splice(index, 1);
+      s3RowFocused = null;
+      clearRegionRefusal();
+      clearS3RowErrors();
+      showS3Rows();
+      s3Rows[Math.min(index, s3RowValues.length - 1)].pattern.focus();
+    });
+  }
+  s3RowAdd.addEventListener("click", () => {
+    s3RowValues.push({ pattern: "", url: "" });
+    showS3Rows();
+    s3RowFocused = s3RowValues.length - 1;
+    s3Rows[s3RowFocused].pattern.focus();
+  });
+  const fillS3RowPattern = (role: string): void => {
+    const blank = s3RowValues.findIndex((row) => row.pattern.trim() === "");
+    const index = s3RowFocused ?? (blank >= 0 ? blank : s3RowValues.length);
+    if (index >= MAX_ROLE_PATTERNS) return;
+    s3RowValues[index] = { url: s3RowValues[index]?.url ?? "", pattern: role };
+    showS3Rows();
+  };
 
   const loopbackFields = document.createElement("div");
   loopbackFields.id = "provider-editor-loopback";
@@ -918,14 +1077,23 @@ export const createProviderListSection = (
     auths.find((entry) => entry.providerId === providerId)?.fetchIdentity ??
     null;
   const shownTargets = (entry: ProviderEntry): string[] => {
-    const targets = providerEntryTargets(entry);
-    if (entry.kind !== "s3" || !s3KeyHasVariables(entry.key)) return targets;
-    const resolved = resolveS3KeyTemplate(entry.key, signedInUserOf(entry.id));
-    if (!resolved.ok) return targets;
-    const template = `s3://${entry.bucket}/${entry.key}`;
-    return targets.map((target) =>
-      target === template ? `s3://${entry.bucket}/${resolved.key}` : target,
-    );
+    if (entry.kind !== "s3") return providerEntryTargets(entry);
+    const identity = typeof entry.key === "string" ? null : entry.fetchIdentity;
+    const selected =
+      identity === null
+        ? null
+        : resolvedPatternIdentity(
+            fetchResolutionOf(entry.id),
+            identity.accountId,
+            identity.rolePatterns,
+          );
+    const key = s3ObjectKeyAt(entry.key, selected?.patternIndex ?? -1);
+    if (key === null) return providerEntryTargets(entry);
+    const filled = resolveS3KeyTemplate(key, signedInUserOf(entry.id));
+    return providerEntryTargets({
+      ...entry,
+      key: filled.ok ? filled.key : key,
+    });
   };
   const signedInOf = (providerId: string): string | null =>
     describeSignedIn(signedInUserOf(providerId), locale);
@@ -1126,11 +1294,19 @@ export const createProviderListSection = (
     icFetchAccount.disabled = iniS3Locked;
     icFetchAccountChoice.disabled = iniS3Locked;
     icFetchRole.disabled = iniS3Locked;
-    icFetchRoleChoice.disabled = iniS3Locked;
+    icFetchRoleChoice.disabled =
+      iniS3Locked || (s3PerRole.checked && s3Uri.disabled);
     if (iniS3Locked) {
       s3Uri.disabled = true;
       s3Region.disabled = true;
       s3RegionChoice.disabled = true;
+    }
+    s3PerRole.disabled = s3Uri.disabled;
+    s3RowAdd.disabled = s3Uri.disabled;
+    for (const row of s3Rows) {
+      row.pattern.disabled = s3Uri.disabled;
+      row.url.disabled = s3Uri.disabled;
+      row.remove.disabled = s3Uri.disabled;
     }
   };
 
@@ -1779,7 +1955,8 @@ export const createProviderListSection = (
   });
   icFetchRoleChoice.addEventListener("change", () => {
     if (icFetchRoleChoice.value === "") return;
-    icFetchRole.value = icFetchRoleChoice.value;
+    if (s3PerRole.checked) fillS3RowPattern(icFetchRoleChoice.value);
+    else icFetchRole.value = icFetchRoleChoice.value;
     icFetchRoleChoice.value = "";
   });
 
@@ -1848,8 +2025,6 @@ export const createProviderListSection = (
       entry?.kind === "s3" ? entry.sources : ["identity-center"];
     for (const [kind, toggle] of sourceToggles)
       toggle.input.checked = sources.includes(kind);
-    s3Uri.value =
-      entry?.kind === "s3" && entry.bucket.length > 0 ? formatS3Uri(entry) : "";
     fillSessionChoices(entry);
     s3Region.value =
       entry?.kind === "s3" && entry.bucket.length > 0 ? entry.region : "";
@@ -1869,8 +2044,10 @@ export const createProviderListSection = (
     );
     const identity = entry?.kind === "s3" ? entry.fetchIdentity : null;
     icFetchAccount.value = identity?.accountId ?? "";
-    icFetchRole.value =
-      identity === null ? "" : formatRolePatterns(identity.rolePatterns);
+    fillS3Fields(
+      entry?.kind === "s3" && entry.bucket.length > 0 ? entry : null,
+      identity?.rolePatterns ?? [],
+    );
     candidatesFor = "";
     accountsFor = "";
     accountChoices = [];
@@ -1899,11 +2076,10 @@ export const createProviderListSection = (
       const { source } = connection.s3;
       const s3Toggle = sourceToggles.get("s3");
       if (s3Toggle) s3Toggle.input.checked = true;
-      s3Uri.value = `s3://${source.bucket}/${source.key}`;
       s3Region.value = source.region;
       showS3RegionDefault(source.region);
       icFetchAccount.value = source.accountId;
-      icFetchRole.value = formatRolePatterns(source.rolePatterns);
+      fillS3Fields(source, source.rolePatterns);
     }
     if (kinds !== null && iniSourcesLocked)
       for (const [kind, toggle] of sourceToggles)
@@ -1936,6 +2112,7 @@ export const createProviderListSection = (
       icMethod.value,
       icFetchAccount.value,
       icFetchRole.value,
+      s3PerRole.checked ? s3RowValues : null,
       loopbackUrl.value,
     ]);
   const editorDirty = (): boolean => editorSnapshot() !== editorBaseline;
@@ -2383,7 +2560,7 @@ export const createProviderListSection = (
       reportFieldError(nameInput);
       return null;
     }
-    let s3: { bucket: string; key: string; region: string } | null = null;
+    let s3: { bucket: string; key: S3ObjectKey; region: string } | null = null;
     let deployment = null;
     let fetchIdentity: ProviderFetchIdentity | null = null;
     let name = nameInput.value;
@@ -2412,19 +2589,44 @@ export const createProviderListSection = (
         name = derivedProviderName(session);
       const chosenMethod = (): IdentityCenterMethod =>
         icMethod.value === "portal-session" ? "portal-session" : "oidc";
+      const s3RowsRead =
+        s3PerRole.checked && sources.includes("s3")
+          ? s3Rows.slice(0, s3RowValues.length)
+          : null;
+      const keptPatterns =
+        s3PerRole.checked && s3RowsRead === null
+          ? ((existingEntry?.kind === "s3"
+              ? existingEntry.fetchIdentity?.rolePatterns
+              : undefined) ?? [])
+          : null;
+      const badPattern = s3RowsRead?.find(
+        (row) => !validateRolePattern(row.pattern.value.trim()),
+      )?.pattern;
       const identityCenter = identityCenterDeploymentFromValues({
         startUrl: chosen.startUrl,
         oidcRegion: chosen.oidcRegion,
-        accountId: deferS3 ? "" : icFetchAccount.value,
-        roleName: deferS3 ? "" : icFetchRole.value,
+        accountId:
+          deferS3 || keptPatterns?.length === 0 ? "" : icFetchAccount.value,
+        roleName: deferS3
+          ? ""
+          : keptPatterns !== null
+            ? formatRolePatterns(keptPatterns)
+            : (s3RowsRead?.map((row) => row.pattern.value).join(",") ??
+              icFetchRole.value),
         readsS3: sources.includes("s3"),
       });
       if (!identityCenter.ok) {
         reportFieldError(
           identityCenter.field === "accountId" && icFetchAccountField.hidden
             ? icFetchAccountChoice
-            : identityCenterControls[identityCenter.field],
+            : identityCenter.field === "roleName" && badPattern
+              ? badPattern
+              : identityCenterControls[identityCenter.field],
         );
+        return null;
+      }
+      if (badPattern) {
+        reportFieldError(badPattern);
         return null;
       }
       deployment = withIdentityCenterMethod(
@@ -2434,7 +2636,11 @@ export const createProviderListSection = (
       fetchIdentity = identityCenter.fetchIdentity;
       if (!sources.includes("s3")) {
         s3 =
-          existingEntry?.kind === "s3" && existingEntry.bucket.length > 0
+          existingEntry?.kind === "s3" &&
+          existingEntry.bucket.length > 0 &&
+          (typeof existingEntry.key === "string" ||
+            fetchIdentity?.rolePatterns.join() ===
+              existingEntry.fetchIdentity?.rolePatterns.join())
             ? {
                 bucket: existingEntry.bucket,
                 key: existingEntry.key,
@@ -2442,9 +2648,21 @@ export const createProviderListSection = (
               }
             : null;
       } else {
-        const located = parseS3Location(s3Uri.value.trim());
-        if (!located) {
-          reportFieldError(s3Uri);
+        const urls = s3RowsRead?.map((row) => row.url) ?? [s3Uri];
+        const located = readS3Locations(urls.map((url) => url.value.trim()));
+        if (!located.ok) {
+          reportFieldError(
+            urls[located.index],
+            located.problem === "urls-differ" ? text.s3UrlsDiffer : undefined,
+          );
+          return null;
+        }
+        const key = s3ObjectKeyOf(located.keys);
+        const unknownVariable = located.keys.findIndex(
+          (candidate) => invalidS3KeyVariable(candidate) !== null,
+        );
+        if (typeof key !== "string" && unknownVariable >= 0) {
+          reportFieldError(urls[unknownVariable]);
           return null;
         }
         const region =
@@ -2453,7 +2671,7 @@ export const createProviderListSection = (
           reportFieldError(s3Region);
           return null;
         }
-        s3 = { bucket: located.bucket, key: located.key, region };
+        s3 = { bucket: located.bucket, key, region };
       }
     } else if (
       kind === "loopback" &&
@@ -2562,7 +2780,11 @@ export const createProviderListSection = (
     }
     const requested =
       saved.kind === "s3" && saved.sources.includes("s3")
-        ? { bucket: saved.bucket, key: saved.key, region: saved.region }
+        ? {
+            bucket: saved.bucket,
+            key: s3ObjectKeyList(saved.key)[0],
+            region: saved.region,
+          }
         : null;
     return { providerId, saved, next, manualWrite, requested };
   };
@@ -2638,6 +2860,8 @@ export const createProviderListSection = (
     const regionManual = s3RegionManual;
     const account = icFetchAccount.value;
     const role = icFetchRole.value;
+    const perRole = s3PerRole.checked;
+    const rows = s3RowValues.map((row) => ({ ...row }));
     return () => {
       const toggle = sourceToggles.get("s3");
       if (toggle) toggle.input.checked = true;
@@ -2646,6 +2870,9 @@ export const createProviderListSection = (
       s3RegionManual = regionManual;
       icFetchAccount.value = account;
       icFetchRole.value = role;
+      s3PerRole.checked = perRole;
+      s3RowValues = rows;
+      showS3Rows();
       showS3RegionChoice();
       showSourceFields();
       fillAccountChoices();
@@ -2657,7 +2884,10 @@ export const createProviderListSection = (
     const s3Intended = selectedSourceKinds().includes("s3");
     const deferS3 =
       s3Intended &&
-      (icFetchAccount.value.trim() === "" || icFetchRole.value.trim() === "");
+      (icFetchAccount.value.trim() === "" ||
+        (s3PerRole.checked
+          ? s3RowValues.some((row) => row.pattern.trim() === "")
+          : icFetchRole.value.trim() === ""));
     const plan = planEditor(deferS3);
     if (plan === null) return;
     const { saved, next, manualWrite, requested } = plan;
@@ -2918,6 +3148,12 @@ export const createProviderListSection = (
       [icFetchRoleChoice, text.roleChoice, "", ""],
       [icFetchRole, text.roleName, text.roleNameHelp, text.roleNameNote],
       [loopbackUrl, text.loopback, "", ""],
+      ...s3Rows.flatMap(
+        (row, index): Array<[HTMLElement, string, string, string]> => [
+          [row.pattern, `${text.roleName} ${index + 1}`, "", ""],
+          [row.url, `${text.uri} ${index + 1}`, "", ""],
+        ],
+      ),
     ];
     for (const [control, caption, help, note] of captions) {
       const entry = fields.get(control);
@@ -2925,6 +3161,16 @@ export const createProviderListSection = (
       entry.caption.textContent = caption;
       entry.help?.setText(text.helpButtonLabel(caption), help);
       if (entry.note) entry.note.textContent = note;
+    }
+    s3PerRoleCaption.textContent = text.s3UrlPerRole;
+    s3RowNote.textContent = text.s3UrlPerRoleNote;
+    s3RowAdd.textContent = text.s3UrlRowAdd;
+    for (const [index, row] of s3Rows.entries()) {
+      row.remove.textContent = text.providerRemove;
+      row.remove.setAttribute(
+        "aria-label",
+        `${text.providerRemove}: ${text.roleName} ${index + 1}`,
+      );
     }
     loopbackUrl.placeholder = text.loopbackHelp;
     noSessionNote.textContent = text.identityCenterNoSession;

@@ -20,6 +20,7 @@ const NOW = 1_000_000;
 const IDENTITY: ResolvedFetchIdentity = {
   accountId: "210987654321",
   roleName: "ExampleRole",
+  patternIndex: 0,
 };
 const CREDENTIALS = {
   roleCredentials: {

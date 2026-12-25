@@ -147,6 +147,7 @@ const setup = (options: { accessTokens?: boolean } = {}) => {
   const fetchIdentity = vi.fn(async () => ({
     accountId: "210987654321",
     roleName: "ExampleRole",
+    patternIndex: 0,
   }));
   const events: ProviderDiagnosticEvent[] = [];
   const provider = new IdentityCenterAuthorizationProvider(
