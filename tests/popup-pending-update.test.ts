@@ -36,6 +36,9 @@ const runtime = {
   reload: vi.fn(),
 };
 
+const tabs = { update: vi.fn() };
+const windows = { update: vi.fn() };
+
 const buttonOf = (element: FakeElement): FakeElement =>
   element.children.find((child) => child.tagName === "button") as FakeElement;
 
@@ -82,11 +85,13 @@ beforeEach(() => {
   installFakeDocument();
   Object.defineProperty(globalThis, "chrome", {
     configurable: true,
-    value: { runtime },
+    value: { runtime, tabs, windows },
   });
   runtime.getContexts.mockReset();
   runtime.openOptionsPage.mockReset();
   runtime.reload.mockReset();
+  tabs.update.mockReset().mockResolvedValue(undefined);
+  windows.update.mockReset().mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -116,6 +121,26 @@ describe("popup status line with a pending update", () => {
 
     expect(status.update).toBeUndefined();
     expect(status.problem).toBe(true);
+  });
+
+  it("does not offer the update while a sign-in is in progress", () => {
+    const read = loaded({
+      settings: {
+        ...defaultProviderIntegrationSettings(),
+        providers: [s3("a")],
+      },
+      auths: [{ providerId: "a", phase: "awaiting-approval" }],
+      refreshes: [],
+    } as unknown as ProviderStatusRead);
+
+    const status = describePopupStatus({
+      locale: "en",
+      read,
+      pendingUpdate: "0.4.4",
+    });
+
+    expect(status.update).toBeUndefined();
+    expect(status.text).not.toBe("");
   });
 
   it("shows the pending update in place of the update-required line", () => {
@@ -150,7 +175,7 @@ describe("popup status line with a pending update", () => {
     },
   );
 
-  it("reloads the extension when no options page of it is open", async () => {
+  it("reloads the extension when no page with work in progress is open", async () => {
     runtime.getContexts.mockResolvedValue([
       { documentUrl: "chrome-extension://id/popup.html" },
     ]);
@@ -162,19 +187,28 @@ describe("popup status line with a pending update", () => {
     expect(runtime.openOptionsPage).not.toHaveBeenCalled();
   });
 
-  it("opens the options page instead of reloading while one is open", async () => {
-    runtime.getContexts.mockResolvedValue([
-      { documentUrl: "chrome-extension://id/options.html" },
-    ]);
-    const element = await pendingLine();
+  it.each(["options.html", "setup.html"])(
+    "brings an open %s forward instead of reloading",
+    async (name) => {
+      runtime.getContexts.mockResolvedValue([
+        { documentUrl: "chrome-extension://id/popup.html" },
+        {
+          documentUrl: `chrome-extension://id/${name}?from=link`,
+          tabId: 7,
+          windowId: 3,
+        },
+      ]);
+      const element = await pendingLine();
 
-    buttonOf(element).dispatch("click");
+      buttonOf(element).dispatch("click");
 
-    await vi.waitFor(() =>
-      expect(runtime.openOptionsPage).toHaveBeenCalledTimes(1),
-    );
-    expect(runtime.reload).not.toHaveBeenCalled();
-  });
+      await vi.waitFor(() =>
+        expect(windows.update).toHaveBeenCalledWith(3, { focused: true }),
+      );
+      expect(tabs.update).toHaveBeenCalledWith(7, { active: true });
+      expect(runtime.reload).not.toHaveBeenCalled();
+    },
+  );
 
   it("opens the options page when the open pages cannot be listed", async () => {
     runtime.getContexts.mockRejectedValue(new Error("unavailable"));

@@ -178,8 +178,7 @@ export const describePopupStatus = (input: {
     }
     return earliest;
   };
-  if (pendingLine !== null && (worst === "connecting" || worst === "connected"))
-    return pendingLine;
+  if (pendingLine !== null && worst === "connected") return pendingLine;
   if (updateLine !== null && (worst === "connecting" || worst === "connected"))
     return updateLine;
   if (review && (worst === "connecting" || worst === "connected"))

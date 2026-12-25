@@ -31,29 +31,35 @@ const UPDATE_NOTICE_COPY: Record<Locale, UpdateNoticeCopy> = {
 export const updateNoticeCopy = (locale: Locale): UpdateNoticeCopy =>
   UPDATE_NOTICE_COPY[locale];
 
-const OPTIONS_PATH = "/options.html";
+const PAGES_WITH_WORK = ["/options.html", "/setup.html"];
 
-const optionsPageOpen = async (): Promise<boolean> => {
+const bringForward = async (
+  page: chrome.runtime.ExtensionContext,
+): Promise<void> => {
+  await chrome.tabs.update(page.tabId, { active: true });
+  await chrome.windows.update(page.windowId, { focused: true });
+};
+
+export const applyPendingUpdate = async (): Promise<void> => {
+  let page: chrome.runtime.ExtensionContext | undefined;
   try {
     const contexts = await chrome.runtime.getContexts({
       contextTypes: ["TAB"],
     });
-    return contexts.some(
+    page = contexts.find(
       (context) =>
         context.documentUrl !== undefined &&
-        new URL(context.documentUrl).pathname === OPTIONS_PATH,
+        PAGES_WITH_WORK.includes(new URL(context.documentUrl).pathname),
     );
   } catch {
-    return true;
-  }
-};
-
-export const applyPendingUpdate = async (): Promise<void> => {
-  if (await optionsPageOpen()) {
     await chrome.runtime.openOptionsPage();
     return;
   }
-  chrome.runtime.reload();
+  if (page === undefined) {
+    chrome.runtime.reload();
+    return;
+  }
+  await bringForward(page).catch(() => undefined);
 };
 
 type Outcome = "upToDate" | "downloading" | "throttled" | "failed";
