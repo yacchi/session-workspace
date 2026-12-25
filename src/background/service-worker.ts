@@ -61,6 +61,7 @@ import {
   placeOpenTabs,
   placeTabInGroup,
 } from "./tab-groups";
+import { ChromeStorageProfileUsageRepository } from "../infrastructure/profile-usage-repository";
 import { ChromeStorageIdentityCenterBaseRepository } from "../infrastructure/identity-center-base-repository";
 import { ChromeStorageConfigurationRepository } from "../infrastructure/storage-repository";
 import { ChromeStoragePendingTransitionRepository } from "../infrastructure/transition-repository";
@@ -574,6 +575,7 @@ const lifecycle = new SessionLifecycleCoordinator(
   },
   new ChromeSessionNotedOnceRepository(localOnlyArea(chrome.storage.session)),
 );
+const profileUsage = new ChromeStorageProfileUsageRepository();
 export const sessionService = registerMessageRouter(
   configuration,
   {
@@ -596,6 +598,7 @@ export const sessionService = registerMessageRouter(
       void refreshRecorder.refreshStale().catch(() => undefined);
     },
     onSwitchAwaitingConfirmation: (tabId) => confirmAfterSwitch(tabId),
+    recordUse: (name) => void profileUsage.record(name),
     consoleEnhancements,
     lastConsoleSlot,
     nameSessions: (slots) => nameSessionsForChooser(slots),

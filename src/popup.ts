@@ -82,16 +82,15 @@ import {
   DEFAULT_PROFILE_ORDER,
   type ProfileOrder,
 } from "./domain/profile-order";
-import {
-  EMPTY_PROFILE_USAGE,
-  recordProfileUse,
-  type ProfileUsage,
-} from "./domain/profile-usage";
+import { EMPTY_PROFILE_USAGE } from "./domain/profile-usage";
 import {
   ChromeStorageConfigurationRepository,
   type StoredConfiguration,
 } from "./infrastructure/storage-repository";
-import { ChromeStorageProfileUsageRepository } from "./infrastructure/profile-usage-repository";
+import {
+  ChromeStorageProfileUsageRepository,
+  PROFILE_USAGE_STORAGE_KEY,
+} from "./infrastructure/profile-usage-repository";
 import { ChromeStorageTagSelectionRepository } from "./infrastructure/tag-selection-repository";
 import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
 import { SandboxScriptAdapter } from "./infrastructure/sandbox-script-adapter";
@@ -622,11 +621,6 @@ const directSwitch = createDirectSwitchRunner({
     status.textContent = text;
     status.setAttribute("role", alert ? "alert" : "status");
   },
-  recordUse: (name) => {
-    profileUsage = recordProfileUse(profileUsage, name);
-    profiles.setUsage(profileUsage);
-    void profileUsageStore.record(name);
-  },
 });
 async function runDirectSwitch(targetProfileName: string): Promise<void> {
   if (refusedByUnresponsiveWorker()) return;
@@ -758,6 +752,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
   storedRead = configurationStore.readStored();
   if (configurationRead) void reloadActive();
 });
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !(PROFILE_USAGE_STORAGE_KEY in changes)) return;
+  void profileUsageStore.read().then((usage) => profiles.setUsage(usage));
+});
 const syncStack = createSyncStack();
 const uiSettingsStore = new ChromeStorageUiSettingsRepository(syncStack.local);
 const manualIniStore = new ChromeStorageManualIniRepository(syncStack.area);
@@ -814,7 +812,6 @@ const withTagRules = (
     : { ...active, graph: applyTagRules(active.graph, settings) };
 let sameAccountEntry: SameAccountEntry = DEFAULT_SAME_ACCOUNT_ENTRY;
 let profileOrder: ProfileOrder = DEFAULT_PROFILE_ORDER;
-let profileUsage: ProfileUsage = EMPTY_PROFILE_USAGE;
 const persistProfileOrder = async (order: ProfileOrder): Promise<void> => {
   const outcome = await persistSettingsChange(settingsWritePorts, {
     profileOrder: order,
@@ -849,7 +846,6 @@ const loadProfileOrder = async (): Promise<void> => {
   profileOrder = settings?.settings.profileOrder ?? DEFAULT_PROFILE_ORDER;
   sameAccountEntry =
     settings?.settings.sameAccountEntry ?? DEFAULT_SAME_ACCOUNT_ENTRY;
-  profileUsage = usage;
   if (settings !== null && !workerAnsweredLocale)
     lifecycleLocale = resolveUiLocale(
       settings.settings.locale,
@@ -864,7 +860,7 @@ const loadProfileOrder = async (): Promise<void> => {
   showTagRules(tagRuleSettings ?? settings?.settings ?? DEFAULT_UI_SETTINGS);
   if (rulesFromThisRead && selectedTags.length !== storedTags.length)
     void tagSelectionStore.write(selectedTags);
-  profiles.setUsage(profileUsage);
+  profiles.setUsage(usage);
 };
 const showTagRules = (settings: TagRuleSettings): void => {
   tagRuleSettings = settings;

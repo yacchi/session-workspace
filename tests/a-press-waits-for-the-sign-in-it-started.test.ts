@@ -33,6 +33,8 @@ import {
   type ElevationResponse,
 } from "../src/shared/messages";
 import { validateProviderExtensionAction } from "../src/shared/provider-messages";
+import { ChromeStorageProfileUsageRepository } from "../src/infrastructure/profile-usage-repository";
+import type { LocalOnlyArea } from "../src/infrastructure/storage-areas";
 import { REGULAR_WINDOW_ID } from "./verified-windows";
 
 type RouterListener = (
@@ -111,6 +113,7 @@ const router = (options: {
   const events: ProviderDiagnosticEvent[] = [];
   let asked = 0;
   const targets: PressedTarget[] = [];
+  const used: string[] = [];
   registerMessageRouter(
     {
       getActive: async () =>
@@ -132,6 +135,7 @@ const router = (options: {
         },
       } as never,
       lifecycle: {} as SessionLifecycleCoordinator,
+      recordUse: (name) => used.push(name),
       pressesAwaitingSignIn:
         options.holder === false
           ? undefined
@@ -166,6 +170,7 @@ const router = (options: {
     switches,
     events,
     targets,
+    used,
     asked: () => asked,
     closeWindow: () => {
       windowOpen = false;
@@ -337,10 +342,62 @@ describe("A press that needs an Identity Center sign-in", () => {
   });
 });
 
+describe("Counting a switch", () => {
+  const started = (
+    state: "awaiting_console" | "manual_fallback",
+  ): StartElevationResult =>
+    ({
+      ok: true,
+      transition: { state, consoleTabId: null },
+    }) as unknown as StartElevationResult;
+
+  it("counts in the worker, which outlives the popup the new tab closes", async () => {
+    const harness = router({ answers: [started("awaiting_console")] });
+    await harness.press("working");
+    expect(harness.used).toEqual(["working"]);
+  });
+
+  it("counts a switch resumed after a sign-in once", async () => {
+    const harness = router({
+      answers: [
+        refused("IDENTITY_CENTER_AUTHORIZATION_REQUIRED"),
+        started("awaiting_console"),
+      ],
+      authorize: async () => ({ ok: true }),
+    });
+    await harness.press("working");
+    await until(() => harness.used.length > 0);
+    expect(harness.used).toEqual(["working"]);
+  });
+
+  it("does not count a refusal or a switch left to the reader", async () => {
+    const harness = router({
+      answers: [refused("TARGET_NOT_CONFIGURED"), started("manual_fallback")],
+    });
+    await harness.press("first");
+    await harness.press("second");
+    expect(harness.used).toEqual([]);
+  });
+
+  it("keeps both counts when two switches are recorded together", async () => {
+    const stored: Record<string, unknown> = {};
+    const repository = new ChromeStorageProfileUsageRepository({
+      get: async () => ({ ...stored }),
+      set: async (items: Record<string, unknown>) => {
+        Object.assign(stored, items);
+      },
+    } as unknown as LocalOnlyArea);
+    await Promise.all([repository.record("alpha"), repository.record("beta")]);
+    expect((await repository.read()).countsByProfile).toEqual({
+      alpha: 1,
+      beta: 1,
+    });
+  });
+});
+
 describe("What the popup says about it", () => {
   it("tells the reader to approve, and raises no alert", async () => {
     const statuses: Array<{ text: string; alert: boolean }> = [];
-    let used = 0;
     await startDirectSwitch("working", {
       locale: "en",
       send: async () => ({
@@ -351,15 +408,11 @@ describe("What the popup says about it", () => {
         transition: null,
       }),
       setStatus: (text, alert) => statuses.push({ text, alert }),
-      recordUse: () => {
-        used += 1;
-      },
     });
 
     expect(statuses.at(-1)?.alert).toBe(false);
     expect(statuses.at(-1)?.text).toContain("working");
     expect(statuses.some((entry) => entry.alert)).toBe(false);
-    expect(used).toBe(0);
   });
 });
 

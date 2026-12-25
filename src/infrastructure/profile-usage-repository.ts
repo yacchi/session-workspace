@@ -16,6 +16,8 @@ export interface ProfileUsageRepository {
 export class ChromeStorageProfileUsageRepository
   implements ProfileUsageRepository
 {
+  private writing: Promise<void> = Promise.resolve();
+
   constructor(private readonly area?: LocalOnlyArea) {}
 
   async read(): Promise<ProfileUsage> {
@@ -28,7 +30,12 @@ export class ChromeStorageProfileUsageRepository
     }
   }
 
-  async record(profileName: string): Promise<void> {
+  record(profileName: string): Promise<void> {
+    this.writing = this.writing.then(() => this.write(profileName));
+    return this.writing;
+  }
+
+  private async write(profileName: string): Promise<void> {
     try {
       const next = recordProfileUse(await this.read(), profileName);
       await this.storage().set({ [PROFILE_USAGE_STORAGE_KEY]: next });
