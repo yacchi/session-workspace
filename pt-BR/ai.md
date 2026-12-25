@@ -3,7 +3,7 @@
 Na página de configurações, há duas maneiras de compartilhar sua configuração com uma IA:
 
 - **Copiar mensagem** copia uma mensagem com os tipos, o script atual e o formato da sua entrada. Cole em um chat como o claude.ai e traga a resposta de volta você mesmo.
-- **Perguntar a um agente de AI** copia um pedido para um agente de código, como o Claude Code. O pedido inclui um pequeno programa-ponte, que o agente executa com Node.js na sua máquina. Por ele, o agente lê sua configuração, verifica e pré-visualiza um rascunho, envia uma alteração e busca os providers de novo.
+- **Perguntar a um agente de AI** copia um pedido para um agente de código, como o Claude Code. O pedido tem poucas linhas: onde estão as etapas neste site, um valor para conferir o programa-ponte e a conexão. O agente baixa o pequeno programa-ponte e o executa com Node.js na sua máquina. Por ele, o agente lê sua configuração, verifica e pré-visualiza um rascunho, envia uma alteração e busca os providers de novo.
 
 As alterações enviadas pela IA aparecem na página de configurações e só valem depois que você as adota.
 
@@ -25,7 +25,8 @@ A IA nunca adiciona nem exclui um provider, nem muda de onde ele lê, nem mexe e
 ## A ponte local
 
 - Ela escuta apenas em 127.0.0.1 e recusa qualquer outro cabeçalho Host.
-- O pedido copiado e o `arw-bridge.mjs` salvo contêm um segredo, e quem o tiver é tratado como o agente. Trate-os como uma senha.
+- As etapas orientam o agente a comparar o programa baixado com o SHA-256 do pedido e a não executá-lo se for diferente. O texto das etapas não é conferido. Se não for possível abrir `github.io`, use **Copiar mensagem**.
+- O pedido copiado e o `arw-connection.json` salvo contêm um segredo, e quem o tiver é tratado como o agente. Trate-os como uma senha.
 - A página de configurações só envia esse segredo depois que a ponte prova que conhece um segundo segredo, vindo do mesmo pedido.
 
 ## Um skill para escrever a configuração {#skill}

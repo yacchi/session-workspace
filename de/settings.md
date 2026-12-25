@@ -106,3 +106,9 @@ Die Zeit ist **Minuten bis zum erneuten Abruf der Liste** (`provider_cache_max_a
 - **Sortierung** (`profile_order`): Reihenfolge der Profile im Popup: nach Name, nach Nutzungshäufigkeit oder nach `sws_priority`. Bei `sws_priority` gelten die Gewichte der [Tag-Regeln](https://yacchi.github.io/session-workspace/de/customize.html#tag-rules).
 - **Spalten** (`effective_columns`): die Spalten in der Tabelle der [wirksamen Konfiguration](https://yacchi.github.io/session-workspace/de/customize.html#effective-configuration).
 - **Tag-Farbe vor der Profile-Farbe verwenden** (`prefer_tag_color`): Ist die Option an, übernimmt ein Profile, auf das eine Tag-Regel mit Farbe passt, die Farbe der Regel, auch wenn es eine eigene `color` hat. Sinnvoll, wenn jedes Profile eine `color` hat. Die Sortiergewichte ändern sich nicht.
+
+## Erweiterung aktualisieren {#update}
+
+Der Browser lädt neue Versionen selbst herunter, wendet sie aber nicht an, solange die Erweiterung verwendet wird. Ist eine bereit, zeigt das Popup ihre Versionsnummer und die Schaltfläche **Aktualisieren**.
+
+Um selbst nachzusehen, klicken Sie unten auf der Einstellungsseite unter der Versionsnummer auf **Nach Updates suchen**. Beim Aktualisieren wird die Einstellungsseite geschlossen. Speichern Sie Ihre Änderungen vorher.

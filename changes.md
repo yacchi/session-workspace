@@ -1,5 +1,13 @@
 # Changes
 
+## 0.5.0 (2026-12-25)
+
+- **The request copied by Ask an AI agent is now a few lines instead of about 500,** so you can see what you hand over. The steps and the bridge program are downloaded from this site, and the program is checked before it runs. See [Configuring with an AI agent](https://yacchi.github.io/session-workspace/ai.html).
+- **Fixed “Most used” in the popup, which counted almost none of the profiles you used.** The count was lost when the popup closed right after a switch. Earlier switches were not recorded, so counting starts with your first switch after the update.
+- **Opening a switch-role link (`https://signin.aws.amazon.com/switchrole?account=…&roleName=…`) now makes the popup list only the roles of that account.** The role you choose opens in the same tab. If the role in the link is not in your configuration, you can choose another role of the same account. When you are not signed in to AWS, AWS drops the account from the link, so the list is not narrowed.
+- Fixed the popup refusing every role on a tab that shows a link to an account that is not in your configuration.
+- **The popup now shows when a new version is ready, with an Update button.** The browser does not apply an update while the extension is in use, so you could stay on an older version without knowing. You can also press **Check for updates** below the version number on the settings page. Updating closes the settings page, so save your changes first.
+
 ## 0.4.1 (2026-12-25)
 
 - **Fixed: several permission sets could be listed for reading S3, but only one S3 URL.** Each permission set can now have its own URL. People with their own permission set can read their own file, and others their group's, from one shared configuration. See [Providers](https://yacchi.github.io/session-workspace/providers.html#s3-url-per-permission-set). Update every browser to 0.4.1 before using several URLs.

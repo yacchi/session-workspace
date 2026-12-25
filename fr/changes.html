@@ -58,6 +58,14 @@
 </aside>
 <main class="page-changes">
 <h1 id="modifications">Modifications</h1>
+<h2 id="050-2026-12-25">0.5.0 (2026-12-25)</h2>
+<ul>
+<li><strong>La demande copiée par « Demander à un agent AI » tient désormais en quelques lignes au lieu d'environ 500.</strong> Vous voyez ainsi ce que vous transmettez. Les étapes et la passerelle sont téléchargées depuis ce site, et le programme est vérifié avant d'être exécuté. Voir <a href="ai.html">Configurer avec un agent IA</a>.</li>
+<li><strong>Correction de « Les plus utilisés » dans le pop-up, qui ne comptait presque aucun des profils utilisés.</strong> Le décompte était perdu lorsque le pop-up se fermait juste après un changement. Les changements antérieurs n'ont pas été enregistrés : le décompte commence au premier changement après la mise à jour.</li>
+<li><strong>À l'ouverture d'un lien de changement de rôle (<code>https://signin.aws.amazon.com/switchrole?account=…&amp;roleName=…</code>), le pop-up n'affiche plus que les rôles de ce compte.</strong> Le rôle choisi s'ouvre dans le même onglet. Si le rôle du lien n'est pas dans votre configuration, vous pouvez en choisir un autre du même compte. Si vous n'êtes pas connecté à AWS, AWS retire le compte du lien et la liste n'est pas filtrée.</li>
+<li>Correction : dans un onglet affichant un lien vers un compte absent de votre configuration, le pop-up refusait tous les rôles.</li>
+<li><strong>Le pop-up indique désormais qu'une nouvelle version est prête, avec un bouton « Mettre à jour ».</strong> Le navigateur n'applique pas une mise à jour tant que l'extension est utilisée : vous pouviez rester sur une ancienne version sans le savoir. Vous pouvez aussi utiliser <strong>Rechercher des mises à jour</strong>, sous le numéro de version de la page des paramètres. La mise à jour ferme cette page : enregistrez d'abord vos modifications.</li>
+</ul>
 <h2 id="041-2026-12-25">0.4.1 (2026-12-25)</h2>
 <ul>
 <li><strong>Corrigé : on pouvait indiquer plusieurs ensembles d'autorisations pour lire S3, mais une seule URL S3.</strong> Chaque ensemble d'autorisations peut désormais avoir sa propre URL. Avec une même configuration, les personnes ayant leur propre ensemble d'autorisations lisent leur fichier, et les autres celui de leur groupe. Voir <a href="providers.html#s3-url-per-permission-set">Providers</a>. Mettez à jour tous les navigateurs vers la version 0.4.1 avant d'utiliser plusieurs URL.</li>

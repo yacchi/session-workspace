@@ -1,5 +1,13 @@
 # Alterações
 
+## 0.5.0 (2026-12-25)
+
+- **O pedido copiado por “Perguntar a um agente de AI” agora tem poucas linhas em vez de cerca de 500.** Assim você vê o que está entregando. As etapas e o programa-ponte são baixados deste site, e o programa é conferido antes de ser executado. Veja [Configurando com um agente de IA](https://yacchi.github.io/session-workspace/pt-BR/ai.html).
+- **Corrigimos “Mais usados” no pop-up, que quase nunca contava os perfis usados.** A contagem se perdia quando o pop-up fechava logo após uma troca. As trocas anteriores não foram registradas, então a contagem começa na primeira troca depois da atualização.
+- **Ao abrir um link de troca de função (`https://signin.aws.amazon.com/switchrole?account=…&roleName=…`), o pop-up agora mostra só as funções dessa conta.** A função escolhida abre na mesma aba. Se a função do link não estiver na sua configuração, você pode escolher outra da mesma conta. Se você não estiver conectado à AWS, a AWS remove a conta do link e a lista não é filtrada.
+- Corrigimos o pop-up, que recusava todas as funções em uma aba com um link para uma conta que não está na sua configuração.
+- **O pop-up agora mostra quando uma nova versão está pronta, com um botão “Atualizar”.** O navegador não aplica uma atualização enquanto a extensão está em uso, então você podia continuar em uma versão antiga sem saber. Você também pode usar **Verificar atualizações**, abaixo do número da versão na página de configurações. Atualizar fecha essa página; salve suas alterações antes.
+
 ## 0.4.1 (2026-12-25)
 
 - **Corrigido: era possível indicar vários conjuntos de permissões para ler o S3, mas só uma URL do S3.** Agora cada conjunto de permissões pode ter sua própria URL. Com a mesma configuração, quem tem seu próprio conjunto de permissões lê o seu arquivo e os demais leem o do grupo. Veja [Providers](https://yacchi.github.io/session-workspace/pt-BR/providers.html#s3-url-per-permission-set). Atualize todos os navegadores para a versão 0.4.1 antes de usar várias URLs.

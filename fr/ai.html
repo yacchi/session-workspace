@@ -61,7 +61,7 @@
 <p>Depuis la page des paramètres, vous pouvez partager votre configuration avec une IA de deux façons :</p>
 <ul>
 <li><strong>Copier le message</strong> copie un message qui contient les types, le script actuel et la forme de vos données d'entrée. Collez-le dans un chat comme claude.ai, puis recopiez vous-même la réponse.</li>
-<li><strong>Demander à un agent AI</strong> copie une demande destinée à un agent de programmation comme Claude Code. La demande contient une petite passerelle (bridge) que l'agent exécute avec Node.js sur votre machine. Par elle, l'agent peut lire votre configuration, vérifier et prévisualiser un brouillon, envoyer une modification et relancer la récupération des providers.</li>
+<li><strong>Demander à un agent AI</strong> copie une demande destinée à un agent de programmation comme Claude Code. La demande tient en quelques lignes : l'emplacement des étapes sur ce site, une valeur pour vérifier la passerelle (bridge) et la connexion. L'agent télécharge cette petite passerelle et l'exécute avec Node.js sur votre machine. Par elle, l'agent peut lire votre configuration, vérifier et prévisualiser un brouillon, envoyer une modification et relancer la récupération des providers.</li>
 </ul>
 <p>Les modifications envoyées par l'IA apparaissent dans la page des paramètres et ne prennent effet qu'une fois adoptées par vous.</p>
 <h2 id="what-is-sent">Ce qui est envoyé</h2>
@@ -77,7 +77,8 @@
 <h2 id="la-passerelle-locale">La passerelle locale</h2>
 <ul>
 <li>Elle n'écoute que sur 127.0.0.1 et refuse tout autre en-tête Host.</li>
-<li>La demande copiée et le fichier <code>arw-bridge.mjs</code> enregistré contiennent un secret, et tout ce qui le détient est traité comme l'agent. Manipulez-les comme un mot de passe.</li>
+<li>Les étapes demandent à l'agent de comparer le programme téléchargé avec le SHA-256 de la demande et de ne pas l'exécuter s'il diffère. Le texte des étapes n'est pas vérifié. Si <code>github.io</code> est inaccessible, utilisez <strong>Copier le message</strong>.</li>
+<li>La demande copiée et le fichier <code>arw-connection.json</code> enregistré contiennent un secret, et tout ce qui le détient est traité comme l'agent. Manipulez-les comme un mot de passe.</li>
 <li>La page des paramètres n'envoie ce secret qu'après que la passerelle a prouvé qu'elle détient un second secret, issu de la même demande.</li>
 </ul>
 <h2 id="skill">Un skill pour écrire la configuration</h2>

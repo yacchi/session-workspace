@@ -61,7 +61,7 @@
 <p>You can share your configuration with an AI from the settings page in two ways:</p>
 <ul>
 <li><strong>Copy message</strong> copies one message with the types, the current script and the shape of your input. Paste it into a chat such as claude.ai, and copy the answer back yourself.</li>
-<li><strong>Ask an AI agent</strong> copies a request for a coding agent such as Claude Code. The request includes a small bridge program that the agent runs with Node.js on your machine. Through it the agent can read your configuration, check and preview a draft, send a change and fetch the providers again.</li>
+<li><strong>Ask an AI agent</strong> copies a request for a coding agent such as Claude Code. The request is a few lines: where the steps are on this site, a value to check the bridge program with, and the connection. The agent downloads the small bridge program and runs it with Node.js on your machine. Through it the agent can read your configuration, check and preview a draft, send a change and fetch the providers again.</li>
 </ul>
 <p>Changes the AI sends appear on the settings page and do not take effect until you adopt them.</p>
 <h2 id="what-is-sent">What is sent</h2>
@@ -77,7 +77,8 @@
 <h2 id="the-local-bridge">The local bridge</h2>
 <ul>
 <li>It listens on 127.0.0.1 only and refuses any other Host header.</li>
-<li>The copied request and the saved <code>arw-bridge.mjs</code> contain a secret, and anything that has it is treated as the agent. Handle them like a password.</li>
+<li>The steps tell the agent to compare the downloaded program with the SHA-256 in the request and not to run it if it differs. The text of the steps itself is not checked. If <code>github.io</code> cannot be opened, use <strong>Copy message</strong>.</li>
+<li>The copied request and the saved <code>arw-connection.json</code> contain a secret, and anything that has it is treated as the agent. Handle them like a password.</li>
 <li>The settings page sends that secret only after the bridge proves it has a second secret from the same request.</li>
 </ul>
 <h2 id="skill">A skill for writing the configuration</h2>

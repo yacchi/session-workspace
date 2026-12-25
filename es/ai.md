@@ -3,7 +3,7 @@
 Desde la página de configuración puedes compartir tu configuración con una IA de dos maneras:
 
 - **Copiar mensaje** copia un mensaje con los tipos, el script actual y la forma de tus datos de entrada. Pégalo en un chat como claude.ai y copia tú mismo la respuesta de vuelta.
-- **Pedírselo a un agente de AI** copia una petición para un agente de programación como Claude Code. La petición incluye un pequeño programa puente que el agente ejecuta con Node.js en tu equipo. Con él, el agente puede leer tu configuración, comprobar y previsualizar un borrador, enviar un cambio y volver a obtener los providers.
+- **Pedírselo a un agente de AI** copia una petición para un agente de programación como Claude Code. La petición ocupa pocas líneas: dónde están los pasos en este sitio, un valor para comprobar el programa puente y la conexión. El agente descarga el pequeño programa puente y lo ejecuta con Node.js en tu equipo. Con él, el agente puede leer tu configuración, comprobar y previsualizar un borrador, enviar un cambio y volver a obtener los providers.
 
 Los cambios que envía la IA aparecen en la página de configuración y no surten efecto hasta que los adoptes.
 
@@ -25,7 +25,8 @@ La IA nunca añade ni elimina un provider, ni cambia de dónde lee, ni toca el i
 ## El puente local
 
 - Escucha solo en 127.0.0.1 y rechaza cualquier otra cabecera Host.
-- La petición copiada y el `arw-bridge.mjs` guardado contienen un secreto, y quien lo tenga puede actuar como el agente. Trátalos como una contraseña.
+- Los pasos indican al agente que compare el programa descargado con el SHA-256 de la petición y que no lo ejecute si es distinto. El texto de los pasos no se comprueba. Si no se puede abrir `github.io`, usa **Copiar mensaje**.
+- La petición copiada y el `arw-connection.json` guardado contienen un secreto, y quien lo tenga puede actuar como el agente. Trátalos como una contraseña.
 - La página de configuración envía ese secreto solo después de que el puente demuestre que tiene un segundo secreto de la misma petición.
 
 ## Un skill para escribir la configuración {#skill}

@@ -61,7 +61,7 @@
 <p>Desde la página de configuración puedes compartir tu configuración con una IA de dos maneras:</p>
 <ul>
 <li><strong>Copiar mensaje</strong> copia un mensaje con los tipos, el script actual y la forma de tus datos de entrada. Pégalo en un chat como claude.ai y copia tú mismo la respuesta de vuelta.</li>
-<li><strong>Pedírselo a un agente de AI</strong> copia una petición para un agente de programación como Claude Code. La petición incluye un pequeño programa puente que el agente ejecuta con Node.js en tu equipo. Con él, el agente puede leer tu configuración, comprobar y previsualizar un borrador, enviar un cambio y volver a obtener los providers.</li>
+<li><strong>Pedírselo a un agente de AI</strong> copia una petición para un agente de programación como Claude Code. La petición ocupa pocas líneas: dónde están los pasos en este sitio, un valor para comprobar el programa puente y la conexión. El agente descarga el pequeño programa puente y lo ejecuta con Node.js en tu equipo. Con él, el agente puede leer tu configuración, comprobar y previsualizar un borrador, enviar un cambio y volver a obtener los providers.</li>
 </ul>
 <p>Los cambios que envía la IA aparecen en la página de configuración y no surten efecto hasta que los adoptes.</p>
 <h2 id="what-is-sent">Qué se envía</h2>
@@ -77,7 +77,8 @@
 <h2 id="el-puente-local">El puente local</h2>
 <ul>
 <li>Escucha solo en 127.0.0.1 y rechaza cualquier otra cabecera Host.</li>
-<li>La petición copiada y el <code>arw-bridge.mjs</code> guardado contienen un secreto, y quien lo tenga puede actuar como el agente. Trátalos como una contraseña.</li>
+<li>Los pasos indican al agente que compare el programa descargado con el SHA-256 de la petición y que no lo ejecute si es distinto. El texto de los pasos no se comprueba. Si no se puede abrir <code>github.io</code>, usa <strong>Copiar mensaje</strong>.</li>
+<li>La petición copiada y el <code>arw-connection.json</code> guardado contienen un secreto, y quien lo tenga puede actuar como el agente. Trátalos como una contraseña.</li>
 <li>La página de configuración envía ese secreto solo después de que el puente demuestre que tiene un segundo secreto de la misma petición.</li>
 </ul>
 <h2 id="skill">Un skill para escribir la configuración</h2>

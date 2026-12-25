@@ -106,3 +106,9 @@ Provider 列表（账户和角色）会在以下时机重新获取：
 - **排序**（`profile_order`）：弹出窗口中 Profile 的排序，可按名称、使用频率或 `sws_priority`。按 `sws_priority` 排序时，[标签规则](https://yacchi.github.io/session-workspace/zh-CN/customize.html#tag-rules)中的排序权重生效。
 - **显示的列**（`effective_columns`）：[生效的配置](https://yacchi.github.io/session-workspace/zh-CN/customize.html#effective-configuration)表格中显示的列。
 - **优先使用标签颜色而不是 Profile 的 color**（`prefer_tag_color`）：开启后，命中带颜色规则的 Profile 即使自己有 `color`，也使用规则的颜色。适用于所有 Profile 都写了 `color` 的配置。排序权重不变。
+
+## 更新扩展程序 {#update}
+
+浏览器会自动下载新版本，但在使用扩展程序期间不会应用。新版本准备好后，弹出窗口会显示版本号和 **更新** 按钮。
+
+要自行检查，请点击设置页面底部版本号下方的 **检查更新**。更新会关闭设置页面，请先保存您的更改。

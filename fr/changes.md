@@ -1,5 +1,13 @@
 # Modifications
 
+## 0.5.0 (2026-12-25)
+
+- **La demande copiée par « Demander à un agent AI » tient désormais en quelques lignes au lieu d'environ 500.** Vous voyez ainsi ce que vous transmettez. Les étapes et la passerelle sont téléchargées depuis ce site, et le programme est vérifié avant d'être exécuté. Voir [Configurer avec un agent IA](https://yacchi.github.io/session-workspace/fr/ai.html).
+- **Correction de « Les plus utilisés » dans le pop-up, qui ne comptait presque aucun des profils utilisés.** Le décompte était perdu lorsque le pop-up se fermait juste après un changement. Les changements antérieurs n'ont pas été enregistrés : le décompte commence au premier changement après la mise à jour.
+- **À l'ouverture d'un lien de changement de rôle (`https://signin.aws.amazon.com/switchrole?account=…&roleName=…`), le pop-up n'affiche plus que les rôles de ce compte.** Le rôle choisi s'ouvre dans le même onglet. Si le rôle du lien n'est pas dans votre configuration, vous pouvez en choisir un autre du même compte. Si vous n'êtes pas connecté à AWS, AWS retire le compte du lien et la liste n'est pas filtrée.
+- Correction : dans un onglet affichant un lien vers un compte absent de votre configuration, le pop-up refusait tous les rôles.
+- **Le pop-up indique désormais qu'une nouvelle version est prête, avec un bouton « Mettre à jour ».** Le navigateur n'applique pas une mise à jour tant que l'extension est utilisée : vous pouviez rester sur une ancienne version sans le savoir. Vous pouvez aussi utiliser **Rechercher des mises à jour**, sous le numéro de version de la page des paramètres. La mise à jour ferme cette page : enregistrez d'abord vos modifications.
+
 ## 0.4.1 (2026-12-25)
 
 - **Corrigé : on pouvait indiquer plusieurs ensembles d'autorisations pour lire S3, mais une seule URL S3.** Chaque ensemble d'autorisations peut désormais avoir sa propre URL. Avec une même configuration, les personnes ayant leur propre ensemble d'autorisations lisent leur fichier, et les autres celui de leur groupe. Voir [Providers](https://yacchi.github.io/session-workspace/fr/providers.html#s3-url-per-permission-set). Mettez à jour tous les navigateurs vers la version 0.4.1 avant d'utiliser plusieurs URL.

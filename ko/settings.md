@@ -106,3 +106,9 @@ Provider 목록(계정과 역할)은 다음 경우에 다시 가져옵니다.
 - **정렬 순서**(`profile_order`): 팝업의 Profile 정렬 순서입니다. 이름순, 사용 빈도순, `sws_priority`순이 있습니다. `sws_priority`순일 때는 [태그 규칙](https://yacchi.github.io/session-workspace/ko/customize.html#tag-rules)의 정렬 가중치가 적용됩니다.
 - **표시할 열**(`effective_columns`): [실제 적용되는 설정](https://yacchi.github.io/session-workspace/ko/customize.html#effective-configuration) 표에 보일 열입니다.
 - **태그 색을 Profile의 color보다 우선**(`prefer_tag_color`): 켜면 색이 있는 태그 규칙에 해당하는 Profile은 자체 `color`가 있어도 규칙의 색을 씁니다. 모든 Profile에 `color`가 적혀 있는 설정에서 씁니다. 정렬 가중치는 바뀌지 않습니다.
+
+## 확장 프로그램 업데이트 {#update}
+
+새 버전은 브라우저가 자동으로 내려받지만, 확장 프로그램을 사용하는 동안에는 적용되지 않습니다. 준비가 끝나면 팝업에 새 버전 번호와 **업데이트** 버튼이 표시됩니다.
+
+직접 확인하려면 설정 페이지 아래쪽의 버전 번호 밑에 있는 **업데이트 확인**을 누르세요. 업데이트하면 설정 페이지가 닫히므로 편집한 내용은 먼저 저장하세요.

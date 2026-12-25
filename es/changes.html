@@ -58,6 +58,14 @@
 </aside>
 <main class="page-changes">
 <h1 id="cambios">Cambios</h1>
+<h2 id="050-2026-12-25">0.5.0 (2026-12-25)</h2>
+<ul>
+<li><strong>La petición que copia «Pedírselo a un agente de AI» ocupa ahora unas pocas líneas en lugar de unas 500.</strong> Así puedes ver lo que entregas. Los pasos y el programa puente se descargan de este sitio, y el programa se comprueba antes de ejecutarlo. Consulta <a href="ai.html">Configurar con un agente de IA</a>.</li>
+<li><strong>Se ha corregido «Más usados» en el popup, que casi nunca contaba los perfiles que usabas.</strong> El recuento se perdía cuando el popup se cerraba justo después de un cambio. Los cambios anteriores no se guardaron, así que se cuenta a partir del primer cambio tras la actualización.</li>
+<li><strong>Al abrir un enlace de cambio de rol (<code>https://signin.aws.amazon.com/switchrole?account=…&amp;roleName=…</code>), el popup muestra ahora solo los roles de esa cuenta.</strong> El rol que elijas se abre en la misma pestaña. Si el rol del enlace no está en tu configuración, puedes elegir otro rol de la misma cuenta. Si no has iniciado sesión en AWS, AWS quita la cuenta del enlace y la lista no se filtra.</li>
+<li>Se ha corregido que el popup rechazara todos los roles en una pestaña con un enlace a una cuenta que no está en tu configuración.</li>
+<li><strong>El popup muestra ahora cuándo hay una nueva versión lista, con un botón «Actualizar».</strong> El navegador no aplica una actualización mientras se usa la extensión, así que podías seguir con una versión antigua sin saberlo. También puedes pulsar <strong>Buscar actualizaciones</strong>, debajo del número de versión en la página de configuración. Al actualizar se cierra esa página; guarda antes tus cambios.</li>
+</ul>
 <h2 id="041-2026-12-25">0.4.1 (2026-12-25)</h2>
 <ul>
 <li><strong>Corregido: se podían indicar varios conjuntos de permisos para leer S3, pero solo una URL de S3.</strong> Ahora cada conjunto de permisos puede tener su propia URL. Con una misma configuración, quien tiene su propio conjunto de permisos lee su archivo y los demás, el de su grupo. Consulta <a href="providers.html#s3-url-per-permission-set">Providers</a>. Actualiza todos los navegadores a la versión 0.4.1 antes de usar varias URL.</li>

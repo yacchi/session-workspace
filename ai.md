@@ -3,7 +3,7 @@
 You can share your configuration with an AI from the settings page in two ways:
 
 - **Copy message** copies one message with the types, the current script and the shape of your input. Paste it into a chat such as claude.ai, and copy the answer back yourself.
-- **Ask an AI agent** copies a request for a coding agent such as Claude Code. The request includes a small bridge program that the agent runs with Node.js on your machine. Through it the agent can read your configuration, check and preview a draft, send a change and fetch the providers again.
+- **Ask an AI agent** copies a request for a coding agent such as Claude Code. The request is a few lines: where the steps are on this site, a value to check the bridge program with, and the connection. The agent downloads the small bridge program and runs it with Node.js on your machine. Through it the agent can read your configuration, check and preview a draft, send a change and fetch the providers again.
 
 Changes the AI sends appear on the settings page and do not take effect until you adopt them.
 
@@ -25,7 +25,8 @@ The AI never adds or deletes a provider, changes where one reads from, or touche
 ## The local bridge
 
 - It listens on 127.0.0.1 only and refuses any other Host header.
-- The copied request and the saved `arw-bridge.mjs` contain a secret, and anything that has it is treated as the agent. Handle them like a password.
+- The steps tell the agent to compare the downloaded program with the SHA-256 in the request and not to run it if it differs. The text of the steps itself is not checked. If `github.io` cannot be opened, use **Copy message**.
+- The copied request and the saved `arw-connection.json` contain a secret, and anything that has it is treated as the agent. Handle them like a password.
 - The settings page sends that secret only after the bridge proves it has a second secret from the same request.
 
 ## A skill for writing the configuration {#skill}

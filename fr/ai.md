@@ -3,7 +3,7 @@
 Depuis la page des paramètres, vous pouvez partager votre configuration avec une IA de deux façons :
 
 - **Copier le message** copie un message qui contient les types, le script actuel et la forme de vos données d'entrée. Collez-le dans un chat comme claude.ai, puis recopiez vous-même la réponse.
-- **Demander à un agent AI** copie une demande destinée à un agent de programmation comme Claude Code. La demande contient une petite passerelle (bridge) que l'agent exécute avec Node.js sur votre machine. Par elle, l'agent peut lire votre configuration, vérifier et prévisualiser un brouillon, envoyer une modification et relancer la récupération des providers.
+- **Demander à un agent AI** copie une demande destinée à un agent de programmation comme Claude Code. La demande tient en quelques lignes : l'emplacement des étapes sur ce site, une valeur pour vérifier la passerelle (bridge) et la connexion. L'agent télécharge cette petite passerelle et l'exécute avec Node.js sur votre machine. Par elle, l'agent peut lire votre configuration, vérifier et prévisualiser un brouillon, envoyer une modification et relancer la récupération des providers.
 
 Les modifications envoyées par l'IA apparaissent dans la page des paramètres et ne prennent effet qu'une fois adoptées par vous.
 
@@ -25,7 +25,8 @@ L'IA n'ajoute ni ne supprime jamais de provider, ne change jamais la source qu'i
 ## La passerelle locale
 
 - Elle n'écoute que sur 127.0.0.1 et refuse tout autre en-tête Host.
-- La demande copiée et le fichier `arw-bridge.mjs` enregistré contiennent un secret, et tout ce qui le détient est traité comme l'agent. Manipulez-les comme un mot de passe.
+- Les étapes demandent à l'agent de comparer le programme téléchargé avec le SHA-256 de la demande et de ne pas l'exécuter s'il diffère. Le texte des étapes n'est pas vérifié. Si `github.io` est inaccessible, utilisez **Copier le message**.
+- La demande copiée et le fichier `arw-connection.json` enregistré contiennent un secret, et tout ce qui le détient est traité comme l'agent. Manipulez-les comme un mot de passe.
 - La page des paramètres n'envoie ce secret qu'après que la passerelle a prouvé qu'elle détient un second secret, issu de la même demande.
 
 ## Un skill pour écrire la configuration {#skill}

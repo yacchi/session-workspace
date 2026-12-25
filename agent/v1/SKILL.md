@@ -73,6 +73,8 @@ sws_s3_url = s3://example-bucket/users/{sso_user_name}/roles.ini, s3://example-b
   separated by a comma. Without it, a section with an S3 URL reads both.
 - With several S3 URLs, their number equals the number of patterns, in the same
   order, and all name the same bucket and region.
+- The bucket is taken to be in `sso_region`. If the user did not name its region,
+  say so in your answer. If it differs, set `sws_s3_region`.
 - Patterns are tried left to right, and the first that matches exactly one
   assigned permission set wins. A pattern that matches none is skipped, but one
   that matches several stops the fetch with an error; later patterns are not

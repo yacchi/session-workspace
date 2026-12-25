@@ -491,12 +491,18 @@ The time is **Minutes before the list is fetched again** (`provider_cache_max_ag
 - **Columns** (`effective_columns`): the columns shown in the table of the [effective configuration](https://yacchi.github.io/session-workspace/customize.html#effective-configuration).
 - **Prefer the tag color over the Profile color** (`prefer_tag_color`): when on, a Profile matched by a tag rule with a color takes the rule's color even if it has its own `color`. Use it when every Profile has a `color`. Sort weights do not change.
 
+## Updating the extension {#update}
+
+The browser downloads new versions by itself, but does not apply them while the extension is in use. When one is ready, the popup shows its version and an **Update** button.
+
+To check yourself, press **Check for updates** under the version number at the bottom of the settings page. Updating closes the settings page, so save your changes first.
+
 # Configuring with an AI agent
 
 You can share your configuration with an AI from the settings page in two ways:
 
 - **Copy message** copies one message with the types, the current script and the shape of your input. Paste it into a chat such as claude.ai, and copy the answer back yourself.
-- **Ask an AI agent** copies a request for a coding agent such as Claude Code. The request includes a small bridge program that the agent runs with Node.js on your machine. Through it the agent can read your configuration, check and preview a draft, send a change and fetch the providers again.
+- **Ask an AI agent** copies a request for a coding agent such as Claude Code. The request is a few lines: where the steps are on this site, a value to check the bridge program with, and the connection. The agent downloads the small bridge program and runs it with Node.js on your machine. Through it the agent can read your configuration, check and preview a draft, send a change and fetch the providers again.
 
 Changes the AI sends appear on the settings page and do not take effect until you adopt them.
 
@@ -518,7 +524,8 @@ The AI never adds or deletes a provider, changes where one reads from, or touche
 ## The local bridge
 
 - It listens on 127.0.0.1 only and refuses any other Host header.
-- The copied request and the saved `arw-bridge.mjs` contain a secret, and anything that has it is treated as the agent. Handle them like a password.
+- The steps tell the agent to compare the downloaded program with the SHA-256 in the request and not to run it if it differs. The text of the steps itself is not checked. If `github.io` cannot be opened, use **Copy message**.
+- The copied request and the saved `arw-connection.json` contain a secret, and anything that has it is treated as the agent. Handle them like a password.
 - The settings page sends that secret only after the bridge proves it has a second secret from the same request.
 
 ## A skill for writing the configuration {#skill}
@@ -865,6 +872,14 @@ gh attestation verify session-workspace-<version>.zip -R yacchi/session-workspac
 The build is reproducible: the same commit gives the same files. The [README](https://github.com/yacchi/session-workspace#verifying-a-release) lists the commands to build a tag and compare `dist/` with `FILES.sha256`.
 
 # Changes
+
+## 0.5.0 (2026-12-25)
+
+- **The request copied by Ask an AI agent is now a few lines instead of about 500,** so you can see what you hand over. The steps and the bridge program are downloaded from this site, and the program is checked before it runs. See [Configuring with an AI agent](https://yacchi.github.io/session-workspace/ai.html).
+- **Fixed “Most used” in the popup, which counted almost none of the profiles you used.** The count was lost when the popup closed right after a switch. Earlier switches were not recorded, so counting starts with your first switch after the update.
+- **Opening a switch-role link (`https://signin.aws.amazon.com/switchrole?account=…&roleName=…`) now makes the popup list only the roles of that account.** The role you choose opens in the same tab. If the role in the link is not in your configuration, you can choose another role of the same account. When you are not signed in to AWS, AWS drops the account from the link, so the list is not narrowed.
+- Fixed the popup refusing every role on a tab that shows a link to an account that is not in your configuration.
+- **The popup now shows when a new version is ready, with an Update button.** The browser does not apply an update while the extension is in use, so you could stay on an older version without knowing. You can also press **Check for updates** below the version number on the settings page. Updating closes the settings page, so save your changes first.
 
 ## 0.4.1 (2026-12-25)
 

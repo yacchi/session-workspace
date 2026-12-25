@@ -106,3 +106,9 @@ The time is **Minutes before the list is fetched again** (`provider_cache_max_ag
 - **Sort order** (`profile_order`): the order of Profiles in the popup: by name, by how often you use them, or by `sws_priority`. With `sws_priority`, the weights of the [tag rules](https://yacchi.github.io/session-workspace/customize.html#tag-rules) apply.
 - **Columns** (`effective_columns`): the columns shown in the table of the [effective configuration](https://yacchi.github.io/session-workspace/customize.html#effective-configuration).
 - **Prefer the tag color over the Profile color** (`prefer_tag_color`): when on, a Profile matched by a tag rule with a color takes the rule's color even if it has its own `color`. Use it when every Profile has a `color`. Sort weights do not change.
+
+## Updating the extension {#update}
+
+The browser downloads new versions by itself, but does not apply them while the extension is in use. When one is ready, the popup shows its version and an **Update** button.
+
+To check yourself, press **Check for updates** under the version number at the bottom of the settings page. Updating closes the settings page, so save your changes first.

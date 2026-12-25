@@ -3,7 +3,7 @@
 Auf der Einstellungsseite können Sie Ihre Konfiguration auf zwei Arten mit einer KI teilen:
 
 - **Nachricht kopieren** kopiert eine Nachricht mit den Typen, dem aktuellen Skript und der Form Ihrer Eingaben. Fügen Sie sie in einen Chat wie claude.ai ein und kopieren Sie die Antwort selbst zurück.
-- **AI-Agenten fragen** kopiert eine Anfrage für einen Coding-Agenten wie Claude Code. Die Anfrage enthält ein kleines Bridge-Programm, das der Agent mit Node.js auf Ihrem Rechner ausführt. Darüber kann der Agent Ihre Konfiguration lesen, einen Entwurf prüfen und in der Vorschau ansehen, eine Änderung senden und die Provider erneut abrufen.
+- **AI-Agenten fragen** kopiert eine Anfrage für einen Coding-Agenten wie Claude Code. Die Anfrage umfasst wenige Zeilen: wo die Schritte auf dieser Website stehen, einen Wert zum Prüfen des Bridge-Programms und die Verbindung. Der Agent lädt das kleine Bridge-Programm herunter und führt es mit Node.js auf Ihrem Rechner aus. Darüber kann der Agent Ihre Konfiguration lesen, einen Entwurf prüfen und in der Vorschau ansehen, eine Änderung senden und die Provider erneut abrufen.
 
 Änderungen, die die KI sendet, erscheinen auf der Einstellungsseite und werden erst wirksam, wenn Sie sie übernehmen.
 
@@ -25,7 +25,8 @@ Die KI fügt nie einen Provider hinzu oder löscht einen, ändert nicht, woher e
 ## Die lokale Bridge
 
 - Sie lauscht nur auf 127.0.0.1 und weist jeden anderen Host-Header ab.
-- Die kopierte Anfrage und die gespeicherte Datei `arw-bridge.mjs` enthalten ein Geheimnis. Wer es kennt, wird als der Agent behandelt. Behandeln Sie beide wie ein Passwort.
+- Die Schritte weisen den Agenten an, das heruntergeladene Programm mit dem SHA-256 aus der Anfrage zu vergleichen und es bei einer Abweichung nicht auszuführen. Der Text der Schritte selbst wird nicht geprüft. Lässt sich `github.io` nicht öffnen, verwenden Sie **Nachricht kopieren**.
+- Die kopierte Anfrage und die gespeicherte Datei `arw-connection.json` enthalten ein Geheimnis. Wer es kennt, wird als der Agent behandelt. Behandeln Sie beide wie ein Passwort.
 - Die Einstellungsseite sendet dieses Geheimnis erst, nachdem die Bridge nachgewiesen hat, dass sie ein zweites Geheimnis aus derselben Anfrage kennt.
 
 ## Ein Skill zum Schreiben der Konfiguration {#skill}

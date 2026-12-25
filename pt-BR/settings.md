@@ -106,3 +106,9 @@ O tempo é **Minutos até buscar a lista novamente** (`provider_cache_max_age_mi
 - **Ordem** (`profile_order`): a ordem dos Profiles no pop-up: por nome, por frequência de uso ou por `sws_priority`. Com `sws_priority`, valem os pesos das [regras de tags](https://yacchi.github.io/session-workspace/pt-BR/customize.html#tag-rules).
 - **Colunas** (`effective_columns`): as colunas da tabela da [configuração efetiva](https://yacchi.github.io/session-workspace/pt-BR/customize.html#effective-configuration).
 - **Priorizar a cor da tag sobre a cor do Profile** (`prefer_tag_color`): quando ativado, um Profile que se enquadra em uma regra de tag com cor assume a cor da regra mesmo que tenha `color` própria. Use quando todos os Profiles têm `color`. Os pesos de ordenação não mudam.
+
+## Atualizar a extensão {#update}
+
+O navegador baixa as novas versões sozinho, mas não as aplica enquanto a extensão está em uso. Quando uma fica pronta, o popup mostra o número da versão e o botão **Atualizar**.
+
+Para verificar por conta própria, clique em **Verificar atualizações** abaixo do número da versão, no fim da página de configurações. Atualizar fecha a página de configurações, então salve suas alterações antes.

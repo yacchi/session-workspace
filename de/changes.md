@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.5.0 (2026-12-25)
+
+- **Die mit „AI-Agenten fragen“ kopierte Anfrage umfasst nur noch wenige Zeilen statt rund 500.** So sehen Sie, was Sie weitergeben. Schritte und Bridge-Programm werden von dieser Website geladen, und das Programm wird vor dem Start geprüft. Siehe [Konfigurieren mit einem KI-Agenten](https://yacchi.github.io/session-workspace/de/ai.html).
+- **„Meistgenutzt“ im Popup zählte die verwendeten Profile fast nie; das ist behoben.** Die Zählung ging verloren, wenn sich das Popup direkt nach einem Wechsel schloss. Frühere Wechsel wurden nicht gespeichert, daher beginnt die Zählung mit dem ersten Wechsel nach dem Update.
+- **Beim Öffnen eines Links zum Rollenwechsel (`https://signin.aws.amazon.com/switchrole?account=…&roleName=…`) zeigt das Popup jetzt nur die Rollen dieses Kontos.** Die gewählte Rolle wird im selben Tab geöffnet. Fehlt die Rolle aus dem Link in Ihrer Konfiguration, können Sie eine andere Rolle desselben Kontos wählen. Wenn Sie nicht bei AWS angemeldet sind, entfernt AWS das Konto aus dem Link, und die Liste wird nicht eingegrenzt.
+- Behoben: Bei einem Link zu einem Konto, das nicht in Ihrer Konfiguration steht, ließ sich im Popup keine Rolle öffnen.
+- **Das Popup zeigt jetzt an, wenn eine neue Version bereit ist, mit der Schaltfläche „Aktualisieren“.** Der Browser installiert ein Update nicht, solange die Erweiterung verwendet wird; eine veraltete Version blieb so unbemerkt. Auf der Einstellungsseite können Sie unter der Versionsnummer auch selbst **Nach Updates suchen**. Beim Aktualisieren wird die Einstellungsseite geschlossen. Speichern Sie Ihre Änderungen vorher.
+
 ## 0.4.1 (2026-12-25)
 
 - **Behoben: Zum Lesen aus S3 ließen sich mehrere Berechtigungssätze angeben, aber nur eine S3-URL.** Jeder Berechtigungssatz kann jetzt eine eigene URL haben. Mit einer gemeinsamen Konfiguration lesen Personen mit eigenem Berechtigungssatz ihre eigene Datei, alle anderen die ihrer Gruppe. Siehe [Provider](https://yacchi.github.io/session-workspace/de/providers.html#s3-url-per-permission-set). Aktualisieren Sie alle Browser auf 0.4.1, bevor Sie mehrere URLs verwenden.

@@ -106,3 +106,9 @@ Provider 清單（帳戶與角色）會在以下時機重新擷取：
 - **排序**（`profile_order`）：彈出式視窗中 Profile 的排序，可依名稱、使用頻率或 `sws_priority`。依 `sws_priority` 排序時，[標籤規則](https://yacchi.github.io/session-workspace/zh-TW/customize.html#tag-rules)中的排序權重生效。
 - **顯示的欄位**（`effective_columns`）：[實際使用的設定](https://yacchi.github.io/session-workspace/zh-TW/customize.html#effective-configuration)表格中顯示的欄位。
 - **優先使用標籤顏色而非 Profile 的 color**（`prefer_tag_color`）：開啟後，符合帶顏色規則的 Profile 即使自己有 `color`，也使用規則的顏色。適用於所有 Profile 都寫了 `color` 的設定。排序權重不變。
+
+## 更新擴充功能 {#update}
+
+瀏覽器會自動下載新版本，但在使用擴充功能期間不會套用。新版本準備好後，彈出視窗會顯示版本號碼與 **更新** 按鈕。
+
+要自行檢查，請按設定頁底部版本號碼下方的 **檢查更新**。更新會關閉設定頁，請先儲存您的變更。

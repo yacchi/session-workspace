@@ -61,7 +61,7 @@
 <p>Na página de configurações, há duas maneiras de compartilhar sua configuração com uma IA:</p>
 <ul>
 <li><strong>Copiar mensagem</strong> copia uma mensagem com os tipos, o script atual e o formato da sua entrada. Cole em um chat como o claude.ai e traga a resposta de volta você mesmo.</li>
-<li><strong>Perguntar a um agente de AI</strong> copia um pedido para um agente de código, como o Claude Code. O pedido inclui um pequeno programa-ponte, que o agente executa com Node.js na sua máquina. Por ele, o agente lê sua configuração, verifica e pré-visualiza um rascunho, envia uma alteração e busca os providers de novo.</li>
+<li><strong>Perguntar a um agente de AI</strong> copia um pedido para um agente de código, como o Claude Code. O pedido tem poucas linhas: onde estão as etapas neste site, um valor para conferir o programa-ponte e a conexão. O agente baixa o pequeno programa-ponte e o executa com Node.js na sua máquina. Por ele, o agente lê sua configuração, verifica e pré-visualiza um rascunho, envia uma alteração e busca os providers de novo.</li>
 </ul>
 <p>As alterações enviadas pela IA aparecem na página de configurações e só valem depois que você as adota.</p>
 <h2 id="what-is-sent">O que é enviado</h2>
@@ -77,7 +77,8 @@
 <h2 id="a-ponte-local">A ponte local</h2>
 <ul>
 <li>Ela escuta apenas em 127.0.0.1 e recusa qualquer outro cabeçalho Host.</li>
-<li>O pedido copiado e o <code>arw-bridge.mjs</code> salvo contêm um segredo, e quem o tiver é tratado como o agente. Trate-os como uma senha.</li>
+<li>As etapas orientam o agente a comparar o programa baixado com o SHA-256 do pedido e a não executá-lo se for diferente. O texto das etapas não é conferido. Se não for possível abrir <code>github.io</code>, use <strong>Copiar mensagem</strong>.</li>
+<li>O pedido copiado e o <code>arw-connection.json</code> salvo contêm um segredo, e quem o tiver é tratado como o agente. Trate-os como uma senha.</li>
 <li>A página de configurações só envia esse segredo depois que a ponte prova que conhece um segundo segredo, vindo do mesmo pedido.</li>
 </ul>
 <h2 id="skill">Um skill para escrever a configuração</h2>

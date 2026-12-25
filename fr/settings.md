@@ -106,3 +106,9 @@ Le délai est **Minutes avant de récupérer à nouveau la liste** (`provider_ca
 - **Ordre de tri** (`profile_order`) : l'ordre des Profiles dans le pop-up : par nom, par fréquence d'utilisation ou par `sws_priority`. Avec `sws_priority`, les poids des [règles d'étiquettes](https://yacchi.github.io/session-workspace/fr/customize.html#tag-rules) s'appliquent.
 - **Colonnes** (`effective_columns`) : les colonnes du tableau de la [configuration effective](https://yacchi.github.io/session-workspace/fr/customize.html#effective-configuration).
 - **Privilégier la couleur de l'étiquette sur celle du Profile** (`prefer_tag_color`) : si activé, un Profile couvert par une règle d'étiquette avec couleur prend la couleur de la règle même s'il a sa propre `color`. Utile quand tous les Profiles ont une `color`. Les poids de tri ne changent pas.
+
+## Mettre à jour l'extension {#update}
+
+Le navigateur télécharge lui-même les nouvelles versions, mais ne les applique pas tant que l'extension est utilisée. Lorsqu'une version est prête, le popup affiche son numéro et le bouton **Mettre à jour**.
+
+Pour vérifier vous-même, cliquez sur **Rechercher des mises à jour** sous le numéro de version, en bas de la page des paramètres. La mise à jour ferme la page des paramètres : enregistrez d'abord vos modifications.

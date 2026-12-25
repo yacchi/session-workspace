@@ -108,3 +108,9 @@ Provider の一覧（アカウントとロール）は、次のときに取り�
 - **並び順**（`profile_order`）: ポップアップの Profile の並び順です。名前順、利用頻度順、`sws_priority` 順があります。`sws_priority` 順のときは、[タグの規則](https://yacchi.github.io/session-workspace/ja/customize.html#tag-rules)の並び順の重みが効きます。
 - **表示する列**（`effective_columns`）: [実際に使われる設定](https://yacchi.github.io/session-workspace/ja/customize.html#effective-configuration)の表に出す列です。
 - **タグの色を Profile の color より優先する**（`prefer_tag_color`）: オンにすると、色のあるタグの規則に当たる Profile は、自身の `color` があっても規則の色になります。すべての Profile に `color` が書いてある設定で使います。並び順の重みは変わりません。
+
+## 拡張機能の更新 {#update}
+
+新しい版はブラウザが自動でダウンロードしますが、拡張機能を使っている間は適用されません。準備ができると、ポップアップに新しい版の番号と **更新** ボタンを表示します。
+
+自分で確認するときは、設定ページの下にある版番号の下の **更新を確認** を押します。更新すると設定ページは閉じるので、編集中の内容は先に保存してください。

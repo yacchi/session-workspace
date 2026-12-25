@@ -58,6 +58,14 @@
 </aside>
 <main class="page-changes">
 <h1 id="alteracoes">Alterações</h1>
+<h2 id="050-2026-12-25">0.5.0 (2026-12-25)</h2>
+<ul>
+<li><strong>O pedido copiado por “Perguntar a um agente de AI” agora tem poucas linhas em vez de cerca de 500.</strong> Assim você vê o que está entregando. As etapas e o programa-ponte são baixados deste site, e o programa é conferido antes de ser executado. Veja <a href="ai.html">Configurando com um agente de IA</a>.</li>
+<li><strong>Corrigimos “Mais usados” no pop-up, que quase nunca contava os perfis usados.</strong> A contagem se perdia quando o pop-up fechava logo após uma troca. As trocas anteriores não foram registradas, então a contagem começa na primeira troca depois da atualização.</li>
+<li><strong>Ao abrir um link de troca de função (<code>https://signin.aws.amazon.com/switchrole?account=…&amp;roleName=…</code>), o pop-up agora mostra só as funções dessa conta.</strong> A função escolhida abre na mesma aba. Se a função do link não estiver na sua configuração, você pode escolher outra da mesma conta. Se você não estiver conectado à AWS, a AWS remove a conta do link e a lista não é filtrada.</li>
+<li>Corrigimos o pop-up, que recusava todas as funções em uma aba com um link para uma conta que não está na sua configuração.</li>
+<li><strong>O pop-up agora mostra quando uma nova versão está pronta, com um botão “Atualizar”.</strong> O navegador não aplica uma atualização enquanto a extensão está em uso, então você podia continuar em uma versão antiga sem saber. Você também pode usar <strong>Verificar atualizações</strong>, abaixo do número da versão na página de configurações. Atualizar fecha essa página; salve suas alterações antes.</li>
+</ul>
 <h2 id="041-2026-12-25">0.4.1 (2026-12-25)</h2>
 <ul>
 <li><strong>Corrigido: era possível indicar vários conjuntos de permissões para ler o S3, mas só uma URL do S3.</strong> Agora cada conjunto de permissões pode ter sua própria URL. Com a mesma configuração, quem tem seu próprio conjunto de permissões lê o seu arquivo e os demais leem o do grupo. Veja <a href="providers.html#s3-url-per-permission-set">Providers</a>. Atualize todos os navegadores para a versão 0.4.1 antes de usar várias URLs.</li>
