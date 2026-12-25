@@ -90,6 +90,7 @@ import {
 import { probeLifecycleTabs } from "./lifecycle-observation";
 import { SplitProviderAuthRuntimeStore } from "../infrastructure/provider-auth-runtime-repository";
 import { ChromeIdentityCenterRedirectCapture } from "../infrastructure/identity-center-redirect-capture";
+import { ChromeStoragePendingUpdateRepository } from "../infrastructure/pending-update-repository";
 import { SoleSessionChooserRules } from "../infrastructure/sole-session-chooser-rules";
 import { ChromeStorageProviderSignInHistory } from "../infrastructure/provider-sign-in-history";
 import { purgeDurableProviderAuth } from "../infrastructure/provider-auth-durable-purge";
@@ -147,6 +148,11 @@ import { readOrganizationObject } from "../infrastructure/organization-bucket-re
 import { createProviderDiagnosticEvent as diagnosticEvent } from "../domain/provider-diagnostics";
 
 const redirectCapture = new ChromeIdentityCenterRedirectCapture();
+chrome.runtime.onUpdateAvailable.addListener((details) => {
+  void new ChromeStoragePendingUpdateRepository()
+    .write(details.version)
+    .catch(() => undefined);
+});
 
 const LAST_CONSOLE_SLOT_KEY = "session.lastConsoleSlot";
 const rememberConsoleSlot = (slotKey: IdentitySlotKey): void => {

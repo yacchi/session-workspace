@@ -23,6 +23,8 @@ import {
 import { ChromeStorageOrganizationRepository } from "../infrastructure/organization-repository";
 import { organizationCopy } from "./organization-copy";
 import { popupCopy } from "./popup-localization";
+import { applyPendingUpdate, updateNoticeCopy } from "./update-notice";
+import { ChromeStoragePendingUpdateRepository } from "../infrastructure/pending-update-repository";
 import {
   portalSessionRemaining,
   providerMessageFailureCode,
@@ -74,6 +76,7 @@ export interface PopupStatus {
   text: string;
   problem: boolean;
   review?: true;
+  update?: true;
 }
 
 export const describePopupStatus = (input: {
@@ -81,6 +84,7 @@ export const describePopupStatus = (input: {
   read: ReadState<ProviderStatusRead>;
   organization?: OrganizationRecord;
   updateRequired?: boolean;
+  pendingUpdate?: string | null;
   nowMs?: number;
 }): PopupStatus => {
   const { locale, read } = input;
@@ -90,6 +94,14 @@ export const describePopupStatus = (input: {
     text,
     problem,
   });
+  const pendingLine: PopupStatus | null =
+    input.pendingUpdate === undefined || input.pendingUpdate === null
+      ? null
+      : {
+          text: updateNoticeCopy(locale).ready(input.pendingUpdate),
+          problem: false,
+          update: true,
+        };
   const review =
     input.organization !== undefined &&
     (input.organization.status === "awaiting-review" ||
@@ -109,7 +121,7 @@ export const describePopupStatus = (input: {
   const { settings, auths, refreshes } = read.value;
   const live = settings.providers.filter((entry) => entry.enabled);
   if (live.length === 0)
-    return updateLine ?? (review ? reviewLine : line("", false));
+    return pendingLine ?? updateLine ?? (review ? reviewLine : line("", false));
 
   let worst: StateKey = "connected";
   let authExpiredEntry: ProviderEntry | null = null;
@@ -166,6 +178,7 @@ export const describePopupStatus = (input: {
     }
     return earliest;
   };
+  if (pendingLine !== null && worst === "connected") return pendingLine;
   if (updateLine !== null && (worst === "connecting" || worst === "connected"))
     return updateLine;
   if (review && (worst === "connecting" || worst === "connected"))
@@ -205,6 +218,7 @@ export interface PopupStatusLine {
   readonly element: HTMLElement;
   load(): Promise<void>;
   render(): void;
+  setPendingUpdate(version: string | null): void;
 }
 
 export const createPopupStatusLine = (options: {
@@ -214,6 +228,7 @@ export const createPopupStatusLine = (options: {
   retryDelayMs?: number;
   readOrganization?: () => Promise<OrganizationRecord>;
   readUpdateRequired?: () => Promise<boolean>;
+  readPendingUpdate?: () => Promise<string | null>;
   openOptions?: () => void;
 }): PopupStatusLine => {
   const send = options.send ?? sendProviderMessageWithRetry;
@@ -225,25 +240,49 @@ export const createPopupStatusLine = (options: {
     (() => {
       chrome.runtime.openOptionsPage();
     });
+  const readPendingUpdate =
+    options.readPendingUpdate ??
+    (() => new ChromeStoragePendingUpdateRepository().read());
   const element = options.document.createElement("p");
   element.id = "popup-status-line";
   element.className = "popup-status-line";
   element.setAttribute("role", "status");
+  const updateLabel = options.document.createElement("span");
+  const updateButton = options.document.createElement("button");
+  updateButton.type = "button";
+  updateButton.className = "popup-status-update";
   let read: ReadState<ProviderStatusRead> = unread();
   let organization: OrganizationRecord = EMPTY_ORGANIZATION_RECORD;
   let updateRequired = false;
+  let pendingUpdate: string | null = null;
+  let pendingChanged = false;
   let shown: PopupStatus = { text: "", problem: false };
   let retriedAfterStartup = false;
 
+  const press = (): void => {
+    updateButton.disabled = true;
+    void applyPendingUpdate();
+  };
+  updateButton.addEventListener("click", press);
+
   const render = (): void => {
+    const locale = options.locale();
     const status = describePopupStatus({
-      locale: options.locale(),
+      locale,
       read,
       organization,
       updateRequired,
+      pendingUpdate,
     });
     shown = status;
-    element.textContent = status.text;
+    if (status.update === true) {
+      updateLabel.textContent = status.text;
+      updateButton.textContent = updateNoticeCopy(locale).update;
+      element.replaceChildren(updateLabel, updateButton);
+    } else {
+      element.replaceChildren();
+      element.textContent = status.text;
+    }
     element.hidden = status.text === "";
     element.classList.toggle("problem", status.problem);
     element.classList.toggle("review", status.review === true);
@@ -290,13 +329,20 @@ export const createPopupStatusLine = (options: {
     }
   };
   const load = async (): Promise<void> => {
-    const [record, newer] = await Promise.all([
+    const [record, newer, pending] = await Promise.all([
       readRecord(),
       options.readUpdateRequired?.().catch(() => false) ?? false,
+      readPendingUpdate().catch(() => null),
       loadProviderStatus(),
     ]);
     organization = record;
     updateRequired = newer;
+    if (!pendingChanged) pendingUpdate = pending;
+    render();
+  };
+  const setPendingUpdate = (version: string | null): void => {
+    pendingChanged = true;
+    pendingUpdate = version;
     render();
   };
   const activate = (): void => {
@@ -310,5 +356,5 @@ export const createPopupStatusLine = (options: {
     openOptions();
   });
   render();
-  return { element, load, render };
+  return { element, load, render, setPendingUpdate };
 };

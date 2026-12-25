@@ -60,6 +60,7 @@ const stubChrome = (tabs: Array<{ id: number; url: string }> = []): void => {
         id: "test-extension",
         onMessage: event(),
         onStartup: event(),
+        onUpdateAvailable: event(),
         onInstalled: event(),
         getURL: (path: string) => `chrome-extension://test/${path}`,
         // The worker asks the manifest which release it is, to stamp the head

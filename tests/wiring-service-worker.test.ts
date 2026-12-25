@@ -76,6 +76,7 @@ const stubChrome = (): void => {
         id: "test-extension",
         onMessage: event("runtime.onMessage"),
         onStartup: event("runtime.onStartup"),
+        onUpdateAvailable: event("runtime.onUpdateAvailable"),
         onInstalled: event("runtime.onInstalled"),
         getURL: (path: string) => `chrome-extension://test/${path}`,
         lastError: undefined,
@@ -363,6 +364,8 @@ const freshWorker = (): void => {
   handlers["runtime.onInstalled"] = [];
   delete listeners["runtime.onStartup"];
   handlers["runtime.onStartup"] = [];
+  delete listeners["runtime.onUpdateAvailable"];
+  handlers["runtime.onUpdateAvailable"] = [];
   delete listeners["permissions.onAdded"];
   handlers["permissions.onAdded"] = [];
 };
@@ -381,6 +384,48 @@ describe("what the service worker is wired to", () => {
     expect(listeners["alarms.onAlarm"]).toBeGreaterThan(0);
     expect(listeners["tabs.onUpdated"]).toBeGreaterThan(0);
     expect(listeners["tabs.onRemoved"]).toBeGreaterThan(0);
+  }, 30_000);
+
+  it("keeps the version of an update the browser has downloaded for the pages to read", async () => {
+    freshWorker();
+
+    await import("../src/background/service-worker");
+    for (const handler of handlers["runtime.onUpdateAvailable"] ?? [])
+      handler({ version: "0.4.3" });
+
+    await vi.waitFor(() =>
+      expect(stores.session["extension.pendingUpdate"]).toBe("0.4.3"),
+    );
+  }, 30_000);
+
+  it("listens for an update before any storage read has answered", async () => {
+    freshWorker();
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((done) => {
+      release = done;
+    });
+    const session = (
+      globalThis.chrome as unknown as {
+        storage: {
+          session: { get: (key?: unknown) => Promise<unknown> };
+        };
+      }
+    ).storage.session;
+    const get = session.get;
+    session.get = async (key?: unknown) => {
+      await held;
+      return get(key);
+    };
+
+    try {
+      await import("../src/background/service-worker");
+
+      expect(
+        handlers["runtime.onUpdateAvailable"]?.length ?? 0,
+      ).toBeGreaterThan(0);
+    } finally {
+      release();
+    }
   }, 30_000);
 
   it("waits for settings when a status request arrives as the message listener is registered", async () => {
