@@ -12,6 +12,7 @@ export const organizationCopyZhTW: OrganizationCopy = {
   policyOffer: "瀏覽器政策指明了組織設定的位置。",
   iniOffer: (sessionName: string) =>
     `組態檔案的 [sso-session ${sessionName}] 區段指明了組織設定的位置。`,
+  discoveredOffer: "管理員已為您指派提供組織設定的許可集。",
   permissionSets: (patterns: string) => `許可集：${patterns}`,
   setUp: "設定",
   connectFirst: (sessionName: string) =>
@@ -48,9 +49,11 @@ export const organizationCopyZhTW: OrganizationCopy = {
   administered: "由管理員設定",
   fromOrganization: "來自組織",
   popupReview: "組織設定正在等待您審核",
+  popupDiscovered: "組織為此擴充功能提供了設定",
   setup: {
     title: "設定您的組織",
-    intro: "此設定代碼會新增一個 Provider。在您核准之前，不會有任何變更。",
+    intro:
+      "此操作讓擴充功能可以讀取您的組織發布的設定。在您核准之前，不會有任何變更。",
     startUrl: "起始 URL",
     region: "區域",
     account: "設定帳戶",

@@ -22,6 +22,8 @@ import {
 } from "../domain/read-state";
 import { ChromeStorageOrganizationRepository } from "../infrastructure/organization-repository";
 import { organizationCopy } from "./organization-copy";
+import { sameOrganizationBucket } from "../domain/organization-location";
+import { discoveredOrganizationOffers } from "./organization-offers";
 import { popupCopy } from "./popup-localization";
 import { applyPendingUpdate, updateNoticeCopy } from "./update-notice";
 import { ChromeStoragePendingUpdateRepository } from "../infrastructure/pending-update-repository";
@@ -31,6 +33,8 @@ import {
   sendProviderMessageWithRetry,
   sessionDeadlineInSight,
 } from "./provider-ui";
+
+const EXPIRING_SOON_MS = 24 * 60 * 60 * 1_000;
 
 export interface ProviderStatusRead {
   settings: ProviderIntegrationSettings;
@@ -111,6 +115,11 @@ export const describePopupStatus = (input: {
     problem: false,
     review: true,
   };
+  const discoveredLine: PopupStatus = {
+    text: organizationCopy(locale).popupDiscovered,
+    problem: false,
+    review: true,
+  };
   if (read.kind === "unread") return { text: "", problem: false };
   if (read.kind === "failed") return line(copy.statusUnreadable, true);
   const updateLine =
@@ -119,6 +128,15 @@ export const describePopupStatus = (input: {
       : null;
 
   const { settings, auths, refreshes } = read.value;
+  const { organization } = input;
+  const discovered =
+    organization !== undefined &&
+    discoveredOrganizationOffers(organization, settings, []).some(
+      ({ location }) =>
+        !(organization.declined ?? []).some((declined) =>
+          sameOrganizationBucket(declined, location),
+        ),
+    );
   const live = settings.providers.filter((entry) => entry.enabled);
   if (live.length === 0)
     return pendingLine ?? updateLine ?? (review ? reviewLine : line("", false));
@@ -184,6 +202,12 @@ export const describePopupStatus = (input: {
   if (review && (worst === "connecting" || worst === "connected"))
     return reviewLine;
   const deadline = worst === "connected" ? earliestDeadline() : null;
+  if (
+    discovered &&
+    (deadline === null || deadline - now > EXPIRING_SOON_MS) &&
+    (worst === "connecting" || worst === "connected")
+  )
+    return discoveredLine;
   const text =
     worst === "portalBroken"
       ? copy.statusPortalBroken

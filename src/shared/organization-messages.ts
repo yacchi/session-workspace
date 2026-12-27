@@ -43,6 +43,10 @@ export type OrganizationRequest = { protocolVersion: 1; requestId: string } & (
   | { type: "ORGANIZATION_APPROVE"; payload: { checkedAt: number } }
   | { type: "ORGANIZATION_REFRESH"; payload: Record<string, never> }
   | { type: "ORGANIZATION_FORGET"; payload: Record<string, never> }
+  | {
+      type: "ORGANIZATION_DECLINE";
+      payload: { location: OrganizationLocation };
+    }
 );
 
 export type OrganizationResponseCode =
@@ -88,6 +92,9 @@ const SET_SETUP_PAYLOAD_KEYS = keysOf<{
 const APPROVE_PAYLOAD_KEYS = keysOf<{ checkedAt: unknown }>({
   checkedAt: "required",
 });
+const DECLINE_PAYLOAD_KEYS = keysOf<{ location: unknown }>({
+  location: "required",
+});
 const REQUEST_ID_PATTERN = /^[\w-]{1,100}$/;
 const PROVIDER_ID_PATTERN = /^[a-z][a-z0-9-]{0,79}$/;
 
@@ -109,6 +116,11 @@ const validPayload = (
         typeof payload.checkedAt === "number" &&
         Number.isFinite(payload.checkedAt) &&
         payload.checkedAt >= 0
+      );
+    case "ORGANIZATION_DECLINE":
+      return (
+        hasExactKeys(payload, DECLINE_PAYLOAD_KEYS) &&
+        validateOrganizationLocation(payload.location)
       );
     case "ORGANIZATION_REFRESH":
     case "ORGANIZATION_FORGET":
@@ -142,6 +154,7 @@ const ALLOWED_PAGES: Record<
   ORGANIZATION_APPROVE: ["setup", "options"],
   ORGANIZATION_REFRESH: ["setup", "options"],
   ORGANIZATION_FORGET: ["options"],
+  ORGANIZATION_DECLINE: ["setup"],
 };
 
 export const organizationSenderAllowed = (

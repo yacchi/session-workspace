@@ -6,7 +6,7 @@ import {
   type OrganizationSettingsSection,
 } from "../src/application/organization-settings-section";
 import { organizationCopy } from "../src/application/organization-copy";
-import type { IniOrganizationOffer } from "../src/application/organization-offers";
+import type { OrganizationOffer } from "../src/application/organization-offers";
 import {
   EMPTY_ORGANIZATION_RECORD,
   type OrganizationRecord,
@@ -170,7 +170,8 @@ const iniOffer = (
   sessionName: string,
   offerLocation: OrganizationLocation,
   providerReady: boolean,
-): IniOrganizationOffer => ({
+): OrganizationOffer => ({
+  origin: "ini",
   sessionName,
   location: offerLocation,
   providerReady,
@@ -192,7 +193,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: EMPTY_ORGANIZATION_RECORD,
-      iniOffers: [iniOffer("corp", policy, true)],
+      offers: [iniOffer("corp", policy, true)],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -205,7 +206,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: { ...EMPTY_ORGANIZATION_RECORD, setup },
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -224,7 +225,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: awaitingRecord,
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -255,7 +256,7 @@ describe("the options page's Organization section", () => {
         source: "setup",
         status: "permission-set-ambiguous",
       },
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -269,7 +270,7 @@ describe("the options page's Organization section", () => {
     const { section, root, send } = mount();
     section.show({
       record: awaitingRecord,
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -292,7 +293,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount(makeSend(), vi.fn(), vi.fn(), apply);
     section.show({
       record: awaitingRecord,
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -317,7 +318,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount(makeSend(), vi.fn(), vi.fn(), apply);
     section.show({
       record: awaitingRecord,
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -333,7 +334,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount(send);
     section.show({
       record: awaitingRecord,
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -364,7 +365,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount(send);
     section.show({
       record: awaitingRecord,
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -382,7 +383,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: { ...managedRecord, setup },
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: "a",
       scriptSha256: "a",
     });
@@ -397,7 +398,7 @@ describe("the options page's Organization section", () => {
     const { section, root, onOpenScript } = mount();
     section.show({
       record: managedRecord,
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: "a",
       scriptSha256: "b",
     });
@@ -408,7 +409,7 @@ describe("the options page's Organization section", () => {
 
     section.show({
       record: managedRecord,
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: "a",
       scriptSha256: "a",
     });
@@ -416,7 +417,7 @@ describe("the options page's Organization section", () => {
 
     section.show({
       record: managedRecord,
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: "a",
       scriptSha256: null,
     });
@@ -427,7 +428,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: awaitingRecord,
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: "a",
       scriptSha256: "b",
     });
@@ -440,7 +441,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: { ...managedRecord, status: null },
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -457,7 +458,7 @@ describe("the options page's Organization section", () => {
         ...managedRecord,
         skipped: ["provider:roles", "tagRule:prod"],
       },
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -471,7 +472,7 @@ describe("the options page's Organization section", () => {
     const { section, root, send, onOpenSetup } = mount();
     section.show({
       record: { ...EMPTY_ORGANIZATION_RECORD, policyLocation: policy },
-      iniOffers: [iniOffer("corp", location, true)],
+      offers: [iniOffer("corp", location, true)],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -516,7 +517,7 @@ describe("the options page's Organization section", () => {
         source: "setup",
         policyLocation: policy,
       },
-      iniOffers: [],
+      offers: [],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -538,7 +539,7 @@ describe("the options page's Organization section", () => {
         status: "applied",
         document,
       },
-      iniOffers: [
+      offers: [
         iniOffer("same", location, true),
         iniOffer("other", policy, false),
       ],
@@ -566,7 +567,7 @@ describe("the options page's Organization section", () => {
     const { section, root, onOpenSetup } = mount();
     section.show({
       record: EMPTY_ORGANIZATION_RECORD,
-      iniOffers: [iniOffer("corp", policy, true)],
+      offers: [iniOffer("corp", policy, true)],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -583,7 +584,7 @@ describe("the options page's Organization section", () => {
     const { section, root } = mount();
     section.show({
       record: { ...managedRecord, policyLocation: policy },
-      iniOffers: [iniOffer("corp", location, true)],
+      offers: [iniOffer("corp", location, true)],
       installedScriptSha256: null,
       scriptSha256: null,
     });
@@ -592,12 +593,37 @@ describe("the options page's Organization section", () => {
     expect(visible(byId(root, "organization-offers"))).toBe(false);
   });
 
+  it("shows a discovered offer with its own origin sentence and the Set up button", () => {
+    const { section, root } = mount();
+    section.show({
+      record: { ...EMPTY_ORGANIZATION_RECORD, discovered: [location] },
+      offers: [
+        {
+          origin: "discovered",
+          sessionName: null,
+          location,
+          providerReady: true,
+        },
+      ],
+      installedScriptSha256: null,
+      scriptSha256: null,
+    });
+
+    expect(offerRowsOf(root)).toHaveLength(1);
+    expect(
+      nodesIn(root)
+        .filter((node) => node.className === "organization-offer-origin")
+        .map((node) => node.textContent),
+    ).toEqual([copy.discoveredOffer]);
+    expect(setUpButtonsOf(root)).toHaveLength(1);
+  });
+
   it("replaces the offers on every show, leaving none once the last show has none", () => {
     const { section, root } = mount();
-    const shown = (iniOffers: IniOrganizationOffer[]) =>
+    const shown = (offers: OrganizationOffer[]) =>
       section.show({
         record: EMPTY_ORGANIZATION_RECORD,
-        iniOffers,
+        offers,
         installedScriptSha256: null,
         scriptSha256: null,
       });

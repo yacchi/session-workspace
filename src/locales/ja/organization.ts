@@ -12,6 +12,8 @@ export const organizationCopyJa: OrganizationCopy = {
   policyOffer: "ブラウザのポリシーに、組織の設定の場所が書かれています。",
   iniOffer: (sessionName: string) =>
     `設定ファイルの [sso-session ${sessionName}] セクションに、組織の設定の場所が書かれています。`,
+  discoveredOffer:
+    "組織の設定を読み取るための許可セットが、あなたに割り当てられています。",
   permissionSets: (patterns: string) => `許可セット: ${patterns}`,
   setUp: "セットアップ",
   connectFirst: (sessionName: string) =>
@@ -55,10 +57,11 @@ export const organizationCopyJa: OrganizationCopy = {
   administered: "管理者が設定",
   fromOrganization: "組織から",
   popupReview: "組織の設定が、あなたの確認を待っています",
+  popupDiscovered: "組織の設定があります",
   setup: {
     title: "組織のセットアップ",
     intro:
-      "セットアップコードで Provider を追加します。承認するまで何も変わりません。",
+      "組織が配る設定を読み取れるようにします。承認するまで何も変わりません。",
     startUrl: "start URL",
     region: "リージョン",
     account: "設定用のアカウント",

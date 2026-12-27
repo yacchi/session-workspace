@@ -54,6 +54,7 @@ export const createOrganizationSetupView = (options: {
   const copy = organizationCopy(locale);
 
   let location: OrganizationLocation | null = null;
+  let declinable = false;
   let plan: SetupPlan | null = null;
   let providerId = "";
   let busy = false;
@@ -276,13 +277,26 @@ export const createOrganizationSetupView = (options: {
       plan,
     }).catch((): SetupApproval => ({ ok: false, code: "SETUP_FAILED" }));
     busy = true;
+    declinable = false;
     approve.disabled = true;
     cancel.disabled = true;
     void finishApprove(pending);
   });
 
   cancel.addEventListener("click", () => {
-    ports.close();
+    if (!declinable || location === null) {
+      ports.close();
+      return;
+    }
+    void ports
+      .send({
+        protocolVersion: 1,
+        requestId: crypto.randomUUID(),
+        type: "ORGANIZATION_DECLINE",
+        payload: { location },
+      })
+      .catch(() => null)
+      .then(() => ports.close());
   });
 
   signInAgain.addEventListener("click", () => {
@@ -343,8 +357,10 @@ export const createOrganizationSetupView = (options: {
     plan = planOrganizationSetup(settings, location);
     if (plan.kind === "existing") {
       existing.hidden = false;
+      declinable = true;
       setActions([approve, cancel]);
     } else if (plan.kind === "new") {
+      declinable = true;
       setActions([approve, cancel]);
     } else if (plan.kind === "disabled") {
       setMessage(copy.setup.disabled);

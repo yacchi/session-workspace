@@ -268,13 +268,30 @@ describe("organization setup view", () => {
     expect(buttonLabels(view)).toEqual([copy.setup.cancel]);
   });
 
-  it("closes the page on Cancel and nothing else", async () => {
+  it("records the refusal on Cancel, closes the page and does nothing else", async () => {
     const ports = makePorts();
     const view = mount(ports);
     await view.start();
     el(view, "organization-setup-cancel").dispatch("click");
-    expect(ports.close).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(ports.close).toHaveBeenCalledTimes(1));
     expect(ports.saveProviders).not.toHaveBeenCalled();
+    expect(ports.send).toHaveBeenCalledTimes(1);
+    expect(ports.send).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "ORGANIZATION_DECLINE" }),
+    );
+  });
+
+  it("does not take Cancel after a failed approval for a refusal", async () => {
+    const ports = makePorts();
+    ports.requestOrigins.mockResolvedValueOnce(false);
+    const view = mount(ports);
+    await view.start();
+    el(view, "organization-setup-approve").dispatch("click");
+    await vi.waitFor(() =>
+      expect(message(view)).toBe(copy.setup.permissionDenied),
+    );
+    el(view, "organization-setup-cancel").dispatch("click");
+    expect(ports.close).toHaveBeenCalledTimes(1);
     expect(ports.send).not.toHaveBeenCalled();
   });
 

@@ -679,3 +679,103 @@ describe("the default organization reader", () => {
     expect(element.classList.contains("review")).toBe(true);
   });
 });
+
+describe("the discovered line", () => {
+  const found = {
+    startUrl: "https://example.awsapps.com/start",
+    region: "us-east-1",
+    accountId: "111122223333",
+    rolePatterns: ["SessionWorkspaceReader"],
+  };
+  const identity = { ...oidcEntry("a"), sources: ["identity-center"] };
+  const discovered: OrganizationRecord = {
+    ...EMPTY_ORGANIZATION_RECORD,
+    discovered: [found],
+  };
+  const connected = (providers = [identity]) =>
+    read(providers, [auth("a", "connected")], [refresh("a", "ok")]);
+  const statusOf = (organization: OrganizationRecord, state = connected()) =>
+    describePopupStatus({
+      locale: "en",
+      read: state,
+      organization,
+      nowMs: NOW,
+    });
+
+  it("shows the discovered line when an enabled provider for its location exists", () => {
+    expect(statusOf(discovered)).toEqual({
+      text: "Your organization provides settings for this extension",
+      problem: false,
+      review: true,
+    });
+  });
+
+  it("is silenced for a declined bucket only, whatever pattern it was declined with", () => {
+    expect(
+      statusOf({
+        ...discovered,
+        declined: [{ ...found, rolePatterns: ["Session*"] }],
+      }),
+    ).toEqual({ text: "", problem: false });
+    expect(
+      statusOf({
+        ...discovered,
+        declined: [{ ...found, accountId: "210987654321" }],
+      }).review,
+    ).toBe(true);
+  });
+
+  it("does not hide a portal session that is about to end", () => {
+    const portal = {
+      ...identity,
+      awsDeployment: { ...identity.awsDeployment, method: "portal-session" },
+    } as typeof identity;
+    const status = statusOf(
+      discovered,
+      read(
+        [portal],
+        [auth("a", "connected", { expiresAt: NOW + 5 * 60_000 }) as never],
+        [refresh("a", "ok")],
+      ),
+    );
+    expect(status.review).toBeUndefined();
+    expect(status.text).not.toBe("");
+  });
+
+  it("shows over a portal session that still has days left", () => {
+    const portal = {
+      ...identity,
+      awsDeployment: { ...identity.awsDeployment, method: "portal-session" },
+    } as typeof identity;
+    const status = statusOf(
+      discovered,
+      read(
+        [portal],
+        [
+          auth("a", "connected", {
+            expiresAt: NOW + 18 * 24 * 60 * 60_000,
+          }) as never,
+        ],
+        [refresh("a", "ok")],
+      ),
+    );
+    expect(status.review).toBe(true);
+  });
+
+  it("gives no line without a provider for its location", () => {
+    expect(statusOf(discovered, connected([]))).toEqual({
+      text: "",
+      problem: false,
+    });
+  });
+
+  it("lets the review line win over the discovered one", () => {
+    expect(
+      statusOf({ ...discovered, source: "setup", status: "awaiting-review" }),
+    ).toEqual({
+      text: "Organization settings are waiting for your review",
+      problem: false,
+      review: true,
+    });
+  });
+});

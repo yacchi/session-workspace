@@ -49,6 +49,7 @@ import { createSyncStack } from "./infrastructure/sync-stack";
 import { createPopupMultiSession } from "./application/popup-multi-session";
 import { createPopupStatusLine } from "./application/popup-status-line";
 import { watchPendingUpdate } from "./infrastructure/pending-update-repository";
+import { ORGANIZATION_SECTION_LINK } from "./domain/options-section";
 import { offeredPortalOf } from "./application/portal-offer";
 import { createPopupPortalOffer } from "./application/popup-portal-offer";
 import { ChromeStorageProviderIntegrationSettingsRepository } from "./infrastructure/provider-integration-settings-repository";
@@ -295,11 +296,16 @@ const filters = createProfileFilterBar({
     return true;
   },
 });
+const openExtensionPage = (path: string): void => {
+  void chrome.tabs
+    .create({ url: chrome.runtime.getURL(path) })
+    .catch(() => undefined);
+};
 const statusLine = createPopupStatusLine({
   document,
   locale: () => lifecycleLocale,
   readUpdateRequired: () => syncStack.updateRequired(),
-  openOptions: showOptions,
+  openOptions: () => openExtensionPage(ORGANIZATION_SECTION_LINK),
 });
 watchPendingUpdate((version) => statusLine.setPendingUpdate(version));
 const portalOffer = createPopupPortalOffer({
@@ -318,11 +324,7 @@ const portalOffer = createPopupPortalOffer({
       manualIni: () => manualIniStore.read(),
       dismissed: () => new ChromeStorageDismissedPortalRepository().read(),
     }),
-  open: (path) => {
-    void chrome.tabs
-      .create({ url: chrome.runtime.getURL(path) })
-      .catch(() => undefined);
-  },
+  open: openExtensionPage,
 });
 const multiSession = createPopupMultiSession({
   document,

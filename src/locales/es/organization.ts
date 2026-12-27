@@ -13,6 +13,8 @@ export const organizationCopyEs: OrganizationCopy = {
     "La política del navegador indica dónde están los ajustes de tu organización.",
   iniOffer: (sessionName: string) =>
     `La sección [sso-session ${sessionName}] del archivo de configuración indica dónde están los ajustes de tu organización.`,
+  discoveredOffer:
+    "Tu administrador te ha asignado el conjunto de permisos que proporciona los ajustes de tu organización.",
   permissionSets: (patterns: string) => `Conjunto de permisos: ${patterns}`,
   setUp: "Configurar",
   connectFirst: (sessionName: string) =>
@@ -58,10 +60,11 @@ export const organizationCopyEs: OrganizationCopy = {
   administered: "Establecido por tu administrador",
   fromOrganization: "De tu organización",
   popupReview: "Los ajustes de la organización están esperando tu revisión",
+  popupDiscovered: "Tu organización ofrece ajustes para esta extensión",
   setup: {
     title: "Configura tu organización",
     intro:
-      "Este código de configuración añade un Provider. No cambia nada hasta que lo apruebes.",
+      "Así la extensión puede leer los ajustes que distribuye tu organización. No cambia nada hasta que lo apruebes.",
     startUrl: "URL de inicio",
     region: "Región",
     account: "Cuenta de ajustes",

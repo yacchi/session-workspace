@@ -241,6 +241,29 @@ describe("parseOrganizationRecord", () => {
   });
 });
 
+describe("the discovery keys", () => {
+  it("accepts a stored record without them and keeps its setup, document and ledger", () => {
+    const stored = JSON.parse(JSON.stringify(record()));
+    expect(validateOrganizationRecord(stored)).toBe(true);
+    const parsed = parseOrganizationRecord(stored);
+    expect(parsed.setup).toEqual(setup);
+    expect(parsed.document).toEqual(document);
+    expect(parsed.ledger).toEqual(ledger);
+    expect(parsed.discovered).toBeUndefined();
+  });
+
+  it("accepts one location per start URL and region, and rejects a repeated one", () => {
+    expect(validateOrganizationRecord(record({ discovered: [loc] }))).toBe(
+      true,
+    );
+    expect(
+      validateOrganizationRecord(
+        record({ discovered: [loc, { ...loc, accountId: "210987654321" }] }),
+      ),
+    ).toBe(false);
+  });
+});
+
 describe("organizationActive", () => {
   it("is true only for an applied record that holds a document", () => {
     expect(organizationActive(record())).toBe(true);

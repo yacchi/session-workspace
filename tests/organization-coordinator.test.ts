@@ -3,6 +3,11 @@ import { OrganizationCoordinator } from "../src/application/organization-coordin
 import { readOrganization } from "../src/application/organization-reader";
 import type { RoleCredentialsGateway } from "../src/domain/identity-center-access";
 import {
+  IDENTITY_CENTER_ASSIGNMENTS_KIND,
+  IDENTITY_CENTER_ASSIGNMENTS_SCHEMA_VERSION,
+  type IdentityCenterAssignments,
+} from "../src/domain/identity-center-assignments";
+import {
   organizationProviderEntry,
   validateOrganizationDocument,
   type OrganizationDocument,
@@ -517,7 +522,10 @@ describe("OrganizationCoordinator", () => {
 
       await subject.handle(request("ORGANIZATION_FORGET"));
 
-      expect(record).toEqual(EMPTY_ORGANIZATION_RECORD);
+      expect(record).toEqual({
+        ...EMPTY_ORGANIZATION_RECORD,
+        declined: [location],
+      });
       expect(ui.theme).toBe("dark");
       expect(providers?.providers).toHaveLength(2);
     });
@@ -838,6 +846,7 @@ describe("OrganizationCoordinator", () => {
       expect(record).toEqual({
         ...EMPTY_ORGANIZATION_RECORD,
         policyLocation: otherLocation,
+        declined: [location],
       });
     });
 
@@ -854,5 +863,146 @@ describe("OrganizationCoordinator", () => {
       });
       expect(readOrganization).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("organization discovery", () => {
+  const assignmentsOf = (
+    ...accounts: [string, string[]][]
+  ): IdentityCenterAssignments => ({
+    schemaVersion: IDENTITY_CENTER_ASSIGNMENTS_SCHEMA_VERSION,
+    kind: IDENTITY_CENTER_ASSIGNMENTS_KIND,
+    startUrl: "https://example.awsapps.com/start",
+    region: "ap-northeast-1",
+    fetchedAt: NOW,
+    truncated: false,
+    accounts: accounts.map(([accountId, roles]) => ({
+      accountId,
+      accountName: "account",
+      emailAddress: "account@example.com",
+      roles,
+      truncated: false,
+    })),
+  });
+  const holder = assignmentsOf(["111122223333", ["SessionWorkspaceReader"]]);
+  const found: OrganizationLocation = {
+    startUrl: "https://example.awsapps.com/start",
+    region: "ap-northeast-1",
+    accountId: "111122223333",
+    rolePatterns: ["SessionWorkspaceReader"],
+  };
+  const elsewhere: OrganizationLocation = {
+    startUrl: "https://other.awsapps.com/start",
+    region: "us-east-1",
+    accountId: "210987654321",
+    rolePatterns: ["SessionWorkspaceReader"],
+  };
+
+  it("stores the one holder", async () => {
+    record = structuredClone(EMPTY_ORGANIZATION_RECORD);
+    await coordinator().assignmentsFetched("s3-config", holder);
+    expect(record.discovered).toEqual([found]);
+  });
+
+  it("gives nothing for two holders, and a later fetch with one gives it", async () => {
+    record = structuredClone(EMPTY_ORGANIZATION_RECORD);
+    const subject = coordinator();
+    await subject.assignmentsFetched(
+      "s3-config",
+      assignmentsOf(
+        ["111122223333", ["SessionWorkspaceReader"]],
+        ["210987654321", ["SessionWorkspaceReader"]],
+      ),
+    );
+    expect(record.discovered ?? []).toEqual([]);
+    await subject.assignmentsFetched("s3-config", holder);
+    expect(record.discovered).toEqual([found]);
+  });
+
+  it.each([
+    { startUrl: "https://other.awsapps.com/start" },
+    { region: "us-east-1" },
+  ])(
+    "ignores a list read before the provider was edited: %o",
+    async (stale) => {
+      record = {
+        ...structuredClone(EMPTY_ORGANIZATION_RECORD),
+        discovered: [found],
+      };
+      await coordinator().assignmentsFetched("s3-config", {
+        ...assignmentsOf(["210987654321", ["SessionWorkspaceReader"]]),
+        ...stale,
+      });
+      expect(record.discovered).toEqual([found]);
+    },
+  );
+
+  it("a later fetch with none removes its entry and leaves another connection's", async () => {
+    record = {
+      ...structuredClone(EMPTY_ORGANIZATION_RECORD),
+      discovered: [elsewhere, found],
+    };
+    await coordinator().assignmentsFetched("s3-config", assignmentsOf());
+    expect(record.discovered).toEqual([elsewhere]);
+  });
+
+  it("writes nothing when the fetch changes nothing", async () => {
+    record = structuredClone(EMPTY_ORGANIZATION_RECORD);
+    await coordinator().assignmentsFetched("s3-config", assignmentsOf());
+    expect(calls).not.toContain("update");
+    expect(record.discovered).toBeUndefined();
+  });
+
+  it("keeps discovered through FORGET, records the refusal, and clears it on setup", async () => {
+    const applied = setupRecord(true);
+    record = {
+      ...applied,
+      setup: { providerId: "s3-config", approved: true, location: found },
+      discovered: [found],
+    };
+    const subject = coordinator();
+    await subject.handle(request("ORGANIZATION_FORGET"));
+    expect(record.setup).toBeNull();
+    expect(record.discovered).toEqual([found]);
+    expect(record.declined).toEqual([record.discovered?.[0]]);
+    vi.mocked(readOrganization).mockResolvedValueOnce({
+      status: "no-document",
+      document: null,
+    });
+    await subject.handle(
+      request("ORGANIZATION_SET_SETUP", {
+        providerId: "s3-config",
+        location: found,
+      }),
+    );
+    expect(record.declined).toEqual([]);
+    expect(record.discovered).toEqual([found]);
+  });
+
+  it("remembers what was stopped even when it is found only later", async () => {
+    record = {
+      ...setupRecord(true),
+      setup: { providerId: "s3-config", approved: true, location: found },
+    };
+    const subject = coordinator();
+    await subject.handle(request("ORGANIZATION_FORGET"));
+    await subject.assignmentsFetched("s3-config", holder);
+    expect(record.discovered).toEqual([found]);
+    expect(record.declined).toEqual([found]);
+  });
+
+  it("keeps one refusal per bucket", async () => {
+    record = structuredClone(EMPTY_ORGANIZATION_RECORD);
+    const subject = coordinator();
+    for (const location of [
+      found,
+      elsewhere,
+      { ...found, rolePatterns: ["Session*"] },
+    ])
+      await subject.handle(request("ORGANIZATION_DECLINE", { location }));
+    expect(record.declined).toEqual([
+      elsewhere,
+      { ...found, rolePatterns: ["Session*"] },
+    ]);
   });
 });

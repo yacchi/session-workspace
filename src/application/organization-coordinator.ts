@@ -1,7 +1,10 @@
 import type { RoleCredentialsGateway } from "../domain/identity-center-access";
 import { applyOrganizationDocument } from "../domain/organization-apply";
+import type { IdentityCenterAssignments } from "../domain/identity-center-assignments";
 import { parseOrganizationDocument } from "../domain/organization-document";
 import {
+  discoveredOrganizationLocation,
+  sameOrganizationBucket,
   sameOrganizationLocation,
   type OrganizationLocation,
 } from "../domain/organization-location";
@@ -51,10 +54,67 @@ export interface OrganizationCoordinatorPorts {
   now: () => number;
 }
 
+const withDiscoveryOf = (
+  from: OrganizationRecord,
+  to: OrganizationRecord,
+): OrganizationRecord => {
+  const next: OrganizationRecord = { ...to };
+  if (from.discovered !== undefined) next.discovered = from.discovered;
+  if (from.declined !== undefined) next.declined = from.declined;
+  return next;
+};
+
+const MAX_DECLINED_LOCATIONS = 20;
+
+const withoutDeclined = (
+  r: OrganizationRecord,
+  location: OrganizationLocation,
+): OrganizationRecord =>
+  r.declined === undefined
+    ? r
+    : {
+        ...r,
+        declined: r.declined.filter(
+          (held) => !sameOrganizationBucket(held, location),
+        ),
+      };
+
+const withDeclined = (
+  r: OrganizationRecord,
+  location: OrganizationLocation,
+): OrganizationRecord => ({
+  ...r,
+  declined: [...(withoutDeclined(r, location).declined ?? []), location].slice(
+    -MAX_DECLINED_LOCATIONS,
+  ),
+});
+
 const withoutSetup = (r: OrganizationRecord): OrganizationRecord =>
   r.source === "managed"
     ? { ...r, setup: null, ledger: EMPTY_ORGANIZATION_LEDGER }
-    : { ...EMPTY_ORGANIZATION_RECORD, policyLocation: r.policyLocation };
+    : withDiscoveryOf(r, {
+        ...EMPTY_ORGANIZATION_RECORD,
+        policyLocation: r.policyLocation,
+      });
+
+const withDiscovered = (
+  r: OrganizationRecord,
+  deployment: { startUrl: string; oidcRegion: string },
+  found: OrganizationLocation | null,
+): OrganizationRecord | null => {
+  const previous = r.discovered ?? [];
+  const ofConnection = (location: OrganizationLocation): boolean =>
+    location.startUrl === deployment.startUrl &&
+    location.region === deployment.oidcRegion;
+  const index = previous.findIndex(ofConnection);
+  const next =
+    found === null
+      ? previous.filter((location) => !ofConnection(location))
+      : index === -1
+        ? [...previous, found]
+        : previous.map((location, i) => (i === index ? found : location));
+  return sameValue(previous, next) ? null : { ...r, discovered: next };
+};
 
 const withPolicyLocation = (
   r: OrganizationRecord,
@@ -90,6 +150,13 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
 
   refresh(): Promise<void> {
     return this.enqueue(() => this.refreshUnlocked());
+  }
+
+  assignmentsFetched(
+    providerId: string,
+    assignments: IdentityCenterAssignments,
+  ): Promise<void> {
+    return this.enqueue(() => this.discoverUnlocked(providerId, assignments));
   }
 
   signedIn(providerId: string): Promise<void> {
@@ -143,7 +210,16 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
       case "ORGANIZATION_FORGET":
         if (organizationPolicyHeld(await this.ports.repository.read()))
           return "MANAGED_BY_POLICY";
-        await this.forget();
+        await this.ports.repository.update((r) =>
+          r.setup === null
+            ? withoutSetup(r)
+            : withDeclined(withoutSetup(r), r.setup.location),
+        );
+        return null;
+      case "ORGANIZATION_DECLINE":
+        await this.ports.repository.update((r) =>
+          withDeclined(r, request.payload.location),
+        );
         return null;
     }
   }
@@ -173,15 +249,18 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
     )
       return "PROVIDER_MISSING";
     await this.ports.repository.update((r) =>
-      r.setup !== null && sameOrganizationLocation(r.setup.location, location)
-        ? {
-            ...r,
-            setup: { providerId, location, approved: r.setup.approved },
-          }
-        : {
-            ...withoutSetup(r),
-            setup: { providerId, location, approved: false },
-          },
+      withoutDeclined(
+        r.setup !== null && sameOrganizationLocation(r.setup.location, location)
+          ? {
+              ...r,
+              setup: { providerId, location, approved: r.setup.approved },
+            }
+          : {
+              ...withoutSetup(r),
+              setup: { providerId, location, approved: false },
+            },
+        location,
+      ),
     );
     await this.refreshUnlocked();
     return null;
@@ -285,6 +364,31 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
       document: outcome.document,
     }));
     if (stored.status === "applied") await this.apply(stored);
+  }
+
+  private async discoverUnlocked(
+    providerId: string,
+    assignments: IdentityCenterAssignments,
+  ): Promise<void> {
+    const entry = this.ports.providers
+      .read()
+      ?.providers.find((candidate) => candidate.id === providerId);
+    if (!(entry?.kind === "s3" && entry.sources.includes("identity-center")))
+      return;
+    const deployment = {
+      startUrl: entry.awsDeployment.startUrl,
+      oidcRegion: entry.awsDeployment.oidcRegion,
+    };
+    if (
+      assignments.startUrl !== deployment.startUrl ||
+      assignments.region !== deployment.oidcRegion
+    )
+      return;
+    const found = discoveredOrganizationLocation(assignments, deployment);
+    const { repository } = this.ports;
+    if (withDiscovered(await repository.read(), deployment, found) === null)
+      return;
+    await repository.update((r) => withDiscovered(r, deployment, found) ?? r);
   }
 
   private async reassertUnlocked(): Promise<void> {

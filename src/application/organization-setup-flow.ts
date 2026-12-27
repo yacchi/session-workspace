@@ -49,13 +49,14 @@ export const planOrganizationSetup = (
   location: OrganizationLocation,
   uuid?: () => string,
 ): SetupPlan => {
-  const match = settings.providers.find(
+  const matches = settings.providers.filter(
     (entry) =>
       entry.kind === "s3" &&
       entry.sources.includes("identity-center") &&
       entry.awsDeployment.startUrl === location.startUrl &&
       entry.awsDeployment.oidcRegion === location.region,
   );
+  const match = matches.find((entry) => entry.enabled) ?? matches[0];
   if (match)
     return match.enabled
       ? { kind: "existing", providerId: match.id, settings }
