@@ -171,10 +171,7 @@ export const providersCopyKo: ProvidersCopy = {
     "팝업이나 이 페이지를 열 때 마지막으로 가져온 지 이 시간이 지난 Provider는 다시 가져옵니다.",
   portalTabDialogTitle: "포털 추가",
   portalTabDialogMessage: (startUrl: string) =>
-    `구성 파일에 sso_start_url이 ${startUrl}인 [sso-session …] 섹션을 추가한 다음 Provider 추가로 넘어갑니다.`,
-  portalTabSessionName: "sso-session 이름",
-  portalTabAddFailed: (name: string) =>
-    `구성 파일에 [sso-session ${name}]을(를) 추가하지 못했습니다.`,
+    `이 IAM Identity Center 포털을 Provider로 추가하고 연결할까요? ${startUrl}`,
   providersRefreshed: (updated: string) =>
     `구성 파일에 맞춰 Provider ${updated}개를 업데이트했습니다.`,
   providersOrphaned: (orphaned: string) =>

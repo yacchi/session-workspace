@@ -161,10 +161,7 @@ export const providersCopyZhCN: ProvidersCopy = {
     "打开弹出窗口或此页面时，距上次获取超过此时间的 Provider 会重新获取。",
   portalTabDialogTitle: "添加门户",
   portalTabDialogMessage: (startUrl: string) =>
-    `将在配置文件中添加一个 sso_start_url 为 ${startUrl} 的 [sso-session …] 节，然后继续添加 Provider。`,
-  portalTabSessionName: "sso-session 名称",
-  portalTabAddFailed: (name: string) =>
-    `无法将 [sso-session ${name}] 添加到配置文件。`,
+    `要将此 IAM Identity Center 门户添加为 Provider 并连接吗？${startUrl}`,
   providersRefreshed: (updated: string) =>
     `已按配置文件更新 ${updated} 个 Provider。`,
   providersOrphaned: (orphaned: string) =>

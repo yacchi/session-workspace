@@ -162,10 +162,7 @@ export const providersCopyZhTW: ProvidersCopy = {
     "開啟彈出式視窗或此頁面時，距上次取得超過此時間的 Provider 會重新取得。",
   portalTabDialogTitle: "新增入口網站",
   portalTabDialogMessage: (startUrl: string) =>
-    `將在設定檔中新增一個 sso_start_url 為 ${startUrl} 的 [sso-session …] 區段，然後繼續新增 Provider。`,
-  portalTabSessionName: "sso-session 名稱",
-  portalTabAddFailed: (name: string) =>
-    `無法將 [sso-session ${name}] 新增到設定檔。`,
+    `要將此 IAM Identity Center 入口網站新增為 Provider 並連線嗎？${startUrl}`,
   providersRefreshed: (updated: string) =>
     `已依組態檔案更新 ${updated} 個 Provider。`,
   providersOrphaned: (orphaned: string) =>

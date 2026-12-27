@@ -168,10 +168,7 @@ export const providersCopyEn = {
     "When the popup or this page opens, a provider fetched longer ago than this is fetched again.",
   portalTabDialogTitle: "Add the portal",
   portalTabDialogMessage: (startUrl: string) =>
-    `Adds an [sso-session …] section with sso_start_url = ${startUrl} to the config file, then continues to adding the provider.`,
-  portalTabSessionName: "sso-session name",
-  portalTabAddFailed: (name: string) =>
-    `[sso-session ${name}] could not be added to the config file.`,
+    `Add this IAM Identity Center portal as a provider and connect to it? ${startUrl}`,
   providersRefreshed: (updated: string) =>
     `Updated ${updated} provider(s) from the config file.`,
   providersOrphaned: (orphaned: string) =>

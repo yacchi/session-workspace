@@ -176,10 +176,7 @@ export const providersCopyFr: ProvidersCopy = {
     "À l'ouverture du pop-up ou de cette page, un Provider récupéré il y a plus longtemps que cela est récupéré de nouveau.",
   portalTabDialogTitle: "Ajouter le portail",
   portalTabDialogMessage: (startUrl: string) =>
-    `Ajoute au fichier de configuration une section [sso-session …] avec sso_start_url = ${startUrl}, puis passe à l'ajout du Provider.`,
-  portalTabSessionName: "Nom de la sso-session",
-  portalTabAddFailed: (name: string) =>
-    `Impossible d'ajouter [sso-session ${name}] au fichier de configuration.`,
+    `Ajouter ce portail IAM Identity Center comme Provider et s'y connecter ? ${startUrl}`,
   providersRefreshed: (updated: string) =>
     `${updated} Provider(s) mis à jour depuis le fichier de configuration.`,
   providersOrphaned: (orphaned: string) =>
