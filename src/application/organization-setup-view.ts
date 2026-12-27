@@ -288,6 +288,8 @@ export const createOrganizationSetupView = (options: {
       ports.close();
       return;
     }
+    approve.disabled = true;
+    cancel.disabled = true;
     void ports
       .send({
         protocolVersion: 1,
@@ -360,6 +362,8 @@ export const createOrganizationSetupView = (options: {
       declinable = true;
       setActions([approve, cancel]);
     } else if (plan.kind === "new") {
+      existing.textContent = copy.setup.adding;
+      existing.hidden = false;
       declinable = true;
       setActions([approve, cancel]);
     } else if (plan.kind === "disabled") {

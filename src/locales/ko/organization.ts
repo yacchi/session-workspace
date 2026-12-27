@@ -67,6 +67,7 @@ export const organizationCopyKo: OrganizationCopy = {
     account: "설정 계정",
     role: "권한 세트",
     bucket: "버킷",
+    adding: "이 시작 URL의 Provider를 추가합니다.",
     existing: "이 시작 URL의 Provider가 이미 있으며, 그대로 사용됩니다.",
     approve: "승인하고 로그인",
     cancel: "취소",

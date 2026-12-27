@@ -59,6 +59,7 @@ export const organizationCopyZhTW: OrganizationCopy = {
     account: "設定帳戶",
     role: "許可集",
     bucket: "儲存貯體",
+    adding: "將為此起始 URL 新增一個 Provider。",
     existing: "此起始 URL 的 Provider 已存在，將會使用。",
     approve: "核准並登入",
     cancel: "取消",

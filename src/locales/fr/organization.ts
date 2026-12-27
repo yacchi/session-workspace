@@ -72,6 +72,7 @@ export const organizationCopyFr: OrganizationCopy = {
     account: "Compte des paramètres",
     role: "Ensemble d'autorisations",
     bucket: "Compartiment",
+    adding: "Un Provider sera ajouté pour cette URL de démarrage.",
     existing:
       "Un Provider pour cette URL de démarrage existe déjà et sera utilisé.",
     approve: "Approuver et se connecter",

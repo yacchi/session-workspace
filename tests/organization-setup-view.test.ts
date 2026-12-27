@@ -228,7 +228,10 @@ describe("organization setup view", () => {
     const view = mount(ports);
     await view.start();
     expect(buttonLabels(view)).toEqual([copy.setup.approve, copy.setup.cancel]);
-    expect(el(view, "organization-setup-existing").hidden).toBe(true);
+    expect(el(view, "organization-setup-existing").hidden).toBe(false);
+    expect(el(view, "organization-setup-existing").textContent).toBe(
+      copy.setup.adding,
+    );
     expect(ports.saveProviders).not.toHaveBeenCalled();
     expect(ports.send).not.toHaveBeenCalled();
     expect(ports.connect).not.toHaveBeenCalled();
@@ -273,6 +276,7 @@ describe("organization setup view", () => {
     const view = mount(ports);
     await view.start();
     el(view, "organization-setup-cancel").dispatch("click");
+    expect(el(view, "organization-setup-approve").disabled).toBe(true);
     await vi.waitFor(() => expect(ports.close).toHaveBeenCalledTimes(1));
     expect(ports.saveProviders).not.toHaveBeenCalled();
     expect(ports.send).toHaveBeenCalledTimes(1);

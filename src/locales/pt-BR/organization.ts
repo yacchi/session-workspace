@@ -72,6 +72,7 @@ export const organizationCopyPtBR: OrganizationCopy = {
     account: "Conta de configurações",
     role: "Conjunto de permissões",
     bucket: "Bucket",
+    adding: "Um provider será adicionado para esta URL de início.",
     existing:
       "Já existe um provider para esta URL de início, e ele será usado.",
     approve: "Aprovar e fazer login",

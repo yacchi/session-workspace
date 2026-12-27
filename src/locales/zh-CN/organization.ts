@@ -59,6 +59,7 @@ export const organizationCopyZhCN: OrganizationCopy = {
     account: "设置账户",
     role: "权限集",
     bucket: "存储桶",
+    adding: "将为此 start URL 添加一个 Provider。",
     existing: "此 start URL 的 Provider 已存在，将被使用。",
     approve: "批准并登录",
     cancel: "取消",

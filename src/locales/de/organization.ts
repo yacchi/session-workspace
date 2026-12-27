@@ -73,6 +73,7 @@ export const organizationCopyDe: OrganizationCopy = {
     account: "Einstellungskonto",
     role: "Berechtigungssatz",
     bucket: "Bucket",
+    adding: "Für diese Start-URL wird ein Provider hinzugefügt.",
     existing:
       "Für diese Start-URL gibt es bereits einen Provider. Er wird verwendet.",
     approve: "Zustimmen und anmelden",

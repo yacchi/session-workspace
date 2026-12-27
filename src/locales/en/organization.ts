@@ -68,6 +68,7 @@ export const organizationCopyEn = {
     account: "Settings account",
     role: "Permission set",
     bucket: "Bucket",
+    adding: "A provider for this start URL will be added.",
     existing: "A provider for this start URL already exists and will be used.",
     approve: "Approve and sign in",
     cancel: "Cancel",

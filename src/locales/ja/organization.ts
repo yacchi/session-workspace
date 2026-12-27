@@ -67,6 +67,7 @@ export const organizationCopyJa: OrganizationCopy = {
     account: "設定用のアカウント",
     role: "許可セット",
     bucket: "バケット",
+    adding: "この start URL の Provider を追加します。",
     existing: "この start URL の Provider がすでにあるため、それを使います。",
     approve: "承認してサインイン",
     cancel: "キャンセル",

@@ -70,6 +70,7 @@ export const organizationCopyEs: OrganizationCopy = {
     account: "Cuenta de ajustes",
     role: "Conjunto de permisos",
     bucket: "Bucket",
+    adding: "Se añadirá un Provider para esta URL de inicio.",
     existing: "Ya existe un Provider para esta URL de inicio y se usará.",
     approve: "Aprobar e iniciar sesión",
     cancel: "Cancelar",
