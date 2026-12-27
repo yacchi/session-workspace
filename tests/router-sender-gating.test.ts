@@ -382,13 +382,6 @@ describe("provider status from a Console page", () => {
   });
 });
 
-// THE TWO ROUTES THAT CHANGE A REAL AWS SESSION.
-//
-// Elevating into a role, and asking the Console to open its own multi-session
-// controls. Both are things a person presses, and both are refused from
-// anywhere else — including from the extension's own options page, which is a
-// tab and therefore not the popup.
-
 const directSwitch = () => ({
   protocolVersion: ELEVATION_PROTOCOL_VERSION,
   requestId: "req-4",
@@ -445,7 +438,7 @@ describe("the routes only the popup may drive", () => {
     register();
 
     expect(
-      await ask(workspace("OPEN_NATIVE_MULTI_SESSION_CONTROLS"), popupSender()),
+      await ask(workspace("CONSOLE_OBSERVATION_REQUEST"), popupSender()),
     ).toMatchObject({ ok: false });
   });
 
@@ -476,7 +469,7 @@ describe("the routes only the popup may drive", () => {
     for (const type of [
       "GET_SESSION_WORKSPACE",
       "REFRESH_SESSION_WORKSPACE",
-      "OPEN_NATIVE_MULTI_SESSION",
+      "ENABLE_MULTI_SESSION",
     ])
       expect(
         await ask(
@@ -498,7 +491,7 @@ describe("the routes only the popup may drive", () => {
       for (const type of [
         "GET_SESSION_WORKSPACE",
         "REFRESH_SESSION_WORKSPACE",
-        "OPEN_NATIVE_MULTI_SESSION",
+        "ENABLE_MULTI_SESSION",
       ])
         expect(
           await ask({ ...workspace(type), windowId }, popupSender()),
@@ -621,17 +614,6 @@ describe("the routes only the popup may drive", () => {
     expect(validateElevationResponse(answer)).toBeNull();
     expect(touched).not.toContain("elevation.startDirect");
   });
-
-  // Nothing to open the controls in. Told apart from a refusal of the sender,
-  // because the two ask the reader for different things.
-  it("says the adapter is unsupported when no Console tab is open", async () => {
-    stubChrome();
-    register();
-
-    expect(
-      await ask(workspace("OPEN_NATIVE_MULTI_SESSION"), popupSender()),
-    ).toMatchObject({ ok: false, code: "UNSUPPORTED_ADAPTER" });
-  });
 });
 
 // THE SESSION DETAILS WINDOW, which the settings page opens and which holds
@@ -735,9 +717,6 @@ describe("the session details window", () => {
     stubChrome();
     register();
 
-    expect(
-      await ask(workspace("OPEN_NATIVE_MULTI_SESSION"), detailsSender()),
-    ).toMatchObject({ ok: false, code: "UNSUPPORTED_SENDER" });
     expect(await ask(directSwitch(), detailsSender())).toMatchObject({
       ok: false,
       code: "UNSUPPORTED_SENDER",

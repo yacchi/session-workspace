@@ -118,7 +118,7 @@ const findByClass = (
 // `hidden` says whether the reader can reach it.
 const remedyOf = (workspace: FakeElement | null): FakeElement | null =>
   workspace?.children.find(
-    (child) => child.textContent === copy.nativeMultiSession,
+    (child) => child.textContent === copy.turnOnMultiSession,
   ) ?? null;
 
 const textOf = (element: FakeElement): string =>
@@ -363,7 +363,7 @@ describe("Turning AWS's own multi-session on", () => {
     const buttonOf = (element: FakeElement) =>
       element
         .querySelectorAll("button")
-        .find((candidate) => candidate.textContent === copy.nativeMultiSession);
+        .find((candidate) => candidate.textContent === copy.turnOnMultiSession);
     expect(buttonOf(off.element)?.hidden).toBe(false);
     expect(buttonOf(on.element)?.hidden).toBe(true);
   });

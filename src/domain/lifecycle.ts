@@ -18,7 +18,6 @@ export const LIFECYCLE_KINDS = [
   "automatic_reentry",
   "expired_recovery",
   "hard_renewal",
-  "multi_session_enable",
 ] as const;
 export type LifecycleKind = (typeof LIFECYCLE_KINDS)[number];
 export const LIFECYCLE_STATES = [
@@ -467,13 +466,6 @@ export const advanceLifecycleOperation = (
     )
       throw new Error("LIFECYCLE_SIGN_OUT_EVIDENCE_REQUIRED");
     if (
-      operation.kind === "multi_session_enable" &&
-      (evidence.snapshotObservedAt === null ||
-        evidence.nativeControlVerifiedAt === null ||
-        evidence.snapshotObservedAt <= evidence.nativeControlVerifiedAt)
-    )
-      throw new Error("LIFECYCLE_ENABLE_EVIDENCE_REQUIRED");
-    if (
       ["expired_recovery", "hard_renewal"].includes(operation.kind) &&
       (!evidence.resultIdentitySlotKey || evidence.resultObservedAt === null)
     )
@@ -509,7 +501,6 @@ export const validateLifecycleOperation = (
     "hard_renewal",
   ].includes(kind);
   const profileRequired = targetRequired && kind !== "sign_out";
-  const targetForbidden = kind === "multi_session_enable";
   const failureState = ["manual_fallback", "expired", "cancelled"].includes(
     state,
   );
@@ -533,15 +524,10 @@ export const validateLifecycleOperation = (
     state !== "confirmed" ||
     (kind === "sign_out"
       ? signOutEvidenceValid
-      : kind === "multi_session_enable"
-        ? typedEvidence.snapshotObservedAt !== null &&
-          typedEvidence.nativeControlVerifiedAt !== null &&
-          typedEvidence.snapshotObservedAt >
-            typedEvidence.nativeControlVerifiedAt
-        : ["expired_recovery", "hard_renewal"].includes(kind)
-          ? typedEvidence.resultObservedAt !== null &&
-            typedEvidence.resultIdentitySlotKey !== null
-          : false);
+      : ["expired_recovery", "hard_renewal"].includes(kind)
+        ? typedEvidence.resultObservedAt !== null &&
+          typedEvidence.resultIdentitySlotKey !== null
+        : false);
   return (
     value.schemaVersion === 1 &&
     validId(value.operationId) &&
@@ -585,11 +571,6 @@ export const validateLifecycleOperation = (
       (value.targetIdentitySlotKey !== null &&
         value.generationBefore !== null &&
         value.activationEpochBefore !== null)) &&
-    (!targetForbidden ||
-      (value.targetProfileName === null &&
-        value.targetIdentitySlotKey === null &&
-        value.generationBefore === null &&
-        value.activationEpochBefore === null)) &&
     (failureState ? value.failureCode !== null : value.failureCode === null) &&
     (state !== "confirmed" || value.failureCode === null) &&
     signOutEvidenceValid &&

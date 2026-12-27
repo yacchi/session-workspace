@@ -220,32 +220,6 @@ describe("Phase 4 Console lifecycle adapter", () => {
     ).toEqual({ kind: "unsupported", code: "AMBIGUOUS_SESSION" });
   });
 
-  it("waits for the exact enable control to mount, focuses it, and never enables", async () => {
-    const controls: ConsoleElement[] = [];
-    const enable = new ConsoleFake({ textContent: "Enable multi-session" });
-    const opener = new ConsoleFake();
-    const menu = new ConsoleFake();
-    enable.parent = menu;
-    const single = new Map<string, ConsoleElement | null>([
-      ["[aria-label='Account menu']", opener],
-      ["#awsc-account-menu", new ConsoleFake({ hidden: true })],
-    ]);
-    opener.onClick = () => {
-      controls.push(enable);
-      single.set("#awsc-account-menu", menu);
-    };
-    const document = consoleDocument(
-      single,
-      new Map([["button,[role='button'],[role='menuitem']", controls]]),
-    );
-    expect(
-      await new ConsoleDomAdapter(document).openNativeEnablementAsync(),
-    ).toEqual({ kind: "supported", value: true });
-    expect(opener.clicks).toBe(1);
-    expect(enable.focuses).toBe(1);
-    expect(enable.clicks).toBe(0);
-  });
-
   it("rejects a newly mounted but hidden exact control", async () => {
     const link = new ConsoleFake({
       href: "https://target-slot.us-east-1.console.aws.amazon.com/",

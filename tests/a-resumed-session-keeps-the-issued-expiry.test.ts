@@ -83,9 +83,6 @@ class ScriptedBrowser implements LifecycleBrowser {
   async openConfirmedRecoveryPath() {
     return null;
   }
-  async openMultiSessionEnablement() {
-    return null;
-  }
   async reissue(): Promise<Reissue> {
     this.reissued += 1;
     const next = this.queued.shift();

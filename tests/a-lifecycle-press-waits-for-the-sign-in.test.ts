@@ -135,9 +135,6 @@ class SignInBrowser implements LifecycleBrowser {
   async openConfirmedRecoveryPath() {
     return null;
   }
-  async openMultiSessionEnablement() {
-    return null;
-  }
   async reissue() {
     this.reissued += 1;
     return this.reissueAnswers.shift() ?? { ok: true as const };

@@ -496,7 +496,8 @@ describe("Phase 4 localized lifecycle rendering", () => {
       "observationsLoaded",
       "sessionFailure",
       "refreshSessions",
-      "nativeMultiSession",
+      "turnOnMultiSession",
+      "turnOn",
     ] as const) {
       expect(en[key]).toBeTruthy();
       expect(ja[key]).toBeTruthy();

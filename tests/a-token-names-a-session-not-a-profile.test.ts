@@ -86,9 +86,6 @@ class SilentBrowser implements LifecycleBrowser {
   async openConfirmedRecoveryPath() {
     return this.touched(null);
   }
-  async openMultiSessionEnablement() {
-    return this.touched(null);
-  }
   async reissue() {
     return this.touched({
       ok: false as const,

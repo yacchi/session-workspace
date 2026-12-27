@@ -26,7 +26,9 @@ export const popupCopyZhCN: PopupCopy = {
   sessionDetails: "会话详情",
   sessionWorkspace: "AWS Console 会话",
   refreshSessions: "刷新会话",
-  nativeMultiSession: "打开 AWS 多会话设置",
+  turnOnMultiSession: "启用多会话",
+  multiSessionOff: "多会话未启用。",
+  turnOn: "启用",
   lifecycleTitle: "会话生命周期",
   noActiveConfiguration: "没有生效的配置",
   pasteConfiguration:
@@ -72,8 +74,7 @@ export const popupCopyZhCN: PopupCopy = {
   endpointUnanswered: "AWS 没有响应此次切换。请检查网络后重试。",
   multiSessionRequiredNotice:
     "此 AWS Console 未启用多会话。请启用后再切换角色。",
-  multiSessionRequired:
-    "此 AWS Console 未启用多会话，因此未切换角色。请在设置页面中打开“会话详情”，并启用多会话。",
+  multiSessionRequired: "AWS 未启用多会话，因此未切换角色。",
   nativeFormFailure: "无法提交角色切换。请使用 AWS Console 中的“切换角色”。",
   observationsLoaded: "已加载会话。",
   noObservedSessions: "没有打开的会话。",
@@ -95,7 +96,6 @@ export const popupCopyZhCN: PopupCopy = {
   sessionLoading: "正在加载会话…",
   sessionFailure: "无法加载会话。请使用 AWS Console 中的账号菜单。",
   sessionFallback: "可以在 AWS Console 标签页中手动切换角色。",
-  nativeEnableGuidance: "请在 AWS Console 中启用多会话，然后刷新。",
   nativeEnableFallback: "请打开 AWS Console 的账号菜单，在其中启用多会话。",
   verifyingNative: "正在检查 AWS Console…",
   configurationLoading: "正在加载配置…",

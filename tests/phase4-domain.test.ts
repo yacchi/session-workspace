@@ -455,7 +455,7 @@ describe("Phase 4 repositories", () => {
     });
     const second = createLifecycleOperation({
       operationId: "second",
-      kind: "multi_session_enable",
+      kind: "automatic_reentry",
       configurationRevision: 1,
       requestedAt: 100,
     });
@@ -466,6 +466,35 @@ describe("Phase 4 repositories", () => {
     expect(
       (await repository.read(101)).map((item) => item.operationId).sort(),
     ).toEqual(["first", "second"]);
+  });
+
+  it("keeps a valid operation readable beside a stored row of a retired kind", async () => {
+    const area = new MemoryArea();
+    const repository = new ChromeStorageLifecycleRepository(
+      area as unknown as chrome.storage.StorageArea,
+    );
+    const valid = createLifecycleOperation({
+      operationId: "valid",
+      kind: "automatic_reentry",
+      configurationRevision: 1,
+      requestedAt: 100,
+    });
+    await repository.save(valid, 101);
+    const retired = {
+      ...createLifecycleOperation({
+        operationId: "retired",
+        kind: "automatic_reentry",
+        configurationRevision: 1,
+        requestedAt: 100,
+      }),
+      kind: "multi_session_enable",
+    };
+    (area.value["lifecycle.pending"] as { items: unknown[] }).items.push(
+      retired,
+    );
+    expect(
+      (await repository.read(101)).map((item) => item.operationId),
+    ).toEqual(["valid"]);
   });
 
   it("keeps one recovery mutation per slot under deterministic concurrency", async () => {

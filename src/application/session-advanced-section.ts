@@ -100,7 +100,7 @@ export const createSessionAdvancedSection = (
     const text = copy();
     workspaceTitle.textContent = text.sessionWorkspace;
     refreshSessions.textContent = text.refreshSessions;
-    nativeEnable.textContent = text.nativeMultiSession;
+    nativeEnable.textContent = text.turnOnMultiSession;
     lifecycleTitle.textContent = text.lifecycleTitle;
   };
   applyLocale();
@@ -186,17 +186,14 @@ export const createSessionAdvancedSection = (
     void (async () => {
       nativeEnable.disabled = true;
       const response = await deps
-        .sendSessionView("START_MULTI_SESSION_ENABLE", {})
+        .sendSession("ENABLE_MULTI_SESSION")
         .catch(() => null);
-      const text = copy();
-      workspaceStatus.textContent =
-        response && response.refusal === null
-          ? text.nativeEnableGuidance
-          : text.nativeEnableFallback;
-      workspaceStatus.setAttribute(
-        "role",
-        response && response.refusal === null ? "status" : "alert",
-      );
+      const enabled = response?.ok === true && !response.multiSessionOff;
+      await loadWorkspace(true);
+      if (!enabled) {
+        workspaceStatus.textContent = copy().nativeEnableFallback;
+        workspaceStatus.setAttribute("role", "alert");
+      }
       nativeEnable.disabled = false;
     })();
   });

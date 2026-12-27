@@ -46,6 +46,7 @@ import type { Locale } from "./domain/locale";
 import { deadEndNotice, popupCopy } from "./application/popup-localization";
 import { deadEndOf, type DeadEnd } from "./domain/dead-end";
 import { createSyncStack } from "./infrastructure/sync-stack";
+import { createPopupMultiSession } from "./application/popup-multi-session";
 import { createPopupStatusLine } from "./application/popup-status-line";
 import { watchPendingUpdate } from "./infrastructure/pending-update-repository";
 import { offeredPortalOf } from "./application/portal-offer";
@@ -323,8 +324,13 @@ const portalOffer = createPopupPortalOffer({
       .catch(() => undefined);
   },
 });
+const multiSession = createPopupMultiSession({
+  document,
+  locale: () => lifecycleLocale,
+  enable: () => sendSession("ENABLE_MULTI_SESSION"),
+});
 titleRow.append(openOptions);
-head.append(statusLine.element, portalOffer.element);
+head.append(statusLine.element, multiSession.element, portalOffer.element);
 mainPane.append(filters.element, listRegion);
 listRegion.append(profiles.list);
 const returnToBasis = createReturnToBasisControl({
@@ -349,6 +355,7 @@ const applyLocale = (): void => {
   document.documentElement.lang = lifecycleLocale;
   openOptions.setAttribute("aria-label", popupText().openSettings);
   statusLine.render();
+  multiSession.render();
   portalOffer.render();
   renderDestination();
   filters.applyLocale();
@@ -597,6 +604,7 @@ const loadReturnToBasis = async (): Promise<void> => {
   returnToBasis.render(
     Boolean(response?.ok && response.workspace?.canReturnToBasis),
   );
+  multiSession.show(response?.ok === true && response.multiSessionOff);
 };
 const sameAccountDialog = createSameAccountDialog({
   document,

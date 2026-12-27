@@ -635,7 +635,7 @@ reconcile = (tabId?: number) => {
     .then(async (result) => {
       const snapshot = sessionService.latestSnapshot();
       if (result.availability === "supported" && snapshot)
-        await lifecycle.observeSnapshot(snapshot, result.freshCurrent?.tabId);
+        await lifecycle.observeSnapshot(snapshot);
       if (tabId !== undefined && result.availability === "supported") {
         if (result.freshCurrent?.tabId === tabId) {
           await sessionService.serialize(() =>

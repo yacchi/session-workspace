@@ -388,6 +388,7 @@ describe("the request envelopes", () => {
         requestId: "r",
         ok: true,
         workspace: null,
+        multiSessionOff: false,
       }),
     ).not.toBeNull();
     expect(
@@ -396,6 +397,7 @@ describe("the request envelopes", () => {
         requestId: "r",
         ok: true,
         workspace: null,
+        multiSessionOff: false,
         code: "MESSAGE_INVALID",
       }),
     ).toBeNull();
@@ -459,6 +461,7 @@ describe("the workspace the popup is answered with", () => {
     requestId: "r",
     ok: true,
     workspace: value,
+    multiSessionOff: false,
   });
 
   it("is accepted with every field the worker puts in it", () => {
@@ -668,6 +671,7 @@ describe("the shapes a page and the popup are answered with", () => {
         requestId: "r",
         ok: true,
         workspace,
+        multiSessionOff: false,
       }),
     ).toBeNull();
   });

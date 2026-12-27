@@ -30,7 +30,9 @@ export const popupCopyFr: PopupCopy = {
   sessionDetails: "Détails de la session",
   sessionWorkspace: "Sessions de la Console AWS",
   refreshSessions: "Actualiser les sessions",
-  nativeMultiSession: "Ouvrir les paramètres multisession d'AWS",
+  turnOnMultiSession: "Activer la multisession",
+  multiSessionOff: "La multisession est désactivée.",
+  turnOn: "Activer",
   lifecycleTitle: "Cycle de vie des sessions",
   noActiveConfiguration: "Aucune configuration active",
   pasteConfiguration:
@@ -86,7 +88,7 @@ export const popupCopyFr: PopupCopy = {
   multiSessionRequiredNotice:
     "La multisession est désactivée dans cette Console AWS. Activez-la pour changer de rôle.",
   multiSessionRequired:
-    "La multisession est désactivée dans cette Console AWS : le rôle n'a donc pas été changé. Dans la page des paramètres, ouvrez « Détails de la session » et activez la multisession.",
+    "La multisession est désactivée dans AWS, le rôle n'a donc pas été changé.",
   nativeFormFailure:
     "Impossible d'envoyer le changement de rôle. Utilisez la page de changement de rôle de la Console AWS.",
   observationsLoaded: "Sessions chargées.",
@@ -114,8 +116,6 @@ export const popupCopyFr: PopupCopy = {
     "Impossible de charger les sessions. Utilisez le menu de compte de la Console AWS.",
   sessionFallback:
     "Vous pouvez changer de rôle manuellement dans un onglet de la Console AWS.",
-  nativeEnableGuidance:
-    "Activez la multisession dans la Console AWS, puis actualisez.",
   nativeEnableFallback:
     "Ouvrez le menu de compte de la Console AWS et activez-y la multisession.",
   verifyingNative: "Vérification de la Console AWS…",

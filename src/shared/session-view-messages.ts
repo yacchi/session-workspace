@@ -110,13 +110,6 @@ export type SessionViewRequest =
         target: SessionInstanceRef;
         source: SessionInstanceRef | null;
       };
-    }
-  | {
-      protocolVersion: typeof SESSION_VIEW_PROTOCOL_VERSION;
-      requestId: string;
-      windowId: number;
-      type: "START_MULTI_SESSION_ENABLE";
-      payload: Record<string, never>;
     };
 
 export type SessionViewSection =
@@ -292,7 +285,6 @@ const OPERATION_KINDS = membersOf<LifecycleKind>({
   automatic_reentry: true,
   expired_recovery: true,
   hard_renewal: true,
-  multi_session_enable: true,
 });
 const OPERATION_STATES = membersOf<LifecycleState>({
   requested: true,
@@ -319,7 +311,6 @@ const FAILURE_CODES: readonly LifecycleFailureCode[] = LIFECYCLE_FAILURE_CODES;
 const REQUEST_TYPES = membersOf<SessionViewRequest["type"]>({
   GET_SESSION_VIEW: true,
   RUN_SESSION_VIEW_COMMAND: true,
-  START_MULTI_SESSION_ENABLE: true,
 });
 
 export type SessionViewRequestParse =

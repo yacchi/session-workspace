@@ -29,7 +29,9 @@ export const popupCopyDe: PopupCopy = {
   sessionDetails: "Sitzungsdetails",
   sessionWorkspace: "Session Workspace",
   refreshSessions: "Sitzungen aktualisieren",
-  nativeMultiSession: "Multi-Session-Einstellungen von AWS öffnen",
+  turnOnMultiSession: "Multi-Session einschalten",
+  multiSessionOff: "Multi-Session ist ausgeschaltet.",
+  turnOn: "Einschalten",
   lifecycleTitle: "Sitzungslebenszyklus",
   noActiveConfiguration: "Keine aktive Konfiguration",
   pasteConfiguration:
@@ -86,7 +88,7 @@ export const popupCopyDe: PopupCopy = {
   multiSessionRequiredNotice:
     "In dieser AWS Console ist Multi-Session deaktiviert. Aktivieren Sie sie, um Rollen zu wechseln.",
   multiSessionRequired:
-    "In dieser AWS Console ist Multi-Session deaktiviert, daher wurde die Rolle nicht gewechselt. Öffnen Sie auf der Einstellungsseite „Sitzungsdetails“ und aktivieren Sie Multi-Session.",
+    "Multi-Session ist in AWS ausgeschaltet, daher wurde die Rolle nicht gewechselt.",
   nativeFormFailure:
     "Der Rollenwechsel konnte nicht abgesendet werden. Verwenden Sie Switch Role in der AWS Console.",
   observationsLoaded: "Sitzungen geladen.",
@@ -114,8 +116,6 @@ export const popupCopyDe: PopupCopy = {
     "Sitzungen konnten nicht geladen werden. Verwenden Sie das Kontomenü der AWS Console.",
   sessionFallback:
     "Sie können Rollen in einem AWS-Console-Tab von Hand wechseln.",
-  nativeEnableGuidance:
-    "Aktivieren Sie Multi-Session in der AWS Console und aktualisieren Sie dann.",
   nativeEnableFallback:
     "Öffnen Sie das Kontomenü der AWS Console und aktivieren Sie dort Multi-Session.",
   verifyingNative: "AWS Console wird geprüft…",

@@ -26,7 +26,9 @@ export const popupCopyZhTW: PopupCopy = {
   sessionDetails: "工作階段詳細資料",
   sessionWorkspace: "AWS 管理主控台工作階段",
   refreshSessions: "重新整理工作階段",
-  nativeMultiSession: "開啟 AWS 多工作階段設定",
+  turnOnMultiSession: "啟用多工作階段",
+  multiSessionOff: "多工作階段未啟用。",
+  turnOn: "啟用",
   lifecycleTitle: "工作階段生命週期",
   noActiveConfiguration: "沒有有效的設定",
   pasteConfiguration:
@@ -72,8 +74,7 @@ export const popupCopyZhTW: PopupCopy = {
   endpointUnanswered: "AWS 未回應此切換。請檢查網路後再試一次。",
   multiSessionRequiredNotice:
     "此 AWS 管理主控台已停用多工作階段。請啟用後再切換角色。",
-  multiSessionRequired:
-    "此 AWS 管理主控台已停用多工作階段，因此未切換角色。請在設定頁面開啟「工作階段詳細資料」，並啟用多工作階段。",
+  multiSessionRequired: "AWS 未啟用多工作階段，因此未切換角色。",
   nativeFormFailure: "無法送出角色切換。請使用 AWS 管理主控台的「切換角色」。",
   observationsLoaded: "已載入工作階段。",
   noObservedSessions: "沒有開啟中的工作階段。",
@@ -95,7 +96,6 @@ export const popupCopyZhTW: PopupCopy = {
   sessionLoading: "正在載入工作階段…",
   sessionFailure: "無法載入工作階段。請使用 AWS 管理主控台的帳戶選單。",
   sessionFallback: "可以在 AWS 管理主控台分頁中手動切換角色。",
-  nativeEnableGuidance: "請在 AWS 管理主控台啟用多工作階段，然後重新整理。",
   nativeEnableFallback:
     "請開啟 AWS 管理主控台的帳戶選單，在其中啟用多工作階段。",
   verifyingNative: "正在檢查 AWS 管理主控台…",

@@ -26,7 +26,9 @@ export const popupCopyEn = {
   sessionDetails: "Session details",
   sessionWorkspace: "AWS Console sessions",
   refreshSessions: "Refresh sessions",
-  nativeMultiSession: "Open AWS multi-session settings",
+  turnOnMultiSession: "Turn on multi-session",
+  multiSessionOff: "Multi-session is off.",
+  turnOn: "Turn on",
   lifecycleTitle: "Session lifecycle",
   noActiveConfiguration: "No active configuration",
   pasteConfiguration:
@@ -80,7 +82,8 @@ export const popupCopyEn = {
     "AWS did not respond to the switch. Check your network and try again.",
   multiSessionRequiredNotice:
     "Multi-session is off in this AWS Console. Turn it on to switch roles.",
-  multiSessionRequired: `Multi-session is off in this AWS Console, so the role was not switched. On the settings page, open "Session details" and turn on multi-session.`,
+  multiSessionRequired:
+    "Multi-session is off in AWS, so the role was not switched.",
   nativeFormFailure:
     "Could not submit the role switch. Use Switch Role in the AWS Console.",
   observationsLoaded: "Sessions loaded.",
@@ -107,8 +110,6 @@ export const popupCopyEn = {
   sessionFailure:
     "Could not load sessions. Use the account menu in the AWS Console.",
   sessionFallback: "You can switch roles by hand in an AWS Console tab.",
-  nativeEnableGuidance:
-    "Turn on multi-session in the AWS Console, then refresh.",
   nativeEnableFallback:
     "Open the account menu in the AWS Console and turn on multi-session there.",
   verifyingNative: "Checking the AWS Console…",
