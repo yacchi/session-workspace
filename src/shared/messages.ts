@@ -53,6 +53,7 @@ export type SessionWorkspaceRequest = {
   type:
     | "GET_SESSION_WORKSPACE"
     | "REFRESH_SESSION_WORKSPACE"
+    | "READ_MULTI_SESSION"
     | "ENABLE_MULTI_SESSION";
   payload: Record<string, never>;
 };
@@ -362,7 +363,7 @@ export type SessionResponse =
       requestId: string;
       ok: true;
       workspace: SessionWorkspaceSummary | null;
-      multiSessionOff: boolean;
+      multiSessionOff?: boolean;
     }
   | {
       protocolVersion: typeof SESSION_WORKSPACE_PROTOCOL_VERSION;
@@ -705,7 +706,7 @@ const SESSION_RESPONSE_OK_KEYS = keysOf<Extract<SessionResponse, { ok: true }>>(
     requestId: "required",
     ok: "required",
     workspace: "required",
-    multiSessionOff: "required",
+    multiSessionOff: "optional",
   },
 );
 const SESSION_RESPONSE_REFUSED_KEYS = keysOf<
@@ -761,6 +762,7 @@ const SESSION_WORKSPACE_ENVELOPE_KEYS = keysOf<{
 const SESSION_WORKSPACE_TYPES = membersOf<SessionWorkspaceRequest["type"]>({
   GET_SESSION_WORKSPACE: true,
   REFRESH_SESSION_WORKSPACE: true,
+  READ_MULTI_SESSION: true,
   ENABLE_MULTI_SESSION: true,
 });
 export const validateSessionWorkspaceRequest = (
@@ -1418,7 +1420,8 @@ export const validateSessionResponse = (
   if (
     value.ok &&
     hasExactKeys(value, SESSION_RESPONSE_OK_KEYS) &&
-    typeof value.multiSessionOff === "boolean"
+    (value.multiSessionOff === undefined ||
+      typeof value.multiSessionOff === "boolean")
   )
     return value as SessionResponse;
   if (

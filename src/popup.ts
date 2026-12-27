@@ -604,7 +604,16 @@ const loadReturnToBasis = async (): Promise<void> => {
   returnToBasis.render(
     Boolean(response?.ok && response.workspace?.canReturnToBasis),
   );
-  multiSession.show(response?.ok === true && response.multiSessionOff);
+};
+const loadMultiSession = async (): Promise<void> => {
+  const response = await sendSession("READ_MULTI_SESSION").catch(() => null);
+  if (response?.ok === true && response.multiSessionOff !== undefined)
+    multiSession.show(response.multiSessionOff);
+};
+const offerMultiSession = (response: ElevationResponse): ElevationResponse => {
+  if (!response.ok && response.code === "MULTI_SESSION_DISABLED")
+    multiSession.show(true);
+  return response;
 };
 const sameAccountDialog = createSameAccountDialog({
   document,
@@ -623,12 +632,12 @@ const directSwitch = createDirectSwitchRunner({
           deadEndTabId: activeDeadEnd.tabId,
         }).then((response) => {
           if (response.ok) window.close();
-          return response;
+          return offerMultiSession(response);
         })
       : sendElevation("START_DIRECT_SWITCH", {
           targetProfileName: name,
           ...(replaceSlotKey ? { replaceSlotKey } : {}),
-        }),
+        }).then(offerMultiSession),
   setStatus: (text, alert) => {
     status.textContent = text;
     status.setAttribute("role", alert ? "alert" : "status");
@@ -999,6 +1008,7 @@ void (async () => {
     }),
     statusLine.load(),
     portalOffer.load(),
+    loadMultiSession(),
     toolsReady,
   ]);
 })();

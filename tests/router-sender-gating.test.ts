@@ -469,6 +469,7 @@ describe("the routes only the popup may drive", () => {
     for (const type of [
       "GET_SESSION_WORKSPACE",
       "REFRESH_SESSION_WORKSPACE",
+      "READ_MULTI_SESSION",
       "ENABLE_MULTI_SESSION",
     ])
       expect(
@@ -491,6 +492,7 @@ describe("the routes only the popup may drive", () => {
       for (const type of [
         "GET_SESSION_WORKSPACE",
         "REFRESH_SESSION_WORKSPACE",
+        "READ_MULTI_SESSION",
         "ENABLE_MULTI_SESSION",
       ])
         expect(

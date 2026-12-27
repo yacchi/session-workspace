@@ -188,9 +188,16 @@ export const createSessionAdvancedSection = (
       const response = await deps
         .sendSession("ENABLE_MULTI_SESSION")
         .catch(() => null);
-      const enabled = response?.ok === true && !response.multiSessionOff;
-      await loadWorkspace(true);
-      if (!enabled) {
+      if (response?.ok === true && response.multiSessionOff === false) {
+        const token = ++latestSessionRequest;
+        sessionView = reduceSessionView(
+          { kind: "loading", token },
+          token,
+          response,
+        );
+        renderWorkspace(response);
+        refreshSessions.disabled = false;
+      } else {
         workspaceStatus.textContent = copy().nativeEnableFallback;
         workspaceStatus.setAttribute("role", "alert");
       }

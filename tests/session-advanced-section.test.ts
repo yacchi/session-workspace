@@ -128,7 +128,7 @@ type SectionLocale = Parameters<SessionAdvancedSectionDeps["onLocale"]>[0];
 
 const sectionWith = (
   options: {
-    session?: () => Promise<SessionResponse>;
+    session?: (type: string) => Promise<SessionResponse>;
     lifecycle?: (type: string, payload: unknown) => Promise<SessionViewPayload>;
   } = {},
 ) => {
@@ -142,7 +142,7 @@ const sectionWith = (
     sendSession: (type) => {
       sent.push(type);
       return (
-        options.session?.() ??
+        options.session?.(type) ??
         Promise.reject(new Error("no session observation"))
       );
     },
@@ -366,6 +366,42 @@ describe("Turning AWS's own multi-session on", () => {
         .find((candidate) => candidate.textContent === copy.turnOnMultiSession);
     expect(buttonOf(off.element)?.hidden).toBe(false);
     expect(buttonOf(on.element)?.hidden).toBe(true);
+  });
+
+  const press = async (off: boolean) => {
+    const { section, workspace } = sectionWith({
+      session: async (type) =>
+        type === "ENABLE_MULTI_SESSION"
+          ? ({
+              ...workspaceResponse([], off ? "disabled" : "enabled"),
+              multiSessionOff: off,
+            } as SessionResponse)
+          : type === "REFRESH_SESSION_WORKSPACE"
+            ? ({
+                protocolVersion: 2,
+                requestId: "r1",
+                ok: false,
+                code: "UNSUPPORTED_ADAPTER",
+                workspace: null,
+              } as SessionResponse)
+            : workspaceResponse([], "disabled"),
+    });
+    await section.loadWorkspace();
+    remedyOf(workspace())?.dispatch("click");
+    await new Promise((done) => setTimeout(done, 0));
+    return workspace();
+  };
+
+  it("shows the result even when no Console tab can be read", async () => {
+    const workspace = await press(false);
+    expect(remedyOf(workspace)?.hidden).toBe(true);
+    expect(workspace?.dataset.sessionState).toBe("empty");
+  });
+
+  it("keeps the button when it could not be turned on", async () => {
+    const workspace = await press(true);
+    expect(remedyOf(workspace)?.hidden).toBe(false);
+    expect(textOf(workspace!)).toContain(copy.nativeEnableFallback);
   });
 });
 

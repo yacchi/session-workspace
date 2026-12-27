@@ -2110,12 +2110,14 @@ export const enableMultiSession = async (
   service: ConfigurationService,
 ): Promise<boolean> => {
   const enabledAfterRead = async (): Promise<boolean> =>
-    (await observeSessionListing(
-      sessions,
-      service,
-      SHARED_SESSION_LISTING,
-      Date.now,
-      true,
+    (await sessions.serialize(() =>
+      observeSessionListing(
+        sessions,
+        service,
+        SHARED_SESSION_LISTING,
+        Date.now,
+        true,
+      ),
     )) && sessions.getWorkspace()?.multiSessionState === "enabled";
   try {
     if (await enabledAfterRead()) return true;
@@ -3185,7 +3187,7 @@ export const registerMessageRouter = (
       request.type === "ENABLE_MULTI_SESSION"
         ? senderKind === "popup" || senderKind === "details"
         : senderKind === "popup"
-          ? readsWorkspace
+          ? readsWorkspace || request.type === "READ_MULTI_SESSION"
           : readsWorkspace &&
             (senderKind === "details" || fromDevSurface(sender));
     if (!admitted) {
@@ -3196,6 +3198,15 @@ export const registerMessageRouter = (
       const origin = await readRequestOrigin(request.windowId);
       if (!servesRegularRealm(origin))
         return failure(request.requestId, "UNSUPPORTED_SENDER");
+      if (request.type === "READ_MULTI_SESSION")
+        return {
+          protocolVersion: SESSION_WORKSPACE_PROTOCOL_VERSION,
+          requestId: request.requestId,
+          ok: true,
+          workspace: null,
+          multiSessionOff:
+            (await SHARED_SESSION_LISTING.read()).kind === "absent",
+        };
       if (request.type === "ENABLE_MULTI_SESSION") {
         const execute = async (): Promise<SessionResponse> => {
           const enabled = await enableMultiSession(sessions, service);
@@ -3247,8 +3258,6 @@ export const registerMessageRouter = (
                 requestId: request.requestId,
                 ok: true,
                 workspace: summary(result.workspace),
-                multiSessionOff:
-                  (await SHARED_SESSION_LISTING.read()).kind === "absent",
               } satisfies SessionResponse);
         hooks.onReconcile?.();
         return response;

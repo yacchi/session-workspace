@@ -107,4 +107,28 @@ describe("turning multi-session on from the extension", () => {
 
     expect(calls.some((call) => call.url === OPT_IN_URL)).toBe(false);
   });
+
+  it("loads the stored sessions before it records the list, and saves after", async () => {
+    fakeAws();
+    stubChrome();
+    const { enableMultiSession } = await import(
+      "../src/background/message-router"
+    );
+    const steps: string[] = [];
+    const sessions = new SessionService(undefined, {
+      read: async () => {
+        steps.push("read");
+        return [];
+      },
+      commit: async (change: (current: never[]) => unknown[]) => {
+        steps.push("commit");
+        return change([]);
+      },
+    } as never);
+
+    expect(await enableMultiSession(sessions, configuration())).toBe(true);
+
+    expect(steps[0]).toBe("read");
+    expect(steps.at(-1)).toBe("commit");
+  });
 });

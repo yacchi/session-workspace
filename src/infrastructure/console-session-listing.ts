@@ -41,17 +41,19 @@ export class ConsoleSessionListingSource {
       return Promise.resolve(remembered.listing);
     if (this.pending) return this.pending;
     const era = this.era;
-    this.pending = this.ask().then((listing) => {
-      this.pending = null;
+    const request = this.ask().then((listing) => {
+      if (this.pending === request) this.pending = null;
       if (listing.kind !== "unavailable" && era === this.era)
         this.answered = { at: this.now(), listing };
       return listing;
     });
-    return this.pending;
+    this.pending = request;
+    return request;
   }
 
   forget(): void {
     this.answered = null;
+    this.pending = null;
     this.era += 1;
   }
 

@@ -36,7 +36,7 @@ export const createPopupMultiSession = (options: {
   const press = async (): Promise<void> => {
     button.disabled = true;
     const response = await options.enable().catch(() => null);
-    off = !(response?.ok === true && !response.multiSessionOff);
+    off = !(response?.ok === true && response.multiSessionOff === false);
     failed = off;
     button.disabled = false;
     render();
