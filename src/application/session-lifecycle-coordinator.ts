@@ -162,10 +162,6 @@ export interface LifecycleBrowser {
   reloadTab(tabId: number): Promise<boolean>;
   focusTab(tabId: number): Promise<void>;
   openConfirmedRecoveryPath(url: string): Promise<number | null>;
-  openMultiSessionEnablement(): Promise<{
-    tabId: number;
-    verifiedAt: number;
-  } | null>;
   offerResume?(
     identitySlotKey: IdentitySlotKey,
     profileName: string,
@@ -1008,46 +1004,18 @@ export class SessionLifecycleCoordinator {
     });
   }
 
-  async observeSnapshot(
-    snapshot: AwsSessionSnapshot,
-    evidenceTabId?: number,
-  ): Promise<void> {
+  async observeSnapshot(snapshot: AwsSessionSnapshot): Promise<void> {
     return this.serializeCoordinatorMutation(() =>
-      this.observeSnapshotUnlocked(snapshot, evidenceTabId),
+      this.observeSnapshotUnlocked(snapshot),
     );
   }
 
   private async observeSnapshotUnlocked(
     snapshot: AwsSessionSnapshot,
-    evidenceTabId?: number,
   ): Promise<void> {
     await this.sessions.serialize(async () => {
       const operations = await this.lifecycle.read(this.now());
-      for (let operation of operations) {
-        if (
-          operation.kind === "multi_session_enable" &&
-          operation.state === "awaiting_user_action" &&
-          operation.nativeTabId === evidenceTabId &&
-          operation.evidence.nativeControlVerifiedAt !== null &&
-          snapshot.observedAt > operation.evidence.nativeControlVerifiedAt &&
-          snapshot.multiSessionState === "enabled" &&
-          snapshot.current !== null
-        ) {
-          operation = advanceLifecycleOperation(
-            operation,
-            "aws_state_observed",
-            {
-              evidence: {
-                ...operation.evidence,
-                snapshotObservedAt: snapshot.observedAt,
-              },
-            },
-          );
-          await this.lifecycle.save(operation, this.now());
-          operation = advanceLifecycleOperation(operation, "confirmed");
-          await this.lifecycle.save(operation, this.now());
-          continue;
-        }
+      for (const operation of operations) {
         await this.confirmSignOutFrom(operation, snapshot);
       }
     });
@@ -3074,41 +3042,5 @@ export class SessionLifecycleCoordinator {
           )
             recovery.state = "completed";
     }, this.now());
-  }
-
-  async startMultiSessionEnable(): Promise<LifecycleStartResult> {
-    return this.serializeCoordinatorMutation(() =>
-      this.startMultiSessionEnableUnlocked(),
-    );
-  }
-
-  private async startMultiSessionEnableUnlocked(): Promise<LifecycleStartResult> {
-    const active = await this.configuration.getActive();
-    const setting = await this.settings.read();
-    if (
-      !active ||
-      !setting.settings.lifecycleAutomationEnabled ||
-      this.sessions.getWorkspace()?.multiSessionState !== "disabled"
-    )
-      return { ok: false, code: "ADAPTER_UNSUPPORTED" };
-    const surface = await this.browser.openMultiSessionEnablement();
-    if (!surface) return { ok: false, code: "NATIVE_CONTROL_UNAVAILABLE" };
-    let operation = createLifecycleOperation({
-      operationId: this.id(),
-      kind: "multi_session_enable",
-      configurationRevision: active.revision,
-      nativeTabId: surface.tabId,
-      requestedAt: surface.verifiedAt,
-    });
-    operation = advanceLifecycleOperation(operation, "native_control_opened");
-    await this.lifecycle.save(operation, this.now());
-    operation = advanceLifecycleOperation(operation, "awaiting_user_action", {
-      evidence: {
-        ...operation.evidence,
-        nativeControlVerifiedAt: surface.verifiedAt,
-      },
-    });
-    await this.lifecycle.save(operation, this.now());
-    return { ok: true, operation };
   }
 }

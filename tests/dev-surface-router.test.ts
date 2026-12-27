@@ -176,12 +176,12 @@ describe.skipIf(!DEV_BUILD)("In a development build it may read", () => {
   // Reading is not doing. This one activates a tab and puts AWS's own dialog
   // in front of whoever is looking, and the whole point of this surface is to
   // be driven while nobody is.
-  it("still refuses to open the native controls", async () => {
+  it("still refuses to turn multi-session on", async () => {
     stubChrome();
     register();
 
     expect(
-      await ask(request("OPEN_NATIVE_MULTI_SESSION"), devSender()),
+      await ask(request("ENABLE_MULTI_SESSION"), devSender()),
     ).toMatchObject({ ok: false, code: "UNSUPPORTED_SENDER" });
   });
 

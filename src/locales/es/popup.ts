@@ -31,7 +31,9 @@ export const popupCopyEs: PopupCopy = {
   sessionDetails: "Detalles de la sesión",
   sessionWorkspace: "Sesiones de la Consola de AWS",
   refreshSessions: "Actualizar sesiones",
-  nativeMultiSession: "Abrir los ajustes de multisesión de AWS",
+  turnOnMultiSession: "Activar la multisesión",
+  multiSessionOff: "La multisesión está desactivada.",
+  turnOn: "Activar",
   lifecycleTitle: "Ciclo de vida de la sesión",
   noActiveConfiguration: "No hay ninguna configuración activa",
   pasteConfiguration:
@@ -88,7 +90,7 @@ export const popupCopyEs: PopupCopy = {
   multiSessionRequiredNotice:
     "La multisesión está desactivada en esta Consola de AWS. Actívala para cambiar de rol.",
   multiSessionRequired:
-    "La multisesión está desactivada en esta Consola de AWS, así que no se cambió de rol. En la página de configuración, abre «Detalles de la sesión» y activa la multisesión.",
+    "La multisesión está desactivada en AWS, así que no se cambió el rol.",
   nativeFormFailure:
     "No se pudo enviar el cambio de rol. Usa la página de cambio de rol de la Consola de AWS.",
   observationsLoaded: "Sesiones cargadas.",
@@ -116,8 +118,6 @@ export const popupCopyEs: PopupCopy = {
     "No se pudieron cargar las sesiones. Usa el menú de cuenta de la Consola de AWS.",
   sessionFallback:
     "Puedes cambiar de rol a mano en una pestaña de la Consola de AWS.",
-  nativeEnableGuidance:
-    "Activa la multisesión en la Consola de AWS y luego actualiza.",
   nativeEnableFallback:
     "Abre el menú de cuenta de la Consola de AWS y activa allí la multisesión.",
   verifyingNative: "Comprobando la Consola de AWS…",

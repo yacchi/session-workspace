@@ -99,6 +99,11 @@ export const SESSIONS_CHOOSER_URL = "https://signin.aws.amazon.com/sessions";
 export const SESSIONS_LIST_HEADERS: Readonly<Record<string, string>> = {
   "X-CSRF-PROTECTION": "1",
 };
+export const MULTI_SESSION_OPT_IN_URL =
+  "https://us-east-1.signin.aws.amazon.com/sessions/v1/opt-in?redirect_uri=" +
+  encodeURIComponent(
+    "https://us-east-1.console.aws.amazon.com/console/home?region=us-east-1",
+  );
 
 export interface ListedSession {
   differentiator: string;

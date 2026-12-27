@@ -83,9 +83,6 @@ class OpenedBrowser implements LifecycleBrowser {
   async openConfirmedRecoveryPath() {
     return null;
   }
-  async openMultiSessionEnablement() {
-    return null;
-  }
   async reissue() {
     return { ok: false as const, code: "ISSUE_DECLINED" as const };
   }

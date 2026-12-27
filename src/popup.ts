@@ -46,6 +46,7 @@ import type { Locale } from "./domain/locale";
 import { deadEndNotice, popupCopy } from "./application/popup-localization";
 import { deadEndOf, type DeadEnd } from "./domain/dead-end";
 import { createSyncStack } from "./infrastructure/sync-stack";
+import { createPopupMultiSession } from "./application/popup-multi-session";
 import { createPopupStatusLine } from "./application/popup-status-line";
 import { watchPendingUpdate } from "./infrastructure/pending-update-repository";
 import { offeredPortalOf } from "./application/portal-offer";
@@ -323,8 +324,13 @@ const portalOffer = createPopupPortalOffer({
       .catch(() => undefined);
   },
 });
+const multiSession = createPopupMultiSession({
+  document,
+  locale: () => lifecycleLocale,
+  enable: () => sendSession("ENABLE_MULTI_SESSION"),
+});
 titleRow.append(openOptions);
-head.append(statusLine.element, portalOffer.element);
+head.append(statusLine.element, multiSession.element, portalOffer.element);
 mainPane.append(filters.element, listRegion);
 listRegion.append(profiles.list);
 const returnToBasis = createReturnToBasisControl({
@@ -349,6 +355,7 @@ const applyLocale = (): void => {
   document.documentElement.lang = lifecycleLocale;
   openOptions.setAttribute("aria-label", popupText().openSettings);
   statusLine.render();
+  multiSession.render();
   portalOffer.render();
   renderDestination();
   filters.applyLocale();
@@ -598,6 +605,16 @@ const loadReturnToBasis = async (): Promise<void> => {
     Boolean(response?.ok && response.workspace?.canReturnToBasis),
   );
 };
+const loadMultiSession = async (): Promise<void> => {
+  const response = await sendSession("READ_MULTI_SESSION").catch(() => null);
+  if (response?.ok === true && response.multiSessionOff !== undefined)
+    multiSession.show(response.multiSessionOff);
+};
+const offerMultiSession = (response: ElevationResponse): ElevationResponse => {
+  if (!response.ok && response.code === "MULTI_SESSION_DISABLED")
+    multiSession.show(true);
+  return response;
+};
 const sameAccountDialog = createSameAccountDialog({
   document,
   locale: () => lifecycleLocale,
@@ -615,12 +632,12 @@ const directSwitch = createDirectSwitchRunner({
           deadEndTabId: activeDeadEnd.tabId,
         }).then((response) => {
           if (response.ok) window.close();
-          return response;
+          return offerMultiSession(response);
         })
       : sendElevation("START_DIRECT_SWITCH", {
           targetProfileName: name,
           ...(replaceSlotKey ? { replaceSlotKey } : {}),
-        }),
+        }).then(offerMultiSession),
   setStatus: (text, alert) => {
     status.textContent = text;
     status.setAttribute("role", alert ? "alert" : "status");
@@ -991,6 +1008,7 @@ void (async () => {
     }),
     statusLine.load(),
     portalOffer.load(),
+    loadMultiSession(),
     toolsReady,
   ]);
 })();

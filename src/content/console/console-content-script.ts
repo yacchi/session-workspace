@@ -349,24 +349,6 @@ export function startConsoleContent(
         });
         return false;
       }
-      if (request.type === "OPEN_NATIVE_MULTI_SESSION_CONTROLS") {
-        void replay
-          .run(
-            mutationSenderContext(sender),
-            request,
-            () => adapter.openNativeEnablementAsync(),
-            () => ({ kind: "temporarilyUnavailable" }),
-          )
-          .then((result) =>
-            sendResponse({
-              protocolVersion: 1,
-              requestId: request.requestId,
-              ok: true,
-              result,
-            }),
-          );
-        return true;
-      }
       enhancements = request.payload.enhancements;
       if (enhancements.japaneseMenuFit) ensureTheme();
       const labels = new Map<IdentitySlotKey, SessionDisplayLabel>();

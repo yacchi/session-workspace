@@ -62,6 +62,7 @@ import {
   CONSOLE_HOME_URL,
   identityCenterBaseOf,
   MAX_AWS_SESSIONS,
+  MULTI_SESSION_OPT_IN_URL,
   type IdentityCenterBase,
   type ListedSession,
 } from "../domain/console-federation";
@@ -1647,7 +1648,7 @@ export class ChromeLifecycleBrowser implements LifecycleBrowser {
       (tab) => !tab.frozen && consoleSessionKey(tab.url) !== excludedSlotKey,
     );
     for (const tab of tabs) {
-      const result = await sendContent(tab.id, "CONSOLE_OBSERVATION_REQUEST");
+      const result = await sendContent(tab.id);
       if (
         result.kind === "supported" &&
         result.value.current?.slotKey === consoleSessionKey(tab.url)
@@ -1789,22 +1790,6 @@ export class ChromeLifecycleBrowser implements LifecycleBrowser {
       })
       .catch(() => undefined);
   }
-
-  async openMultiSessionEnablement(): Promise<{
-    tabId: number;
-    verifiedAt: number;
-  } | null> {
-    const tabs = await querySupportedTabs();
-    if (!tabs[0]) return null;
-    await chrome.tabs.update(tabs[0].id, { active: true });
-    const result = await sendContent(
-      tabs[0].id,
-      "OPEN_NATIVE_MULTI_SESSION_CONTROLS",
-    );
-    return result.kind === "supported"
-      ? { tabId: tabs[0].id, verifiedAt: Date.now() }
-      : null;
-  }
 }
 
 export const queryConsoleTabs = async (): Promise<SupportedTab[]> =>
@@ -1935,7 +1920,6 @@ const withinDeadline = (answer: Promise<unknown>): Promise<unknown> =>
   ]);
 const sendContent = async (
   tabId: number,
-  type: "CONSOLE_OBSERVATION_REQUEST" | "OPEN_NATIVE_MULTI_SESSION_CONTROLS",
 ): Promise<ConsoleObservationResult> => {
   const requestId = crypto.randomUUID();
   try {
@@ -1943,7 +1927,7 @@ const sendContent = async (
       chrome.tabs.sendMessage(tabId, {
         protocolVersion: 1,
         requestId,
-        type,
+        type: "CONSOLE_OBSERVATION_REQUEST",
         payload: {},
       }),
     );
@@ -2066,7 +2050,7 @@ export const coordinateSessionWorkspace = async (
   let freshCurrent: CoordinationResult["freshCurrent"] = null;
   const awake = tabs.find((tab) => !tab.frozen);
   if (requestObservation && awake) {
-    observation = await sendContent(awake.id, "CONSOLE_OBSERVATION_REQUEST");
+    observation = await sendContent(awake.id);
     availability = observation.kind;
     if (observation.kind === "supported") {
       const senderKey = consoleSessionKey(awake.url);
@@ -2118,6 +2102,34 @@ export const coordinateSessionWorkspace = async (
     await enhancements(),
   );
   return { workspace, availability, freshCurrent };
+};
+
+const MULTI_SESSION_OPT_IN_DEADLINE_MS = 10_000;
+export const enableMultiSession = async (
+  sessions: SessionService,
+  service: ConfigurationService,
+): Promise<boolean> => {
+  const enabledAfterRead = async (): Promise<boolean> =>
+    (await sessions.serialize(() =>
+      observeSessionListing(
+        sessions,
+        service,
+        SHARED_SESSION_LISTING,
+        Date.now,
+        true,
+      ),
+    )) && sessions.getWorkspace()?.multiSessionState === "enabled";
+  try {
+    if (await enabledAfterRead()) return true;
+    await fetch(MULTI_SESSION_OPT_IN_URL, {
+      credentials: "include",
+      redirect: "manual",
+      signal: AbortSignal.timeout(MULTI_SESSION_OPT_IN_DEADLINE_MS),
+    });
+    return await enabledAfterRead();
+  } catch {
+    return false;
+  }
 };
 
 export const observeSessionListing = async (
@@ -2638,10 +2650,6 @@ export const registerMessageRouter = (
           ),
         );
         const started = async (): Promise<SessionViewPressResult> => {
-          if (request.type === "START_MULTI_SESSION_ENABLE") {
-            releaseToken();
-            return lifecycle.startMultiSessionEnable();
-          }
           const authorizing = lifecycle.authorizeSessionViewCommand(
             request.payload.actionId,
             {
@@ -3176,10 +3184,12 @@ export const registerMessageRouter = (
       request.type === "GET_SESSION_WORKSPACE" ||
       request.type === "REFRESH_SESSION_WORKSPACE";
     const admitted =
-      senderKind === "popup"
-        ? readsWorkspace || request.type === "OPEN_NATIVE_MULTI_SESSION"
-        : readsWorkspace &&
-          (senderKind === "details" || fromDevSurface(sender));
+      request.type === "ENABLE_MULTI_SESSION"
+        ? senderKind === "popup" || senderKind === "details"
+        : senderKind === "popup"
+          ? readsWorkspace || request.type === "READ_MULTI_SESSION"
+          : readsWorkspace &&
+            (senderKind === "details" || fromDevSurface(sender));
     if (!admitted) {
       sendResponse(failure(request.requestId, "UNSUPPORTED_SENDER"));
       return false;
@@ -3188,32 +3198,33 @@ export const registerMessageRouter = (
       const origin = await readRequestOrigin(request.windowId);
       if (!servesRegularRealm(origin))
         return failure(request.requestId, "UNSUPPORTED_SENDER");
-      if (request.type === "OPEN_NATIVE_MULTI_SESSION") {
+      if (request.type === "READ_MULTI_SESSION")
+        return {
+          protocolVersion: SESSION_WORKSPACE_PROTOCOL_VERSION,
+          requestId: request.requestId,
+          ok: true,
+          workspace: null,
+          multiSessionOff:
+            (await SHARED_SESSION_LISTING.read()).kind === "absent",
+        };
+      if (request.type === "ENABLE_MULTI_SESSION") {
         const execute = async (): Promise<SessionResponse> => {
-          const tabs = await querySupportedTabs();
-          const tab = tabs[0];
-          if (!tab) return failure(request.requestId, "UNSUPPORTED_ADAPTER");
-          await chrome.tabs.update(tab.id, { active: true });
-          const result = await sendContent(
-            tab.id,
-            "OPEN_NATIVE_MULTI_SESSION_CONTROLS",
-          );
-          return result.kind === "supported"
-            ? {
-                protocolVersion: SESSION_WORKSPACE_PROTOCOL_VERSION,
-                requestId: request.requestId,
-                ok: true as const,
-                workspace: summary(sessions.getWorkspace()),
-              }
-            : failure(
-                request.requestId,
-                result.kind === "unsupported"
-                  ? "UNSUPPORTED_ADAPTER"
-                  : "TEMPORARILY_UNAVAILABLE",
-              );
+          const enabled = await enableMultiSession(sessions, service);
+          return {
+            protocolVersion: SESSION_WORKSPACE_PROTOCOL_VERSION,
+            requestId: request.requestId,
+            ok: true as const,
+            workspace: summary(sessions.getWorkspace()),
+            multiSessionOff: !enabled,
+          };
         };
         return mutationReplay.run(
-          replaySenderContext("popup", sender),
+          replaySenderContext(
+            senderKind === "popup" || senderKind === "details"
+              ? senderKind
+              : "options",
+            sender,
+          ),
           request,
           execute,
           () => failure(request.requestId, "MESSAGE_INVALID"),

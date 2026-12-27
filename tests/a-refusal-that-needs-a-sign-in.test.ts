@@ -121,9 +121,6 @@ class HandoffBrowser implements LifecycleBrowser {
   async openConfirmedRecoveryPath() {
     return null;
   }
-  async openMultiSessionEnablement() {
-    return null;
-  }
   async reissue(profileName: string) {
     this.reissued.push(profileName);
     return this.reissueAnswer;

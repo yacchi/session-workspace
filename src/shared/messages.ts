@@ -53,16 +53,15 @@ export type SessionWorkspaceRequest = {
   type:
     | "GET_SESSION_WORKSPACE"
     | "REFRESH_SESSION_WORKSPACE"
-    | "OPEN_NATIVE_MULTI_SESSION";
+    | "READ_MULTI_SESSION"
+    | "ENABLE_MULTI_SESSION";
   payload: Record<string, never>;
 };
 export type SessionRequest =
   | {
       protocolVersion: 1;
       requestId: string;
-      type:
-        | "CONSOLE_OBSERVATION_REQUEST"
-        | "OPEN_NATIVE_MULTI_SESSION_CONTROLS";
+      type: "CONSOLE_OBSERVATION_REQUEST";
       payload: Record<string, never>;
     }
   | {
@@ -90,10 +89,7 @@ export interface SessionDisplayLabelProjection {
 export type ContentRequest = Extract<
   SessionRequest,
   {
-    type:
-      | "CONSOLE_OBSERVATION_REQUEST"
-      | "OPEN_NATIVE_MULTI_SESSION_CONTROLS"
-      | "APPLY_SESSION_LABELS";
+    type: "CONSOLE_OBSERVATION_REQUEST" | "APPLY_SESSION_LABELS";
   }
 >;
 export type ContentResponse =
@@ -367,6 +363,7 @@ export type SessionResponse =
       requestId: string;
       ok: true;
       workspace: SessionWorkspaceSummary | null;
+      multiSessionOff?: boolean;
     }
   | {
       protocolVersion: typeof SESSION_WORKSPACE_PROTOCOL_VERSION;
@@ -709,6 +706,7 @@ const SESSION_RESPONSE_OK_KEYS = keysOf<Extract<SessionResponse, { ok: true }>>(
     requestId: "required",
     ok: "required",
     workspace: "required",
+    multiSessionOff: "optional",
   },
 );
 const SESSION_RESPONSE_REFUSED_KEYS = keysOf<
@@ -747,10 +745,7 @@ export const validateRequest = (value: unknown): Request | null => {
     return value as Request;
   return null;
 };
-const sessionTypes = new Set([
-  "CONSOLE_OBSERVATION_REQUEST",
-  "OPEN_NATIVE_MULTI_SESSION_CONTROLS",
-]);
+const sessionTypes = new Set(["CONSOLE_OBSERVATION_REQUEST"]);
 const SESSION_WORKSPACE_ENVELOPE_KEYS = keysOf<{
   protocolVersion: unknown;
   requestId: string;
@@ -767,7 +762,8 @@ const SESSION_WORKSPACE_ENVELOPE_KEYS = keysOf<{
 const SESSION_WORKSPACE_TYPES = membersOf<SessionWorkspaceRequest["type"]>({
   GET_SESSION_WORKSPACE: true,
   REFRESH_SESSION_WORKSPACE: true,
-  OPEN_NATIVE_MULTI_SESSION: true,
+  READ_MULTI_SESSION: true,
+  ENABLE_MULTI_SESSION: true,
 });
 export const validateSessionWorkspaceRequest = (
   value: unknown,
@@ -1234,7 +1230,6 @@ export const validateContentRequest = (
   const request = validateSessionRequest(value);
   return request &&
     (request.type === "CONSOLE_OBSERVATION_REQUEST" ||
-      request.type === "OPEN_NATIVE_MULTI_SESSION_CONTROLS" ||
       request.type === "APPLY_SESSION_LABELS")
     ? request
     : null;
@@ -1422,7 +1417,12 @@ export const validateSessionResponse = (
     !(value.workspace === null || validWorkspace(value.workspace))
   )
     return null;
-  if (value.ok && hasExactKeys(value, SESSION_RESPONSE_OK_KEYS))
+  if (
+    value.ok &&
+    hasExactKeys(value, SESSION_RESPONSE_OK_KEYS) &&
+    (value.multiSessionOff === undefined ||
+      typeof value.multiSessionOff === "boolean")
+  )
     return value as SessionResponse;
   if (
     !value.ok &&

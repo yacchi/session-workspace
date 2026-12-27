@@ -28,7 +28,9 @@ export const popupCopyKo: PopupCopy = {
   sessionDetails: "세션 세부 정보",
   sessionWorkspace: "AWS Console 세션",
   refreshSessions: "세션 새로 고침",
-  nativeMultiSession: "AWS 멀티 세션 설정 열기",
+  turnOnMultiSession: "멀티 세션 켜기",
+  multiSessionOff: "멀티 세션이 꺼져 있습니다.",
+  turnOn: "켜기",
   lifecycleTitle: "세션 수명 주기",
   noActiveConfiguration: "활성 설정이 없습니다",
   pasteConfiguration:
@@ -80,7 +82,7 @@ export const popupCopyKo: PopupCopy = {
   multiSessionRequiredNotice:
     "이 AWS Console은 멀티 세션이 꺼져 있습니다. 역할을 전환하려면 멀티 세션을 켜세요.",
   multiSessionRequired:
-    "이 AWS Console은 멀티 세션이 꺼져 있어 역할을 전환하지 않았습니다. 설정 페이지에서 ‘세션 세부 정보’를 열고 멀티 세션을 켜세요.",
+    "AWS에서 멀티 세션이 꺼져 있어 역할을 전환하지 않았습니다.",
   nativeFormFailure:
     "역할 전환을 요청할 수 없습니다. AWS Console의 ‘역할 전환’을 사용하세요.",
   observationsLoaded: "세션을 불러왔습니다.",
@@ -107,7 +109,6 @@ export const popupCopyKo: PopupCopy = {
   sessionFailure:
     "세션을 불러오지 못했습니다. AWS Console의 계정 메뉴를 사용하세요.",
   sessionFallback: "AWS Console 탭에서 직접 역할을 전환할 수 있습니다.",
-  nativeEnableGuidance: "AWS Console에서 멀티 세션을 켠 다음 새로 고치세요.",
   nativeEnableFallback: "AWS Console의 계정 메뉴를 열고 멀티 세션을 켜세요.",
   verifyingNative: "AWS Console을 확인하는 중…",
   configurationLoading: "설정을 불러오는 중…",

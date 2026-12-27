@@ -39,7 +39,7 @@ The sandbox page that runs scripts has `connect-src 'none'` and cannot connect a
 | Host                                 | Used for                                                                                    |
 | ------------------------------------ | ------------------------------------------------------------------------------------------- |
 | `https://*.console.aws.amazon.com/*` | Role switching, reading the Console session list, and the content scripts on Console tabs   |
-| `https://*.signin.aws.amazon.com/*`  | Signing in to the Console (federation), the switch-role page, and the multi-session chooser |
+| `https://*.signin.aws.amazon.com/*`  | Signing in to the Console (federation), the switch-role page, the multi-session chooser, and turning on multi-session |
 
 ### Hosts requested per origin when used
 

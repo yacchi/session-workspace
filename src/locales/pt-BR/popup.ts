@@ -29,7 +29,9 @@ export const popupCopyPtBR: PopupCopy = {
   sessionDetails: "Detalhes da sessão",
   sessionWorkspace: "Sessões do AWS Console",
   refreshSessions: "Atualizar sessões",
-  nativeMultiSession: "Abrir as configurações de multissessão da AWS",
+  turnOnMultiSession: "Ativar a multissessão",
+  multiSessionOff: "A multissessão está desativada.",
+  turnOn: "Ativar",
   lifecycleTitle: "Ciclo de vida da sessão",
   noActiveConfiguration: "Nenhuma configuração ativa",
   pasteConfiguration:
@@ -85,7 +87,7 @@ export const popupCopyPtBR: PopupCopy = {
   multiSessionRequiredNotice:
     "A multissessão está desativada neste AWS Console. Ative-a para alternar funções.",
   multiSessionRequired:
-    "A multissessão está desativada neste AWS Console, então a função não foi alternada. Na página de configurações, abra “Detalhes da sessão” e ative a multissessão.",
+    "A multissessão está desativada na AWS, então a função não foi trocada.",
   nativeFormFailure:
     "Não foi possível enviar a alternância de função. Use a página Alternar função do AWS Console.",
   observationsLoaded: "Sessões carregadas.",
@@ -112,8 +114,6 @@ export const popupCopyPtBR: PopupCopy = {
     "Não foi possível carregar as sessões. Use o menu da conta do AWS Console.",
   sessionFallback:
     "Você pode alternar de função manualmente em uma guia do AWS Console.",
-  nativeEnableGuidance:
-    "Ative a multissessão no AWS Console e depois atualize.",
   nativeEnableFallback:
     "Abra o menu da conta do AWS Console e ative a multissessão lá.",
   verifyingNative: "Verificando o AWS Console…",

@@ -156,9 +156,6 @@ class HandoffBrowser implements LifecycleBrowser {
   async openConfirmedRecoveryPath() {
     return null;
   }
-  async openMultiSessionEnablement() {
-    return null;
-  }
   async reissue() {
     return { ok: true as const };
   }

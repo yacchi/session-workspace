@@ -223,6 +223,29 @@ describe("A session list that does not come back", () => {
     vi.useRealTimers();
   });
 
+  it("asks again after forgetting, even while an older request is open", async () => {
+    const answers: ((response: Response) => void)[] = [];
+    const listing = new ConsoleSessionListingSource(
+      (() =>
+        new Promise<Response>((resolve) => {
+          answers.push(resolve);
+        })) as unknown as typeof fetch,
+      () => 1_000,
+    );
+    const before = listing.read();
+    listing.forget();
+    const after = listing.read();
+    expect(answers).toHaveLength(2);
+
+    answers[0]({ status: 404, ok: false } as Response);
+    expect(await before).toEqual({ kind: "absent" });
+    expect(listing.read()).toBe(after);
+
+    answers[1](new Response(JSON.stringify({ sessions: [] })));
+    expect(await after).toEqual({ kind: "listed", sessions: [] });
+    expect(await listing.read()).toEqual({ kind: "listed", sessions: [] });
+  });
+
   it("is not still holding the abandoned request when asked again", async () => {
     vi.useFakeTimers();
     reportSlowSessionListsTo(() => undefined);

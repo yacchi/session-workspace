@@ -364,6 +364,7 @@ describe("Phase 2 popup state reducer", () => {
         protocolVersion: 2,
         requestId: "r",
         ok: true,
+        multiSessionOff: false,
         workspace: {
           canReturnToBasis: false,
           awsReportedSessionCount: 0,

@@ -28,7 +28,9 @@ export const popupCopyJa: PopupCopy = {
   sessionDetails: "セッションの詳細",
   sessionWorkspace: "AWS Console のセッション",
   refreshSessions: "セッションの一覧を更新",
-  nativeMultiSession: "AWS のマルチセッション設定を開く",
+  turnOnMultiSession: "マルチセッションを有効にする",
+  multiSessionOff: "マルチセッションが無効です。",
+  turnOn: "有効にする",
   lifecycleTitle: "セッションのライフサイクル",
   noActiveConfiguration: "有効な設定はありません",
   pasteConfiguration:
@@ -80,7 +82,7 @@ export const popupCopyJa: PopupCopy = {
   multiSessionRequiredNotice:
     "AWS Console のマルチセッションが無効です。有効にするまでロールを切り替えられません。",
   multiSessionRequired:
-    "AWS Console のマルチセッションが無効なため、切り替えませんでした。設定ページの「セッションの詳細」から有効にしてください。",
+    "AWS のマルチセッションが無効なため、ロールを切り替えませんでした。",
   nativeFormFailure:
     "ロールを切り替えられませんでした。AWS の画面で切り替えてください。",
   observationsLoaded: "セッションの一覧を読み込みました。",
@@ -106,8 +108,6 @@ export const popupCopyJa: PopupCopy = {
   sessionFailure:
     "セッションの一覧を読み込めません。AWS Console のアカウントメニューを使ってください。",
   sessionFallback: "AWS Console のタブから直接操作できます。",
-  nativeEnableGuidance:
-    "AWS の画面でマルチセッションを有効にしてから、一覧を更新してください。",
   nativeEnableFallback:
     "AWS Console のアカウントメニューを開き、マルチセッションを有効にしてください。",
   verifyingNative: "AWS の画面を確認しています…",

@@ -303,12 +303,6 @@ class BrowserFake implements LifecycleBrowser {
     this.recoveryPaths.push(url);
     return 101;
   }
-  async openMultiSessionEnablement(): Promise<{
-    tabId: number;
-    verifiedAt: number;
-  } | null> {
-    return { tabId: 7, verifiedAt: 100 };
-  }
 }
 
 // The same world with one session instead of three: a Console that publishes no
@@ -2007,65 +2001,6 @@ describe("Phase 4 targeted lifecycle integration", () => {
         targetIdentitySlotKey: targetKey,
       },
     ]);
-  });
-
-  it("creates guided enablement only after the exact native control is verified", async () => {
-    const h = harness();
-    h.sessions.observe(
-      { ...snapshot(100), multiSessionState: "disabled" },
-      [
-        {
-          id: 7,
-          url: "https://source-slot.us-east-1.console.aws.amazon.com/",
-        },
-      ],
-      Object.values(active.graph.profilesByName),
-      active.revision,
-    );
-    expect(await h.coordinator.startMultiSessionEnable()).toMatchObject({
-      ok: true,
-      operation: {
-        kind: "multi_session_enable",
-        state: "awaiting_user_action",
-      },
-    });
-    await h.coordinator.observeSnapshot(snapshot(120), 7);
-    expect(await h.lifecycle.read(121)).toEqual([]);
-  });
-
-  it("rejects old, equal-time, and cross-tab enablement snapshots", async () => {
-    for (const [observedAt, tabId] of [
-      [99, 7],
-      [100, 7],
-      [120, 8],
-    ] as const) {
-      const h = harness();
-      h.sessions.observe(
-        { ...snapshot(100), multiSessionState: "disabled" },
-        [{ id: 7, url: h.browser.urls.get(7)! }],
-        Object.values(active.graph.profilesByName),
-        active.revision,
-      );
-      await h.coordinator.startMultiSessionEnable();
-      await h.coordinator.observeSnapshot(snapshot(observedAt), tabId);
-      expect(await h.lifecycle.read(121)).toHaveLength(1);
-    }
-  });
-
-  it("does not create an enablement operation when the control never mounts", async () => {
-    const h = harness();
-    h.sessions.observe(
-      { ...snapshot(100), multiSessionState: "disabled" },
-      [],
-      Object.values(active.graph.profilesByName),
-      active.revision,
-    );
-    h.browser.openMultiSessionEnablement = async () => null;
-    expect(await h.coordinator.startMultiSessionEnable()).toEqual({
-      ok: false,
-      code: "NATIVE_CONTROL_UNAVAILABLE",
-    });
-    expect(await h.lifecycle.read(101)).toEqual([]);
   });
 });
 
