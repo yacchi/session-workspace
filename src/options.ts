@@ -37,7 +37,10 @@ import {
   organizationMarks,
   type OrganizationRecord,
 } from "./domain/organization-record";
-import { iniOrganizationOffers } from "./application/organization-offers";
+import {
+  discoveredOrganizationOffers,
+  iniOrganizationOffers,
+} from "./application/organization-offers";
 import type { ParsedIni } from "./domain/ini";
 import "./options.css";
 import {
@@ -158,6 +161,7 @@ import {
   createOptionsSectionShell,
   type OptionsSectionLabels,
 } from "./application/options-section-shell";
+import { requestedSectionOf } from "./domain/options-section";
 import { ChromeStorageOptionsSectionRepository } from "./infrastructure/options-section-repository";
 import {
   DEFAULT_SCRIPT_SOURCE,
@@ -2034,15 +2038,23 @@ const renderOrganization = (): void => {
     savedManualConfiguration,
     latestSettings,
   );
+  const offers = [
+    ...iniOffers,
+    ...discoveredOrganizationOffers(
+      organizationRecord,
+      latestSettings,
+      iniOffers,
+    ),
+  ];
   organizationSection.show({
     record: organizationRecord,
-    iniOffers,
+    offers,
     installedScriptSha256,
     scriptSha256: organizationScriptSha256,
   });
   shell.setAvailable(
     "organization",
-    organizationSectionAvailable(organizationRecord, iniOffers),
+    organizationSectionAvailable(organizationRecord, offers),
   );
   const marks = organizationMarks(organizationRecord);
   appearance.setAdministered(marks);
@@ -2116,6 +2128,7 @@ const showWorkerUnresponsive = (): void => {
 };
 
 const requestedPortal = requestedPortalOf(location.hash);
+const requestedSection = requestedSectionOf(location.hash);
 if (location.hash !== "")
   history.replaceState(null, "", location.pathname + location.search);
 
@@ -2124,7 +2137,9 @@ void (async () => {
   const { settings } = await uiSettings.read();
   reflectUiSettings(settings);
   const remembered =
-    requestedPortal === null ? await rememberedSection.read() : "providers";
+    requestedPortal !== null
+      ? "providers"
+      : (requestedSection ?? (await rememberedSection.read()));
   if (remembered !== "organization") shell.select(remembered);
   const answering = (await liveness) === "answering";
   if (answering) await panel.load();

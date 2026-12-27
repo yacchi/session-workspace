@@ -11,6 +11,8 @@ export const organizationCopyEn = {
     "Your browser's policy names where your organization's settings are.",
   iniOffer: (sessionName: string) =>
     `The [sso-session ${sessionName}] section of your config file names where your organization's settings are.`,
+  discoveredOffer:
+    "Your administrator has assigned you the permission set that provides your organization's settings.",
   permissionSets: (patterns: string) => `Permission set: ${patterns}`,
   setUp: "Set up",
   connectFirst: (sessionName: string) =>
@@ -56,15 +58,17 @@ export const organizationCopyEn = {
   administered: "Set by your administrator",
   fromOrganization: "From your organization",
   popupReview: "Organization settings are waiting for your review",
+  popupDiscovered: "Your organization provides settings for this extension",
   setup: {
     title: "Set up your organization",
     intro:
-      "This setup code adds a provider. Nothing changes until you approve.",
+      "This lets the extension read the settings your organization distributes. Nothing changes until you approve.",
     startUrl: "Start URL",
     region: "Region",
     account: "Settings account",
     role: "Permission set",
     bucket: "Bucket",
+    adding: "A provider for this start URL will be added.",
     existing: "A provider for this start URL already exists and will be used.",
     approve: "Approve and sign in",
     cancel: "Cancel",

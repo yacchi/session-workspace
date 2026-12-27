@@ -12,6 +12,8 @@ export const organizationCopyKo: OrganizationCopy = {
   policyOffer: "브라우저 정책에 조직의 설정 위치가 지정되어 있습니다.",
   iniOffer: (sessionName: string) =>
     `구성 파일의 [sso-session ${sessionName}] 섹션에 조직의 설정 위치가 지정되어 있습니다.`,
+  discoveredOffer:
+    "관리자가 조직의 설정을 제공하는 권한 세트를 회원님께 할당했습니다.",
   permissionSets: (patterns: string) => `권한 세트: ${patterns}`,
   setUp: "설정하기",
   connectFirst: (sessionName: string) =>
@@ -55,15 +57,17 @@ export const organizationCopyKo: OrganizationCopy = {
   administered: "관리자가 설정함",
   fromOrganization: "조직에서 제공",
   popupReview: "조직 설정이 검토를 기다리고 있습니다",
+  popupDiscovered: "조직이 이 확장 프로그램의 설정을 제공합니다",
   setup: {
     title: "조직 설정하기",
     intro:
-      "이 설정 코드로 Provider를 추가합니다. 승인하기 전에는 아무것도 바뀌지 않습니다.",
+      "조직에서 배포하는 설정을 확장 프로그램이 읽을 수 있게 합니다. 승인하기 전에는 아무것도 바뀌지 않습니다.",
     startUrl: "시작 URL",
     region: "리전",
     account: "설정 계정",
     role: "권한 세트",
     bucket: "버킷",
+    adding: "이 시작 URL의 Provider를 추가합니다.",
     existing: "이 시작 URL의 Provider가 이미 있으며, 그대로 사용됩니다.",
     approve: "승인하고 로그인",
     cancel: "취소",

@@ -365,6 +365,11 @@ const organization = new OrganizationCoordinator({
 providerRuntime.onSignedIn((providerId) => {
   void organization.signedIn(providerId).catch(() => undefined);
 });
+providerRuntime.onAssignments((providerId, assignments) => {
+  void organization
+    .assignmentsFetched(providerId, assignments)
+    .catch(() => undefined);
+});
 providerRuntime.onSettingsChanged(() => {
   void organization.reassert().catch(() => undefined);
 });

@@ -144,6 +144,10 @@ import {
   oidcAssignments,
 } from "../application/identity-center-assignments-source";
 import {
+  validateIdentityCenterAssignments,
+  type IdentityCenterAssignments,
+} from "../domain/identity-center-assignments";
+import {
   IdentityCenterSessionIssuer,
   oidcRoleCredentials,
   type ConsoleSessionIssuer,
@@ -558,6 +562,17 @@ const authInvalidatingChange = (
   );
 };
 
+const parseAssignmentsText = (
+  text: string,
+): IdentityCenterAssignments | null => {
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return validateIdentityCenterAssignments(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
 export class ProviderRuntimeController {
   private settings: ProviderIntegrationSettings | null = null;
   private coordinator: ConfigurationProviderCoordinator | null = null;
@@ -586,6 +601,10 @@ export class ProviderRuntimeController {
   >();
   private sessionIssuers = new Map<string, ConsoleSessionIssuer>();
   private readonly signedInListeners: ((providerId: string) => void)[] = [];
+  private readonly assignmentsListeners: ((
+    providerId: string,
+    assignments: IdentityCenterAssignments,
+  ) => void)[] = [];
   private readonly settingsChangedListeners: (() => void)[] = [];
   private organizationRoles = new Map<string, RoleCredentialsGateway>();
   private assignmentGateways = new Map<string, AssignmentsGateway>();
@@ -601,6 +620,15 @@ export class ProviderRuntimeController {
 
   onSignedIn(listener: (providerId: string) => void): void {
     this.signedInListeners.push(listener);
+  }
+
+  onAssignments(
+    listener: (
+      providerId: string,
+      assignments: IdentityCenterAssignments,
+    ) => void,
+  ): void {
+    this.assignmentsListeners.push(listener);
   }
 
   onSettingsChanged(listener: () => void): void {
@@ -730,6 +758,28 @@ export class ProviderRuntimeController {
     );
     sources.sessions.set(key, pending);
     return pending;
+  }
+
+  private observedAssignmentsSource(
+    providerId: string,
+    source: IdentityCenterAssignmentsSource,
+  ): ProviderSourceFetcher {
+    return {
+      sourceKind: source.sourceKind,
+      fetch: async () => {
+        const result = await source.fetch();
+        if (result.kind === "candidate") {
+          const assignments = parseAssignmentsText(result.candidate.sourceText);
+          if (assignments !== null)
+            this.notifyListeners(
+              this.assignmentsListeners,
+              providerId,
+              assignments,
+            );
+        }
+        return result;
+      },
+    };
   }
 
   private async sessionTexts(key: string): Promise<string[]> {
@@ -1937,10 +1987,13 @@ export class ProviderRuntimeController {
         const sources: ProviderSourceFetcher[] = [];
         if (entry.sources.includes("identity-center"))
           sources.push(
-            new IdentityCenterAssignmentsSource(
+            this.observedAssignmentsSource(
               entry.id,
-              connection.assignments,
-              this.now,
+              new IdentityCenterAssignmentsSource(
+                entry.id,
+                connection.assignments,
+                this.now,
+              ),
             ),
           );
         if (entry.sources.includes("s3"))

@@ -13,6 +13,8 @@ export const organizationCopyPtBR: OrganizationCopy = {
     "A política do seu navegador indica onde estão as configurações da sua organização.",
   iniOffer: (sessionName: string) =>
     `A seção [sso-session ${sessionName}] do seu arquivo de configuração indica onde estão as configurações da sua organização.`,
+  discoveredOffer:
+    "Seu administrador atribuiu a você o conjunto de permissões que fornece as configurações da sua organização.",
   permissionSets: (patterns: string) => `Conjunto de permissões: ${patterns}`,
   setUp: "Configurar",
   connectFirst: (sessionName: string) =>
@@ -60,15 +62,17 @@ export const organizationCopyPtBR: OrganizationCopy = {
   administered: "Definido pelo administrador",
   fromOrganization: "Da sua organização",
   popupReview: "As configurações da organização estão aguardando a sua revisão",
+  popupDiscovered: "Sua organização fornece configurações para esta extensão",
   setup: {
     title: "Configurar sua organização",
     intro:
-      "Este código de configuração adiciona um provider. Nada muda até você aprovar.",
+      "Isso permite que a extensão leia as configurações distribuídas pela sua organização. Nada muda até você aprovar.",
     startUrl: "URL de início",
     region: "Região",
     account: "Conta de configurações",
     role: "Conjunto de permissões",
     bucket: "Bucket",
+    adding: "Um provider será adicionado para esta URL de início.",
     existing:
       "Já existe um provider para esta URL de início, e ele será usado.",
     approve: "Aprovar e fazer login",

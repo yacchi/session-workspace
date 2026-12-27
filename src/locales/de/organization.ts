@@ -13,6 +13,8 @@ export const organizationCopyDe: OrganizationCopy = {
     "Die Browser-Richtlinie gibt an, wo die Einstellungen Ihrer Organisation liegen.",
   iniOffer: (sessionName: string) =>
     `Der Abschnitt [sso-session ${sessionName}] der Konfigurationsdatei gibt an, wo die Einstellungen Ihrer Organisation liegen.`,
+  discoveredOffer:
+    "Ihr Administrator hat Ihnen den Berechtigungssatz zugewiesen, der die Einstellungen Ihrer Organisation bereitstellt.",
   permissionSets: (patterns: string) => `Berechtigungssatz: ${patterns}`,
   setUp: "Einrichten",
   connectFirst: (sessionName: string) =>
@@ -60,15 +62,18 @@ export const organizationCopyDe: OrganizationCopy = {
   administered: "Von Ihrem Administrator festgelegt",
   fromOrganization: "Von Ihrer Organisation",
   popupReview: "Einstellungen der Organisation warten auf Ihre Prüfung",
+  popupDiscovered:
+    "Ihre Organisation stellt Einstellungen für diese Erweiterung bereit",
   setup: {
     title: "Organisation einrichten",
     intro:
-      "Dieser Einrichtungscode fügt einen Provider hinzu. Bis Sie zustimmen, ändert sich nichts.",
+      "Damit kann die Erweiterung die Einstellungen lesen, die Ihre Organisation verteilt. Bis Sie zustimmen, ändert sich nichts.",
     startUrl: "Start-URL",
     region: "Region",
     account: "Einstellungskonto",
     role: "Berechtigungssatz",
     bucket: "Bucket",
+    adding: "Für diese Start-URL wird ein Provider hinzugefügt.",
     existing:
       "Für diese Start-URL gibt es bereits einen Provider. Er wird verwendet.",
     approve: "Zustimmen und anmelden",

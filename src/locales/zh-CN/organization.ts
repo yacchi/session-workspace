@@ -12,6 +12,7 @@ export const organizationCopyZhCN: OrganizationCopy = {
   policyOffer: "浏览器策略指明了组织设置的位置。",
   iniOffer: (sessionName: string) =>
     `配置文件的 [sso-session ${sessionName}] 部分指明了组织设置的位置。`,
+  discoveredOffer: "管理员已为您分配了提供组织设置的权限集。",
   permissionSets: (patterns: string) => `权限集：${patterns}`,
   setUp: "设置",
   connectFirst: (sessionName: string) =>
@@ -48,14 +49,17 @@ export const organizationCopyZhCN: OrganizationCopy = {
   administered: "由管理员设置",
   fromOrganization: "来自组织",
   popupReview: "组织设置正在等待您审核",
+  popupDiscovered: "组织为此扩展程序提供了设置",
   setup: {
     title: "设置您的组织",
-    intro: "此设置代码会添加一个 Provider。在您批准之前，不会有任何更改。",
+    intro:
+      "此操作让扩展程序可以读取您的组织分发的设置。在您批准之前，不会有任何更改。",
     startUrl: "start URL",
     region: "区域",
     account: "设置账户",
     role: "权限集",
     bucket: "存储桶",
+    adding: "将为此 start URL 添加一个 Provider。",
     existing: "此 start URL 的 Provider 已存在，将被使用。",
     approve: "批准并登录",
     cancel: "取消",

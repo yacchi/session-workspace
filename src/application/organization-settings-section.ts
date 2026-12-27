@@ -22,26 +22,26 @@ import {
   createOrganizationReviewView,
   type OrganizationReviewView,
 } from "./organization-review-view";
-import type { IniOrganizationOffer } from "./organization-offers";
+import type { OrganizationOffer } from "./organization-offers";
 import type { OrganizationDocument } from "../domain/organization-document";
 import type { ApplyConnectOutcome } from "./organization-apply-connect";
 
 export const organizationSectionAvailable = (
   record: OrganizationRecord,
-  iniOffers: readonly IniOrganizationOffer[],
+  offers: readonly OrganizationOffer[],
 ): boolean =>
   record.source !== null ||
   record.setup !== null ||
   record.policyLocation !== null ||
   record.document !== null ||
-  iniOffers.length > 0;
+  offers.length > 0;
 
 export interface OrganizationSettingsSection {
   readonly element: HTMLElement;
   setLocale(locale: Locale): void;
   show(input: {
     record: OrganizationRecord;
-    iniOffers: IniOrganizationOffer[];
+    offers: OrganizationOffer[];
     installedScriptSha256: string | null;
     scriptSha256: string | null;
   }): void;
@@ -49,7 +49,7 @@ export interface OrganizationSettingsSection {
 
 interface SectionInput {
   record: OrganizationRecord;
-  iniOffers: IniOrganizationOffer[];
+  offers: OrganizationOffer[];
   installedScriptSha256: string | null;
   scriptSha256: string | null;
 }
@@ -190,27 +190,35 @@ export const createOrganizationSettingsSection = (options: {
     current: SectionInput,
     copy: OrganizationCopy,
   ): HTMLElement[] => {
-    const { record, iniOffers } = current;
+    const { record, offers } = current;
     if (record.source === "managed") return [];
     if (organizationPolicyPending(record)) {
       return record.policyLocation === null
         ? []
         : [offerRow(copy.policyOffer, record.policyLocation, null, true, copy)];
     }
-    return iniOffers
+    return offers
       .filter(
         (offer) =>
           record.setup === null ||
           !sameOrganizationLocation(offer.location, record.setup.location),
       )
       .map((offer) =>
-        offerRow(
-          copy.iniOffer(offer.sessionName),
-          offer.location,
-          offer.sessionName,
-          offer.providerReady,
-          copy,
-        ),
+        offer.origin === "ini"
+          ? offerRow(
+              copy.iniOffer(offer.sessionName),
+              offer.location,
+              offer.sessionName,
+              offer.providerReady,
+              copy,
+            )
+          : offerRow(
+              copy.discoveredOffer,
+              offer.location,
+              null,
+              offer.providerReady,
+              copy,
+            ),
       );
   };
 

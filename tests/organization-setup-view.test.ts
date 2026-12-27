@@ -228,7 +228,10 @@ describe("organization setup view", () => {
     const view = mount(ports);
     await view.start();
     expect(buttonLabels(view)).toEqual([copy.setup.approve, copy.setup.cancel]);
-    expect(el(view, "organization-setup-existing").hidden).toBe(true);
+    expect(el(view, "organization-setup-existing").hidden).toBe(false);
+    expect(el(view, "organization-setup-existing").textContent).toBe(
+      copy.setup.adding,
+    );
     expect(ports.saveProviders).not.toHaveBeenCalled();
     expect(ports.send).not.toHaveBeenCalled();
     expect(ports.connect).not.toHaveBeenCalled();
@@ -268,13 +271,31 @@ describe("organization setup view", () => {
     expect(buttonLabels(view)).toEqual([copy.setup.cancel]);
   });
 
-  it("closes the page on Cancel and nothing else", async () => {
+  it("records the refusal on Cancel, closes the page and does nothing else", async () => {
     const ports = makePorts();
     const view = mount(ports);
     await view.start();
     el(view, "organization-setup-cancel").dispatch("click");
-    expect(ports.close).toHaveBeenCalledTimes(1);
+    expect(el(view, "organization-setup-approve").disabled).toBe(true);
+    await vi.waitFor(() => expect(ports.close).toHaveBeenCalledTimes(1));
     expect(ports.saveProviders).not.toHaveBeenCalled();
+    expect(ports.send).toHaveBeenCalledTimes(1);
+    expect(ports.send).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "ORGANIZATION_DECLINE" }),
+    );
+  });
+
+  it("does not take Cancel after a failed approval for a refusal", async () => {
+    const ports = makePorts();
+    ports.requestOrigins.mockResolvedValueOnce(false);
+    const view = mount(ports);
+    await view.start();
+    el(view, "organization-setup-approve").dispatch("click");
+    await vi.waitFor(() =>
+      expect(message(view)).toBe(copy.setup.permissionDenied),
+    );
+    el(view, "organization-setup-cancel").dispatch("click");
+    expect(ports.close).toHaveBeenCalledTimes(1);
     expect(ports.send).not.toHaveBeenCalled();
   });
 

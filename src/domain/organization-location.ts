@@ -9,6 +9,7 @@ import {
   parseRolePatterns,
   validateRolePatterns,
 } from "./fetch-identity-pattern";
+import type { IdentityCenterAssignments } from "./identity-center-assignments";
 import {
   exactS3ObjectUrl,
   exactS3PermissionOrigin,
@@ -66,6 +67,7 @@ const ORGANIZATION_LOCATION_KEYS = keysOf<OrganizationLocation>({
 
 export const ORGANIZATION_BUCKET_PREFIX = "session-workspace";
 export const ORGANIZATION_DOCUMENT_KEY = "organization.json";
+export const ORGANIZATION_PERMISSION_SET = "SessionWorkspaceReader";
 
 const isValidLocationFields = (value: {
   startUrl: unknown;
@@ -181,13 +183,19 @@ export const validateOrganizationLocation = (
   );
 };
 
-export const sameOrganizationLocation = (
+export const sameOrganizationBucket = (
   a: OrganizationLocation,
   b: OrganizationLocation,
 ): boolean =>
   a.startUrl === b.startUrl &&
   a.region === b.region &&
-  a.accountId === b.accountId &&
+  a.accountId === b.accountId;
+
+export const sameOrganizationLocation = (
+  a: OrganizationLocation,
+  b: OrganizationLocation,
+): boolean =>
+  sameOrganizationBucket(a, b) &&
   a.rolePatterns.length === b.rolePatterns.length &&
   a.rolePatterns.every((pattern, index) => pattern === b.rolePatterns[index]);
 
@@ -214,3 +222,25 @@ export const organizationBucketOrigin = (
     bucket: organizationBucketName(location),
     region: location.region,
   });
+
+export const discoveredOrganizationLocation = (
+  assignments: IdentityCenterAssignments,
+  deployment: { startUrl: string; oidcRegion: string },
+): OrganizationLocation | null => {
+  if (
+    assignments.truncated ||
+    assignments.accounts.some((account) => account.truncated)
+  )
+    return null;
+  const holders = assignments.accounts.filter((account) =>
+    account.roles.includes(ORGANIZATION_PERMISSION_SET),
+  );
+  if (holders.length !== 1) return null;
+  const location = {
+    startUrl: deployment.startUrl,
+    region: deployment.oidcRegion,
+    accountId: holders[0].accountId,
+    rolePatterns: [ORGANIZATION_PERMISSION_SET],
+  };
+  return validateOrganizationLocation(location) ? location : null;
+};

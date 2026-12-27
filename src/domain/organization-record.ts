@@ -66,6 +66,8 @@ export interface OrganizationRecord {
   document: OrganizationDocument | null;
   ledger: OrganizationLedger;
   skipped: string[];
+  discovered?: OrganizationLocation[];
+  declined?: OrganizationLocation[];
 }
 
 export const EMPTY_ORGANIZATION_LEDGER: OrganizationLedger = {
@@ -97,6 +99,8 @@ const RECORD_KEYS = keysOf<OrganizationRecord>({
   document: "required",
   ledger: "required",
   skipped: "required",
+  discovered: "optional",
+  declined: "optional",
 });
 const SETUP_KEYS = keysOf<OrganizationSetup>({
   providerId: "required",
@@ -184,6 +188,18 @@ const validateSkipped = (value: unknown): value is string[] =>
   Array.isArray(value) &&
   value.every((item) => typeof item === "string" && SKIPPED_PATTERN.test(item));
 
+const validateDiscovered = (value: unknown): value is OrganizationLocation[] =>
+  Array.isArray(value) &&
+  value.every(validateOrganizationLocation) &&
+  value.every(
+    (location, index) =>
+      value.findIndex(
+        (other) =>
+          other.startUrl === location.startUrl &&
+          other.region === location.region,
+      ) === index,
+  );
+
 export const validateOrganizationRecord = (
   value: unknown,
 ): value is OrganizationRecord =>
@@ -200,7 +216,11 @@ export const validateOrganizationRecord = (
     validateOrganizationLocation(value.policyLocation)) &&
   (value.document === null || validateOrganizationDocument(value.document)) &&
   validateLedger(value.ledger) &&
-  validateSkipped(value.skipped);
+  validateSkipped(value.skipped) &&
+  (value.discovered === undefined || validateDiscovered(value.discovered)) &&
+  (value.declined === undefined ||
+    (Array.isArray(value.declined) &&
+      value.declined.every(validateOrganizationLocation)));
 
 const RETIRED_SETTING_KEYS: readonly string[] = [
   "autoRefreshIntervalMinutes",

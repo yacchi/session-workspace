@@ -178,15 +178,16 @@ describe("planOrganizationSetup", () => {
     });
   });
 
-  it("decides by the first matching entry only", () => {
+  it("uses the enabled entry even when a disabled one comes first", () => {
     const settings = settingsOf(
       identityEntry({ id: "s3-first", enabled: false }),
       identityEntry({ id: "s3-second", enabled: true }),
     );
 
     expect(planOrganizationSetup(settings, location, uuid)).toEqual({
-      kind: "disabled",
-      providerId: "s3-first",
+      kind: "existing",
+      providerId: "s3-second",
+      settings,
     });
   });
 

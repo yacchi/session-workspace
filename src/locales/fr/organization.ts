@@ -13,6 +13,8 @@ export const organizationCopyFr: OrganizationCopy = {
     "La politique de votre navigateur indique où se trouvent les paramètres de votre organisation.",
   iniOffer: (sessionName: string) =>
     `La section [sso-session ${sessionName}] du fichier de configuration indique où se trouvent les paramètres de votre organisation.`,
+  discoveredOffer:
+    "Votre administrateur vous a attribué l'ensemble d'autorisations qui fournit les paramètres de votre organisation.",
   permissionSets: (patterns: string) =>
     `Ensemble d'autorisations : ${patterns}`,
   setUp: "Configurer",
@@ -59,15 +61,18 @@ export const organizationCopyFr: OrganizationCopy = {
   administered: "Défini par votre administrateur",
   fromOrganization: "De votre organisation",
   popupReview: "Les paramètres de l'organisation attendent votre validation",
+  popupDiscovered:
+    "Votre organisation fournit des paramètres pour cette extension",
   setup: {
     title: "Configurer votre organisation",
     intro:
-      "Ce code de configuration ajoute un Provider. Rien ne change tant que vous n'avez pas approuvé.",
+      "L'extension pourra ainsi lire les paramètres distribués par votre organisation. Rien ne change tant que vous n'avez pas approuvé.",
     startUrl: "URL de démarrage",
     region: "Région",
     account: "Compte des paramètres",
     role: "Ensemble d'autorisations",
     bucket: "Compartiment",
+    adding: "Un Provider sera ajouté pour cette URL de démarrage.",
     existing:
       "Un Provider pour cette URL de démarrage existe déjà et sera utilisé.",
     approve: "Approuver et se connecter",

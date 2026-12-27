@@ -1,3 +1,7 @@
+import {
+  ORGANIZATION_SECTION_LINK,
+  requestedSectionOf,
+} from "../src/domain/options-section";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createOptionsSectionShell } from "../src/application/options-section-shell";
@@ -126,5 +130,15 @@ describe("The proposal mark on the options menu", () => {
       providerCopy("ja").sectionAssistant,
     );
     expect(tab.children[1].className).toBe("options-menu-mark");
+  });
+});
+
+describe("a link to the organization section", () => {
+  it("is read back from the link the popup opens, and nothing else is", () => {
+    expect(
+      requestedSectionOf(new URL(ORGANIZATION_SECTION_LINK, "https://x").hash),
+    ).toBe("organization");
+    for (const hash of ["", "#providers", "#organization2"])
+      expect(requestedSectionOf(hash)).toBeNull();
   });
 });
