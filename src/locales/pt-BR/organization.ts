@@ -3,8 +3,8 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyPtBR: OrganizationCopy = {
   title: "Organização",
   intro: "Configurações que o administrador da sua organização distribui.",
-  setupCodeSummary: "Inserir um código de configuração da sua organização",
-  setupCodeLabel: "Código de configuração",
+  setupCodeSummary: "Se um link de configuração não abrir",
+  setupCodeLabel: "Cole o link que o seu administrador enviou",
   setupCodeContinue: "Continuar",
   fromSetup: (accountId: string, startUrl: string) =>
     `Lido da conta ${accountId} após o login em ${startUrl}`,
@@ -77,13 +77,13 @@ export const organizationCopyPtBR: OrganizationCopy = {
       "Já existe um provider para esta URL de início, e ele será usado.",
     approve: "Aprovar e fazer login",
     cancel: "Cancelar",
-    invalid: "Este código de configuração não é válido.",
+    invalid: "Este link de configuração não é válido.",
     newer:
-      "Para usar este código de configuração, atualize esta extensão para uma versão mais recente.",
+      "Para usar este link de configuração, atualize esta extensão para uma versão mais recente.",
     permissionDenied: "A permissão foi recusada. Nada foi adicionado.",
-    full: "A lista de providers está cheia. Remova um provider e cole o código de configuração novamente.",
+    full: "A lista de providers está cheia. Remova um provider e abra o link de configuração novamente.",
     disabled:
-      "O provider para esta URL de início está desativado. Ative-o na página de configurações e cole o código de configuração novamente.",
+      "O provider para esta URL de início está desativado. Ative-o na página de configurações e abra o link de configuração novamente.",
     failed: "Não foi possível adicionar o provider.",
     signingIn: "Faça login na janela que foi aberta.",
     signInAgain: "Fazer login novamente",
@@ -91,5 +91,12 @@ export const organizationCopyPtBR: OrganizationCopy = {
     applied:
       "As configurações da sua organização foram aplicadas. Você pode fechar esta aba.",
     openSettings: "Abrir as configurações",
+    portalIntro:
+      "Isto adiciona o portal abaixo à extensão. Nada muda até você aprovar.",
+    portalAdding: "O portal será adicionado. Depois de aprovar, entre nele.",
+    portalExisting:
+      "O portal já foi adicionado e será usado. Depois de aprovar, entre nele.",
+    portalAdded: "O portal foi adicionado. Entre na janela que foi aberta.",
+    portalConnected: "Conectado ao portal.",
   },
 };

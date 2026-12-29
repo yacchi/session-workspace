@@ -90,8 +90,8 @@ describe("parseSetupPayload", () => {
   });
 
   it("reports a newer version before checking the other keys", () => {
-    expect(parseSetupPayload("v=2")).toEqual(newer);
-    expect(parseSetupPayload("v=2&bogus=1")).toEqual(newer);
+    expect(parseSetupPayload("v=3")).toEqual(newer);
+    expect(parseSetupPayload("v=3&bogus=1")).toEqual(newer);
   });
 
   it("rejects a duplicated version key as invalid rather than newer", () => {
@@ -142,7 +142,7 @@ describe("parseSetupPayload", () => {
   });
 
   it("accepts text up to 8192 characters and rejects longer text, even when it would read as a newer version", () => {
-    const padding = "v=2&pad=";
+    const padding = "v=3&pad=";
     const atLimit = `${padding}${"x".repeat(8192 - padding.length)}`;
     expect(atLimit.length).toBe(8192);
     expect(parseSetupPayload(atLimit)).toEqual(newer);

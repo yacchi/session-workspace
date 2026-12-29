@@ -394,6 +394,16 @@ describe("adding the open portal", () => {
     );
   });
 
+  it("adds nothing while the stored config file could not be loaded", async () => {
+    const { list, element, writes, saves } = section();
+    list.setManualConfiguration(null, null, true);
+    await pressAdd(element);
+    expect([saves, writes]).toEqual([[], []]);
+    expect(all(element).map((node) => node.textContent)).toContain(
+      copy.iniWriteBackRefused("ssoins-example000000000"),
+    );
+  });
+
   it("says the list is full instead of asking for a permission", async () => {
     const full = Array.from({ length: MAX_PROVIDER_ENTRIES }, (_, n) => ({
       ...PROVIDER,

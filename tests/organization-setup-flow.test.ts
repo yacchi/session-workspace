@@ -14,6 +14,7 @@ import {
   type ProviderIntegrationSettings,
 } from "../src/domain/provider-integration";
 import type { OrganizationRecord } from "../src/domain/organization-record";
+import type { ManualIniRead } from "../src/infrastructure/manual-ini-repository";
 
 const location: OrganizationLocation = {
   startUrl: "https://example.awsapps.com/start",
@@ -86,6 +87,11 @@ const fakePorts = (
     readRecord: vi.fn(async () => emptyRecord),
     watchRecord: vi.fn(),
     installedScriptSha256: vi.fn(async () => null),
+    readManualIni: vi.fn(
+      async (): Promise<ManualIniRead> => ({ kind: "absent" }),
+    ),
+    writeManualIni: vi.fn(async () => true),
+    openSetupLink: vi.fn(),
     openOptions: vi.fn(),
     close: vi.fn(),
     ...overrides,
@@ -107,6 +113,9 @@ const fakePorts = (
     readRecord: ports.readRecord,
     watchRecord: ports.watchRecord,
     installedScriptSha256: ports.installedScriptSha256,
+    readManualIni: ports.readManualIni,
+    writeManualIni: ports.writeManualIni,
+    openSetupLink: ports.openSetupLink,
     openOptions: ports.openOptions,
     close: ports.close,
   };

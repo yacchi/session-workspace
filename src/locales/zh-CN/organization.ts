@@ -3,8 +3,8 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyZhCN: OrganizationCopy = {
   title: "组织",
   intro: "由组织管理员分发的设置。",
-  setupCodeSummary: "输入组织提供的设置代码",
-  setupCodeLabel: "设置代码",
+  setupCodeSummary: "无法打开设置链接时",
+  setupCodeLabel: "粘贴管理员提供的链接",
   setupCodeContinue: "继续",
   fromSetup: (accountId: string, startUrl: string) =>
     `在 ${startUrl} 登录后，从账户 ${accountId} 读取`,
@@ -63,17 +63,23 @@ export const organizationCopyZhCN: OrganizationCopy = {
     existing: "此 start URL 的 Provider 已存在，将被使用。",
     approve: "批准并登录",
     cancel: "取消",
-    invalid: "此设置代码无效。",
-    newer: "要使用此设置代码，请将此扩展程序更新到较新版本。",
+    invalid: "此设置链接无效。",
+    newer: "要使用此设置链接，请将此扩展程序更新到较新版本。",
     permissionDenied: "权限已被拒绝。未添加任何内容。",
-    full: "Provider 列表已满。请删除一个 Provider 后重新粘贴设置代码。",
+    full: "Provider 列表已满。请删除一个 Provider 后重新打开设置链接。",
     disabled:
-      "此 start URL 的 Provider 已关闭。请在设置页面中将其开启，然后重新粘贴设置代码。",
+      "此 start URL 的 Provider 已关闭。请在设置页面中将其开启，然后重新打开设置链接。",
     failed: "无法添加 Provider。",
     signingIn: "请在打开的窗口中登录。",
     signInAgain: "重新登录",
     reading: "正在读取组织的设置…",
     applied: "组织的设置已应用。您可以关闭此标签页。",
     openSettings: "打开设置",
+    portalIntro:
+      "这会把下面的门户添加到扩展程序中。在您批准之前不会改变任何内容。",
+    portalAdding: "将添加该门户。批准后，请登录该门户。",
+    portalExisting: "该门户已添加，将直接使用。批准后，请登录该门户。",
+    portalAdded: "已添加门户。请在打开的窗口中登录。",
+    portalConnected: "已连接到门户。",
   },
 };

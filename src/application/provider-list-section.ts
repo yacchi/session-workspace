@@ -73,12 +73,16 @@ import {
 } from "../domain/settings-ini-write-back";
 import {
   portalDeploymentOf,
-  portalSessionIni,
-  portalSessionName,
   offeredPortals,
   type PortalOffer,
 } from "../domain/portal-tab-session";
 import type { DismissedPortalStore } from "../infrastructure/dismissed-portal-repository";
+import {
+  planPortalSave,
+  refusedPortalSave,
+  saveGrantedProvider,
+  type PortalPlan,
+} from "./portal-provider-save";
 import {
   connectPendingProvider,
   type ConnectAttempt,
@@ -203,6 +207,7 @@ export interface ProviderListSection {
   setManualConfiguration(
     parsed: ParsedIni | null,
     appliedText?: string | null,
+    unreadable?: boolean,
   ): void;
   setSettings(settings: ProviderIntegrationSettings | null): void;
   setUnreadable(code: string | null): void;
@@ -256,6 +261,7 @@ export const createProviderListSection = (
   let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
   let manualConfiguration: ParsedIni | null = null;
   let appliedText: string | null = null;
+  let manualUnreadable = false;
   const iniConnectionOf = (
     entry: ProviderEntry | null,
   ): DerivedIdentityCenterConnection | null =>
@@ -2872,30 +2878,28 @@ export const createProviderListSection = (
     };
   };
 
-  const saveGranted = async (
-    {
-      saved,
-      next,
-      manualWrite,
-    }: Pick<EditorPlan, "saved" | "next" | "manualWrite">,
+  const saveGranted = (
+    plan: Pick<EditorPlan, "saved" | "next" | "manualWrite">,
     giveBack: () => Promise<unknown>,
     onSaved: () => void,
-  ): Promise<void> => {
-    if (!(await publish(next))) {
-      await giveBack();
-      return;
-    }
-    statusProviderId = saved.id;
-    setStatus(copy().success, false);
-    onSaved();
-    if (manualWrite !== null)
-      await writeManualBack(manualWrite.text, manualWrite.failed);
-    const attempt = await connectGranted(saved.id);
-    if (!attempt.ok && attempt.text !== "") {
-      statusProviderId = saved.id;
-      setStatus(attempt.text, attempt.alert);
-    }
-  };
+  ): Promise<void> =>
+    saveGrantedProvider(plan, {
+      giveBack,
+      publish,
+      saved: (entry) => {
+        statusProviderId = entry.id;
+        setStatus(copy().success, false);
+        onSaved();
+      },
+      writeManual: (write) => writeManualBack(write.text, write.failed),
+      connect: async (providerId) => {
+        const attempt = await connectGranted(providerId);
+        if (!attempt.ok && attempt.text !== "") {
+          statusProviderId = providerId;
+          setStatus(attempt.text, attempt.alert);
+        }
+      },
+    });
 
   const saveAndConnect = (): void => {
     if (editing !== "" || busy) return;
@@ -2957,19 +2961,8 @@ export const createProviderListSection = (
 
   const planPortal = (
     offer: PortalOffer,
-  ): Pick<EditorPlan, "saved" | "next" | "manualWrite"> | null => {
+  ): Extract<PortalPlan, { kind: "planned" }> | null => {
     const settings = settingsValue();
-    const name =
-      offer.sessionName ??
-      portalSessionName(offer.startUrl, entries(), manualConfiguration);
-    const blank = (appliedText ?? "").trim() === "";
-    if (!blank && manualConfiguration === null) {
-      setStatus(copy().iniWriteBackRefused(name), true);
-      return null;
-    }
-    const raw = blank
-      ? portalSessionIni(name, offer.startUrl)
-      : (appliedText ?? "");
     const deployment =
       offer.sessionName === null
         ? portalDeploymentOf(offer.startUrl)
@@ -2978,42 +2971,22 @@ export const createProviderListSection = (
             manualConfiguration,
           ).find((connection) => connection.sessionName === offer.sessionName)
             ?.deployment ?? null);
-    if (deployment === null) return null;
-    const built = buildProviderEntry(
-      {
-        id: null,
-        name,
-        kind: "s3",
-        enabled: true,
-        sources: ["identity-center"],
-        s3: null,
-        deployment: withIdentityCenterMethod(
-          deployment,
-          defaultIdentityCenterMethod(deployment.startUrl),
-        ),
-        fetchIdentity: null,
-        endpoint: "",
-        derivedFrom: blank ? name : offer.sessionName,
-      },
-      entries().map((entry) => entry.id),
-    );
-    if (built === null) return null;
-    const plan = planProviderSave(raw, [...entries(), built], null, built);
-    if (plan.kind === "refuse") {
+    const plan = manualUnreadable
+      ? refusedPortalSave(offer.startUrl, entries())
+      : planPortalSave(
+          {
+            startUrl: offer.startUrl,
+            sessionName: offer.sessionName,
+            deployment,
+          },
+          { providers: entries(), manual: manualConfiguration, appliedText },
+        );
+    if (plan === null) return null;
+    if (plan.kind === "refused") {
       setStatus(copy().iniWriteBackRefused(plan.sessionName), true);
       return null;
     }
-    return {
-      saved: plan.entry,
-      next: [...entries(), plan.entry],
-      manualWrite:
-        plan.kind === "write" || blank
-          ? {
-              text: plan.kind === "write" ? plan.text : raw,
-              failed: (text) => text.iniWriteBackFailed(name),
-            }
-          : null,
-    };
+    return plan;
   };
 
   const addPortal = (offer: PortalOffer): void => {
@@ -3218,9 +3191,10 @@ export const createProviderListSection = (
     element: section,
     settingsElement: settingsSection,
     setLocale,
-    setManualConfiguration: (parsed, text) => {
+    setManualConfiguration: (parsed, text, unreadable) => {
       manualConfiguration = parsed;
       appliedText = text ?? null;
+      manualUnreadable = unreadable ?? false;
       renderList();
     },
     setDetectOpenPortals: adoptDetectOpenPortals,

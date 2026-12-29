@@ -3,8 +3,8 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyEs: OrganizationCopy = {
   title: "Organización",
   intro: "Ajustes que distribuye el administrador de tu organización.",
-  setupCodeSummary: "Introducir un código de configuración de tu organización",
-  setupCodeLabel: "Código de configuración",
+  setupCodeSummary: "Si no se abre un enlace de configuración",
+  setupCodeLabel: "Pega el enlace que te dio tu administrador",
   setupCodeContinue: "Continuar",
   fromSetup: (accountId: string, startUrl: string) =>
     `Se lee de la cuenta ${accountId} después de iniciar sesión en ${startUrl}`,
@@ -74,13 +74,13 @@ export const organizationCopyEs: OrganizationCopy = {
     existing: "Ya existe un Provider para esta URL de inicio y se usará.",
     approve: "Aprobar e iniciar sesión",
     cancel: "Cancelar",
-    invalid: "Este código de configuración no es válido.",
+    invalid: "Este enlace de configuración no es válido.",
     newer:
-      "Para usar este código de configuración, actualiza esta extensión a una versión más reciente.",
+      "Para usar este enlace de configuración, actualiza esta extensión a una versión más reciente.",
     permissionDenied: "Se rechazó el permiso. No se añadió nada.",
-    full: "La lista de Providers está llena. Quita un Provider y pega de nuevo el código de configuración.",
+    full: "La lista de Providers está llena. Quita un Provider y vuelve a abrir el enlace de configuración.",
     disabled:
-      "El Provider de esta URL de inicio está desactivado. Actívalo en la página de configuración y pega de nuevo el código de configuración.",
+      "El Provider de esta URL de inicio está desactivado. Actívalo en la página de configuración y vuelve a abrir el enlace de configuración.",
     failed: "No se pudo añadir el Provider.",
     signingIn: "Inicia sesión en la ventana que se ha abierto.",
     signInAgain: "Volver a iniciar sesión",
@@ -88,5 +88,14 @@ export const organizationCopyEs: OrganizationCopy = {
     applied:
       "Los ajustes de tu organización se han aplicado. Puedes cerrar esta pestaña.",
     openSettings: "Abrir los ajustes",
+    portalIntro:
+      "Esto añade el portal de abajo a la extensión. No cambia nada hasta que apruebe.",
+    portalAdding:
+      "Se añadirá el portal. Después de aprobar, inicie sesión en él.",
+    portalExisting:
+      "El portal ya está añadido y se usará. Después de aprobar, inicie sesión en él.",
+    portalAdded:
+      "Se ha añadido el portal. Inicia sesión en la ventana que se abrió.",
+    portalConnected: "Conectado al portal.",
   },
 };

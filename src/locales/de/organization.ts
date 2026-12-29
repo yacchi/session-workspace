@@ -3,8 +3,9 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyDe: OrganizationCopy = {
   title: "Organisation",
   intro: "Einstellungen, die der Administrator Ihrer Organisation verteilt.",
-  setupCodeSummary: "Einrichtungscode Ihrer Organisation eingeben",
-  setupCodeLabel: "Einrichtungscode",
+  setupCodeSummary: "Wenn sich ein Einrichtungslink nicht öffnen lässt",
+  setupCodeLabel:
+    "Fügen Sie den Link ein, den Ihr Administrator Ihnen gegeben hat",
   setupCodeContinue: "Weiter",
   fromSetup: (accountId: string, startUrl: string) =>
     `Liest aus Konto ${accountId}, nachdem Sie sich unter ${startUrl} angemeldet haben`,
@@ -78,14 +79,14 @@ export const organizationCopyDe: OrganizationCopy = {
       "Für diese Start-URL gibt es bereits einen Provider. Er wird verwendet.",
     approve: "Zustimmen und anmelden",
     cancel: "Abbrechen",
-    invalid: "Dieser Einrichtungscode ist nicht gültig.",
+    invalid: "Dieser Einrichtungslink ist nicht gültig.",
     newer:
-      "Aktualisieren Sie diese Erweiterung auf eine neuere Version, um diesen Einrichtungscode zu verwenden.",
+      "Aktualisieren Sie diese Erweiterung auf eine neuere Version, um diesen Einrichtungslink zu verwenden.",
     permissionDenied:
       "Die Berechtigung wurde abgelehnt. Es wurde nichts hinzugefügt.",
-    full: "Die Provider-Liste ist voll. Entfernen Sie einen Provider und fügen Sie den Einrichtungscode erneut ein.",
+    full: "Die Provider-Liste ist voll. Entfernen Sie einen Provider und öffnen Sie den Einrichtungslink erneut.",
     disabled:
-      "Der Provider für diese Start-URL ist deaktiviert. Aktivieren Sie ihn auf der Einstellungsseite und fügen Sie den Einrichtungscode erneut ein.",
+      "Der Provider für diese Start-URL ist deaktiviert. Aktivieren Sie ihn auf der Einstellungsseite und öffnen Sie den Einrichtungslink erneut.",
     failed: "Der Provider konnte nicht hinzugefügt werden.",
     signingIn: "Melden Sie sich im geöffneten Fenster an.",
     signInAgain: "Erneut anmelden",
@@ -93,5 +94,14 @@ export const organizationCopyDe: OrganizationCopy = {
     applied:
       "Die Einstellungen Ihrer Organisation wurden angewendet. Sie können diesen Tab schließen.",
     openSettings: "Einstellungen öffnen",
+    portalIntro:
+      "Dieser Schritt fügt das folgende Portal zur Erweiterung hinzu. Bis Sie zustimmen, ändert sich nichts.",
+    portalAdding:
+      "Das Portal wird hinzugefügt. Nach Ihrer Zustimmung melden Sie sich bei diesem Portal an.",
+    portalExisting:
+      "Das Portal ist bereits hinzugefügt und wird verwendet. Nach Ihrer Zustimmung melden Sie sich bei diesem Portal an.",
+    portalAdded:
+      "Das Portal wurde hinzugefügt. Melden Sie sich im geöffneten Fenster an.",
+    portalConnected: "Mit dem Portal verbunden.",
   },
 };

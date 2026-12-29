@@ -20,9 +20,30 @@ import {
   watchOrganizationRecord,
 } from "./infrastructure/organization-repository";
 import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
+import { ChromeStorageManualIniRepository } from "./infrastructure/manual-ini-repository";
 import { createSyncStack } from "./infrastructure/sync-stack";
 import { sendOrganizationRequest } from "./shared/organization-messages";
 import "./setup.css";
+
+const activateManualIni = (rawIni: string): Promise<boolean> =>
+  new Promise((resolve) => {
+    chrome.runtime.sendMessage(
+      {
+        protocolVersion: 1,
+        requestId: crypto.randomUUID(),
+        type: "ACTIVATE_MANUAL_CONFIGURATION",
+        payload: { rawIni },
+      },
+      (raw: unknown) => {
+        resolve(
+          !chrome.runtime.lastError &&
+            typeof raw === "object" &&
+            raw !== null &&
+            (raw as { ok?: unknown }).ok === true,
+        );
+      },
+    );
+  });
 
 const main = async (): Promise<void> => {
   const theme = createThemeController({
@@ -41,6 +62,9 @@ const main = async (): Promise<void> => {
 
   const repository = new ChromeStorageOrganizationRepository();
   const optionalHosts = new ChromeOptionalHostPermissionGateway();
+  const manualIni = new ChromeStorageManualIniRepository(
+    createSyncStack().area,
+  );
 
   const ports: SetupPorts = {
     readProviders: async () =>
@@ -81,6 +105,12 @@ const main = async (): Promise<void> => {
       } catch {
         return null;
       }
+    },
+    readManualIni: () => manualIni.readState(),
+    writeManualIni: activateManualIni,
+    openSetupLink: (payload) => {
+      window.location.hash = payload;
+      window.location.reload();
     },
     openOptions: () => {
       chrome.runtime.openOptionsPage();

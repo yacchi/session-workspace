@@ -10,6 +10,7 @@ const manifest = JSON.parse(
   permissions: string[];
   host_permissions: string[];
   optional_host_permissions: string[];
+  externally_connectable: { matches: string[] };
   content_security_policy: { extension_pages: string };
 };
 
@@ -39,6 +40,7 @@ describe.each([
     ...manifest.permissions,
     ...manifest.host_permissions,
     ...manifest.optional_host_permissions,
+    ...manifest.externally_connectable.matches,
     ...connectSources,
   ])("names %s", (entry) => {
     expect(text).toContain(`\`${entry}\``);

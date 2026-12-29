@@ -3,8 +3,8 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyKo: OrganizationCopy = {
   title: "조직",
   intro: "조직의 관리자가 배포하는 설정입니다.",
-  setupCodeSummary: "조직에서 받은 설정 코드 입력",
-  setupCodeLabel: "설정 코드",
+  setupCodeSummary: "설정 링크를 열 수 없을 때",
+  setupCodeLabel: "관리자가 준 링크를 붙여 넣으세요",
   setupCodeContinue: "계속",
   fromSetup: (accountId: string, startUrl: string) =>
     `${startUrl}에서 로그인한 후 계정 ${accountId}에서 읽습니다`,
@@ -71,18 +71,25 @@ export const organizationCopyKo: OrganizationCopy = {
     existing: "이 시작 URL의 Provider가 이미 있으며, 그대로 사용됩니다.",
     approve: "승인하고 로그인",
     cancel: "취소",
-    invalid: "이 설정 코드는 유효하지 않습니다.",
+    invalid: "이 설정 링크는 유효하지 않습니다.",
     newer:
-      "이 설정 코드를 사용하려면 이 확장 프로그램을 새 버전으로 업데이트하세요.",
+      "이 설정 링크를 사용하려면 이 확장 프로그램을 새 버전으로 업데이트하세요.",
     permissionDenied: "권한이 거부되었습니다. 아무것도 추가되지 않았습니다.",
-    full: "Provider 목록이 가득 찼습니다. Provider를 제거한 뒤 설정 코드를 다시 붙여 넣으세요.",
+    full: "Provider 목록이 가득 찼습니다. Provider를 제거한 뒤 설정 링크를 다시 여세요.",
     disabled:
-      "이 시작 URL의 Provider가 꺼져 있습니다. 설정 페이지에서 켠 뒤 설정 코드를 다시 붙여 넣으세요.",
+      "이 시작 URL의 Provider가 꺼져 있습니다. 설정 페이지에서 켠 뒤 설정 링크를 다시 여세요.",
     failed: "Provider를 추가할 수 없습니다.",
     signingIn: "열린 창에서 로그인하세요.",
     signInAgain: "다시 로그인",
     reading: "조직의 설정을 읽는 중…",
     applied: "조직의 설정이 적용되었습니다. 이 탭을 닫아도 됩니다.",
     openSettings: "설정 열기",
+    portalIntro:
+      "아래 포털을 확장 프로그램에 추가합니다. 승인하기 전에는 아무것도 바뀌지 않습니다.",
+    portalAdding: "포털을 추가합니다. 승인한 뒤 이 포털에 로그인합니다.",
+    portalExisting:
+      "이 포털은 이미 추가되어 있어 그대로 사용합니다. 승인한 뒤 이 포털에 로그인합니다.",
+    portalAdded: "포털을 추가했습니다. 열린 창에서 로그인하세요.",
+    portalConnected: "포털에 연결했습니다.",
   },
 };

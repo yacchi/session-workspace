@@ -95,6 +95,7 @@ const stubChrome = (tabs: (typeof consoleTab)[]): void => {
         onMessage: event("runtime.onMessage"),
         onStartup: event("runtime.onStartup"),
         onUpdateAvailable: event("runtime.onUpdateAvailable"),
+        onMessageExternal: event("runtime.onMessageExternal"),
         onInstalled: event("runtime.onInstalled"),
         getURL: (path: string) => `chrome-extension://test/${path}`,
         lastError: undefined,
