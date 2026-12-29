@@ -35,7 +35,7 @@ describe("setup code input", () => {
       ok: false,
       code: "SETUP_LINK_INVALID",
     });
-    expect(parseSetupCode(CODE.replace("v=1", "v=2"))).toEqual({
+    expect(parseSetupCode(CODE.replace("v=1", "v=3"))).toEqual({
       ok: false,
       code: "SETUP_LINK_NEWER",
     });

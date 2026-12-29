@@ -3,8 +3,8 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyZhTW: OrganizationCopy = {
   title: "組織",
   intro: "由組織管理員分發的設定。",
-  setupCodeSummary: "輸入組織提供的設定代碼",
-  setupCodeLabel: "設定代碼",
+  setupCodeSummary: "無法開啟設定連結時",
+  setupCodeLabel: "貼上管理員提供的連結",
   setupCodeContinue: "繼續",
   fromSetup: (accountId: string, startUrl: string) =>
     `在 ${startUrl} 登入後，從帳戶 ${accountId} 讀取`,
@@ -63,17 +63,22 @@ export const organizationCopyZhTW: OrganizationCopy = {
     existing: "此起始 URL 的 Provider 已存在，將會使用。",
     approve: "核准並登入",
     cancel: "取消",
-    invalid: "此設定代碼無效。",
-    newer: "若要使用此設定代碼，請將此擴充功能更新至較新版本。",
+    invalid: "此設定連結無效。",
+    newer: "若要使用此設定連結，請將此擴充功能更新至較新版本。",
     permissionDenied: "權限已被拒絕。未新增任何內容。",
-    full: "Provider 清單已滿。請移除一個 Provider 後重新貼上設定代碼。",
+    full: "Provider 清單已滿。請移除一個 Provider 後重新開啟設定連結。",
     disabled:
-      "此起始 URL 的 Provider 已關閉。請在設定頁面中開啟後，重新貼上設定代碼。",
+      "此起始 URL 的 Provider 已關閉。請在設定頁面中開啟後，重新開啟設定連結。",
     failed: "無法新增 Provider。",
     signingIn: "請在開啟的視窗中登入。",
     signInAgain: "重新登入",
     reading: "正在讀取組織的設定…",
     applied: "組織的設定已套用。您可以關閉此分頁。",
     openSettings: "開啟設定",
+    portalIntro:
+      "這會把下方的入口網站加入擴充功能。在您核准之前不會改變任何內容。",
+    portalAdding: "將新增該入口網站。核准後，請登入該入口網站。",
+    portalExisting: "該入口網站已新增，將直接使用。核准後，請登入該入口網站。",
+    portalAdded: "已新增入口網站。請在開啟的視窗中登入。",
   },
 };

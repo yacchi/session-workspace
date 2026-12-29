@@ -3,8 +3,8 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyJa: OrganizationCopy = {
   title: "組織の設定",
   intro: "組織の管理者が配る設定です。",
-  setupCodeSummary: "組織から受け取ったセットアップコードを入力",
-  setupCodeLabel: "セットアップコード",
+  setupCodeSummary: "設定リンクを開けないとき",
+  setupCodeLabel: "管理者から受け取ったリンクを貼り付けてください",
   setupCodeContinue: "続ける",
   fromSetup: (accountId: string, startUrl: string) =>
     `${startUrl} でサインインし、アカウント ${accountId} から読み取ります`,
@@ -71,18 +71,26 @@ export const organizationCopyJa: OrganizationCopy = {
     existing: "この start URL の Provider がすでにあるため、それを使います。",
     approve: "承認してサインイン",
     cancel: "キャンセル",
-    invalid: "このセットアップコードは有効ではありません。",
+    invalid: "この設定リンクは有効ではありません。",
     newer:
-      "このセットアップコードを使うには、この拡張機能を新しいバージョンに更新してください。",
+      "この設定リンクを使うには、この拡張機能を新しいバージョンに更新してください。",
     permissionDenied: "権限が許可されなかったため、何も追加していません。",
-    full: "Provider の一覧がいっぱいです。Provider を削除してから、セットアップコードをもう一度貼り付けてください。",
+    full: "Provider の一覧がいっぱいです。Provider を削除してから、設定リンクをもう一度開いてください。",
     disabled:
-      "この start URL の Provider はオフになっています。設定ページでオンにしてから、セットアップコードをもう一度貼り付けてください。",
+      "この start URL の Provider はオフになっています。設定ページでオンにしてから、設定リンクをもう一度開いてください。",
     failed: "Provider を追加できませんでした。",
     signingIn: "開いたウィンドウでサインインしてください。",
     signInAgain: "もう一度サインイン",
     reading: "組織の設定を読み取っています…",
     applied: "組織の設定を適用しました。このタブは閉じて構いません。",
     openSettings: "設定を開く",
+    portalIntro:
+      "このポータルを拡張機能に追加します。承認するまで何も変わりません。",
+    portalAdding:
+      "ポータルを追加します。承認したあと、そのポータルにサインインします。",
+    portalExisting:
+      "このポータルはすでに追加されているため、それを使います。承認したあと、そのポータルにサインインします。",
+    portalAdded:
+      "ポータルを Provider に追加しました。開いたウィンドウでサインインしてください。",
   },
 };

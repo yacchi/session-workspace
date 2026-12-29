@@ -4,6 +4,11 @@ import type { KeyValueArea } from "./storage-areas";
 
 const STORAGE_KEY = "configuration.manualIni";
 
+export type ManualIniRead =
+  | { kind: "absent" }
+  | { kind: "unreadable" }
+  | { kind: "text"; text: string };
+
 export interface ManualIniRepository {
   read(): Promise<string | null>;
   write(rawIni: string): Promise<void>;
@@ -13,19 +18,25 @@ export interface ManualIniRepository {
 export class ChromeStorageManualIniRepository implements ManualIniRepository {
   constructor(private readonly area: KeyValueArea) {}
 
-  async read(): Promise<string | null> {
+  async readState(): Promise<ManualIniRead> {
     try {
       const value = (await this.area.get(STORAGE_KEY))[STORAGE_KEY];
-      if (typeof value !== "string") return null;
+      if (value === undefined) return { kind: "absent" };
+      if (typeof value !== "string") return { kind: "unreadable" };
       if (new TextEncoder().encode(value).length > MAX_SCRIPT_INPUT_BYTES)
-        return null;
+        return { kind: "unreadable" };
       const migrated = migrateS3ProfileKeys(value);
       if (migrated !== value)
         await this.area.set({ [STORAGE_KEY]: migrated }).catch(() => undefined);
-      return migrated;
+      return { kind: "text", text: migrated };
     } catch {
-      return null;
+      return { kind: "unreadable" };
     }
+  }
+
+  async read(): Promise<string | null> {
+    const state = await this.readState();
+    return state.kind === "text" ? state.text : null;
   }
 
   async write(rawIni: string): Promise<void> {

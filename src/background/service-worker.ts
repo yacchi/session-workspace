@@ -147,8 +147,10 @@ import {
 } from "../infrastructure/organization-repository";
 import { readOrganizationObject } from "../infrastructure/organization-bucket-reader";
 import { createProviderDiagnosticEvent as diagnosticEvent } from "../domain/provider-diagnostics";
+import { registerSetupLinkListener } from "./setup-link-messages";
 
 const redirectCapture = new ChromeIdentityCenterRedirectCapture();
+registerSetupLinkListener();
 chrome.runtime.onUpdateAvailable.addListener((details) => {
   void new ChromeStoragePendingUpdateRepository()
     .write(details.version)

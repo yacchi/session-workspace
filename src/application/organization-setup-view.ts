@@ -1,13 +1,17 @@
 import type { Locale } from "../domain/locale";
+import type { ParsedIni } from "../domain/ini";
 import {
+  formatSetupPayload,
   organizationBucketName,
   parseSetupPayload,
   sameOrganizationLocation,
   type OrganizationLocation,
+  type SetupPortal,
 } from "../domain/organization-location";
 import { formatRolePatterns } from "../domain/fetch-identity-pattern";
 import type { OrganizationRecord } from "../domain/organization-record";
 import type { ProviderIntegrationSettings } from "../domain/provider-integration";
+import type { ManualIniRead } from "../infrastructure/manual-ini-repository";
 import { sha256Hex } from "../domain/script";
 import { organizationCopy } from "./organization-copy";
 import { createGuideLink } from "./guide-link";
@@ -18,11 +22,21 @@ import {
 } from "./organization-apply-connect";
 import {
   approveOrganizationSetup,
+  approvePortalSetup,
   planOrganizationSetup,
+  planPortalSetup,
+  type PortalApproval,
+  type PortalSetupPlan,
   type SetupApproval,
   type SetupPlan,
   type SetupPorts,
 } from "./organization-setup-flow";
+import {
+  discoveredOrganizationOffers,
+  iniOrganizationOffers,
+  type OrganizationOffer,
+} from "./organization-offers";
+import { providerCopy } from "./provider-ui";
 
 const buttonOf = (id: string, label: string): HTMLButtonElement => {
   const node = document.createElement("button");
@@ -64,6 +78,11 @@ export const createOrganizationSetupView = (options: {
   let latest: OrganizationRecord | null = null;
   let shown: OrganizationRecord | null = null;
   let unconnected = false;
+  let portalPlan: Extract<
+    PortalSetupPlan,
+    { kind: "existing" | "new" }
+  > | null = null;
+  let portalTarget: SetupPortal | null = null;
 
   const root = document.createElement("main");
   root.id = "organization-setup";
@@ -77,7 +96,8 @@ export const createOrganizationSetupView = (options: {
   intro.id = "organization-setup-intro";
   const introText = document.createElement("span");
   introText.textContent = `${copy.setup.intro} `;
-  intro.append(introText, createGuideLink(locale, "admin#member-view").element);
+  const guide = createGuideLink(locale, "admin#member-view").element;
+  intro.append(introText, guide);
   intro.hidden = true;
 
   const details = document.createElement("dl");
@@ -99,6 +119,11 @@ export const createOrganizationSetupView = (options: {
   message.setAttribute("role", "status");
   message.hidden = true;
 
+  const writeNote = document.createElement("p");
+  writeNote.id = "organization-setup-write-failed";
+  writeNote.setAttribute("role", "status");
+  writeNote.hidden = true;
+
   const connectNote = document.createElement("p");
   connectNote.id = "organization-setup-not-connected";
   connectNote.textContent = copy.notConnected;
@@ -119,13 +144,19 @@ export const createOrganizationSetupView = (options: {
   const apply = buttonOf("apply", copy.apply);
   const openSettings = buttonOf("open-settings", copy.setup.openSettings);
 
+  const offerBox = document.createElement("div");
+  offerBox.id = "organization-setup-portal-offer";
+  offerBox.hidden = true;
+
   root.append(
     title,
     intro,
     details,
     existing,
     message,
+    writeNote,
     connectNote,
+    offerBox,
     reviewBox,
     actions,
   );
@@ -255,6 +286,7 @@ export const createOrganizationSetupView = (options: {
         PROVIDERS_FULL: copy.setup.full,
         SAVE_FAILED: copy.setup.failed,
         SETUP_FAILED: copy.setup.failed,
+        INI_WRITE_FAILED: copy.setup.failed,
       };
       setMessage(messages[answer.code]);
       cancel.disabled = false;
@@ -268,8 +300,101 @@ export const createOrganizationSetupView = (options: {
     follow();
   };
 
+  const portalFailureText = (
+    answer: Extract<PortalApproval, { ok: false }>,
+  ): string => {
+    if (answer.code === "INI_REFUSED")
+      return providerCopy(locale).iniWriteBackRefused(answer.sessionName);
+    if (answer.code === "PERMISSION_DENIED") return copy.setup.permissionDenied;
+    if (answer.code === "PROVIDER_DISABLED") return copy.setup.disabled;
+    if (answer.code === "PROVIDERS_FULL") return copy.setup.full;
+    return copy.setup.failed;
+  };
+
+  const finishPortalApprove = async (
+    pending: Promise<PortalApproval>,
+    portal: SetupPortal,
+  ): Promise<void> => {
+    const answer = await pending;
+    existing.hidden = true;
+    if (!answer.ok) {
+      setMessage(portalFailureText(answer));
+      cancel.disabled = false;
+      setActions([cancel]);
+      return;
+    }
+    providerId = answer.providerId;
+    setMessage(answer.added ? copy.setup.portalAdded : copy.setup.signingIn);
+    if (answer.writeFailedName !== null) {
+      writeNote.textContent = providerCopy(locale).iniWriteBackFailed(
+        answer.writeFailedName,
+      );
+      writeNote.hidden = false;
+    }
+    setActions([signInAgain]);
+    followPortal(portal, answer.settings, answer.manual);
+  };
+
+  const followPortal = (
+    portal: SetupPortal,
+    settings: ProviderIntegrationSettings,
+    manual: ParsedIni | null,
+  ): void => {
+    const showOffer = (record: OrganizationRecord): void => {
+      const [offer] = discoveredOrganizationOffers(
+        record,
+        settings,
+        iniOrganizationOffers(manual, settings),
+      ).filter(
+        (candidate) =>
+          candidate.location.startUrl === portal.startUrl &&
+          candidate.location.region === portal.region,
+      );
+      renderOffer(offer);
+    };
+    ports.readRecord().then(showOffer, () => undefined);
+    ports.watchRecord(showOffer);
+  };
+
+  const renderOffer = (offer: OrganizationOffer | undefined): void => {
+    if (offer === undefined) {
+      offerBox.replaceChildren();
+      offerBox.hidden = true;
+      return;
+    }
+    const { location: offered } = offer;
+    const note = document.createElement("p");
+    note.textContent = copy.discoveredOffer;
+    const where = document.createElement("p");
+    where.textContent = copy.fromSetup(offered.accountId, offered.startUrl);
+    const permissionSets = document.createElement("p");
+    permissionSets.textContent = copy.permissionSets(
+      formatRolePatterns(offered.rolePatterns),
+    );
+    const setUp = buttonOf("portal-set-up", copy.setUp);
+    setUp.addEventListener("click", () => {
+      ports.openSetupLink(formatSetupPayload(offered));
+    });
+    offerBox.replaceChildren(note, where, permissionSets, setUp);
+    offerBox.hidden = false;
+  };
+
   approve.addEventListener("click", () => {
-    if (busy || location === null || plan === null) return;
+    if (busy) return;
+    if (portalPlan !== null && portalTarget !== null) {
+      const portal = portalTarget;
+      const pendingPortal = approvePortalSetup({
+        ports,
+        portal,
+        plan: portalPlan,
+      }).catch((): PortalApproval => ({ ok: false, code: "SETUP_FAILED" }));
+      busy = true;
+      approve.disabled = true;
+      cancel.disabled = true;
+      void finishPortalApprove(pendingPortal, portal);
+      return;
+    }
+    if (location === null || plan === null) return;
     if (plan.kind !== "existing" && plan.kind !== "new") return;
     const pending = approveOrganizationSetup({
       ports,
@@ -325,6 +450,58 @@ export const createOrganizationSetupView = (options: {
     ports.openOptions();
   });
 
+  const startPortal = async (target: SetupPortal): Promise<void> => {
+    portalTarget = target;
+    intro.hidden = false;
+    introText.textContent = `${copy.setup.portalIntro} `;
+    guide.hidden = true;
+    details.hidden = false;
+    for (const value of [account, role, bucket]) {
+      value.hidden = true;
+      value.previousElementSibling?.setAttribute("hidden", "");
+    }
+    startUrl.textContent = target.startUrl;
+    region.textContent = target.region;
+
+    let settings: ProviderIntegrationSettings | null;
+    let stored: ManualIniRead;
+    try {
+      settings = await ports.readProviders();
+      stored = await ports.readManualIni();
+    } catch {
+      settings = null;
+      stored = { kind: "unreadable" };
+    }
+    if (settings === null) {
+      setMessage(copy.setup.failed);
+      setActions([cancel]);
+      return;
+    }
+
+    const plan = planPortalSetup(settings, target, stored);
+    if (plan.kind === "existing" || plan.kind === "new") {
+      portalPlan = plan;
+      existing.textContent =
+        plan.kind === "new"
+          ? copy.setup.portalAdding
+          : copy.setup.portalExisting;
+      existing.hidden = false;
+      setActions([approve, cancel]);
+    } else if (plan.kind === "refused") {
+      setMessage(providerCopy(locale).iniWriteBackRefused(plan.sessionName));
+      setActions([cancel]);
+    } else if (plan.kind === "disabled") {
+      setMessage(copy.setup.disabled);
+      setActions([cancel]);
+    } else if (plan.kind === "full") {
+      setMessage(copy.setup.full);
+      setActions([cancel]);
+    } else {
+      setMessage(copy.setup.failed);
+      setActions([cancel]);
+    }
+  };
+
   const start = async (): Promise<void> => {
     const parsed = parseSetupPayload(fragment);
     if (!parsed.ok) {
@@ -333,6 +510,10 @@ export const createOrganizationSetupView = (options: {
           ? copy.setup.newer
           : copy.setup.invalid,
       );
+      return;
+    }
+    if ("portal" in parsed) {
+      await startPortal(parsed.portal);
       return;
     }
     location = parsed.location;

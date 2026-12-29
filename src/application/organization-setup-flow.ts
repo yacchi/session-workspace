@@ -10,8 +10,10 @@ import {
 import {
   organizationBucketOrigin,
   type OrganizationLocation,
+  type SetupPortal,
 } from "../domain/organization-location";
 import type { OrganizationRecord } from "../domain/organization-record";
+import type { ParsedIni } from "../domain/ini";
 import type {
   OrganizationRequest,
   OrganizationResponse,
@@ -19,6 +21,17 @@ import type {
 import { buildProviderEntry } from "./provider-ui";
 import { connectPermissionOrigins } from "./provider-connect-permissions";
 import type { ProviderConnections } from "./organization-apply-connect";
+import {
+  planPortalSave,
+  refusedPortalSave,
+  saveGrantedProvider,
+  type GrantedSave,
+} from "./portal-provider-save";
+import type { ManualIniRead } from "../infrastructure/manual-ini-repository";
+import {
+  appliedManualTextOf,
+  manualConfigurationOf,
+} from "./manual-provider-refresh";
 
 export interface SetupPorts {
   readProviders(): Promise<ProviderIntegrationSettings | null>;
@@ -30,6 +43,9 @@ export interface SetupPorts {
   readRecord(): Promise<OrganizationRecord>;
   watchRecord(onChange: (record: OrganizationRecord) => void): void;
   installedScriptSha256(): Promise<string | null>;
+  readManualIni(): Promise<ManualIniRead>;
+  writeManualIni(text: string): Promise<boolean>;
+  openSetupLink(payload: string): void;
   openOptions(): void;
   close(): void;
 }
@@ -105,7 +121,175 @@ export type SetupApproval =
         | "PROVIDERS_FULL"
         | "SAVE_FAILED"
         | "SETUP_FAILED";
+    }
+  | { ok: false; code: "INI_WRITE_FAILED"; providerId: string };
+
+export type PortalSetupPlan =
+  | {
+      kind: "existing";
+      providerId: string;
+      settings: ProviderIntegrationSettings;
+      manual: ParsedIni | null;
+    }
+  | { kind: "disabled"; providerId: string }
+  | { kind: "full" }
+  | { kind: "refused"; sessionName: string }
+  | { kind: "failed" }
+  | {
+      kind: "new";
+      save: GrantedSave;
+      settings: ProviderIntegrationSettings;
+      manual: ParsedIni | null;
     };
+
+export const planPortalSetup = (
+  settings: ProviderIntegrationSettings,
+  portal: SetupPortal,
+  stored: ManualIniRead,
+): PortalSetupPlan => {
+  if (stored.kind === "unreadable")
+    return refusedPortalSave(portal.startUrl, settings.providers);
+  const raw = stored.kind === "text" ? stored.text : null;
+  const manual = manualConfigurationOf(raw ?? "");
+  const matches = settings.providers.filter(
+    (entry) =>
+      entry.kind === "s3" &&
+      entry.sources.includes("identity-center") &&
+      entry.awsDeployment.startUrl === portal.startUrl &&
+      entry.awsDeployment.oidcRegion === portal.region,
+  );
+  const match = matches.find((entry) => entry.enabled) ?? matches[0];
+  if (match)
+    return match.enabled
+      ? { kind: "existing", providerId: match.id, settings, manual }
+      : { kind: "disabled", providerId: match.id };
+  if (settings.providers.length >= MAX_PROVIDER_ENTRIES)
+    return { kind: "full" };
+  const plan = planPortalSave(
+    {
+      startUrl: portal.startUrl,
+      sessionName: null,
+      deployment: {
+        kind: "identity-center",
+        startUrl: portal.startUrl,
+        oidcRegion: portal.region,
+      },
+    },
+    {
+      providers: settings.providers,
+      manual,
+      appliedText: appliedManualTextOf(raw),
+    },
+  );
+  if (plan === null) return { kind: "failed" };
+  if (plan.kind === "refused") return plan;
+  return {
+    kind: "new",
+    save: plan,
+    settings: { ...settings, providers: plan.next },
+    manual,
+  };
+};
+
+export type PortalApproval =
+  | {
+      ok: true;
+      providerId: string;
+      added: boolean;
+      writeFailedName: string | null;
+      settings: ProviderIntegrationSettings;
+      manual: ParsedIni | null;
+    }
+  | {
+      ok: false;
+      code:
+        | "PERMISSION_DENIED"
+        | "PROVIDER_DISABLED"
+        | "PROVIDERS_FULL"
+        | "SAVE_FAILED"
+        | "SETUP_FAILED";
+    }
+  | { ok: false; code: "INI_REFUSED"; sessionName: string };
+
+export const approvePortalSetup = async ({
+  ports,
+  portal,
+  plan,
+}: {
+  ports: SetupPorts;
+  portal: SetupPortal;
+  plan: Extract<PortalSetupPlan, { kind: "existing" | "new" }>;
+}): Promise<PortalApproval> => {
+  const providerId =
+    plan.kind === "existing" ? plan.providerId : plan.save.saved.id;
+  let granted = false;
+  try {
+    granted = await ports.requestOrigins(
+      connectPermissionOrigins(plan.settings, providerId),
+    );
+  } catch {
+    granted = false;
+  }
+  if (!granted) return { ok: false, code: "PERMISSION_DENIED" };
+
+  try {
+    const settings = await ports.readProviders();
+    const stored = await ports.readManualIni();
+    if (settings === null) return { ok: false, code: "SETUP_FAILED" };
+    const fresh = planPortalSetup(settings, portal, stored);
+    if (fresh.kind === "disabled")
+      return { ok: false, code: "PROVIDER_DISABLED" };
+    if (fresh.kind === "full") return { ok: false, code: "PROVIDERS_FULL" };
+    if (fresh.kind === "refused")
+      return {
+        ok: false,
+        code: "INI_REFUSED",
+        sessionName: fresh.sessionName,
+      };
+    if (fresh.kind === "failed") return { ok: false, code: "SETUP_FAILED" };
+    if (fresh.kind === "existing") {
+      await ports.connect(fresh.providerId);
+      return {
+        ok: true,
+        providerId: fresh.providerId,
+        added: false,
+        writeFailedName: null,
+        settings: fresh.settings,
+        manual: fresh.manual,
+      };
+    }
+
+    const { save, settings: next, manual } = fresh;
+    const outcome = { saveFailed: false, writeFailed: false };
+    await saveGrantedProvider(save, {
+      giveBack: async () => undefined,
+      publish: async (providers) => {
+        const saved = await ports.saveProviders({ ...next, providers });
+        if (!saved) outcome.saveFailed = true;
+        return saved;
+      },
+      saved: () => undefined,
+      writeManual: async (write) => {
+        if (!(await ports.writeManualIni(write.text)))
+          outcome.writeFailed = true;
+      },
+      connect: async (id) => {
+        await ports.connect(id);
+      },
+    });
+    if (outcome.saveFailed) return { ok: false, code: "SAVE_FAILED" };
+    return {
+      ok: true,
+      providerId: save.saved.id,
+      added: true,
+      writeFailedName: outcome.writeFailed ? save.saved.name : null,
+      settings: next,
+      manual,
+    };
+  } catch {
+    return { ok: false, code: "SETUP_FAILED" };
+  }
+};
 
 export const approveOrganizationSetup = async ({
   ports,

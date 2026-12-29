@@ -34,11 +34,20 @@ This extension talks only to AWS hosts and to `127.0.0.1` on your machine. It ha
 
 The sandbox page that runs scripts has `connect-src 'none'` and cannot connect anywhere.
 
+### Messages from the setup page
+
+The extension accepts messages from one page only: `https://yacchi.github.io/session-workspace/setup/*` (its `index.html` included), the page that hands out setup links. Messages from any other page are ignored. That page can:
+
+- ask for the extension's version (`SETUP_LINK_HELLO`);
+- open the confirmation page for a setup link in a new tab next to the page (`SETUP_LINK_OPEN`).
+
+It cannot add a provider, request a permission, save a setting, or connect. Those happen only when you press Approve on the confirmation page.
+
 ### Hosts granted at install
 
-| Host                                 | Used for                                                                                    |
-| ------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `https://*.console.aws.amazon.com/*` | Role switching, reading the Console session list, and the content scripts on Console tabs   |
+| Host                                 | Used for                                                                                                              |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `https://*.console.aws.amazon.com/*` | Role switching, reading the Console session list, and the content scripts on Console tabs                             |
 | `https://*.signin.aws.amazon.com/*`  | Signing in to the Console (federation), the switch-role page, the multi-session chooser, and turning on multi-session |
 
 ### Hosts requested per origin when used
@@ -64,14 +73,14 @@ If a Chrome permission dialog shows a bucket host you do not recognize, decline 
 
 ### API permissions
 
-| Permission                            | Used for                                                                                                 |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `storage`                             | Saving settings and state                                                                                |
-| `tabs`                                | Finding Console tabs and opening sessions in new tabs, and finding an open IAM Identity Center portal (`*.portal.*.app.aws`) to offer adding it on the options page, the toolbar icon and the popup. Chrome shows this as "Read your browsing history" |
-| `tabGroups`                           | Grouping Console tabs by account, only while that setting is on (on by default)                          |
-| `scripting`                           | Injecting the content scripts into Console tabs that are already open, only within the hosts above       |
-| `alarms`                              | Session expiry checks                                                                                |
-| `offscreen`                           | Running scripts in the sandbox                                                                           |
+| Permission                            | Used for                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storage`                             | Saving settings and state                                                                                                                                                                                                                                                                                                 |
+| `tabs`                                | Finding Console tabs and opening sessions in new tabs, and finding an open IAM Identity Center portal (`*.portal.*.app.aws`) to offer adding it on the options page, the toolbar icon and the popup. Chrome shows this as "Read your browsing history"                                                                    |
+| `tabGroups`                           | Grouping Console tabs by account, only while that setting is on (on by default)                                                                                                                                                                                                                                           |
+| `scripting`                           | Injecting the content scripts into Console tabs that are already open, only within the hosts above                                                                                                                                                                                                                        |
+| `alarms`                              | Session expiry checks                                                                                                                                                                                                                                                                                                     |
+| `offscreen`                           | Running scripts in the sandbox                                                                                                                                                                                                                                                                                            |
 | `declarativeNetRequestWithHostAccess` | Redirecting the OIDC sign-in return address (`127.0.0.1`) to an extension page. It also adds a parameter (`login_hint`) to the addresses of AWS's session chooser and account sign-in page, so that the chooser appears even with one session and the account in the link is kept; this can be turned off in the settings |
 
 ## What it keeps, what it does not do, and what it cannot protect against

@@ -1,5 +1,6 @@
 import { hasExactKeys, keysOf } from "./exact-keys";
 import {
+  identityCenterRegionOf,
   validateIdentityCenterAccountId,
   validateIdentityCenterRegion,
   validateIdentityCenterStartUrl,
@@ -25,12 +26,24 @@ export interface OrganizationLocation {
 }
 
 export const SETUP_LINK_VERSION = 1;
+const SETUP_LINK_LATEST_VERSION = 2;
+
+export interface SetupPortal {
+  startUrl: string;
+  region: string;
+}
 
 export type SetupPayloadParse =
   | { ok: true; location: OrganizationLocation }
+  | { ok: true; portal: SetupPortal }
   | { ok: false; code: "SETUP_LINK_INVALID" | "SETUP_LINK_NEWER" };
 
 const SETUP_PAYLOAD_MAX_LENGTH = 8192;
+
+const INVALID_SETUP_PAYLOAD: SetupPayloadParse = {
+  ok: false,
+  code: "SETUP_LINK_INVALID",
+};
 
 interface LocationFields {
   sso_start_url: string;
@@ -49,6 +62,22 @@ const SETUP_PAYLOAD_KEYS = keysOf<SetupPayloadFields>({
   sso_region: "required",
   sso_account_id: "required",
   sso_role_name: "required",
+});
+
+interface SetupPayloadV2Fields {
+  v: string;
+  sso_start_url: string;
+  sso_region?: string;
+  sso_account_id?: string;
+  sso_role_name?: string;
+}
+
+const SETUP_PAYLOAD_V2_KEYS = keysOf<SetupPayloadV2Fields>({
+  v: "required",
+  sso_start_url: "required",
+  sso_region: "optional",
+  sso_account_id: "optional",
+  sso_role_name: "optional",
 });
 
 const MANAGED_LOCATION_KEYS = keysOf<LocationFields>({
@@ -101,38 +130,90 @@ const locationFromFields = (
   return isValidLocationFields(location) ? location : null;
 };
 
+const parseVersion1 = (
+  fields: Record<string, string | undefined>,
+): SetupPayloadParse => {
+  if (!hasExactKeys(fields, SETUP_PAYLOAD_KEYS)) return INVALID_SETUP_PAYLOAD;
+  const { sso_start_url, sso_region, sso_account_id, sso_role_name } = fields;
+  if (
+    sso_start_url === undefined ||
+    sso_region === undefined ||
+    sso_account_id === undefined ||
+    sso_role_name === undefined
+  )
+    return INVALID_SETUP_PAYLOAD;
+  const location = locationFromFields(
+    sso_start_url,
+    sso_region,
+    sso_account_id,
+    sso_role_name,
+  );
+  return location === null ? INVALID_SETUP_PAYLOAD : { ok: true, location };
+};
+
+const isCommercialRegion = (value: string): boolean =>
+  validateIdentityCenterRegion(value) && isCommercialAwsRegion(value);
+
+const parseVersion2 = (
+  fields: Record<string, string | undefined>,
+): SetupPayloadParse => {
+  if (!hasExactKeys(fields, SETUP_PAYLOAD_V2_KEYS))
+    return INVALID_SETUP_PAYLOAD;
+  const startUrl = fields.sso_start_url;
+  const givenRegion = fields.sso_region;
+  const accountId = fields.sso_account_id;
+  const roleName = fields.sso_role_name;
+  if (
+    startUrl === undefined ||
+    [givenRegion, accountId, roleName].some((value) => value === "")
+  )
+    return INVALID_SETUP_PAYLOAD;
+  const region = identityCenterRegionOf(startUrl, givenRegion ?? "");
+
+  if (accountId === undefined) {
+    if (roleName !== undefined) return INVALID_SETUP_PAYLOAD;
+    if (
+      !validateIdentityCenterStartUrl(startUrl) ||
+      !isCommercialRegion(region)
+    )
+      return INVALID_SETUP_PAYLOAD;
+    return { ok: true, portal: { startUrl, region } };
+  }
+
+  const location = locationFromFields(
+    startUrl,
+    region,
+    accountId,
+    roleName ?? ORGANIZATION_PERMISSION_SET,
+  );
+  return location === null ? INVALID_SETUP_PAYLOAD : { ok: true, location };
+};
+
 export const parseSetupPayload = (fragment: string): SetupPayloadParse => {
-  const invalid: SetupPayloadParse = { ok: false, code: "SETUP_LINK_INVALID" };
   try {
     const text = fragment.startsWith("#") ? fragment.slice(1) : fragment;
-    if (text.length > SETUP_PAYLOAD_MAX_LENGTH) return invalid;
+    if (text.length > SETUP_PAYLOAD_MAX_LENGTH) return INVALID_SETUP_PAYLOAD;
 
     const entries = [...new URLSearchParams(text).entries()];
     const names = entries.map(([name]) => name);
-    if (new Set(names).size !== names.length) return invalid;
+    if (new Set(names).size !== names.length) return INVALID_SETUP_PAYLOAD;
 
-    const fields: Record<string, string> = Object.fromEntries(entries);
+    const fields: Record<string, string | undefined> =
+      Object.fromEntries(entries);
     const version = fields.v;
     if (
       version !== undefined &&
       /^\d+$/.test(version) &&
-      Number(version) > SETUP_LINK_VERSION
+      Number(version) > SETUP_LINK_LATEST_VERSION
     )
       return { ok: false, code: "SETUP_LINK_NEWER" };
 
-    if (version !== String(SETUP_LINK_VERSION)) return invalid;
-    if (!hasExactKeys(fields, SETUP_PAYLOAD_KEYS)) return invalid;
-
-    const location = locationFromFields(
-      fields.sso_start_url,
-      fields.sso_region,
-      fields.sso_account_id,
-      fields.sso_role_name,
-    );
-    if (location === null) return invalid;
-    return { ok: true, location };
+    if (version === String(SETUP_LINK_VERSION)) return parseVersion1(fields);
+    if (version === String(SETUP_LINK_LATEST_VERSION))
+      return parseVersion2(fields);
+    return INVALID_SETUP_PAYLOAD;
   } catch {
-    return invalid;
+    return INVALID_SETUP_PAYLOAD;
   }
 };
 

@@ -62,6 +62,9 @@
       "matches": ["https://*.app.aws/*", "https://*.awsapps.com/*"]
     }
   ],
+  "externally_connectable": {
+    "matches": ["https://yacchi.github.io/session-workspace/setup/*"]
+  },
   "content_scripts": [
     {
       "matches": ["https://*.console.aws.amazon.com/*"],

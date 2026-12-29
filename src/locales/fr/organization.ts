@@ -3,8 +3,8 @@ import type { OrganizationCopy } from "../en/organization";
 export const organizationCopyFr: OrganizationCopy = {
   title: "Organisation",
   intro: "Paramètres que l'administrateur de votre organisation diffuse.",
-  setupCodeSummary: "Saisir un code de configuration de votre organisation",
-  setupCodeLabel: "Code de configuration",
+  setupCodeSummary: "Si un lien de configuration ne s'ouvre pas",
+  setupCodeLabel: "Collez le lien que votre administrateur vous a donné",
   setupCodeContinue: "Continuer",
   fromSetup: (accountId: string, startUrl: string) =>
     `Lit depuis le compte ${accountId} après votre connexion à ${startUrl}`,
@@ -77,13 +77,13 @@ export const organizationCopyFr: OrganizationCopy = {
       "Un Provider pour cette URL de démarrage existe déjà et sera utilisé.",
     approve: "Approuver et se connecter",
     cancel: "Annuler",
-    invalid: "Ce code de configuration n'est pas valide.",
+    invalid: "Ce lien de configuration n'est pas valide.",
     newer:
-      "Pour utiliser ce code de configuration, mettez à jour cette extension vers une version plus récente.",
+      "Pour utiliser ce lien de configuration, mettez à jour cette extension vers une version plus récente.",
     permissionDenied: "L'autorisation a été refusée. Rien n'a été ajouté.",
-    full: "La liste des Providers est pleine. Retirez un Provider, puis collez à nouveau le code de configuration.",
+    full: "La liste des Providers est pleine. Retirez un Provider, puis ouvrez à nouveau le lien de configuration.",
     disabled:
-      "Le Provider de cette URL de démarrage est désactivé. Activez-le dans la page des paramètres, puis collez à nouveau le code de configuration.",
+      "Le Provider de cette URL de démarrage est désactivé. Activez-le dans la page des paramètres, puis ouvrez à nouveau le lien de configuration.",
     failed: "Le Provider n'a pas pu être ajouté.",
     signingIn: "Connectez-vous dans la fenêtre ouverte.",
     signInAgain: "Se reconnecter",
@@ -91,5 +91,13 @@ export const organizationCopyFr: OrganizationCopy = {
     applied:
       "Les paramètres de votre organisation ont été appliqués. Vous pouvez fermer cet onglet.",
     openSettings: "Ouvrir les paramètres",
+    portalIntro:
+      "Cela ajoute le portail ci-dessous à l'extension. Rien ne change tant que vous n'avez pas approuvé.",
+    portalAdding:
+      "Le portail sera ajouté. Après approbation, connectez-vous à ce portail.",
+    portalExisting:
+      "Le portail est déjà ajouté et sera utilisé. Après approbation, connectez-vous à ce portail.",
+    portalAdded:
+      "Le portail a été ajouté. Connectez-vous dans la fenêtre ouverte.",
   },
 };

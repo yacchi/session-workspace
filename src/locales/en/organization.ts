@@ -1,8 +1,8 @@
 export const organizationCopyEn = {
   title: "Organization",
   intro: "Settings your organization's administrator distributes.",
-  setupCodeSummary: "Enter a setup code from your organization",
-  setupCodeLabel: "Setup code",
+  setupCodeSummary: "If you cannot open a setup link",
+  setupCodeLabel: "Paste the link your administrator gave you",
   setupCodeContinue: "Continue",
   fromSetup: (accountId: string, startUrl: string) =>
     `Reads from account ${accountId} after you sign in at ${startUrl}`,
@@ -72,12 +72,12 @@ export const organizationCopyEn = {
     existing: "A provider for this start URL already exists and will be used.",
     approve: "Approve and sign in",
     cancel: "Cancel",
-    invalid: "This setup code is not valid.",
-    newer: "To use this setup code, update this extension to a newer version.",
+    invalid: "This setup link is not valid.",
+    newer: "To use this setup link, update this extension to a newer version.",
     permissionDenied: "The permission was declined. Nothing was added.",
-    full: "The provider list is full. Remove a provider and paste the setup code again.",
+    full: "The provider list is full. Remove a provider and open the setup link again.",
     disabled:
-      "The provider for this start URL is turned off. Turn it on from the settings page and paste the setup code again.",
+      "The provider for this start URL is turned off. Turn it on from the settings page and open the setup link again.",
     failed: "The provider could not be added.",
     signingIn: "Sign in in the window that opened.",
     signInAgain: "Sign in again",
@@ -85,6 +85,13 @@ export const organizationCopyEn = {
     applied:
       "Your organization's settings were applied. You can close this tab.",
     openSettings: "Open the settings",
+    portalIntro:
+      "This adds the portal below to the extension. Nothing changes until you approve.",
+    portalAdding:
+      "The portal will be added. You sign in to it after you approve.",
+    portalExisting:
+      "The portal is already added and will be used. You sign in to it after you approve.",
+    portalAdded: "The portal was added. Sign in in the window that opened.",
   },
 };
 
