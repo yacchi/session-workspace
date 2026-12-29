@@ -108,7 +108,7 @@ export const organizationCopyJa: OrganizationCopy = {
     assignmentsUnreadable:
       "割り当てられた許可セットを読めませんでした。もう一度検証してください。",
     refused:
-      "接続中の Providerがこのリンクのポータルと一致しないため、何も読みませんでした。",
+      "接続中の Provider がこのリンクのポータルと一致しないため、何も読みませんでした。",
     failed: "検証を完了できませんでした。",
     patternsHeading: "リンクの許可セット",
     notAssigned: "割り当てられていないため、検証していません。",

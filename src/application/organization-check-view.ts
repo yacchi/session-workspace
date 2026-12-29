@@ -1,8 +1,7 @@
 import type { Locale } from "../domain/locale";
-import { formatS3Uri } from "../domain/s3-configuration";
 import { formatRolePatterns } from "../domain/fetch-identity-pattern";
 import {
-  organizationObject,
+  describeOrganizationObject,
   organizationBucketOrigin,
   parseSetupPayload,
   type OrganizationLocation,
@@ -74,6 +73,7 @@ export const createOrganizationCheckView = (options: {
   let providerId: string | null = null;
   let press = 0;
   let evaluation = 0;
+  let holdsMessage = false;
 
   const root = element("main", "organization-setup organization-check");
   root.id = "organization-check";
@@ -275,6 +275,12 @@ export const createOrganizationCheckView = (options: {
     renderCheck(answer.check);
   };
 
+  const dropCheck = (): void => {
+    press += 1;
+    holdsMessage = false;
+    hideResults();
+  };
+
   const evaluate = async (): Promise<void> => {
     const target = location;
     if (target === null) return;
@@ -293,6 +299,7 @@ export const createOrganizationCheckView = (options: {
     addPortalButton.hidden = true;
     needsPortal.hidden = true;
     if (settings === null) {
+      holdsMessage = false;
       showMessage(copy.check.failed);
       return;
     }
@@ -300,19 +307,23 @@ export const createOrganizationCheckView = (options: {
     try {
       plan = planOrganizationSetup(settings, target);
     } catch {
+      holdsMessage = false;
       showMessage(copy.check.failed);
       return;
     }
     if (plan.kind === "disabled") {
+      dropCheck();
       showMessage(copy.setup.disabled);
       return;
     }
-    showMessage(null);
     if (plan.kind === "existing" && isConnected(connections, plan.providerId)) {
+      if (!holdsMessage) showMessage(null);
       providerId = plan.providerId;
       checkButton.hidden = false;
       return;
     }
+    dropCheck();
+    showMessage(null);
     needsPortal.hidden = false;
     addPortalButton.hidden = false;
   };
@@ -324,6 +335,7 @@ export const createOrganizationCheckView = (options: {
     const current = ++press;
     const granted = askOrigin([organizationBucketOrigin(target)]);
     hideResults();
+    holdsMessage = true;
     showMessage(copy.check.checking);
     void granted.then(async (ok) => {
       if (current !== press) return;
@@ -381,7 +393,7 @@ export const createOrganizationCheckView = (options: {
     region.textContent = location.region;
     account.textContent = location.accountId;
     role.textContent = formatRolePatterns(location.rolePatterns);
-    bucket.textContent = formatS3Uri(organizationObject(location));
+    bucket.textContent = describeOrganizationObject(location);
     await evaluate();
   };
 

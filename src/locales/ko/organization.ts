@@ -104,14 +104,14 @@ export const organizationCopyKo: OrganizationCopy = {
     checking: "확인하는 중…",
     notSignedIn: "먼저 포털에 로그인한 뒤 다시 확인하세요.",
     assignmentsUnreadable:
-      "회원님에게 할당된 권한 세트을 읽을 수 없습니다. 다시 확인하세요.",
+      "회원님에게 할당된 권한 세트를 읽을 수 없습니다. 다시 확인하세요.",
     refused:
       "연결된 Provider가 이 링크의 포털과 일치하지 않아 아무것도 읽지 않았습니다.",
     failed: "확인을 끝낼 수 없습니다.",
     patternsHeading: "링크의 권한 세트",
     notAssigned: "회원님에게 할당되지 않아 확인하지 않았습니다.",
     ambiguousPattern:
-      "이 패턴에 둘 이상의 권한 세트이 일치합니다. 같은 권한 세트을 가진 구성원은 여기서 멈춥니다.",
+      "이 패턴에 둘 이상의 권한 세트가 일치합니다. 같은 권한 세트를 가진 구성원은 여기서 멈춥니다.",
     readsHeading: "확인한 권한 세트",
     readable: "읽을 수 있습니다.",
     truncated: (max: number) => `처음 ${max}개의 권한 세트만 확인했습니다.`,
@@ -123,6 +123,6 @@ export const organizationCopyKo: OrganizationCopy = {
     success: "이 링크로 설정을 읽을 수 있습니다.",
     warning: "설정을 읽을 수 없는 권한 세트가 있습니다. 아래를 확인하세요.",
     closing:
-      "구성원마다 권한 세트이 할당되어 있는지는 여기서 확인할 수 없습니다.",
+      "구성원마다 권한 세트가 할당되어 있는지는 여기서 확인할 수 없습니다.",
   },
 };

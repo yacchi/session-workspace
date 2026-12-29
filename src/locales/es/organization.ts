@@ -101,7 +101,7 @@ export const organizationCopyEs: OrganizationCopy = {
   check: {
     title: "Comprobar el enlace",
     intro:
-      "Comprueba si este enlace permite leer la configuración. No se guarda ni se aplica nada.",
+      "Comprueba si este enlace permite leer los ajustes. No se guarda ni se aplica nada.",
     portalOnly:
       "Este enlace solo añade el portal, así que no hay nada que comprobar.",
     needsPortal:

@@ -354,7 +354,8 @@ export const sameOrganizationBucket = (
 ): boolean =>
   a.startUrl === b.startUrl &&
   a.region === b.region &&
-  a.accountId === b.accountId;
+  a.accountId === b.accountId &&
+  sameObject(organizationObject(a), organizationObject(b));
 
 export const sameOrganizationLocation = (
   a: OrganizationLocation,
@@ -362,8 +363,7 @@ export const sameOrganizationLocation = (
 ): boolean =>
   sameOrganizationBucket(a, b) &&
   a.rolePatterns.length === b.rolePatterns.length &&
-  a.rolePatterns.every((pattern, index) => pattern === b.rolePatterns[index]) &&
-  sameObject(organizationObject(a), organizationObject(b));
+  a.rolePatterns.every((pattern, index) => pattern === b.rolePatterns[index]);
 
 export const organizationBucketName = (
   location: OrganizationLocation,
@@ -420,4 +420,12 @@ export const discoveredOrganizationLocation = (
     rolePatterns: [ORGANIZATION_PERMISSION_SET],
   };
   return validateOrganizationLocation(location) ? location : null;
+};
+
+export const describeOrganizationObject = (
+  location: OrganizationLocation,
+): string => {
+  const object = organizationObject(location);
+  const uri = formatS3Uri(object);
+  return object.region === location.region ? uri : `${uri} (${object.region})`;
 };

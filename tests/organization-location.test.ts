@@ -6,6 +6,7 @@ import {
   organizationObjectUrl,
   parseManagedLocation,
   parseSetupPayload,
+  sameOrganizationBucket,
   sameOrganizationLocation,
   validateOrganizationLocation,
   type OrganizationLocation,
@@ -376,5 +377,28 @@ describe("organization bucket and object addresses", () => {
     expect(organizationBucketOrigin(LOCATION)).toBe(
       "https://session-workspace-111122223333-us-east-1-an.s3.us-east-1.amazonaws.com/*",
     );
+  });
+});
+
+describe("sameOrganizationBucket", () => {
+  it("tells a bucket a link names from the default one of the same account", () => {
+    const base = {
+      startUrl: "https://example.awsapps.com/start",
+      region: "us-east-1",
+      accountId: "111122223333",
+      rolePatterns: ["ConfigReader"],
+    };
+    const named = {
+      ...base,
+      object: {
+        bucket: "example-config",
+        region: "us-east-1",
+        key: "aws/settings.json",
+      },
+    };
+    expect(sameOrganizationBucket(base, { ...base, rolePatterns: ["*"] })).toBe(
+      true,
+    );
+    expect(sameOrganizationBucket(base, named)).toBe(false);
   });
 });

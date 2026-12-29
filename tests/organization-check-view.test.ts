@@ -426,4 +426,39 @@ describe("organization check view", () => {
     expect(el(view, "organization-setup-check").hidden).toBe(false);
     expect(el(view, "organization-check-needs-portal").hidden).toBe(true);
   });
+
+  it("keeps a running check's message on return, and drops the results once disconnected", async () => {
+    const listeners: Array<() => void> = [];
+    (
+      document as unknown as {
+        addEventListener: (type: string, listener: () => void) => void;
+      }
+    ).addEventListener = (type, listener) => {
+      if (type === "visibilitychange") listeners.push(listener);
+    };
+    const comeBack = async () => {
+      for (const listener of listeners) listener();
+      await flush();
+    };
+    let answer: (value: OrganizationCheckResponse) => void = () => undefined;
+    const ports = makePorts();
+    ports.check.mockImplementation(
+      () => new Promise((resolve) => (answer = resolve)),
+    );
+    const view = mount(ports);
+    await view.start();
+    el(view, "organization-setup-check").dispatch("click");
+    await flush();
+    await comeBack();
+    expect(text(view, "organization-check-message")).toBe(copy.check.checking);
+
+    answer(success());
+    await flush();
+    expect(el(view, "organization-check-results").hidden).toBe(false);
+
+    ports.readConnections.mockImplementation(async () => null);
+    await comeBack();
+    expect(el(view, "organization-check-results").hidden).toBe(true);
+    expect(el(view, "organization-check-needs-portal").hidden).toBe(false);
+  });
 });

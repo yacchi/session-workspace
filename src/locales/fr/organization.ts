@@ -131,9 +131,9 @@ export const organizationCopyFr: OrganizationCopy = {
       "Aucun des ensembles d'autorisations du lien ne vous est attribué.",
     selectedAmbiguous:
       "Plusieurs de vos ensembles d'autorisations correspondent, vous seriez donc arrêté ici.",
-    success: "Ce lien permet de lire les réglages.",
+    success: "Ce lien permet de lire les paramètres.",
     warning:
-      "Certains ensembles d'autorisations ne peuvent pas lire les réglages. Voir ci-dessous.",
+      "Certains ensembles d'autorisations ne peuvent pas lire les paramètres. Voir ci-dessous.",
     closing:
       "Cette vérification ne peut pas dire si chaque membre se voit attribuer l'un de ces ensembles d'autorisations.",
   },
