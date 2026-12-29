@@ -119,7 +119,7 @@ export const organizationCopyJa: OrganizationCopy = {
     truncated: (max: number) =>
       `先頭の ${max} 件の許可セットだけを検証しました。`,
     selectedUsed: (roleName: string) =>
-      `あなたの場合は ${roleName} で読みます。`,
+      `あなたの場合は ${roleName} が使われます。`,
     selectedNone:
       "リンクの許可セットのどれも、あなたに割り当てられていません。",
     selectedAmbiguous:
