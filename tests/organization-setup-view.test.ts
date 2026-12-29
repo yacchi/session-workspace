@@ -218,7 +218,7 @@ describe("organization setup view", () => {
       "ConfigReader",
     );
     expect(el(view, "organization-setup-bucket").textContent).toBe(
-      "session-workspace-111122223333-us-east-1-an",
+      "s3://session-workspace-111122223333-us-east-1-an/organization.json",
     );
   });
 

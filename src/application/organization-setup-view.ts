@@ -2,12 +2,13 @@ import type { Locale } from "../domain/locale";
 import type { ParsedIni } from "../domain/ini";
 import {
   formatSetupPayload,
-  organizationBucketName,
+  organizationObject,
   parseSetupPayload,
   sameOrganizationLocation,
   type OrganizationLocation,
   type SetupPortal,
 } from "../domain/organization-location";
+import { formatS3Uri } from "../domain/s3-configuration";
 import { formatRolePatterns } from "../domain/fetch-identity-pattern";
 import type { OrganizationRecord } from "../domain/organization-record";
 import type { ProviderIntegrationSettings } from "../domain/provider-integration";
@@ -569,7 +570,7 @@ export const createOrganizationSetupView = (options: {
     region.textContent = location.region;
     account.textContent = location.accountId;
     role.textContent = formatRolePatterns(location.rolePatterns);
-    bucket.textContent = organizationBucketName(location);
+    bucket.textContent = formatS3Uri(organizationObject(location));
 
     let settings: ProviderIntegrationSettings | null;
     try {

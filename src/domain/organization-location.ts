@@ -15,7 +15,10 @@ import {
   exactS3ObjectUrl,
   exactS3PermissionOrigin,
   isCommercialAwsRegion,
+  formatS3Uri,
   isDnsCompatibleS3Bucket,
+  isExactS3Key,
+  parseS3Location,
 } from "./s3-configuration";
 
 export interface OrganizationLocation {
@@ -23,6 +26,13 @@ export interface OrganizationLocation {
   region: string;
   accountId: string;
   rolePatterns: string[];
+  object?: OrganizationObject;
+}
+
+export interface OrganizationObject {
+  bucket: string;
+  region: string;
+  key: string;
 }
 
 export const SETUP_LINK_VERSION = 1;
@@ -70,6 +80,8 @@ interface SetupPayloadV2Fields {
   sso_region?: string;
   sso_account_id?: string;
   sso_role_name?: string;
+  sws_s3_url?: string;
+  sws_s3_region?: string;
 }
 
 const SETUP_PAYLOAD_V2_KEYS = keysOf<SetupPayloadV2Fields>({
@@ -78,6 +90,8 @@ const SETUP_PAYLOAD_V2_KEYS = keysOf<SetupPayloadV2Fields>({
   sso_region: "optional",
   sso_account_id: "optional",
   sso_role_name: "optional",
+  sws_s3_url: "optional",
+  sws_s3_region: "optional",
 });
 
 const MANAGED_LOCATION_KEYS = keysOf<LocationFields>({
@@ -92,11 +106,31 @@ const ORGANIZATION_LOCATION_KEYS = keysOf<OrganizationLocation>({
   region: "required",
   accountId: "required",
   rolePatterns: "required",
+  object: "optional",
+});
+
+const ORGANIZATION_OBJECT_KEYS = keysOf<OrganizationObject>({
+  bucket: "required",
+  region: "required",
+  key: "required",
 });
 
 export const ORGANIZATION_BUCKET_PREFIX = "session-workspace";
 export const ORGANIZATION_DOCUMENT_KEY = "organization.json";
 export const ORGANIZATION_PERMISSION_SET = "SessionWorkspaceReader";
+
+const isOrganizationObject = (value: unknown): value is OrganizationObject => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    hasExactKeys(record, ORGANIZATION_OBJECT_KEYS) &&
+    isDnsCompatibleS3Bucket(record.bucket) &&
+    validateIdentityCenterRegion(record.region) &&
+    isCommercialAwsRegion(record.region) &&
+    isExactS3Key(record.key) &&
+    !record.key.includes("${")
+  );
+};
 
 const isValidLocationFields = (value: {
   startUrl: unknown;
@@ -163,9 +197,13 @@ const parseVersion2 = (
   const givenRegion = fields.sso_region;
   const accountId = fields.sso_account_id;
   const roleName = fields.sso_role_name;
+  const objectUrl = fields.sws_s3_url;
+  const objectRegion = fields.sws_s3_region;
   if (
     givenUrl === undefined ||
-    [givenRegion, accountId, roleName].some((value) => value === "")
+    [givenRegion, accountId, roleName, objectUrl, objectRegion].some(
+      (value) => value === "",
+    )
   )
     return INVALID_SETUP_PAYLOAD;
   const known = parsePortalStartUrl(givenUrl);
@@ -179,7 +217,8 @@ const parseVersion2 = (
   const region = known?.region ?? givenRegion ?? "";
 
   if (accountId === undefined) {
-    if (roleName !== undefined) return INVALID_SETUP_PAYLOAD;
+    if ([roleName, objectUrl, objectRegion].some((v) => v !== undefined))
+      return INVALID_SETUP_PAYLOAD;
     if (
       !validateIdentityCenterStartUrl(startUrl) ||
       !isCommercialRegion(region)
@@ -194,7 +233,27 @@ const parseVersion2 = (
     accountId,
     roleName ?? ORGANIZATION_PERMISSION_SET,
   );
-  return location === null ? INVALID_SETUP_PAYLOAD : { ok: true, location };
+  if (location === null) return INVALID_SETUP_PAYLOAD;
+  if (objectUrl === undefined)
+    return objectRegion === undefined
+      ? { ok: true, location }
+      : INVALID_SETUP_PAYLOAD;
+  const target = parseS3Location(objectUrl);
+  if (
+    target === null ||
+    (target.region !== null &&
+      objectRegion !== undefined &&
+      target.region !== objectRegion)
+  )
+    return INVALID_SETUP_PAYLOAD;
+  const placed = withOrganizationObject(location, {
+    bucket: target.bucket,
+    region: target.region ?? objectRegion ?? region,
+    key: target.key,
+  });
+  return validateOrganizationLocation(placed)
+    ? { ok: true, location: placed }
+    : INVALID_SETUP_PAYLOAD;
 };
 
 export const parseSetupPayload = (fragment: string): SetupPayloadParse => {
@@ -227,11 +286,24 @@ export const parseSetupPayload = (fragment: string): SetupPayloadParse => {
 
 export const formatSetupPayload = (location: OrganizationLocation): string =>
   new URLSearchParams([
-    ["v", String(SETUP_LINK_VERSION)],
+    [
+      "v",
+      String(
+        location.object === undefined
+          ? SETUP_LINK_VERSION
+          : SETUP_LINK_LATEST_VERSION,
+      ),
+    ],
     ["sso_start_url", location.startUrl],
     ["sso_region", location.region],
     ["sso_account_id", location.accountId],
     ["sso_role_name", formatRolePatterns(location.rolePatterns)],
+    ...(location.object === undefined
+      ? []
+      : [
+          ["sws_s3_url", formatS3Uri(location.object)],
+          ["sws_s3_region", location.object.region],
+        ]),
   ]).toString();
 
 export const parseManagedLocation = (
@@ -268,9 +340,13 @@ export const validateOrganizationLocation = (
       region: record.region,
       accountId: record.accountId,
       rolePatterns: record.rolePatterns,
-    })
+    }) &&
+    (record.object === undefined || isOrganizationObject(record.object))
   );
 };
+
+const sameObject = (a: OrganizationObject, b: OrganizationObject): boolean =>
+  a.bucket === b.bucket && a.region === b.region && a.key === b.key;
 
 export const sameOrganizationBucket = (
   a: OrganizationLocation,
@@ -286,31 +362,43 @@ export const sameOrganizationLocation = (
 ): boolean =>
   sameOrganizationBucket(a, b) &&
   a.rolePatterns.length === b.rolePatterns.length &&
-  a.rolePatterns.every((pattern, index) => pattern === b.rolePatterns[index]);
+  a.rolePatterns.every((pattern, index) => pattern === b.rolePatterns[index]) &&
+  sameObject(organizationObject(a), organizationObject(b));
 
 export const organizationBucketName = (
   location: OrganizationLocation,
 ): string =>
   `${ORGANIZATION_BUCKET_PREFIX}-${location.accountId}-${location.region}-an`;
 
-export const organizationObjectUrl = (
+const defaultOrganizationObject = (
   location: OrganizationLocation,
-  key: string,
-): URL =>
+): OrganizationObject => ({
+  bucket: organizationBucketName(location),
+  region: location.region,
+  key: ORGANIZATION_DOCUMENT_KEY,
+});
+
+export const organizationObject = (
+  location: OrganizationLocation,
+): OrganizationObject => location.object ?? defaultOrganizationObject(location);
+
+export const withOrganizationObject = (
+  location: OrganizationLocation,
+  object: OrganizationObject,
+): OrganizationLocation =>
+  sameObject(object, defaultOrganizationObject(location))
+    ? location
+    : { ...location, object };
+
+export const organizationObjectUrl = (location: OrganizationLocation): URL =>
   exactS3ObjectUrl({
-    bucket: organizationBucketName(location),
-    region: location.region,
-    key,
+    ...organizationObject(location),
     expectedVersionId: null,
   });
 
 export const organizationBucketOrigin = (
   location: OrganizationLocation,
-): string =>
-  exactS3PermissionOrigin({
-    bucket: organizationBucketName(location),
-    region: location.region,
-  });
+): string => exactS3PermissionOrigin(organizationObject(location));
 
 export const discoveredOrganizationLocation = (
   assignments: IdentityCenterAssignments,

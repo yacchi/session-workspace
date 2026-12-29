@@ -9,7 +9,7 @@ import {
   type OrganizationDocument,
 } from "../domain/organization-document";
 import {
-  ORGANIZATION_DOCUMENT_KEY,
+  organizationObject,
   organizationObjectUrl,
   type OrganizationLocation,
 } from "../domain/organization-location";
@@ -75,8 +75,8 @@ export const readOrganization = async ({
     assignment.value.roleCredentials;
 
   const documentRead = await readObject({
-    url: organizationObjectUrl(location, ORGANIZATION_DOCUMENT_KEY),
-    region: location.region,
+    url: organizationObjectUrl(location),
+    region: organizationObject(location).region,
     expectedBucketOwner: location.accountId,
     credentials: { accessKeyId, secretAccessKey, sessionToken },
     maxBytes: MAX_ORGANIZATION_DOCUMENT_BYTES,

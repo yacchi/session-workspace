@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   formatSetupPayload,
-  ORGANIZATION_DOCUMENT_KEY,
   organizationBucketName,
   organizationBucketOrigin,
   organizationObjectUrl,
@@ -162,6 +161,73 @@ describe("parseSetupPayload", () => {
   });
 });
 
+describe("a document outside the default bucket", () => {
+  const V2 = PAYLOAD.replace("v=1", "v=2");
+  const read = (extra: Record<string, string>) =>
+    parseSetupPayload(`${V2}&${new URLSearchParams(extra)}`);
+  const INVALID = { ok: false, code: "SETUP_LINK_INVALID" };
+
+  it("reads the bucket, its own region and the key, and writes them back", () => {
+    const parsed = read({
+      sws_s3_url: "s3://example-config/aws/session workspace.json",
+      sws_s3_region: "eu-west-1",
+    });
+    if (!parsed.ok || !("location" in parsed)) throw new Error("not read");
+    expect(parsed.location.object).toEqual({
+      bucket: "example-config",
+      region: "eu-west-1",
+      key: "aws/session workspace.json",
+    });
+    expect(organizationObjectUrl(parsed.location).href).toBe(
+      "https://example-config.s3.eu-west-1.amazonaws.com/aws/session%20workspace.json",
+    );
+    expect(organizationBucketOrigin(parsed.location)).toBe(
+      "https://example-config.s3.eu-west-1.amazonaws.com/*",
+    );
+    expect(parseSetupPayload(formatSetupPayload(parsed.location))).toEqual(
+      parsed,
+    );
+    expect(sameOrganizationLocation(parsed.location, LOCATION)).toBe(false);
+  });
+
+  it("uses the portal's region when none is given, and drops the default place", () => {
+    expect(read({ sws_s3_url: "s3://example-config/a.json" })).toMatchObject({
+      location: { object: { region: "us-east-1" } },
+    });
+    expect(
+      read({
+        sws_s3_url: `s3://${organizationBucketName(LOCATION)}/organization.json`,
+      }),
+    ).toEqual({ ok: true, location: LOCATION });
+  });
+
+  it.each([
+    { sws_s3_region: "eu-west-1" },
+    { sws_s3_url: "s3://example-config" },
+    { sws_s3_url: "https://example.com/a.json" },
+    { sws_s3_url: "s3://example-config/${user}.json" },
+    { sws_s3_url: "s3://example-config/a.json", sws_s3_region: "nowhere" },
+    {
+      sws_s3_url: "https://example-config.s3.eu-west-1.amazonaws.com/a.json",
+      sws_s3_region: "us-east-1",
+    },
+  ])("refuses %j", (extra) => {
+    expect(read(extra as Record<string, string>)).toEqual(INVALID);
+  });
+
+  it("needs the account that owns the bucket", () => {
+    expect(
+      parseSetupPayload(
+        `v=2&${new URLSearchParams({
+          sso_start_url: LOCATION.startUrl,
+          sso_region: LOCATION.region,
+          sws_s3_url: "s3://example-config/a.json",
+        })}`,
+      ),
+    ).toEqual(INVALID);
+  });
+});
+
 describe("formatSetupPayload", () => {
   it("writes the four values in the setup payload order", () => {
     expect(formatSetupPayload(TWO_PATTERN_LOCATION)).toBe(
@@ -304,9 +370,7 @@ describe("organization bucket and object addresses", () => {
     expect(organizationBucketName(LOCATION)).toBe(
       "session-workspace-111122223333-us-east-1-an",
     );
-    expect(
-      organizationObjectUrl(LOCATION, ORGANIZATION_DOCUMENT_KEY).href,
-    ).toBe(
+    expect(organizationObjectUrl(LOCATION).href).toBe(
       "https://session-workspace-111122223333-us-east-1-an.s3.us-east-1.amazonaws.com/organization.json",
     );
     expect(organizationBucketOrigin(LOCATION)).toBe(
