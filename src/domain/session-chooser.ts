@@ -1,5 +1,5 @@
-export const CHOOSER_NAME_MARKER = "data-arw-session-name";
-export const CHOOSER_DEAD_END_MARKER = "data-arw-dead-end-band";
+export const CHOOSER_NAME_MARKER = "data-arw-chooser-name";
+export const CHOOSER_DEAD_END_MARKER = "data-arw-chooser-band";
 export const CHOOSER_DEAD_END_FAILED_MARKER = "data-arw-dead-end-failed";
 export const CHOOSER_DEAD_END_PART = "data-arw-dead-end-part";
 
