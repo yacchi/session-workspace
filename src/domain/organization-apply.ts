@@ -25,6 +25,8 @@ import {
   type ProviderEntry,
   type ProviderIntegrationSettings,
 } from "./provider-integration";
+import { isEmittableIniName } from "./ini";
+import { isAutomaticPortalName } from "./portal-tab-session";
 import {
   DEFAULT_UI_SETTINGS,
   MAX_TAG_RULES,
@@ -37,6 +39,7 @@ export interface OrganizationApplyInput {
   providers: ProviderIntegrationSettings;
   document: OrganizationDocument;
   ledger: OrganizationLedger;
+  setupProviderId?: string | null;
 }
 
 export interface OrganizationApplyResult {
@@ -119,6 +122,38 @@ const providerAdmission = (
   return { adminItems, duplicateSkipped };
 };
 
+const withDocumentName = (
+  input: OrganizationApplyInput,
+): readonly ProviderEntry[] => {
+  const { providers } = input.providers;
+  const setup = providers.find((entry) => entry.id === input.setupProviderId);
+  if (
+    setup === undefined ||
+    setup.kind !== "s3" ||
+    !isAutomaticPortalName(setup.name, setup.awsDeployment.startUrl)
+  )
+    return providers;
+  const target = providerEntryTarget(setup);
+  const named = (input.document.providers ?? []).find(
+    (provider) =>
+      providerEntryTarget(organizationProviderEntry(provider)) === target,
+  );
+  if (
+    named === undefined ||
+    !isEmittableIniName(named.name) ||
+    providers.some(
+      (entry) =>
+        entry !== setup &&
+        (entry.name === named.name ||
+          (entry.kind === "s3" && entry.derivedFrom === named.name)),
+    )
+  )
+    return providers;
+  return providers.map((entry) =>
+    entry === setup ? { ...setup, name: named.name } : entry,
+  );
+};
+
 export const applyOrganizationDocument = (
   input: OrganizationApplyInput,
 ): OrganizationApplyResult => {
@@ -151,7 +186,7 @@ export const applyOrganizationDocument = (
 
   const admission = providerAdmission(input);
   const providerMerge = mergeOrganizationList<ProviderEntry>({
-    current: providers.providers,
+    current: withDocumentName(input),
     admin: admission.adminItems,
     applied: ledger.providers,
     keyOf: (entry) => entry.id,

@@ -354,11 +354,13 @@ export const createOrganizationSetupView = (options: {
       const [offer] = [
         ...iniOffers.filter(
           (candidate) =>
-            record.setup === null ||
-            !sameOrganizationLocation(
-              candidate.location,
-              record.setup.location,
-            ),
+            record.source !== "managed" &&
+            record.policyLocation === null &&
+            (record.setup === null ||
+              !sameOrganizationLocation(
+                candidate.location,
+                record.setup.location,
+              )),
         ),
         ...discoveredOrganizationOffers(record, settings, iniOffers),
       ].filter((candidate) =>

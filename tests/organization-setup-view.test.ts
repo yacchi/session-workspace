@@ -803,6 +803,20 @@ describe("portal only setup link, values read after the page loaded", () => {
     },
   );
 
+  it.each([
+    "sws_sources = s3\nsws_s3_url = s3://example-config/roles.ini\nsws_s3_region = us-east-1\nsws_s3_account_id = 111122223333\nsws_s3_role_name = ConfigReader\n",
+    "sws_sources = identity-centre, s3\n",
+  ])(
+    "leaves a session it cannot use for the portal as it was (%j)",
+    (extra) => {
+      const text = `[sso-session corp]\nsso_start_url = ${PORTAL}\n${extra}`;
+      const plan = plannedFor(text);
+      if (plan.kind !== "new") throw new Error(plan.kind);
+      expect(plan.save.saved).toMatchObject({ sources: ["identity-center"] });
+      expect(plan.save.manualWrite).toBeNull();
+    },
+  );
+
   it("uses the registered provider although the config file cannot be read", () => {
     const created = plannedFor(null);
     if (created.kind !== "new") throw new Error(created.kind);
@@ -873,6 +887,27 @@ describe("portal only setup link, values read after the page loaded", () => {
     await flush();
     expect(el(view, "organization-setup-portal-offer").hidden).toBe(false);
   });
+
+  it.each([
+    { source: "managed" as const },
+    { policyLocation: discoveredHere.discovered[0] },
+  ])(
+    "offers nothing from the config file while a policy decides (%j)",
+    async (policy) => {
+      const text = `[sso-session corp]\nsso_start_url = ${PORTAL}\nsws_s3_account_id = 111122223333\nsws_s3_role_name = ConfigReader\n`;
+      const ports = makePorts();
+      ports.readManualIni.mockResolvedValue({ kind: "text", text });
+      ports.readRecord.mockResolvedValue({
+        ...EMPTY_ORGANIZATION_RECORD,
+        ...policy,
+      });
+      const view = mount(ports, PORTAL_FRAGMENT);
+      await view.start();
+      el(view, "organization-setup-approve").dispatch("click");
+      await flush();
+      expect(el(view, "organization-setup-portal-offer").hidden).toBe(true);
+    },
+  );
 
   it("offers the organization settings the config file names for the portal", async () => {
     const text = `[sso-session corp]\nsso_start_url = ${PORTAL}\nsws_s3_account_id = 111122223333\nsws_s3_role_name = ConfigReader\n`;

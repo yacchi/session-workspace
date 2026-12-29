@@ -1,5 +1,6 @@
 import type { AwsCredentialDeployment } from "./identity-center-authorization";
 import {
+  canonicalStartUrl,
   defaultIdentityCenterMethod,
   identityCenterRegionOf,
   validateIdentityCenterAccountId,
@@ -362,7 +363,7 @@ export const sessionProblems = (
 
 const normalizedStartUrl = (value: string): string => {
   try {
-    const url = new URL(value);
+    const url = new URL(canonicalStartUrl(value));
     return `${url.origin}${url.pathname.replace(/\/+$/, "")}${url.search}`;
   } catch {
     return value;

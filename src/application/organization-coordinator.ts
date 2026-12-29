@@ -418,6 +418,7 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
       providers: current,
       document,
       ledger: record.ledger,
+      setupProviderId: record.setup?.providerId ?? null,
     });
     if (result.providers !== null) {
       if (!validateProviderIntegrationSettings(result.providers))

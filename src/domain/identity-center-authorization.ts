@@ -101,6 +101,9 @@ export const parsePortalStartUrl = (value: unknown): PortalStartUrl | null => {
   return { origin: `https://${parsed.hostname}`, instanceId, region };
 };
 
+export const canonicalStartUrl = (value: string): string =>
+  parsePortalStartUrl(value)?.origin ?? value;
+
 export const identityCenterRegionOf = (
   startUrl: string,
   given: string,
