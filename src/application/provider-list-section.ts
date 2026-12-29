@@ -72,9 +72,10 @@ import {
   type SettingsWriteBack,
 } from "../domain/settings-ini-write-back";
 import {
-  appendPortalSession,
+  portalDeploymentOf,
+  portalSessionIni,
+  portalSessionName,
   offeredPortals,
-  portalSessionNameProblem,
   type PortalOffer,
 } from "../domain/portal-tab-session";
 import type { DismissedPortalStore } from "../infrastructure/dismissed-portal-repository";
@@ -1026,9 +1027,6 @@ export const createProviderListSection = (
   const portalMessage = document.createElement("p");
   portalMessage.id = "provider-portal-message";
   portalMessage.className = "provider-remove-message";
-  const portalName = document.createElement("input");
-  portalName.maxLength = 64;
-  const portalNameField = field("provider-portal-name", portalName);
   const portalActions = document.createElement("div");
   portalActions.className = "options-actions";
   const confirmPortal = document.createElement("button");
@@ -1038,12 +1036,7 @@ export const createProviderListSection = (
   cancelPortal.id = "provider-portal-cancel";
   cancelPortal.type = "button";
   portalActions.append(confirmPortal, cancelPortal);
-  portalDialog.append(
-    portalTitle,
-    portalMessage,
-    portalNameField,
-    portalActions,
-  );
+  portalDialog.append(portalTitle, portalMessage, portalActions);
   section.append(portalDialog);
 
   const identityCenterControls: Record<string, HTMLElement> = {
@@ -1433,7 +1426,7 @@ export const createProviderListSection = (
   let detectOpenPortals =
     options.detectOpenPortals ?? DEFAULT_UI_SETTINGS.detectOpenPortals;
   detectToggle.checked = detectOpenPortals;
-  let portalStartUrl: string | null = null;
+  let requestedOffer: PortalOffer | null = null;
 
   const portalOffersOf = (
     urls: readonly string[],
@@ -1463,7 +1456,7 @@ export const createProviderListSection = (
         add.setAttribute("aria-label", `${text.portalTabAdd}: ${startUrl}`);
         add.disabled = busy;
         add.addEventListener("click", () => {
-          openPortalOffer(offer, add);
+          addPortal(offer);
         });
         const dismiss = document.createElement("button");
         dismiss.type = "button";
@@ -2879,6 +2872,31 @@ export const createProviderListSection = (
     };
   };
 
+  const saveGranted = async (
+    {
+      saved,
+      next,
+      manualWrite,
+    }: Pick<EditorPlan, "saved" | "next" | "manualWrite">,
+    giveBack: () => Promise<unknown>,
+    onSaved: () => void,
+  ): Promise<void> => {
+    if (!(await publish(next))) {
+      await giveBack();
+      return;
+    }
+    statusProviderId = saved.id;
+    setStatus(copy().success, false);
+    onSaved();
+    if (manualWrite !== null)
+      await writeManualBack(manualWrite.text, manualWrite.failed);
+    const attempt = await connectGranted(saved.id);
+    if (!attempt.ok && attempt.text !== "") {
+      statusProviderId = saved.id;
+      setStatus(attempt.text, attempt.alert);
+    }
+  };
+
   const saveAndConnect = (): void => {
     if (editing !== "" || busy) return;
     const s3Intended = selectedSourceKinds().includes("s3");
@@ -2926,21 +2944,10 @@ export const createProviderListSection = (
         }
       }
       setBusy(false);
-      if (!(await publish(next))) {
-        await giveBack();
-        return;
-      }
-      statusProviderId = saved.id;
-      setStatus(copy().success, false);
-      if (keep !== null) followAdded(saved.id, keep);
-      else closeEditor();
-      if (manualWrite !== null)
-        await writeManualBack(manualWrite.text, manualWrite.failed);
-      const attempt = await connectGranted(saved.id);
-      if (!attempt.ok && attempt.text !== "") {
-        statusProviderId = saved.id;
-        setStatus(attempt.text, attempt.alert);
-      }
+      await saveGranted({ saved, next, manualWrite }, giveBack, () => {
+        if (keep !== null) followAdded(saved.id, keep);
+        else closeEditor();
+      });
     })();
   };
 
@@ -2948,23 +2955,105 @@ export const createProviderListSection = (
     openEditor("", addProvider);
   });
 
-  const openEditorWithSession = (
-    sessionName: string,
-    trigger: HTMLElement,
-  ): void => {
-    openEditor("", trigger);
-    if (
-      Array.from(icSession.options).some((item) => item.value === sessionName)
-    ) {
-      icSession.value = sessionName;
-      applyChosenSession();
+  const planPortal = (
+    offer: PortalOffer,
+  ): Pick<EditorPlan, "saved" | "next" | "manualWrite"> | null => {
+    const settings = settingsValue();
+    const name =
+      offer.sessionName ??
+      portalSessionName(offer.startUrl, entries(), manualConfiguration);
+    const blank = (appliedText ?? "").trim() === "";
+    if (!blank && manualConfiguration === null) {
+      setStatus(copy().iniWriteBackRefused(name), true);
+      return null;
     }
+    const raw = blank
+      ? portalSessionIni(name, offer.startUrl)
+      : (appliedText ?? "");
+    const deployment =
+      offer.sessionName === null
+        ? portalDeploymentOf(offer.startUrl)
+        : (addableConnections(
+            settings ?? defaultProviderIntegrationSettings(),
+            manualConfiguration,
+          ).find((connection) => connection.sessionName === offer.sessionName)
+            ?.deployment ?? null);
+    if (deployment === null) return null;
+    const built = buildProviderEntry(
+      {
+        id: null,
+        name,
+        kind: "s3",
+        enabled: true,
+        sources: ["identity-center"],
+        s3: null,
+        deployment: withIdentityCenterMethod(
+          deployment,
+          defaultIdentityCenterMethod(deployment.startUrl),
+        ),
+        fetchIdentity: null,
+        endpoint: "",
+        derivedFrom: blank ? name : offer.sessionName,
+      },
+      entries().map((entry) => entry.id),
+    );
+    if (built === null) return null;
+    const plan = planProviderSave(raw, [...entries(), built], null, built);
+    if (plan.kind === "refuse") {
+      setStatus(copy().iniWriteBackRefused(plan.sessionName), true);
+      return null;
+    }
+    return {
+      saved: plan.entry,
+      next: [...entries(), plan.entry],
+      manualWrite:
+        plan.kind === "write" || blank
+          ? {
+              text: plan.kind === "write" ? plan.text : raw,
+              failed: (text) => text.iniWriteBackFailed(name),
+            }
+          : null,
+    };
   };
 
-  const openPortalOffer = (offer: PortalOffer, trigger: HTMLElement): void => {
-    if (offer.sessionName !== null)
-      openEditorWithSession(offer.sessionName, trigger);
-    else openPortalDialog(offer.startUrl, trigger);
+  const addPortal = (offer: PortalOffer): void => {
+    if (busy) return;
+    statusProviderId = null;
+    if (entries().length >= MAX_PROVIDER_ENTRIES) {
+      setStatus(copy().providerListFull(MAX_PROVIDER_ENTRIES), true);
+      return;
+    }
+    const plan = planPortal(offer);
+    if (plan === null) return;
+    const permission = ensureConnectPermissions(
+      connectPermissionOrigins(
+        {
+          ...(settingsValue() ?? defaultProviderIntegrationSettings()),
+          providers: plan.next,
+        },
+        plan.saved.id,
+      ),
+      permissions,
+    );
+    setBusy(true);
+    void (async () => {
+      const granted = await permission;
+      setBusy(false);
+      if (!granted.ok) {
+        setStatus(failureText(copy(), granted.code), true);
+        return;
+      }
+      await saveGranted(
+        plan,
+        () =>
+          returnHostPermissions(
+            granted.requested,
+            settingsValue(),
+            hostPermissions,
+          ),
+        () => undefined,
+      );
+    })();
   };
 
   const openRequestedPortal = async (startUrl: string): Promise<void> => {
@@ -2972,82 +3061,21 @@ export const createProviderListSection = (
       (await options.portalDismissals?.read().catch(() => [])) ?? [];
     const [offer] = portalOffersOf([startUrl], dismissed);
     if (offer === undefined || offer.startUrl !== startUrl || busy) return;
-    openPortalOffer(offer, addProvider);
-  };
-
-  let portalReturnFocus: HTMLElement | null = null;
-  const openPortalDialog = (startUrl: string, trigger: HTMLElement): void => {
-    portalStartUrl = startUrl;
-    portalReturnFocus = trigger;
+    requestedOffer = offer;
     portalMessage.textContent = copy().portalTabDialogMessage(startUrl);
-    portalName.value = "";
-    showFieldError(portalName, null);
     if (typeof portalDialog.showModal === "function") portalDialog.showModal();
     else portalDialog.open = true;
-    portalName.focus();
+    confirmPortal.focus();
   };
   const closePortalDialog = (): void => {
     if (typeof portalDialog.close === "function") portalDialog.close();
     else portalDialog.open = false;
   };
-  portalDialog.addEventListener("close", () => {
-    if (portalStartUrl === null) return;
-    portalStartUrl = null;
-    portalReturnFocus?.focus();
-    portalReturnFocus = null;
-  });
   cancelPortal.addEventListener("click", closePortalDialog);
-
-  const addPortalSession = async (): Promise<void> => {
-    const startUrl = portalStartUrl;
-    const write = options.onManualWriteBack;
-    if (startUrl === null || write === undefined) return;
-    const text = copy();
-    const name = portalName.value.trim();
-    const refuse = (message: string): void => {
-      showFieldError(portalName, message);
-      portalName.focus();
-    };
-    const problem = portalSessionNameProblem(
-      name,
-      entries(),
-      manualConfiguration,
-    );
-    if (problem === "empty") {
-      refuse(text.fieldInvalid(text.portalTabSessionName));
-      return;
-    }
-    if (problem === "unusable") {
-      refuse(text.iniSessionNameUnusable);
-      return;
-    }
-    if (problem === "taken") {
-      refuse(text.iniSessionNameTaken(name));
-      return;
-    }
-    const written = appendPortalSession(appliedText ?? "", name, startUrl);
-    if (written === null) {
-      refuse(text.iniSessionNameTaken(name));
-      return;
-    }
-    setBusy(true);
-    const applied = await Promise.resolve()
-      .then(() => write(written))
-      .then(
-        (result) => result === true,
-        () => false,
-      );
-    setBusy(false);
-    if (!applied) {
-      refuse(text.portalTabAddFailed(name));
-      return;
-    }
-    portalReturnFocus = null;
-    closePortalDialog();
-    openEditorWithSession(name, addProvider);
-  };
   confirmPortal.addEventListener("click", () => {
-    void addPortalSession();
+    const offer = requestedOffer;
+    closePortalDialog();
+    if (offer !== null) addPortal(offer);
   });
   editEntry.addEventListener("click", () => {
     enterEdit();
@@ -3177,9 +3205,6 @@ export const createProviderListSection = (
     portalTitle.textContent = text.portalTabDialogTitle;
     confirmPortal.textContent = text.portalTabAdd;
     cancelPortal.textContent = text.cancel;
-    const portalNameCaption = fields.get(portalName);
-    if (portalNameCaption)
-      portalNameCaption.caption.textContent = text.portalTabSessionName;
     listAfterConnect.textContent = text.s3ListAfterConnect;
     showNameAndAction();
     showMethodNote();

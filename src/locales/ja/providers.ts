@@ -168,10 +168,7 @@ export const providersCopyJa: ProvidersCopy = {
     "取得からこの時間を過ぎていると、ポップアップか設定画面を開いたときに取り直します。",
   portalTabDialogTitle: "ポータルの追加",
   portalTabDialogMessage: (startUrl: string) =>
-    `設定ファイルに [sso-session …] を追加し、sso_start_url に ${startUrl} を書きます。そのあと Provider の追加に進みます。`,
-  portalTabSessionName: "sso-session の名前",
-  portalTabAddFailed: (name: string) =>
-    `設定ファイルに [sso-session ${name}] を追加できませんでした。`,
+    `この IAM Identity Center のポータルを Provider として追加し、接続しますか？ ${startUrl}`,
   providersRefreshed: (updated: string) =>
     `設定ファイルに合わせて Provider を ${updated} 件更新しました。`,
   providersOrphaned: (orphaned: string) =>

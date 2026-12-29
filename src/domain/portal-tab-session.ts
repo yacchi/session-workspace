@@ -10,15 +10,13 @@ import {
   identityCenterConnectionsOfIni,
   sameIdentityCenterConnection,
 } from "./identity-center-from-config";
-import { formatIni, isEmittableIniName, parseIni, type ParsedIni } from "./ini";
-import { appendIniSections } from "./ini-text-edit";
+import { formatIni, type ParsedIni } from "./ini";
 import {
-  MAX_PROVIDER_NAME_LENGTH,
   PROVIDER_INTEGRATION_SCHEMA_VERSION,
   type ProviderEntry,
 } from "./provider-integration";
 
-const portalDeploymentOf = (url: string) => {
+export const portalDeploymentOf = (url: string) => {
   let origin: string;
   try {
     origin = new URL(url).origin;
@@ -108,62 +106,36 @@ export const requestedPortalOf = (hash: string): string | null => {
   return portal === null || portal.origin !== decoded ? null : portal.origin;
 };
 
-export type PortalSessionNameProblem = "empty" | "unusable" | "taken";
-
-export const portalSessionNameProblem = (
-  name: string,
+export const portalSessionName = (
+  startUrl: string,
   providers: readonly ProviderEntry[],
   manual: ParsedIni | null,
-): PortalSessionNameProblem | null => {
-  if (name === "") return "empty";
-  if (!isEmittableIniName(name) || name.length > MAX_PROVIDER_NAME_LENGTH)
-    return "unusable";
-  const taken =
-    (manual?.sections ?? []).some(
-      (section) => section.type === "sso-session" && section.name === name,
-    ) ||
-    providers.some(
-      (entry) =>
-        entry.name === name ||
-        (entry.kind === "s3" && entry.derivedFrom === name),
-    );
-  return taken ? "taken" : null;
+): string => {
+  const base = new URL(startUrl).hostname.split(".")[0];
+  const taken = new Set<string>();
+  for (const section of manual?.sections ?? [])
+    if (section.type === "sso-session") taken.add(section.name);
+  for (const entry of providers) {
+    taken.add(entry.name);
+    if (entry.kind === "s3" && entry.derivedFrom !== null)
+      taken.add(entry.derivedFrom);
+  }
+  let name = base;
+  for (let n = 2; taken.has(name); n++) name = `${base}-${n}`;
+  return name;
 };
 
-export const appendPortalSession = (
-  raw: string,
-  name: string,
-  startUrl: string,
-): string | null => {
-  const text = appendIniSections(
-    raw,
-    formatIni({
-      profiles: [],
-      sections: [
-        {
-          type: "sso-session",
-          name,
-          values: { sso_start_url: startUrl },
-          subsections: {},
-          order: 0,
-          line: 0,
-        },
-      ],
-    }),
-  );
-  let written: ParsedIni;
-  try {
-    written = parseIni(text, "tolerant", { allowNoProfiles: true });
-  } catch {
-    return null;
-  }
-  const deployment = portalDeploymentOf(startUrl);
-  const added = identityCenterConnectionsOfIni(written).filter(
-    (connection) => connection.sessionName === name,
-  );
-  return deployment !== null &&
-    added.length === 1 &&
-    sameIdentityCenterConnection(added[0].deployment, deployment)
-    ? text
-    : null;
-};
+export const portalSessionIni = (name: string, startUrl: string): string =>
+  formatIni({
+    profiles: [],
+    sections: [
+      {
+        type: "sso-session",
+        name,
+        values: { sso_start_url: startUrl },
+        subsections: {},
+        order: 0,
+        line: 0,
+      },
+    ],
+  });
