@@ -96,5 +96,6 @@ export const organizationCopyEs: OrganizationCopy = {
       "El portal ya está añadido y se usará. Después de aprobar, inicie sesión en él.",
     portalAdded:
       "Se ha añadido el portal. Inicia sesión en la ventana que se abrió.",
+    portalConnected: "Conectado al portal.",
   },
 };

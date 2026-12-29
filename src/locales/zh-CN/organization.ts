@@ -80,5 +80,6 @@ export const organizationCopyZhCN: OrganizationCopy = {
     portalAdding: "将添加该门户。批准后，请登录该门户。",
     portalExisting: "该门户已添加，将直接使用。批准后，请登录该门户。",
     portalAdded: "已添加门户。请在打开的窗口中登录。",
+    portalConnected: "已连接到门户。",
   },
 };

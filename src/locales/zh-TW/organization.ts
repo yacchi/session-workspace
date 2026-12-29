@@ -80,5 +80,6 @@ export const organizationCopyZhTW: OrganizationCopy = {
     portalAdding: "將新增該入口網站。核准後，請登入該入口網站。",
     portalExisting: "該入口網站已新增，將直接使用。核准後，請登入該入口網站。",
     portalAdded: "已新增入口網站。請在開啟的視窗中登入。",
+    portalConnected: "已連線到入口網站。",
   },
 };

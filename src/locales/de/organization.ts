@@ -102,5 +102,6 @@ export const organizationCopyDe: OrganizationCopy = {
       "Das Portal ist bereits hinzugefügt und wird verwendet. Nach Ihrer Zustimmung melden Sie sich bei diesem Portal an.",
     portalAdded:
       "Das Portal wurde hinzugefügt. Melden Sie sich im geöffneten Fenster an.",
+    portalConnected: "Mit dem Portal verbunden.",
   },
 };

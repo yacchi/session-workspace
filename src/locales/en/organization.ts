@@ -92,6 +92,7 @@ export const organizationCopyEn = {
     portalExisting:
       "The portal is already added and will be used. You sign in to it after you approve.",
     portalAdded: "The portal was added. Sign in in the window that opened.",
+    portalConnected: "Connected to the portal.",
   },
 };
 

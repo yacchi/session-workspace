@@ -90,5 +90,6 @@ export const organizationCopyKo: OrganizationCopy = {
     portalExisting:
       "이 포털은 이미 추가되어 있어 그대로 사용합니다. 승인한 뒤 이 포털에 로그인합니다.",
     portalAdded: "포털을 추가했습니다. 열린 창에서 로그인하세요.",
+    portalConnected: "포털에 연결했습니다.",
   },
 };

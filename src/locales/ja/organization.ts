@@ -92,5 +92,6 @@ export const organizationCopyJa: OrganizationCopy = {
       "このポータルはすでに追加されているため、それを使います。承認したあと、そのポータルにサインインします。",
     portalAdded:
       "ポータルを Provider に追加しました。開いたウィンドウでサインインしてください。",
+    portalConnected: "ポータルに接続しました。",
   },
 };

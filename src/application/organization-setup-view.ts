@@ -325,7 +325,9 @@ export const createOrganizationSetupView = (options: {
       return;
     }
     providerId = answer.providerId;
-    setMessage(answer.added ? copy.setup.portalAdded : copy.setup.signingIn);
+    if (answer.connected) setMessage(copy.setup.portalConnected);
+    else
+      setMessage(answer.added ? copy.setup.portalAdded : copy.setup.signingIn);
     if (answer.writeFailedName !== null) {
       writeNote.textContent = providerCopy(locale).iniWriteBackFailed(
         answer.writeFailedName,
@@ -355,6 +357,7 @@ export const createOrganizationSetupView = (options: {
           portal,
         ),
       );
+      if (offer !== undefined) setMessage(copy.setup.portalConnected);
       renderOffer(offer);
     };
     ports.readRecord().then(showOffer, () => undefined);

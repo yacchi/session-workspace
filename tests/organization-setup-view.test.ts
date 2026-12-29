@@ -565,6 +565,16 @@ describe("portal only setup link", () => {
     expect(ports.connect).not.toHaveBeenCalled();
   });
 
+  it("asks to sign in when the portal was added but not connected yet", async () => {
+    const ports = makePorts();
+    ports.connect.mockResolvedValueOnce(false);
+    const view = mount(ports, PORTAL_FRAGMENT);
+    await view.start();
+    el(view, "organization-setup-approve").dispatch("click");
+    await flush();
+    expect(message(view)).toBe(copy.setup.portalAdded);
+  });
+
   it("uses the registered provider when its start URL differs only by a trailing slash", async () => {
     const created = planPortalSetup(
       defaultProviderIntegrationSettings(),
@@ -603,7 +613,7 @@ describe("portal only setup link", () => {
       expect.stringContaining("[sso-session"),
     );
     expect(ports.connect).toHaveBeenCalledTimes(1);
-    expect(message(view)).toBe(copy.setup.portalAdded);
+    expect(message(view)).toBe(copy.setup.portalConnected);
   });
 });
 
@@ -770,7 +780,7 @@ describe("portal only setup link, values read after the page loaded", () => {
     const saved = savedSettings(ports);
     const name = saved.providers[saved.providers.length - 1].name;
     expect(ports.connect).toHaveBeenCalledTimes(1);
-    expect(message(view)).toBe(copy.setup.portalAdded);
+    expect(message(view)).toBe(copy.setup.portalConnected);
     expect(el(view, "organization-setup-write-failed").textContent).toBe(
       providerCopy("en").iniWriteBackFailed(name),
     );

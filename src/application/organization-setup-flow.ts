@@ -213,6 +213,7 @@ export type PortalApproval =
       ok: true;
       providerId: string;
       added: boolean;
+      connected: boolean;
       writeFailedName: string | null;
       settings: ProviderIntegrationSettings;
       manual: ParsedIni | null;
@@ -265,11 +266,12 @@ export const approvePortalSetup = async ({
       };
     if (fresh.kind === "failed") return { ok: false, code: "SETUP_FAILED" };
     if (fresh.kind === "existing") {
-      await ports.connect(fresh.providerId);
+      const connected = await ports.connect(fresh.providerId);
       return {
         ok: true,
         providerId: fresh.providerId,
         added: false,
+        connected,
         writeFailedName: null,
         settings: fresh.settings,
         manual: fresh.manual,
@@ -277,7 +279,7 @@ export const approvePortalSetup = async ({
     }
 
     const { save, settings: next, manual } = fresh;
-    const outcome = { saveFailed: false, writeFailed: false };
+    const outcome = { saveFailed: false, writeFailed: false, connected: false };
     await saveGrantedProvider(save, {
       giveBack: async () => undefined,
       publish: async (providers) => {
@@ -291,7 +293,7 @@ export const approvePortalSetup = async ({
           outcome.writeFailed = true;
       },
       connect: async (id) => {
-        await ports.connect(id);
+        outcome.connected = await ports.connect(id);
       },
     });
     if (outcome.saveFailed) return { ok: false, code: "SAVE_FAILED" };
@@ -299,6 +301,7 @@ export const approvePortalSetup = async ({
       ok: true,
       providerId: save.saved.id,
       added: true,
+      connected: outcome.connected,
       writeFailedName: outcome.writeFailed ? save.saved.name : null,
       settings: next,
       manual,

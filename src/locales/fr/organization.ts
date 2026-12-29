@@ -99,5 +99,6 @@ export const organizationCopyFr: OrganizationCopy = {
       "Le portail est déjà ajouté et sera utilisé. Après approbation, connectez-vous à ce portail.",
     portalAdded:
       "Le portail a été ajouté. Connectez-vous dans la fenêtre ouverte.",
+    portalConnected: "Connecté au portail.",
   },
 };

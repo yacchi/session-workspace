@@ -97,5 +97,6 @@ export const organizationCopyPtBR: OrganizationCopy = {
     portalExisting:
       "O portal já foi adicionado e será usado. Depois de aprovar, entre nele.",
     portalAdded: "O portal foi adicionado. Entre na janela que foi aberta.",
+    portalConnected: "Conectado ao portal.",
   },
 };

@@ -392,12 +392,18 @@ describe("Phase 1 configuration domain", () => {
       url: "chrome-extension://ext/options.html",
       tab: { id: 7 },
     } as chrome.runtime.MessageSender);
+    const setup = await routeRequest(service, request, {
+      id: "ext",
+      url: "chrome-extension://ext/setup.html",
+      tab: { id: 8 },
+    } as chrome.runtime.MessageSender);
     const untrusted = await routeRequest(service, request, {
       id: "ext",
       url: "chrome-extension://ext/sandbox.html",
     } as chrome.runtime.MessageSender);
     expect(trusted.ok).toBe(true);
     expect(options.ok).toBe(true);
+    expect(setup.ok).toBe(true);
     expect(untrusted.ok).toBe(false);
     (globalThis as Record<string, unknown>).chrome = previous;
   });
