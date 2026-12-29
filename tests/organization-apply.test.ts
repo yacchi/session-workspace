@@ -9,7 +9,10 @@ import type {
   OrganizationDocument,
   OrganizationProvider,
 } from "../src/domain/organization-document";
-import { organizationProviderEntry } from "../src/domain/organization-document";
+import {
+  organizationProviderEntry,
+  parseOrganizationDocument,
+} from "../src/domain/organization-document";
 import { EMPTY_ORGANIZATION_LEDGER } from "../src/domain/organization-record";
 import {
   MAX_PROVIDER_ENTRIES,
@@ -255,6 +258,55 @@ describe("applyOrganizationDocument", () => {
     );
     expect(result.skipped).toEqual([]);
   });
+
+  it.each([
+    ["ssoins-sanitizedportalx.portal.ap-northeast-1.app.aws", "Company AWS"],
+    ["ssoins-sanitizedportalx", "Company AWS"],
+    ["ssoins-sanitizedportalx-2", "Company AWS"],
+    ["my portal", "my portal"],
+  ])(
+    "names the setup provider after the document unless it was named by hand (%s)",
+    (name, expected) => {
+      const awsDeployment = {
+        kind: "identity-center" as const,
+        startUrl:
+          "https://ssoins-sanitizedportalx.portal.ap-northeast-1.app.aws",
+        oidcRegion: "ap-northeast-1",
+      };
+      const portal: OrganizationProvider = {
+        ...roles,
+        id: "portal",
+        name: "Company AWS",
+        sources: ["identity-center"],
+        region: "",
+        bucket: "",
+        key: "",
+        awsDeployment,
+        fetchIdentity: null,
+      };
+      expect(
+        parseOrganizationDocument(
+          JSON.stringify({ version: 1, providers: [portal] }),
+        ).ok,
+      ).toBe(true);
+      const setup: ProviderEntry = {
+        ...organizationProviderEntry(portal),
+        id: "s3-setup0000",
+        name,
+        derivedFrom: "ssoins-sanitizedportalx",
+      };
+      const result = applyOrganizationDocument(
+        input({
+          providers: { schemaVersion: 2, providers: [setup] },
+          document: { version: 1, providers: [portal] },
+          setupProviderId: setup.id,
+        }),
+      );
+      expect(result.providers?.providers ?? [setup]).toEqual([
+        { ...setup, name: expected },
+      ]);
+    },
+  );
 
   it("does not duplicate a user provider's target and reports the document id", () => {
     const result = applyOrganizationDocument(

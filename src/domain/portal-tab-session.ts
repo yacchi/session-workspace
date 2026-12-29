@@ -106,6 +106,19 @@ export const requestedPortalOf = (hash: string): string | null => {
   return portal === null || portal.origin !== decoded ? null : portal.origin;
 };
 
+export const isAutomaticPortalName = (
+  name: string,
+  startUrl: string,
+): boolean => {
+  const { host, hostname } = new URL(startUrl);
+  const base = hostname.split(".")[0];
+  return (
+    name === host ||
+    name === base ||
+    (name.startsWith(`${base}-`) && /^\d+$/.test(name.slice(base.length + 1)))
+  );
+};
+
 export const portalSessionName = (
   startUrl: string,
   providers: readonly ProviderEntry[],
