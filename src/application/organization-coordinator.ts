@@ -483,7 +483,12 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
     const stored = await this.ports.repository.update((r) => ({
       ...r,
       source: "setup",
-      checkedAt: now,
+      checkedAt:
+        status === "awaiting-review" &&
+        r.status === status &&
+        sameValue(r.document, outcome.document)
+          ? r.checkedAt
+          : now,
       status,
       document: outcome.document,
     }));

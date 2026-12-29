@@ -306,6 +306,36 @@ describe("OrganizationCoordinator", () => {
     expect(calls).not.toContain("providers.save");
   });
 
+  it("accepts the shown review after the same document was read again", async () => {
+    const subject = coordinator();
+    vi.mocked(readOrganization).mockResolvedValue(validOutcome());
+    await subject.handle(request("ORGANIZATION_REFRESH"));
+    clock = NOW + 500;
+    await subject.handle(request("ORGANIZATION_REFRESH"));
+
+    expect(
+      await subject.handle(request("ORGANIZATION_APPROVE", { checkedAt: NOW })),
+    ).toMatchObject({ ok: true });
+    expect(record.status).toBe("applied");
+  });
+
+  it("answers STALE after a different document was read", async () => {
+    const subject = coordinator();
+    vi.mocked(readOrganization).mockResolvedValueOnce(validOutcome());
+    await subject.handle(request("ORGANIZATION_REFRESH"));
+    clock = NOW + 500;
+    vi.mocked(readOrganization).mockResolvedValueOnce({
+      ...validOutcome(),
+      document: { ...D, providers: [] },
+    });
+    await subject.handle(request("ORGANIZATION_REFRESH"));
+
+    expect(
+      await subject.handle(request("ORGANIZATION_APPROVE", { checkedAt: NOW })),
+    ).toMatchObject({ ok: false, code: "STALE" });
+    expect(record.status).toBe("awaiting-review");
+  });
+
   it("answers STALE when nothing awaits review", async () => {
     const subject = coordinator();
     vi.mocked(readOrganization).mockResolvedValueOnce({
