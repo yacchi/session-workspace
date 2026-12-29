@@ -312,6 +312,11 @@ export const createOrganizationSetupView = (options: {
     return copy.setup.failed;
   };
 
+  const showPortalConnected = (): void => {
+    setMessage(copy.setup.portalConnected);
+    setActions([]);
+  };
+
   const finishPortalApprove = async (
     pending: Promise<PortalApproval>,
     portal: SetupPortal,
@@ -325,16 +330,17 @@ export const createOrganizationSetupView = (options: {
       return;
     }
     providerId = answer.providerId;
-    if (answer.connected) setMessage(copy.setup.portalConnected);
-    else
+    if (answer.connected) showPortalConnected();
+    else {
       setMessage(answer.added ? copy.setup.portalAdded : copy.setup.signingIn);
+      setActions([signInAgain]);
+    }
     if (answer.writeFailedName !== null) {
       writeNote.textContent = providerCopy(locale).iniWriteBackFailed(
         answer.writeFailedName,
       );
       writeNote.hidden = false;
     }
-    setActions([signInAgain]);
     followPortal(portal, answer.settings, answer.manual);
   };
 
@@ -357,7 +363,7 @@ export const createOrganizationSetupView = (options: {
           portal,
         ),
       );
-      if (offer !== undefined) setMessage(copy.setup.portalConnected);
+      if (offer !== undefined) showPortalConnected();
       renderOffer(offer);
     };
     ports.readRecord().then(showOffer, () => undefined);

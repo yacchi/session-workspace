@@ -573,6 +573,7 @@ describe("portal only setup link", () => {
     el(view, "organization-setup-approve").dispatch("click");
     await flush();
     expect(message(view)).toBe(copy.setup.portalAdded);
+    expect(buttonLabels(view)).toEqual([copy.setup.signInAgain]);
   });
 
   it("uses the registered provider when its start URL differs only by a trailing slash", async () => {
@@ -614,6 +615,7 @@ describe("portal only setup link", () => {
     );
     expect(ports.connect).toHaveBeenCalledTimes(1);
     expect(message(view)).toBe(copy.setup.portalConnected);
+    expect(buttonLabels(view)).toEqual([]);
   });
 });
 
