@@ -24,6 +24,7 @@ const SETUP = "https://yacchi.github.io/session-workspace/setup/";
 const deps = () => ({
   version: "9.9.9",
   openSetup: vi.fn(),
+  openCheck: vi.fn(),
 });
 
 const HELLO = { type: "SETUP_LINK_HELLO" };
@@ -128,5 +129,86 @@ describe("setup link messages", () => {
       answerSetupLink({ type: "SOMETHING_ELSE" }, pageSender(SETUP), d),
     ).toEqual({ ok: false, code: "SETUP_LINK_INVALID" });
     expect(d.openSetup).not.toHaveBeenCalled();
+  });
+});
+
+describe("setup link check", () => {
+  const check = (code: string) => ({ type: "SETUP_LINK_CHECK", code });
+
+  it("opens the check page next to the sender tab and replies with ok only", () => {
+    const d = deps();
+    const reply = answerSetupLink(check(PORTAL_PAYLOAD), pageSender(SETUP), d);
+    expect(reply).toEqual({ ok: true });
+    expect(Object.keys(reply ?? {})).toEqual(["ok"]);
+    expect(d.openCheck).toHaveBeenCalledTimes(1);
+    expect(d.openCheck).toHaveBeenCalledWith(tab, PORTAL_PAYLOAD);
+    expect(d.openSetup).not.toHaveBeenCalled();
+  });
+
+  it("accepts the compact setup code and the whole link", () => {
+    const d = deps();
+    const compact = encodeSetupCode(PORTAL_PAYLOAD);
+    expect(answerSetupLink(check(compact), pageSender(SETUP), d)).toEqual({
+      ok: true,
+    });
+    expect(
+      answerSetupLink(
+        check(`https://yacchi.github.io/session-workspace/setup/#${compact}`),
+        pageSender(SETUP),
+        d,
+      ),
+    ).toEqual({ ok: true });
+    expect(d.openCheck).toHaveBeenLastCalledWith(tab, PORTAL_PAYLOAD);
+  });
+
+  it("opens nothing for an invalid or newer link, and replies with the code only", () => {
+    const d = deps();
+    expect(answerSetupLink(check("v=1&bogus=1"), pageSender(SETUP), d)).toEqual(
+      { ok: false, code: "SETUP_LINK_INVALID" },
+    );
+    expect(
+      answerSetupLink(check("v=4&sso_start_url=x"), pageSender(SETUP), d),
+    ).toEqual({ ok: false, code: "SETUP_LINK_NEWER" });
+    expect(d.openCheck).not.toHaveBeenCalled();
+  });
+
+  it("refuses a link longer than the message limit and a message with extra keys", () => {
+    const d = deps();
+    const code = `${PORTAL_PAYLOAD}&pad=${"x".repeat(SETUP_LINK_CODE_MAX_LENGTH)}`;
+    expect(answerSetupLink(check(code), pageSender(SETUP), d)).toEqual({
+      ok: false,
+      code: "SETUP_LINK_INVALID",
+    });
+    expect(
+      answerSetupLink(
+        { ...check(PORTAL_PAYLOAD), extra: 1 },
+        pageSender(SETUP),
+        d,
+      ),
+    ).toEqual({ ok: false, code: "SETUP_LINK_INVALID" });
+    expect(d.openCheck).not.toHaveBeenCalled();
+  });
+
+  it("answers nothing to a sender other than the setup page", () => {
+    const d = deps();
+    expect(
+      answerSetupLink(
+        check(PORTAL_PAYLOAD),
+        pageSender("https://example.com/setup/"),
+        d,
+      ),
+    ).toBeNull();
+    expect(
+      answerSetupLink(
+        check(PORTAL_PAYLOAD),
+        {
+          url: SETUP,
+          tab,
+          id: "abcdefghijklmnop",
+        } as chrome.runtime.MessageSender,
+        d,
+      ),
+    ).toBeNull();
+    expect(d.openCheck).not.toHaveBeenCalled();
   });
 });

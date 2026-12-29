@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   extensionPageOf,
   organizationSenderAllowed,
+  sendOrganizationCheckRequest,
   sendOrganizationRequest,
   validateOrganizationRequest,
+  type OrganizationCheckRequest,
   type OrganizationRequest,
 } from "../src/shared/organization-messages";
 import { validateProviderExtensionSender } from "../src/shared/provider-messages";
@@ -424,5 +426,120 @@ describe("sendOrganizationRequest", () => {
       throw new Error("Extension context invalidated.");
     });
     await expect(sendOrganizationRequest(request)).resolves.toBeNull();
+  });
+});
+
+describe("CHECK_ORGANIZATION", () => {
+  const checkRequest = (payload: Record<string, unknown> = {}) => ({
+    protocolVersion: 1,
+    requestId: "c-1",
+    type: "CHECK_ORGANIZATION",
+    payload: { location, providerId: "s3-config", ...payload },
+  });
+
+  it("accepts a check of a location with a provider", () => {
+    expect(validateOrganizationRequest(checkRequest())).not.toBeNull();
+  });
+
+  it("refuses a check with an extra key, a bad provider id or a bad location", () => {
+    expect(
+      validateOrganizationRequest(checkRequest({ extra: true })),
+    ).toBeNull();
+    expect(
+      validateOrganizationRequest(checkRequest({ providerId: "Bad Id" })),
+    ).toBeNull();
+    expect(
+      validateOrganizationRequest(
+        checkRequest({ location: { ...location, accountId: "1" } }),
+      ),
+    ).toBeNull();
+  });
+
+  it("is answered to the setup page only", () => {
+    expect(organizationSenderAllowed("CHECK_ORGANIZATION", "setup")).toBe(true);
+    expect(organizationSenderAllowed("CHECK_ORGANIZATION", "options")).toBe(
+      false,
+    );
+    expect(organizationSenderAllowed("CHECK_ORGANIZATION", "popup")).toBe(
+      false,
+    );
+    expect(organizationSenderAllowed("CHECK_ORGANIZATION", null)).toBe(false);
+  });
+});
+
+describe("sendOrganizationCheckRequest", () => {
+  const request = {
+    protocolVersion: 1,
+    requestId: "c-1",
+    type: "CHECK_ORGANIZATION",
+    payload: { location, providerId: "s3-config" },
+  } as OrganizationCheckRequest;
+
+  const stubSendMessage = (
+    reply: (callback: (raw: unknown) => void) => void,
+  ) => {
+    stubChrome({
+      id: "test-extension",
+      lastError: undefined,
+      sendMessage: (_message: unknown, callback: (raw: unknown) => void) =>
+        reply(callback),
+    });
+  };
+
+  const check = {
+    patterns: [{ pattern: "ConfigReader", matches: ["ConfigReader"] }],
+    selected: "resolved",
+    selectedRole: "ConfigReader",
+    reads: [{ roleName: "ConfigReader", status: "valid" }],
+    truncated: false,
+    document: null,
+  };
+
+  it("resolves a check answer with the matching id", async () => {
+    const response = {
+      protocolVersion: 1,
+      requestId: "c-1",
+      ok: true,
+      code: null,
+      check,
+    };
+    stubSendMessage((callback) => callback(response));
+    await expect(sendOrganizationCheckRequest(request)).resolves.toEqual(
+      response,
+    );
+  });
+
+  it("resolves a failure code and nothing else", async () => {
+    const response = {
+      protocolVersion: 1,
+      requestId: "c-1",
+      ok: false,
+      code: "NOT_SIGNED_IN",
+    };
+    stubSendMessage((callback) => callback(response));
+    await expect(sendOrganizationCheckRequest(request)).resolves.toEqual(
+      response,
+    );
+  });
+
+  it("resolves null for another id, an unknown code, or a missing check", async () => {
+    for (const response of [
+      { protocolVersion: 1, requestId: "other", ok: true, code: null, check },
+      { protocolVersion: 1, requestId: "c-1", ok: false, code: "SOMETHING" },
+      { protocolVersion: 1, requestId: "c-1", ok: true, code: null },
+    ]) {
+      stubSendMessage((callback) => callback(response));
+      await expect(sendOrganizationCheckRequest(request)).resolves.toBeNull();
+    }
+  });
+
+  it("resolves null when the page cannot be reached", async () => {
+    stubChrome({
+      id: "test-extension",
+      lastError: { message: "no receiver" },
+      sendMessage: (_message: unknown, callback: (raw: unknown) => void) =>
+        callback(undefined),
+    });
+    await expect(sendOrganizationCheckRequest(request)).resolves.toBeNull();
   });
 });

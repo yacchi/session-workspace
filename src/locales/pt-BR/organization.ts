@@ -99,4 +99,40 @@ export const organizationCopyPtBR: OrganizationCopy = {
     portalAdded: "O portal foi adicionado. Entre na janela que foi aberta.",
     portalConnected: "Conectado ao portal.",
   },
+  check: {
+    title: "Verificar o link",
+    intro:
+      "Verifica se este link permite ler as configurações. Nada é salvo nem aplicado.",
+    portalOnly:
+      "Este link só adiciona o portal, então não há nada para verificar.",
+    needsPortal:
+      "Adicione o portal e entre nele primeiro. Nada é verificado até lá.",
+    addPortal: "Adicionar o portal",
+    button: "Verificar",
+    checking: "Verificando…",
+    notSignedIn: "Entre primeiro no portal e verifique de novo.",
+    assignmentsUnreadable:
+      "Não foi possível ler os conjuntos de permissões atribuídos a você. Verifique de novo.",
+    refused:
+      "O Provider conectado não é o do portal deste link, então nada foi lido.",
+    failed: "Não foi possível concluir a verificação.",
+    patternsHeading: "Conjuntos de permissões no link",
+    notAssigned: "Não atribuído a você, então não foi verificado.",
+    ambiguousPattern:
+      "Mais de um conjunto de permissões corresponde a este padrão. Um membro que tenha os mesmos é parado aqui.",
+    readsHeading: "Conjuntos de permissões verificados",
+    readable: "Pode ser lido.",
+    truncated: (max: number) =>
+      `Apenas os primeiros ${max} conjuntos de permissões foram verificados.`,
+    selectedUsed: (roleName: string) => `Você usaria ${roleName}.`,
+    selectedNone:
+      "Nenhum dos conjuntos de permissões do link está atribuído a você.",
+    selectedAmbiguous:
+      "Mais de um dos seus conjuntos de permissões corresponde, então você seria parado aqui.",
+    success: "Este link consegue ler as configurações.",
+    warning:
+      "Alguns conjuntos de permissões não conseguem ler as configurações. Veja abaixo.",
+    closing:
+      "Esta verificação não consegue saber se cada membro recebe um destes conjuntos de permissões.",
+  },
 };

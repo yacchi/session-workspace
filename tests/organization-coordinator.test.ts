@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OrganizationCoordinator } from "../src/application/organization-coordinator";
-import { readOrganization } from "../src/application/organization-reader";
-import type { RoleCredentialsGateway } from "../src/domain/identity-center-access";
+import {
+  readOrganization,
+  type OrganizationReadOutcome,
+} from "../src/application/organization-reader";
+import type {
+  RoleCredentialsAccess,
+  RoleCredentialsGateway,
+} from "../src/domain/identity-center-access";
 import {
   IDENTITY_CENTER_ASSIGNMENTS_KIND,
   IDENTITY_CENTER_ASSIGNMENTS_SCHEMA_VERSION,
@@ -29,7 +35,11 @@ import {
   DEFAULT_UI_SETTINGS,
   type UiSettings,
 } from "../src/domain/ui-settings";
-import type { OrganizationRequest } from "../src/shared/organization-messages";
+import type {
+  OrganizationActionRequest,
+  OrganizationCheckRequest,
+  OrganizationRequest,
+} from "../src/shared/organization-messages";
 
 vi.mock("../src/application/organization-reader", () => ({
   readOrganization: vi.fn(),
@@ -112,6 +122,8 @@ let record: OrganizationRecord;
 let managed: string | null;
 let managedLocation: OrganizationLocation | null;
 let assignedCalls: Array<[string, string]>;
+let assignedNow: string[] | null;
+let assignedFresh: boolean[];
 let ui: UiSettings;
 let providers: ProviderIntegrationSettings | null;
 let clock: number;
@@ -180,9 +192,10 @@ const coordinator = () =>
       },
     },
     roles: (id) => (id === "s3-config" ? gateway : null),
-    assignedRoles: async (providerId, accountId) => {
+    assignedRoles: async (providerId, accountId, fresh) => {
       assignedCalls.push([providerId, accountId]);
-      return ["ConfigReader"];
+      assignedFresh.push(fresh === true);
+      return assignedNow;
     },
     readObject: vi.fn(),
     now: () => clock,
@@ -191,13 +204,13 @@ const coordinator = () =>
 const request = (
   type: OrganizationRequest["type"],
   payload: unknown = {},
-): OrganizationRequest =>
+): OrganizationActionRequest =>
   ({
     protocolVersion: 1,
     requestId: "r1",
     type,
     payload,
-  }) as OrganizationRequest;
+  }) as OrganizationActionRequest;
 
 const setupRecord = (approved = false): OrganizationRecord => ({
   ...EMPTY_ORGANIZATION_RECORD,
@@ -222,6 +235,8 @@ beforeEach(() => {
   managed = null;
   managedLocation = null;
   assignedCalls = [];
+  assignedNow = ["ConfigReader"];
+  assignedFresh = [];
   ui = structuredClone(DEFAULT_UI_SETTINGS);
   providers = providerList(configEntry());
   clock = NOW;
@@ -1004,5 +1019,226 @@ describe("organization discovery", () => {
       elsewhere,
       { ...found, rolePatterns: ["Session*"] },
     ]);
+  });
+});
+
+describe("check", () => {
+  const checkRequest = (
+    payload: { location: OrganizationLocation; providerId: string } = {
+      location,
+      providerId: "s3-config",
+    },
+  ): OrganizationCheckRequest =>
+    ({
+      protocolVersion: 1,
+      requestId: "c1",
+      type: "CHECK_ORGANIZATION",
+      payload,
+    }) as OrganizationCheckRequest;
+
+  const readsAs = (byRole: Record<string, OrganizationReadOutcome>) =>
+    vi.mocked(readOrganization).mockImplementation(
+      async ({ location: target }) =>
+        byRole[target.rolePatterns[0] ?? ""] ?? {
+          status: "no-document",
+          document: null,
+        },
+    );
+
+  beforeEach(() => {
+    vi.mocked(gateway.roleCredentialsAccess).mockResolvedValue({
+      ok: true,
+      region: "us-east-1",
+      read: vi.fn(),
+    } as unknown as RoleCredentialsAccess);
+    providers = providerList(
+      configEntry({
+        awsDeployment: {
+          kind: "identity-center",
+          startUrl: "https://example.awsapps.com/start",
+          oidcRegion: "us-east-1",
+        },
+      }),
+    );
+  });
+
+  it("writes nothing and reads only the provider list", async () => {
+    readsAs({ ConfigReader: validOutcome() });
+    const before = structuredClone(record);
+    const response = await coordinator().check(checkRequest());
+    expect(response.ok).toBe(true);
+    expect(calls.filter((call) => call !== "providers.read")).toEqual([]);
+    expect(record).toEqual(before);
+    expect(recordReads).toBe(0);
+  });
+
+  it("answers with the assigned roles read without the cache, once", async () => {
+    readsAs({ ConfigReader: validOutcome() });
+    await coordinator().check(checkRequest());
+    expect(assignedCalls).toEqual([["s3-config", "111122223333"]]);
+    expect(assignedFresh).toEqual([true]);
+  });
+
+  it("refuses a provider whose portal is not the location's", async () => {
+    providers = providerList(
+      configEntry({
+        awsDeployment: {
+          kind: "identity-center",
+          startUrl: "https://other.awsapps.com/start",
+          oidcRegion: "us-east-1",
+        },
+      }),
+    );
+    const response = await coordinator().check(checkRequest());
+    expect(response).toEqual({
+      protocolVersion: 1,
+      requestId: "c1",
+      ok: false,
+      code: "PROVIDER_MISSING",
+    });
+    expect(readOrganization).not.toHaveBeenCalled();
+  });
+
+  it("reports not signed in apart from unreadable assignments", async () => {
+    vi.mocked(gateway.roleCredentialsAccess).mockResolvedValue({
+      ok: false,
+      code: "NO_CONNECTION",
+    });
+    const response = await coordinator().check(checkRequest());
+    expect(response).toMatchObject({ ok: false, code: "NOT_SIGNED_IN" });
+    expect(assignedCalls).toEqual([]);
+  });
+
+  it("reports assignments that cannot be read apart from not signed in", async () => {
+    assignedNow = null;
+    readsAs({ ConfigReader: validOutcome() });
+    const response = await coordinator().check(checkRequest());
+    expect(response).toMatchObject({
+      ok: false,
+      code: "ASSIGNMENTS_UNREADABLE",
+    });
+    expect(readOrganization).not.toHaveBeenCalled();
+  });
+
+  it("lists the matches of each pattern in order", async () => {
+    assignedNow = ["AdminAudit", "ConfigReader"];
+    readsAs({ ConfigReader: validOutcome() });
+    const response = await coordinator().check(
+      checkRequest({
+        location: { ...location, rolePatterns: ["Config*", "Admin*"] },
+        providerId: "s3-config",
+      }),
+    );
+    expect(response).toMatchObject({
+      ok: true,
+      check: {
+        patterns: [
+          { pattern: "Config*", matches: ["ConfigReader"] },
+          { pattern: "Admin*", matches: ["AdminAudit"] },
+        ],
+      },
+    });
+  });
+
+  it("selects the first matching pattern and still reports a role that cannot read", async () => {
+    assignedNow = ["AdminAudit", "ConfigReader"];
+    readsAs({
+      ConfigReader: validOutcome(),
+      AdminAudit: { status: "unreadable", document: null },
+    });
+    const response = await coordinator().check(
+      checkRequest({
+        location: { ...location, rolePatterns: ["ConfigReader", "Admin*"] },
+        providerId: "s3-config",
+      }),
+    );
+    expect(response).toMatchObject({
+      ok: true,
+      check: {
+        selected: "resolved",
+        selectedRole: "ConfigReader",
+        reads: [
+          { roleName: "ConfigReader", status: "valid" },
+          { roleName: "AdminAudit", status: "unreadable" },
+        ],
+        document: D,
+      },
+    });
+  });
+
+  it("reports an ambiguous selection with no selected role", async () => {
+    assignedNow = ["ConfigReader", "ConfigWriter"];
+    readsAs({ ConfigReader: validOutcome(), ConfigWriter: validOutcome() });
+    const response = await coordinator().check(
+      checkRequest({
+        location: { ...location, rolePatterns: ["Config*"] },
+        providerId: "s3-config",
+      }),
+    );
+    expect(response).toMatchObject({
+      ok: true,
+      check: { selected: "ambiguous", selectedRole: null, document: D },
+    });
+  });
+
+  it("keeps reading the other roles when one read throws", async () => {
+    assignedNow = ["ConfigReader", "ConfigWriter"];
+    vi.mocked(readOrganization).mockImplementation(
+      async ({ location: target }) => {
+        if (target.rolePatterns[0] === "ConfigWriter")
+          throw new Error("network");
+        return validOutcome();
+      },
+    );
+    const response = await coordinator().check(
+      checkRequest({
+        location: { ...location, rolePatterns: ["Config*"] },
+        providerId: "s3-config",
+      }),
+    );
+    expect(response).toMatchObject({
+      ok: true,
+      check: {
+        reads: [
+          { roleName: "ConfigReader", status: "valid" },
+          { roleName: "ConfigWriter", status: "unreadable" },
+        ],
+      },
+    });
+  });
+
+  it("tries at most ten roles and says so", async () => {
+    assignedNow = Array.from(
+      { length: 12 },
+      (_, i) => `Role${String(i + 1).padStart(2, "0")}`,
+    );
+    readsAs({});
+    const response = await coordinator().check(
+      checkRequest({
+        location: { ...location, rolePatterns: ["Role*"] },
+        providerId: "s3-config",
+      }),
+    );
+    expect(response).toMatchObject({
+      ok: true,
+      check: { truncated: true },
+    });
+    if (!response.ok) throw new Error("expected a check");
+    expect(response.check.reads).toHaveLength(10);
+    expect(response.check.patterns[0]?.matches).toHaveLength(12);
+  });
+
+  it("returns no document when the selected role has none", async () => {
+    readsAs({ ConfigReader: { status: "no-document", document: null } });
+    const response = await coordinator().check(checkRequest());
+    expect(response).toMatchObject({
+      ok: true,
+      check: {
+        selected: "resolved",
+        selectedRole: "ConfigReader",
+        reads: [{ roleName: "ConfigReader", status: "no-document" }],
+        document: null,
+      },
+    });
   });
 });

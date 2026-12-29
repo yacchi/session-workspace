@@ -94,6 +94,39 @@ export const organizationCopyEn = {
     portalAdded: "The portal was added. Sign in in the window that opened.",
     portalConnected: "Connected to the portal.",
   },
+  check: {
+    title: "Check the link",
+    intro:
+      "Checks whether this link lets you read the settings. Nothing is saved or applied.",
+    portalOnly: "This link only adds the portal, so there is nothing to check.",
+    needsPortal:
+      "Add the portal and sign in to it first. Nothing is checked until then.",
+    addPortal: "Add the portal",
+    button: "Check",
+    checking: "Checking…",
+    notSignedIn: "Sign in to the portal first, then check again.",
+    assignmentsUnreadable:
+      "Could not read the permission sets assigned to you. Check again.",
+    refused:
+      "The connected provider does not match this link's portal, so nothing was read.",
+    failed: "The check could not be completed.",
+    patternsHeading: "Permission sets in the link",
+    notAssigned: "Not assigned to you, so not checked.",
+    ambiguousPattern:
+      "More than one permission set matches this pattern. A member who holds the same ones is stopped here.",
+    readsHeading: "Permission sets checked",
+    readable: "Can be read.",
+    truncated: (max: number) =>
+      `Only the first ${max} permission sets were checked.`,
+    selectedUsed: (roleName: string) => `You would use ${roleName}.`,
+    selectedNone: "None of the permission sets in the link is assigned to you.",
+    selectedAmbiguous:
+      "More than one of your permission sets matches, so you would be stopped here.",
+    success: "This link can read the settings.",
+    warning: "Some permission sets cannot read the settings. See below.",
+    closing:
+      "This check cannot tell whether each member is assigned one of these permission sets.",
+  },
 };
 
 export type OrganizationCopy = typeof organizationCopyEn;

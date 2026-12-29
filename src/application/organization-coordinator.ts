@@ -1,7 +1,10 @@
 import type { RoleCredentialsGateway } from "../domain/identity-center-access";
 import { applyOrganizationDocument } from "../domain/organization-apply";
 import type { IdentityCenterAssignments } from "../domain/identity-center-assignments";
-import { parseOrganizationDocument } from "../domain/organization-document";
+import {
+  parseOrganizationDocument,
+  type OrganizationDocument,
+} from "../domain/organization-document";
 import {
   discoveredOrganizationLocation,
   sameOrganizationBucket,
@@ -9,6 +12,11 @@ import {
   type OrganizationLocation,
 } from "../domain/organization-location";
 import { sameValue } from "../domain/organization-merge";
+import {
+  resolveRolePatterns,
+  roleMatchesPattern,
+} from "../domain/fetch-identity-pattern";
+import { canonicalStartUrl } from "../domain/identity-center-authorization";
 import {
   EMPTY_ORGANIZATION_LEDGER,
   EMPTY_ORGANIZATION_RECORD,
@@ -23,13 +31,22 @@ import {
 } from "../domain/provider-integration";
 import type { OrganizationObjectReader } from "../infrastructure/organization-bucket-reader";
 import type { ChromeStorageOrganizationRepository } from "../infrastructure/organization-repository";
-import type {
-  OrganizationRequest,
-  OrganizationRequestHandler,
-  OrganizationResponse,
-  OrganizationResponseCode,
+import {
+  MAX_CHECKED_ROLES,
+  type OrganizationActionRequest,
+  type OrganizationCheck,
+  type OrganizationCheckCode,
+  type OrganizationCheckRequest,
+  type OrganizationCheckResponse,
+  type OrganizationRequest,
+  type OrganizationRequestHandler,
+  type OrganizationResponse,
+  type OrganizationResponseCode,
 } from "../shared/organization-messages";
-import { readOrganization } from "./organization-reader";
+import {
+  readOrganization,
+  type OrganizationReadOutcome,
+} from "./organization-reader";
 import {
   persistUiSettingsPatch,
   type UiSettingsStore,
@@ -49,6 +66,7 @@ export interface OrganizationCoordinatorPorts {
   assignedRoles(
     providerId: string,
     accountId: string,
+    fresh?: boolean,
   ): Promise<string[] | null>;
   readObject: OrganizationObjectReader;
   now: () => number;
@@ -170,7 +188,29 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
     return this.enqueue(() => this.reassertUnlocked());
   }
 
-  handle(request: OrganizationRequest): Promise<OrganizationResponse> {
+  check(request: OrganizationCheckRequest): Promise<OrganizationCheckResponse> {
+    const { requestId } = request;
+    return this.checkOrganization(request.payload).then(
+      (outcome): OrganizationCheckResponse =>
+        outcome.ok
+          ? {
+              protocolVersion: 1,
+              requestId,
+              ok: true,
+              code: null,
+              check: outcome.check,
+            }
+          : { protocolVersion: 1, requestId, ok: false, code: outcome.code },
+      (): OrganizationCheckResponse => ({
+        protocolVersion: 1,
+        requestId,
+        ok: false,
+        code: "FAILED",
+      }),
+    );
+  }
+
+  handle(request: OrganizationActionRequest): Promise<OrganizationResponse> {
     return this.enqueue(async () => {
       let code: OrganizationResponseCode | null;
       try {
@@ -197,7 +237,7 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
   }
 
   private async handleUnlocked(
-    request: OrganizationRequest,
+    request: OrganizationActionRequest,
   ): Promise<OrganizationResponseCode | null> {
     switch (request.type) {
       case "ORGANIZATION_SET_SETUP":
@@ -222,6 +262,90 @@ export class OrganizationCoordinator implements OrganizationRequestHandler {
         );
         return null;
     }
+  }
+
+  private async checkOrganization(
+    payload: OrganizationCheckRequest["payload"],
+  ): Promise<
+    | { ok: true; check: OrganizationCheck }
+    | { ok: false; code: OrganizationCheckCode }
+  > {
+    const { location, providerId } = payload;
+    const entry = this.ports.providers
+      .read()
+      ?.providers.find((candidate) => candidate.id === providerId);
+    if (
+      !(
+        entry?.kind === "s3" &&
+        entry.sources.includes("identity-center") &&
+        canonicalStartUrl(entry.awsDeployment.startUrl) ===
+          canonicalStartUrl(location.startUrl) &&
+        entry.awsDeployment.oidcRegion === location.region
+      )
+    )
+      return { ok: false, code: "PROVIDER_MISSING" };
+    const roles = this.ports.roles(providerId);
+    const access = roles === null ? null : await roles.roleCredentialsAccess();
+    if (roles === null || access === null || !access.ok)
+      return { ok: false, code: "NOT_SIGNED_IN" };
+    const assigned = await this.ports.assignedRoles(
+      providerId,
+      location.accountId,
+      true,
+    );
+    if (assigned === null) return { ok: false, code: "ASSIGNMENTS_UNREADABLE" };
+    const assignedNames = [...new Set(assigned)].sort();
+
+    const patterns = location.rolePatterns.map((pattern) => ({
+      pattern,
+      matches: assignedNames.filter((role) =>
+        roleMatchesPattern(pattern, role),
+      ),
+    }));
+    const matched = [...new Set(patterns.flatMap(({ matches }) => matches))];
+    const resolution = resolveRolePatterns(
+      location.rolePatterns,
+      assignedNames,
+    );
+
+    const reads: OrganizationCheck["reads"] = [];
+    const documents = new Map<string, OrganizationDocument>();
+    for (const roleName of matched.slice(0, MAX_CHECKED_ROLES)) {
+      const outcome = await readOrganization({
+        location: { ...location, rolePatterns: [roleName] },
+        roles,
+        assignedRoles: async () => assignedNames,
+        readObject: this.ports.readObject,
+      }).catch(
+        (): OrganizationReadOutcome => ({
+          status: "unreadable",
+          document: null,
+        }),
+      );
+      reads.push({ roleName, status: outcome.status });
+      if (outcome.document !== null) documents.set(roleName, outcome.document);
+    }
+
+    const selectedRole =
+      resolution.kind === "resolved" ? resolution.roleName : null;
+    const fallback = reads.find((read) => documents.has(read.roleName));
+    const document =
+      selectedRole !== null
+        ? (documents.get(selectedRole) ?? null)
+        : fallback !== undefined
+          ? (documents.get(fallback.roleName) ?? null)
+          : null;
+    return {
+      ok: true,
+      check: {
+        patterns,
+        selected: resolution.kind,
+        selectedRole,
+        reads,
+        truncated: matched.length > MAX_CHECKED_ROLES,
+        document,
+      },
+    };
   }
 
   private async setSetup(

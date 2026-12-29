@@ -40,7 +40,7 @@ import {
 } from "./organization-offers";
 import { providerCopy } from "./provider-ui";
 
-const buttonOf = (id: string, label: string): HTMLButtonElement => {
+export const buttonOf = (id: string, label: string): HTMLButtonElement => {
   const node = document.createElement("button");
   node.id = `organization-setup-${id}`;
   node.type = "button";
@@ -48,7 +48,7 @@ const buttonOf = (id: string, label: string): HTMLButtonElement => {
   return node;
 };
 
-const detailValue = (
+export const detailValue = (
   list: HTMLElement,
   label: string,
   id: string,

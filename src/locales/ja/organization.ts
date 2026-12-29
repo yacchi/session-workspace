@@ -94,4 +94,39 @@ export const organizationCopyJa: OrganizationCopy = {
       "ポータルを Provider に追加しました。開いたウィンドウでサインインしてください。",
     portalConnected: "ポータルに接続しました。",
   },
+  check: {
+    title: "リンクを検証",
+    intro: "このリンクで設定を読めるかを確かめます。保存も適用もしません。",
+    portalOnly:
+      "このリンクはポータルを追加するだけなので、確かめる内容はありません。",
+    needsPortal:
+      "先にポータルを追加して、サインインしてください。それまでは何も読みません。",
+    addPortal: "ポータルを追加",
+    button: "検証する",
+    checking: "検証しています…",
+    notSignedIn: "先にポータルへサインインし、もう一度検証してください。",
+    assignmentsUnreadable:
+      "割り当てられた許可セットを読めませんでした。もう一度検証してください。",
+    refused:
+      "接続中の Providerがこのリンクのポータルと一致しないため、何も読みませんでした。",
+    failed: "検証を完了できませんでした。",
+    patternsHeading: "リンクの許可セット",
+    notAssigned: "割り当てられていないため、検証していません。",
+    ambiguousPattern:
+      "このパターンに複数の許可セットが一致します。同じ許可セットを持つメンバーは、ここで止まります。",
+    readsHeading: "検証した許可セット",
+    readable: "読めます。",
+    truncated: (max: number) =>
+      `先頭の ${max} 件の許可セットだけを検証しました。`,
+    selectedUsed: (roleName: string) =>
+      `あなたの場合は ${roleName} で読みます。`,
+    selectedNone:
+      "リンクの許可セットのどれも、あなたに割り当てられていません。",
+    selectedAmbiguous:
+      "あなたの許可セットが複数一致するため、ここで止まります。",
+    success: "このリンクで設定を読めます。",
+    warning: "設定を読めない許可セットがあります。下の内容を確かめてください。",
+    closing:
+      "メンバーそれぞれに許可セットが割り当てられているかは、ここでは確かめられません。",
+  },
 };

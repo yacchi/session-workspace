@@ -9,6 +9,7 @@ import type {
   OrganizationRequestHandler,
   OrganizationResponse,
 } from "../src/shared/organization-messages";
+import type { OrganizationCheckResponse } from "../src/shared/organization-messages";
 import { windowsStub } from "./verified-windows";
 
 const EXTENSION_ID = "test-extension";
@@ -114,6 +115,9 @@ const recordingHandler = (response: OrganizationResponse) => {
       calls.push(request);
       return response;
     },
+    check: async () => {
+      throw new Error("unused");
+    },
   };
   return { calls, handler };
 };
@@ -166,11 +170,94 @@ describe("organization requests reach the organization handler", () => {
     expect(result.handled).toBe(true);
   });
 
+  it("answers a check from the setup page with the check handler's response", async () => {
+    stubChrome();
+    const checks: unknown[] = [];
+    const checkResponse: OrganizationCheckResponse = {
+      protocolVersion: 1,
+      requestId: "c-1",
+      ok: false,
+      code: "NOT_SIGNED_IN",
+    };
+    registerWith({
+      organization: {
+        handle: async () => okResponse,
+        check: async (request) => {
+          checks.push(request);
+          return checkResponse;
+        },
+      },
+    });
+    const check = {
+      protocolVersion: 1,
+      requestId: "c-1",
+      type: "CHECK_ORGANIZATION",
+      payload: {
+        location: {
+          startUrl: "https://example.awsapps.com/start",
+          region: "us-east-1",
+          accountId: "111122223333",
+          rolePatterns: ["ConfigReader"],
+        },
+        providerId: "s3-config",
+      },
+    };
+
+    const result = await ask(check, pageSender("setup.html?check"));
+
+    expect(checks).toEqual([check]);
+    expect(result).toEqual({ handled: true, answer: checkResponse });
+  });
+
+  it("refuses a check from the options page without calling the handler", async () => {
+    stubChrome();
+    const checks: unknown[] = [];
+    registerWith({
+      organization: {
+        handle: async () => okResponse,
+        check: async (request) => {
+          checks.push(request);
+          throw new Error("unexpected");
+        },
+      },
+    });
+    const check = {
+      protocolVersion: 1,
+      requestId: "c-2",
+      type: "CHECK_ORGANIZATION",
+      payload: {
+        location: {
+          startUrl: "https://example.awsapps.com/start",
+          region: "us-east-1",
+          accountId: "111122223333",
+          rolePatterns: ["ConfigReader"],
+        },
+        providerId: "s3-config",
+      },
+    };
+
+    const result = await ask(check, pageSender("options.html"));
+
+    expect(checks).toEqual([]);
+    expect(result).toEqual({
+      handled: false,
+      answer: {
+        protocolVersion: 1,
+        requestId: "c-2",
+        ok: false,
+        code: "UNSUPPORTED_SENDER",
+      },
+    });
+  });
+
   it("answers a rejected handler with FAILED under the request's id", async () => {
     stubChrome();
     registerWith({
       organization: {
         handle: async () => {
+          throw new Error("x");
+        },
+        check: async () => {
           throw new Error("x");
         },
       },
