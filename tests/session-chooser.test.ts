@@ -542,6 +542,53 @@ describe("the band that opens a role not in the list", () => {
   });
 });
 
+// The store build and a local build can both be loaded, and they need not agree:
+// one has profiles, the other has none. Each answers only for what it placed.
+describe("two installs of the extension on one page", () => {
+  const as = (id: string, reply: (request: { type: string }) => unknown) => {
+    const sendMessage = replying(reply);
+    Object.assign(chrome.runtime, { id });
+    return sendMessage;
+  };
+  const markers = (page: ReturnType<typeof pageWith>, marker: string) =>
+    page.document.documentElement
+      .querySelectorAll(`[${marker}]`)
+      .map((node) => node.getAttribute(marker));
+
+  it("leaves the other's band and name alone when it has none to show", async () => {
+    const page = pageWith(["210987654321-gqgzckk4"]);
+    as("one", (request) =>
+      request.type === "SESSION_CHOOSER_NAMES"
+        ? { ok: true, names: [{ slot: "210987654321-gqgzckk4", name: "a" }] }
+        : deadEndAnswer()(request),
+    );
+    startSessionChooserContent(page.document as never, () => ACCOUNT_SELECTOR);
+    await settle();
+
+    const other = as("two", deadEndAnswer({ available: false }));
+    startSessionChooserContent(page.document as never, () => ACCOUNT_SELECTOR);
+    await settle();
+
+    expect(other).toHaveBeenCalledTimes(2);
+    expect(markers(page, CHOOSER_DEAD_END_MARKER)).toEqual(["one"]);
+    expect(markers(page, CHOOSER_NAME_MARKER)).toEqual(["one"]);
+  });
+
+  it("does not trade places with the other's band on a redraw", async () => {
+    const page = pageWith(["210987654321-gqgzckk4"]);
+    for (const id of ["one", "two", "one", "two"]) {
+      as(id, deadEndAnswer());
+      startSessionChooserContent(
+        page.document as never,
+        () => ACCOUNT_SELECTOR,
+      );
+      await settle();
+      expect(markers(page, CHOOSER_DEAD_END_MARKER)[0]).toBe("one");
+    }
+    expect(markers(page, CHOOSER_DEAD_END_MARKER)).toEqual(["one", "two"]);
+  });
+});
+
 describe("what the chooser may ask of the worker about the band", () => {
   const ask = (accountId: unknown) =>
     validateSessionChooserDeadEndRequest({

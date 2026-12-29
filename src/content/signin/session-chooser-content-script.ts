@@ -148,13 +148,17 @@ const nameHostOf = (card: ChooserNode, slot: string): ChooserNode =>
     ? (card.querySelector(`[data-testid="session-content-${slot}"]`) ?? card)
     : card;
 
+const ownSelector = (marker: string, owner: string): string =>
+  `[${marker}="${owner}"]`;
+
 const apply = (
   root: ChooserDocument,
+  owner: string,
   card: ChooserNode,
   slot: string,
   name: string | undefined,
 ): void => {
-  const existing = card.querySelector(`[${CHOOSER_NAME_MARKER}]`);
+  const existing = card.querySelector(ownSelector(CHOOSER_NAME_MARKER, owner));
   if (name === undefined) {
     existing?.remove();
     return;
@@ -164,13 +168,16 @@ const apply = (
     return;
   }
   const line = root.createElement("p");
-  line.setAttribute(CHOOSER_NAME_MARKER, "");
+  line.setAttribute(CHOOSER_NAME_MARKER, owner);
   line.textContent = name;
   line.style.cssText = "margin:0 0 2px;font-weight:700;";
   nameHostOf(card, slot).prepend(line as never);
 };
 
-const decorate = async (root: ChooserDocument): Promise<void> => {
+const decorate = async (
+  root: ChooserDocument,
+  owner: string,
+): Promise<void> => {
   const list = root.querySelector(CHOOSER_LIST_SELECTOR);
   if (!list) return;
   const cards = new Map<ChooserNode, string>();
@@ -180,7 +187,8 @@ const decorate = async (root: ChooserDocument): Promise<void> => {
   }
   if (cards.size === 0) return;
   const names = await nameFor([...new Set(cards.values())]);
-  for (const [card, slot] of cards) apply(root, card, slot, names.get(slot));
+  for (const [card, slot] of cards)
+    apply(root, owner, card, slot, names.get(slot));
 };
 
 const setText = (node: ChooserNode, text: string): void => {
@@ -214,11 +222,12 @@ const failBand = (band: ChooserNode): void => {
 
 const buildBand = (
   root: ChooserDocument,
+  owner: string,
   list: ChooserNode,
 ): ChooserOwnLine => {
   const signIns = list.getAttribute("data-testid") === "sign-in-grid";
   const band = root.createElement("div");
-  band.setAttribute(CHOOSER_DEAD_END_MARKER, "");
+  band.setAttribute(CHOOSER_DEAD_END_MARKER, owner);
   band.style.cssText = signIns ? SIGN_INS_BAND_STYLE : BAND_STYLE;
   const icon = createPart(root, "img", "icon", ICON_STYLE);
   icon.setAttribute("src", ICON_SRC);
@@ -249,16 +258,25 @@ const buildBand = (
   return band;
 };
 
+const isPlacedBefore = (list: ChooserNode, band: ChooserNode): boolean => {
+  let sibling = list.previousElementSibling;
+  while (sibling !== null && sibling !== band)
+    sibling = sibling.previousElementSibling;
+  return sibling === band;
+};
+
 const placeBand = (
   root: ChooserDocument,
+  owner: string,
   list: ChooserNode,
   locale: Locale,
   accountId: string | null,
 ): void => {
   const band =
-    root.querySelector(`[${CHOOSER_DEAD_END_MARKER}]`) ?? buildBand(root, list);
+    root.querySelector(ownSelector(CHOOSER_DEAD_END_MARKER, owner)) ??
+    buildBand(root, owner, list);
   if (band.getAttribute("lang") !== locale) band.setAttribute("lang", locale);
-  if (list.previousElementSibling !== band) list.before(band as never);
+  if (!isPlacedBefore(list, band)) list.before(band as never);
   if (band.getAttribute(CHOOSER_DEAD_END_FAILED_MARKER) !== null) return;
   const copy = DEAD_END_COPY[locale];
   const title = partOf(band, "title");
@@ -277,6 +295,7 @@ const placeBand = (
 
 const decorateDeadEnd = async (
   root: ChooserDocument,
+  owner: string,
   href: () => string,
 ): Promise<void> => {
   const deadEnd = deadEndOf(href());
@@ -284,23 +303,26 @@ const decorateDeadEnd = async (
     deadEnd === null ? null : await answerDeadEnd(deadEnd.accountId);
   const list = root.querySelector(CHOOSER_LIST_SELECTOR);
   if (deadEnd === null || answer === null || !answer.available || !list) {
-    root.querySelector(`[${CHOOSER_DEAD_END_MARKER}]`)?.remove();
+    root.querySelector(ownSelector(CHOOSER_DEAD_END_MARKER, owner))?.remove();
     return;
   }
-  placeBand(root, list, answer.locale, deadEnd.accountId);
+  placeBand(root, owner, list, answer.locale, deadEnd.accountId);
 };
 
 export const startSessionChooserContent = (
   root: ChooserDocument = document,
   href: () => string = () => globalThis.location?.href ?? "",
 ): void => {
+  const owner = chrome.runtime.id;
   let timer: ReturnType<typeof setTimeout> | null = null;
   const run = () => {
     void guardAsync("chooser-decorate", async () => {
       timer = null;
-      await decorate(root);
+      await decorate(root, owner);
     });
-    void guardAsync("chooser-dead-end", () => decorateDeadEnd(root, href));
+    void guardAsync("chooser-dead-end", () =>
+      decorateDeadEnd(root, owner, href),
+    );
   };
   run();
   if (typeof MutationObserver === "undefined") return;
