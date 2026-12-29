@@ -12,6 +12,10 @@ import {
   type OrganizationLocation,
   type SetupPortal,
 } from "../domain/organization-location";
+import {
+  addableConnections,
+  pendingIniProviders,
+} from "../domain/derived-identity-center-providers";
 import { sameIdentityCenterConnection } from "../domain/identity-center-from-config";
 import type { OrganizationRecord } from "../domain/organization-record";
 import type { ParsedIni } from "../domain/ini";
@@ -165,8 +169,6 @@ export const planPortalSetup = (
   portal: SetupPortal,
   stored: ManualIniRead,
 ): PortalSetupPlan => {
-  if (stored.kind === "unreadable")
-    return refusedPortalSave(portal.startUrl, settings.providers);
   const raw = stored.kind === "text" ? stored.text : null;
   const manual = manualConfigurationOf(raw ?? "");
   const matches = settings.providers.filter(
@@ -180,13 +182,19 @@ export const planPortalSetup = (
     return match.enabled
       ? { kind: "existing", providerId: match.id, settings, manual }
       : { kind: "disabled", providerId: match.id };
+  if (stored.kind === "unreadable")
+    return refusedPortalSave(portal.startUrl, settings.providers);
   if (settings.providers.length >= MAX_PROVIDER_ENTRIES)
     return { kind: "full" };
+  const session = [
+    ...pendingIniProviders(settings, manual),
+    ...addableConnections(settings, manual),
+  ].find((connection) => isPortalConnection(connection.deployment, portal));
   const plan = planPortalSave(
     {
       startUrl: portal.startUrl,
-      sessionName: null,
-      deployment: {
+      sessionName: session?.sessionName ?? null,
+      deployment: session?.deployment ?? {
         kind: "identity-center",
         startUrl: portal.startUrl,
         oidcRegion: portal.region,
@@ -233,10 +241,12 @@ export const approvePortalSetup = async ({
   ports,
   portal,
   plan,
+  onConnecting,
 }: {
   ports: SetupPorts;
   portal: SetupPortal;
   plan: Extract<PortalSetupPlan, { kind: "existing" | "new" }>;
+  onConnecting?: (added: boolean) => void;
 }): Promise<PortalApproval> => {
   const providerId =
     plan.kind === "existing" ? plan.providerId : plan.save.saved.id;
@@ -266,6 +276,7 @@ export const approvePortalSetup = async ({
       };
     if (fresh.kind === "failed") return { ok: false, code: "SETUP_FAILED" };
     if (fresh.kind === "existing") {
+      onConnecting?.(false);
       const connected = await ports.connect(fresh.providerId);
       return {
         ok: true,
@@ -293,6 +304,7 @@ export const approvePortalSetup = async ({
           outcome.writeFailed = true;
       },
       connect: async (id) => {
+        onConnecting?.(true);
         outcome.connected = await ports.connect(id);
       },
     });
@@ -316,11 +328,13 @@ export const approveOrganizationSetup = async ({
   location,
   plan,
   uuid,
+  onConnecting,
 }: {
   ports: SetupPorts;
   location: OrganizationLocation;
   plan: Extract<SetupPlan, { kind: "existing" | "new" }>;
   uuid?: () => string;
+  onConnecting?: () => void;
 }): Promise<SetupApproval> => {
   let granted = false;
   try {
@@ -355,6 +369,7 @@ export const approveOrganizationSetup = async ({
     });
     if (!response || !response.ok) return { ok: false, code: "SETUP_FAILED" };
 
+    onConnecting?.();
     await ports.connect(providerId);
     return { ok: true, providerId };
   } catch {

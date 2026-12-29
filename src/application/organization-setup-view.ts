@@ -350,11 +350,18 @@ export const createOrganizationSetupView = (options: {
     manual: ParsedIni | null,
   ): void => {
     const showOffer = (record: OrganizationRecord): void => {
-      const [offer] = discoveredOrganizationOffers(
-        record,
-        settings,
-        iniOrganizationOffers(manual, settings),
-      ).filter((candidate) =>
+      const iniOffers = iniOrganizationOffers(manual, settings);
+      const [offer] = [
+        ...iniOffers.filter(
+          (candidate) =>
+            record.setup === null ||
+            !sameOrganizationLocation(
+              candidate.location,
+              record.setup.location,
+            ),
+        ),
+        ...discoveredOrganizationOffers(record, settings, iniOffers),
+      ].filter((candidate) =>
         isPortalConnection(
           {
             startUrl: candidate.location.startUrl,
@@ -363,11 +370,19 @@ export const createOrganizationSetupView = (options: {
           portal,
         ),
       );
-      if (offer !== undefined) showPortalConnected();
       renderOffer(offer);
     };
-    ports.readRecord().then(showOffer, () => undefined);
-    ports.watchRecord(showOffer);
+    let changed = false;
+    ports.readRecord().then(
+      (record) => {
+        if (!changed) showOffer(record);
+      },
+      () => undefined,
+    );
+    ports.watchRecord((record) => {
+      changed = true;
+      showOffer(record);
+    });
   };
 
   const renderOffer = (offer: OrganizationOffer | undefined): void => {
@@ -378,7 +393,10 @@ export const createOrganizationSetupView = (options: {
     }
     const { location: offered } = offer;
     const note = document.createElement("p");
-    note.textContent = copy.discoveredOffer;
+    note.textContent =
+      offer.origin === "ini"
+        ? copy.iniOffer(offer.sessionName)
+        : copy.discoveredOffer;
     const where = document.createElement("p");
     where.textContent = copy.fromSetup(offered.accountId, offered.startUrl);
     const permissionSets = document.createElement("p");
@@ -401,6 +419,11 @@ export const createOrganizationSetupView = (options: {
         ports,
         portal,
         plan: portalPlan,
+        onConnecting: (added) => {
+          existing.hidden = true;
+          setMessage(added ? copy.setup.portalAdded : copy.setup.signingIn);
+          setActions([]);
+        },
       }).catch((): PortalApproval => ({ ok: false, code: "SETUP_FAILED" }));
       busy = true;
       approve.disabled = true;
@@ -414,6 +437,11 @@ export const createOrganizationSetupView = (options: {
       ports,
       location,
       plan,
+      onConnecting: () => {
+        existing.hidden = true;
+        setMessage(copy.setup.signingIn);
+        setActions([]);
+      },
     }).catch((): SetupApproval => ({ ok: false, code: "SETUP_FAILED" }));
     busy = true;
     declinable = false;
@@ -441,7 +469,9 @@ export const createOrganizationSetupView = (options: {
   });
 
   signInAgain.addEventListener("click", () => {
-    void ports.connect(providerId);
+    void ports.connect(providerId).then((connected) => {
+      if (connected && portalTarget !== null) showPortalConnected();
+    });
   });
 
   apply.addEventListener("click", () => {

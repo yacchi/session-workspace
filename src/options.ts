@@ -138,7 +138,10 @@ import {
 } from "./application/worker-liveness";
 import { ChromeStorageSessionRegistryReader } from "./infrastructure/session-registry-repository";
 import { consoleSessionKey } from "./domain/session";
-import { ChromeStorageManualIniRepository } from "./infrastructure/manual-ini-repository";
+import {
+  ChromeStorageManualIniRepository,
+  MANUAL_INI_STORAGE_KEY,
+} from "./infrastructure/manual-ini-repository";
 import { migrateS3ProfileKeys } from "./domain/s3-profile-migration";
 import {
   fillConfigFile,
@@ -1549,6 +1552,7 @@ panelHost.append(panel.element);
 
 let latestSettings: ProviderIntegrationSettings | null = null;
 let savedManualConfiguration: ParsedIni | null = null;
+let adoptedManualIni: string | null = null;
 function adoptSettings(settings: ProviderIntegrationSettings): void {
   latestSettings = settings;
   providerList.setSettings(settings);
@@ -1948,15 +1952,35 @@ activateConfiguration.addEventListener("click", () => {
   });
 });
 
+const adoptStoredManualIni = async (
+  keepDraft: boolean,
+): Promise<string | null> => {
+  const state = await manualIniStore.readState();
+  const rawIni = state.kind === "text" ? state.text : null;
+  if (rawIni !== null) {
+    if (!keepDraft || iniEditor.value === (adoptedManualIni ?? ""))
+      setIniEditorText(rawIni);
+    providerList.setManualConfiguration(
+      manualConfigurationOf(rawIni),
+      appliedManualTextOf(rawIni),
+    );
+  } else if (state.kind === "unreadable") {
+    providerList.setManualConfiguration(null, null, true);
+  }
+  adoptSavedManualIni(rawIni);
+  return rawIni;
+};
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !(MANUAL_INI_STORAGE_KEY in changes)) return;
+  void syncStack.mode().then((mode) => {
+    if (mode !== "sync") void adoptStoredManualIni(true);
+  });
+});
+
 observeSyncChanges(syncStack.ledger, () => {
   void (async () => {
-    const rawIni = await manualIniStore.read();
-    if (rawIni !== null) {
-      setIniEditorText(rawIni);
-      const parsed = manualConfigurationOf(rawIni);
-      providerList.setManualConfiguration(parsed, appliedManualTextOf(rawIni));
-    }
-    adoptSavedManualIni(rawIni);
+    const rawIni = await adoptStoredManualIni(false);
     await pullManualSettings(rawIni);
     void iniLinks.refresh();
     await panel.refreshAuth();
@@ -2074,6 +2098,7 @@ const renderOrganization = (): void => {
   providerList.setAdministered(marks);
 };
 const adoptSavedManualIni = (rawIni: string | null): void => {
+  adoptedManualIni = rawIni;
   savedManualConfiguration =
     appliedManualTextOf(rawIni) === null
       ? null

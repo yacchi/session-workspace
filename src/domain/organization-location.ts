@@ -1,6 +1,6 @@
 import { hasExactKeys, keysOf } from "./exact-keys";
 import {
-  identityCenterRegionOf,
+  parsePortalStartUrl,
   validateIdentityCenterAccountId,
   validateIdentityCenterRegion,
   validateIdentityCenterStartUrl,
@@ -159,16 +159,24 @@ const parseVersion2 = (
 ): SetupPayloadParse => {
   if (!hasExactKeys(fields, SETUP_PAYLOAD_V2_KEYS))
     return INVALID_SETUP_PAYLOAD;
-  const startUrl = fields.sso_start_url;
+  const givenUrl = fields.sso_start_url;
   const givenRegion = fields.sso_region;
   const accountId = fields.sso_account_id;
   const roleName = fields.sso_role_name;
   if (
-    startUrl === undefined ||
+    givenUrl === undefined ||
     [givenRegion, accountId, roleName].some((value) => value === "")
   )
     return INVALID_SETUP_PAYLOAD;
-  const region = identityCenterRegionOf(startUrl, givenRegion ?? "");
+  const known = parsePortalStartUrl(givenUrl);
+  if (
+    known !== null &&
+    givenRegion !== undefined &&
+    givenRegion !== known.region
+  )
+    return INVALID_SETUP_PAYLOAD;
+  const startUrl = known?.origin ?? givenUrl;
+  const region = known?.region ?? givenRegion ?? "";
 
   if (accountId === undefined) {
     if (roleName !== undefined) return INVALID_SETUP_PAYLOAD;

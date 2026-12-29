@@ -2,7 +2,8 @@ import { MAX_SCRIPT_INPUT_BYTES } from "../domain/script";
 import { migrateS3ProfileKeys } from "../domain/s3-profile-migration";
 import type { KeyValueArea } from "./storage-areas";
 
-const STORAGE_KEY = "configuration.manualIni";
+export const MANUAL_INI_STORAGE_KEY = "configuration.manualIni";
+const STORAGE_KEY = MANUAL_INI_STORAGE_KEY;
 
 export type ManualIniRead =
   | { kind: "absent" }

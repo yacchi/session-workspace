@@ -772,6 +772,121 @@ describe("portal only setup link, values read after the page loaded", () => {
     );
   });
 
+  const plannedFor = (
+    text: string | null,
+    portal = { startUrl: PORTAL, region: "ap-northeast-1" },
+  ) =>
+    planPortalSetup(
+      defaultProviderIntegrationSettings(),
+      portal,
+      text === null ? { kind: "absent" } : { kind: "text", text },
+    );
+
+  it("writes the region of a start URL that does not name one", () => {
+    const plan = plannedFor(null, {
+      startUrl: "https://example.awsapps.com/start",
+      region: "us-east-1",
+    });
+    if (plan.kind !== "new") throw new Error(plan.kind);
+    expect(plan.save.manualWrite?.text).toMatch(/sso_region\s*=\s*us-east-1/);
+  });
+
+  it.each(["", "sws_sources = identity-center\n"])(
+    "uses the sso-session the config file already has for the portal (%j)",
+    (extra) => {
+      const text = `[sso-session corp]\nsso_start_url = ${PORTAL}\n${extra}`;
+      const plan = plannedFor(text);
+      if (plan.kind !== "new") throw new Error(plan.kind);
+      expect(plan.save.saved).toMatchObject({ derivedFrom: "corp" });
+      const written = plan.save.manualWrite?.text ?? text;
+      expect(written.match(/\[sso-session /g)).toHaveLength(1);
+    },
+  );
+
+  it("uses the registered provider although the config file cannot be read", () => {
+    const created = plannedFor(null);
+    if (created.kind !== "new") throw new Error(created.kind);
+    expect(
+      planPortalSetup(
+        created.settings,
+        { startUrl: PORTAL, region: "ap-northeast-1" },
+        { kind: "unreadable" },
+      ),
+    ).toMatchObject({ kind: "existing", providerId: created.save.saved.id });
+  });
+
+  const discoveredHere = {
+    ...EMPTY_ORGANIZATION_RECORD,
+    discovered: [
+      {
+        startUrl: PORTAL,
+        region: "ap-northeast-1",
+        accountId: "111122223333",
+        rolePatterns: ["SessionWorkspaceReader"],
+      },
+    ],
+  };
+
+  it("keeps Sign in again for an earlier discovery until the sign-in succeeds", async () => {
+    const ports = makePorts();
+    ports.connect.mockResolvedValueOnce(false);
+    ports.readRecord.mockResolvedValue(discoveredHere);
+    const view = mount(ports, PORTAL_FRAGMENT);
+    await view.start();
+    el(view, "organization-setup-approve").dispatch("click");
+    await flush();
+    expect(message(view)).toBe(copy.setup.portalAdded);
+    el(view, "organization-setup-sign-in-again").dispatch("click");
+    await flush();
+    expect(message(view)).toBe(copy.setup.portalConnected);
+    expect(buttonLabels(view)).not.toContain(copy.setup.signInAgain);
+  });
+
+  it("tells the member to sign in while the sign-in is still open", async () => {
+    const ports = makePorts();
+    ports.connect.mockReturnValueOnce(new Promise<boolean>(() => undefined));
+    const view = mount(ports, PORTAL_FRAGMENT);
+    await view.start();
+    el(view, "organization-setup-approve").dispatch("click");
+    await flush();
+    expect(message(view)).toBe(copy.setup.portalAdded);
+  });
+
+  it("does not let an older read hide an offer that just arrived", async () => {
+    const ports = makePorts();
+    let answerRead: (record: typeof EMPTY_ORGANIZATION_RECORD) => void = () =>
+      undefined;
+    ports.readRecord.mockReturnValue(
+      new Promise((resolve) => {
+        answerRead = resolve;
+      }),
+    );
+    const view = mount(ports, PORTAL_FRAGMENT);
+    await view.start();
+    el(view, "organization-setup-approve").dispatch("click");
+    await flush();
+    const calls = ports.watchRecord.mock.calls as unknown as [
+      (record: typeof EMPTY_ORGANIZATION_RECORD) => void,
+    ][];
+    calls[calls.length - 1][0](discoveredHere);
+    answerRead(EMPTY_ORGANIZATION_RECORD);
+    await flush();
+    expect(el(view, "organization-setup-portal-offer").hidden).toBe(false);
+  });
+
+  it("offers the organization settings the config file names for the portal", async () => {
+    const text = `[sso-session corp]\nsso_start_url = ${PORTAL}\nsws_s3_account_id = 111122223333\nsws_s3_role_name = ConfigReader\n`;
+    const ports = makePorts();
+    ports.readManualIni.mockResolvedValue({ kind: "text", text });
+    const view = mount(ports, PORTAL_FRAGMENT);
+    await view.start();
+    el(view, "organization-setup-approve").dispatch("click");
+    await flush();
+    const offer = el(view, "organization-setup-portal-offer");
+    expect(offer.hidden).toBe(false);
+    expect(offer.children[0].textContent).toBe(copy.iniOffer("corp"));
+  });
+
   it("connects after a failed manual configuration write and keeps the write failure visible", async () => {
     const ports = makePorts();
     ports.writeManualIni.mockResolvedValueOnce(false);

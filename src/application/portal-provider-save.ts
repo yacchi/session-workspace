@@ -77,11 +77,11 @@ export const planPortalSave = (
     target.sessionName ?? portalSessionName(target.startUrl, providers, manual);
   const blank = (appliedText ?? "").trim() === "";
   if (!blank && manual === null) return { kind: "refused", sessionName: name };
-  const raw = blank
-    ? portalSessionIni(name, target.startUrl)
-    : (appliedText ?? "");
   const { deployment } = target;
   if (deployment === null) return null;
+  const raw = blank
+    ? portalSessionIni(name, target.startUrl, deployment.oidcRegion)
+    : (appliedText ?? "");
   const built = buildProviderEntry(
     {
       id: null,

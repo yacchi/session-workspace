@@ -125,14 +125,21 @@ export const portalSessionName = (
   return name;
 };
 
-export const portalSessionIni = (name: string, startUrl: string): string =>
+export const portalSessionIni = (
+  name: string,
+  startUrl: string,
+  region: string,
+): string =>
   formatIni({
     profiles: [],
     sections: [
       {
         type: "sso-session",
         name,
-        values: { sso_start_url: startUrl },
+        values:
+          parsePortalStartUrl(startUrl) === null
+            ? { sso_start_url: startUrl, sso_region: region }
+            : { sso_start_url: startUrl },
         subsections: {},
         order: 0,
         line: 0,

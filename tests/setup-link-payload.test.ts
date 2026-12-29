@@ -18,6 +18,30 @@ const LOCATION: OrganizationLocation = {
 };
 
 describe("setup link version 2", () => {
+  it("rejects a region that contradicts the portal's own host name", () => {
+    expect(
+      parseSetupPayload(
+        `v=2&sso_start_url=${encodeURIComponent("https://ssoins-sanitizedportalx.portal.ap-northeast-1.app.aws")}&sso_region=us-east-1`,
+      ),
+    ).toEqual({ ok: false, code: "SETUP_LINK_INVALID" });
+  });
+
+  it.each(["/start", "/?tab=accounts", "/"])(
+    "reads a portal address copied with %s as that portal",
+    (rest) => {
+      const origin =
+        "https://ssoins-sanitizedportalx.portal.ap-northeast-1.app.aws";
+      expect(
+        parseSetupPayload(
+          `v=2&sso_start_url=${encodeURIComponent(origin + rest)}`,
+        ),
+      ).toEqual({
+        ok: true,
+        portal: { startUrl: origin, region: "ap-northeast-1" },
+      });
+    },
+  );
+
   it("reads a portal only link and derives the region from the start URL", () => {
     expect(parseSetupPayload(`v=2&sso_start_url=${enc(PORTAL)}`)).toEqual({
       ok: true,
