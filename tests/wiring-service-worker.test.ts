@@ -1136,11 +1136,11 @@ describe("the organization coordinator in the service worker", () => {
 
     const roles = await (
       organizationPorts[0] as OrganizationCoordinatorPorts
-    ).assignedRoles("identity-center-1", "111122223333");
+    ).assignedRoles("identity-center-1", "111122223333", true);
 
     expect(roles).toEqual(["ConfigReader"]);
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(spy).toHaveBeenCalledWith("identity-center-1", "111122223333");
+    expect(spy).toHaveBeenCalledWith("identity-center-1", "111122223333", true);
   }, 30_000);
 
   it("tells the coordinator about a sign-in", async () => {

@@ -65,6 +65,34 @@ const assigned = (roleNames: string[] | null = []) =>
   vi.fn<(accountId: string) => Promise<string[] | null>>(async () => roleNames);
 
 describe("readOrganization", () => {
+  it("reads the object the link names, in its own region and for the account of the link", async () => {
+    const readObject = vi.fn<
+      (request: OrganizationObjectRequest) => Promise<OrganizationObjectRead>
+    >(async () => ({ ok: true, text: '{"version":1}' }));
+    const outcome = await readOrganization({
+      location: {
+        ...location,
+        object: {
+          bucket: "example-config",
+          region: "us-west-2",
+          key: "aws/settings.json",
+        },
+      },
+      roles: roles().gateway,
+      assignedRoles: assigned(["ConfigReader"]),
+      readObject,
+    });
+    expect(outcome.status).toBe("valid");
+    const request = readObject.mock.calls[0]![0];
+    expect(request.url.href).toBe(
+      "https://example-config.s3.us-west-2.amazonaws.com/aws/settings.json",
+    );
+    expect(request).toMatchObject({
+      region: "us-west-2",
+      expectedBucketOwner: "111122223333",
+    });
+  });
+
   it("reads the document with the role credentials of the link", async () => {
     const { gateway, read } = roles();
     const readObject = objectReader();

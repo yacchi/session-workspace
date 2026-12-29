@@ -8,6 +8,7 @@ import {
 } from "./infrastructure/theme-preference-source";
 import { readSettingsLocale } from "./application/settings-locale";
 import { createOrganizationSetupView } from "./application/organization-setup-view";
+import { createOrganizationCheckView } from "./application/organization-check-view";
 import type { SetupPorts } from "./application/organization-setup-flow";
 import { sendProviderMessageWithRetry } from "./application/provider-ui";
 import {
@@ -22,7 +23,10 @@ import {
 import { ChromeStorageScriptRepository } from "./infrastructure/script-repository";
 import { ChromeStorageManualIniRepository } from "./infrastructure/manual-ini-repository";
 import { createSyncStack } from "./infrastructure/sync-stack";
-import { sendOrganizationRequest } from "./shared/organization-messages";
+import {
+  sendOrganizationCheckRequest,
+  sendOrganizationRequest,
+} from "./shared/organization-messages";
 import "./setup.css";
 
 const activateManualIni = (rawIni: string): Promise<boolean> =>
@@ -120,11 +124,27 @@ const main = async (): Promise<void> => {
     },
   };
 
-  const view = createOrganizationSetupView({
-    locale,
-    fragment: location.hash,
-    ports,
-  });
+  const view = new URLSearchParams(location.search).has("check")
+    ? createOrganizationCheckView({
+        locale,
+        fragment: location.hash,
+        ports: {
+          readProviders: ports.readProviders,
+          readConnections: ports.readConnections,
+          requestOrigins: ports.requestOrigins,
+          check: sendOrganizationCheckRequest,
+          openSetupInNewTab: (payload) => {
+            void chrome.tabs.create({
+              url: `${chrome.runtime.getURL("setup.html")}#${payload}`,
+            });
+          },
+        },
+      })
+    : createOrganizationSetupView({
+        locale,
+        fragment: location.hash,
+        ports,
+      });
   document.querySelector("main")?.append(view.element);
   await view.start();
 };

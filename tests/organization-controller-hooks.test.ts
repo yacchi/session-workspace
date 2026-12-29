@@ -720,6 +720,33 @@ describe("organization hooks: sign-in listeners", () => {
     expect(signedIn).toHaveBeenCalledWith("s3-config");
   });
 
+  it("asks again for the assigned roles only when a fresh answer is wanted", async () => {
+    const harnessed = await signInHarness();
+    const connecting = harnessed.controller.connect(
+      harnessed.fromOptions("CONNECT_CONFIGURATION_PROVIDER"),
+    );
+    await until(() => harnessed.windowCreate.mock.calls.length === 1);
+    expect(await signIn(harnessed)).toEqual({ ok: true });
+    await connecting;
+    const asked = () =>
+      vi
+        .mocked(fetch)
+        .mock.calls.filter(([input]) =>
+          String(input).includes("/assignment/roles"),
+        ).length;
+
+    await harnessed.controller.listAssignedRoles("s3-config", "111122223333");
+    const held = asked();
+    await harnessed.controller.listAssignedRoles("s3-config", "111122223333");
+    expect(asked()).toBe(held);
+    await harnessed.controller.listAssignedRoles(
+      "s3-config",
+      "111122223333",
+      true,
+    );
+    expect(asked()).toBe(held + 1);
+  });
+
   it("completes the sign-in when a sign-in listener throws or rejects", async () => {
     const harnessed = await signInHarness();
     const recorded = vi.fn<(providerId: string) => void>();

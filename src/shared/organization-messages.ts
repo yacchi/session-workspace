@@ -3,6 +3,8 @@ import {
   type OrganizationLocation,
   validateOrganizationLocation,
 } from "../domain/organization-location";
+import type { OrganizationDocument } from "../domain/organization-document";
+import type { OrganizationReadOutcome } from "../application/organization-reader";
 
 export const SETUP_PAGE = "setup.html";
 
@@ -47,7 +49,21 @@ export type OrganizationRequest = { protocolVersion: 1; requestId: string } & (
       type: "ORGANIZATION_DECLINE";
       payload: { location: OrganizationLocation };
     }
+  | {
+      type: "CHECK_ORGANIZATION";
+      payload: { location: OrganizationLocation; providerId: string };
+    }
 );
+
+export type OrganizationCheckRequest = Extract<
+  OrganizationRequest,
+  { type: "CHECK_ORGANIZATION" }
+>;
+
+export type OrganizationActionRequest = Exclude<
+  OrganizationRequest,
+  OrganizationCheckRequest
+>;
 
 export type OrganizationResponseCode =
   | "UNSUPPORTED_SENDER"
@@ -63,8 +79,43 @@ export interface OrganizationResponse {
   code: OrganizationResponseCode | null;
 }
 
+export const MAX_CHECKED_ROLES = 10;
+
+export type OrganizationCheckStatus = OrganizationReadOutcome["status"];
+
+export interface OrganizationCheck {
+  patterns: { pattern: string; matches: string[] }[];
+  selected: "resolved" | "no-match" | "ambiguous";
+  selectedRole: string | null;
+  reads: { roleName: string; status: OrganizationCheckStatus }[];
+  truncated: boolean;
+  document: OrganizationDocument | null;
+}
+
+export type OrganizationCheckCode =
+  | "PROVIDER_MISSING"
+  | "NOT_SIGNED_IN"
+  | "ASSIGNMENTS_UNREADABLE"
+  | "FAILED";
+
+export type OrganizationCheckResponse =
+  | {
+      protocolVersion: 1;
+      requestId: string;
+      ok: true;
+      code: null;
+      check: OrganizationCheck;
+    }
+  | {
+      protocolVersion: 1;
+      requestId: string;
+      ok: false;
+      code: OrganizationCheckCode;
+    };
+
 export interface OrganizationRequestHandler {
-  handle(request: OrganizationRequest): Promise<OrganizationResponse>;
+  handle(request: OrganizationActionRequest): Promise<OrganizationResponse>;
+  check(request: OrganizationCheckRequest): Promise<OrganizationCheckResponse>;
 }
 
 const plain = (value: unknown): value is Record<string, unknown> =>
@@ -95,6 +146,10 @@ const APPROVE_PAYLOAD_KEYS = keysOf<{ checkedAt: unknown }>({
 const DECLINE_PAYLOAD_KEYS = keysOf<{ location: unknown }>({
   location: "required",
 });
+const CHECK_PAYLOAD_KEYS = keysOf<{ location: unknown; providerId: unknown }>({
+  location: "required",
+  providerId: "required",
+});
 const REQUEST_ID_PATTERN = /^[\w-]{1,100}$/;
 const PROVIDER_ID_PATTERN = /^[a-z][a-z0-9-]{0,79}$/;
 
@@ -120,6 +175,13 @@ const validPayload = (
     case "ORGANIZATION_DECLINE":
       return (
         hasExactKeys(payload, DECLINE_PAYLOAD_KEYS) &&
+        validateOrganizationLocation(payload.location)
+      );
+    case "CHECK_ORGANIZATION":
+      return (
+        hasExactKeys(payload, CHECK_PAYLOAD_KEYS) &&
+        typeof payload.providerId === "string" &&
+        PROVIDER_ID_PATTERN.test(payload.providerId) &&
         validateOrganizationLocation(payload.location)
       );
     case "ORGANIZATION_REFRESH":
@@ -155,6 +217,7 @@ const ALLOWED_PAGES: Record<
   ORGANIZATION_REFRESH: ["setup", "options"],
   ORGANIZATION_FORGET: ["options"],
   ORGANIZATION_DECLINE: ["setup"],
+  CHECK_ORGANIZATION: ["setup"],
 };
 
 export const organizationSenderAllowed = (
@@ -193,6 +256,42 @@ const validResponse = (
   (value.ok
     ? value.code === null
     : typeof value.code === "string" && RESPONSE_CODES.has(value.code));
+
+const CHECK_CODES = new Set<string>([
+  "PROVIDER_MISSING",
+  "NOT_SIGNED_IN",
+  "ASSIGNMENTS_UNREADABLE",
+  "FAILED",
+]);
+
+const validCheckResponse = (
+  value: unknown,
+  requestId: string,
+): value is OrganizationCheckResponse =>
+  plain(value) &&
+  value.protocolVersion === 1 &&
+  value.requestId === requestId &&
+  typeof value.ok === "boolean" &&
+  (value.ok
+    ? plain(value.check) &&
+      Array.isArray(value.check.patterns) &&
+      Array.isArray(value.check.reads) &&
+      typeof value.check.truncated === "boolean"
+    : typeof value.code === "string" && CHECK_CODES.has(value.code));
+
+export const sendOrganizationCheckRequest = (
+  request: OrganizationCheckRequest,
+): Promise<OrganizationCheckResponse | null> =>
+  new Promise((resolve) => {
+    try {
+      chrome.runtime.sendMessage(request, (raw: unknown) => {
+        if (chrome.runtime.lastError) resolve(null);
+        else resolve(validCheckResponse(raw, request.requestId) ? raw : null);
+      });
+    } catch {
+      resolve(null);
+    }
+  });
 
 export const sendOrganizationRequest = (
   request: OrganizationRequest,

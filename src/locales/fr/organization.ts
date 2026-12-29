@@ -101,4 +101,40 @@ export const organizationCopyFr: OrganizationCopy = {
       "Le portail a été ajouté. Connectez-vous dans la fenêtre ouverte.",
     portalConnected: "Connecté au portail.",
   },
+  check: {
+    title: "Vérifier le lien",
+    intro:
+      "Vérifie si ce lien permet de lire les paramètres. Rien n'est enregistré ni appliqué.",
+    portalOnly:
+      "Ce lien ajoute seulement le portail, il n'y a donc rien à vérifier.",
+    needsPortal:
+      "Ajoutez d'abord le portail et connectez-vous-y. Rien n'est vérifié avant.",
+    addPortal: "Ajouter le portail",
+    button: "Vérifier",
+    checking: "Vérification…",
+    notSignedIn: "Connectez-vous d'abord au portail, puis vérifiez à nouveau.",
+    assignmentsUnreadable:
+      "Impossible de lire les ensembles d'autorisations qui vous sont attribués. Vérifiez à nouveau.",
+    refused:
+      "Le Provider connecté ne correspond pas au portail de ce lien. Rien n'a été lu.",
+    failed: "La vérification n'a pas pu être terminée.",
+    patternsHeading: "Ensembles d'autorisations du lien",
+    notAssigned: "Non attribué à vous, donc non vérifié.",
+    ambiguousPattern:
+      "Plusieurs ensembles d'autorisations correspondent à ce motif. Un membre qui détient les mêmes est arrêté ici.",
+    readsHeading: "Ensembles d'autorisations vérifiés",
+    readable: "Lisible.",
+    truncated: (max: number) =>
+      `Seuls les ${max} premiers ensembles d'autorisations ont été vérifiés.`,
+    selectedUsed: (roleName: string) => `Vous utiliseriez ${roleName}.`,
+    selectedNone:
+      "Aucun des ensembles d'autorisations du lien ne vous est attribué.",
+    selectedAmbiguous:
+      "Plusieurs de vos ensembles d'autorisations correspondent, vous seriez donc arrêté ici.",
+    success: "Ce lien permet de lire les paramètres.",
+    warning:
+      "Certains ensembles d'autorisations ne peuvent pas lire les paramètres. Voir ci-dessous.",
+    closing:
+      "Cette vérification ne peut pas dire si chaque membre se voit attribuer l'un de ces ensembles d'autorisations.",
+  },
 };

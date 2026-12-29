@@ -54,14 +54,15 @@
 
 清单中声明的范围较宽，但扩展程序只会在你保存或连接提供方时，向 Chrome 申请所需的来源。如果你拒绝，该提供方就无法使用。Chrome 可能在一个对话框中列出多个主机，因此对话框的数量与授予的主机数量不同（例如，用门户会话方式连接时，门户和两个 STS 主机显示在同一个对话框中）。AI 桥接不使用此权限：桥接只通过 CORS 响应扩展程序页面，连接保持在 CSP 的 `http://127.0.0.1:*` 之内。
 
-| 声明                        | 实际申请的来源                                                                           | 时机                                                     |
-| --------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `https://*.amazonaws.com/*` | `https://<bucket>.s3.<region>.amazonaws.com/*`                                           | 保存 S3 位置时（所选区域的）                             |
-|                             | `https://sts.<region>.amazonaws.com/*` 和 `https://sts.amazonaws.com/*`                  | 连接 IAM Identity Center 提供方时（角色链的 AssumeRole） |
-|                             | `https://oidc.<region>.amazonaws.com/*` 和 `https://portal.sso.<region>.amazonaws.com/*` | 用 OIDC 方式连接时                                       |
-|                             | `https://session-workspace-<account>-<region>-an.s3.<region>.amazonaws.com/*`            | 批准设置组织配置时（组织配置账户的存储桶）               |
-| `https://*.app.aws/*`       | `https://<instance>.portal.<region>.app.aws/*`                                           | 用门户会话方式连接时                                     |
-| `http://127.0.0.1/*`        | `http://127.0.0.1/*`                                                                     | 接收 OIDC 登录重定向，以及本地原生服务                   |
+| 声明                        | 实际申请的来源                                                                           | 时机                                                         |
+| --------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `https://*.amazonaws.com/*` | `https://<bucket>.s3.<region>.amazonaws.com/*`                                           | 保存 S3 位置时（所选区域的）                                 |
+|                             | `https://sts.<region>.amazonaws.com/*` 和 `https://sts.amazonaws.com/*`                  | 连接 IAM Identity Center 提供方时（角色链的 AssumeRole）     |
+|                             | `https://oidc.<region>.amazonaws.com/*` 和 `https://portal.sso.<region>.amazonaws.com/*` | 用 OIDC 方式连接时                                           |
+|                             | `https://session-workspace-<account>-<region>-an.s3.<region>.amazonaws.com/*`            | 批准设置组织配置时，或检查设置链接时（组织配置账户的存储桶） |
+|                             | `https://<bucket>.s3.<region>.amazonaws.com/*`                                           | 批准或检查指定了存储桶的设置链接时                           |
+| `https://*.app.aws/*`       | `https://<instance>.portal.<region>.app.aws/*`                                           | 用门户会话方式连接时                                         |
+| `http://127.0.0.1/*`        | `http://127.0.0.1/*`                                                                     | 接收 OIDC 登录重定向，以及本地原生服务                       |
 
 ### 查看并缩小已授予的权限
 
@@ -107,7 +108,7 @@
 - **AWS 登录状态。** 它使用浏览器的 AWS 控制台和访问门户会话来切换角色、列出会话和登录。它不读取 Cookie。
 - **AWS 控制台页面和标签页。** 内容脚本读取 AWS 控制台和登录页面上显示的账户、角色和会话列表。`tabs` 权限用于查找控制台标签页并在其中打开会话。设置页面、工具栏图标和弹出窗口也会读取已打开标签页的地址，仅用于提示添加尚未配置的 IAM Identity Center 门户（`https://ssoins-….portal.<区域>.app.aws`），不会发送到任何地方。选择不添加的门户记录在本设备上，不会同步。可以在设置中关闭此检测（`detect_open_portals`）。
 - **你的配置。** 配置文件、提供方、脚本、标签和设置由 Chrome 保存在此设备上。如果在设置页面开启同步，手动配置和脚本会保存到 Chrome 同步中，它属于你的 Google 账户。写在手动配置中的设置、标签规则和提供方会随之同步；本地服务提供方从不同步。
-- **组织设置。** 只有在你批准读取位置之后，才会用一个权限集的凭证，从一个 S3 存储桶读取 `organization.json`，并保存在此设备上。
+- **组织设置。** 只有在你批准读取位置之后，才会用一个权限集的凭证，从一个 S3 存储桶读取一个文件（设置链接未另行指定时为 `organization.json`），并保存在此设备上。检查设置链接时，会在你按下检查按钮后用每个匹配的权限集读取同一文件，不保存任何内容。
 - **数据发送到哪里。** 只发送到 AWS（[网络访问与权限](#网络访问与权限)中列出的主机）、你配置的 S3 存储桶或本地服务，以及本机的 `127.0.0.1`。
 - **AI 功能。** 只有在你自己粘贴复制的消息，或用你选择的代理运行 **请求 AI 代理** 时，数据才会到达 AI 服务。
 

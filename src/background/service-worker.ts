@@ -359,8 +359,8 @@ const organization = new OrganizationCoordinator({
   },
   roles: (providerId) =>
     providerRuntime.organizationRoleCredentials(providerId),
-  assignedRoles: (providerId, accountId) =>
-    providerRuntime.listAssignedRoles(providerId, accountId),
+  assignedRoles: (providerId, accountId, fresh) =>
+    providerRuntime.listAssignedRoles(providerId, accountId, fresh),
   readObject: readOrganizationObject,
   now: Date.now,
 });

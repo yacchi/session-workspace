@@ -22,6 +22,7 @@ export type SetupLinkReply =
 export interface SetupLinkDeps {
   version: string;
   openSetup(tab: chrome.tabs.Tab, payload: string): void;
+  openCheck(tab: chrome.tabs.Tab, payload: string): void;
 }
 
 const INVALID: SetupLinkReply = { ok: false, code: "SETUP_LINK_INVALID" };
@@ -55,21 +56,31 @@ export const answerSetupLink = (
   if (!isRecord(message)) return INVALID;
   if (message.type === "SETUP_LINK_HELLO" && hasExactKeys(message, HELLO_KEYS))
     return { ok: true, version: deps.version };
-  if (message.type === "SETUP_LINK_OPEN" && hasExactKeys(message, OPEN_KEYS)) {
+  if (
+    (message.type === "SETUP_LINK_OPEN" ||
+      message.type === "SETUP_LINK_CHECK") &&
+    hasExactKeys(message, OPEN_KEYS)
+  ) {
     const { code } = message;
     if (typeof code !== "string" || code.length > SETUP_LINK_CODE_MAX_LENGTH)
       return INVALID;
     const parsed = parseSetupCode(code);
     if (!parsed.ok) return { ok: false, code: parsed.code };
-    deps.openSetup(sender.tab, parsed.payload);
+    if (message.type === "SETUP_LINK_CHECK")
+      deps.openCheck(sender.tab, parsed.payload);
+    else deps.openSetup(sender.tab, parsed.payload);
     return { ok: true };
   }
   return INVALID;
 };
 
-const openSetupTab = (tab: chrome.tabs.Tab, payload: string): void => {
+const openSetupPage = (
+  tab: chrome.tabs.Tab,
+  query: string,
+  payload: string,
+): void => {
   void chrome.tabs.create({
-    url: `${chrome.runtime.getURL("setup.html")}#${payload}`,
+    url: `${chrome.runtime.getURL("setup.html")}${query}#${payload}`,
     windowId: tab.windowId,
     index: tab.index + 1,
     openerTabId: tab.id,
@@ -81,7 +92,8 @@ export const registerSetupLinkListener = (): void => {
     (message, sender, sendResponse) => {
       const reply = answerSetupLink(message, sender, {
         version: chrome.runtime.getManifest().version,
-        openSetup: openSetupTab,
+        openSetup: (tab, payload) => openSetupPage(tab, "", payload),
+        openCheck: (tab, payload) => openSetupPage(tab, "?check", payload),
       });
       if (reply === null) return false;
       sendResponse(reply);

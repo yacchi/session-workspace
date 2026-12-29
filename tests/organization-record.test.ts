@@ -149,6 +149,18 @@ describe("parseOrganizationRecord", () => {
         policyLocation: loc,
       }),
     ).toBe(true);
+    const named = {
+      ...record(),
+      policyLocation: {
+        ...loc,
+        object: {
+          bucket: "example-config",
+          region: "us-west-2",
+          key: "aws/settings.json",
+        },
+      },
+    };
+    expect(parseOrganizationRecord(structuredClone(named))).toEqual(named);
     expect(
       validateOrganizationRecord({
         ...record(),

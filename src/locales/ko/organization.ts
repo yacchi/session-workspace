@@ -92,4 +92,37 @@ export const organizationCopyKo: OrganizationCopy = {
     portalAdded: "포털을 추가했습니다. 열린 창에서 로그인하세요.",
     portalConnected: "포털에 연결했습니다.",
   },
+  check: {
+    title: "링크 확인",
+    intro:
+      "이 링크로 설정을 읽을 수 있는지 확인합니다. 저장하거나 적용하지 않습니다.",
+    portalOnly: "이 링크는 포털만 추가하므로 확인할 내용이 없습니다.",
+    needsPortal:
+      "먼저 포털을 추가하고 로그인하세요. 그전에는 아무것도 확인하지 않습니다.",
+    addPortal: "포털 추가",
+    button: "확인",
+    checking: "확인하는 중…",
+    notSignedIn: "먼저 포털에 로그인한 뒤 다시 확인하세요.",
+    assignmentsUnreadable:
+      "회원님에게 할당된 권한 세트를 읽을 수 없습니다. 다시 확인하세요.",
+    refused:
+      "연결된 Provider가 이 링크의 포털과 일치하지 않아 아무것도 읽지 않았습니다.",
+    failed: "확인을 끝낼 수 없습니다.",
+    patternsHeading: "링크의 권한 세트",
+    notAssigned: "회원님에게 할당되지 않아 확인하지 않았습니다.",
+    ambiguousPattern:
+      "이 패턴에 둘 이상의 권한 세트가 일치합니다. 같은 권한 세트를 가진 구성원은 여기서 멈춥니다.",
+    readsHeading: "확인한 권한 세트",
+    readable: "읽을 수 있습니다.",
+    truncated: (max: number) => `처음 ${max}개의 권한 세트만 확인했습니다.`,
+    selectedUsed: (roleName: string) =>
+      `회원님은 ${roleName}을(를) 사용합니다.`,
+    selectedNone: "링크의 권한 세트 중 회원님에게 할당된 것이 없습니다.",
+    selectedAmbiguous:
+      "회원님의 권한 세트 둘 이상이 일치하므로 여기서 멈추게 됩니다.",
+    success: "이 링크로 설정을 읽을 수 있습니다.",
+    warning: "설정을 읽을 수 없는 권한 세트가 있습니다. 아래를 확인하세요.",
+    closing:
+      "구성원마다 권한 세트가 할당되어 있는지는 여기서 확인할 수 없습니다.",
+  },
 };

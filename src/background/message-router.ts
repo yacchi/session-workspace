@@ -193,6 +193,7 @@ import {
   validateOrganizationRequest,
 } from "../shared/organization-messages";
 import type {
+  OrganizationCheckResponse,
   OrganizationRequestHandler,
   OrganizationResponse,
 } from "../shared/organization-messages";
@@ -2323,6 +2324,27 @@ export const registerMessageRouter = (
           code: "UNSUPPORTED_SENDER",
         } satisfies OrganizationResponse);
         return false;
+      }
+      if (organizationRequest.type === "CHECK_ORGANIZATION") {
+        void runtime.organization
+          .check(organizationRequest)
+          .catch(
+            () =>
+              ({
+                protocolVersion: 1,
+                requestId: organizationRequest.requestId,
+                ok: false,
+                code: "FAILED",
+              }) satisfies OrganizationCheckResponse,
+          )
+          .then((response) => {
+            try {
+              sendResponse(response);
+            } catch {
+              return;
+            }
+          });
+        return true;
       }
       void runtime.organization
         .handle(organizationRequest)

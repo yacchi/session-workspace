@@ -853,10 +853,15 @@ export class ProviderRuntimeController {
   private assignedRolesForEntry(
     entry: Extract<ProviderEntry, { kind: "s3" }>,
     accountId: string,
+    fresh = false,
   ): Promise<AssignedRoles> {
     const key = `${entry.id}|${accountId}`;
     const held = this.assignedRoleLists.get(key);
-    if (held !== undefined && this.now() - held.at < ASSIGNED_ROLES_TTL_MS) {
+    if (
+      !fresh &&
+      held !== undefined &&
+      this.now() - held.at < ASSIGNED_ROLES_TTL_MS
+    ) {
       return held.roles;
     }
     const gateway = this.assignmentGateways.get(entry.id);
@@ -887,10 +892,11 @@ export class ProviderRuntimeController {
   async listAssignedRoles(
     providerId: string,
     accountId: string,
+    fresh = false,
   ): Promise<string[] | null> {
     const entry = providerEntryOf(this.settings, providerId);
     if (entry === null || entry.kind !== "s3") return null;
-    const assigned = await this.assignedRolesForEntry(entry, accountId);
+    const assigned = await this.assignedRolesForEntry(entry, accountId, fresh);
     return assigned.ok ? assigned.roles.slice(0, 100) : null;
   }
 

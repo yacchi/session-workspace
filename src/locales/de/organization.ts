@@ -104,4 +104,40 @@ export const organizationCopyDe: OrganizationCopy = {
       "Das Portal wurde hinzugefügt. Melden Sie sich im geöffneten Fenster an.",
     portalConnected: "Mit dem Portal verbunden.",
   },
+  check: {
+    title: "Link prüfen",
+    intro:
+      "Prüft, ob sich mit diesem Link die Einstellungen lesen lassen. Nichts wird gespeichert oder übernommen.",
+    portalOnly:
+      "Dieser Link fügt nur das Portal hinzu, es gibt also nichts zu prüfen.",
+    needsPortal:
+      "Fügen Sie zuerst das Portal hinzu und melden Sie sich dort an. Bis dahin wird nichts geprüft.",
+    addPortal: "Portal hinzufügen",
+    button: "Prüfen",
+    checking: "Wird geprüft…",
+    notSignedIn:
+      "Melden Sie sich zuerst am Portal an und prüfen Sie dann erneut.",
+    assignmentsUnreadable:
+      "Die Ihnen zugewiesenen Berechtigungssätze konnten nicht gelesen werden. Bitte erneut prüfen.",
+    refused:
+      "Der verbundene Provider gehört nicht zum Portal dieses Links. Nichts wurde gelesen.",
+    failed: "Die Prüfung konnte nicht abgeschlossen werden.",
+    patternsHeading: "Berechtigungssätze im Link",
+    notAssigned: "Nicht Ihnen zugewiesen, daher nicht geprüft.",
+    ambiguousPattern:
+      "Mehr als ein Berechtigungssatz passt zu diesem Muster. Ein Mitglied mit denselben Berechtigungssätzen wird hier angehalten.",
+    readsHeading: "Geprüfte Berechtigungssätze",
+    readable: "Lesbar.",
+    truncated: (max: number) =>
+      `Nur die ersten ${max} Berechtigungssätze wurden geprüft.`,
+    selectedUsed: (roleName: string) => `Sie würden ${roleName} verwenden.`,
+    selectedNone: "Keiner der Berechtigungssätze im Link ist Ihnen zugewiesen.",
+    selectedAmbiguous:
+      "Mehr als einer Ihrer Berechtigungssätze passt, daher würden Sie hier angehalten.",
+    success: "Mit diesem Link lassen sich die Einstellungen lesen.",
+    warning:
+      "Einige Berechtigungssätze können die Einstellungen nicht lesen. Details unten.",
+    closing:
+      "Hier lässt sich nicht prüfen, ob jedem Mitglied einer dieser Berechtigungssätze zugewiesen ist.",
+  },
 };

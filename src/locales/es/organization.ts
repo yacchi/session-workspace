@@ -98,4 +98,40 @@ export const organizationCopyEs: OrganizationCopy = {
       "Se ha añadido el portal. Inicia sesión en la ventana que se abrió.",
     portalConnected: "Conectado al portal.",
   },
+  check: {
+    title: "Comprobar el enlace",
+    intro:
+      "Comprueba si este enlace permite leer los ajustes. No se guarda ni se aplica nada.",
+    portalOnly:
+      "Este enlace solo añade el portal, así que no hay nada que comprobar.",
+    needsPortal:
+      "Añade primero el portal e inicia sesión en él. Hasta entonces no se comprueba nada.",
+    addPortal: "Añadir el portal",
+    button: "Comprobar",
+    checking: "Comprobando…",
+    notSignedIn: "Inicia sesión primero en el portal y vuelve a comprobar.",
+    assignmentsUnreadable:
+      "No se pudieron leer los conjuntos de permisos asignados a ti. Vuelve a comprobar.",
+    refused:
+      "El Provider conectado no corresponde al portal de este enlace, así que no se leyó nada.",
+    failed: "No se pudo completar la comprobación.",
+    patternsHeading: "Conjuntos de permisos del enlace",
+    notAssigned: "No asignado a ti, así que no se comprueba.",
+    ambiguousPattern:
+      "Más de un conjunto de permisos coincide con este patrón. Un miembro que tenga los mismos se detiene aquí.",
+    readsHeading: "Conjuntos de permisos comprobados",
+    readable: "Se puede leer.",
+    truncated: (max: number) =>
+      `Solo se comprobaron los primeros ${max} conjuntos de permisos.`,
+    selectedUsed: (roleName: string) => `En tu caso se usa ${roleName}.`,
+    selectedNone:
+      "Ninguno de los conjuntos de permisos del enlace está asignado a ti.",
+    selectedAmbiguous:
+      "Más de uno de tus conjuntos de permisos coincide, así que te detendrías aquí.",
+    success: "Con este enlace se pueden leer los ajustes.",
+    warning:
+      "Algunos conjuntos de permisos no pueden leer los ajustes. Consulta los detalles más abajo.",
+    closing:
+      "Esta comprobación no puede saber si a cada miembro se le asigna uno de estos conjuntos de permisos.",
+  },
 };

@@ -218,7 +218,25 @@ describe("organization setup view", () => {
       "ConfigReader",
     );
     expect(el(view, "organization-setup-bucket").textContent).toBe(
-      "session-workspace-111122223333-us-east-1-an",
+      "s3://session-workspace-111122223333-us-east-1-an/organization.json",
+    );
+  });
+
+  it("shows and asks for the bucket a link names, with its region", async () => {
+    const ports = makePorts();
+    const view = mount(
+      ports,
+      `${FRAGMENT.replace("v=1", "v=2")}&sws_s3_url=${encodeURIComponent("https://example-config.s3.us-west-2.amazonaws.com/aws/settings.json")}`,
+    );
+    await view.start();
+    expect(el(view, "organization-setup-bucket").textContent).toBe(
+      "s3://example-config/aws/settings.json (us-west-2)",
+    );
+    el(view, "organization-setup-approve").dispatch("click");
+    expect(ports.requestOrigins).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        "https://example-config.s3.us-west-2.amazonaws.com/*",
+      ]),
     );
   });
 

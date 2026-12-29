@@ -2,7 +2,7 @@ import type { Locale } from "../domain/locale";
 import type { ParsedIni } from "../domain/ini";
 import {
   formatSetupPayload,
-  organizationBucketName,
+  describeOrganizationObject,
   parseSetupPayload,
   sameOrganizationLocation,
   type OrganizationLocation,
@@ -39,7 +39,7 @@ import {
 } from "./organization-offers";
 import { providerCopy } from "./provider-ui";
 
-const buttonOf = (id: string, label: string): HTMLButtonElement => {
+export const buttonOf = (id: string, label: string): HTMLButtonElement => {
   const node = document.createElement("button");
   node.id = `organization-setup-${id}`;
   node.type = "button";
@@ -47,7 +47,7 @@ const buttonOf = (id: string, label: string): HTMLButtonElement => {
   return node;
 };
 
-const detailValue = (
+export const detailValue = (
   list: HTMLElement,
   label: string,
   id: string,
@@ -569,7 +569,7 @@ export const createOrganizationSetupView = (options: {
     region.textContent = location.region;
     account.textContent = location.accountId;
     role.textContent = formatRolePatterns(location.rolePatterns);
-    bucket.textContent = organizationBucketName(location);
+    bucket.textContent = describeOrganizationObject(location);
 
     let settings: ProviderIntegrationSettings | null;
     try {
