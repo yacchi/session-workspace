@@ -200,6 +200,25 @@ describe("planOrganizationSetup", () => {
     });
   });
 
+  it.each(["/", "/start"])(
+    "matches a portal registered with %s after its host name",
+    (rest) => {
+      const startUrl =
+        "https://ssoins-sanitizedportalx.portal.us-east-1.app.aws";
+      const entry = identityEntry({
+        awsDeployment: {
+          kind: "identity-center",
+          startUrl: startUrl + rest,
+          oidcRegion: "us-east-1",
+        },
+      });
+      expect(
+        planOrganizationSetup(settingsOf(entry), { ...location, startUrl })
+          .kind,
+      ).toBe("existing");
+    },
+  );
+
   it("does not match a different region, a trailing-slash start URL or an S3-only entry", () => {
     const settings = settingsOf(
       identityEntry({

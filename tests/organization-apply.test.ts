@@ -14,6 +14,7 @@ import {
   parseOrganizationDocument,
 } from "../src/domain/organization-document";
 import { EMPTY_ORGANIZATION_LEDGER } from "../src/domain/organization-record";
+import { isAutomaticPortalName } from "../src/domain/portal-tab-session";
 import {
   MAX_PROVIDER_ENTRIES,
   validateProviderIntegrationSettings,
@@ -307,6 +308,47 @@ describe("applyOrganizationDocument", () => {
       ]);
     },
   );
+
+  it.each(["Company #1\n", "Taken"])(
+    "keeps the automatic name when the document's cannot be used (%j)",
+    (documentName) => {
+      const startUrl =
+        "https://ssoins-sanitizedportalx.portal.ap-northeast-1.app.aws";
+      const portal: OrganizationProvider = {
+        ...roles,
+        id: "portal",
+        name: documentName,
+        sources: ["identity-center"],
+        awsDeployment: {
+          kind: "identity-center",
+          startUrl,
+          oidcRegion: "ap-northeast-1",
+        },
+      };
+      const setup: ProviderEntry = {
+        ...organizationProviderEntry(portal),
+        id: "s3-setup0000",
+        name: "ssoins-sanitizedportalx",
+      };
+      const result = applyOrganizationDocument(
+        input({
+          providers: {
+            schemaVersion: 2,
+            providers: [setup, { ...mine, derivedFrom: "Taken" }],
+          },
+          document: { version: 1, providers: [portal] },
+          setupProviderId: setup.id,
+        }),
+      );
+      expect(result.providers).toBeNull();
+    },
+  );
+
+  it("does not take a session's own name for an automatic one", () => {
+    expect(
+      isAutomaticPortalName("example", "https://example.awsapps.com/start"),
+    ).toBe(false);
+  });
 
   it("does not duplicate a user provider's target and reports the document id", () => {
     const result = applyOrganizationDocument(

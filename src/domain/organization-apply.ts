@@ -25,6 +25,7 @@ import {
   type ProviderEntry,
   type ProviderIntegrationSettings,
 } from "./provider-integration";
+import { isEmittableIniName } from "./ini";
 import { isAutomaticPortalName } from "./portal-tab-session";
 import {
   DEFAULT_UI_SETTINGS,
@@ -137,7 +138,17 @@ const withDocumentName = (
     (provider) =>
       providerEntryTarget(organizationProviderEntry(provider)) === target,
   );
-  if (named === undefined) return providers;
+  if (
+    named === undefined ||
+    !isEmittableIniName(named.name) ||
+    providers.some(
+      (entry) =>
+        entry !== setup &&
+        (entry.name === named.name ||
+          (entry.kind === "s3" && entry.derivedFrom === named.name)),
+    )
+  )
+    return providers;
   return providers.map((entry) =>
     entry === setup ? { ...setup, name: named.name } : entry,
   );

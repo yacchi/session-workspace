@@ -827,8 +827,10 @@ const iniPasteGuard = attachIniPasteGuard(iniEditor, {
   }),
 });
 manual.append(iniPasteGuard.element);
+let shownManualIni = "";
 const setIniEditorText = (value: string): void => {
   iniEditor.value = value;
+  shownManualIni = iniEditor.value;
   iniHighlight.refresh();
   iniPasteGuard.withdraw();
 };
@@ -1552,7 +1554,6 @@ panelHost.append(panel.element);
 
 let latestSettings: ProviderIntegrationSettings | null = null;
 let savedManualConfiguration: ParsedIni | null = null;
-let adoptedManualIni: string | null = null;
 function adoptSettings(settings: ProviderIntegrationSettings): void {
   latestSettings = settings;
   providerList.setSettings(settings);
@@ -1958,7 +1959,7 @@ const adoptStoredManualIni = async (
   const state = await manualIniStore.readState();
   const rawIni = state.kind === "text" ? state.text : null;
   if (rawIni !== null) {
-    if (!keepDraft || iniEditor.value === (adoptedManualIni ?? ""))
+    if (!keepDraft || iniEditor.value === shownManualIni)
       setIniEditorText(rawIni);
     providerList.setManualConfiguration(
       manualConfigurationOf(rawIni),
@@ -2098,7 +2099,6 @@ const renderOrganization = (): void => {
   providerList.setAdministered(marks);
 };
 const adoptSavedManualIni = (rawIni: string | null): void => {
-  adoptedManualIni = rawIni;
   savedManualConfiguration =
     appliedManualTextOf(rawIni) === null
       ? null

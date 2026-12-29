@@ -1,4 +1,5 @@
 import {
+  canonicalStartUrl,
   defaultIdentityCenterMethod,
   withIdentityCenterMethod,
 } from "../domain/identity-center-authorization";
@@ -16,7 +17,11 @@ import {
   addableConnections,
   pendingIniProviders,
 } from "../domain/derived-identity-center-providers";
-import { sameIdentityCenterConnection } from "../domain/identity-center-from-config";
+import {
+  sameIdentityCenterConnection,
+  sessionSourceKinds,
+  sessionUsable,
+} from "../domain/identity-center-from-config";
 import type { OrganizationRecord } from "../domain/organization-record";
 import type { ParsedIni } from "../domain/ini";
 import type {
@@ -74,7 +79,8 @@ export const planOrganizationSetup = (
     (entry) =>
       entry.kind === "s3" &&
       entry.sources.includes("identity-center") &&
-      entry.awsDeployment.startUrl === location.startUrl &&
+      canonicalStartUrl(entry.awsDeployment.startUrl) ===
+        canonicalStartUrl(location.startUrl) &&
       entry.awsDeployment.oidcRegion === location.region,
   );
   const match = matches.find((entry) => entry.enabled) ?? matches[0];
@@ -189,7 +195,12 @@ export const planPortalSetup = (
   const session = [
     ...pendingIniProviders(settings, manual),
     ...addableConnections(settings, manual),
-  ].find((connection) => isPortalConnection(connection.deployment, portal));
+  ].find(
+    (connection) =>
+      isPortalConnection(connection.deployment, portal) &&
+      sessionUsable(connection) &&
+      sessionSourceKinds(connection)?.includes("identity-center") === true,
+  );
   const plan = planPortalSave(
     {
       startUrl: portal.startUrl,

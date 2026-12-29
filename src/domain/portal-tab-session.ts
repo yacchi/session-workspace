@@ -111,9 +111,10 @@ export const isAutomaticPortalName = (
   startUrl: string,
 ): boolean => {
   const { host, hostname } = new URL(startUrl);
+  if (name === host) return true;
+  if (parsePortalStartUrl(startUrl) === null) return false;
   const base = hostname.split(".")[0];
   return (
-    name === host ||
     name === base ||
     (name.startsWith(`${base}-`) && /^\d+$/.test(name.slice(base.length + 1)))
   );
