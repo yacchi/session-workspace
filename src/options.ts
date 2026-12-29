@@ -1768,13 +1768,18 @@ const loadActiveConfiguration = async (): Promise<void> => {
   try {
     const result = await sendConfiguration("GET_ACTIVE_CONFIGURATION", {});
     if (!result.ok) throw new Error("Active configuration unavailable.");
-    const stored = await manualIniStore.read();
+    const state = await manualIniStore.readState();
+    const stored = state.kind === "text" ? state.text : null;
     setIniEditorText(stored ?? result.active?.rawIni ?? "");
     const parsed = manualConfigurationOf(iniEditor.value);
     const applied = appliedManualTextOf(stored);
     adoptSavedManualIni(stored);
     savedManualIniRead = true;
-    providerList.setManualConfiguration(parsed, applied);
+    providerList.setManualConfiguration(
+      parsed,
+      applied,
+      state.kind === "unreadable",
+    );
     void deriveFromConfiguration(parsed, applied, stored);
   } catch {
     showConfigurationFailure();
@@ -1782,13 +1787,18 @@ const loadActiveConfiguration = async (): Promise<void> => {
 };
 const loadSavedManualIniWithoutWorker = async (): Promise<void> => {
   try {
-    const stored = await manualIniStore.read();
+    const state = await manualIniStore.readState();
+    const stored = state.kind === "text" ? state.text : null;
     setIniEditorText(stored ?? "");
     const parsed = manualConfigurationOf(iniEditor.value);
     const applied = appliedManualTextOf(stored);
     adoptSavedManualIni(stored);
     savedManualIniRead = true;
-    providerList.setManualConfiguration(parsed, applied);
+    providerList.setManualConfiguration(
+      parsed,
+      applied,
+      state.kind === "unreadable",
+    );
   } catch {
     showConfigurationFailure();
   }

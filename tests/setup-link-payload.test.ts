@@ -5,7 +5,7 @@ import {
 } from "../src/domain/organization-location";
 
 const PORTAL = "https://ssoins-sanitizedportalx.portal.ap-northeast-1.app.aws";
-const DIRECTORY = "https://d-1234567890.awsapps.com/start";
+const DIRECTORY = "https://example.awsapps.com/start";
 const ACCOUNT = "111122223333";
 
 const enc = (value: string): string => encodeURIComponent(value);

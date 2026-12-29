@@ -23,6 +23,7 @@ import {
 import {
   approveOrganizationSetup,
   approvePortalSetup,
+  isPortalConnection,
   planOrganizationSetup,
   planPortalSetup,
   type PortalApproval,
@@ -345,10 +346,14 @@ export const createOrganizationSetupView = (options: {
         record,
         settings,
         iniOrganizationOffers(manual, settings),
-      ).filter(
-        (candidate) =>
-          candidate.location.startUrl === portal.startUrl &&
-          candidate.location.region === portal.region,
+      ).filter((candidate) =>
+        isPortalConnection(
+          {
+            startUrl: candidate.location.startUrl,
+            oidcRegion: candidate.location.region,
+          },
+          portal,
+        ),
       );
       renderOffer(offer);
     };

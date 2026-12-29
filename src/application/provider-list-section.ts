@@ -79,6 +79,7 @@ import {
 import type { DismissedPortalStore } from "../infrastructure/dismissed-portal-repository";
 import {
   planPortalSave,
+  refusedPortalSave,
   saveGrantedProvider,
   type PortalPlan,
 } from "./portal-provider-save";
@@ -206,6 +207,7 @@ export interface ProviderListSection {
   setManualConfiguration(
     parsed: ParsedIni | null,
     appliedText?: string | null,
+    unreadable?: boolean,
   ): void;
   setSettings(settings: ProviderIntegrationSettings | null): void;
   setUnreadable(code: string | null): void;
@@ -259,6 +261,7 @@ export const createProviderListSection = (
   let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
   let manualConfiguration: ParsedIni | null = null;
   let appliedText: string | null = null;
+  let manualUnreadable = false;
   const iniConnectionOf = (
     entry: ProviderEntry | null,
   ): DerivedIdentityCenterConnection | null =>
@@ -2968,14 +2971,16 @@ export const createProviderListSection = (
             manualConfiguration,
           ).find((connection) => connection.sessionName === offer.sessionName)
             ?.deployment ?? null);
-    const plan = planPortalSave(
-      {
-        startUrl: offer.startUrl,
-        sessionName: offer.sessionName,
-        deployment,
-      },
-      { providers: entries(), manual: manualConfiguration, appliedText },
-    );
+    const plan = manualUnreadable
+      ? refusedPortalSave(offer.startUrl, entries())
+      : planPortalSave(
+          {
+            startUrl: offer.startUrl,
+            sessionName: offer.sessionName,
+            deployment,
+          },
+          { providers: entries(), manual: manualConfiguration, appliedText },
+        );
     if (plan === null) return null;
     if (plan.kind === "refused") {
       setStatus(copy().iniWriteBackRefused(plan.sessionName), true);
@@ -3186,9 +3191,10 @@ export const createProviderListSection = (
     element: section,
     settingsElement: settingsSection,
     setLocale,
-    setManualConfiguration: (parsed, text) => {
+    setManualConfiguration: (parsed, text, unreadable) => {
       manualConfiguration = parsed;
       appliedText = text ?? null;
+      manualUnreadable = unreadable ?? false;
       renderList();
     },
     setDetectOpenPortals: adoptDetectOpenPortals,

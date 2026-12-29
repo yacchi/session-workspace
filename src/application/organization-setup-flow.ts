@@ -12,6 +12,7 @@ import {
   type OrganizationLocation,
   type SetupPortal,
 } from "../domain/organization-location";
+import { sameIdentityCenterConnection } from "../domain/identity-center-from-config";
 import type { OrganizationRecord } from "../domain/organization-record";
 import type { ParsedIni } from "../domain/ini";
 import type {
@@ -142,6 +143,23 @@ export type PortalSetupPlan =
       manual: ParsedIni | null;
     };
 
+export const isPortalConnection = (
+  connection: { startUrl: string; oidcRegion: string },
+  portal: SetupPortal,
+): boolean =>
+  sameIdentityCenterConnection(
+    {
+      kind: "identity-center",
+      startUrl: connection.startUrl,
+      oidcRegion: connection.oidcRegion,
+    },
+    {
+      kind: "identity-center",
+      startUrl: portal.startUrl,
+      oidcRegion: portal.region,
+    },
+  );
+
 export const planPortalSetup = (
   settings: ProviderIntegrationSettings,
   portal: SetupPortal,
@@ -155,8 +173,7 @@ export const planPortalSetup = (
     (entry) =>
       entry.kind === "s3" &&
       entry.sources.includes("identity-center") &&
-      entry.awsDeployment.startUrl === portal.startUrl &&
-      entry.awsDeployment.oidcRegion === portal.region,
+      isPortalConnection(entry.awsDeployment, portal),
   );
   const match = matches.find((entry) => entry.enabled) ?? matches[0];
   if (match)

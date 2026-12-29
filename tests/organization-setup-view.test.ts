@@ -565,6 +565,32 @@ describe("portal only setup link", () => {
     expect(ports.connect).not.toHaveBeenCalled();
   });
 
+  it("uses the registered provider when its start URL differs only by a trailing slash", async () => {
+    const created = planPortalSetup(
+      defaultProviderIntegrationSettings(),
+      { startUrl: PORTAL, region: "ap-northeast-1" },
+      { kind: "absent" },
+    );
+    if (created.kind !== "new") throw new Error(created.kind);
+    const [entry] = created.settings.providers;
+    if (entry.kind !== "s3") throw new Error(entry.kind);
+    const ports = makePorts({
+      ...created.settings,
+      providers: [
+        {
+          ...entry,
+          awsDeployment: { ...entry.awsDeployment, startUrl: `${PORTAL}/` },
+        },
+      ],
+    });
+    const view = mount(ports, PORTAL_FRAGMENT);
+    await view.start();
+    el(view, "organization-setup-approve").dispatch("click");
+    await flush();
+    expect(ports.saveProviders).not.toHaveBeenCalled();
+    expect(ports.connect).toHaveBeenCalledWith(entry.id);
+  });
+
   it("saves the provider and its sso-session, then connects, on approve", async () => {
     const ports = makePorts();
     const view = mount(ports, PORTAL_FRAGMENT);
