@@ -6,17 +6,17 @@
 <meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
 <title>Configurações da organização para trocar de role na AWS: política e S3 | Session Workspace for AWS</title>
 <link rel="icon" href="../assets/img/icon.svg">
-<meta name="description" content="Dê a uma equipe as mesmas configurações de roles da AWS: organization.json no S3 e entrada por código, política do Chrome (Google Admin, Intune, macOS) ou arquivo de configuração.">
+<meta name="description" content="Dê a uma equipe as mesmas configurações de roles da AWS: organization.json no S3 e entrada por link, política do Chrome (Google Admin, Intune, macOS) ou arquivo de configuração.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Session Workspace for AWS">
 <meta property="og:title" content="Configurações da organização para trocar de role na AWS: política e S3 | Session Workspace for AWS">
-<meta property="og:description" content="Dê a uma equipe as mesmas configurações de roles da AWS: organization.json no S3 e entrada por código, política do Chrome (Google Admin, Intune, macOS) ou arquivo de configuração.">
+<meta property="og:description" content="Dê a uma equipe as mesmas configurações de roles da AWS: organization.json no S3 e entrada por link, política do Chrome (Google Admin, Intune, macOS) ou arquivo de configuração.">
 <meta property="og:url" content="https://yacchi.github.io/session-workspace/pt-BR/admin.html">
 <meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/pt-BR/light/popup.png">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Configurações da organização para trocar de role na AWS: política e S3 | Session Workspace for AWS">
-<meta name="twitter:description" content="Dê a uma equipe as mesmas configurações de roles da AWS: organization.json no S3 e entrada por código, política do Chrome (Google Admin, Intune, macOS) ou arquivo de configuração.">
+<meta name="twitter:description" content="Dê a uma equipe as mesmas configurações de roles da AWS: organization.json no S3 e entrada por link, política do Chrome (Google Admin, Intune, macOS) ou arquivo de configuração.">
 <meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/pt-BR/light/popup.png">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="de_DE">
@@ -27,7 +27,7 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="pt-BR",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="admin.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=df59cabcbc">
+<link rel="stylesheet" href="../assets/site.css?v=156c23934b">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/pt-BR/admin.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/admin.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/admin.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/admin.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/admin.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/admin.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/admin.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/admin.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/admin.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/admin.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/admin.html">
 <link rel="alternate" type="text/markdown" href="admin.md">
@@ -52,7 +52,7 @@
 <aside class="side">
   <details class="side-menu">
     <summary>Menu</summary>
-    <nav class="primary"><p class="nav-group">Primeiros passos</p><ul><li><a href="./">Início</a></li><li><a href="getting-started.html">Primeiros passos</a></li><li><a href="aesr.html">Do AESR</a></li></ul><p class="nav-group">Uso</p><ul><li><a href="providers.html">Providers</a></li><li><a href="customize.html">Moldando a lista</a></li><li><a href="settings.html">Configurações</a></li><li><a href="ai.html">Agente de IA</a></li><li><a href="help.html">Solução de problemas e FAQ</a></li><li><a href="report.html">Informar um problema</a></li></ul><p class="nav-group">Para organizações</p><ul><li><a href="admin.html" aria-current="page">Para administradores</a></li><li><a href="../setup-code/">Código de configuração</a></li></ul><p class="nav-group">Sobre</p><ul><li><a href="changes.html">Alterações</a></li><li><a href="verify.html">Verificar a versão instalada</a></li><li><a href="privacy.html">Privacidade</a></li></ul></nav>
+    <nav class="primary"><p class="nav-group">Primeiros passos</p><ul><li><a href="./">Início</a></li><li><a href="getting-started.html">Primeiros passos</a></li><li><a href="aesr.html">Do AESR</a></li></ul><p class="nav-group">Uso</p><ul><li><a href="providers.html">Providers</a></li><li><a href="customize.html">Moldando a lista</a></li><li><a href="settings.html">Configurações</a></li><li><a href="ai.html">Agente de IA</a></li><li><a href="help.html">Solução de problemas e FAQ</a></li><li><a href="report.html">Informar um problema</a></li></ul><p class="nav-group">Para organizações</p><ul><li><a href="admin.html" aria-current="page">Para administradores</a></li><li><a href="setup-link.html">Criar um link de configuração</a></li></ul><p class="nav-group">Sobre</p><ul><li><a href="changes.html">Alterações</a></li><li><a href="verify.html">Verificar a versão instalada</a></li><li><a href="privacy.html">Privacidade</a></li></ul></nav>
   </details>
   <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
 </aside>
@@ -63,13 +63,13 @@
 <p>Uma organização pode dar a todos os membros a mesma configuração inicial: ajustes, regras de tags, provedores e um script, com alguns itens fixos para que os membros não possam alterá-los. A configuração é um único arquivo JSON, <code>organization.json</code>, em um bucket do S3 de uma conta da AWS. Basta dizer aos membros onde encontrá-lo.</p>
 <h2 id="como-funciona">Como funciona</h2>
 <ol>
-<li><strong>Entrada.</strong> Quatro valores dizem à extensão onde procurar: a URL inicial do IAM Identity Center, a região dele, a conta dona do bucket e os nomes dos conjuntos de permissões usados pelos membros (separados por vírgulas; <code>*</code> corresponde a quaisquer caracteres; até 8). Você os distribui como <a href="../setup-code/">código de configuração</a>, como política gerenciada do Chrome ou como linhas no arquivo de configuração da AWS.</li>
+<li><strong>Entrada.</strong> Quatro valores dizem à extensão onde procurar: a URL inicial do IAM Identity Center, a região dele, a conta dona do bucket e os nomes dos conjuntos de permissões usados pelos membros (separados por vírgulas; <code>*</code> corresponde a quaisquer caracteres; até 8). Você os distribui como <a href="setup-link.html">link de configuração</a>, como política gerenciada do Chrome ou como linhas no arquivo de configuração da AWS.</li>
 <li><strong>Bucket.</strong> A extensão lê <code>organization.json</code> do bucket <code>session-workspace-&lt;id da conta&gt;-&lt;região&gt;-an</code> dessa conta. Ela entra com o conjunto de permissões do próprio membro pelo IAM Identity Center e verifica se a conta é dona do bucket.</li>
 <li><strong>Documento.</strong> <code>organization.json</code> contém ajustes, regras de tags, provedores e um script. Cada ajuste é <code>recommended</code> (os membros podem alterá-lo) ou <code>fixed</code> (não podem).</li>
 <li><strong>Uma confirmação.</strong> Antes de aplicar pela primeira vez um documento lido de um bucket, o membro confirma uma vez. Um documento entregue por política gerenciada do Chrome não precisa de confirmação.</li>
 </ol>
 <h2 id="gerar-os-valores">Gerar os valores</h2>
-<p>O <a href="../setup-code/">gerador</a> recebe os quatro valores e produz o código de configuração, o JSON da política gerenciada, as linhas do arquivo de configuração e um esqueleto de <code>organization.json</code>. Tudo é calculado no seu navegador.</p>
+<p>A página <a href="setup-link.html">Criar um link de configuração</a> recebe os quatro valores e produz o link de configuração, o JSON da política gerenciada, as linhas do arquivo de configuração e um esqueleto de <code>organization.json</code>. Tudo é calculado no seu navegador.</p>
 <h2 id="1-criar-o-bucket">1. Criar o bucket</h2>
 <p>Crie o bucket no namespace regional da conta, para que o nome fique reservado para a sua conta. Em <code>us-east-1</code>, omita <code>--create-bucket-configuration</code>. Mantenha o bloqueio de acesso público ativado.</p>
 <pre><code class="language-bash">aws s3api create-bucket \
@@ -92,6 +92,7 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
     ]
 }
 </code></pre>
+<p>Para usar um bucket que você já tem, informe a URL do S3 do arquivo de configurações ao criar o <a href="setup-link.html">link de configuração</a>. Permita <code>s3:GetObject</code> nesse objeto para os conjuntos de permissões dos membros. A política do navegador e o arquivo de configuração da AWS funcionam apenas com o bucket padrão.</p>
 <h2 id="2-escrever-o-organizationjson">2. Escrever o organization.json</h2>
 <p>Envie o arquivo ao nível superior do bucket com exatamente este nome. Um pequeno exemplo com um ajuste recomendado e um fixo:</p>
 <pre><code class="language-json">{
@@ -129,8 +130,8 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
 <p>Provedores, regras de tags e um script ficam no mesmo arquivo; as páginas <a href="providers.html">Provedores</a> e <a href="customize.html">Organizar a lista</a> os descrevem. Não escreva a chave <code>policy</code>: ela é reservada, e se a extensão não conhecer uma chave dentro dela, pede ao membro que atualize.</p>
 <h2 id="3-dar-a-entrada-aos-membros">3. Dar a entrada aos membros</h2>
 <p>Escolha qualquer uma destas opções. Todas levam ao mesmo lugar.</p>
-<h3 id="codigo-de-configuracao">Código de configuração</h3>
-<p>Envie o código do <a href="../setup-code/">gerador</a>. Os membros o colam na extensão, em <strong>Opções → Organização</strong>. O mesmo código serve para todos.</p>
+<h3 id="link-de-configuracao">Link de configuração</h3>
+<p>Envie o link da página <a href="setup-link.html">Criar um link de configuração</a>. Os membros abrem e aprovam. Quem não conseguir abrir pode colar o link na extensão, em <strong>Opções → Organização</strong>. O mesmo link serve para todos.</p>
 <h3 id="arquivo-de-configuracao-da-aws">Arquivo de configuração da AWS</h3>
 <p>Adicione uma seção como esta a <code>~/.aws/config</code>. Ela não deve ter <code>sws_s3_url</code>, <code>sws_s3_region</code> nem <code>sws_s3_profile</code>. Depois que o membro conecta esse provedor do IAM Identity Center, aparece um botão para aplicar as configurações da organização.</p>
 <pre><code class="language-ini">[sso-session org]
@@ -140,7 +141,7 @@ sws_s3_account_id = 210987654321
 sws_s3_role_name = SessionWorkspaceReader
 </code></pre>
 <h3 id="politica-gerenciada-do-chrome">Política gerenciada do Chrome</h3>
-<p>O membro não pode remover uma política gerenciada. A extensão lê a chave de política <code>organizationLocation</code> (um objeto com os mesmos quatro valores do código de configuração). Também aceita <code>organizationDocument</code>, o próprio documento como texto JSON. O ID da extensão é <code>ebjgfmbkkbcpofhpjhhonahibpplednf</code>.</p>
+<p>O membro não pode remover uma política gerenciada. A extensão lê a chave de política <code>organizationLocation</code> (um objeto com os mesmos quatro valores do link de configuração). Também aceita <code>organizationDocument</code>, o próprio documento como texto JSON. O ID da extensão é <code>ebjgfmbkkbcpofhpjhhonahibpplednf</code>.</p>
 <h4 id="console-de-administracao-do-google">Console de administração do Google</h4>
 <p>Abra <strong>Dispositivos → Chrome → Apps e extensões</strong>, selecione a extensão e cole isto em <strong>Política para extensões</strong>:</p>
 <pre><code class="language-json">{

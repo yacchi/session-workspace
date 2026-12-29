@@ -138,6 +138,6 @@ Session Workspace는 AESR 설정을 같은 키 그대로 읽으므로 그대로 
 | `~/.aws/config`가 있습니다 | **구성 파일**에 붙여 넣기 | [시작하기](https://yacchi.github.io/session-workspace/ko/getting-started.html) |
 | 회사에서 IAM Identity Center를 씁니다 | IAM Identity Center Provider | [Provider: IAM Identity Center](https://yacchi.github.io/session-workspace/ko/providers.html#identity-center) |
 | 팀이 S3의 설정 하나를 공유합니다 | S3에 둔 INI 파일을 IAM Identity Center Provider로 읽기 | [S3 또는 로컬 서비스에 둘 내용](https://yacchi.github.io/session-workspace/ko/providers.html#what-to-publish) |
-| 관리자가 조직 전체에 배포합니다 | S3의 `organization.json`을 설정 코드, Chrome 정책 또는 구성 파일로 전달 | [관리자를 위한 안내](https://yacchi.github.io/session-workspace/ko/admin.html) |
+| 관리자가 조직 전체에 배포합니다 | S3의 `organization.json`을 설정 링크, Chrome 정책 또는 구성 파일로 전달 | [관리자를 위한 안내](https://yacchi.github.io/session-workspace/ko/admin.html) |
 | 내 도구가 프로필을 만듭니다 | `127.0.0.1`의 네이티브 로컬 서비스 | [Provider](https://yacchi.github.io/session-workspace/ko/providers.html#native-local-service) |
 | 역할이 많아 좁혀 보고 싶습니다 | 태그와 스크립트 | [목록 구성하기](https://yacchi.github.io/session-workspace/ko/customize.html) |

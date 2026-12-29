@@ -138,6 +138,6 @@ Find your situation in the table. The link goes to the page with the steps.
 | You have a `~/.aws/config` | Paste it under **Config file** | [Getting started](https://yacchi.github.io/session-workspace/getting-started.html) |
 | Your company uses IAM Identity Center | An IAM Identity Center provider | [Providers](https://yacchi.github.io/session-workspace/providers.html#identity-center) |
 | Your team shares one configuration from S3 | An INI file in S3, read through an IAM Identity Center provider | [What to put in S3 or the local service](https://yacchi.github.io/session-workspace/providers.html#what-to-publish) |
-| An administrator rolls it out to the organization | `organization.json` in S3, delivered by setup code, Chrome policy or the config file | [For administrators](https://yacchi.github.io/session-workspace/admin.html) |
+| An administrator rolls it out to the organization | `organization.json` in S3, delivered by setup link, Chrome policy or the config file | [For administrators](https://yacchi.github.io/session-workspace/admin.html) |
 | Your own tool generates the profiles | A native local service on `127.0.0.1` | [Providers](https://yacchi.github.io/session-workspace/providers.html#native-local-service) |
 | You have many roles to narrow down | Tags, and the script | [Shaping the list](https://yacchi.github.io/session-workspace/customize.html) |

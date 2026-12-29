@@ -138,6 +138,6 @@ Session Workspace 会原样读取您的 AESR 配置，使用相同的键，因�
 | 有 `~/.aws/config` | 粘贴到 **配置文件** 中 | [入门指南](https://yacchi.github.io/session-workspace/zh-CN/getting-started.html) |
 | 公司使用 IAM Identity Center | 一个 IAM Identity Center Provider | [Provider：IAM Identity Center](https://yacchi.github.io/session-workspace/zh-CN/providers.html#identity-center) |
 | 团队从 S3 共享一份配置 | S3 中的一个 INI 文件，通过 IAM Identity Center Provider 读取 | [在 S3 或本地服务中放置的内容](https://yacchi.github.io/session-workspace/zh-CN/providers.html#what-to-publish) |
-| 管理员向整个组织部署 | S3 中的 `organization.json`，通过设置代码、Chrome 策略或配置文件交付 | [管理员指南](https://yacchi.github.io/session-workspace/zh-CN/admin.html) |
+| 管理员向整个组织部署 | S3 中的 `organization.json`，通过设置链接、Chrome 策略或配置文件交付 | [管理员指南](https://yacchi.github.io/session-workspace/zh-CN/admin.html) |
 | 您自己的工具生成配置文件 | `127.0.0.1` 上的原生本地服务 | [Provider](https://yacchi.github.io/session-workspace/zh-CN/providers.html#native-local-service) |
 | 角色很多，想缩小范围 | 标签和脚本 | [自定义列表](https://yacchi.github.io/session-workspace/zh-CN/customize.html) |

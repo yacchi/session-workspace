@@ -326,7 +326,7 @@
             throw new Error("chooser script attached twice");
         }
         await ctx.until(() => frame.contentWindow.arwChooser.named() === 4, "chooser names");
-        await ctx.note("names", [...frame.contentDocument.querySelectorAll("[data-arw-session-name]")].map((e) => e.textContent).join(","));
+        await ctx.note("names", [...frame.contentDocument.querySelectorAll("[data-arw-chooser-name]")].map((e) => e.textContent).join(","));
         await ctx.milestone("named");
         await ctx.wait(READ);
         await ctx.milestone("end");

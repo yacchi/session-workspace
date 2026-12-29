@@ -6,17 +6,17 @@
 <meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
 <title>組織の AWS ロール設定を配る: 管理ポリシーと S3 の organization.json | Session Workspace for AWS</title>
 <link rel="icon" href="../assets/img/icon.svg">
-<meta name="description" content="チーム全員に同じ AWS ロールの設定を配る方法。S3 に organization.json を置き、初期設定のコード・Chrome の管理ポリシー（Google 管理コンソール・Intune・macOS）・設定ファイルで入口を渡します。">
+<meta name="description" content="チーム全員に同じ AWS ロールの設定を配る方法。S3 に organization.json を置き、設定リンク・Chrome の管理ポリシー（Google 管理コンソール・Intune・macOS）・設定ファイルで入口を渡します。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Session Workspace for AWS">
 <meta property="og:title" content="組織の AWS ロール設定を配る: 管理ポリシーと S3 の organization.json | Session Workspace for AWS">
-<meta property="og:description" content="チーム全員に同じ AWS ロールの設定を配る方法。S3 に organization.json を置き、初期設定のコード・Chrome の管理ポリシー（Google 管理コンソール・Intune・macOS）・設定ファイルで入口を渡します。">
+<meta property="og:description" content="チーム全員に同じ AWS ロールの設定を配る方法。S3 に organization.json を置き、設定リンク・Chrome の管理ポリシー（Google 管理コンソール・Intune・macOS）・設定ファイルで入口を渡します。">
 <meta property="og:url" content="https://yacchi.github.io/session-workspace/ja/admin.html">
 <meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="組織の AWS ロール設定を配る: 管理ポリシーと S3 の organization.json | Session Workspace for AWS">
-<meta name="twitter:description" content="チーム全員に同じ AWS ロールの設定を配る方法。S3 に organization.json を置き、初期設定のコード・Chrome の管理ポリシー（Google 管理コンソール・Intune・macOS）・設定ファイルで入口を渡します。">
+<meta name="twitter:description" content="チーム全員に同じ AWS ロールの設定を配る方法。S3 に organization.json を置き、設定リンク・Chrome の管理ポリシー（Google 管理コンソール・Intune・macOS）・設定ファイルで入口を渡します。">
 <meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="de_DE">
@@ -27,7 +27,7 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ja",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="admin.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=df59cabcbc">
+<link rel="stylesheet" href="../assets/site.css?v=156c23934b">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/ja/admin.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/admin.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/admin.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/admin.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/admin.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/admin.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/admin.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/admin.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/admin.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/admin.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/admin.html">
 <link rel="alternate" type="text/markdown" href="admin.md">
@@ -52,7 +52,7 @@
 <aside class="side">
   <details class="side-menu">
     <summary>メニュー</summary>
-    <nav class="primary"><p class="nav-group">使い始める</p><ul><li><a href="./">ホーム</a></li><li><a href="getting-started.html">はじめに</a></li><li><a href="aesr.html">AESR から移る</a></li></ul><p class="nav-group">使い方</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">一覧のカスタマイズ</a></li><li><a href="settings.html">設定ページ</a></li><li><a href="ai.html">AI エージェント</a></li><li><a href="help.html">困ったとき・よくある質問</a></li><li><a href="report.html">問題を報告</a></li></ul><p class="nav-group">組織で使う</p><ul><li><a href="admin.html" aria-current="page">管理者向け</a></li><li><a href="../setup-code/">初期設定のコード</a></li></ul><p class="nav-group">情報</p><ul><li><a href="changes.html">更新履歴</a></li><li><a href="verify.html">インストールした版を確かめる</a></li><li><a href="privacy.html">プライバシー</a></li></ul></nav>
+    <nav class="primary"><p class="nav-group">使い始める</p><ul><li><a href="./">ホーム</a></li><li><a href="getting-started.html">はじめに</a></li><li><a href="aesr.html">AESR から移る</a></li></ul><p class="nav-group">使い方</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">一覧のカスタマイズ</a></li><li><a href="settings.html">設定ページ</a></li><li><a href="ai.html">AI エージェント</a></li><li><a href="help.html">困ったとき・よくある質問</a></li><li><a href="report.html">問題を報告</a></li></ul><p class="nav-group">組織で使う</p><ul><li><a href="admin.html" aria-current="page">管理者向け</a></li><li><a href="setup-link.html">設定リンクを作る</a></li></ul><p class="nav-group">情報</p><ul><li><a href="changes.html">更新履歴</a></li><li><a href="verify.html">インストールした版を確かめる</a></li><li><a href="privacy.html">プライバシー</a></li></ul></nav>
   </details>
   <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
 </aside>
@@ -61,13 +61,13 @@
 <p>組織は、全員に同じ初期設定（設定・タグの規則・Provider・スクリプト）を配れます。一部は変更できない（fixed）ようにもできます。設定は、ある AWS アカウントの S3 バケットに置く 1 つの JSON ファイル <code>organization.json</code> です。メンバーには、その場所だけを伝えます。</p>
 <h2 id="_2">しくみ</h2>
 <ol>
-<li><strong>入口。</strong> 拡張機能に場所を伝える 4 つの値は、IAM Identity Center の開始 URL とそのリージョン、バケットを持つアカウント、メンバーが使う許可セットの名前（カンマ区切り。<code>*</code> は任意の文字列に一致。8 個まで）です。<a href="../setup-code/">初期設定のコード</a>、Chrome の管理ポリシー、AWS の設定ファイルの行のどれかで配ります。</li>
+<li><strong>入口。</strong> 拡張機能に場所を伝える 4 つの値は、IAM Identity Center の開始 URL とそのリージョン、バケットを持つアカウント、メンバーが使う許可セットの名前（カンマ区切り。<code>*</code> は任意の文字列に一致。8 個まで）です。<a href="setup-link.html">設定リンク</a>、Chrome の管理ポリシー、AWS の設定ファイルの行のどれかで配ります。</li>
 <li><strong>バケット。</strong> 拡張機能は、そのアカウントのバケット <code>session-workspace-&lt;アカウント ID&gt;-&lt;リージョン&gt;-an</code> から <code>organization.json</code> を読みます。メンバー自身の許可セットで IAM Identity Center にサインインして読み、バケットがそのアカウントのものであることを確かめます。</li>
 <li><strong>文書。</strong> <code>organization.json</code> には、設定・タグの規則・Provider・スクリプトを書きます。設定は 1 つずつ、<code>recommended</code>（メンバーが変えてよい）か <code>fixed</code>（変えられない）を選びます。</li>
 <li><strong>確認は 1 回。</strong> バケットから読んだ文書を初めて反映する前に、メンバーに確認を 1 回取ります。文書そのものを Chrome の管理ポリシー（<code>organizationDocument</code>）で届けた場合は、確認なしで反映します。</li>
 </ol>
 <h2 id="_3">値を作る</h2>
-<p><a href="../setup-code/">ジェネレーター</a>に 4 つの値を入れると、初期設定のコード、管理ポリシーの JSON、設定ファイルの行、<code>organization.json</code> の雛形が出ます。計算はすべてブラウザの中で行います。</p>
+<p><a href="setup-link.html">設定リンクを作る</a>のページに値を入れると、設定リンク、管理ポリシーの JSON、設定ファイルの行、<code>organization.json</code> の雛形が出ます。計算はすべてブラウザの中で行います。</p>
 <h2 id="1">1. バケットを作る</h2>
 <p>バケットは「アカウントリージョナルの名前空間」に作ります。名前がそのアカウントのものとして予約されます。<code>us-east-1</code> では <code>--create-bucket-configuration</code> を省きます。ブロックパブリックアクセスは有効のままにします。</p>
 <pre><code class="language-bash">aws s3api create-bucket \
@@ -90,6 +90,7 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
     ]
 }
 </code></pre>
+<p>すでにあるバケットを使うときは、<a href="setup-link.html">設定リンク</a>に設定ファイルの S3 の URL を指定します。メンバーの許可セットには、そのオブジェクトの <code>s3:GetObject</code> を許可してください。管理ポリシーと AWS の設定ファイルでは、既定のバケットだけが使えます。</p>
 <h2 id="2-organizationjson">2. organization.json を書く</h2>
 <p>ファイルは、バケットの最上位に、この名前のままアップロードします。recommended と fixed を 1 つずつ入れた小さな例です。</p>
 <pre><code class="language-json">{
@@ -127,8 +128,8 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
 <p>これは <code>organization.json</code> の <code>providers</code> の要素です。Provider・タグの規則・スクリプトも同じファイルに書きます。<a href="providers.html">Provider</a>と<a href="customize.html">一覧を整える</a>を参照してください。<code>policy</code> の鍵は書かないでください。予約されていて、知らない鍵があると、拡張機能の更新を求める表示になります。</p>
 <h2 id="3">3. メンバーに入口を渡す</h2>
 <p>どれか 1 つを選びます。どれも同じ場所につながります。</p>
-<h3 id="_4">初期設定のコード</h3>
-<p><a href="../setup-code/">ジェネレーター</a>で作ったコードを送ります。メンバーは拡張機能の <strong>オプション → 組織</strong> に貼り付けます。全員に同じコードで使えます。</p>
+<h3 id="_4">設定リンク</h3>
+<p><a href="setup-link.html">設定リンクを作る</a>のページで作ったリンクを送ります。メンバーはリンクを開いて承認します。リンクを開けないときは、拡張機能の <strong>オプション → 組織</strong> に貼り付けます。全員に同じリンクで使えます。</p>
 <h3 id="aws">AWS の設定ファイル</h3>
 <p><code>~/.aws/config</code> に、次のようなセクションを足します。<code>sws_s3_url</code>・<code>sws_s3_region</code>・<code>sws_s3_profile</code> は書きません。その IAM Identity Center の Provider に接続すると、組織の設定を反映するボタンが出ます。</p>
 <pre><code class="language-ini">[sso-session org]
@@ -138,7 +139,7 @@ sws_s3_account_id = 210987654321
 sws_s3_role_name = SessionWorkspaceReader
 </code></pre>
 <h3 id="chrome">Chrome の管理ポリシー</h3>
-<p>管理ポリシーは、メンバーが外せません。拡張機能は、ポリシーの鍵 <code>organizationLocation</code>（初期設定のコードと同じ 4 つの値のオブジェクト）を読みます。文書そのものを JSON の文字列で渡す <code>organizationDocument</code> も使えます。拡張機能の ID は <code>ebjgfmbkkbcpofhpjhhonahibpplednf</code> です。</p>
+<p>管理ポリシーは、メンバーが外せません。拡張機能は、ポリシーの鍵 <code>organizationLocation</code>（設定リンクと同じ 4 つの値のオブジェクト）を読みます。文書そのものを JSON の文字列で渡す <code>organizationDocument</code> も使えます。拡張機能の ID は <code>ebjgfmbkkbcpofhpjhhonahibpplednf</code> です。</p>
 <h4 id="google">Google 管理コンソール</h4>
 <p><strong>デバイス → Chrome → アプリと拡張機能</strong>で拡張機能を選び、<strong>拡張機能のポリシー</strong>に次を貼り付けます。</p>
 <pre><code class="language-json">{

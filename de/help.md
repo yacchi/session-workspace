@@ -138,6 +138,6 @@ Suchen Sie Ihre Situation in der Tabelle. Der Link führt zur Seite mit den Schr
 | Sie haben eine `~/.aws/config` | In **Konfigurationsdatei** einfügen | [Erste Schritte](https://yacchi.github.io/session-workspace/de/getting-started.html) |
 | Ihr Unternehmen nutzt IAM Identity Center | Ein IAM-Identity-Center-Provider | [Provider: IAM Identity Center](https://yacchi.github.io/session-workspace/de/providers.html#identity-center) |
 | Ihr Team teilt eine Konfiguration aus S3 | Eine INI-Datei in S3, gelesen über einen IAM-Identity-Center-Provider | [Was in S3 oder den lokalen Dienst gehört](https://yacchi.github.io/session-workspace/de/providers.html#what-to-publish) |
-| Ein Administrator rollt es im ganzen Unternehmen aus | `organization.json` in S3, verteilt über Setup-Code, Chrome-Richtlinie oder Konfigurationsdatei | [Für Administratoren](https://yacchi.github.io/session-workspace/de/admin.html) |
+| Ein Administrator rollt es im ganzen Unternehmen aus | `organization.json` in S3, verteilt über Einrichtungslink, Chrome-Richtlinie oder Konfigurationsdatei | [Für Administratoren](https://yacchi.github.io/session-workspace/de/admin.html) |
 | Ihr eigenes Werkzeug erzeugt die Profile | Ein nativer lokaler Dienst auf `127.0.0.1` | [Provider](https://yacchi.github.io/session-workspace/de/providers.html#native-local-service) |
 | Sie haben viele Rollen und wollen eingrenzen | Tags und Skript | [Die Liste anpassen](https://yacchi.github.io/session-workspace/de/customize.html) |

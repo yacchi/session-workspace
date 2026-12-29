@@ -6,14 +6,14 @@
 
 ## 동작 방식
 
-1. **입구.** 네 가지 값이 확장 프로그램에 찾을 위치를 알려 줍니다. IAM Identity Center 시작 URL, 그 리전, 버킷을 소유한 계정, 구성원이 쓰는 권한 세트 이름(쉼표로 구분, `*`는 임의의 문자열, 최대 8개)입니다. [설정 코드](https://yacchi.github.io/session-workspace/setup-code/), Chrome 관리 정책, AWS 구성 파일의 줄 중 하나로 배포합니다.
+1. **입구.** 네 가지 값이 확장 프로그램에 찾을 위치를 알려 줍니다. IAM Identity Center 시작 URL, 그 리전, 버킷을 소유한 계정, 구성원이 쓰는 권한 세트 이름(쉼표로 구분, `*`는 임의의 문자열, 최대 8개)입니다. [설정 링크](https://yacchi.github.io/session-workspace/ko/setup-link.html), Chrome 관리 정책, AWS 구성 파일의 줄 중 하나로 배포합니다.
 2. **버킷.** 확장 프로그램은 그 계정의 버킷 `session-workspace-<계정 ID>-<리전>-an`에서 `organization.json`을 읽습니다. 구성원 자신의 권한 세트로 IAM Identity Center에 로그인해 읽으며, 버킷이 해당 계정 소유인지 확인합니다.
 3. **문서.** `organization.json`에는 설정, 태그 규칙, 프로바이더, 스크립트를 씁니다. 설정은 항목마다 `recommended`(구성원이 바꿀 수 있음) 또는 `fixed`(바꿀 수 없음) 중 하나입니다.
 4. **확인은 한 번.** 버킷에서 읽은 문서를 처음 적용하기 전에 구성원에게 한 번 확인을 받습니다. Chrome 관리 정책으로 전달한 문서는 확인 없이 적용됩니다.
 
 ## 값 만들기
 
-[생성기](https://yacchi.github.io/session-workspace/setup-code/)에 네 가지 값을 넣으면 설정 코드, 관리 정책 JSON, 구성 파일 줄, `organization.json` 뼈대가 나옵니다. 계산은 모두 브라우저 안에서 이루어집니다.
+[설정 링크 만들기](https://yacchi.github.io/session-workspace/ko/setup-link.html)에 네 가지 값을 넣으면 설정 링크, 관리 정책 JSON, 구성 파일 줄, `organization.json` 뼈대가 나옵니다. 계산은 모두 브라우저 안에서 이루어집니다.
 
 ## 1. 버킷 만들기
 
@@ -43,6 +43,8 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
     ]
 }
 ```
+
+이미 있는 버킷을 사용하려면 [설정 링크](https://yacchi.github.io/session-workspace/ko/setup-link.html)를 만들 때 설정 파일의 S3 URL을 지정합니다. 멤버의 권한 세트에 해당 객체의 `s3:GetObject`를 허용하세요. 브라우저 정책과 AWS 설정 파일은 기본 버킷만 사용할 수 있습니다.
 
 ## 2. organization.json 쓰기
 
@@ -91,9 +93,9 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
 
 아래 중 하나를 고르세요. 모두 같은 곳으로 이어집니다.
 
-### 설정 코드
+### 설정 링크
 
-[생성기](https://yacchi.github.io/session-workspace/setup-code/)에서 만든 코드를 보냅니다. 구성원은 확장 프로그램의 **옵션 → 조직**에 붙여 넣습니다. 모두 같은 코드를 쓸 수 있습니다.
+[설정 링크 만들기](https://yacchi.github.io/session-workspace/ko/setup-link.html)에서 만든 링크를 보냅니다. 구성원은 링크를 열어 승인합니다. 링크를 열 수 없으면 확장 프로그램의 **옵션 → 조직**에 붙여 넣습니다. 모두 같은 링크를 쓸 수 있습니다.
 
 ### AWS 구성 파일
 
@@ -109,7 +111,7 @@ sws_s3_role_name = SessionWorkspaceReader
 
 ### Chrome 관리 정책
 
-관리 정책은 구성원이 제거할 수 없습니다. 확장 프로그램은 정책 키 `organizationLocation`(설정 코드와 같은 네 가지 값을 가진 객체)을 읽습니다. 문서 자체를 JSON 문자열로 전달하는 `organizationDocument`도 쓸 수 있습니다. 확장 프로그램 ID는 `ebjgfmbkkbcpofhpjhhonahibpplednf`입니다.
+관리 정책은 구성원이 제거할 수 없습니다. 확장 프로그램은 정책 키 `organizationLocation`(설정 링크와 같은 네 가지 값을 가진 객체)을 읽습니다. 문서 자체를 JSON 문자열로 전달하는 `organizationDocument`도 쓸 수 있습니다. 확장 프로그램 ID는 `ebjgfmbkkbcpofhpjhhonahibpplednf`입니다.
 
 #### Google 관리 콘솔
 

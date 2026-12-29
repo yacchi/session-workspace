@@ -138,6 +138,6 @@ Session Workspace は、AESR の設定をキーも含めてそのまま読めま
 | `~/.aws/config` がある | **設定ファイル** に貼り付ける | [はじめに](https://yacchi.github.io/session-workspace/ja/getting-started.html) |
 | 会社で IAM Identity Center を使っている | IAM Identity Center の Provider | [Provider: IAM Identity Center](https://yacchi.github.io/session-workspace/ja/providers.html#identity-center) |
 | チームで一つの設定を S3 から共有する | S3 に置いた INI ファイルを、IAM Identity Center の Provider で読む | [S3 やローカルサービスに置くもの](https://yacchi.github.io/session-workspace/ja/providers.html#what-to-publish) |
-| 管理者が組織全体に配る | S3 に置いた `organization.json`。設定のコード、Chrome のポリシー、または設定ファイルで届ける | [組織で使う](https://yacchi.github.io/session-workspace/ja/admin.html) |
+| 管理者が組織全体に配る | S3 に置いた `organization.json`。設定リンク、Chrome のポリシー、または設定ファイルで届ける | [組織で使う](https://yacchi.github.io/session-workspace/ja/admin.html) |
 | 自分のツールがプロファイルを作る | `127.0.0.1` のネイティブのローカルサービス | [Provider](https://yacchi.github.io/session-workspace/ja/providers.html#native-local-service) |
 | ロールが多く、絞り込みたい | タグとスクリプト | [一覧のカスタマイズ](https://yacchi.github.io/session-workspace/ja/customize.html) |

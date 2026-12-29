@@ -4,14 +4,14 @@
 
 ## しくみ
 
-1. **入口。** 拡張機能に場所を伝える 4 つの値は、IAM Identity Center の開始 URL とそのリージョン、バケットを持つアカウント、メンバーが使う許可セットの名前（カンマ区切り。`*` は任意の文字列に一致。8 個まで）です。[初期設定のコード](https://yacchi.github.io/session-workspace/setup-code/)、Chrome の管理ポリシー、AWS の設定ファイルの行のどれかで配ります。
+1. **入口。** 拡張機能に場所を伝える 4 つの値は、IAM Identity Center の開始 URL とそのリージョン、バケットを持つアカウント、メンバーが使う許可セットの名前（カンマ区切り。`*` は任意の文字列に一致。8 個まで）です。[設定リンク](https://yacchi.github.io/session-workspace/ja/setup-link.html)、Chrome の管理ポリシー、AWS の設定ファイルの行のどれかで配ります。
 2. **バケット。** 拡張機能は、そのアカウントのバケット `session-workspace-<アカウント ID>-<リージョン>-an` から `organization.json` を読みます。メンバー自身の許可セットで IAM Identity Center にサインインして読み、バケットがそのアカウントのものであることを確かめます。
 3. **文書。** `organization.json` には、設定・タグの規則・Provider・スクリプトを書きます。設定は 1 つずつ、`recommended`（メンバーが変えてよい）か `fixed`（変えられない）を選びます。
 4. **確認は 1 回。** バケットから読んだ文書を初めて反映する前に、メンバーに確認を 1 回取ります。文書そのものを Chrome の管理ポリシー（`organizationDocument`）で届けた場合は、確認なしで反映します。
 
 ## 値を作る
 
-[ジェネレーター](https://yacchi.github.io/session-workspace/setup-code/)に 4 つの値を入れると、初期設定のコード、管理ポリシーの JSON、設定ファイルの行、`organization.json` の雛形が出ます。計算はすべてブラウザの中で行います。
+[設定リンクを作る](https://yacchi.github.io/session-workspace/ja/setup-link.html)のページに値を入れると、設定リンク、管理ポリシーの JSON、設定ファイルの行、`organization.json` の雛形が出ます。計算はすべてブラウザの中で行います。
 
 ## 1. バケットを作る
 
@@ -41,6 +41,8 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
     ]
 }
 ```
+
+すでにあるバケットを使うときは、[設定リンク](https://yacchi.github.io/session-workspace/ja/setup-link.html)に設定ファイルの S3 の URL を指定します。メンバーの許可セットには、そのオブジェクトの `s3:GetObject` を許可してください。管理ポリシーと AWS の設定ファイルでは、既定のバケットだけが使えます。
 
 ## 2. organization.json を書く
 
@@ -89,9 +91,9 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
 
 どれか 1 つを選びます。どれも同じ場所につながります。
 
-### 初期設定のコード
+### 設定リンク
 
-[ジェネレーター](https://yacchi.github.io/session-workspace/setup-code/)で作ったコードを送ります。メンバーは拡張機能の **オプション → 組織** に貼り付けます。全員に同じコードで使えます。
+[設定リンクを作る](https://yacchi.github.io/session-workspace/ja/setup-link.html)のページで作ったリンクを送ります。メンバーはリンクを開いて承認します。リンクを開けないときは、拡張機能の **オプション → 組織** に貼り付けます。全員に同じリンクで使えます。
 
 ### AWS の設定ファイル
 
@@ -107,7 +109,7 @@ sws_s3_role_name = SessionWorkspaceReader
 
 ### Chrome の管理ポリシー
 
-管理ポリシーは、メンバーが外せません。拡張機能は、ポリシーの鍵 `organizationLocation`（初期設定のコードと同じ 4 つの値のオブジェクト）を読みます。文書そのものを JSON の文字列で渡す `organizationDocument` も使えます。拡張機能の ID は `ebjgfmbkkbcpofhpjhhonahibpplednf` です。
+管理ポリシーは、メンバーが外せません。拡張機能は、ポリシーの鍵 `organizationLocation`（設定リンクと同じ 4 つの値のオブジェクト）を読みます。文書そのものを JSON の文字列で渡す `organizationDocument` も使えます。拡張機能の ID は `ebjgfmbkkbcpofhpjhhonahibpplednf` です。
 
 #### Google 管理コンソール
 

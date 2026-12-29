@@ -1,5 +1,14 @@
 # Changes
 
+## 0.6.0 (2026-12-29)
+
+- **Opening a setup link is now enough to start setting up your organization's settings.** An administrator makes one link and shares it. Members check where it connects, approve it, then review and apply the settings. Nothing is saved until they approve. Setup codes you already handed out keep working. You can check a link before sending it, without saving or applying anything. The settings can also stay in a bucket you already have. See [Make a setup link](https://yacchi.github.io/session-workspace/setup-link.html).
+- **You can now add an open IAM Identity Center portal just by pressing Add.** There is no name to type and no detailed form. You can change the name later.
+- When the permission set for reading your organization's settings is assigned to you in the portal, the popup now offers those settings.
+- If your organization's settings name the portal, the provider you added takes that name. A name you chose yourself does not change.
+- **When multi-session is off, the popup now says so, and Turn on enables it.** Sessions you are signed in to stay as they are.
+- Fixed the band on the AWS session chooser flickering, sometimes too fast to use, when two copies of this extension were installed.
+
 ## 0.5.0 (2026-12-25)
 
 - **The request copied by Ask an AI agent is now a few lines instead of about 500,** so you can see what you hand over. The steps and the bridge program are downloaded from this site, and the program is checked before it runs. See [Configuring with an AI agent](https://yacchi.github.io/session-workspace/ai.html).

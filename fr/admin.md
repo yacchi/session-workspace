@@ -6,14 +6,14 @@ Une organisation peut donner à tous ses membres la même configuration de dépa
 
 ## Fonctionnement
 
-1. **Entrée.** Quatre valeurs indiquent à l'extension où chercher : l'URL de démarrage d'IAM Identity Center, sa région, le compte propriétaire du bucket et les noms des ensembles d'autorisations utilisés par les membres (séparés par des virgules ; `*` correspond à n'importe quels caractères ; 8 au maximum). Vous les distribuez sous forme de [code de configuration](https://yacchi.github.io/session-workspace/setup-code/), de stratégie gérée Chrome ou de lignes dans le fichier de configuration AWS.
+1. **Entrée.** Quatre valeurs indiquent à l'extension où chercher : l'URL de démarrage d'IAM Identity Center, sa région, le compte propriétaire du bucket et les noms des ensembles d'autorisations utilisés par les membres (séparés par des virgules ; `*` correspond à n'importe quels caractères ; 8 au maximum). Vous les distribuez sous forme de [lien de configuration](https://yacchi.github.io/session-workspace/fr/setup-link.html), de stratégie gérée Chrome ou de lignes dans le fichier de configuration AWS.
 2. **Bucket.** L'extension lit `organization.json` dans le bucket `session-workspace-<id du compte>-<région>-an` de ce compte. Elle se connecte avec l'ensemble d'autorisations du membre via IAM Identity Center et vérifie que le compte est bien propriétaire du bucket.
 3. **Document.** `organization.json` contient des paramètres, des règles d'étiquettes, des fournisseurs et un script. Chaque paramètre est soit `recommended` (les membres peuvent le modifier), soit `fixed` (ils ne le peuvent pas).
 4. **Une confirmation.** Avant d'appliquer pour la première fois un document lu dans un bucket, le membre confirme une fois. Un document fourni par la stratégie gérée Chrome n'exige aucune confirmation.
 
 ## Générer les valeurs
 
-Le [générateur](https://yacchi.github.io/session-workspace/setup-code/) prend les quatre valeurs et produit le code de configuration, le JSON de la stratégie gérée, les lignes du fichier de configuration et un squelette de `organization.json`. Tout est calculé dans votre navigateur.
+La page [Créer un lien de configuration](https://yacchi.github.io/session-workspace/fr/setup-link.html) prend les quatre valeurs et produit le lien de configuration, le JSON de la stratégie gérée, les lignes du fichier de configuration et un squelette de `organization.json`. Tout est calculé dans votre navigateur.
 
 ## 1. Créer le bucket
 
@@ -43,6 +43,8 @@ Les membres accèdent au fichier par un ensemble d'autorisations. Donnez à cet 
     ]
 }
 ```
+
+Pour utiliser un bucket existant, indiquez l'URL S3 du fichier de réglages lors de la création du [lien de configuration](https://yacchi.github.io/session-workspace/fr/setup-link.html). Autorisez `s3:GetObject` sur cet objet pour les ensembles d'autorisations des membres. La stratégie du navigateur et le fichier de configuration AWS ne fonctionnent qu'avec le bucket par défaut.
 
 ## 2. Écrire organization.json
 
@@ -91,9 +93,9 @@ Les fournisseurs, les règles d'étiquettes et un script se placent dans le mêm
 
 Choisissez l'une de ces options. Toutes mènent au même endroit.
 
-### Code de configuration
+### Lien de configuration
 
-Envoyez le code du [générateur](https://yacchi.github.io/session-workspace/setup-code/). Les membres le collent dans l'extension, sous **Options → Organisation**. Le même code convient à tous.
+Envoyez le lien de la page [Créer un lien de configuration](https://yacchi.github.io/session-workspace/fr/setup-link.html). Les membres l'ouvrent et donnent leur accord. Ceux qui ne peuvent pas l'ouvrir le collent dans l'extension, sous **Options → Organisation**. Le même lien convient à tous.
 
 ### Fichier de configuration AWS
 
@@ -109,7 +111,7 @@ sws_s3_role_name = SessionWorkspaceReader
 
 ### Stratégie gérée Chrome
 
-Le membre ne peut pas retirer une stratégie gérée. L'extension lit la clé de stratégie `organizationLocation` (un objet avec les mêmes quatre valeurs que le code de configuration). Elle accepte aussi `organizationDocument`, le document lui-même sous forme de texte JSON. L'ID de l'extension est `ebjgfmbkkbcpofhpjhhonahibpplednf`.
+Le membre ne peut pas retirer une stratégie gérée. L'extension lit la clé de stratégie `organizationLocation` (un objet avec les mêmes quatre valeurs que le lien de configuration). Elle accepte aussi `organizationDocument`, le document lui-même sous forme de texte JSON. L'ID de l'extension est `ebjgfmbkkbcpofhpjhhonahibpplednf`.
 
 #### Console d'administration Google
 

@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.6.0 (2026-12-29)
+
+- **Ahora basta con abrir un enlace de configuración para empezar a usar los ajustes de tu organización.** El administrador crea un enlace y lo comparte. Los miembros comprueban el destino, lo aprueban, revisan los ajustes y los aplican. No se guarda nada hasta que lo aprueban. Los códigos de configuración ya repartidos siguen funcionando. Puedes comprobar un enlace antes de enviarlo, sin guardar ni aplicar nada. Los ajustes también pueden estar en un bucket que ya tengas. Consulta [Crear un enlace de configuración](https://yacchi.github.io/session-workspace/es/setup-link.html).
+- **Ahora puedes añadir un portal de IAM Identity Center abierto con solo pulsar «Añadir».** No hay que escribir un nombre ni rellenar detalles. Puedes cambiar el nombre después.
+- Si en el portal tienes asignado el conjunto de permisos para leer los ajustes de tu organización, el popup ahora te los ofrece.
+- Si los ajustes de tu organización dan un nombre al portal, el Provider que añadiste recibe ese nombre. Los nombres que hayas elegido tú no cambian.
+- **Cuando la multisesión está desactivada, el popup ahora lo indica y puedes activarla con «Activar».** Las sesiones iniciadas se mantienen.
+- Se ha corregido el parpadeo de la barra en la página de selección de sesión de AWS, que a veces impedía usarla, cuando había dos copias de esta extensión instaladas.
+
 ## 0.5.0 (2026-12-25)
 
 - **La petición que copia «Pedírselo a un agente de AI» ocupa ahora unas pocas líneas en lugar de unas 500.** Así puedes ver lo que entregas. Los pasos y el programa puente se descargan de este sitio, y el programa se comprueba antes de ejecutarlo. Consulta [Configurar con un agente de IA](https://yacchi.github.io/session-workspace/es/ai.html).

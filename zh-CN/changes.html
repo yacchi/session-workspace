@@ -27,7 +27,7 @@
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="zh-CN",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="changes.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=df59cabcbc">
+<link rel="stylesheet" href="../assets/site.css?v=156c23934b">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/zh-CN/changes.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/changes.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/changes.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/changes.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/changes.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/changes.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/changes.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/changes.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/changes.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/changes.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/changes.html">
 <link rel="alternate" type="text/markdown" href="changes.md">
@@ -52,12 +52,21 @@
 <aside class="side">
   <details class="side-menu">
     <summary>菜单</summary>
-    <nav class="primary"><p class="nav-group">入门</p><ul><li><a href="./">首页</a></li><li><a href="getting-started.html">开始使用</a></li><li><a href="aesr.html">从 AESR 迁移</a></li></ul><p class="nav-group">使用</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">自定义列表</a></li><li><a href="settings.html">设置页面</a></li><li><a href="ai.html">AI 代理</a></li><li><a href="help.html">故障排除与常见问题</a></li><li><a href="report.html">报告问题</a></li></ul><p class="nav-group">组织</p><ul><li><a href="admin.html">管理员指南</a></li><li><a href="../setup-code/">设置代码</a></li></ul><p class="nav-group">关于</p><ul><li><a href="changes.html" aria-current="page">更新记录</a></li><li><a href="verify.html">核对已安装的版本</a></li><li><a href="privacy.html">隐私</a></li></ul></nav>
+    <nav class="primary"><p class="nav-group">入门</p><ul><li><a href="./">首页</a></li><li><a href="getting-started.html">开始使用</a></li><li><a href="aesr.html">从 AESR 迁移</a></li></ul><p class="nav-group">使用</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">自定义列表</a></li><li><a href="settings.html">设置页面</a></li><li><a href="ai.html">AI 代理</a></li><li><a href="help.html">故障排除与常见问题</a></li><li><a href="report.html">报告问题</a></li></ul><p class="nav-group">组织</p><ul><li><a href="admin.html">管理员指南</a></li><li><a href="setup-link.html">创建设置链接</a></li></ul><p class="nav-group">关于</p><ul><li><a href="changes.html" aria-current="page">更新记录</a></li><li><a href="verify.html">核对已安装的版本</a></li><li><a href="privacy.html">隐私</a></li></ul></nav>
   </details>
   <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
 </aside>
 <main class="page-changes">
 <h1 id="_1">更新记录</h1>
+<h2 id="060-2026-12-29">0.6.0 (2026-12-29)</h2>
+<ul>
+<li><strong>现在只需打开设置链接，即可开始使用组织的设置。</strong> 管理员创建一个链接并分享，成员确认连接目标并批准，再查看内容并应用即可。批准之前不会保存任何内容。已经分发的初始设置代码仍可使用。发送之前可以检查链接，不会保存或应用任何内容。设置也可以放在已有的存储桶中。请参阅<a href="setup-link.html">创建设置链接</a>。</li>
+<li><strong>现在只需点击“添加”，即可添加已打开的 IAM Identity Center 门户。</strong> 无需输入名称或填写详细设置。名称可以稍后更改。</li>
+<li>如果在门户中为你分配了用于读取组织设置的权限集，弹出窗口现在会提示你使用组织的设置。</li>
+<li>如果组织的设置中写有门户名称，所添加的 Provider 会使用该名称。你自己取的名称不会改变。</li>
+<li><strong>多会话未启用时，弹出窗口现在会显示提示，点击“启用”即可启用。</strong> 已登录的会话保持不变。</li>
+<li>修复了安装两份本扩展程序时，AWS 会话选择页面上的横条闪烁、有时无法操作的问题。</li>
+</ul>
 <h2 id="050-2026-12-25">0.5.0 (2026-12-25)</h2>
 <ul>
 <li><strong>“交给 AI 代理”复制的请求从约 500 行缩短为几行，</strong> 你可以看清交出了什么。步骤和桥接程序从本站下载，程序在运行前会经过核对。请参阅<a href="ai.html">用 AI 代理进行配置</a>。</li>

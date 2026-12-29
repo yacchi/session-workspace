@@ -6,14 +6,14 @@ Eine Organisation kann allen Mitgliedern dieselbe Startkonfiguration geben: Eins
 
 ## So funktioniert es
 
-1. **Eintrag.** Vier Werte sagen der Erweiterung, wo sie suchen soll: die Start-URL von IAM Identity Center, deren Region, das Konto, dem der Bucket gehört, und die Namen der Berechtigungssätze der Mitglieder (durch Kommas getrennt; `*` steht für beliebige Zeichen; bis zu 8). Sie verteilen sie als [Einrichtungscode](https://yacchi.github.io/session-workspace/setup-code/), als verwaltete Chrome-Richtlinie oder als Zeilen in der AWS-Konfigurationsdatei.
+1. **Eintrag.** Vier Werte sagen der Erweiterung, wo sie suchen soll: die Start-URL von IAM Identity Center, deren Region, das Konto, dem der Bucket gehört, und die Namen der Berechtigungssätze der Mitglieder (durch Kommas getrennt; `*` steht für beliebige Zeichen; bis zu 8). Sie verteilen sie als [Einrichtungslink](https://yacchi.github.io/session-workspace/de/setup-link.html), als verwaltete Chrome-Richtlinie oder als Zeilen in der AWS-Konfigurationsdatei.
 2. **Bucket.** Die Erweiterung liest `organization.json` aus dem Bucket `session-workspace-<Konto-ID>-<Region>-an` in diesem Konto. Sie meldet sich mit dem eigenen Berechtigungssatz des Mitglieds über IAM Identity Center an und prüft, dass das Konto den Bucket besitzt.
 3. **Dokument.** `organization.json` enthält Einstellungen, Tag-Regeln, Provider und ein Skript. Jede Einstellung ist entweder `recommended` (Mitglieder dürfen sie ändern) oder `fixed` (Mitglieder dürfen sie nicht ändern).
 4. **Eine Bestätigung.** Bevor ein aus einem Bucket gelesenes Dokument zum ersten Mal angewendet wird, bestätigt das Mitglied einmal. Ein Dokument, das über die verwaltete Chrome-Richtlinie kommt, braucht keine Bestätigung.
 
 ## Werte erzeugen
 
-Der [Generator](https://yacchi.github.io/session-workspace/setup-code/) nimmt die vier Werte und erzeugt den Einrichtungscode, das JSON der verwalteten Richtlinie, die Zeilen für die Konfigurationsdatei und ein Gerüst für `organization.json`. Alles wird in Ihrem Browser berechnet.
+Die Seite [Einrichtungslink erstellen](https://yacchi.github.io/session-workspace/de/setup-link.html) nimmt die vier Werte und erzeugt den Einrichtungslink, das JSON der verwalteten Richtlinie, die Zeilen für die Konfigurationsdatei und ein Gerüst für `organization.json`. Alles wird in Ihrem Browser berechnet.
 
 ## 1. Den Bucket erstellen
 
@@ -43,6 +43,8 @@ Mitglieder erreichen die Datei über einen Berechtigungssatz. Geben Sie dem Bere
     ]
 }
 ```
+
+Um einen vorhandenen Bucket zu verwenden, geben Sie beim Erstellen des [Einrichtungslinks](https://yacchi.github.io/session-workspace/de/setup-link.html) die S3-URL der Einstellungsdatei an. Erlauben Sie den Berechtigungssätzen der Mitglieder `s3:GetObject` für dieses Objekt. Die Browser-Richtlinie und die AWS-Konfigurationsdatei funktionieren nur mit dem Standard-Bucket.
 
 ## 2. organization.json schreiben
 
@@ -91,9 +93,9 @@ Provider, Tag-Regeln und ein Skript stehen in derselben Datei; die Seiten [Provi
 
 Wählen Sie eine der Möglichkeiten. Alle führen an denselben Ort.
 
-### Einrichtungscode
+### Einrichtungslink
 
-Senden Sie den Code aus dem [Generator](https://yacchi.github.io/session-workspace/setup-code/). Mitglieder fügen ihn in der Erweiterung unter **Optionen → Organisation** ein. Derselbe Code gilt für alle.
+Senden Sie den Link von der Seite [Einrichtungslink erstellen](https://yacchi.github.io/session-workspace/de/setup-link.html). Mitglieder öffnen ihn und stimmen zu. Wer den Link nicht öffnen kann, fügt ihn in der Erweiterung unter **Optionen → Organisation** ein. Derselbe Link gilt für alle.
 
 ### AWS-Konfigurationsdatei
 
@@ -109,7 +111,7 @@ sws_s3_role_name = SessionWorkspaceReader
 
 ### Verwaltete Chrome-Richtlinie
 
-Eine verwaltete Richtlinie können Mitglieder nicht entfernen. Die Erweiterung liest den Richtlinienschlüssel `organizationLocation` (ein Objekt mit denselben vier Werten wie der Einrichtungscode). Außerdem akzeptiert sie `organizationDocument`, das Dokument selbst als JSON-Text. Die Erweiterungs-ID lautet `ebjgfmbkkbcpofhpjhhonahibpplednf`.
+Eine verwaltete Richtlinie können Mitglieder nicht entfernen. Die Erweiterung liest den Richtlinienschlüssel `organizationLocation` (ein Objekt mit denselben vier Werten wie der Einrichtungslink). Außerdem akzeptiert sie `organizationDocument`, das Dokument selbst als JSON-Text. Die Erweiterungs-ID lautet `ebjgfmbkkbcpofhpjhhonahibpplednf`.
 
 #### Google Admin-Konsole
 

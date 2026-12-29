@@ -6,14 +6,14 @@ Una organización puede dar a todos los miembros la misma configuración inicial
 
 ## Cómo funciona
 
-1. **Entrada.** Cuatro valores indican a la extensión dónde buscar: la URL de inicio de IAM Identity Center, su región, la cuenta propietaria del bucket y los nombres de los conjuntos de permisos que usan los miembros (separados por comas; `*` coincide con cualquier carácter; hasta 8). Se reparten como [código de configuración](https://yacchi.github.io/session-workspace/setup-code/), como política administrada de Chrome o como líneas del archivo de configuración de AWS.
+1. **Entrada.** Cuatro valores indican a la extensión dónde buscar: la URL de inicio de IAM Identity Center, su región, la cuenta propietaria del bucket y los nombres de los conjuntos de permisos que usan los miembros (separados por comas; `*` coincide con cualquier carácter; hasta 8). Se reparten como [enlace de configuración](https://yacchi.github.io/session-workspace/es/setup-link.html), como política administrada de Chrome o como líneas del archivo de configuración de AWS.
 2. **Bucket.** La extensión lee `organization.json` del bucket `session-workspace-<id de cuenta>-<región>-an` de esa cuenta. Inicia sesión con el conjunto de permisos del propio miembro a través de IAM Identity Center y comprueba que la cuenta es la propietaria del bucket.
 3. **Documento.** `organization.json` contiene ajustes, reglas de etiquetas, proveedores y un script. Cada ajuste es `recommended` (los miembros pueden cambiarlo) o `fixed` (no pueden).
 4. **Una confirmación.** Antes de aplicar por primera vez un documento leído de un bucket, se pide al miembro que confirme una vez. Un documento entregado por política administrada de Chrome no necesita confirmación.
 
 ## Generar los valores
 
-El [generador](https://yacchi.github.io/session-workspace/setup-code/) toma los cuatro valores y produce el código de configuración, el JSON de la política administrada, las líneas del archivo de configuración y un esqueleto de `organization.json`. Todo se calcula en su navegador.
+La página [Crear un enlace de configuración](https://yacchi.github.io/session-workspace/es/setup-link.html) toma los cuatro valores y produce el enlace de configuración, el JSON de la política administrada, las líneas del archivo de configuración y un esqueleto de `organization.json`. Todo se calcula en su navegador.
 
 ## 1. Crear el bucket
 
@@ -43,6 +43,8 @@ Los miembros llegan al archivo mediante un conjunto de permisos. Dé al conjunto
     ]
 }
 ```
+
+Para usar un bucket que ya tienes, indica la URL de S3 del archivo de ajustes al crear el [enlace de configuración](https://yacchi.github.io/session-workspace/es/setup-link.html). Permite `s3:GetObject` sobre ese objeto a los conjuntos de permisos de los miembros. La política del navegador y el archivo de configuración de AWS solo funcionan con el bucket predeterminado.
 
 ## 2. Escribir organization.json
 
@@ -91,9 +93,9 @@ Los proveedores, las reglas de etiquetas y un script van en el mismo archivo; la
 
 Elija cualquiera de estas opciones. Todas llevan al mismo sitio.
 
-### Código de configuración
+### Enlace de configuración
 
-Envíe el código del [generador](https://yacchi.github.io/session-workspace/setup-code/). Los miembros lo pegan en la extensión, en **Opciones → Organización**. El mismo código sirve para todos.
+Envíe el enlace de la página [Crear un enlace de configuración](https://yacchi.github.io/session-workspace/es/setup-link.html). Los miembros lo abren y lo aprueban. Quien no pueda abrirlo puede pegarlo en la extensión, en **Opciones → Organización**. El mismo enlace sirve para todos.
 
 ### Archivo de configuración de AWS
 
@@ -109,7 +111,7 @@ sws_s3_role_name = SessionWorkspaceReader
 
 ### Política administrada de Chrome
 
-El miembro no puede quitar una política administrada. La extensión lee la clave de política `organizationLocation` (un objeto con los mismos cuatro valores que el código de configuración). También acepta `organizationDocument`, el propio documento como texto JSON. El ID de la extensión es `ebjgfmbkkbcpofhpjhhonahibpplednf`.
+El miembro no puede quitar una política administrada. La extensión lee la clave de política `organizationLocation` (un objeto con los mismos cuatro valores que el enlace de configuración). También acepta `organizationDocument`, el propio documento como texto JSON. El ID de la extensión es `ebjgfmbkkbcpofhpjhhonahibpplednf`.
 
 #### Consola de administración de Google
 

@@ -572,14 +572,14 @@ An organization can give every member the same starting configuration: settings,
 
 ## How it works
 
-1. **Entry.** Four values tell the extension where to look: the IAM Identity Center start URL, its region, the account that owns the bucket, and the permission set names members use (comma-separated; `*` matches any characters; up to 8). You hand them out as a [setup code](https://yacchi.github.io/session-workspace/setup-code/), as a Chrome managed policy, or as lines in the AWS config file.
+1. **Entry.** Four values tell the extension where to look: the IAM Identity Center start URL, its region, the account that owns the bucket, and the permission set names members use (comma-separated; `*` matches any characters; up to 8). You hand them out as a [setup link](https://yacchi.github.io/session-workspace/setup-link.html), as a Chrome managed policy, or as lines in the AWS config file.
 2. **Bucket.** The extension reads `organization.json` from the bucket `session-workspace-<account id>-<region>-an` in that account. It signs in with the member's own permission set through IAM Identity Center and expects the account to own the bucket.
 3. **Document.** `organization.json` holds settings, tag rules, providers and a script. Each setting is either `recommended` (members can change it) or `fixed` (members cannot).
 4. **One confirmation.** Before a document read from a bucket is applied for the first time, the member is asked to confirm once. A document delivered whole through Chrome managed policy (`organizationDocument`) needs no confirmation.
 
 ## Generate the values
 
-The [generator](https://yacchi.github.io/session-workspace/setup-code/) takes the four values and produces the setup code, the managed policy JSON, the config file lines and a skeleton of `organization.json`. Everything is computed in your browser.
+The [Make a setup link](https://yacchi.github.io/session-workspace/setup-link.html) page takes the four values and produces the setup link, the managed policy JSON, the config file lines and a skeleton of `organization.json`. Everything is computed in your browser.
 
 ## 1. Create the bucket
 
@@ -609,6 +609,8 @@ Members reach the file through a permission set. Give the permission set (or its
     ]
 }
 ```
+
+To use a bucket you already have, give the S3 URL of the settings file when you make the [setup link](https://yacchi.github.io/session-workspace/setup-link.html). Allow `s3:GetObject` on that object for the members' permission sets. The browser policy and the AWS config file work with the default bucket only.
 
 ## 2. Write organization.json
 
@@ -657,9 +659,9 @@ Providers, tag rules and a script go in the same file; the [Providers](https://y
 
 Pick any of these. They all lead to the same place.
 
-### Setup code
+### Setup link
 
-Send the code from the [generator](https://yacchi.github.io/session-workspace/setup-code/). Members paste it in the extension under **Options → Organization**. The same code works for everyone.
+Send the link from the [Make a setup link](https://yacchi.github.io/session-workspace/setup-link.html) page. Members open it and approve it. Anyone who cannot open the link can paste it in the extension under **Options → Organization**. The same link works for everyone.
 
 ### AWS config file
 
@@ -675,7 +677,7 @@ sws_s3_role_name = SessionWorkspaceReader
 
 ### Chrome managed policy
 
-Managed policy cannot be removed by the member. The extension reads the policy key `organizationLocation` (an object with the same four values as the setup code). It also accepts `organizationDocument`, the document itself as JSON text. In the extension's policy, the extension ID is `ebjgfmbkkbcpofhpjhhonahibpplednf`.
+Managed policy cannot be removed by the member. The extension reads the policy key `organizationLocation` (an object with the same four values as the setup link). It also accepts `organizationDocument`, the document itself as JSON text. In the extension's policy, the extension ID is `ebjgfmbkkbcpofhpjhhonahibpplednf`.
 
 #### Google Admin console
 
@@ -762,6 +764,32 @@ Replace the identifiers and UUIDs with your own.
 However the entry arrives, the member signs in with IAM Identity Center and the extension reads the document. The first time, it lists the values and the member applies them with one confirmation. **Fixed** values then cannot be changed; **Recommended** ones can. With the entry in a managed policy, members enter nothing and cannot remove it. If the member's permission set does not match the patterns, or no document is found, the Organization section of the settings page says so.
 
 The account ID, start URL and permission set above are placeholders.
+
+# Make a setup link
+
+Make a link to send to your members. They open it, check what it adds and approve it. They have nothing to look up or type.
+
+What you enter does not leave this browser. The link contains values such as an account ID, so share it only inside your organization.
+
+## 1. Enter the values
+
+## 2. Put the settings in the bucket
+
+`organization.json` holds the settings you give to everyone. To change them later, edit this file. You do not need to send the link again.
+
+`name` in the template is what members see for the portal in their list. Change it to something they will recognize, such as your company name.
+
+[Administrators](https://yacchi.github.io/session-workspace/admin.html) explains how to make the bucket, allow members to read it, and what the file can contain.
+
+## 3. Check the link, then send it
+
+Once the settings are in the bucket, check the link before you send it to members.
+
+Put it on an internal page or in a chat. The same link works for everyone.
+
+## Without a link
+
+If you manage Chrome for your organization or hand out an AWS config file, you can use these instead. The steps are in [Administrators](https://yacchi.github.io/session-workspace/admin.html).
 
 # Privacy policy
 
@@ -872,6 +900,15 @@ gh attestation verify session-workspace-<version>.zip -R yacchi/session-workspac
 The build is reproducible: the same commit gives the same files. The [README](https://github.com/yacchi/session-workspace#verifying-a-release) lists the commands to build a tag and compare `dist/` with `FILES.sha256`.
 
 # Changes
+
+## 0.6.0 (2026-12-29)
+
+- **Opening a setup link is now enough to start setting up your organization's settings.** An administrator makes one link and shares it. Members check where it connects, approve it, then review and apply the settings. Nothing is saved until they approve. Setup codes you already handed out keep working. You can check a link before sending it, without saving or applying anything. The settings can also stay in a bucket you already have. See [Make a setup link](https://yacchi.github.io/session-workspace/setup-link.html).
+- **You can now add an open IAM Identity Center portal just by pressing Add.** There is no name to type and no detailed form. You can change the name later.
+- When the permission set for reading your organization's settings is assigned to you in the portal, the popup now offers those settings.
+- If your organization's settings name the portal, the provider you added takes that name. A name you chose yourself does not change.
+- **When multi-session is off, the popup now says so, and Turn on enables it.** Sessions you are signed in to stay as they are.
+- Fixed the band on the AWS session chooser flickering, sometimes too fast to use, when two copies of this extension were installed.
 
 ## 0.5.0 (2026-12-25)
 
@@ -1094,7 +1131,7 @@ Find your situation in the table. The link goes to the page with the steps.
 | You have a `~/.aws/config` | Paste it under **Config file** | [Getting started](https://yacchi.github.io/session-workspace/getting-started.html) |
 | Your company uses IAM Identity Center | An IAM Identity Center provider | [Providers](https://yacchi.github.io/session-workspace/providers.html#identity-center) |
 | Your team shares one configuration from S3 | An INI file in S3, read through an IAM Identity Center provider | [What to put in S3 or the local service](https://yacchi.github.io/session-workspace/providers.html#what-to-publish) |
-| An administrator rolls it out to the organization | `organization.json` in S3, delivered by setup code, Chrome policy or the config file | [For administrators](https://yacchi.github.io/session-workspace/admin.html) |
+| An administrator rolls it out to the organization | `organization.json` in S3, delivered by setup link, Chrome policy or the config file | [For administrators](https://yacchi.github.io/session-workspace/admin.html) |
 | Your own tool generates the profiles | A native local service on `127.0.0.1` | [Providers](https://yacchi.github.io/session-workspace/providers.html#native-local-service) |
 | You have many roles to narrow down | Tags, and the script | [Shaping the list](https://yacchi.github.io/session-workspace/customize.html) |
 

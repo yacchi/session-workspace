@@ -138,6 +138,6 @@ Session Workspace 會原樣讀取您的 AESR 設定，使用相同的鍵，因�
 | 有 `~/.aws/config` | 貼到 **組態檔案** 中 | [入門指南](https://yacchi.github.io/session-workspace/zh-TW/getting-started.html) |
 | 公司使用 IAM Identity Center | 一個 IAM Identity Center Provider | [Provider：IAM Identity Center](https://yacchi.github.io/session-workspace/zh-TW/providers.html#identity-center) |
 | 團隊從 S3 共用一份設定 | S3 中的一個 INI 檔案，透過 IAM Identity Center Provider 讀取 | [在 S3 或本機服務中放置的內容](https://yacchi.github.io/session-workspace/zh-TW/providers.html#what-to-publish) |
-| 管理員向整個組織部署 | S3 中的 `organization.json`，透過設定代碼、Chrome 原則或組態檔案交付 | [管理員指南](https://yacchi.github.io/session-workspace/zh-TW/admin.html) |
+| 管理員向整個組織部署 | S3 中的 `organization.json`，透過設定連結、Chrome 原則或組態檔案交付 | [管理員指南](https://yacchi.github.io/session-workspace/zh-TW/admin.html) |
 | 您自己的工具產生設定檔 | `127.0.0.1` 上的原生本機服務 | [Provider](https://yacchi.github.io/session-workspace/zh-TW/providers.html#native-local-service) |
 | 角色很多，想縮小範圍 | 標籤和指令碼 | [自訂清單](https://yacchi.github.io/session-workspace/zh-TW/customize.html) |

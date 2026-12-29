@@ -6,14 +6,14 @@
 
 ## 工作原理
 
-1. **入口。** 四个值告诉扩展程序去哪里找：IAM Identity Center 的起始 URL、它的区域、拥有存储桶的账户，以及成员使用的权限集名称（用逗号分隔；`*` 匹配任意字符；最多 8 个）。可以通过[设置代码](https://yacchi.github.io/session-workspace/setup-code/)、Chrome 托管策略或 AWS 配置文件中的几行来分发。
+1. **入口。** 四个值告诉扩展程序去哪里找：IAM Identity Center 的起始 URL、它的区域、拥有存储桶的账户，以及成员使用的权限集名称（用逗号分隔；`*` 匹配任意字符；最多 8 个）。可以通过[设置链接](https://yacchi.github.io/session-workspace/zh-CN/setup-link.html)、Chrome 托管策略或 AWS 配置文件中的几行来分发。
 2. **存储桶。** 扩展程序从该账户的存储桶 `session-workspace-<账户 ID>-<区域>-an` 中读取 `organization.json`。它使用成员自己的权限集通过 IAM Identity Center 登录，并确认该账户拥有这个存储桶。
 3. **文档。** `organization.json` 包含设置、标签规则、Provider 和脚本。每项设置要么是 `recommended`（成员可以更改），要么是 `fixed`（成员不能更改）。
 4. **确认一次。** 第一次应用从存储桶读取的文档之前，会请成员确认一次。通过 Chrome 托管策略送达的文档无需确认。
 
 ## 生成这些值
 
-[生成器](https://yacchi.github.io/session-workspace/setup-code/)接收这四个值，生成设置代码、托管策略 JSON、配置文件中的几行以及 `organization.json` 的骨架。所有计算都在您的浏览器中完成。
+[创建设置链接](https://yacchi.github.io/session-workspace/zh-CN/setup-link.html)页面接收这四个值，生成设置链接、托管策略 JSON、配置文件中的几行以及 `organization.json` 的骨架。所有计算都在您的浏览器中完成。
 
 ## 1. 创建存储桶
 
@@ -43,6 +43,8 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
     ]
 }
 ```
+
+要使用已有的存储桶，请在创建[设置链接](https://yacchi.github.io/session-workspace/zh-CN/setup-link.html)时指定设置文件的 S3 URL，并为成员的权限集允许该对象的 `s3:GetObject`。浏览器策略和 AWS 配置文件只能使用默认存储桶。
 
 ## 2. 编写 organization.json
 
@@ -91,9 +93,9 @@ Provider、标签规则和脚本写在同一个文件里，详见 [Provider](htt
 
 任选其一，它们都指向同一个地方。
 
-### 设置代码
+### 设置链接
 
-发送[生成器](https://yacchi.github.io/session-workspace/setup-code/)生成的代码。成员在扩展程序的**选项 → 组织**中粘贴。所有人使用同一个代码。
+发送在[创建设置链接](https://yacchi.github.io/session-workspace/zh-CN/setup-link.html)页面生成的链接。成员打开后批准即可。无法打开链接时，可在扩展程序的**选项 → 组织**中粘贴。所有人使用同一个链接。
 
 ### AWS 配置文件
 
@@ -109,7 +111,7 @@ sws_s3_role_name = SessionWorkspaceReader
 
 ### Chrome 托管策略
 
-托管策略成员无法移除。扩展程序读取策略键 `organizationLocation`（与设置代码相同的四个值组成的对象）。也支持 `organizationDocument`，即以 JSON 文本形式给出的文档本身。扩展程序 ID 是 `ebjgfmbkkbcpofhpjhhonahibpplednf`。
+托管策略成员无法移除。扩展程序读取策略键 `organizationLocation`（与设置链接相同的四个值组成的对象）。也支持 `organizationDocument`，即以 JSON 文本形式给出的文档本身。扩展程序 ID 是 `ebjgfmbkkbcpofhpjhhonahibpplednf`。
 
 #### Google 管理控制台
 

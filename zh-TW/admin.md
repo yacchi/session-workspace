@@ -6,14 +6,14 @@
 
 ## 運作方式
 
-1. **入口。** 四個值告訴擴充功能要去哪裡找：IAM Identity Center 的起始 URL、它的區域、擁有儲存貯體的帳戶，以及成員使用的許可集名稱（以逗號分隔；`*` 可比對任意字元；最多 8 個）。可以透過[設定代碼](https://yacchi.github.io/session-workspace/setup-code/)、Chrome 受管政策或 AWS 設定檔中的幾行來發放。
+1. **入口。** 四個值告訴擴充功能要去哪裡找：IAM Identity Center 的起始 URL、它的區域、擁有儲存貯體的帳戶，以及成員使用的許可集名稱（以逗號分隔；`*` 可比對任意字元；最多 8 個）。可以透過[設定連結](https://yacchi.github.io/session-workspace/zh-TW/setup-link.html)、Chrome 受管政策或 AWS 設定檔中的幾行來發放。
 2. **儲存貯體。** 擴充功能從該帳戶的儲存貯體 `session-workspace-<帳戶 ID>-<區域>-an` 讀取 `organization.json`。它使用成員自己的許可集透過 IAM Identity Center 登入，並確認該帳戶擁有這個儲存貯體。
 3. **文件。** `organization.json` 包含設定、標籤規則、Provider 和指令碼。每項設定不是 `recommended`（成員可以變更），就是 `fixed`（成員不能變更）。
 4. **確認一次。** 第一次套用從儲存貯體讀取的文件之前，會請成員確認一次。透過 Chrome 受管政策送達的文件不需要確認。
 
 ## 產生這些值
 
-[產生器](https://yacchi.github.io/session-workspace/setup-code/)接收這四個值，產生設定代碼、受管政策 JSON、設定檔中的幾行，以及 `organization.json` 的骨架。所有運算都在您的瀏覽器中完成。
+[建立設定連結](https://yacchi.github.io/session-workspace/zh-TW/setup-link.html)頁面接收這四個值，產生設定連結、受管政策 JSON、設定檔中的幾行，以及 `organization.json` 的骨架。所有運算都在您的瀏覽器中完成。
 
 ## 1. 建立儲存貯體
 
@@ -43,6 +43,8 @@ aws s3 cp organization.json s3://session-workspace-210987654321-ap-northeast-1-a
     ]
 }
 ```
+
+若要使用既有的儲存貯體，請在建立[設定連結](https://yacchi.github.io/session-workspace/zh-TW/setup-link.html)時指定設定檔案的 S3 URL，並為成員的許可集允許該物件的 `s3:GetObject`。瀏覽器政策和 AWS 設定檔只能使用預設儲存貯體。
 
 ## 2. 撰寫 organization.json
 
@@ -91,9 +93,9 @@ Provider、標籤規則和指令碼寫在同一個檔案中，詳見 [Provider](
 
 任選其一，它們都指向同一個地方。
 
-### 設定代碼
+### 設定連結
 
-傳送[產生器](https://yacchi.github.io/session-workspace/setup-code/)產生的代碼。成員在擴充功能的**選項 → 組織**中貼上。所有人使用同一個代碼。
+傳送在[建立設定連結](https://yacchi.github.io/session-workspace/zh-TW/setup-link.html)頁面產生的連結。成員開啟後核准即可。無法開啟連結時，可在擴充功能的**選項 → 組織**中貼上。所有人使用同一個連結。
 
 ### AWS 設定檔
 
@@ -109,7 +111,7 @@ sws_s3_role_name = SessionWorkspaceReader
 
 ### Chrome 受管政策
 
-受管政策成員無法移除。擴充功能讀取政策鍵 `organizationLocation`（由與設定代碼相同的四個值組成的物件）。也支援 `organizationDocument`，即以 JSON 文字提供的文件本身。擴充功能 ID 是 `ebjgfmbkkbcpofhpjhhonahibpplednf`。
+受管政策成員無法移除。擴充功能讀取政策鍵 `organizationLocation`（由與設定連結相同的四個值組成的物件）。也支援 `organizationDocument`，即以 JSON 文字提供的文件本身。擴充功能 ID 是 `ebjgfmbkkbcpofhpjhhonahibpplednf`。
 
 #### Google 管理控制台
 

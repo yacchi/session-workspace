@@ -27,7 +27,7 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ko",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="changes.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=df59cabcbc">
+<link rel="stylesheet" href="../assets/site.css?v=156c23934b">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/ko/changes.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/changes.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/changes.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/changes.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/changes.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/changes.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/changes.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/changes.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/changes.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/changes.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/changes.html">
 <link rel="alternate" type="text/markdown" href="changes.md">
@@ -52,12 +52,21 @@
 <aside class="side">
   <details class="side-menu">
     <summary>메뉴</summary>
-    <nav class="primary"><p class="nav-group">시작하기</p><ul><li><a href="./">홈</a></li><li><a href="getting-started.html">시작하기</a></li><li><a href="aesr.html">AESR에서 옮겨 오기</a></li></ul><p class="nav-group">사용하기</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">목록 구성하기</a></li><li><a href="settings.html">설정 페이지</a></li><li><a href="ai.html">AI로 설정하기</a></li><li><a href="help.html">문제 해결 및 FAQ</a></li><li><a href="report.html">문제 보고</a></li></ul><p class="nav-group">조직에서 사용</p><ul><li><a href="admin.html">관리자용</a></li><li><a href="../setup-code/">설정 코드</a></li></ul><p class="nav-group">정보</p><ul><li><a href="changes.html" aria-current="page">변경 내역</a></li><li><a href="verify.html">설치한 버전 확인하기</a></li><li><a href="privacy.html">개인정보 보호</a></li></ul></nav>
+    <nav class="primary"><p class="nav-group">시작하기</p><ul><li><a href="./">홈</a></li><li><a href="getting-started.html">시작하기</a></li><li><a href="aesr.html">AESR에서 옮겨 오기</a></li></ul><p class="nav-group">사용하기</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">목록 구성하기</a></li><li><a href="settings.html">설정 페이지</a></li><li><a href="ai.html">AI로 설정하기</a></li><li><a href="help.html">문제 해결 및 FAQ</a></li><li><a href="report.html">문제 보고</a></li></ul><p class="nav-group">조직에서 사용</p><ul><li><a href="admin.html">관리자용</a></li><li><a href="setup-link.html">설정 링크 만들기</a></li></ul><p class="nav-group">정보</p><ul><li><a href="changes.html" aria-current="page">변경 내역</a></li><li><a href="verify.html">설치한 버전 확인하기</a></li><li><a href="privacy.html">개인정보 보호</a></li></ul></nav>
   </details>
   <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
 </aside>
 <main class="page-changes">
 <h1 id="_1">변경 내역</h1>
+<h2 id="060-2026-12-29">0.6.0 (2026-12-29)</h2>
+<ul>
+<li><strong>설정 링크를 여는 것만으로 조직 설정을 시작할 수 있습니다.</strong> 관리자가 링크 하나를 만들어 공유하면, 구성원은 연결 대상을 확인해 승인하고 내용을 본 뒤 적용하면 됩니다. 승인하기 전에는 아무것도 저장되지 않습니다. 이미 배포한 초기 설정 코드도 계속 사용할 수 있습니다. 링크를 보내기 전에 저장이나 적용 없이 확인할 수 있습니다. 이미 있는 버킷에 둔 설정도 읽을 수 있습니다. <a href="setup-link.html">설정 링크 만들기</a>를 참고하세요.</li>
+<li><strong>열려 있는 IAM Identity Center 포털을 ‘추가’만 눌러 추가할 수 있습니다.</strong> 이름을 입력하거나 자세한 설정을 할 필요가 없습니다. 이름은 나중에 바꿀 수 있습니다.</li>
+<li>조직 설정을 읽는 권한 세트가 포털에서 할당되어 있으면 팝업에서 조직 설정을 안내합니다.</li>
+<li>조직 설정에 포털 이름이 있으면 추가한 Provider에 그 이름이 붙습니다. 직접 지정한 이름은 바뀌지 않습니다.</li>
+<li><strong>멀티 세션이 꺼져 있으면 팝업에 표시되고, ‘켜기’로 켤 수 있습니다.</strong> 로그인 중인 세션은 그대로 유지됩니다.</li>
+<li>이 확장 프로그램이 두 개 설치되어 있을 때 AWS 세션 선택 페이지의 띠가 깜박여 조작하지 못할 수 있던 문제를 수정했습니다.</li>
+</ul>
 <h2 id="050-2026-12-25">0.5.0 (2026-12-25)</h2>
 <ul>
 <li><strong>‘AI 에이전트에게 맡기기’로 복사되는 요청을 약 500줄에서 몇 줄로 줄였습니다.</strong> 무엇을 넘기는지 눈으로 확인할 수 있습니다. 절차와 브리지 프로그램은 이 사이트에서 내려받으며, 프로그램은 실행 전에 확인됩니다. <a href="ai.html">AI로 설정하기</a>를 참고하세요.</li>

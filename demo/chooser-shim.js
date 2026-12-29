@@ -46,7 +46,7 @@
             document.head.append(script);
             return true;
         },
-        named: () => document.querySelectorAll("[data-arw-session-name]").length,
+        named: () => document.querySelectorAll("[data-arw-chooser-name]").length,
     };
 
     window.addEventListener("message", (event) => {

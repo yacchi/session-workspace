@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.6.0 (2026-12-29)
+
+- **Zum Einrichten der Organisationseinstellungen genügt jetzt ein Einrichtungslink.** Administratoren erstellen einen Link und geben ihn weiter. Mitglieder prüfen das Ziel, genehmigen es, sehen die Einstellungen durch und wenden sie an. Vor der Genehmigung wird nichts gespeichert. Bereits verteilte Einrichtungscodes funktionieren weiterhin. Sie können einen Link vor dem Versenden prüfen, ohne etwas zu speichern oder anzuwenden. Die Einstellungen können auch in einem vorhandenen Bucket liegen. Siehe [Einrichtungslink erstellen](https://yacchi.github.io/session-workspace/de/setup-link.html).
+- **Ein geöffnetes IAM-Identity-Center-Portal lässt sich jetzt mit einem Klick auf „Hinzufügen“ hinzufügen.** Name und Detailangaben sind nicht nötig. Den Namen können Sie später ändern.
+- Ist Ihnen im Portal der Berechtigungssatz zum Lesen der Organisationseinstellungen zugewiesen, bietet das Popup diese Einstellungen jetzt an.
+- Enthalten die Organisationseinstellungen einen Namen für das Portal, erhält der hinzugefügte Provider diesen Namen. Selbst vergebene Namen bleiben unverändert.
+- **Ist Multi-Session ausgeschaltet, zeigt das Popup dies jetzt an; mit „Einschalten“ aktivieren Sie es.** Angemeldete Sitzungen bleiben bestehen.
+- Behoben: Waren zwei Kopien dieser Erweiterung installiert, konnte die Leiste auf der AWS-Seite zur Sitzungsauswahl so flackern, dass sie nicht bedienbar war.
+
 ## 0.5.0 (2026-12-25)
 
 - **Die mit „AI-Agenten fragen“ kopierte Anfrage umfasst nur noch wenige Zeilen statt rund 500.** So sehen Sie, was Sie weitergeben. Schritte und Bridge-Programm werden von dieser Website geladen, und das Programm wird vor dem Start geprüft. Siehe [Konfigurieren mit einem KI-Agenten](https://yacchi.github.io/session-workspace/de/ai.html).
