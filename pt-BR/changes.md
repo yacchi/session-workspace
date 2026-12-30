@@ -1,5 +1,10 @@
 # Alterações
 
+## 0.6.1 (2026-12-30)
+
+- **Um link de configuração agora abre as configurações da organização na página de configurações, onde você aprova, revisa e aplica.** Antes, abria uma página separada. No início, você vê apenas onde ele se conecta e uma breve explicação. Os conjuntos de permissões e o bucket ficam em “Detalhes”. Os links já distribuídos continuam funcionando.
+- Adicionar um portal não apaga mais o texto não salvo no editor do arquivo de configuração.
+
 ## 0.6.0 (2026-12-29)
 
 - **Agora basta abrir um link de configuração para começar a usar as configurações da sua organização.** O administrador cria um link e o compartilha. Os membros conferem o destino, aprovam, revisam as configurações e as aplicam. Nada é salvo antes da aprovação. Os códigos de configuração já distribuídos continuam funcionando. Você pode verificar um link antes de enviá-lo, sem salvar nem aplicar nada. As configurações também podem ficar em um bucket que você já tem. Veja [Criar um link de configuração](https://yacchi.github.io/session-workspace/pt-BR/setup-link.html).

@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.6.1 (2026-12-30)
+
+- **Un enlace de configuración abre ahora los ajustes de la organización en la página de ajustes, donde apruebas, revisas y aplicas.** Antes se abría una página aparte. Al principio solo ves a dónde se conecta y una breve explicación. Los conjuntos de permisos y el bucket están en «Detalles». Los enlaces ya repartidos siguen funcionando.
+- Al añadir un portal ya no se pierde el texto sin guardar del editor del archivo de configuración.
+
 ## 0.6.0 (2026-12-29)
 
 - **Ahora basta con abrir un enlace de configuración para empezar a usar los ajustes de tu organización.** El administrador crea un enlace y lo comparte. Los miembros comprueban el destino, lo aprueban, revisan los ajustes y los aplican. No se guarda nada hasta que lo aprueban. Los códigos de configuración ya repartidos siguen funcionando. Puedes comprobar un enlace antes de enviarlo, sin guardar ni aplicar nada. Los ajustes también pueden estar en un bucket que ya tengas. Consulta [Crear un enlace de configuración](https://yacchi.github.io/session-workspace/es/setup-link.html).

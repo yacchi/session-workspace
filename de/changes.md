@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.6.1 (2026-12-30)
+
+- **Ein Einrichtungslink öffnet jetzt die Organisationseinstellungen auf der Einstellungsseite, wo Sie zustimmen, prüfen und anwenden.** Bisher öffnete sich eine eigene Seite. Zuerst sehen Sie nur, womit verbunden wird, und eine kurze Erklärung. Berechtigungssätze und Bucket stehen unter „Details“. Bereits verteilte Links funktionieren weiterhin.
+- Beim Hinzufügen eines Portals geht nicht gespeicherter Text im Editor für die Konfigurationsdatei nicht mehr verloren.
+
 ## 0.6.0 (2026-12-29)
 
 - **Zum Einrichten der Organisationseinstellungen genügt jetzt ein Einrichtungslink.** Administratoren erstellen einen Link und geben ihn weiter. Mitglieder prüfen das Ziel, genehmigen es, sehen die Einstellungen durch und wenden sie an. Vor der Genehmigung wird nichts gespeichert. Bereits verteilte Einrichtungscodes funktionieren weiterhin. Sie können einen Link vor dem Versenden prüfen, ohne etwas zu speichern oder anzuwenden. Die Einstellungen können auch in einem vorhandenen Bucket liegen. Siehe [Einrichtungslink erstellen](https://yacchi.github.io/session-workspace/de/setup-link.html).

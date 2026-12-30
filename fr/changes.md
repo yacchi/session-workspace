@@ -1,5 +1,10 @@
 # Modifications
 
+## 0.6.1 (2026-12-30)
+
+- **Un lien de configuration ouvre désormais les paramètres de l'organisation dans la page des paramètres, où vous approuvez, vérifiez et appliquez.** Auparavant, une page séparée s'ouvrait. Vous voyez d'abord seulement la destination de la connexion et une courte explication. Les jeux d'autorisations et le compartiment se trouvent sous « Détails ». Les liens déjà distribués continuent de fonctionner.
+- L'ajout d'un portail n'efface plus le texte non enregistré dans l'éditeur du fichier de configuration.
+
 ## 0.6.0 (2026-12-29)
 
 - **Il suffit désormais d'ouvrir un lien de configuration pour commencer à utiliser les paramètres de votre organisation.** L'administrateur crée un lien et le partage. Les membres vérifient la destination, l'approuvent, puis relisent les paramètres et les appliquent. Rien n'est enregistré avant l'approbation. Les codes de configuration déjà distribués continuent de fonctionner. Vous pouvez vérifier un lien avant de l'envoyer, sans rien enregistrer ni appliquer. Les réglages peuvent aussi rester dans un bucket existant. Voir [Créer un lien de configuration](https://yacchi.github.io/session-workspace/fr/setup-link.html).

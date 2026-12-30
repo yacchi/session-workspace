@@ -1,5 +1,10 @@
 # Changes
 
+## 0.6.1 (2026-12-30)
+
+- **A setup link now opens Organization settings on the settings page, where you approve, review and apply.** It used to open a separate page. At first you see only where it connects and a short explanation. The permission sets and the bucket are under Details. Links you already handed out keep working.
+- Adding a portal no longer removes unsaved text from the configuration file editor.
+
 ## 0.6.0 (2026-12-29)
 
 - **Opening a setup link is now enough to start setting up your organization's settings.** An administrator makes one link and shares it. Members check where it connects, approve it, then review and apply the settings. Nothing is saved until they approve. Setup codes you already handed out keep working. You can check a link before sending it, without saving or applying anything. The settings can also stay in a bucket you already have. See [Make a setup link](https://yacchi.github.io/session-workspace/setup-link.html).
