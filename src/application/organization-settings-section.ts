@@ -355,17 +355,12 @@ export const createOrganizationSettingsSection = (options: {
   const request = (message: OrganizationRequest): Promise<void> =>
     run(message.type, async () => (await options.send(message))?.ok === true);
 
-  const followApply = async (
-    pending: Promise<ApplyConnectOutcome>,
-  ): Promise<void> => {
-    failed = false;
-    unconnected = false;
-    render();
-    const outcome = await pending.catch(() => null);
-    if (outcome === null || !outcome.applied) return;
-    unconnected = outcome.notConnected.length > 0;
-    render();
-  };
+  const followApply = (pending: Promise<ApplyConnectOutcome>): Promise<void> =>
+    run("ORGANIZATION_APPROVE", async () => {
+      const outcome = await pending;
+      if (outcome.applied) unconnected = outcome.notConnected.length > 0;
+      return outcome.applied;
+    });
 
   refresh.addEventListener("click", () => {
     void request({
@@ -388,11 +383,8 @@ export const createOrganizationSettingsSection = (options: {
     if (!record || record.checkedAt === null || record.document === null)
       return;
     const { document, checkedAt } = record;
-    void run("ORGANIZATION_APPROVE", async () => {
-      const outcome = await options.apply(document, checkedAt);
-      if (outcome.applied) unconnected = outcome.notConnected.length > 0;
-      return outcome.applied;
-    });
+    if (busy.has("ORGANIZATION_APPROVE")) return;
+    void followApply(options.apply(document, checkedAt));
   });
   openScript.addEventListener("click", () => {
     const script = input?.record.document?.script;

@@ -74,6 +74,7 @@ import {
 } from "./application/provider-ui";
 import type { Locale } from "./domain/locale";
 import { createProviderListSection } from "./application/provider-list-section";
+import { draftWithAddedSection } from "./domain/ini-draft";
 import { requestedPortalOf } from "./domain/portal-tab-session";
 import { createHostAccessSection } from "./application/host-access-section";
 import { createUpdateNoticeSection } from "./application/update-notice";
@@ -563,7 +564,12 @@ const flowPorts: SetupPorts = {
   },
   installedScriptSha256: async () => (await scriptStore.read())?.sha256 ?? null,
   readManualIni: () => manualIniStore.readState(),
-  writeManualIni: (text) => writeManualBack(text),
+  writeManualIni: async (text) => {
+    const stored = (await manualIniStore.read()) ?? "";
+    return writeManualBack(text, (draft) =>
+      draftWithAddedSection(draft, stored, text),
+    );
+  },
   openSetupLink: (payload) => {
     openSetupInPlace(payload);
   },
@@ -928,19 +934,6 @@ const setIniEditorText = (value: string): void => {
   shownManualIni = iniEditor.value;
   iniHighlight.refresh();
   iniPasteGuard.withdraw();
-};
-const adoptWrittenIni = (written: string): void => {
-  const draft = iniEditor.value;
-  const before = shownManualIni;
-  const appended =
-    draft !== before && draft !== written && written.startsWith(before)
-      ? written.slice(before.length)
-      : null;
-  setIniEditorText(written);
-  if (appended === null) return;
-  const joint = /\n$|^$/.test(draft) || appended.startsWith("\n") ? "" : "\n";
-  iniEditor.value = `${draft}${joint}${appended}`;
-  iniHighlight.refresh();
 };
 const manualStatus = document.createElement("p");
 manualStatus.id = "ini-status";
@@ -1994,6 +1987,7 @@ const refreshProvidersFromManualConfiguration = async (
 const MAX_REASON_DIAGNOSTICS = 3;
 const activateManualConfiguration = async (
   rawIni: string = iniEditor.value,
+  draftAfter?: (draft: string) => string,
 ): Promise<AdoptResult> => {
   if (workerUnresponsive && !savedManualIniRead) {
     showConfigurationFailure();
@@ -2013,8 +2007,15 @@ const activateManualConfiguration = async (
     });
     if (result.ok) {
       const kept = migrateS3ProfileKeys(rawIni);
-      if (fromEditor) setIniEditorText(kept);
-      else adoptWrittenIni(kept);
+      const draft =
+        draftAfter !== undefined && iniEditor.value !== shownManualIni
+          ? draftAfter(iniEditor.value)
+          : null;
+      setIniEditorText(kept);
+      if (draft !== null) {
+        iniEditor.value = draft;
+        iniHighlight.refresh();
+      }
       report(text.manualActivated, false);
       await refreshProvidersFromManualConfiguration(kept);
       void iniLinks.refresh();
@@ -2101,9 +2102,12 @@ observeSyncChanges(syncStack.ledger, () => {
 });
 
 const uiSettings = new ChromeStorageUiSettingsRepository(syncStack.local);
-const writeManualBack = async (text: string): Promise<boolean> => {
+const writeManualBack = async (
+  text: string,
+  draftAfter?: (draft: string) => string,
+): Promise<boolean> => {
   try {
-    const result = await activateManualConfiguration(text);
+    const result = await activateManualConfiguration(text, draftAfter);
     if (result.ok) void announce({ type: "saved", item: "manualIni" });
     return result.ok;
   } catch {
@@ -2282,8 +2286,7 @@ void (async () => {
       : (requestedSection ?? (await rememberedSection.read()));
   if (remembered !== "organization") shell.select(remembered);
   const answering = (await liveness) === "answering";
-  const flowOpened = answering && requestedSetupLink !== null;
-  if (flowOpened) openFlow(requestedSetupLink);
+  if (answering && requestedSetupLink !== null) openFlow(requestedSetupLink);
   if (answering) await panel.load();
   else {
     showWorkerUnresponsive();
@@ -2298,7 +2301,8 @@ void (async () => {
     refreshEffective(),
     storagePanel.refresh(),
   ]);
-  if (remembered === "organization" && !flowOpened) shell.select(remembered);
+  if (remembered === "organization" && shownFlow === null)
+    shell.select(remembered);
   if (requestedPortal !== null && answering)
     await providerList.openRequestedPortal(requestedPortal);
 })();
