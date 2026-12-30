@@ -30,7 +30,8 @@ import type {
 } from "../shared/organization-messages";
 import { buildProviderEntry } from "./provider-ui";
 import { connectPermissionOrigins } from "./provider-connect-permissions";
-import type { ProviderConnections } from "./organization-apply-connect";
+import type { OrganizationDocument } from "../domain/organization-document";
+import type { ApplyConnectOutcome } from "./organization-apply-connect";
 import {
   planPortalSave,
   refusedPortalSave,
@@ -46,17 +47,19 @@ import {
 export interface SetupPorts {
   readProviders(): Promise<ProviderIntegrationSettings | null>;
   saveProviders(settings: ProviderIntegrationSettings): Promise<boolean>;
-  readConnections(): Promise<ProviderConnections | null>;
   connect(providerId: string): Promise<boolean>;
   requestOrigins(origins: string[]): Promise<boolean>;
   send(request: OrganizationRequest): Promise<OrganizationResponse | null>;
   readRecord(): Promise<OrganizationRecord>;
-  watchRecord(onChange: (record: OrganizationRecord) => void): void;
+  watchRecord(onChange: (record: OrganizationRecord) => void): () => void;
+  apply(
+    document: OrganizationDocument,
+    checkedAt: number,
+  ): Promise<ApplyConnectOutcome>;
   installedScriptSha256(): Promise<string | null>;
   readManualIni(): Promise<ManualIniRead>;
   writeManualIni(text: string): Promise<boolean>;
   openSetupLink(payload: string): void;
-  openOptions(): void;
   close(): void;
 }
 

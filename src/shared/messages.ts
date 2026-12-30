@@ -1363,13 +1363,12 @@ export const validateWorkerSender = (
 };
 export const validateConfigurationSender = (
   sender: chrome.runtime.MessageSender,
-): "popup" | "options" | "setup" | null => {
+): "popup" | "options" | null => {
   const id = chrome.runtime.id;
   if (!id || sender.id !== id) return null;
   if (!sender.tab && sender.url === `chrome-extension://${id}/popup.html`)
     return "popup";
-  const page = extensionPageOf(sender);
-  return page === "options" || page === "setup" ? page : null;
+  return extensionPageOf(sender) === "options" ? "options" : null;
 };
 export const SESSION_DETAILS_PAGE = "session-details.html";
 export const validateSessionSender = (

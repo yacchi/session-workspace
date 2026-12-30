@@ -7,21 +7,35 @@ import { createIniLinks } from "./application/ini-links";
 import { attachIniHighlight } from "./application/ini-editor-highlight";
 import { attachIniPasteGuard } from "./application/ini-paste-guard-control";
 import { createScriptTypesPanel } from "./application/script-types-panel";
-import {
-  organizationBucketOrigin,
-  sameOrganizationLocation,
-} from "./domain/organization-location";
+import { organizationBucketOrigin } from "./domain/organization-location";
 import { organizationCopy } from "./application/organization-copy";
 import {
   createOrganizationSettingsSection,
   organizationSectionAvailable,
 } from "./application/organization-settings-section";
 import { createOrganizationSetupCodeField } from "./application/organization-setup-code-field";
-import { sendOrganizationRequest } from "./shared/organization-messages";
+import {
+  createOrganizationSetupView,
+  type OrganizationFlowView,
+} from "./application/organization-setup-view";
+import { createOrganizationCheckView } from "./application/organization-check-view";
+import type { SetupPorts } from "./application/organization-setup-flow";
+import type { OrganizationDocument } from "./domain/organization-document";
+import {
+  requestedSetupLinkOf,
+  setupLinkPage,
+  setupLinkSectionOf,
+  type SetupLink,
+} from "./domain/setup-link-page";
+import {
+  sendOrganizationCheckRequest,
+  sendOrganizationRequest,
+} from "./shared/organization-messages";
 import {
   applyOrganizationAndConnect,
   connectConfigurationProvider,
   readProviderConnections,
+  type ApplyConnectOutcome,
 } from "./application/organization-apply-connect";
 import { ChromeOptionalHostPermissionGateway } from "./application/s3-host-permission";
 import {
@@ -60,6 +74,7 @@ import {
 } from "./application/provider-ui";
 import type { Locale } from "./domain/locale";
 import { createProviderListSection } from "./application/provider-list-section";
+import { draftWithAddedSection } from "./domain/ini-draft";
 import { requestedPortalOf } from "./domain/portal-tab-session";
 import { createHostAccessSection } from "./application/host-access-section";
 import { createUpdateNoticeSection } from "./application/update-notice";
@@ -164,7 +179,10 @@ import {
   createOptionsSectionShell,
   type OptionsSectionLabels,
 } from "./application/options-section-shell";
-import { requestedSectionOf } from "./domain/options-section";
+import {
+  DEFAULT_OPTIONS_SECTION,
+  requestedSectionOf,
+} from "./domain/options-section";
 import { ChromeStorageOptionsSectionRepository } from "./infrastructure/options-section-repository";
 import {
   DEFAULT_SCRIPT_SOURCE,
@@ -471,53 +489,139 @@ shell.panelOf("providers").append(providerList.element);
 shell.panelOf("providers").append(providerList.settingsElement);
 shell.panelOf("providers").append(settingsIniNotes.element("providers"));
 const organizationHosts = new ChromeOptionalHostPermissionGateway();
+const applyOrganization = async (
+  document: OrganizationDocument,
+  checkedAt: number,
+): Promise<ApplyConnectOutcome> => {
+  const outcome = await applyOrganizationAndConnect(
+    {
+      requestOrigins: (origins) => organizationHosts.request(origins),
+      approve: async (at) =>
+        (
+          await sendOrganizationRequest({
+            protocolVersion: 1,
+            requestId: crypto.randomUUID(),
+            type: "ORGANIZATION_APPROVE",
+            payload: { checkedAt: at },
+          })
+        )?.ok === true,
+      readConnections: readProviderConnections,
+      connect: connectConfigurationProvider,
+    },
+    document,
+    checkedAt,
+  );
+  if (outcome.applied) void panel.settle();
+  return outcome;
+};
 const organizationSection = createOrganizationSettingsSection({
   locale,
   send: sendOrganizationRequest,
-  apply: async (document, checkedAt) => {
-    const outcome = await applyOrganizationAndConnect(
-      {
-        requestOrigins: (origins) => organizationHosts.request(origins),
-        approve: async (at) =>
-          (
-            await sendOrganizationRequest({
-              protocolVersion: 1,
-              requestId: crypto.randomUUID(),
-              type: "ORGANIZATION_APPROVE",
-              payload: { checkedAt: at },
-            })
-          )?.ok === true,
-        readConnections: readProviderConnections,
-        connect: connectConfigurationProvider,
-      },
-      document,
-      checkedAt,
-    );
-    if (outcome.applied) void panel.settle();
-    return outcome;
-  },
+  apply: applyOrganization,
   onOpenScript: (source) => {
     fillScriptEditor(source);
     renderScriptSaveable();
     shell.select("script");
   },
   onOpenSetup: (payload) => {
-    openOrganizationSetup(payload);
+    openSetupInPlace(payload);
   },
 });
 shell.panelOf("organization").append(organizationSection.element);
-const openOrganizationSetup = (payload: string): void => {
-  void chrome.tabs.create({
-    url: `${chrome.runtime.getURL("setup.html")}#${payload}`,
-  });
+
+let shownFlow: {
+  view: OrganizationFlowView;
+  section: ReturnType<typeof setupLinkSectionOf>;
+} | null = null;
+const removeFlow = (): void => {
+  if (shownFlow === null) return;
+  const { view, section } = shownFlow;
+  shownFlow = null;
+  view.stop();
+  view.element.remove();
+  if (section === "organization")
+    shell.panelOf(section).replaceChildren(organizationSection.element);
 };
-let followOrganizationSetup = false;
+const closeFlow = (): void => {
+  removeFlow();
+  renderOrganization();
+};
+const flowPorts: SetupPorts = {
+  readProviders: async () =>
+    (await readProviderConnections())?.settings ?? null,
+  saveProviders: async (settings) =>
+    (await saveProviders(settings.providers)) !== null,
+  connect: async (providerId) => {
+    const connected = await connectConfigurationProvider(providerId);
+    void panel.settle();
+    return connected;
+  },
+  requestOrigins: (origins) => organizationHosts.request(origins),
+  send: sendOrganizationRequest,
+  readRecord: () => organizationRepository.read(),
+  watchRecord: (onChange) => watchOrganizationRecord(onChange),
+  apply: (document, checkedAt) => {
+    const outcome = applyOrganization(document, checkedAt);
+    organizationSection.followApply(outcome);
+    return outcome;
+  },
+  installedScriptSha256: async () => (await scriptStore.read())?.sha256 ?? null,
+  readManualIni: () => manualIniStore.readState(),
+  writeManualIni: async (text) => {
+    const stored = (await manualIniStore.read()) ?? "";
+    return writeManualBack(text, (draft) =>
+      draftWithAddedSection(draft, stored, text),
+    );
+  },
+  openSetupLink: (payload) => {
+    openSetupInPlace(payload);
+  },
+  close: closeFlow,
+};
+const createFlowView = ({ kind, payload }: SetupLink): OrganizationFlowView =>
+  kind === "setup"
+    ? createOrganizationSetupView({
+        locale,
+        fragment: payload,
+        ports: flowPorts,
+      })
+    : createOrganizationCheckView({
+        locale,
+        fragment: payload,
+        ports: {
+          readProviders: flowPorts.readProviders,
+          readConnections: readProviderConnections,
+          requestOrigins: flowPorts.requestOrigins,
+          check: sendOrganizationCheckRequest,
+          openSetupInNewTab: (portal) => {
+            void chrome.tabs.create({
+              url: chrome.runtime.getURL(
+                setupLinkPage({ kind: "setup", payload: portal }),
+              ),
+            });
+          },
+          close: closeFlow,
+        },
+      });
+const openFlow = (link: SetupLink, options?: { focus: boolean }): void => {
+  removeFlow();
+  const section = setupLinkSectionOf(link);
+  const view = createFlowView(link);
+  shownFlow = { view, section };
+  const host = shell.panelOf(section);
+  if (section === "organization") host.replaceChildren(view.element);
+  else host.prepend(view.element);
+  renderOrganization();
+  shell.select(section, options);
+  host.scrollTop = 0;
+  void view.start();
+};
+const openSetupInPlace = (payload: string): void => {
+  openFlow({ kind: "setup", payload }, { focus: true });
+};
 const setupCodeField = createOrganizationSetupCodeField({
   locale,
-  onOpenSetup: (payload) => {
-    followOrganizationSetup = true;
-    openOrganizationSetup(payload);
-  },
+  onOpenSetup: openSetupInPlace,
 });
 
 const panelHost = document.createElement("div");
@@ -1886,6 +1990,7 @@ const refreshProvidersFromManualConfiguration = async (
 const MAX_REASON_DIAGNOSTICS = 3;
 const activateManualConfiguration = async (
   rawIni: string = iniEditor.value,
+  draftAfter?: (draft: string) => string,
 ): Promise<AdoptResult> => {
   if (workerUnresponsive && !savedManualIniRead) {
     showConfigurationFailure();
@@ -1905,7 +2010,15 @@ const activateManualConfiguration = async (
     });
     if (result.ok) {
       const kept = migrateS3ProfileKeys(rawIni);
+      const draft =
+        draftAfter !== undefined && iniEditor.value !== shownManualIni
+          ? draftAfter(iniEditor.value)
+          : null;
       setIniEditorText(kept);
+      if (draft !== null) {
+        iniEditor.value = draft;
+        iniHighlight.refresh();
+      }
       report(text.manualActivated, false);
       await refreshProvidersFromManualConfiguration(kept);
       void iniLinks.refresh();
@@ -1992,9 +2105,12 @@ observeSyncChanges(syncStack.ledger, () => {
 });
 
 const uiSettings = new ChromeStorageUiSettingsRepository(syncStack.local);
-const writeManualBack = async (text: string): Promise<boolean> => {
+const writeManualBack = async (
+  text: string,
+  draftAfter?: (draft: string) => string,
+): Promise<boolean> => {
   try {
-    const result = await activateManualConfiguration(text);
+    const result = await activateManualConfiguration(text, draftAfter);
     if (result.ok) void announce({ type: "saved", item: "manualIni" });
     return result.ok;
   } catch {
@@ -2089,7 +2205,8 @@ const renderOrganization = (): void => {
   });
   shell.setAvailable(
     "organization",
-    organizationSectionAvailable(organizationRecord, offers),
+    shownFlow?.section === "organization" ||
+      organizationSectionAvailable(organizationRecord, offers),
   );
   const marks = organizationMarks(organizationRecord);
   appearance.setAdministered(marks);
@@ -2112,7 +2229,6 @@ const adoptOrganizationRecord = async (
   const source = record.document?.script?.source;
   const hash = source === undefined ? null : await sha256Hex(source);
   if (turn !== organizationTurn) return;
-  const previousSetup = organizationRecord.setup;
   organizationRecord = record;
   organizationScriptSha256 = hash;
   hostAccess.setOrganizationOrigin(
@@ -2121,15 +2237,6 @@ const adoptOrganizationRecord = async (
       : organizationBucketOrigin(record.setup.location),
   );
   renderOrganization();
-  if (
-    followOrganizationSetup &&
-    record.setup !== null &&
-    (previousSetup === null ||
-      !sameOrganizationLocation(previousSetup.location, record.setup.location))
-  ) {
-    followOrganizationSetup = false;
-    shell.select("organization");
-  }
 };
 const loadOrganizationRecord = async (): Promise<void> => {
   const turn = organizationTurn;
@@ -2163,7 +2270,12 @@ const showWorkerUnresponsive = (): void => {
 };
 
 const requestedPortal = requestedPortalOf(location.hash);
-const requestedSection = requestedSectionOf(location.hash);
+const requestedSetupLink =
+  window.top === window ? requestedSetupLinkOf(location.hash) : null;
+const requestedSection =
+  requestedSetupLink !== null
+    ? setupLinkSectionOf(requestedSetupLink)
+    : requestedSectionOf(location.hash);
 if (location.hash !== "")
   history.replaceState(null, "", location.pathname + location.search);
 
@@ -2177,6 +2289,7 @@ void (async () => {
       : (requestedSection ?? (await rememberedSection.read()));
   if (remembered !== "organization") shell.select(remembered);
   const answering = (await liveness) === "answering";
+  if (answering && requestedSetupLink !== null) openFlow(requestedSetupLink);
   if (answering) await panel.load();
   else {
     showWorkerUnresponsive();
@@ -2191,7 +2304,12 @@ void (async () => {
     refreshEffective(),
     storagePanel.refresh(),
   ]);
-  if (remembered === "organization") shell.select(remembered);
+  if (
+    remembered === "organization" &&
+    shownFlow === null &&
+    shell.selected() === DEFAULT_OPTIONS_SECTION
+  )
+    shell.select(remembered);
   if (requestedPortal !== null && answering)
     await providerList.openRequestedPortal(requestedPortal);
 })();

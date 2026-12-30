@@ -54,6 +54,7 @@ export const organizationCopyZhTW: OrganizationCopy = {
     title: "設定您的組織",
     intro:
       "此操作讓擴充功能可以讀取您的組織發布的設定。在您核准之前，不會有任何變更。",
+    details: "詳細資訊",
     startUrl: "起始 URL",
     region: "區域",
     account: "設定帳戶",
@@ -73,8 +74,6 @@ export const organizationCopyZhTW: OrganizationCopy = {
     signingIn: "請在開啟的視窗中登入。",
     signInAgain: "重新登入",
     reading: "正在讀取組織的設定…",
-    applied: "組織的設定已套用。您可以關閉此分頁。",
-    openSettings: "開啟設定",
     portalIntro:
       "這會把下方的入口網站加入擴充功能。在您核准之前不會改變任何內容。",
     portalAdding: "將新增該入口網站。核准後，請登入該入口網站。",

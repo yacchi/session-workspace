@@ -132,6 +132,7 @@ const makePorts = (
       options.answer === undefined ? success() : options.answer,
     ),
     openSetupInNewTab: vi.fn(),
+    close: vi.fn(),
   };
 };
 
@@ -460,5 +461,27 @@ describe("organization check view", () => {
     await comeBack();
     expect(el(view, "organization-check-results").hidden).toBe(true);
     expect(el(view, "organization-check-needs-portal").hidden).toBe(false);
+  });
+
+  it("writes nothing and stops listening once it is replaced", async () => {
+    const listeners = new Set<() => void>();
+    Object.assign(document, {
+      addEventListener: (_: string, listener: () => void) =>
+        listeners.add(listener),
+      removeEventListener: (_: string, listener: () => void) =>
+        listeners.delete(listener),
+    });
+    const answer = deferred<OrganizationCheckResponse | null>();
+    const ports = makePorts();
+    ports.check.mockImplementationOnce(() => answer.promise);
+    const view = mount(ports);
+    await view.start();
+    el(view, "organization-setup-check").dispatch("click");
+    await flush();
+    view.stop();
+    answer.resolve(success());
+    await flush();
+    expect(el(view, "organization-check-results").hidden).toBe(true);
+    expect(listeners.size).toBe(0);
   });
 });

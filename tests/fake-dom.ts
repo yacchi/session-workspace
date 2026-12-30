@@ -213,6 +213,7 @@ export const installFakeDocument = (): void => {
       // no way to register one turns "nobody is listening" into a crash, which
       // is a different fact about a different bug.
       addEventListener: () => undefined,
+      removeEventListener: () => undefined,
       visibilityState: "visible",
     },
   });

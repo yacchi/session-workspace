@@ -75,7 +75,7 @@ const fakePorts = (
   const ports: SetupPorts = {
     readProviders: vi.fn(async () => settingsOf()),
     saveProviders: vi.fn(async () => true),
-    readConnections: vi.fn(async () => null),
+    apply: vi.fn(async () => ({ applied: false as const })),
     connect: vi.fn(async () => true),
     requestOrigins: vi.fn(async () => true),
     send: vi.fn(async () => ({
@@ -85,14 +85,13 @@ const fakePorts = (
       code: null,
     })),
     readRecord: vi.fn(async () => emptyRecord),
-    watchRecord: vi.fn(),
+    watchRecord: vi.fn(() => () => undefined),
     installedScriptSha256: vi.fn(async () => null),
     readManualIni: vi.fn(
       async (): Promise<ManualIniRead> => ({ kind: "absent" }),
     ),
     writeManualIni: vi.fn(async () => true),
     openSetupLink: vi.fn(),
-    openOptions: vi.fn(),
     close: vi.fn(),
     ...overrides,
   };
@@ -106,7 +105,7 @@ const fakePorts = (
   const trackedPorts: SetupPorts = {
     readProviders: tracked("readProviders") as SetupPorts["readProviders"],
     saveProviders: tracked("saveProviders") as SetupPorts["saveProviders"],
-    readConnections: ports.readConnections,
+    apply: ports.apply,
     connect: tracked("connect") as SetupPorts["connect"],
     requestOrigins: tracked("requestOrigins") as SetupPorts["requestOrigins"],
     send: tracked("send") as SetupPorts["send"],
@@ -116,7 +115,6 @@ const fakePorts = (
     readManualIni: ports.readManualIni,
     writeManualIni: ports.writeManualIni,
     openSetupLink: ports.openSetupLink,
-    openOptions: ports.openOptions,
     close: ports.close,
   };
   return { ports: trackedPorts, calls, args };

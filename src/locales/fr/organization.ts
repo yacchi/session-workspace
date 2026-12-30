@@ -67,6 +67,7 @@ export const organizationCopyFr: OrganizationCopy = {
     title: "Configurer votre organisation",
     intro:
       "L'extension pourra ainsi lire les paramètres distribués par votre organisation. Rien ne change tant que vous n'avez pas approuvé.",
+    details: "Détails",
     startUrl: "URL de démarrage",
     region: "Région",
     account: "Compte des paramètres",
@@ -88,9 +89,6 @@ export const organizationCopyFr: OrganizationCopy = {
     signingIn: "Connectez-vous dans la fenêtre ouverte.",
     signInAgain: "Se reconnecter",
     reading: "Lecture des paramètres de votre organisation…",
-    applied:
-      "Les paramètres de votre organisation ont été appliqués. Vous pouvez fermer cet onglet.",
-    openSettings: "Ouvrir les paramètres",
     portalIntro:
       "Cela ajoute le portail ci-dessous à l'extension. Rien ne change tant que vous n'avez pas approuvé.",
     portalAdding:

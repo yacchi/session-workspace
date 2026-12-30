@@ -15,11 +15,7 @@ import {
 import { MAX_SCRIPT_INPUT_BYTES } from "../src/domain/script";
 import { portalSessionName } from "../src/domain/portal-tab-session";
 import type { OrganizationLocation } from "../src/domain/organization-location";
-import type { ProviderConnections } from "../src/application/organization-apply-connect";
-import {
-  organizationProviderEntry,
-  type OrganizationProvider,
-} from "../src/domain/organization-document";
+import type { ApplyConnectOutcome } from "../src/application/organization-apply-connect";
 import {
   EMPTY_ORGANIZATION_RECORD,
   type OrganizationRecord,
@@ -88,12 +84,17 @@ const disabledSettings = (): ProviderIntegrationSettings => {
   };
 };
 
+const unwatch = vi.fn();
+
 const makePorts = (
   settings: ProviderIntegrationSettings | null = defaultProviderIntegrationSettings(),
 ) => ({
   readProviders: vi.fn(async () => settings),
   saveProviders: vi.fn(async () => true),
-  readConnections: vi.fn(async (): Promise<ProviderConnections | null> => null),
+  apply: vi.fn<SetupPorts["apply"]>(async () => ({
+    applied: true,
+    notConnected: [],
+  })),
   connect: vi.fn(async () => true),
   requestOrigins: vi.fn<(origins: string[]) => Promise<boolean>>(
     async () => true,
@@ -107,14 +108,14 @@ const makePorts = (
     }),
   ),
   readRecord: vi.fn(async () => EMPTY_ORGANIZATION_RECORD),
-  watchRecord: vi.fn(),
+  unwatch,
+  watchRecord: vi.fn<SetupPorts["watchRecord"]>(() => unwatch),
   installedScriptSha256: vi.fn(async () => "abc" as string | null),
   readManualIni: vi.fn(
     async (): Promise<ManualIniRead> => ({ kind: "absent" }),
   ),
   writeManualIni: vi.fn(async () => true),
   openSetupLink: vi.fn(),
-  openOptions: vi.fn(),
   close: vi.fn(),
 });
 
@@ -147,6 +148,8 @@ const buttonLabels = (view: { element: HTMLElement }): string[] =>
     (child) => child.textContent ?? "",
   );
 
+const CLOSE = providerCopy("en").detailsClose;
+
 const message = (view: { element: HTMLElement }): string =>
   el(view, "organization-setup-message").textContent ?? "";
 
@@ -173,9 +176,7 @@ const approveAndWatch = async (ports: Ports) => {
   await view.start();
   el(view, "organization-setup-approve").dispatch("click");
   await flush();
-  const onRecord = ports.watchRecord.mock.calls[0][0] as (
-    record: OrganizationRecord,
-  ) => void;
+  const onRecord = ports.watchRecord.mock.calls[0][0];
   return { view, onRecord };
 };
 
@@ -198,15 +199,22 @@ describe("organization setup view", () => {
       const view = mount(ports, fragment);
       await view.start();
       expect(message(view)).toBe(text);
-      expect(buttonLabels(view)).toEqual([]);
+      expect(buttonLabels(view)).toEqual([CLOSE]);
       expect(ports.readProviders).not.toHaveBeenCalled();
-      expect(el(view, "organization-setup-details").hidden).toBe(true);
+      expect(el(view, "organization-setup-portal").hidden).toBe(true);
+      expect(el(view, "organization-setup-more").hidden).toBe(true);
     }
   });
 
-  it("shows the link details", async () => {
+  it("shows the portal and folds the other link details", async () => {
     const view = mount(makePorts());
     await view.start();
+    const more = el(view, "organization-setup-more");
+    expect(more.tagName).toBe("details");
+    expect(more.open).toBe(false);
+    expect(byId(more, "organization-setup-start-url")).toBeUndefined();
+    for (const id of ["region", "account", "role", "bucket"])
+      expect(byId(more, `organization-setup-${id}`)).toBeDefined();
     expect(el(view, "organization-setup-start-url").textContent).toBe(
       LOCATION.startUrl,
     );
@@ -366,7 +374,7 @@ describe("organization setup view", () => {
     expect(ports.saveProviders).toHaveBeenCalledTimes(1);
     expect(ports.connect).toHaveBeenCalledTimes(1);
     expect(message(view)).toBe(copy.setup.signingIn);
-    expect(buttonLabels(view)).toEqual([copy.setup.signInAgain]);
+    expect(buttonLabels(view)).toEqual([copy.setup.signInAgain, CLOSE]);
     expect(ports.readRecord).toHaveBeenCalledTimes(1);
     expect(ports.watchRecord).toHaveBeenCalledTimes(1);
 
@@ -399,74 +407,23 @@ describe("organization setup view", () => {
         (text) => text === copy.reviewIntro,
       ),
     ).toEqual([]);
-    expect(buttonLabels(view)).toEqual([copy.apply]);
+    expect(buttonLabels(view)).toEqual([copy.apply, CLOSE]);
     el(view, "organization-setup-apply").dispatch("click");
-    await flush();
-    expect(ports.send).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        type: "ORGANIZATION_APPROVE",
-        payload: { checkedAt: 1_234 },
-      }),
-    );
-  });
-
-  it("asks for the applied providers' access within the Apply click, connects them and says when one is left unconnected", async () => {
-    const provider: OrganizationProvider = {
-      id: "roles",
-      strength: "fixed",
-      kind: "s3",
-      name: "Roles",
-      sources: ["identity-center"],
-      region: "",
-      bucket: "",
-      key: "",
-      awsDeployment: {
-        kind: "identity-center",
-        startUrl:
-          "https://ssoins-example000000000.portal.ap-northeast-1.app.aws",
-        oidcRegion: "ap-northeast-1",
-      },
-      fetchIdentity: null,
-    };
-    const entry = organizationProviderEntry(provider);
-    const ports = makePorts();
-    const { view, onRecord } = await approveAndWatch(ports);
-    ports.readConnections.mockResolvedValue({
-      settings: { schemaVersion: 2, providers: [entry] },
-      auths: [],
-    });
-    ports.connect.mockResolvedValue(false);
-    const record = recordFor({
-      document: { version: 1, providers: [provider] },
-    });
-    onRecord(record);
-    await flush();
-    const requested = ports.requestOrigins.mock.calls.length;
-    const connected = ports.connect.mock.calls.length;
-
-    el(view, "organization-setup-apply").dispatch("click");
-    expect(ports.requestOrigins.mock.calls.length).toBe(requested + 1);
-    expect(ports.requestOrigins.mock.calls.at(-1)?.[0]).toContain(
-      "https://ssoins-example000000000.portal.ap-northeast-1.app.aws/*",
+    expect(ports.apply).toHaveBeenCalledExactlyOnceWith(
+      { version: 1, script: { source: "x" } },
+      1_234,
     );
     await flush();
-    expect(ports.connect.mock.calls.slice(connected)).toEqual([[entry.id]]);
-
-    onRecord({ ...record, status: "applied" });
-    await flush();
-    expect(message(view)).toBe(copy.setup.applied);
-    const note = el(view, "organization-setup-not-connected");
-    expect(note.hidden).toBe(false);
-    expect(note.textContent).toBe(copy.notConnected);
+    expect(ports.close).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the reason and offers no button for an ambiguous permission set", async () => {
+  it("shows the reason and offers only Close for an ambiguous permission set", async () => {
     const ports = makePorts();
     const { view, onRecord } = await approveAndWatch(ports);
     onRecord(recordFor({ status: "permission-set-ambiguous", document: null }));
     await flush();
     expect(message(view)).toBe(copy.status["permission-set-ambiguous"]);
-    expect(buttonLabels(view)).toEqual([]);
+    expect(buttonLabels(view)).toEqual([CLOSE]);
     expect(review.show).not.toHaveBeenCalled();
   });
 
@@ -484,17 +441,58 @@ describe("organization setup view", () => {
     );
     await flush();
     expect(message(view)).toBe(copy.setup.signingIn);
-    expect(buttonLabels(view)).toEqual([copy.setup.signInAgain]);
+    expect(buttonLabels(view)).toEqual([copy.setup.signInAgain, CLOSE]);
   });
 
-  it("offers Open the settings for an applied record", async () => {
+  it("goes away once the record is applied", async () => {
     const ports = makePorts();
-    const { view, onRecord } = await approveAndWatch(ports);
+    const { onRecord } = await approveAndWatch(ports);
     onRecord(recordFor({ status: "applied" }));
     await flush();
-    expect(message(view)).toBe(copy.setup.applied);
-    el(view, "organization-setup-open-settings").dispatch("click");
-    expect(ports.openOptions).toHaveBeenCalledTimes(1);
+    expect(ports.close).toHaveBeenCalledTimes(1);
+  });
+
+  it("neither follows the record nor closes the page's flow once it is replaced", async () => {
+    const ports = makePorts();
+    const { view, onRecord } = await approveAndWatch(ports);
+    view.stop();
+    expect(ports.unwatch).toHaveBeenCalledTimes(1);
+    onRecord(recordFor());
+    onRecord(recordFor({ status: "applied" }));
+    await flush();
+    expect(review.show).not.toHaveBeenCalled();
+    expect(message(view)).toBe(copy.setup.signingIn);
+    expect(ports.close).not.toHaveBeenCalled();
+  });
+
+  it("does not start following when it is replaced during the sign-in", async () => {
+    const ports = makePorts();
+    let connected: (value: boolean) => void = () => undefined;
+    ports.connect.mockReturnValueOnce(
+      new Promise((resolve) => (connected = resolve)),
+    );
+    const view = mount(ports);
+    await view.start();
+    el(view, "organization-setup-approve").dispatch("click");
+    await flush();
+    view.stop();
+    connected(true);
+    await flush();
+    expect(ports.watchRecord).not.toHaveBeenCalled();
+    expect(ports.readRecord).not.toHaveBeenCalled();
+  });
+
+  it("does not close the flow that replaced it while a refusal is being recorded", async () => {
+    const ports = makePorts();
+    let sent: (value: null) => void = () => undefined;
+    ports.send.mockReturnValueOnce(new Promise((resolve) => (sent = resolve)));
+    const view = mount(ports);
+    await view.start();
+    el(view, "organization-setup-cancel").dispatch("click");
+    view.stop();
+    sent(null);
+    await flush();
+    expect(ports.close).not.toHaveBeenCalled();
   });
 
   it("keeps a watched record over a later read result", async () => {
@@ -505,39 +503,32 @@ describe("organization setup view", () => {
         new Promise<OrganizationRecord>((resolve) => (resolveRead = resolve)),
     );
     const { view, onRecord } = await approveAndWatch(ports);
-    onRecord(recordFor({ status: "applied" }));
+    onRecord(recordFor({ status: "unreadable" }));
     await flush();
     resolveRead(recordFor({ status: "waiting-for-sign-in" }));
     await flush();
-    expect(message(view)).toBe(copy.setup.applied);
+    expect(message(view)).toBe(copy.status.unreadable);
   });
 
   it("re-renders from the latest record when Apply is refused", async () => {
     const ports = makePorts();
     const { view, onRecord } = await approveAndWatch(ports);
-    let resolveSend: (value: OrganizationResponse) => void = () => undefined;
-    ports.send.mockImplementationOnce(
-      () => new Promise((resolve) => (resolveSend = resolve)),
+    let refuse: (value: ApplyConnectOutcome) => void = () => undefined;
+    ports.apply.mockImplementationOnce(
+      () => new Promise((resolve) => (refuse = resolve)),
     );
     onRecord(recordFor());
     await flush();
     el(view, "organization-setup-apply").dispatch("click");
     onRecord(recordFor({ checkedAt: 2_000 }));
     await flush();
-    resolveSend({
-      protocolVersion: 1,
-      requestId: "r",
-      ok: false,
-      code: "STALE",
-    });
+    refuse({ applied: false });
     await flush();
     const apply = el(view, "organization-setup-apply");
     expect(apply.disabled).toBe(false);
     apply.dispatch("click");
     await flush();
-    expect(ports.send).toHaveBeenLastCalledWith(
-      expect.objectContaining({ payload: { checkedAt: 2_000 } }),
-    );
+    expect(ports.apply).toHaveBeenLastCalledWith(expect.anything(), 2_000);
   });
 
   it("never renders page text through innerHTML", async () => {
@@ -591,7 +582,7 @@ describe("portal only setup link", () => {
     el(view, "organization-setup-approve").dispatch("click");
     await flush();
     expect(message(view)).toBe(copy.setup.portalAdded);
-    expect(buttonLabels(view)).toEqual([copy.setup.signInAgain]);
+    expect(buttonLabels(view)).toEqual([copy.setup.signInAgain, CLOSE]);
   });
 
   it("uses the registered provider when its start URL differs only by a trailing slash", async () => {
@@ -633,7 +624,7 @@ describe("portal only setup link", () => {
     );
     expect(ports.connect).toHaveBeenCalledTimes(1);
     expect(message(view)).toBe(copy.setup.portalConnected);
-    expect(buttonLabels(view)).toEqual([]);
+    expect(buttonLabels(view)).toEqual([CLOSE]);
   });
 });
 

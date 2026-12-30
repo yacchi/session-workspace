@@ -16,19 +16,24 @@ import {
   type OrganizationCheckResponse,
 } from "../shared/organization-messages";
 import type { ProviderConnections } from "./organization-apply-connect";
+import { createGuideLink } from "./guide-link";
 import { organizationCopy } from "./organization-copy";
 import { createOrganizationReviewView } from "./organization-review-view";
 import {
   planOrganizationSetup,
   type SetupPorts,
 } from "./organization-setup-flow";
-import { buttonOf, detailValue } from "./organization-setup-view";
+import {
+  buttonOf,
+  closeButtonOf,
+  detailValue,
+  flowSection,
+  type OrganizationFlowView,
+} from "./organization-setup-view";
 
 export interface CheckPorts
-  extends Pick<
-    SetupPorts,
-    "readProviders" | "readConnections" | "requestOrigins"
-  > {
+  extends Pick<SetupPorts, "readProviders" | "requestOrigins" | "close"> {
+  readConnections(): Promise<ProviderConnections | null>;
   check(
     request: OrganizationCheckRequest,
   ): Promise<OrganizationCheckResponse | null>;
@@ -65,7 +70,7 @@ export const createOrganizationCheckView = (options: {
   locale: Locale;
   fragment: string;
   ports: CheckPorts;
-}): { readonly element: HTMLElement; start(): Promise<void> } => {
+}): OrganizationFlowView => {
   const { locale, fragment, ports } = options;
   const copy = organizationCopy(locale);
 
@@ -75,13 +80,13 @@ export const createOrganizationCheckView = (options: {
   let evaluation = 0;
   let holdsMessage = false;
 
-  const root = element("main", "organization-setup organization-check");
-  root.id = "organization-check";
+  const root = flowSection({
+    id: "organization-check",
+    title: copy.check.title,
+    guide: createGuideLink(locale, "admin#member-view").element,
+  });
 
-  const title = element("h1", undefined, copy.check.title);
-  title.id = "organization-check-title";
-
-  const intro = element("p", undefined, copy.check.intro);
+  const intro = element("p", "options-intro", copy.check.intro);
   intro.id = "organization-check-intro";
 
   const details = element("dl");
@@ -102,13 +107,13 @@ export const createOrganizationCheckView = (options: {
   needsPortal.id = "organization-check-needs-portal";
   needsPortal.hidden = true;
 
-  const actions = element("div");
+  const actions = element("div", "options-actions");
   actions.id = "organization-check-actions";
   const checkButton = buttonOf("check", copy.check.button);
   checkButton.hidden = true;
   const addPortalButton = buttonOf("check-add-portal", copy.check.addPortal);
   addPortalButton.hidden = true;
-  actions.append(checkButton, addPortalButton);
+  actions.append(checkButton, addPortalButton, closeButtonOf(locale, ports));
 
   const results = element("div");
   results.id = "organization-check-results";
@@ -121,11 +126,11 @@ export const createOrganizationCheckView = (options: {
   const selected = element("p");
   selected.id = "organization-check-selected";
 
-  const patternsHeading = element("h2", undefined, copy.check.patternsHeading);
+  const patternsHeading = element("h3", undefined, copy.check.patternsHeading);
   const patternList = element("ul");
   patternList.id = "organization-check-patterns";
 
-  const readsHeading = element("h2", undefined, copy.check.readsHeading);
+  const readsHeading = element("h3", undefined, copy.check.readsHeading);
   const readList = element("ul");
   readList.id = "organization-check-reads";
 
@@ -158,7 +163,7 @@ export const createOrganizationCheckView = (options: {
     closing,
   );
 
-  root.append(title, intro, details, message, needsPortal, actions, results);
+  root.append(intro, details, message, needsPortal, actions, results);
 
   const showMessage = (text: string | null): void => {
     message.textContent = text ?? "";
@@ -363,9 +368,16 @@ export const createOrganizationCheckView = (options: {
     );
   });
 
-  document.addEventListener("visibilitychange", () => {
+  const evaluateOnReturn = (): void => {
     if (document.visibilityState === "visible") void evaluate();
-  });
+  };
+  document.addEventListener("visibilitychange", evaluateOnReturn);
+
+  const stop = (): void => {
+    press += 1;
+    evaluation += 1;
+    document.removeEventListener("visibilitychange", evaluateOnReturn);
+  };
 
   const start = async (): Promise<void> => {
     const parsed = parseSetupPayload(fragment);
@@ -397,5 +409,5 @@ export const createOrganizationCheckView = (options: {
     await evaluate();
   };
 
-  return { element: root, start };
+  return { element: root, start, stop };
 };

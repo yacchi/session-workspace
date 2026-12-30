@@ -63,6 +63,12 @@ class CapturingEvents implements OrganizationChangeEvents {
   ): void {
     this.listener?.(changes, areaName);
   }
+
+  removeListener(
+    listener: Parameters<OrganizationChangeEvents["removeListener"]>[0],
+  ): void {
+    if (this.listener === listener) this.listener = undefined;
+  }
 }
 
 const recordWith = (

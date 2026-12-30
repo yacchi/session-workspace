@@ -31,7 +31,7 @@ const UPDATE_NOTICE_COPY: Record<Locale, UpdateNoticeCopy> = {
 export const updateNoticeCopy = (locale: Locale): UpdateNoticeCopy =>
   UPDATE_NOTICE_COPY[locale];
 
-const PAGES_WITH_WORK = ["/options.html", "/setup.html"];
+const PAGE_WITH_WORK = "/options.html";
 
 const bringForward = async (
   page: chrome.runtime.ExtensionContext,
@@ -49,7 +49,7 @@ export const applyPendingUpdate = async (): Promise<void> => {
     page = contexts.find(
       (context) =>
         context.documentUrl !== undefined &&
-        PAGES_WITH_WORK.includes(new URL(context.documentUrl).pathname),
+        new URL(context.documentUrl).pathname === PAGE_WITH_WORK,
     );
   } catch {
     await chrome.runtime.openOptionsPage();

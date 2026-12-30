@@ -63,6 +63,7 @@ export const organizationCopyEn = {
     title: "Set up your organization",
     intro:
       "This lets the extension read the settings your organization distributes. Nothing changes until you approve.",
+    details: "Details",
     startUrl: "Start URL",
     region: "Region",
     account: "Settings account",
@@ -82,9 +83,6 @@ export const organizationCopyEn = {
     signingIn: "Sign in in the window that opened.",
     signInAgain: "Sign in again",
     reading: "Reading your organization's settings…",
-    applied:
-      "Your organization's settings were applied. You can close this tab.",
-    openSettings: "Open the settings",
     portalIntro:
       "This adds the portal below to the extension. Nothing changes until you approve.",
     portalAdding:

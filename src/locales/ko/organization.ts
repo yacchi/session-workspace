@@ -62,6 +62,7 @@ export const organizationCopyKo: OrganizationCopy = {
     title: "조직 설정하기",
     intro:
       "조직에서 배포하는 설정을 확장 프로그램이 읽을 수 있게 합니다. 승인하기 전에는 아무것도 바뀌지 않습니다.",
+    details: "세부 정보",
     startUrl: "시작 URL",
     region: "리전",
     account: "설정 계정",
@@ -82,8 +83,6 @@ export const organizationCopyKo: OrganizationCopy = {
     signingIn: "열린 창에서 로그인하세요.",
     signInAgain: "다시 로그인",
     reading: "조직의 설정을 읽는 중…",
-    applied: "조직의 설정이 적용되었습니다. 이 탭을 닫아도 됩니다.",
-    openSettings: "설정 열기",
     portalIntro:
       "아래 포털을 확장 프로그램에 추가합니다. 승인하기 전에는 아무것도 바뀌지 않습니다.",
     portalAdding: "포털을 추가합니다. 승인한 뒤 이 포털에 로그인합니다.",
