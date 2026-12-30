@@ -82,26 +82,29 @@ export class ChromeStorageOrganizationRepository {
   }
 }
 
+type OrganizationChangeListener = (
+  changes: Record<string, { oldValue?: unknown; newValue?: unknown }>,
+  areaName: string,
+) => void;
+
 export interface OrganizationChangeEvents {
-  addListener(
-    listener: (
-      changes: Record<string, { oldValue?: unknown; newValue?: unknown }>,
-      areaName: string,
-    ) => void,
-  ): void;
+  addListener(listener: OrganizationChangeListener): void;
+  removeListener(listener: OrganizationChangeListener): void;
 }
 
 export const watchOrganizationRecord = (
   onChange: (record: OrganizationRecord) => void,
   events: OrganizationChangeEvents = chrome.storage.onChanged,
-): void => {
-  events.addListener((changes, areaName) => {
+): (() => void) => {
+  const listener: OrganizationChangeListener = (changes, areaName) => {
     if (areaName !== "local") return;
     if (!Object.hasOwn(changes, ORGANIZATION_STORAGE_KEY)) return;
     onChange(
       parseOrganizationRecord(changes[ORGANIZATION_STORAGE_KEY].newValue),
     );
-  });
+  };
+  events.addListener(listener);
+  return () => events.removeListener(listener);
 };
 
 export const watchManagedOrganization = (

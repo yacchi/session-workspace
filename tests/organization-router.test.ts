@@ -153,7 +153,7 @@ describe("organization requests reach the organization handler", () => {
     expect(result).toEqual({ handled: true, answer: okResponse });
   });
 
-  it("answers an approve from the setup page", async () => {
+  it("answers an approve from the settings page", async () => {
     stubChrome();
     const { calls, handler } = recordingHandler(okResponse);
     registerWith({ organization: handler });
@@ -164,13 +164,13 @@ describe("organization requests reach the organization handler", () => {
       payload: { checkedAt: 1 },
     };
 
-    const result = await ask(approve, pageSender("setup.html"));
+    const result = await ask(approve, pageSender("options.html"));
 
     expect(calls).toEqual([approve]);
     expect(result.handled).toBe(true);
   });
 
-  it("answers a check from the setup page with the check handler's response", async () => {
+  it("answers a check from the settings page with the check handler's response", async () => {
     stubChrome();
     const checks: unknown[] = [];
     const checkResponse: OrganizationCheckResponse = {
@@ -203,13 +203,16 @@ describe("organization requests reach the organization handler", () => {
       },
     };
 
-    const result = await ask(check, pageSender("setup.html?check"));
+    const result = await ask(
+      check,
+      pageSender("options.html", "#setup-check=v=1"),
+    );
 
     expect(checks).toEqual([check]);
     expect(result).toEqual({ handled: true, answer: checkResponse });
   });
 
-  it("refuses a check from the options page without calling the handler", async () => {
+  it("refuses a check from the popup without calling the handler", async () => {
     stubChrome();
     const checks: unknown[] = [];
     registerWith({
@@ -236,7 +239,7 @@ describe("organization requests reach the organization handler", () => {
       },
     };
 
-    const result = await ask(check, pageSender("options.html"));
+    const result = await ask(check, pageSender("popup.html"));
 
     expect(checks).toEqual([]);
     expect(result).toEqual({
@@ -278,15 +281,42 @@ describe("organization requests reach the organization handler", () => {
 });
 
 describe("organization requests from senders that may not make them", () => {
-  it("refuses a forget from the setup page without calling the handler", async () => {
+  const setSetup = {
+    protocolVersion: 1,
+    requestId: "req-org",
+    type: "ORGANIZATION_SET_SETUP",
+    payload: {
+      providerId: "s3-config",
+      location: {
+        startUrl: "https://example.awsapps.com/start",
+        region: "us-east-1",
+        accountId: "111122223333",
+        rolePatterns: ["ConfigReader"],
+      },
+    },
+  };
+
+  it.each([
+    ["the popup", pageSender("popup.html")],
+    ["another page of the extension", pageSender("session-details.html")],
+    [
+      "a web page named like the settings page",
+      {
+        id: EXTENSION_ID,
+        url: "https://example.com/options.html",
+        tab: { id: 7 },
+      } as chrome.runtime.MessageSender,
+    ],
+  ])("refuses a setup from %s without calling the handler", async (_, from) => {
     stubChrome();
     const { calls, handler } = recordingHandler(okResponse);
     registerWith({ organization: handler });
 
-    const result = await ask(forget, pageSender("setup.html"));
-
+    expect(await ask(setSetup, from)).toEqual({
+      handled: false,
+      answer: unsupported,
+    });
     expect(calls).toEqual([]);
-    expect(result).toEqual({ handled: false, answer: unsupported });
   });
 
   it("refuses an organization request when no handler is registered", async () => {

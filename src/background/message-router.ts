@@ -222,7 +222,7 @@ const landedLoginHintSlot = (
 
 export class MutationReplayCache extends BoundedMutationReplay {}
 const replaySenderContext = (
-  kind: "popup" | "details" | "options" | "setup" | "signin",
+  kind: "popup" | "details" | "options" | "signin",
   sender: chrome.runtime.MessageSender,
 ): string =>
   `${kind}:${sender.documentId ?? sender.url ?? "extension-context"}:${

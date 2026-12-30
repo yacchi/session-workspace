@@ -738,12 +738,14 @@ select[aria-invalid="true"] {
 .provider-portal-tab > button {
   white-space: nowrap;
 }
+.options-secondary,
 .provider-portal-dismiss,
 .provider-portal-stop {
   border: 1px solid var(--arw-border-strong);
   background: var(--arw-surface);
   color: var(--arw-text);
 }
+.options-secondary:hover:not(:disabled),
 .provider-portal-dismiss:hover:not(:disabled),
 .provider-portal-stop:hover:not(:disabled) {
   background: var(--arw-surface-sunken);

@@ -66,7 +66,8 @@ export const organizationCopyPtBR: OrganizationCopy = {
   setup: {
     title: "Configurar sua organização",
     intro:
-      "Isso permite que a extensão leia as configurações distribuídas pela sua organização. Nada muda até você aprovar.",
+      "Se você aprovar, a extensão poderá ler as configurações distribuídas pela sua organização; até lá, nada muda.",
+    details: "Detalhes",
     startUrl: "URL de início",
     region: "Região",
     account: "Conta de configurações",
@@ -88,9 +89,6 @@ export const organizationCopyPtBR: OrganizationCopy = {
     signingIn: "Faça login na janela que foi aberta.",
     signInAgain: "Fazer login novamente",
     reading: "Lendo as configurações da sua organização…",
-    applied:
-      "As configurações da sua organização foram aplicadas. Você pode fechar esta aba.",
-    openSettings: "Abrir as configurações",
     portalIntro:
       "Isto adiciona o portal abaixo à extensão. Nada muda até você aprovar.",
     portalAdding: "O portal será adicionado. Depois de aprovar, entre nele.",

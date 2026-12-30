@@ -16,10 +16,7 @@ import { sha256Hex } from "../domain/script";
 import { organizationCopy } from "./organization-copy";
 import { createGuideLink } from "./guide-link";
 import { createOrganizationReviewView } from "./organization-review-view";
-import {
-  applyOrganizationAndConnect,
-  type ApplyConnectPorts,
-} from "./organization-apply-connect";
+import type { ApplyConnectOutcome } from "./organization-apply-connect";
 import {
   approveOrganizationSetup,
   approvePortalSetup,
@@ -60,13 +57,56 @@ export const detailValue = (
   return value;
 };
 
+export interface OrganizationFlowView {
+  readonly element: HTMLElement;
+  start(): Promise<void>;
+  stop(): void;
+}
+
+export const flowSection = (options: {
+  id: string;
+  title: string;
+  guide: HTMLElement;
+}): HTMLElement => {
+  const root = document.createElement("section");
+  root.id = options.id;
+  root.className = "options-section organization-flow";
+  const title = document.createElement("h2");
+  title.id = `${options.id}-title`;
+  title.textContent = options.title;
+  root.setAttribute("aria-labelledby", title.id);
+  const row = document.createElement("div");
+  row.className = "options-row";
+  row.append(title, options.guide);
+  root.append(row);
+  return root;
+};
+
+const secondaryButtonOf = (id: string, label: string): HTMLButtonElement => {
+  const node = buttonOf(id, label);
+  node.className = "options-secondary";
+  return node;
+};
+
+export const closeButtonOf = (
+  locale: Locale,
+  ports: Pick<SetupPorts, "close">,
+): HTMLButtonElement => {
+  const node = secondaryButtonOf("close", providerCopy(locale).detailsClose);
+  node.addEventListener("click", () => {
+    ports.close();
+  });
+  return node;
+};
+
 export const createOrganizationSetupView = (options: {
   locale: Locale;
   fragment: string;
   ports: SetupPorts;
-}): { readonly element: HTMLElement; start(): Promise<void> } => {
+}): OrganizationFlowView => {
   const { locale, fragment, ports } = options;
   const copy = organizationCopy(locale);
+  const parsed = parseSetupPayload(fragment);
 
   let location: OrganizationLocation | null = null;
   let declinable = false;
@@ -75,36 +115,44 @@ export const createOrganizationSetupView = (options: {
   let busy = false;
   let applyingAt: number | null = null;
   let generation = 0;
-  let watched = false;
   let latest: OrganizationRecord | null = null;
   let shown: OrganizationRecord | null = null;
-  let unconnected = false;
+  let stopped = false;
+  let unwatch: (() => void) | null = null;
   let portalPlan: Extract<
     PortalSetupPlan,
     { kind: "existing" | "new" }
   > | null = null;
   let portalTarget: SetupPortal | null = null;
 
-  const root = document.createElement("main");
-  root.id = "organization-setup";
-  root.className = "organization-setup";
-
-  const title = document.createElement("h1");
-  title.id = "organization-setup-title";
-  title.textContent = copy.setup.title;
+  const guide = createGuideLink(locale, "admin#member-view").element;
+  const root = flowSection({
+    id: "organization-setup",
+    title:
+      parsed.ok && "portal" in parsed ? copy.check.addPortal : copy.setup.title,
+    guide,
+  });
 
   const intro = document.createElement("p");
   intro.id = "organization-setup-intro";
-  const introText = document.createElement("span");
-  introText.textContent = `${copy.setup.intro} `;
-  const guide = createGuideLink(locale, "admin#member-view").element;
-  intro.append(introText, guide);
+  intro.className = "options-intro";
+  intro.textContent = copy.setup.intro;
   intro.hidden = true;
 
+  const portalList = document.createElement("dl");
+  portalList.id = "organization-setup-portal";
+  portalList.hidden = true;
+  const startUrl = detailValue(portalList, copy.setup.startUrl, "start-url");
+
+  const more = document.createElement("details");
+  more.id = "organization-setup-more";
+  more.className = "options-detail";
+  more.hidden = true;
+  const moreSummary = document.createElement("summary");
+  moreSummary.textContent = copy.setup.details;
   const details = document.createElement("dl");
   details.id = "organization-setup-details";
-  details.hidden = true;
-  const startUrl = detailValue(details, copy.setup.startUrl, "start-url");
+  more.append(moreSummary, details);
   const region = detailValue(details, copy.setup.region, "region");
   const account = detailValue(details, copy.setup.account, "account");
   const role = detailValue(details, copy.setup.role, "role");
@@ -125,11 +173,6 @@ export const createOrganizationSetupView = (options: {
   writeNote.setAttribute("role", "status");
   writeNote.hidden = true;
 
-  const connectNote = document.createElement("p");
-  connectNote.id = "organization-setup-not-connected";
-  connectNote.textContent = copy.notConnected;
-  connectNote.hidden = true;
-
   const review = createOrganizationReviewView({ locale });
   const reviewBox = document.createElement("div");
   reviewBox.id = "organization-setup-review";
@@ -138,25 +181,28 @@ export const createOrganizationSetupView = (options: {
 
   const actions = document.createElement("div");
   actions.id = "organization-setup-actions";
+  actions.className = "options-actions";
 
   const approve = buttonOf("approve", copy.setup.approve);
-  const cancel = buttonOf("cancel", copy.setup.cancel);
-  const signInAgain = buttonOf("sign-in-again", copy.setup.signInAgain);
+  const cancel = secondaryButtonOf("cancel", copy.setup.cancel);
+  const signInAgain = secondaryButtonOf(
+    "sign-in-again",
+    copy.setup.signInAgain,
+  );
   const apply = buttonOf("apply", copy.apply);
-  const openSettings = buttonOf("open-settings", copy.setup.openSettings);
+  const close = closeButtonOf(locale, ports);
 
   const offerBox = document.createElement("div");
   offerBox.id = "organization-setup-portal-offer";
   offerBox.hidden = true;
 
   root.append(
-    title,
     intro,
-    details,
+    portalList,
     existing,
+    more,
     message,
     writeNote,
-    connectNote,
     offerBox,
     reviewBox,
     actions,
@@ -179,16 +225,15 @@ export const createOrganizationSetupView = (options: {
   const show = async (record: OrganizationRecord): Promise<void> => {
     const current = ++generation;
     shown = record;
-    connectNote.hidden = true;
     hideReview();
-    setActions([]);
+    setActions([close]);
 
     const status = record.status;
     if (status === null) {
       setMessage(copy.setup.reading);
     } else if (status === "waiting-for-sign-in") {
       setMessage(copy.setup.signingIn);
-      setActions([signInAgain]);
+      setActions([signInAgain, close]);
     } else if (
       status === "awaiting-review" &&
       record.document !== null &&
@@ -208,13 +253,11 @@ export const createOrganizationSetupView = (options: {
       if (applyingAt !== null && applyingAt !== record.checkedAt)
         applyingAt = null;
       apply.disabled = applyingAt === record.checkedAt;
-      setActions([apply]);
+      setActions([apply, close]);
     } else if (status === "awaiting-review") {
       setMessage(copy.status["awaiting-review"]);
     } else if (status === "applied") {
-      setMessage(copy.setup.applied);
-      connectNote.hidden = !unconnected;
-      setActions([openSettings]);
+      ports.close();
     } else {
       setMessage(copy.status[status]);
     }
@@ -231,41 +274,30 @@ export const createOrganizationSetupView = (options: {
     void show(record);
   };
 
-  const follow = (): void => {
+  const followRecord = (
+    onChange: (record: OrganizationRecord) => void,
+  ): void => {
+    let changed = false;
     ports.readRecord().then(
       (record) => {
-        if (!watched) onRecord(record);
+        if (!stopped && !changed) onChange(record);
       },
       () => undefined,
     );
-    ports.watchRecord((record) => {
-      watched = true;
-      onRecord(record);
+    unwatch = ports.watchRecord((record) => {
+      if (stopped) return;
+      changed = true;
+      onChange(record);
     });
   };
 
-  const applyPorts: ApplyConnectPorts = {
-    requestOrigins: (origins) => ports.requestOrigins(origins),
-    approve: async (checkedAt) => {
-      const answer = await ports.send({
-        protocolVersion: 1,
-        requestId: crypto.randomUUID(),
-        type: "ORGANIZATION_APPROVE",
-        payload: { checkedAt },
-      });
-      return answer?.ok === true;
-    },
-    readConnections: () => ports.readConnections(),
-    connect: (id) => ports.connect(id),
-  };
-
   const finishApply = async (
-    pending: ReturnType<typeof applyOrganizationAndConnect>,
+    pending: Promise<ApplyConnectOutcome>,
   ): Promise<void> => {
-    const outcome = await pending;
-    if (outcome.applied) {
-      unconnected = outcome.notConnected.length > 0;
-      connectNote.hidden = !unconnected || shown?.status !== "applied";
+    const outcome = await pending.catch(() => null);
+    if (stopped) return;
+    if (outcome?.applied) {
+      ports.close();
       return;
     }
     applyingAt = null;
@@ -276,6 +308,7 @@ export const createOrganizationSetupView = (options: {
     pending: Promise<SetupApproval>,
   ): Promise<void> => {
     const answer = await pending;
+    if (stopped) return;
     if (!answer.ok) {
       existing.hidden = true;
       const messages: Record<
@@ -297,8 +330,8 @@ export const createOrganizationSetupView = (options: {
     providerId = answer.providerId;
     existing.hidden = true;
     setMessage(copy.setup.signingIn);
-    setActions([signInAgain]);
-    follow();
+    setActions([signInAgain, close]);
+    followRecord(onRecord);
   };
 
   const portalFailureText = (
@@ -314,7 +347,7 @@ export const createOrganizationSetupView = (options: {
 
   const showPortalConnected = (): void => {
     setMessage(copy.setup.portalConnected);
-    setActions([]);
+    setActions([close]);
   };
 
   const finishPortalApprove = async (
@@ -322,6 +355,7 @@ export const createOrganizationSetupView = (options: {
     portal: SetupPortal,
   ): Promise<void> => {
     const answer = await pending;
+    if (stopped) return;
     existing.hidden = true;
     if (!answer.ok) {
       setMessage(portalFailureText(answer));
@@ -333,7 +367,7 @@ export const createOrganizationSetupView = (options: {
     if (answer.connected) showPortalConnected();
     else {
       setMessage(answer.added ? copy.setup.portalAdded : copy.setup.signingIn);
-      setActions([signInAgain]);
+      setActions([signInAgain, close]);
     }
     if (answer.writeFailedName !== null) {
       writeNote.textContent = providerCopy(locale).iniWriteBackFailed(
@@ -374,17 +408,7 @@ export const createOrganizationSetupView = (options: {
       );
       renderOffer(offer);
     };
-    let changed = false;
-    ports.readRecord().then(
-      (record) => {
-        if (!changed) showOffer(record);
-      },
-      () => undefined,
-    );
-    ports.watchRecord((record) => {
-      changed = true;
-      showOffer(record);
-    });
+    followRecord(showOffer);
   };
 
   const renderOffer = (offer: OrganizationOffer | undefined): void => {
@@ -424,7 +448,7 @@ export const createOrganizationSetupView = (options: {
         onConnecting: (added) => {
           existing.hidden = true;
           setMessage(added ? copy.setup.portalAdded : copy.setup.signingIn);
-          setActions([]);
+          setActions([close]);
         },
       }).catch((): PortalApproval => ({ ok: false, code: "SETUP_FAILED" }));
       busy = true;
@@ -442,7 +466,7 @@ export const createOrganizationSetupView = (options: {
       onConnecting: () => {
         existing.hidden = true;
         setMessage(copy.setup.signingIn);
-        setActions([]);
+        setActions([close]);
       },
     }).catch((): SetupApproval => ({ ok: false, code: "SETUP_FAILED" }));
     busy = true;
@@ -467,12 +491,14 @@ export const createOrganizationSetupView = (options: {
         payload: { location },
       })
       .catch(() => null)
-      .then(() => ports.close());
+      .then(() => {
+        if (!stopped) ports.close();
+      });
   });
 
   signInAgain.addEventListener("click", () => {
     void ports.connect(providerId).then((connected) => {
-      if (connected && portalTarget !== null) showPortalConnected();
+      if (!stopped && connected && portalTarget !== null) showPortalConnected();
     });
   });
 
@@ -487,21 +513,16 @@ export const createOrganizationSetupView = (options: {
     const checkedAt = shown.checkedAt;
     applyingAt = checkedAt;
     apply.disabled = true;
-    void finishApply(
-      applyOrganizationAndConnect(applyPorts, shown.document, checkedAt),
-    );
-  });
-
-  openSettings.addEventListener("click", () => {
-    ports.openOptions();
+    void finishApply(ports.apply(shown.document, checkedAt));
   });
 
   const startPortal = async (target: SetupPortal): Promise<void> => {
     portalTarget = target;
     intro.hidden = false;
-    introText.textContent = `${copy.setup.portalIntro} `;
+    intro.textContent = copy.setup.portalIntro;
     guide.hidden = true;
-    details.hidden = false;
+    portalList.hidden = false;
+    more.hidden = false;
     for (const value of [account, role, bucket]) {
       value.hidden = true;
       value.previousElementSibling?.setAttribute("hidden", "");
@@ -549,13 +570,13 @@ export const createOrganizationSetupView = (options: {
   };
 
   const start = async (): Promise<void> => {
-    const parsed = parseSetupPayload(fragment);
     if (!parsed.ok) {
       setMessage(
         parsed.code === "SETUP_LINK_NEWER"
           ? copy.setup.newer
           : copy.setup.invalid,
       );
+      setActions([close]);
       return;
     }
     if ("portal" in parsed) {
@@ -564,7 +585,8 @@ export const createOrganizationSetupView = (options: {
     }
     location = parsed.location;
     intro.hidden = false;
-    details.hidden = false;
+    portalList.hidden = false;
+    more.hidden = false;
     startUrl.textContent = location.startUrl;
     region.textContent = location.region;
     account.textContent = location.accountId;
@@ -602,5 +624,12 @@ export const createOrganizationSetupView = (options: {
     }
   };
 
-  return { element: root, start };
+  const stop = (): void => {
+    stopped = true;
+    generation += 1;
+    unwatch?.();
+    unwatch = null;
+  };
+
+  return { element: root, start, stop };
 };

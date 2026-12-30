@@ -53,7 +53,8 @@ export const organizationCopyZhCN: OrganizationCopy = {
   setup: {
     title: "设置您的组织",
     intro:
-      "此操作让扩展程序可以读取您的组织分发的设置。在您批准之前，不会有任何更改。",
+      "批准后，扩展程序即可读取您的组织分发的设置；在此之前不会有任何更改。",
+    details: "详细信息",
     startUrl: "start URL",
     region: "区域",
     account: "设置账户",
@@ -73,8 +74,6 @@ export const organizationCopyZhCN: OrganizationCopy = {
     signingIn: "请在打开的窗口中登录。",
     signInAgain: "重新登录",
     reading: "正在读取组织的设置…",
-    applied: "组织的设置已应用。您可以关闭此标签页。",
-    openSettings: "打开设置",
     portalIntro:
       "这会把下面的门户添加到扩展程序中。在您批准之前不会改变任何内容。",
     portalAdding: "将添加该门户。批准后，请登录该门户。",

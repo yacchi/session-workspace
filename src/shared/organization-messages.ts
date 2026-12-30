@@ -6,14 +6,11 @@ import {
 import type { OrganizationDocument } from "../domain/organization-document";
 import type { OrganizationReadOutcome } from "../application/organization-reader";
 
-export const SETUP_PAGE = "setup.html";
-
-export type ExtensionPage = "popup" | "options" | "setup";
+export type ExtensionPage = "popup" | "options";
 
 const PAGE_PATHS = new Map<string, ExtensionPage>([
   ["/popup.html", "popup"],
   ["/options.html", "options"],
-  [`/${SETUP_PAGE}`, "setup"],
 ]);
 
 export const extensionPageOf = (
@@ -212,12 +209,12 @@ const ALLOWED_PAGES: Record<
   OrganizationRequest["type"],
   readonly ExtensionPage[]
 > = {
-  ORGANIZATION_SET_SETUP: ["setup"],
-  ORGANIZATION_APPROVE: ["setup", "options"],
-  ORGANIZATION_REFRESH: ["setup", "options"],
+  ORGANIZATION_SET_SETUP: ["options"],
+  ORGANIZATION_APPROVE: ["options"],
+  ORGANIZATION_REFRESH: ["options"],
   ORGANIZATION_FORGET: ["options"],
-  ORGANIZATION_DECLINE: ["setup"],
-  CHECK_ORGANIZATION: ["setup"],
+  ORGANIZATION_DECLINE: ["options"],
+  CHECK_ORGANIZATION: ["options"],
 };
 
 export const organizationSenderAllowed = (

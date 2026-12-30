@@ -68,7 +68,8 @@ export const organizationCopyDe: OrganizationCopy = {
   setup: {
     title: "Organisation einrichten",
     intro:
-      "Damit kann die Erweiterung die Einstellungen lesen, die Ihre Organisation verteilt. Bis Sie zustimmen, ändert sich nichts.",
+      "Wenn Sie zustimmen, kann die Erweiterung die Einstellungen lesen, die Ihre Organisation verteilt; bis dahin ändert sich nichts.",
+    details: "Details",
     startUrl: "Start-URL",
     region: "Region",
     account: "Einstellungskonto",
@@ -91,9 +92,6 @@ export const organizationCopyDe: OrganizationCopy = {
     signingIn: "Melden Sie sich im geöffneten Fenster an.",
     signInAgain: "Erneut anmelden",
     reading: "Die Einstellungen Ihrer Organisation werden gelesen…",
-    applied:
-      "Die Einstellungen Ihrer Organisation wurden angewendet. Sie können diesen Tab schließen.",
-    openSettings: "Einstellungen öffnen",
     portalIntro:
       "Dieser Schritt fügt das folgende Portal zur Erweiterung hinzu. Bis Sie zustimmen, ändert sich nichts.",
     portalAdding:

@@ -1,5 +1,6 @@
 import { hasExactKeys, keysOf } from "../domain/exact-keys";
 import { parseSetupCode } from "../domain/setup-code";
+import { setupLinkPage, type SetupLink } from "../domain/setup-link-page";
 
 export const SETUP_LINK_ORIGIN = "https://yacchi.github.io";
 export const SETUP_LINK_PATHNAMES: readonly string[] = [
@@ -74,13 +75,9 @@ export const answerSetupLink = (
   return INVALID;
 };
 
-const openSetupPage = (
-  tab: chrome.tabs.Tab,
-  query: string,
-  payload: string,
-): void => {
+const openSetupPage = (tab: chrome.tabs.Tab, link: SetupLink): void => {
   void chrome.tabs.create({
-    url: `${chrome.runtime.getURL("setup.html")}${query}#${payload}`,
+    url: chrome.runtime.getURL(setupLinkPage(link)),
     windowId: tab.windowId,
     index: tab.index + 1,
     openerTabId: tab.id,
@@ -92,8 +89,10 @@ export const registerSetupLinkListener = (): void => {
     (message, sender, sendResponse) => {
       const reply = answerSetupLink(message, sender, {
         version: chrome.runtime.getManifest().version,
-        openSetup: (tab, payload) => openSetupPage(tab, "", payload),
-        openCheck: (tab, payload) => openSetupPage(tab, "?check", payload),
+        openSetup: (tab, payload) =>
+          openSetupPage(tab, { kind: "setup", payload }),
+        openCheck: (tab, payload) =>
+          openSetupPage(tab, { kind: "check", payload }),
       });
       if (reply === null) return false;
       sendResponse(reply);

@@ -61,7 +61,8 @@ export const organizationCopyJa: OrganizationCopy = {
   setup: {
     title: "組織のセットアップ",
     intro:
-      "組織が配る設定を読み取れるようにします。承認するまで何も変わりません。",
+      "承認すると、組織が配る設定を読み取れるようになります（承認するまで何も変わりません）。",
+    details: "詳細",
     startUrl: "start URL",
     region: "リージョン",
     account: "設定用のアカウント",
@@ -82,8 +83,6 @@ export const organizationCopyJa: OrganizationCopy = {
     signingIn: "開いたウィンドウでサインインしてください。",
     signInAgain: "もう一度サインイン",
     reading: "組織の設定を読み取っています…",
-    applied: "組織の設定を適用しました。このタブは閉じて構いません。",
-    openSettings: "設定を開く",
     portalIntro:
       "このポータルを拡張機能に追加します。承認するまで何も変わりません。",
     portalAdding:

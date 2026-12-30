@@ -187,28 +187,25 @@ describe("popup status line with a pending update", () => {
     expect(runtime.openOptionsPage).not.toHaveBeenCalled();
   });
 
-  it.each(["options.html", "setup.html"])(
-    "brings an open %s forward instead of reloading",
-    async (name) => {
-      runtime.getContexts.mockResolvedValue([
-        { documentUrl: "chrome-extension://id/popup.html" },
-        {
-          documentUrl: `chrome-extension://id/${name}?from=link`,
-          tabId: 7,
-          windowId: 3,
-        },
-      ]);
-      const element = await pendingLine();
+  it("brings an open settings page forward instead of reloading", async () => {
+    runtime.getContexts.mockResolvedValue([
+      { documentUrl: "chrome-extension://id/popup.html" },
+      {
+        documentUrl: `chrome-extension://id/options.html#organization`,
+        tabId: 7,
+        windowId: 3,
+      },
+    ]);
+    const element = await pendingLine();
 
-      buttonOf(element).dispatch("click");
+    buttonOf(element).dispatch("click");
 
-      await vi.waitFor(() =>
-        expect(windows.update).toHaveBeenCalledWith(3, { focused: true }),
-      );
-      expect(tabs.update).toHaveBeenCalledWith(7, { active: true });
-      expect(runtime.reload).not.toHaveBeenCalled();
-    },
-  );
+    await vi.waitFor(() =>
+      expect(windows.update).toHaveBeenCalledWith(3, { focused: true }),
+    );
+    expect(tabs.update).toHaveBeenCalledWith(7, { active: true });
+    expect(runtime.reload).not.toHaveBeenCalled();
+  });
 
   it("opens the options page when the open pages cannot be listed", async () => {
     runtime.getContexts.mockRejectedValue(new Error("unavailable"));

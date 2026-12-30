@@ -42,9 +42,9 @@ describe("extensionPageOf", () => {
     expect(
       extensionPageOf({
         id: "test-extension",
-        url: "chrome-extension://test-extension/setup.html#v=1&sso_region=us-east-1",
+        url: "chrome-extension://test-extension/options.html#setup=v=1&sso_region=us-east-1",
       }),
-    ).toBe("setup");
+    ).toBe("options");
     expect(
       extensionPageOf({
         id: "test-extension",
@@ -65,13 +65,13 @@ describe("extensionPageOf", () => {
     expect(
       extensionPageOf({
         id: "other-extension",
-        url: "chrome-extension://test-extension/setup.html",
+        url: "chrome-extension://test-extension/options.html",
       }),
     ).toBeNull();
     expect(
       extensionPageOf({
         id: "test-extension",
-        url: "chrome-extension://other-extension/setup.html",
+        url: "chrome-extension://other-extension/options.html",
       }),
     ).toBeNull();
   });
@@ -81,7 +81,7 @@ describe("extensionPageOf", () => {
     expect(
       extensionPageOf({
         id: "test-extension",
-        url: "https://console.aws.amazon.com/setup.html",
+        url: "https://console.aws.amazon.com/options.html",
       }),
     ).toBeNull();
     expect(
@@ -108,12 +108,12 @@ describe("extensionPageOf", () => {
 });
 
 describe("provider extension sender gate", () => {
-  it("accepts the setup page with a fragment and the existing pages", () => {
+  it("accepts the settings page, with or without a setup link", () => {
     stubChrome({ id: "test-extension" });
     expect(
       validateProviderExtensionSender({
         id: "test-extension",
-        url: "chrome-extension://test-extension/setup.html#v=1&sso_region=us-east-1",
+        url: "chrome-extension://test-extension/options.html#setup=v=1&sso_region=us-east-1",
       }),
     ).toBe(true);
     expect(
@@ -291,32 +291,17 @@ describe("validateOrganizationRequest", () => {
 });
 
 describe("organizationSenderAllowed", () => {
-  it("allows each request type only from its pages", () => {
-    expect(organizationSenderAllowed("ORGANIZATION_FORGET", "setup")).toBe(
-      false,
-    );
-    expect(organizationSenderAllowed("ORGANIZATION_FORGET", "options")).toBe(
-      true,
-    );
-    expect(organizationSenderAllowed("ORGANIZATION_SET_SETUP", "options")).toBe(
-      false,
-    );
-    expect(organizationSenderAllowed("ORGANIZATION_SET_SETUP", "setup")).toBe(
-      true,
-    );
-    expect(organizationSenderAllowed("ORGANIZATION_APPROVE", "popup")).toBe(
-      false,
-    );
-    expect(organizationSenderAllowed("ORGANIZATION_APPROVE", "setup")).toBe(
-      true,
-    );
-    expect(organizationSenderAllowed("ORGANIZATION_REFRESH", "options")).toBe(
-      true,
-    );
-  });
-
-  it("refuses an unidentified sender", () => {
-    expect(organizationSenderAllowed("ORGANIZATION_REFRESH", null)).toBe(false);
+  it.each([
+    "ORGANIZATION_SET_SETUP",
+    "ORGANIZATION_APPROVE",
+    "ORGANIZATION_REFRESH",
+    "ORGANIZATION_FORGET",
+    "ORGANIZATION_DECLINE",
+    "CHECK_ORGANIZATION",
+  ] as const)("allows %s from the settings page and not the popup", (type) => {
+    expect(organizationSenderAllowed(type, "options")).toBe(true);
+    expect(organizationSenderAllowed(type, "popup")).toBe(false);
+    expect(organizationSenderAllowed(type, null)).toBe(false);
   });
 });
 
@@ -453,17 +438,6 @@ describe("CHECK_ORGANIZATION", () => {
         checkRequest({ location: { ...location, accountId: "1" } }),
       ),
     ).toBeNull();
-  });
-
-  it("is answered to the setup page only", () => {
-    expect(organizationSenderAllowed("CHECK_ORGANIZATION", "setup")).toBe(true);
-    expect(organizationSenderAllowed("CHECK_ORGANIZATION", "options")).toBe(
-      false,
-    );
-    expect(organizationSenderAllowed("CHECK_ORGANIZATION", "popup")).toBe(
-      false,
-    );
-    expect(organizationSenderAllowed("CHECK_ORGANIZATION", null)).toBe(false);
   });
 });
 

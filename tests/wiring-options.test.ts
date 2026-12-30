@@ -2,8 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { providerCopy } from "../src/application/provider-ui";
 import { AGENT_PORT_MIN } from "../src/application/script-agent-bridge";
 import { organizationCopy } from "../src/application/organization-copy";
-import type { OrganizationDocument } from "../src/domain/organization-document";
+import {
+  organizationProviderEntry,
+  type OrganizationDocument,
+} from "../src/domain/organization-document";
 import { formatSetupPayload } from "../src/domain/organization-location";
+import { setupLinkPage, type SetupLink } from "../src/domain/setup-link-page";
 import {
   EMPTY_ORGANIZATION_RECORD,
   ORGANIZATION_STORAGE_KEY,
@@ -39,6 +43,8 @@ const messagesSeen = {
   sent: [] as Array<Record<string, unknown>>,
   localSets: [] as Array<Record<string, unknown>>,
 };
+
+const workerSeen = { answers: true };
 
 const findById = (root: FakeElement, id: string): FakeElement | null => {
   if (root.id === id) return root;
@@ -92,6 +98,13 @@ const stub = (
               message.type === "GET_ACTIVE_CONFIGURATION" ||
               message.type === "ACTIVATE_MANUAL_CONFIGURATION";
             const answer = (): unknown => {
+              if (String(message.type).startsWith("ORGANIZATION_"))
+                return {
+                  protocolVersion: 1,
+                  requestId: message.requestId,
+                  ok: true,
+                  code: null,
+                };
               if (message.type === "WORKER_PING")
                 return {
                   protocolVersion: 1,
@@ -133,7 +146,7 @@ const stub = (
                 };
               return undefined;
             };
-            setTimeout(() => callback(answer()), 0);
+            if (workerSeen.answers) setTimeout(() => callback(answer()), 0);
           }
           return undefined;
         },
@@ -161,7 +174,12 @@ const stub = (
           ) => {
             storageSeen.listeners.push(listener);
           },
-          removeListener: () => undefined,
+          removeListener: (
+            listener: (changes: Record<string, unknown>, area: string) => void,
+          ) => {
+            const index = storageSeen.listeners.indexOf(listener);
+            if (index >= 0) storageSeen.listeners.splice(index, 1);
+          },
         },
       },
       tabs: {
@@ -208,8 +226,11 @@ const stub = (
 };
 
 afterEach(() => {
+  vi.useRealTimers();
+  workerSeen.answers = true;
   Reflect.deleteProperty(globalThis, "window");
   Reflect.deleteProperty(globalThis, "location");
+  Reflect.deleteProperty(globalThis, "history");
   removeFakeDocument();
   vi.resetModules();
 });
@@ -1000,14 +1021,51 @@ describe("the settings page's Organization section", () => {
   const load = async (
     local: Record<string, unknown>,
     providers: ProviderEntry[],
+    link?: SetupLink,
   ): Promise<FakeElement> => {
     installFakeDocument();
     const main = new FakeElement("main");
     stub(main, {}, { "settings.configFileFilled": true, ...local }, providers);
+    if (link !== undefined) arriveWith(link);
     await import("../src/options");
     await settle();
     return main;
   };
+
+  const arriveWith = (link: SetupLink, framed = false): void => {
+    const page = globalThis as unknown as {
+      window: { top?: unknown };
+      location: { hash: string };
+      history: unknown;
+    };
+    page.window.top = framed ? {} : page.window;
+    page.location.hash = setupLinkPage(link).replace("options.html", "");
+    page.history = {
+      replaceState: (_state: unknown, _title: string, url: string) => {
+        page.location.hash = new URL(url, "https://example.com").hash;
+      },
+    };
+  };
+
+  const inPanel = (
+    main: FakeElement,
+    section: "organization" | "providers",
+    id: string,
+  ): FakeElement | null =>
+    findById(findById(main, `options-panel-${section}`)!, id);
+
+  const recordChange = (next: OrganizationRecord): void => {
+    for (const listener of [...storageSeen.listeners])
+      listener({ [ORGANIZATION_STORAGE_KEY]: { newValue: next } }, "local");
+  };
+
+  const awaiting: OrganizationRecord = {
+    ...record,
+    status: "awaiting-review",
+  };
+
+  const PORTAL_PAYLOAD =
+    "v=2&sso_start_url=https%3A%2F%2Fexample.awsapps.com%2Fstart&sso_region=us-east-1";
 
   const tabOf = (main: FakeElement): FakeElement =>
     findById(main, "options-tab-organization")!;
@@ -1111,7 +1169,7 @@ describe("the settings page's Organization section", () => {
     );
   }, 30_000);
 
-  it("offers Set up for a saved config file whose provider is ready, and opens the setup page", async () => {
+  it("offers Set up for a saved config file whose provider is ready, and shows the flow in place", async () => {
     const main = await load({ "configuration.manualIni": SAVED_ORG }, [
       readyCorp,
     ]);
@@ -1119,18 +1177,16 @@ describe("the settings page's Organization section", () => {
     const setUp = findByClass(rowsOf(main)[0], "organization-offer-set-up");
     expect(setUp).not.toBeNull();
 
-    const chromeApi = globalThis as unknown as {
-      chrome: { tabs: { create: unknown } };
-    };
-    chromeApi.chrome.tabs.create = vi.fn(async () => ({ id: 1 }));
+    const create = vi.spyOn(chrome.tabs, "create");
     setUp!.dispatch("click");
 
-    await vi.waitFor(() => {
-      expect(chromeApi.chrome.tabs.create).toHaveBeenCalledTimes(1);
-    });
-    expect(chromeApi.chrome.tabs.create).toHaveBeenCalledWith({
-      url: `chrome-extension://test/setup.html#${formatSetupPayload(ORG_LOCATION)}`,
-    });
+    await vi.waitFor(() =>
+      expect(
+        inPanel(main, "organization", "organization-setup-approve"),
+      ).not.toBeNull(),
+    );
+    expect(rowsOf(main)).toHaveLength(0);
+    expect(create).not.toHaveBeenCalled();
   }, 30_000);
 
   it("shows Connect first until the provider is ready, then Set up", async () => {
@@ -1226,53 +1282,167 @@ describe("the settings page's Organization section", () => {
     await vi.waitFor(() => expect(tabOf(main).hidden).toBe(false));
   }, 30_000);
 
-  it("takes a setup code in the config file panel and opens the organization once it is set up", async () => {
+  it("takes a setup code in the config file panel and shows the flow in place", async () => {
     const main = await load({}, []);
     expect(tabOf(main).hidden).toBe(true);
-    const field = findById(main, "organization-setup-code")!;
-    expect(
-      descendants(findById(main, "options-panel-manual")!).includes(field),
-    ).toBe(true);
+    const create = vi.spyOn(chrome.tabs, "create");
 
-    const chromeApi = globalThis as unknown as {
-      chrome: { tabs: { create: unknown } };
-    };
-    chromeApi.chrome.tabs.create = vi.fn(async () => ({ id: 1 }));
-    const payload = formatSetupPayload(ORG_LOCATION);
-    findById(main, "organization-setup-code-input")!.value = payload;
+    findById(main, "organization-setup-code-input")!.value =
+      formatSetupPayload(ORG_LOCATION);
     findById(main, "organization-setup-code-continue")!.dispatch("click");
-    expect(chromeApi.chrome.tabs.create).toHaveBeenCalledWith({
-      url: `chrome-extension://test/setup.html#${payload}`,
-    });
 
-    const awaiting: OrganizationRecord = {
-      ...EMPTY_ORGANIZATION_RECORD,
-      setup: {
-        providerId: "identity-center-1",
-        approved: true,
-        location: ORG_LOCATION,
-      },
-      source: "setup",
-      status: "awaiting-review",
-      checkedAt: Date.now(),
-      document: organizationDocument,
-    };
-    for (const listener of storageSeen.listeners)
-      listener(
-        {
-          [ORGANIZATION_STORAGE_KEY]: {
-            oldValue: EMPTY_ORGANIZATION_RECORD,
-            newValue: awaiting,
-          },
-        },
-        "local",
-      );
-
-    await vi.waitFor(() => {
-      expect(tabOf(main).hidden).toBe(false);
-      expect(tabOf(main).getAttribute("aria-selected")).toBe("true");
-    });
+    await vi.waitFor(() =>
+      expect(
+        inPanel(main, "organization", "organization-setup-approve"),
+      ).not.toBeNull(),
+    );
+    expect(tabOf(main).getAttribute("aria-selected")).toBe("true");
+    expect(create).not.toHaveBeenCalled();
   }, 30_000);
+
+  const setupLink: SetupLink = {
+    kind: "setup",
+    payload: formatSetupPayload(ORG_LOCATION),
+  };
+
+  it("keeps the organization section selected for a setup link while the record says nothing, until Cancel", async () => {
+    const main = await load({}, [], setupLink);
+    expect(location.hash).toBe("");
+    const shown = () => ({
+      hidden: tabOf(main).hidden,
+      selected: tabOf(main).getAttribute("aria-selected"),
+    });
+    expect(shown()).toEqual({ hidden: false, selected: "true" });
+    expect(
+      inPanel(main, "organization", "organization-setup-start-url")
+        ?.textContent,
+    ).toBe(ORG_LOCATION.startUrl);
+    expect(inPanel(main, "organization", "options-organization")).toBeNull();
+
+    recordChange(EMPTY_ORGANIZATION_RECORD);
+    await pause();
+    expect(shown()).toEqual({ hidden: false, selected: "true" });
+    expect(
+      messagesSeen.sent.filter((m) =>
+        String(m.type).startsWith("ORGANIZATION_"),
+      ),
+    ).toEqual([]);
+    expect(saves()).toEqual([]);
+
+    findById(main, "organization-setup-cancel")!.dispatch("click");
+    await vi.waitFor(() => expect(tabOf(main).hidden).toBe(true));
+    expect(
+      findById(main, "options-tab-providers")?.getAttribute("aria-selected"),
+    ).toBe("true");
+    expect(
+      inPanel(main, "organization", "options-organization"),
+    ).not.toBeNull();
+    expect(messagesSeen.sent.map((m) => m.type)).toContain(
+      "ORGANIZATION_DECLINE",
+    );
+  }, 30_000);
+
+  it("shows a portal-only link at the top of the providers panel", async () => {
+    const main = await load({}, [], { kind: "setup", payload: PORTAL_PAYLOAD });
+    const panel = findById(main, "options-panel-providers")!;
+    expect(panel.hidden).toBe(false);
+    expect(panel.children[0].id).toBe("organization-setup");
+    expect(panel.children.length).toBeGreaterThan(1);
+    expect(tabOf(main).hidden).toBe(true);
+  }, 30_000);
+
+  it("shows a check link in the organization panel and adds its portal in a new tab", async () => {
+    const main = await load({}, [], { ...setupLink, kind: "check" });
+    expect(tabOf(main).getAttribute("aria-selected")).toBe("true");
+    const create = vi.spyOn(chrome.tabs, "create");
+    inPanel(
+      main,
+      "organization",
+      "organization-setup-check-add-portal",
+    )!.dispatch("click");
+    expect(create).toHaveBeenCalledExactlyOnceWith({
+      url: `chrome-extension://test/options.html#setup=${PORTAL_PAYLOAD}`,
+    });
+    expect(findById(main, "organization-check")).not.toBeNull();
+  }, 30_000);
+
+  it("leaves one flow and no extra listener after a second link", async () => {
+    const main = await load({}, [readyCorp], setupLink);
+    const listeners = storageSeen.listeners.length;
+    findById(main, "organization-setup-approve")!.dispatch("click");
+    await vi.waitFor(() =>
+      expect(storageSeen.listeners.length).toBe(listeners + 1),
+    );
+
+    findById(main, "organization-setup-code-input")!.value = PORTAL_PAYLOAD;
+    findById(main, "organization-setup-code-continue")!.dispatch("click");
+    expect(storageSeen.listeners.length).toBe(listeners);
+    recordChange(awaiting);
+    await pause();
+    expect(
+      descendants(main).filter((node) => node.id === "organization-setup"),
+    ).toHaveLength(1);
+    expect(
+      inPanel(main, "providers", "organization-setup-start-url"),
+    ).not.toBeNull();
+    expect(findById(main, "organization-setup-apply")).toBeNull();
+  }, 30_000);
+
+  it("asks for access within the click, and keeps the not-connected note after Apply", async () => {
+    const providers: ProviderEntry[] = [readyCorp];
+    const main = await load({}, providers, setupLink);
+    const request = vi
+      .spyOn(chrome.permissions, "request")
+      .mockImplementation(async () => true);
+    findById(main, "organization-setup-approve")!.dispatch("click");
+    expect(request).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() =>
+      expect(findById(main, "organization-setup-sign-in-again")).not.toBeNull(),
+    );
+    recordChange(awaiting);
+    await vi.waitFor(() =>
+      expect(findById(main, "organization-setup-apply")).not.toBeNull(),
+    );
+
+    request.mockImplementation(async () => false);
+    providers.push(
+      organizationProviderEntry(organizationDocument.providers![0]),
+    );
+    findById(main, "organization-setup-apply")!.dispatch("click");
+    expect(request).toHaveBeenCalledTimes(2);
+    recordChange(record);
+    await vi.waitFor(() => {
+      expect(findById(main, "organization-setup")).toBeNull();
+      const note = inPanel(main, "organization", "organization-not-connected");
+      expect(note?.hidden).toBe(false);
+      expect(note?.textContent).toBe(organizationCopy("en").notConnected);
+    });
+    expect(textOf(findById(main, "organization-status")!)).toBe(
+      organizationCopy("en").status.applied,
+    );
+  }, 30_000);
+
+  it.each([
+    ["the worker does not answer", false],
+    ["the page is inside a frame", true],
+  ])(
+    "does not start the flow when %s",
+    async (_, framed) => {
+      vi.useFakeTimers();
+      installFakeDocument();
+      const main = new FakeElement("main");
+      stub(main, {}, { "settings.configFileFilled": true }, []);
+      arriveWith(setupLink, framed);
+      workerSeen.answers = framed;
+      await import("../src/options");
+      for (let step = 0; step < 20; step += 1)
+        await vi.advanceTimersByTimeAsync(1_000);
+      expect(findById(main, "organization-setup")).toBeNull();
+      expect(findById(main, "worker-unresponsive")?.hidden).toBe(framed);
+      expect(tabOf(main).hidden).toBe(true);
+    },
+    30_000,
+  );
 });
 
 describe("the config file editor's synced sections", () => {

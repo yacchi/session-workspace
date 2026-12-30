@@ -45,6 +45,7 @@ export interface OrganizationSettingsSection {
     installedScriptSha256: string | null;
     scriptSha256: string | null;
   }): void;
+  followApply(outcome: Promise<ApplyConnectOutcome>): void;
 }
 
 interface SectionInput {
@@ -354,6 +355,18 @@ export const createOrganizationSettingsSection = (options: {
   const request = (message: OrganizationRequest): Promise<void> =>
     run(message.type, async () => (await options.send(message))?.ok === true);
 
+  const followApply = async (
+    pending: Promise<ApplyConnectOutcome>,
+  ): Promise<void> => {
+    failed = false;
+    unconnected = false;
+    render();
+    const outcome = await pending.catch(() => null);
+    if (outcome === null || !outcome.applied) return;
+    unconnected = outcome.notConnected.length > 0;
+    render();
+  };
+
   refresh.addEventListener("click", () => {
     void request({
       protocolVersion: 1,
@@ -398,6 +411,9 @@ export const createOrganizationSettingsSection = (options: {
     show: (next) => {
       input = next;
       render();
+    },
+    followApply: (outcome) => {
+      void followApply(outcome);
     },
   };
 };
