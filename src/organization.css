@@ -214,3 +214,7 @@
   grid-column: 2;
   color: var(--arw-danger);
 }
+
+#organization-forget {
+  margin-left: 8px;
+}
