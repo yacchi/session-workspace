@@ -61,7 +61,7 @@ export const organizationCopyJa: OrganizationCopy = {
   setup: {
     title: "組織のセットアップ",
     intro:
-      "承認すると、組織が配る設定を読み取れるようになります（承認するまで何も変わりません）。",
+      "組織が配る設定を読み取れるようにします。承認するまで何も変わりません。",
     details: "詳細",
     startUrl: "start URL",
     region: "リージョン",

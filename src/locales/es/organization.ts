@@ -64,7 +64,7 @@ export const organizationCopyEs: OrganizationCopy = {
   setup: {
     title: "Configura tu organización",
     intro:
-      "Si lo apruebas, la extensión podrá leer los ajustes que distribuye tu organización; hasta entonces no cambia nada.",
+      "Así la extensión puede leer los ajustes que distribuye tu organización. No cambia nada hasta que lo apruebes.",
     details: "Detalles",
     startUrl: "URL de inicio",
     region: "Región",

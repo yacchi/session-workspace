@@ -68,7 +68,7 @@ export const organizationCopyDe: OrganizationCopy = {
   setup: {
     title: "Organisation einrichten",
     intro:
-      "Wenn Sie zustimmen, kann die Erweiterung die Einstellungen lesen, die Ihre Organisation verteilt; bis dahin ändert sich nichts.",
+      "Damit kann die Erweiterung die Einstellungen lesen, die Ihre Organisation verteilt. Bis Sie zustimmen, ändert sich nichts.",
     details: "Details",
     startUrl: "Start-URL",
     region: "Region",

@@ -173,6 +173,9 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+#organization-setup-more {
+  margin-bottom: 12px;
+}
 #organization-setup-more > dl {
   margin-top: 8px;
 }

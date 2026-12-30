@@ -53,7 +53,7 @@ export const organizationCopyZhCN: OrganizationCopy = {
   setup: {
     title: "设置您的组织",
     intro:
-      "批准后，扩展程序即可读取您的组织分发的设置；在此之前不会有任何更改。",
+      "此操作让扩展程序可以读取您的组织分发的设置。在您批准之前，不会有任何更改。",
     details: "详细信息",
     startUrl: "start URL",
     region: "区域",

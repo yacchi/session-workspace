@@ -61,7 +61,7 @@ export const organizationCopyKo: OrganizationCopy = {
   setup: {
     title: "조직 설정하기",
     intro:
-      "승인하면 조직에서 배포하는 설정을 확장 프로그램이 읽을 수 있으며, 승인하기 전에는 아무것도 바뀌지 않습니다.",
+      "조직에서 배포하는 설정을 확장 프로그램이 읽을 수 있게 합니다. 승인하기 전에는 아무것도 바뀌지 않습니다.",
     details: "세부 정보",
     startUrl: "시작 URL",
     region: "리전",

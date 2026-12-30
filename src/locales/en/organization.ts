@@ -62,7 +62,7 @@ export const organizationCopyEn = {
   setup: {
     title: "Set up your organization",
     intro:
-      "Approve to let the extension read the settings your organization distributes; nothing changes until you do.",
+      "This lets the extension read the settings your organization distributes. Nothing changes until you approve.",
     details: "Details",
     startUrl: "Start URL",
     region: "Region",

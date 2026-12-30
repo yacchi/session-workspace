@@ -208,6 +208,11 @@ export const createOrganizationSetupView = (options: {
     actions,
   );
 
+  const hideProposal = (): void => {
+    intro.hidden = true;
+    existing.hidden = true;
+  };
+
   const setMessage = (text: string): void => {
     message.textContent = text;
     message.hidden = false;
@@ -310,7 +315,7 @@ export const createOrganizationSetupView = (options: {
     const answer = await pending;
     if (stopped) return;
     if (!answer.ok) {
-      existing.hidden = true;
+      hideProposal();
       const messages: Record<
         Extract<SetupApproval, { ok: false }>["code"],
         string
@@ -328,7 +333,7 @@ export const createOrganizationSetupView = (options: {
       return;
     }
     providerId = answer.providerId;
-    existing.hidden = true;
+    hideProposal();
     setMessage(copy.setup.signingIn);
     setActions([signInAgain, close]);
     followRecord(onRecord);
@@ -356,7 +361,7 @@ export const createOrganizationSetupView = (options: {
   ): Promise<void> => {
     const answer = await pending;
     if (stopped) return;
-    existing.hidden = true;
+    hideProposal();
     if (!answer.ok) {
       setMessage(portalFailureText(answer));
       cancel.disabled = false;
@@ -446,7 +451,7 @@ export const createOrganizationSetupView = (options: {
         portal,
         plan: portalPlan,
         onConnecting: (added) => {
-          existing.hidden = true;
+          hideProposal();
           setMessage(added ? copy.setup.portalAdded : copy.setup.signingIn);
           setActions([close]);
         },
@@ -464,7 +469,7 @@ export const createOrganizationSetupView = (options: {
       location,
       plan,
       onConnecting: () => {
-        existing.hidden = true;
+        hideProposal();
         setMessage(copy.setup.signingIn);
         setActions([close]);
       },

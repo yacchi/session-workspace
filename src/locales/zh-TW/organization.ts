@@ -53,7 +53,7 @@ export const organizationCopyZhTW: OrganizationCopy = {
   setup: {
     title: "設定您的組織",
     intro:
-      "核准後，擴充功能即可讀取您的組織發布的設定；在此之前不會有任何變更。",
+      "此操作讓擴充功能可以讀取您的組織發布的設定。在您核准之前，不會有任何變更。",
     details: "詳細資訊",
     startUrl: "起始 URL",
     region: "區域",

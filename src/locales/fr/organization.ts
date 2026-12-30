@@ -66,7 +66,7 @@ export const organizationCopyFr: OrganizationCopy = {
   setup: {
     title: "Configurer votre organisation",
     intro:
-      "Si vous approuvez, l'extension pourra lire les paramètres distribués par votre organisation ; rien ne change avant.",
+      "L'extension pourra ainsi lire les paramètres distribués par votre organisation. Rien ne change tant que vous n'avez pas approuvé.",
     details: "Détails",
     startUrl: "URL de démarrage",
     region: "Région",
