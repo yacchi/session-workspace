@@ -5,7 +5,7 @@ export const draftWithAddedSection = (
   stored: string,
   written: string,
 ): string => {
-  const before = withUnixLines(stored);
+  const before = withUnixLines(stored).trimEnd();
   const after = withUnixLines(written);
   if (!after.startsWith(before)) return draft;
   const section = after.slice(before.length).trim();

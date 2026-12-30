@@ -179,7 +179,10 @@ import {
   createOptionsSectionShell,
   type OptionsSectionLabels,
 } from "./application/options-section-shell";
-import { requestedSectionOf } from "./domain/options-section";
+import {
+  DEFAULT_OPTIONS_SECTION,
+  requestedSectionOf,
+} from "./domain/options-section";
 import { ChromeStorageOptionsSectionRepository } from "./infrastructure/options-section-repository";
 import {
   DEFAULT_SCRIPT_SOURCE,
@@ -2301,7 +2304,11 @@ void (async () => {
     refreshEffective(),
     storagePanel.refresh(),
   ]);
-  if (remembered === "organization" && shownFlow === null)
+  if (
+    remembered === "organization" &&
+    shownFlow === null &&
+    shell.selected() === DEFAULT_OPTIONS_SECTION
+  )
     shell.select(remembered);
   if (requestedPortal !== null && answering)
     await providerList.openRequestedPortal(requestedPortal);

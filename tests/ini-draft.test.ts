@@ -14,6 +14,12 @@ describe("adding a portal's section to an unsaved draft", () => {
     ).toBe(`[profile draft]\nregion = x\n\n${PORTAL}`);
   });
 
+  it("adds the section when only blank lines were stored", () => {
+    expect(draftWithAddedSection("[profile draft]", "\n\n", PORTAL)).toBe(
+      `[profile draft]\n\n${PORTAL}`,
+    );
+  });
+
   it("does not repeat a section the draft already has", () => {
     const draft = `[profile draft]\n\n${PORTAL}`;
     expect(draftWithAddedSection(draft, "", PORTAL)).toBe(draft);
