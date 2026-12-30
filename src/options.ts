@@ -929,6 +929,19 @@ const setIniEditorText = (value: string): void => {
   iniHighlight.refresh();
   iniPasteGuard.withdraw();
 };
+const adoptWrittenIni = (written: string): void => {
+  const draft = iniEditor.value;
+  const before = shownManualIni;
+  const appended =
+    draft !== before && draft !== written && written.startsWith(before)
+      ? written.slice(before.length)
+      : null;
+  setIniEditorText(written);
+  if (appended === null) return;
+  const joint = /\n$|^$/.test(draft) || appended.startsWith("\n") ? "" : "\n";
+  iniEditor.value = `${draft}${joint}${appended}`;
+  iniHighlight.refresh();
+};
 const manualStatus = document.createElement("p");
 manualStatus.id = "ini-status";
 manualStatus.setAttribute("role", "status");
@@ -2000,7 +2013,8 @@ const activateManualConfiguration = async (
     });
     if (result.ok) {
       const kept = migrateS3ProfileKeys(rawIni);
-      setIniEditorText(kept);
+      if (fromEditor) setIniEditorText(kept);
+      else adoptWrittenIni(kept);
       report(text.manualActivated, false);
       await refreshProvidersFromManualConfiguration(kept);
       void iniLinks.refresh();

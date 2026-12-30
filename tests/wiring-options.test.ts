@@ -131,6 +131,20 @@ const stub = (
                 };
               if (
                 providers !== undefined &&
+                message.type === "SAVE_PROVIDER_SETTINGS"
+              )
+                return {
+                  protocolVersion: 1,
+                  requestId: message.requestId,
+                  ok: true,
+                  code: null,
+                  status: null,
+                  settings: (
+                    message.payload as { settings: Record<string, unknown> }
+                  ).settings,
+                };
+              if (
+                providers !== undefined &&
                 message.type === "GET_PROVIDER_STATUS"
               )
                 return {
@@ -1349,6 +1363,22 @@ describe("the settings page's Organization section", () => {
     expect(panel.children[0].id).toBe("organization-setup");
     expect(panel.children.length).toBeGreaterThan(1);
     expect(tabOf(main).hidden).toBe(true);
+  }, 30_000);
+
+  it("keeps an unsaved configuration draft when a portal is approved", async () => {
+    const main = await load({}, [], { kind: "setup", payload: PORTAL_PAYLOAD });
+    vi.spyOn(chrome.permissions, "request").mockImplementation(
+      async () => true,
+    );
+    const editor = findById(main, "ini")!;
+    const draft = "[profile unsaved]\nrole_arn = draft";
+    editor.value = draft;
+    await vi.waitFor(() =>
+      expect(findById(main, "organization-setup-approve")).not.toBeNull(),
+    );
+    findById(main, "organization-setup-approve")!.dispatch("click");
+    await vi.waitFor(() => expect(editor.value).toContain("[sso-session "));
+    expect(editor.value.startsWith(`${draft}\n`)).toBe(true);
   }, 30_000);
 
   it("shows a check link in the organization panel and adds its portal in a new tab", async () => {
