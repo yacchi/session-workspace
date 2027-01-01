@@ -5,6 +5,7 @@ import {
   isSiteBridgeSender,
   type SiteBridgeDeps,
 } from "../src/background/site-bridge";
+import { CONSOLE_ENHANCEMENTS } from "../src/domain/console-enhancements";
 import {
   MAX_ORGANIZATION_DOCUMENT_BYTES,
   ORGANIZATION_DOCUMENT_VERSION,
@@ -149,6 +150,7 @@ describe("site bridge replies", () => {
       document: {
         version: ORGANIZATION_DOCUMENT_VERSION,
         settings: ORGANIZATION_SETTING_KEYS,
+        consoleEnhancements: CONSOLE_ENHANCEMENTS,
         maxBytes: MAX_ORGANIZATION_DOCUMENT_BYTES,
       },
     });

@@ -19,7 +19,10 @@ const derivedFromTag = (profile: ResolvedRoleProfile): boolean =>
 const ACCOUNT_ID = /^\d{12}$/;
 
 export type MatchSubject = Partial<
-  Pick<ResolvedRoleProfile, "accountName" | "accountRef" | "roleOfName">
+  Pick<
+    ResolvedRoleProfile,
+    "accountName" | "accountRef" | "roleName" | "roleOfName"
+  >
 >;
 
 const nameFor = (
@@ -27,7 +30,7 @@ const nameFor = (
   name: TagMatchFunction,
   pattern: string,
 ): string | null => {
-  if (name === "Role") return profile.roleOfName || null;
+  if (name === "Role") return profile.roleOfName || profile.roleName || null;
   return (
     (ACCOUNT_ID.test(pattern) ? profile.accountRef : profile.accountName) ||
     null

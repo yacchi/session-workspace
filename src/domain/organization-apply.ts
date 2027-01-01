@@ -1,3 +1,4 @@
+import { defaultMatchOf } from "./default-tag-rules";
 import {
   CONSOLE_ENHANCEMENTS,
   DEFAULT_CONSOLE_ENHANCEMENTS,
@@ -171,8 +172,10 @@ export const applyOrganizationDocument = (
   if (enhancements.changed) uiPatch.consoleEnhancements = enhancements.value;
 
   const documentRules = document.tagRules ?? [];
+  const ownMatch = (tag: string): string | undefined =>
+    ui.tagRules.find((own) => own.tag === tag)?.match;
   const keepingMatch = <T extends TagRule>(rule: T): T => {
-    const match = ui.tagRules.find((own) => own.tag === rule.tag)?.match;
+    const match = ownMatch(rule.tag);
     return rule.match !== undefined || match === undefined
       ? rule
       : { ...rule, match };
@@ -181,8 +184,7 @@ export const applyOrganizationDocument = (
     const before = Object.hasOwn(ledger.tagRules, rule.tag)
       ? ledger.tagRules[rule.tag].match
       : undefined;
-    const now = ui.tagRules.find((own) => own.tag === rule.tag)?.match;
-    return before !== undefined && before === now;
+    return before !== undefined && before === ownMatch(rule.tag);
   };
   const tagMerge = mergeOrganizationList<TagRule>({
     current: ui.tagRules,
@@ -194,7 +196,7 @@ export const applyOrganizationDocument = (
     applied: Object.fromEntries(
       Object.entries(ledger.tagRules).map(([tag, rule]) => [
         tag,
-        keepingMatch(rule),
+        ownMatch(tag) === defaultMatchOf(tag) ? keepingMatch(rule) : rule,
       ]),
     ),
     keyOf: (rule) => rule.tag,

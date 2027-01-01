@@ -1389,8 +1389,22 @@ const adoptTagRuleSettings = (next: TagRuleSettings): void => {
   void effective.refresh();
   void tags.refresh();
 };
+let ownTagWrites = 0;
+const persistTagSettings = async (
+  patch: Partial<TagRuleSettings>,
+): Promise<void> => {
+  ownTagWrites += 1;
+  try {
+    await persistUiSettings(patch);
+  } finally {
+    ownTagWrites -= 1;
+  }
+};
 watchTagRules((settings) => {
+  if (ownTagWrites > 0) return;
   adoptTagRuleSettings(settings);
+  tags.setRules(settings.tagRules);
+  tags.setPreferTagColor(settings.preferTagColor);
 });
 
 const tags = createTagsSettingsSection({
@@ -1403,11 +1417,11 @@ const tags = createTagsSettingsSection({
     ),
   onRulesChange: (rules) => {
     adoptTagRuleSettings({ ...tagRuleSettings, tagRules: rules });
-    void persistUiSettings({ tagRules: rules });
+    void persistTagSettings({ tagRules: rules });
   },
   onPreferTagColorChange: (preferTagColor) => {
     adoptTagRuleSettings({ ...tagRuleSettings, preferTagColor });
-    void persistUiSettings({ preferTagColor });
+    void persistTagSettings({ preferTagColor });
   },
 });
 shell.panelOf("tags").append(tags.element);

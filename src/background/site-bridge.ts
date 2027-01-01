@@ -1,3 +1,4 @@
+import { CONSOLE_ENHANCEMENTS } from "../domain/console-enhancements";
 import {
   MAX_ORGANIZATION_DOCUMENT_BYTES,
   ORGANIZATION_DOCUMENT_VERSION,
@@ -53,6 +54,7 @@ export type SiteBridgeReply =
       document: {
         version: number;
         settings: readonly OrganizationSettingKey[];
+        consoleEnhancements: readonly string[];
         maxBytes: number;
       };
     }
@@ -124,6 +126,7 @@ const answerOp = async (
         document: {
           version: ORGANIZATION_DOCUMENT_VERSION,
           settings: ORGANIZATION_SETTING_KEYS,
+          consoleEnhancements: CONSOLE_ENHANCEMENTS,
           maxBytes: MAX_ORGANIZATION_DOCUMENT_BYTES,
         },
       };

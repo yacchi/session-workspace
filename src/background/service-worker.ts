@@ -868,6 +868,11 @@ chrome.runtime.onInstalled.addListener(() => {
     await addDefaultTagMatches(defaultTagPorts(DEFAULT_TAG_MATCHES_MARK_KEY));
   });
 });
+chrome.runtime.onStartup.addListener(() => {
+  inDefaultTagTurn(() =>
+    addDefaultTagMatches(defaultTagPorts(DEFAULT_TAG_MATCHES_MARK_KEY)),
+  );
+});
 chrome.storage.onChanged.addListener((changes) => {
   const script = changes[INSTALLED_SCRIPT_STORAGE_KEY];
   if (script === undefined || script.newValue !== undefined) return;

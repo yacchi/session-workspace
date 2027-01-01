@@ -207,6 +207,33 @@ describe("attaching tags by account or role name", () => {
     expect(applied.profilesByName.chained.tags).not.toContain("readonly-role");
   });
 
+  it("uses the role the list shows when only the source profile names it", () => {
+    const graph = resolveConfiguration(
+      parseIni(
+        [
+          "[profile base]",
+          "aws_account_id = 111122223333",
+          "target_role_name = ReadOnlyAccess",
+          "",
+          "[profile child]",
+          "aws_account_id = 210987654321",
+          "source_profile = base",
+          "",
+        ].join("\n"),
+        "tolerant",
+      ),
+    );
+    const applied = applyTagRules(
+      graph,
+      settings([
+        rule("readonly", { match: roleMatch("*readonly*") }),
+        rule("write", { match: `!${roleMatch("*readonly*")}` }),
+      ]),
+    );
+    expect(graph.profilesByName.child.roleName).toBe("ReadOnlyAccess");
+    expect(applied.profilesByName.child.tags).toEqual(["readonly"]);
+  });
+
   it("attaches a tag when any one of its patterns matches", () => {
     const applied = applyTagRules(
       graphOf(),

@@ -1,9 +1,13 @@
 import {
+  defaultMatchOf,
   ROLE_STRENGTH_TAG_RULES,
   withDefaultMatch,
 } from "../domain/default-tag-rules";
 import { MAX_TAG_RULES, type UiSettings } from "../domain/ui-settings";
+import { writeSettingsBack } from "../domain/settings-ini-write-back";
+import { appliedManualTextOf } from "./manual-provider-refresh";
 import {
+  inSettingsTurn,
   persistSettingsChange,
   type SettingsWritePorts,
 } from "./settings-change";
@@ -75,6 +79,25 @@ export const addDefaultTagRules = async (
   }
 };
 
+const writeMatchesToIni = ({ write }: DefaultTagRulesPorts): Promise<boolean> =>
+  inSettingsTurn(async () => {
+    const { settings } = await write.store.read();
+    const applied = appliedManualTextOf(await write.appliedIni());
+    if (applied === null) return true;
+    const before = {
+      ...settings,
+      tagRules: settings.tagRules.map((rule) => {
+        if (rule.match !== defaultMatchOf(rule.tag)) return rule;
+        const bare = { ...rule };
+        delete bare.match;
+        return bare;
+      }),
+    };
+    const back = writeSettingsBack(applied, before, settings);
+    if (!back.ok) return false;
+    return back.text === null || (await write.activate(back.text));
+  });
+
 export const addDefaultTagMatches = async (
   ports: DefaultTagRulesPorts,
 ): Promise<DefaultTagRulesOutcome> => {
@@ -92,8 +115,9 @@ export const addDefaultTagMatches = async (
     const outcome = await guarded(() =>
       persistSettingsChange(ports.write, { tagRules: next }),
     );
-    if (outcome?.kind !== "saved" && outcome?.kind !== "ini-failed")
-      return { kind: "not-added" };
+    if (outcome?.kind !== "saved") return { kind: "not-added" };
+  } else if ((await guarded(() => writeMatchesToIni(ports))) !== true) {
+    return { kind: "not-added" };
   }
   await guarded(() => ports.mark.write());
   return tags.length > 0 ? { kind: "added", tags } : { kind: "nothing-to-add" };

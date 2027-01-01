@@ -115,6 +115,24 @@ describe("what is handed over", () => {
     });
   });
 
+  it("hands over only the Console enhancements that were changed", () => {
+    const { settings } = exportOrganizationSettings(
+      {
+        ...DEFAULT_UI_SETTINGS,
+        consoleEnhancements: {
+          ...DEFAULT_UI_SETTINGS.consoleEnhancements,
+          tabGrouping: false,
+        },
+      },
+      settingsWith([]),
+    ).content;
+    expect(settings).toEqual({
+      consoleEnhancements: {
+        tabGrouping: { strength: "recommended", value: false },
+      },
+    });
+  });
+
   it("expresses a Provider as it is, without its derived fields", () => {
     const exported = exportOrganizationSettings(
       ui,

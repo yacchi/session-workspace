@@ -21,10 +21,11 @@ export const ROLE_STRENGTH_TAG_RULES: readonly TagRule[] = [
   },
 ];
 
+export const defaultMatchOf = (tag: string): string | undefined =>
+  ROLE_STRENGTH_TAG_RULES.find((own) => own.tag === tag)?.match;
+
 export const withDefaultMatch = <T extends TagRule>(rule: T): T => {
   if (rule.match !== undefined) return rule;
-  const match = ROLE_STRENGTH_TAG_RULES.find(
-    (own) => own.tag === rule.tag,
-  )?.match;
+  const match = defaultMatchOf(rule.tag);
   return match === undefined ? rule : { ...rule, match };
 };

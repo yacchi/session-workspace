@@ -1,3 +1,7 @@
+import {
+  CONSOLE_ENHANCEMENTS,
+  DEFAULT_CONSOLE_ENHANCEMENTS,
+} from "./console-enhancements";
 import { identityCenterMethodOf } from "./identity-center-authorization";
 import {
   ORGANIZATION_DOCUMENT_VERSION,
@@ -31,12 +35,25 @@ export interface OrganizationExport {
   leftOutProviders: number;
 }
 
-const exportedSettings = (ui: UiSettings): OrganizationSettings =>
-  Object.fromEntries(
-    ORGANIZATION_SETTING_KEYS.filter(
-      (key) => ui[key] !== DEFAULT_UI_SETTINGS[key],
-    ).map((key) => [key, { strength: "recommended", value: ui[key] }]),
-  );
+const exportedSettings = (ui: UiSettings): OrganizationSettings => {
+  const enhancements = CONSOLE_ENHANCEMENTS.filter(
+    (name) =>
+      ui.consoleEnhancements[name] !== DEFAULT_CONSOLE_ENHANCEMENTS[name],
+  ).map((name) => [
+    name,
+    { strength: "recommended", value: ui.consoleEnhancements[name] },
+  ]);
+  return {
+    ...Object.fromEntries(
+      ORGANIZATION_SETTING_KEYS.filter(
+        (key) => ui[key] !== DEFAULT_UI_SETTINGS[key],
+      ).map((key) => [key, { strength: "recommended", value: ui[key] }]),
+    ),
+    ...(enhancements.length === 0
+      ? {}
+      : { consoleEnhancements: Object.fromEntries(enhancements) }),
+  };
+};
 
 const exportedTagRule = (rule: TagRule): OrganizationTagRule => ({
   tag: rule.tag,

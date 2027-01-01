@@ -307,6 +307,24 @@ describe("addDefaultTagMatches", () => {
     expect(env.mark.write).toHaveBeenCalledOnce();
   });
 
+  it("tries again until the config file holds the match too", async () => {
+    const ini = "[sws-tag admin]\ncolor = #123456\n";
+    const failing = build({
+      tagRules: [colours[0]],
+      appliedIni: ini,
+      activateResult: false,
+    });
+    await addDefaultTagMatches(failing.ports);
+    expect(failing.mark.write).not.toHaveBeenCalled();
+
+    const retried = build({ tagRules: failing.stored(), appliedIni: ini });
+    await addDefaultTagMatches(retried.ports);
+    expect(retried.activate.mock.calls[0]?.[0]).toContain(
+      `match = ${ROLE_STRENGTH_TAG_RULES[0].match}`,
+    );
+    expect(retried.mark.write).toHaveBeenCalledOnce();
+  });
+
   it("does not bring back a match somebody cleared", async () => {
     const env = build({ tagRules: colours, marked: true });
     await addDefaultTagMatches(env.ports);
@@ -386,6 +404,22 @@ describe("an organization rule written without a match", () => {
       color: "#222222",
       match: ROLE_STRENGTH_TAG_RULES[0].match,
     });
+  });
+
+  it("treats a match the member wrote as the member's edit", () => {
+    const prod = (match?: string) => ({
+      ...admin("#111111", match),
+      tag: "prod",
+      strength: "recommended" as const,
+    });
+    const first = apply([], [prod()]);
+    const edited = first.rules.map((rule) => ({
+      ...rule,
+      match: "Account(`*live*`)",
+    }));
+    const later = apply(edited, [prod("Account(`*prod*`)")], first.ledger);
+    expect(later.rules).toEqual(edited);
+    expect(apply(edited, [], first.ledger).rules).toEqual(edited);
   });
 
   it("takes off a match the organization itself had distributed", () => {
