@@ -22,25 +22,23 @@ export type MatchSubject = Partial<
   Pick<ResolvedRoleProfile, "accountName" | "accountRef" | "roleOfName">
 >;
 
-const namesOf = (
+const nameFor = (
   profile: MatchSubject,
   name: TagMatchFunction,
-): readonly string[] => {
-  const accountRef = profile.accountRef ?? "";
-  const names =
-    name === "Role"
-      ? [profile.roleOfName ?? null]
-      : [
-          profile.accountName ?? null,
-          ACCOUNT_ID.test(accountRef) ? accountRef : null,
-        ];
-  return names.filter((value): value is string => Boolean(value));
+  pattern: string,
+): string | null => {
+  if (name === "Role") return profile.roleOfName || null;
+  return (
+    (ACCOUNT_ID.test(pattern) ? profile.accountRef : profile.accountName) ||
+    null
+  );
 };
 
 export const matchesProfile = (
   match: TagMatchExpression,
   profile: MatchSubject,
-): boolean => tagMatchApplies(match, (name) => namesOf(profile, name));
+): boolean =>
+  tagMatchApplies(match, (name, pattern) => nameFor(profile, name, pattern));
 
 interface Attachment {
   tag: string;

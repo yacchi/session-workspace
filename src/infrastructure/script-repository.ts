@@ -5,7 +5,8 @@ import {
   type InstalledScript,
 } from "../domain/script";
 
-const STORAGE_KEY = "configuration.script";
+export const INSTALLED_SCRIPT_STORAGE_KEY = "configuration.script";
+const STORAGE_KEY = INSTALLED_SCRIPT_STORAGE_KEY;
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 export interface ScriptRepository {

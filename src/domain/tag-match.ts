@@ -134,20 +134,19 @@ export const tagMatchPatternMatches = (
 
 export const tagMatchApplies = (
   expression: TagMatchExpression,
-  namesOf: (name: TagMatchFunction) => readonly string[],
+  nameFor: (name: TagMatchFunction, pattern: string) => string | null,
 ): boolean => {
   switch (expression.kind) {
     case "call":
-      return expression.patterns.some((pattern) =>
-        namesOf(expression.name).some((name) =>
-          tagMatchPatternMatches(pattern, name),
-        ),
-      );
+      return expression.patterns.some((pattern) => {
+        const name = nameFor(expression.name, pattern);
+        return name !== null && tagMatchPatternMatches(pattern, name);
+      });
     case "not":
-      return !tagMatchApplies(expression.of, namesOf);
+      return !tagMatchApplies(expression.of, nameFor);
     case "and":
-      return expression.of.every((part) => tagMatchApplies(part, namesOf));
+      return expression.of.every((part) => tagMatchApplies(part, nameFor));
     case "or":
-      return expression.of.some((part) => tagMatchApplies(part, namesOf));
+      return expression.of.some((part) => tagMatchApplies(part, nameFor));
   }
 };

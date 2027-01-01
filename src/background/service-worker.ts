@@ -1,6 +1,8 @@
 import { browserUiLanguage } from "../infrastructure/browser-language";
 import {
+  addDefaultTagMatches,
   addDefaultTagRules,
+  DEFAULT_TAG_MATCHES_MARK_KEY,
   DEFAULT_TAG_RULES_MARK_KEY,
 } from "../application/default-tag-rules";
 import {
@@ -117,7 +119,10 @@ import { ChromeOffscreenScriptRunner } from "../infrastructure/chrome-offscreen-
 import { DEFAULT_SCRIPT_SOURCE } from "../domain/default-script";
 import { CachedSourceScript } from "../application/cached-source-script";
 import { ChromeStorageScriptCacheRepository } from "../infrastructure/script-cache-repository";
-import { ChromeStorageScriptRepository } from "../infrastructure/script-repository";
+import {
+  ChromeStorageScriptRepository,
+  INSTALLED_SCRIPT_STORAGE_KEY,
+} from "../infrastructure/script-repository";
 import { ProviderRuntimeController } from "./provider-runtime-controller";
 import { createProviderRefreshRecorder } from "../application/provider-refresh-recorder";
 import { ChromeStorageProviderRefreshStateRepository } from "../infrastructure/provider-refresh-state-repository";
@@ -843,17 +848,31 @@ void retireSessionRenewal({
   alarms: chrome.alarms,
   session: chrome.storage.session,
 }).catch(() => undefined);
+const defaultTagPorts = (markKey: string) => ({
+  settings: uiSettings,
+  write: {
+    store: uiSettings,
+    appliedIni: () => manualIni.read(),
+    activate,
+  },
+  mark: new ChromeStorageLocalFlag(markKey),
+  scriptEdited: async () => (await installedScript.read()) !== null,
+});
+let defaultTagTurn: Promise<unknown> = startup;
+const inDefaultTagTurn = (run: () => Promise<unknown>): void => {
+  defaultTagTurn = defaultTagTurn.then(run, run);
+};
 chrome.runtime.onInstalled.addListener(() => {
-  void startup.then(() =>
-    addDefaultTagRules({
-      settings: uiSettings,
-      write: {
-        store: uiSettings,
-        appliedIni: () => manualIni.read(),
-        activate,
-      },
-      mark: new ChromeStorageLocalFlag(DEFAULT_TAG_RULES_MARK_KEY),
-    }),
+  inDefaultTagTurn(async () => {
+    await addDefaultTagRules(defaultTagPorts(DEFAULT_TAG_RULES_MARK_KEY));
+    await addDefaultTagMatches(defaultTagPorts(DEFAULT_TAG_MATCHES_MARK_KEY));
+  });
+});
+chrome.storage.onChanged.addListener((changes) => {
+  const script = changes[INSTALLED_SCRIPT_STORAGE_KEY];
+  if (script === undefined || script.newValue !== undefined) return;
+  inDefaultTagTurn(() =>
+    addDefaultTagMatches(defaultTagPorts(DEFAULT_TAG_MATCHES_MARK_KEY)),
   );
 });
 chrome.runtime.onInstalled.addListener((details) => {

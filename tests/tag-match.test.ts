@@ -162,11 +162,15 @@ describe("attaching tags by account or role name", () => {
     expect(performance.now() - started).toBeLessThan(1000);
   });
 
-  it("matches an account by its 12-digit id as well as its shown name", () => {
+  it("matches an account id only when the whole 12 digits are given", () => {
     const applied = applyTagRules(
       graphOf(),
-      settings([rule("byid", { match: accountMatch("1111*") })]),
+      settings([
+        rule("byid", { match: accountMatch("nothing", "111122223333") }),
+        rule("bypart", { match: accountMatch("1111*", "*2222*") }),
+      ]),
     );
+    expect(applied.profilesByName["acme-prod"].tags).not.toContain("bypart");
     expect(applied.profilesByName["acme-prod"].tags).toContain("byid");
     expect(applied.profilesByName["acme-admin"].tags).not.toContain("byid");
   });
@@ -484,7 +488,12 @@ describe("previewing a draft that attaches a tag", () => {
 
   it("lists a role that gains a tag by match, though no color, listing or order changes", () => {
     const preview = previewOrganizationDocument(
-      { ui: DEFAULT_UI_SETTINGS, providers, graph: graphOf(), contributions },
+      {
+        ui: { ...DEFAULT_UI_SETTINGS, tagRules: ROLE_STRENGTH_TAG_RULES },
+        providers,
+        graph: graphOf(),
+        contributions,
+      },
       {
         version: 1,
         tagRules: [
@@ -511,7 +520,10 @@ describe("previewing a draft that attaches a tag", () => {
   it("says which tags come off when the draft drops a match", () => {
     const ui = {
       ...DEFAULT_UI_SETTINGS,
-      tagRules: [rule("prod", { match: accountMatch("*prod*") })],
+      tagRules: [
+        rule("prod", { match: accountMatch("*prod*") }),
+        ...ROLE_STRENGTH_TAG_RULES,
+      ],
     };
     const preview = previewOrganizationDocument(
       { ui, providers, graph: graphOf(), contributions },

@@ -170,14 +170,33 @@ export const applyOrganizationDocument = (
   const enhancements = applyConsoleEnhancements(input);
   if (enhancements.changed) uiPatch.consoleEnhancements = enhancements.value;
 
+  const documentRules = document.tagRules ?? [];
+  const keepingMatch = <T extends TagRule>(rule: T): T => {
+    const match = ui.tagRules.find((own) => own.tag === rule.tag)?.match;
+    return rule.match !== undefined || match === undefined
+      ? rule
+      : { ...rule, match };
+  };
+  const dropped = (rule: TagRule): boolean => {
+    const before = Object.hasOwn(ledger.tagRules, rule.tag)
+      ? ledger.tagRules[rule.tag].match
+      : undefined;
+    const now = ui.tagRules.find((own) => own.tag === rule.tag)?.match;
+    return before !== undefined && before === now;
+  };
   const tagMerge = mergeOrganizationList<TagRule>({
     current: ui.tagRules,
-    admin: (document.tagRules ?? []).map(({ strength, ...rule }) => ({
+    admin: documentRules.map(({ strength, ...rule }) => ({
       key: rule.tag,
       strength,
-      item: rule,
+      item: dropped(rule) ? rule : keepingMatch(rule),
     })),
-    applied: ledger.tagRules,
+    applied: Object.fromEntries(
+      Object.entries(ledger.tagRules).map(([tag, rule]) => [
+        tag,
+        keepingMatch(rule),
+      ]),
+    ),
     keyOf: (rule) => rule.tag,
     capacity: MAX_TAG_RULES,
     newBeforeOwn: true,
@@ -205,7 +224,17 @@ export const applyOrganizationDocument = (
     ledger: {
       settings,
       consoleEnhancements: enhancements.applied,
-      tagRules: tagMerge.applied,
+      tagRules: Object.fromEntries(
+        Object.entries(tagMerge.applied).map(([tag, rule]) => {
+          const source =
+            documentRules.find((own) => own.tag === tag && !dropped(own)) ??
+            null;
+          if (source === null || source.match !== undefined) return [tag, rule];
+          const own = { ...rule };
+          delete own.match;
+          return [tag, own];
+        }),
+      ),
       providers: providerMerge.applied,
     },
     skipped: [

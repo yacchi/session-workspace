@@ -6,9 +6,8 @@
 // then uses.
 //
 // You never have to touch it: as it stands it passes your profiles through,
-// gives each one a display name, and tags the ones whose role says how much
-// damage it can do. To change something, start at EDIT THESE below; "Restore
-// the default" puts this file back.
+// and gives each one a display name. To change something, start at EDIT THESE
+// below; "Restore the default" puts this file back.
 //
 // Leaving it alone keeps nothing: saving it unedited stores no script, so what
 // runs is whatever this file says in the version you have. Edit it and your
@@ -54,14 +53,14 @@ function displayName(profile) {
 // anything already written wins over it. To decide it yourself, add a line to
 // the `arw.defaults` block: `aws_account_name: (profile) => …`.
 
-// HOW MUCH A ROLE CAN DO is told by a tag: the pipeline below tags a profile
-// `admin`, `poweruser` or `readonly` when its role's name says so, and leaves
-// a role it does not recognise untagged. The colour comes from the rules in
-// the Tags section of the settings: the extension adds a rule with a colour
-// for each of these three tags once, when it is installed or updated, and
-// after that they are yours to change or remove. A colour the profile itself
-// says (`color`) wins over a tag's, unless the Tags section is set to let the
-// tag's colour win.
+// TAGS AND COLOURS are set in the Tags section of the settings, without a
+// script: a rule there can attach its tag to the roles that meet a condition,
+// such as Role(`*admin*`), and give the tag a colour. The extension adds three
+// such rules, `admin`, `poweruser` and `readonly`, and after that they are
+// yours to change or remove. For a choice a condition cannot express, add an
+// `arw.tag` stage to the pipeline below; those rules then apply to the tags it
+// attaches as well. A colour the profile itself says (`color`) wins over a
+// tag's, unless the Tags section is set to let the tag's colour win.
 //
 // To colour without tags, add a `color` line to the `arw.defaults` block. A
 // hash of the name gives every profile a colour, and adjacent accounts are
@@ -77,13 +76,6 @@ function displayName(profile) {
 //     }
 //     return palette[hash % palette.length];
 //   },
-
-function roleMatches(pattern) {
-  return (profile) => {
-    const target = arw.roleOf(profile);
-    return target ? pattern.test(target.roleName) : false;
-  };
-}
 
 // Reading a payload the extension could not.
 //
@@ -143,12 +135,11 @@ const pipeline = [
   arw.defaults({
     role_name_display: displayName,
   }),
-  // How much each role can do, as a tag the Tags section colours. A tag the
-  // profile already has is not added twice; take a line out and that tag is
-  // no longer added.
-  arw.tag("admin", roleMatches(/admin/i)),
-  arw.tag("poweruser", roleMatches(/power ?user/i)),
-  arw.tag("readonly", roleMatches(/read ?only/i)),
+  // A tag only a function can decide goes here. One the profile already has
+  // is not added twice:
+  //
+  //   arw.tag("legacy", (profile) => profile.name.startsWith("old-")),
+  //
   // What an account is called is worked out above; to call one something else,
   // write it down. `assign` is `defaults` that overrules, and a derivation
   // that returns nothing leaves that profile alone — so a table answers for

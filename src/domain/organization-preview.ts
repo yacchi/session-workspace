@@ -13,7 +13,7 @@ import {
   providerEntryTarget,
   type ProviderIntegrationSettings,
 } from "./provider-integration";
-import { ROLE_STRENGTH_TAG_RULES } from "./default-tag-rules";
+import { ROLE_STRENGTH_TAG_RULES, withDefaultMatch } from "./default-tag-rules";
 import { applyTagRules } from "./tag-rules";
 import {
   DEFAULT_UI_SETTINGS,
@@ -61,7 +61,7 @@ const changeOf = <T>(before: T, after: T): PreviewChange<T> | null =>
 
 const draftWithDefaults = (draft: readonly TagRule[]): TagRule[] =>
   [
-    ...draft,
+    ...draft.map(withDefaultMatch),
     ...ROLE_STRENGTH_TAG_RULES.filter(
       (rule) => !draft.some((own) => own.tag === rule.tag),
     ),
