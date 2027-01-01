@@ -309,6 +309,7 @@ describe("the preview", () => {
         color: { before: "#aa0000", after: "#0000aa" },
         listed: null,
         priority: null,
+        attachedTags: null,
       },
       {
         profileName: "beta",
@@ -316,6 +317,7 @@ describe("the preview", () => {
         color: null,
         listed: { before: "always", after: "search" },
         priority: null,
+        attachedTags: null,
       },
     ]);
     expect(before).toEqual(kept);

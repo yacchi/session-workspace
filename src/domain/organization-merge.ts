@@ -72,8 +72,10 @@ export const mergeOrganizationList = <T>(input: {
   keyOf: (item: T) => string;
   capacity: number;
   fits?: (items: readonly T[]) => boolean;
+  newBeforeOwn?: boolean;
 }): { items: T[]; applied: Record<string, T>; skipped: string[] } => {
-  const { current, admin, applied, keyOf, capacity, fits } = input;
+  const { current, admin, applied, keyOf, capacity, fits, newBeforeOwn } =
+    input;
   const ledgerOf = (key: string): T | undefined =>
     Object.hasOwn(applied, key) ? applied[key] : undefined;
   const adminKeys = new Set(admin.map((entry) => entry.key));
@@ -88,7 +90,21 @@ export const mergeOrganizationList = <T>(input: {
   const next: Record<string, T> = {};
   const skipped: string[] = [];
   const allow = fits ?? (() => true);
-  for (const { key, strength, item } of admin) {
+  const slotFor = (list: readonly T[], position: number): number => {
+    if (!newBeforeOwn) {
+      return list.length;
+    }
+    const own = list.findIndex((entry) => !adminKeys.has(keyOf(entry)));
+    let slot = own < 0 ? list.length : own;
+    for (const later of admin.slice(position + 1)) {
+      const at = list.findIndex((entry) => keyOf(entry) === later.key);
+      if (at >= 0 && at < slot) {
+        slot = at;
+      }
+    }
+    return slot;
+  };
+  for (const [position, { key, strength, item }] of admin.entries()) {
     const ledger = ledgerOf(key);
     const index = list.findIndex((entry) => keyOf(entry) === key);
     const place =
@@ -102,10 +118,11 @@ export const mergeOrganizationList = <T>(input: {
       }
       continue;
     }
+    const slot = index >= 0 ? index : slotFor(list, position);
     const tentative =
       index >= 0
-        ? list.map((entry, position) => (position === index ? item : entry))
-        : [...list, item];
+        ? list.map((entry, at) => (at === index ? item : entry))
+        : [...list.slice(0, slot), item, ...list.slice(slot)];
     if ((index >= 0 || tentative.length <= capacity) && allow(tentative)) {
       list = tentative;
       next[key] = item;

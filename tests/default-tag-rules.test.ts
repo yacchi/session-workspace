@@ -10,9 +10,9 @@ vi.mock("../src/domain/settings-ini-write-back", async (importOriginal) => {
 
 import {
   addDefaultTagRules,
-  ROLE_STRENGTH_TAG_RULES,
   type DefaultTagRulesPorts,
 } from "../src/application/default-tag-rules";
+import { ROLE_STRENGTH_TAG_RULES } from "../src/domain/default-tag-rules";
 import { writeSettingsBack } from "../src/domain/settings-ini-write-back";
 import {
   DEFAULT_UI_SETTINGS,

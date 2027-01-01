@@ -193,10 +193,7 @@ import {
 } from "./domain/default-script";
 import { ScriptService } from "./application/script-service";
 import { createEffectiveConfigurationSection } from "./application/effective-configuration-section";
-import {
-  createTagsSettingsSection,
-  tagCountsOf,
-} from "./application/tags-settings-section";
+import { createTagsSettingsSection } from "./application/tags-settings-section";
 import { createScriptPreviewPanel } from "./application/script-preview-panel";
 import { createScriptAiMessagePanel } from "./application/script-ai-message-panel";
 import { buildScriptAiMessage } from "./application/script-ai-message";
@@ -1390,6 +1387,7 @@ const adoptTagRuleSettings = (next: TagRuleSettings): void => {
   rememberTagRuleSettings(next);
   void iniLinks.refresh();
   void effective.refresh();
+  void tags.refresh();
 };
 watchTagRules((settings) => {
   adoptTagRuleSettings(settings);
@@ -1399,11 +1397,9 @@ const tags = createTagsSettingsSection({
   locale,
   rules: DEFAULT_UI_SETTINGS.tagRules,
   preferTagColor: DEFAULT_UI_SETTINGS.preferTagColor,
-  loadTags: async () =>
-    tagCountsOf(
-      Object.values(
-        (await configurationService.getActive())?.graph.profilesByName ?? {},
-      ),
+  loadProfiles: async () =>
+    Object.values(
+      (await configurationService.getActive())?.graph.profilesByName ?? {},
     ),
   onRulesChange: (rules) => {
     adoptTagRuleSettings({ ...tagRuleSettings, tagRules: rules });

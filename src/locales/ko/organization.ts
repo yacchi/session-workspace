@@ -141,6 +141,8 @@ export const organizationCopyKo: OrganizationCopy = {
     previewRoles: "내 역할",
     previewChanged: (count: number) => `바뀌는 역할: ${count}개`,
     previewUnchanged: (count: number) => `바뀌지 않는 역할: ${count}개`,
+    previewTagsAdded: (names: string) => `붙는 태그: ${names}`,
+    previewTagsRemoved: (names: string) => `떨어지는 태그: ${names}`,
     previewUnknown: (names: string) =>
       `다음 Provider의 역할은 아직 불러오지 않아 여기에 표시되지 않습니다: ${names}`,
     previewRenamed: (names: string) =>

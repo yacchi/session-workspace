@@ -48,7 +48,7 @@ const buildTags = (): Built => {
     locale: "en",
     rules: [],
     preferTagColor: false,
-    loadTags: async () => [],
+    loadProfiles: async () => [],
     onRulesChange: noop,
     onPreferTagColorChange: noop,
   });

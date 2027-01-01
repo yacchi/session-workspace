@@ -314,6 +314,18 @@ export const providersCopyKo: ProvidersCopy = {
   tagRulePriorityHelp:
     "구성 파일에 sws_priority로 기록됩니다. 가중치가 없으면 비워 두세요.",
   tagRulePriorityNone: "없음",
+  tagMatch: "적용 조건",
+  tagMatchNone: "자동으로 적용하지 않음",
+  tagMatchHint:
+    "조건에 맞는 역할에 태그를 자동으로 붙입니다. 예: Account(`*prod*`) && Role(`*Admin*`). * 는 임의의 문자열, && 는 그리고, || 는 또는, ! 는 부정입니다.",
+  tagMatchCount: (count: number) => `일치하는 역할: ${count}개`,
+  tagMatchProblems: {
+    syntax: (position: number) =>
+      `${position}번째 문자 근처를 확인하세요. 작성 예: Account(\`*prod*\`)`,
+    function: (position: number) =>
+      `${position}번째 문자의 이름은 사용할 수 없습니다. Account와 Role을 사용할 수 있습니다.`,
+    limit: () => "조건이 너무 길거나 괄호가 너무 깊습니다.",
+  },
   tagRuleControlFor: (control: string, tag: string) => `${tag}의 ${control}`,
   tagRulePriorityInvalid: (limit: number) =>
     `-${limit}부터 ${limit}까지의 정수를 입력하세요.`,

@@ -1089,6 +1089,21 @@ select[aria-invalid="true"] {
 .tag-rule-priority {
   width: 7ch;
 }
+.tag-rules-table .tag-rule-match {
+  display: grid;
+  gap: 4px;
+  min-width: 24ch;
+  margin-top: 4px;
+  white-space: normal;
+}
+.tag-rules-table .tag-rule-match input {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.tag-rules-table .tag-rule-match .field-help {
+  font-size: 12px;
+  margin: 0;
+}
 .tag-rules-table button {
   padding: 4px 10px;
   font-size: 12px;

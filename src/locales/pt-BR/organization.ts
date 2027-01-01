@@ -150,6 +150,8 @@ export const organizationCopyPtBR: OrganizationCopy = {
     previewRoles: "Suas funções",
     previewChanged: (count: number) => `Funções que mudam: ${count}`,
     previewUnchanged: (count: number) => `Funções que não mudam: ${count}`,
+    previewTagsAdded: (names: string) => `Etiquetas que entram: ${names}`,
+    previewTagsRemoved: (names: string) => `Etiquetas que saem: ${names}`,
     previewUnknown: (names: string) =>
       `As funções destes Providers ainda não foram carregadas e não aparecem aqui: ${names}`,
     previewRenamed: (names: string) =>

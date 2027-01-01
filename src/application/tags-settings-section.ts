@@ -9,6 +9,9 @@ import {
   type OrganizationMarks,
 } from "../domain/organization-record";
 import type { Locale } from "../domain/locale";
+import { parseTagMatch, type TagMatchParse } from "../domain/tag-match";
+import { sameValue } from "../domain/organization-merge";
+import { matchesProfile, type MatchSubject } from "../domain/tag-rules";
 import {
   MAX_TAG_RULES,
   TAG_LISTINGS,
@@ -29,6 +32,8 @@ export interface TagCount {
   tag: string;
   count: number;
 }
+
+export type TagSubject = MatchSubject & { tags: readonly string[] };
 
 export const tagCountsOf = (
   profiles: readonly { readonly tags: readonly string[] }[],
@@ -58,6 +63,14 @@ interface RuleEdit {
   listed?: TagListing;
   color?: string | null;
   priority?: number | null;
+  match?: string | null;
+}
+
+interface FocusKeep {
+  label: string;
+  value: string | null;
+  start: number | null;
+  end: number | null;
 }
 
 const NEW_RULE_COLOR = "#808080";
@@ -92,11 +105,13 @@ const ruleOf = (
   listed: TagListing,
   color: string | null,
   priority: number | null,
+  match: string | undefined,
 ): TagRule => ({
   tag,
   listed,
   ...(color === null ? {} : { color }),
   ...(priority === null ? {} : { priority }),
+  ...(match === undefined ? {} : { match }),
 });
 
 const parsePriority = (text: string): number | null | undefined => {
@@ -120,7 +135,7 @@ export const createTagsSettingsSection = (options: {
   locale: Locale;
   rules: readonly TagRule[];
   preferTagColor: boolean;
-  loadTags: () => Promise<readonly TagCount[]>;
+  loadProfiles: () => Promise<readonly TagSubject[]>;
   onRulesChange: (rules: readonly TagRule[]) => void;
   onPreferTagColorChange: (preferTagColor: boolean) => void;
 }): TagsSettingsSection => {
@@ -128,6 +143,12 @@ export const createTagsSettingsSection = (options: {
   let rules: readonly TagRule[] = options.rules;
   let marks: OrganizationMarks = NO_ORGANIZATION_MARKS;
   let tags: readonly TagCount[] = [];
+  let subjects: readonly TagSubject[] = [];
+  const matchDrafts = new Map<string, string>();
+  const countCells = new Map<string, HTMLTableCellElement>();
+  const matchCounters = new Map<string, () => void>();
+  const edited = new WeakSet<HTMLElement>();
+  let shown = "";
   const copy = () => providerCopy(locale);
 
   const section = document.createElement("section");
@@ -236,6 +257,9 @@ export const createTagsSettingsSection = (options: {
   rulesScroll.append(rulesTable);
   const rulesEmpty = document.createElement("p");
   rulesEmpty.className = "field-help";
+  const matchHint = document.createElement("p");
+  matchHint.id = "options-tag-rule-match-hint";
+  matchHint.className = "field-help";
 
   const addField = document.createElement("div");
   addField.className = "options-field tag-add";
@@ -270,6 +294,7 @@ export const createTagsSettingsSection = (options: {
     rulesTitleRow,
     rulesScroll,
     rulesEmpty,
+    matchHint,
     addField,
     moveStatus,
   );
@@ -311,7 +336,15 @@ export const createTagsSettingsSection = (options: {
       edit.color !== undefined ? edit.color : (current.color ?? null);
     const priority =
       edit.priority !== undefined ? edit.priority : (current.priority ?? null);
-    const next = ruleOf(tag, edit.listed ?? current.listed, color, priority);
+    const match =
+      edit.match !== undefined ? (edit.match ?? undefined) : current.match;
+    const next = ruleOf(
+      tag,
+      edit.listed ?? current.listed,
+      color,
+      priority,
+      match,
+    );
     return commit(rules.map((rule) => (rule.tag === tag ? next : rule)));
   };
 
@@ -348,16 +381,22 @@ export const createTagsSettingsSection = (options: {
     return cell;
   };
 
-  const countCellOf = (tag: string): HTMLTableCellElement => {
+  const paintCountCell = (cell: HTMLTableCellElement, tag: string): void => {
     const count = countOf(tag);
-    const cell = document.createElement("td");
     cell.className =
       count === 0 ? "tag-rule-count tag-rule-count-none" : "tag-rule-count";
     cell.textContent = String(count);
+  };
+
+  const countCellOf = (tag: string): HTMLTableCellElement => {
+    const cell = document.createElement("td");
+    countCells.set(tag, cell);
+    paintCountCell(cell, tag);
     return cell;
   };
 
   const deleteRule = (tag: string): void => {
+    matchDrafts.delete(tag);
     if (commit(rules.filter((rule) => rule.tag !== tag))) render();
   };
 
@@ -482,6 +521,67 @@ export const createTagsSettingsSection = (options: {
 
     const row = document.createElement("tr");
     const nameCell = nameCellOf(tag);
+
+    const draft = matchDrafts.get(tag);
+    const matchInput = document.createElement("input");
+    matchInput.id = `options-tag-rule-${tag}-match`;
+    matchInput.type = "text";
+    matchInput.spellcheck = false;
+    matchInput.autocomplete = "off";
+    matchInput.placeholder = text.tagMatchNone;
+    matchInput.setAttribute("aria-label", named(text.tagMatch));
+    matchInput.value = draft ?? rule.match ?? "";
+    const matchCount = document.createElement("p");
+    matchCount.id = `options-tag-rule-${tag}-match-count`;
+    matchCount.className = "field-help";
+    const matchError = document.createElement("p");
+    matchError.id = `options-tag-rule-${tag}-match-error`;
+    matchError.className = "field-error";
+    matchError.setAttribute("role", "alert");
+    matchInput.setAttribute(
+      "aria-describedby",
+      `${matchHint.id} ${matchCount.id} ${matchError.id}`,
+    );
+    const matchBlock = document.createElement("div");
+    matchBlock.className = "tag-rule-match";
+    matchBlock.append(matchInput, matchCount, matchError);
+    nameCell.append(matchBlock);
+
+    const paintCount = (): void => {
+      const parsed = parseTagMatch(matchInput.value);
+      matchCount.hidden = !parsed.ok;
+      matchCount.textContent = parsed.ok
+        ? text.tagMatchCount(
+            subjects.filter((profile) =>
+              matchesProfile(parsed.expression, profile),
+            ).length,
+          )
+        : "";
+    };
+    const paintError = (parsed: TagMatchParse | null): void => {
+      const failed = parsed !== null && !parsed.ok;
+      matchError.textContent = failed
+        ? text.tagMatchProblems[parsed.problem](parsed.position)
+        : "";
+      if (failed) matchInput.setAttribute("aria-invalid", "true");
+      else matchInput.removeAttribute("aria-invalid");
+    };
+    paintCount();
+    paintError(draft === undefined ? null : parseTagMatch(draft));
+    matchCounters.set(tag, paintCount);
+    matchInput.addEventListener("input", paintCount);
+    matchInput.addEventListener("change", () => {
+      const typed = matchInput.value.trim();
+      const parsed = typed === "" ? null : parseTagMatch(typed);
+      paintError(parsed);
+      if (parsed !== null && !parsed.ok) {
+        matchDrafts.set(tag, matchInput.value);
+        return;
+      }
+      matchDrafts.delete(tag);
+      if (typed !== (currentRule(tag)?.match ?? ""))
+        editRule(tag, { match: typed === "" ? null : typed });
+    });
 
     const grip = document.createElement("button");
     grip.type = "button";
@@ -670,6 +770,7 @@ export const createTagsSettingsSection = (options: {
     if (strength !== undefined) {
       markFromOrganization(nameCell, organizationCopy(locale).fromOrganization);
       if (strength === "fixed") {
+        matchInput.disabled = true;
         listedSelect.disabled = true;
         colorInput.disabled = true;
         colorCode.disabled = true;
@@ -721,19 +822,92 @@ export const createTagsSettingsSection = (options: {
     return row;
   };
 
+  const controlsIn = (node: HTMLElement): HTMLElement[] => [
+    node,
+    ...Array.from(node.children, (child) =>
+      controlsIn(child as HTMLElement),
+    ).flat(),
+  ];
+
+  const layoutOf = (): string => {
+    const ruled = rules.map((rule) => rule.tag);
+    return JSON.stringify([
+      ruled,
+      tags
+        .filter((entry) => !ruled.includes(entry.tag))
+        .map((entry) => entry.tag),
+    ]);
+  };
+
+  const paintCounts = (): void => {
+    for (const [tag, cell] of countCells) paintCountCell(cell, tag);
+    for (const paint of matchCounters.values()) paint();
+  };
+
+  const watchEdits = (): void => {
+    for (const control of controlsIn(rulesList)) {
+      if ((control as HTMLInputElement).type !== "text") continue;
+      control.addEventListener("input", () => edited.add(control));
+      control.addEventListener("change", () => edited.delete(control));
+      control.addEventListener("blur", () => {
+        if (edited.has(control)) control.dispatchEvent(new Event("change"));
+      });
+    }
+  };
+
+  const keepFocus = (): FocusKeep | null => {
+    const active = document.activeElement as HTMLElement | null;
+    if (active === null || !controlsIn(rulesList).includes(active)) return null;
+    const label = active.getAttribute("aria-label");
+    if (label === null) return null;
+    const input = active as HTMLInputElement;
+    const typed = input.type === "text";
+    return {
+      label,
+      value: edited.delete(active) ? input.value : null,
+      start: typed ? (input.selectionStart ?? null) : null,
+      end: typed ? (input.selectionEnd ?? null) : null,
+    };
+  };
+
+  const restoreFocus = (keep: FocusKeep | null): void => {
+    if (keep === null) return;
+    const control = controlsIn(rulesList).find(
+      (element) => element.getAttribute("aria-label") === keep.label,
+    );
+    if (control === undefined) return;
+    const input = control as HTMLInputElement;
+    if (keep.value !== null) {
+      input.value = keep.value;
+      edited.add(control);
+    }
+    control.focus();
+    if (keep.start !== null && keep.end !== null)
+      input.setSelectionRange(keep.start, keep.end);
+  };
+
   const render = (): void => {
+    const keep = keepFocus();
     endDrag();
     moveControls.clear();
     listedSelects.clear();
+    countCells.clear();
+    matchCounters.clear();
+    for (const tag of matchDrafts.keys())
+      if (!currentRule(tag)) matchDrafts.delete(tag);
     const unruled = tags.filter((entry) => !currentRule(entry.tag));
     ruleRows = rules.map((rule, index) => ruleRow(rule, index));
     rulesList.replaceChildren(
       ...ruleRows,
       ...unruled.map((entry) => unruledRow(entry.tag)),
     );
+    shown = layoutOf();
     const empty = rules.length === 0 && unruled.length === 0;
     rulesEmpty.hidden = !empty;
+    matchHint.hidden = empty;
     rulesScroll.hidden = empty;
+    watchEdits();
+    restoreFocus(keep);
   };
 
   const applyLocale = (): void => {
@@ -771,6 +945,7 @@ export const createTagsSettingsSection = (options: {
     );
     actionsHead.textContent = text.tagRuleActions;
     rulesEmpty.textContent = text.tagRulesEmpty;
+    matchHint.textContent = text.tagMatchHint;
     addLabel.textContent = text.tagAddLabel;
     addHelp.setText(text.helpButtonLabel(text.tagAddLabel), text.tagAddHelp);
     addButton.textContent = text.tagAddButton;
@@ -795,6 +970,7 @@ export const createTagsSettingsSection = (options: {
       applyLocale();
     },
     setRules: (next) => {
+      if (sameValue(next, rules)) return;
       rules = next;
       render();
     },
@@ -807,15 +983,11 @@ export const createTagsSettingsSection = (options: {
       render();
     },
     refresh: async () => {
-      const next = await options.loadTags().catch(() => tags);
-      const same =
-        next.length === tags.length &&
-        next.every(
-          (entry, index) =>
-            entry.tag === tags[index].tag && entry.count === tags[index].count,
-        );
-      tags = next;
-      if (!same) render();
+      const next = await options.loadProfiles().catch(() => subjects);
+      subjects = next;
+      tags = tagCountsOf(next);
+      if (layoutOf() === shown) paintCounts();
+      else render();
     },
   };
 };

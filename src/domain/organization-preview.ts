@@ -13,9 +13,11 @@ import {
   providerEntryTarget,
   type ProviderIntegrationSettings,
 } from "./provider-integration";
+import { ROLE_STRENGTH_TAG_RULES } from "./default-tag-rules";
 import { applyTagRules } from "./tag-rules";
 import {
   DEFAULT_UI_SETTINGS,
+  MAX_TAG_RULES,
   type TagListing,
   type TagRule,
   type UiSettings,
@@ -33,12 +35,18 @@ export interface PreviewChange<T> {
   after: T;
 }
 
+export interface PreviewTagChange {
+  gained: string[];
+  lost: string[];
+}
+
 export interface PreviewRole {
   profileName: string;
   displayName: string | null;
   color: PreviewChange<string | null> | null;
   listed: PreviewChange<TagListing> | null;
   priority: PreviewChange<number | null> | null;
+  attachedTags: PreviewTagChange | null;
 }
 
 export interface OrganizationPreview {
@@ -50,6 +58,23 @@ export interface OrganizationPreview {
 
 const changeOf = <T>(before: T, after: T): PreviewChange<T> | null =>
   before === after ? null : { before, after };
+
+const draftWithDefaults = (draft: readonly TagRule[]): TagRule[] =>
+  [
+    ...draft,
+    ...ROLE_STRENGTH_TAG_RULES.filter(
+      (rule) => !draft.some((own) => own.tag === rule.tag),
+    ),
+  ].slice(0, MAX_TAG_RULES);
+
+const attachedTagsOf = (
+  now: EffectiveProfile,
+  next: EffectiveProfile,
+): PreviewTagChange | null => {
+  const gained = next.tags.filter((tag) => !now.tags.includes(tag));
+  const lost = now.tags.filter((tag) => !next.tags.includes(tag));
+  return gained.length > 0 || lost.length > 0 ? { gained, lost } : null;
+};
 
 const listingOf = (
   profile: EffectiveProfile,
@@ -68,7 +93,7 @@ export const previewOrganizationDocument = (
   const { ui, providers, graph, contributions } = input;
   const nextUi: UiSettings = {
     ...ui,
-    tagRules: document.tagRules ?? [],
+    tagRules: draftWithDefaults(document.tagRules ?? []),
     preferTagColor:
       document.settings?.preferTagColor?.value ??
       DEFAULT_UI_SETTINGS.preferTagColor,
@@ -98,8 +123,10 @@ export const previewOrganizationDocument = (
         listingOf(next, nextUi.tagRules),
       ),
       priority: changeOf(now.priority, next.priority),
+      attachedTags: attachedTagsOf(now, next),
     };
-    if (role.color || role.listed || role.priority) changed.push(role);
+    if (role.color || role.listed || role.priority || role.attachedTags)
+      changed.push(role);
   }
 
   const readSources = new Set(contributions.map(({ sourceId }) => sourceId));

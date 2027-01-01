@@ -132,7 +132,7 @@ export const mountOptionsSurfaces = (
           locale,
           rules: DEFAULT_UI_SETTINGS.tagRules,
           preferTagColor: DEFAULT_UI_SETTINGS.preferTagColor,
-          loadTags: async () => [],
+          loadProfiles: async () => [],
           onRulesChange: noop,
           onPreferTagColorChange: noop,
         }).element,

@@ -156,6 +156,8 @@ export const organizationCopyDe: OrganizationCopy = {
     previewRoles: "Ihre Rollen",
     previewChanged: (count: number) => `Rollen, die sich ändern: ${count}`,
     previewUnchanged: (count: number) => `Rollen, die gleich bleiben: ${count}`,
+    previewTagsAdded: (names: string) => `Tags dazu: ${names}`,
+    previewTagsRemoved: (names: string) => `Tags entfallen: ${names}`,
     previewUnknown: (names: string) =>
       `Die Rollen dieser Provider wurden noch nicht geladen und werden hier nicht gezeigt: ${names}`,
     previewRenamed: (names: string) =>

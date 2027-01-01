@@ -1,20 +1,11 @@
-import {
-  MAX_TAG_RULES,
-  type TagRule,
-  type UiSettings,
-} from "../domain/ui-settings";
+import { ROLE_STRENGTH_TAG_RULES } from "../domain/default-tag-rules";
+import { MAX_TAG_RULES, type UiSettings } from "../domain/ui-settings";
 import {
   persistSettingsChange,
   type SettingsWritePorts,
 } from "./settings-change";
 
 export const DEFAULT_TAG_RULES_MARK_KEY = "settings.defaultTagRulesAdded";
-
-export const ROLE_STRENGTH_TAG_RULES: readonly TagRule[] = [
-  { tag: "admin", listed: "always", color: "#c0392b" },
-  { tag: "poweruser", listed: "always", color: "#d68910" },
-  { tag: "readonly", listed: "always", color: "#1e8449" },
-];
 
 export interface DefaultTagRulesMark {
   read(): Promise<boolean>;

@@ -145,6 +145,8 @@ export const organizationCopyJa: OrganizationCopy = {
     previewRoles: "あなたのロール",
     previewChanged: (count: number) => `変わるロール: ${count} 件`,
     previewUnchanged: (count: number) => `変わらないロール: ${count} 件`,
+    previewTagsAdded: (names: string) => `付くタグ: ${names}`,
+    previewTagsRemoved: (names: string) => `外れるタグ: ${names}`,
     previewUnknown: (names: string) =>
       `次の Provider はロールをまだ読み込んでいないため、見え方を出せません: ${names}`,
     previewRenamed: (names: string) =>

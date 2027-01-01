@@ -5,7 +5,7 @@ import {
   createTagsSettingsSection,
   ruleDropTarget,
   tagCountsOf,
-  type TagCount,
+  type TagSubject,
 } from "../src/application/tags-settings-section";
 import {
   MAX_TAG_RULES,
@@ -43,7 +43,7 @@ const byLabel = (root: FakeElement, label: string): FakeElement => {
 
 const make = (
   rules: readonly TagRule[] = [],
-  tags: readonly TagCount[] = [],
+  tags: readonly TagSubject[] = [],
   preferTagColor = false,
 ) => {
   const saved: TagRule[][] = [];
@@ -52,7 +52,7 @@ const make = (
     locale: "en",
     rules,
     preferTagColor,
-    loadTags: async () => tags,
+    loadProfiles: async () => tags,
     onRulesChange: (next) => {
       saved.push([...next]);
     },
@@ -310,13 +310,13 @@ describe("the tags section's table of rules and tags in the configuration", () =
         { tag: "zz-rule", listed: "always" },
         { tag: "admin", listed: "search" },
       ],
-      tagCountsOf([
+      [
         { tags: ["admin", "customer-config"] },
         { tags: ["admin"] },
         { tags: ["readonly"] },
         { tags: ["readonly", "zz"] },
         { tags: ["readonly"] },
-      ]),
+      ],
     );
     await section.refresh();
 
@@ -339,11 +339,11 @@ describe("the tags section's table of rules and tags in the configuration", () =
   it("turns a tag without a rule into the last rule row when its add button is pressed", async () => {
     const { section, root, saved } = make(
       [{ tag: "admin", listed: "search" }],
-      tagCountsOf([
+      [
         { tags: ["readonly"] },
         { tags: ["readonly"] },
         { tags: ["customer-config"] },
-      ]),
+      ],
     );
     await section.refresh();
 
@@ -374,7 +374,7 @@ describe("the tags section's table of rules and tags in the configuration", () =
         { tag: "admin", listed: "always" },
         { tag: "readonly", listed: "always" },
       ],
-      tagCountsOf([{ tags: ["ops"] }]),
+      [{ tags: ["ops"] }],
     );
     await section.refresh();
 
@@ -397,12 +397,12 @@ describe("the tags section's table of rules and tags in the configuration", () =
   });
 
   it("updates the counts when the configuration changes", async () => {
-    let tags = tagCountsOf([{ tags: ["admin"] }]);
+    let tags = [{ tags: ["admin"] }];
     const section = createTagsSettingsSection({
       locale: "en",
       rules: [{ tag: "admin", listed: "always" }],
       preferTagColor: false,
-      loadTags: async () => tags,
+      loadProfiles: async () => tags,
       onRulesChange: () => undefined,
       onPreferTagColorChange: () => undefined,
     });
@@ -410,7 +410,7 @@ describe("the tags section's table of rules and tags in the configuration", () =
     await section.refresh();
     expect(rowsOf(root)).toEqual([{ tag: "admin", count: "1" }]);
 
-    tags = tagCountsOf([{ tags: ["admin"] }, { tags: ["admin", "ops"] }]);
+    tags = [{ tags: ["admin"] }, { tags: ["admin", "ops"] }];
     await section.refresh();
     expect(rowsOf(root)).toEqual([
       { tag: "admin", count: "2" },
@@ -609,7 +609,7 @@ describe("reordering tag rules by dragging and from the keyboard", () => {
         { tag: "readonly", listed: "always" },
         { tag: "customer-config", listed: "always" },
       ],
-      tagCountsOf([{ tags: ["ops"] }]),
+      [{ tags: ["ops"] }],
     );
     await made.section.refresh();
     laidOut(made.root);

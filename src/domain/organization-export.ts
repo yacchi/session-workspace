@@ -43,6 +43,7 @@ const exportedTagRule = (rule: TagRule): OrganizationTagRule => ({
   listed: rule.listed,
   ...(rule.color === undefined ? {} : { color: rule.color }),
   ...(rule.priority === undefined ? {} : { priority: rule.priority }),
+  ...(rule.match === undefined ? {} : { match: rule.match }),
   strength: "recommended",
 });
 

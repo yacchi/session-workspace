@@ -41,6 +41,8 @@ export interface ResolvedRoleProfile {
   arwPriority: number | null;
   priorityTag: string | null;
   tags: string[];
+  attachedTags?: readonly string[];
+  roleOfName?: string | null;
   accountName: string | null;
   usable: boolean;
   diagnostics: Diagnostic[];
@@ -587,6 +589,7 @@ export function resolveConfiguration(parsed: ParsedIni): WorkflowGraph {
       arwPriority: priority(v.sws_priority, raw.name, out),
       priorityTag: null,
       tags: profileTags(v.sws_tags, raw.name, out),
+      roleOfName: roleOfValues(v)?.roleName ?? null,
       accountName: accountDisplayName(v.aws_account_name, raw.name, out),
       usable: false,
       identityCenter: isSsoProfile(v),

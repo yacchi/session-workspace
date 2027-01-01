@@ -124,6 +124,8 @@ export const organizationCopyZhCN: OrganizationCopy = {
     previewRoles: "您的角色",
     previewChanged: (count: number) => `会变化的角色：${count} 个`,
     previewUnchanged: (count: number) => `不变的角色：${count} 个`,
+    previewTagsAdded: (names: string) => `会加上的标签：${names}`,
+    previewTagsRemoved: (names: string) => `会去掉的标签：${names}`,
     previewUnknown: (names: string) =>
       `以下 Provider 的角色尚未加载，因此此处不显示：${names}`,
     previewRenamed: (names: string) =>

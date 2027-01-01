@@ -299,6 +299,18 @@ export const providersCopyZhTW: ProvidersCopy = {
   tagRulePriority: "排序權重",
   tagRulePriorityHelp: "以 sws_priority 寫入組態檔案。留空表示無權重。",
   tagRulePriorityNone: "無",
+  tagMatch: "附加條件",
+  tagMatchNone: "不自動附加",
+  tagMatchHint:
+    "符合條件的角色會自動獲得該標籤。例如：Account(`*prod*`) && Role(`*Admin*`)。* 代表任意文字，&& 表示且，|| 表示或，! 表示非。",
+  tagMatchCount: (count: number) => `符合的角色：${count} 個`,
+  tagMatchProblems: {
+    syntax: (position: number) =>
+      `請檢查第 ${position} 個字元附近。寫法範例：Account(\`*prod*\`)`,
+    function: (position: number) =>
+      `第 ${position} 個字元處的名稱無法使用。可以使用 Account 和 Role。`,
+    limit: () => "條件過長，或括號巢狀過深。",
+  },
   tagRuleControlFor: (control: string, tag: string) => `${tag} 的${control}`,
   tagRulePriorityInvalid: (limit: number) =>
     `請輸入 -${limit} 到 ${limit} 之間的整數。`,

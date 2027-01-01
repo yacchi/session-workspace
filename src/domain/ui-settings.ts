@@ -27,6 +27,7 @@ import {
   type ThemePreference,
 } from "./theme";
 import { closestLocale, isLocale, type Locale } from "./locale";
+import { isTagMatch } from "./tag-match";
 
 export interface UiSettings {
   schemaVersion: 1;
@@ -51,6 +52,7 @@ export interface TagRule {
   listed: TagListing;
   color?: string;
   priority?: number;
+  match?: string;
 }
 export const MAX_TAG_RULES = 32;
 export const DEFAULT_TAG_RULES: readonly TagRule[] = [];
@@ -59,6 +61,7 @@ const TAG_RULE_KEYS = keysOf<TagRule>({
   listed: "required",
   color: "optional",
   priority: "optional",
+  match: "optional",
 });
 const isTagRule = (value: unknown): value is TagRule =>
   value !== null &&
@@ -68,7 +71,8 @@ const isTagRule = (value: unknown): value is TagRule =>
   isProfileTag((value as TagRule).tag) &&
   (TAG_LISTINGS as readonly string[]).includes((value as TagRule).listed) &&
   (!("color" in value) || isProfileColor((value as TagRule).color)) &&
-  (!("priority" in value) || isProfilePriority((value as TagRule).priority));
+  (!("priority" in value) || isProfilePriority((value as TagRule).priority)) &&
+  (!("match" in value) || isTagMatch((value as TagRule).match));
 export const validateTagRules = (value: unknown): value is readonly TagRule[] =>
   Array.isArray(value) &&
   value.length <= MAX_TAG_RULES &&

@@ -298,6 +298,18 @@ export const providersCopyZhCN: ProvidersCopy = {
   tagRulePriority: "排序权重",
   tagRulePriorityHelp: "以 sws_priority 写入配置文件。留空则不设权重。",
   tagRulePriorityNone: "无",
+  tagMatch: "附加条件",
+  tagMatchNone: "不自动附加",
+  tagMatchHint:
+    "符合条件的角色会自动获得该标签。例如：Account(`*prod*`) && Role(`*Admin*`)。* 代表任意文字，&& 表示且，|| 表示或，! 表示非。",
+  tagMatchCount: (count: number) => `符合的角色：${count} 个`,
+  tagMatchProblems: {
+    syntax: (position: number) =>
+      `请检查第 ${position} 个字符附近。写法示例：Account(\`*prod*\`)`,
+    function: (position: number) =>
+      `第 ${position} 个字符处的名称不可用。可以使用 Account 和 Role。`,
+    limit: () => "条件过长，或括号嵌套过深。",
+  },
   tagRuleControlFor: (control: string, tag: string) => `${tag} 的${control}`,
   tagRulePriorityInvalid: (limit: number) =>
     `请输入 -${limit} 到 ${limit} 之间的整数。`,

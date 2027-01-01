@@ -319,6 +319,19 @@ export const providersCopyEs: ProvidersCopy = {
   tagRulePriorityHelp:
     "Se escribe en el archivo de configuración como sws_priority. Déjalo vacío para no asignar peso.",
   tagRulePriorityNone: "Ninguno",
+  tagMatch: "Asignar si",
+  tagMatchNone: "No automáticamente",
+  tagMatchHint:
+    "Los roles que cumplen la condición reciben la etiqueta automáticamente. Ejemplo: Account(`*prod*`) && Role(`*Admin*`). * representa cualquier texto, && es y, || es o, ! es no.",
+  tagMatchCount: (count: number) => `Roles coincidentes: ${count}`,
+  tagMatchProblems: {
+    syntax: (position: number) =>
+      `Revisa cerca del carácter ${position}. Ejemplo: Account(\`*prod*\`)`,
+    function: (position: number) =>
+      `El nombre en el carácter ${position} no está disponible. Usa Account o Role.`,
+    limit: () =>
+      "La condición es demasiado larga o tiene demasiados paréntesis anidados.",
+  },
   tagRuleControlFor: (control: string, tag: string) => `${control} de ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Introduce un número entero de -${limit} a ${limit}.`,

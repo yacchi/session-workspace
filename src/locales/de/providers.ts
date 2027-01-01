@@ -326,6 +326,18 @@ export const providersCopyDe: ProvidersCopy = {
   tagRulePriorityHelp:
     "Wird als sws_priority in die Konfigurationsdatei geschrieben. Leer lassen für kein Gewicht.",
   tagRulePriorityNone: "Keins",
+  tagMatch: "Zuweisen, wenn",
+  tagMatchNone: "Nicht automatisch",
+  tagMatchHint:
+    "Rollen, die die Bedingung erfüllen, erhalten das Tag automatisch. Beispiel: Account(`*prod*`) && Role(`*Admin*`). * steht für beliebigen Text, && für und, || für oder, ! für nicht.",
+  tagMatchCount: (count: number) => `Passende Rollen: ${count}`,
+  tagMatchProblems: {
+    syntax: (position: number) =>
+      `Prüfen Sie die Stelle um Zeichen ${position}. Beispiel: Account(\`*prod*\`)`,
+    function: (position: number) =>
+      `Der Name bei Zeichen ${position} ist nicht verfügbar. Verwenden Sie Account oder Role.`,
+    limit: () => "Die Bedingung ist zu lang oder zu tief geklammert.",
+  },
   tagRuleControlFor: (control: string, tag: string) => `${control} für ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Geben Sie eine ganze Zahl von -${limit} bis ${limit} ein.`,

@@ -312,6 +312,19 @@ export const providersCopyEn = {
   tagRulePriorityHelp:
     "Written to the config file as sws_priority. Leave empty for no weight.",
   tagRulePriorityNone: "None",
+  tagMatch: "Attach when",
+  tagMatchNone: "Not automatically",
+  tagMatchHint:
+    "Roles that meet the condition get the tag automatically. Example: Account(`*prod*`) && Role(`*Admin*`). * is any text, && is and, || is or, ! is not.",
+  tagMatchCount: (count: number) => `Matching roles: ${count}`,
+  tagMatchProblems: {
+    syntax: (position: number) =>
+      `Check near character ${position}. Example: Account(\`*prod*\`)`,
+    function: (position: number) =>
+      `The name at character ${position} is not available. Use Account or Role.`,
+    limit: () =>
+      "The condition is too long, or its parentheses are nested too deeply.",
+  },
   tagRuleControlFor: (control: string, tag: string) => `${control} for ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Enter a whole number from -${limit} to ${limit}.`,

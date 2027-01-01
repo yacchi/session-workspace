@@ -129,6 +129,14 @@ const tagRuleRows = (
           `${copy.tagRulePriority}: ${rule.priority}`,
         ),
       );
+    if (rule.match !== undefined)
+      extras.push(
+        element(
+          "span",
+          "organization-review-match",
+          `${copy.tagMatch}: ${rule.match}`,
+        ),
+      );
     return reviewRow(
       locale,
       rule.tag,

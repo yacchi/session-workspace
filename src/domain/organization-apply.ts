@@ -180,6 +180,7 @@ export const applyOrganizationDocument = (
     applied: ledger.tagRules,
     keyOf: (rule) => rule.tag,
     capacity: MAX_TAG_RULES,
+    newBeforeOwn: true,
   });
   if (!sameValue(tagMerge.items, ui.tagRules))
     uiPatch.tagRules = tagMerge.items;

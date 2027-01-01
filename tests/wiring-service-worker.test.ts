@@ -17,10 +17,8 @@ import {
 } from "../src/domain/provider-integration";
 import type { OrganizationCoordinatorPorts } from "../src/application/organization-coordinator";
 import { MANAGED_ORGANIZATION_DOCUMENT_KEY } from "../src/infrastructure/organization-repository";
-import {
-  DEFAULT_TAG_RULES_MARK_KEY,
-  ROLE_STRENGTH_TAG_RULES,
-} from "../src/application/default-tag-rules";
+import { DEFAULT_TAG_RULES_MARK_KEY } from "../src/application/default-tag-rules";
+import { ROLE_STRENGTH_TAG_RULES } from "../src/domain/default-tag-rules";
 
 const INI =
   "[safe]\naws_account_id = 111111111111\nrole_name = ReadOnlyAccess\n";

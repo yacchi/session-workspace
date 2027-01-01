@@ -4,7 +4,7 @@ import { providerCopy } from "../src/application/provider-ui";
 import { organizationCopy } from "../src/application/organization-copy";
 import {
   createTagsSettingsSection,
-  type TagCount,
+  type TagSubject,
 } from "../src/application/tags-settings-section";
 import {
   NO_ORGANIZATION_MARKS,
@@ -66,14 +66,14 @@ const settingsMarks = (
 
 const make = (
   rules: readonly TagRule[] = RULES,
-  tags: readonly TagCount[] = [],
+  tags: readonly TagSubject[] = [],
 ) => {
   const saved: TagRule[][] = [];
   const section = createTagsSettingsSection({
     locale: "en",
     rules,
     preferTagColor: false,
-    loadTags: async () => tags,
+    loadProfiles: async () => tags,
     onRulesChange: (next) => {
       saved.push([...next]);
     },

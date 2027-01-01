@@ -35,6 +35,7 @@ const textElement = <K extends keyof HTMLElementTagNameMap>(
 
 const roleRow = (locale: Locale, role: PreviewRole): HTMLElement => {
   const copy = providerCopy(locale);
+  const text = organizationCopy(locale).site;
   const row = document.createElement("li");
   row.className = "organization-review-row";
   const add = (label: string, before: string, after: string): void => {
@@ -79,6 +80,26 @@ const roleRow = (locale: Locale, role: PreviewRole): HTMLElement => {
       String(role.priority.before ?? copy.tagRulePriorityNone),
       String(role.priority.after ?? copy.tagRulePriorityNone),
     );
+  const list = new Intl.ListFormat(locale, { style: "narrow", type: "unit" });
+  if (role.attachedTags) {
+    const { gained, lost } = role.attachedTags;
+    if (gained.length > 0)
+      row.append(
+        textElement(
+          "span",
+          text.previewTagsAdded(list.format(gained)),
+          "organization-review-value",
+        ),
+      );
+    if (lost.length > 0)
+      row.append(
+        textElement(
+          "span",
+          text.previewTagsRemoved(list.format(lost)),
+          "organization-review-value",
+        ),
+      );
+  }
   return row;
 };
 
