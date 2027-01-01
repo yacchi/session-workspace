@@ -133,4 +133,33 @@ export const organizationCopyPtBR: OrganizationCopy = {
     closing:
       "Esta verificação não consegue saber se cada membro recebe um destes conjuntos de permissões.",
   },
+  site: {
+    shareTitle: "Entregar suas configurações",
+    shareIntro: (site: string) =>
+      `A página de configuração em ${site} está pedindo suas configurações. Se você clicar em "Entregar", tudo o que aparece abaixo será enviado a essa página.`,
+    shareParts: "O que entregar",
+    shareLeftOut: (count: number) =>
+      `Providers não incluídos: ${count} (desativados ou de um tipo que uma organização não pode distribuir)`,
+    shareContent: "Dados a entregar",
+    shareApprove: "Entregar",
+    shareApproved: "Configurações entregues. Volte à página anterior.",
+    shareDeclined: "Nada foi entregue. Volte à página anterior.",
+    previewTitle: "Prévia do rascunho",
+    previewIntro:
+      "Mostra como suas funções ficariam com este rascunho. Nada é salvo nem aplicado.",
+    previewRoles: "Suas funções",
+    previewChanged: (count: number) => `Funções que mudam: ${count}`,
+    previewUnchanged: (count: number) => `Funções que não mudam: ${count}`,
+    previewRemoved: (count: number) =>
+      `Funções que deixariam de ser listadas: ${count}`,
+    previewUnknown: (names: string) =>
+      `As funções destes Providers não são conhecidas porque eles não estão conectados: ${names}`,
+    previewKept:
+      "Algumas das suas próprias configurações são mantidas no lugar dos valores recomendados; por isso, esses valores não aparecem aqui.",
+    previewNoScript:
+      "O script do rascunho não é executado, então a prévia não o reflete.",
+    previewContent: "Conteúdo do rascunho",
+    gone: "Esta solicitação expirou ou não é válida. Comece de novo pela página anterior.",
+    unreadable: "Não foi possível ler suas configurações.",
+  },
 };

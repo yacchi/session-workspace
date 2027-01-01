@@ -36,12 +36,21 @@ The sandbox page that runs scripts has `connect-src 'none'` and cannot connect a
 
 ### Messages from the setup page
 
-The extension accepts messages from one page only: `https://yacchi.github.io/session-workspace/setup/*` (its `index.html` included), the page that hands out setup links. Messages from any other page are ignored. That page can:
+The extension accepts messages only from the setup pages, `https://yacchi.github.io/session-workspace/setup/*`. Messages from any other page are ignored. The page that hands out setup links (`setup/` and its `index.html`) can:
 
 - ask for the extension's version (`SETUP_LINK_HELLO`);
-- open the confirmation page for a setup link in a new tab next to the page (`SETUP_LINK_OPEN`).
+- open the confirmation page for a setup link in a new tab next to the page (`SETUP_LINK_OPEN`);
+- open the page that checks a setup link, in the same way (`SETUP_LINK_CHECK`).
 
-It cannot add a provider, request a permission, save a setting, or connect. Those happen only when you press Approve on the confirmation page.
+Any page under `setup/`, such as the editor for `organization.json`, can send `SITE_BRIDGE` messages from its top frame to:
+
+- ask for the extension's version and what it supports (`hello`);
+- open a page that asks you whether to hand over your settings, in a new tab next to the page (`settings.request`), and collect your answer (`settings.result`);
+- open a preview of a draft `organization.json` in a new tab next to the page (`preview.open`).
+
+Your settings go to the page only after you press Hand over, and only as the text shown there: the settings an organization can distribute, tag rules, and providers. That includes provider names, start URLs, buckets, account IDs, and permission set names. You can leave out any of the three. Your script, config file, list of roles, and sign-in state are never included. The answer can be collected once, within 5 minutes, and only by the page that asked. The preview saves nothing, connects to nothing, and does not run the draft's script; its result is not sent to the page.
+
+None of these messages can add a provider, request a permission, save a setting, or connect. Those happen only when you press Approve on the confirmation page for a setup link.
 
 ### Hosts granted at install
 

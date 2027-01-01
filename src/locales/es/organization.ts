@@ -132,4 +132,33 @@ export const organizationCopyEs: OrganizationCopy = {
     closing:
       "Esta comprobación no puede saber si a cada miembro se le asigna uno de estos conjuntos de permisos.",
   },
+  site: {
+    shareTitle: "Entregar tus ajustes",
+    shareIntro: (site: string) =>
+      `La página de configuración de ${site} solicita tus ajustes. Si pulsas «Entregar», todo lo que se muestra abajo se envía a esa página.`,
+    shareParts: "Qué entregar",
+    shareLeftOut: (count: number) =>
+      `Providers no incluidos: ${count} (desactivados o de un tipo que una organización no puede distribuir)`,
+    shareContent: "Datos que se entregan",
+    shareApprove: "Entregar",
+    shareApproved: "Ajustes entregados. Vuelve a la página anterior.",
+    shareDeclined: "No se ha entregado nada. Vuelve a la página anterior.",
+    previewTitle: "Vista previa del borrador",
+    previewIntro:
+      "Muestra cómo se verían tus roles con este borrador. No se guarda ni se aplica nada.",
+    previewRoles: "Tus roles",
+    previewChanged: (count: number) => `Roles que cambian: ${count}`,
+    previewUnchanged: (count: number) => `Roles que no cambian: ${count}`,
+    previewRemoved: (count: number) =>
+      `Roles que dejarían de mostrarse: ${count}`,
+    previewUnknown: (names: string) =>
+      `No se conocen los roles de estos Providers porque no están conectados: ${names}`,
+    previewKept:
+      "Algunos de tus propios ajustes se mantienen frente a los valores recomendados, así que esos valores no se reflejan aquí.",
+    previewNoScript:
+      "El script del borrador no se ejecuta, así que la vista previa no lo refleja.",
+    previewContent: "Contenido del borrador",
+    gone: "Esta solicitud ha caducado o no es válida. Empieza de nuevo desde la página anterior.",
+    unreadable: "No se pudieron leer tus ajustes.",
+  },
 };

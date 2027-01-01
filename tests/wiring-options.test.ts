@@ -105,6 +105,8 @@ const stub = (
                   ok: true,
                   code: null,
                 };
+              if (String(message.type).startsWith("SITE_BRIDGE_"))
+                return { ok: true, document: '{"version":1}' };
               if (message.type === "WORKER_PING")
                 return {
                   protocolVersion: 1,
@@ -1394,6 +1396,52 @@ describe("the settings page's Organization section", () => {
       url: `chrome-extension://test/options.html#setup=${PORTAL_PAYLOAD}`,
     });
     expect(findById(main, "organization-check")).not.toBeNull();
+  }, 30_000);
+
+  it("shows the consent screen once for a request from the setup page, and sends only what it showed", async () => {
+    const main = await load({}, [readyCorp], {
+      kind: "share",
+      payload: "ticket-1",
+    });
+    expect(location.hash).toBe("");
+    expect(tabOf(main).getAttribute("aria-selected")).toBe("true");
+    const shown = inPanel(main, "organization", "site-share-content")!;
+    expect(
+      messagesSeen.sent
+        .map((m) => m.type)
+        .filter((type) => String(type).startsWith("SITE_BRIDGE_")),
+    ).toEqual(["SITE_BRIDGE_SHARE_CHECK"]);
+    findById(main, "organization-setup-share-approve")!.dispatch("click");
+    expect(messagesSeen.sent.at(-1)).toEqual({
+      type: "SITE_BRIDGE_SHARE_APPROVE",
+      ticket: "ticket-1",
+      document: shown.textContent,
+    });
+  }, 30_000);
+
+  it("previews a draft without saving or requesting anything", async () => {
+    await load({}, [readyCorp]);
+    const usual = {
+      sent: messagesSeen.sent.map((m) => String(m.type)).sort(),
+      sets: structuredClone(messagesSeen.localSets),
+    };
+    vi.resetModules();
+    const fetched = vi.fn();
+    vi.stubGlobal("fetch", fetched);
+    const main = await load({}, [readyCorp], {
+      kind: "preview",
+      payload: "draft-1",
+    });
+    expect(inPanel(main, "organization", "site-preview-roles")).not.toBeNull();
+    expect(messagesSeen.sent.map((m) => String(m.type)).sort()).toEqual(
+      [...usual.sent, "SITE_BRIDGE_DRAFT_TAKE"].sort(),
+    );
+    expect(messagesSeen.localSets).toEqual([
+      ...usual.sets,
+      { "settings.optionsSection": "organization" },
+    ]);
+    expect(fetched).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   }, 30_000);
 
   it("leaves one flow and no extra listener after a second link", async () => {

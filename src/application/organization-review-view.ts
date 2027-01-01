@@ -196,6 +196,7 @@ const scriptGroup = (
 
 export const createOrganizationReviewView = (options: {
   locale: Locale;
+  intro?: boolean;
 }): OrganizationReviewView => {
   const root = element("div", "organization-review");
   let locale = options.locale;
@@ -240,7 +241,9 @@ export const createOrganizationReviewView = (options: {
       return;
     }
     root.replaceChildren(
-      element("p", "organization-review-intro", copy.reviewIntro),
+      ...(options.intro === false
+        ? []
+        : [element("p", "organization-review-intro", copy.reviewIntro)]),
       ...sections,
     );
   };

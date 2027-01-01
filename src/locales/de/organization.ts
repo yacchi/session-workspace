@@ -138,4 +138,34 @@ export const organizationCopyDe: OrganizationCopy = {
     closing:
       "Hier lässt sich nicht prüfen, ob jedem Mitglied einer dieser Berechtigungssätze zugewiesen ist.",
   },
+  site: {
+    shareTitle: "Einstellungen übergeben",
+    shareIntro: (site: string) =>
+      `Die Einrichtungsseite auf ${site} fragt nach Ihren Einstellungen. Wenn Sie auf „Übergeben“ klicken, geht alles unten Angezeigte an diese Seite.`,
+    shareParts: "Was übergeben wird",
+    shareLeftOut: (count: number) =>
+      `Nicht enthaltene Provider: ${count} (deaktiviert oder von einer Art, die eine Organisation nicht verteilen kann)`,
+    shareContent: "Zu übergebende Daten",
+    shareApprove: "Übergeben",
+    shareApproved: "Übergeben. Kehren Sie zur vorherigen Seite zurück.",
+    shareDeclined:
+      "Es wurde nichts übergeben. Kehren Sie zur vorherigen Seite zurück.",
+    previewTitle: "Vorschau des Entwurfs",
+    previewIntro:
+      "Zeigt, wie Ihre Rollen mit diesem Entwurf aussehen würden. Es wird nichts gespeichert oder angewendet.",
+    previewRoles: "Ihre Rollen",
+    previewChanged: (count: number) => `Rollen, die sich ändern: ${count}`,
+    previewUnchanged: (count: number) => `Rollen, die gleich bleiben: ${count}`,
+    previewRemoved: (count: number) =>
+      `Nicht mehr aufgelistete Rollen: ${count}`,
+    previewUnknown: (names: string) =>
+      `Die Rollen dieser Provider sind nicht bekannt, weil sie nicht verbunden sind: ${names}`,
+    previewKept:
+      "Einige Ihrer eigenen Einstellungen haben Vorrang vor den empfohlenen Werten. Diese Werte sind hier nicht berücksichtigt.",
+    previewNoScript:
+      "Das Skript im Entwurf wird nicht ausgeführt und ist in der Vorschau nicht berücksichtigt.",
+    previewContent: "Inhalt des Entwurfs",
+    gone: "Diese Anfrage ist abgelaufen oder ungültig. Beginnen Sie auf der vorherigen Seite erneut.",
+    unreadable: "Ihre Einstellungen konnten nicht gelesen werden.",
+  },
 };

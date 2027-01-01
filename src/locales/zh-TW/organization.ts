@@ -107,4 +107,31 @@ export const organizationCopyZhTW: OrganizationCopy = {
     warning: "有許可集無法讀取設定。請查看下方內容。",
     closing: "此檢查無法確認每位成員是否被指派了這些許可集。",
   },
+  site: {
+    shareTitle: "提供您的設定",
+    shareIntro: (site: string) =>
+      `${site} 上的設定頁面正在要求您的設定。按下「提供」後，下方顯示的所有內容會交給該頁面。`,
+    shareParts: "要提供的內容",
+    shareLeftOut: (count: number) =>
+      `未包含的 Provider：${count} 個（已停用，或屬於組織無法發布的類型）`,
+    shareContent: "要提供的資料",
+    shareApprove: "提供",
+    shareApproved: "已提供。請返回原本的頁面。",
+    shareDeclined: "未提供任何內容。請返回原本的頁面。",
+    previewTitle: "草稿預覽",
+    previewIntro:
+      "顯示套用此草稿後您的角色會是什麼樣子。不會儲存或套用任何內容。",
+    previewRoles: "您的角色",
+    previewChanged: (count: number) => `會變更的角色：${count} 個`,
+    previewUnchanged: (count: number) => `不變的角色：${count} 個`,
+    previewRemoved: (count: number) => `不再列出的角色：${count} 個`,
+    previewUnknown: (names: string) =>
+      `以下 Provider 未連線，因此無法得知其角色：${names}`,
+    previewKept:
+      "部分項目以您自己的設定為準，而不採用推薦值，因此這些推薦值未反映在此處。",
+    previewNoScript: "草稿中的指令碼不會執行，因此預覽未反映其效果。",
+    previewContent: "草稿內容",
+    gone: "此要求已過期或無效。請從原本的頁面重新開始。",
+    unreadable: "無法讀取您的設定。",
+  },
 };

@@ -128,4 +128,32 @@ export const organizationCopyJa: OrganizationCopy = {
     closing:
       "メンバーそれぞれに許可セットが割り当てられているかは、ここでは確かめられません。",
   },
+  site: {
+    shareTitle: "設定をページに渡す",
+    shareIntro: (site: string) =>
+      `${site} のセットアップページが、あなたの設定を求めています。「渡す」を押すと、下に表示した内容がすべてそのページに渡ります。`,
+    shareParts: "渡す内容",
+    shareLeftOut: (count: number) =>
+      `含まない Provider: ${count} 件（オフのもの、組織の設定では配れないもの）`,
+    shareContent: "渡すデータ",
+    shareApprove: "渡す",
+    shareApproved: "渡しました。元のページに戻ってください。",
+    shareDeclined: "何も渡しませんでした。元のページに戻ってください。",
+    previewTitle: "下書きのプレビュー",
+    previewIntro:
+      "この下書きを適用した場合に、あなたのロールがどう見えるかを示します。保存も適用もしません。",
+    previewRoles: "あなたのロール",
+    previewChanged: (count: number) => `変わるロール: ${count} 件`,
+    previewUnchanged: (count: number) => `変わらないロール: ${count} 件`,
+    previewRemoved: (count: number) => `一覧に出なくなるロール: ${count} 件`,
+    previewUnknown: (names: string) =>
+      `次の Provider は接続していないため、ロールが分かりません: ${names}`,
+    previewKept:
+      "推奨の値よりあなた自身の設定が優先される項目があります。その推奨の値は、ここには反映していません。",
+    previewNoScript:
+      "下書きのスクリプトは実行しないため、プレビューには反映していません。",
+    previewContent: "下書きの内容",
+    gone: "この要求は期限切れか、有効ではありません。元のページからやり直してください。",
+    unreadable: "設定を読み取れませんでした。",
+  },
 };
