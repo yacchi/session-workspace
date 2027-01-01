@@ -141,7 +141,7 @@ export const organizationCopyDe: OrganizationCopy = {
   site: {
     shareTitle: "Einstellungen übergeben",
     shareIntro: (site: string) =>
-      `Die Einrichtungsseite auf ${site} fragt nach Ihren Einstellungen. Wenn Sie auf „Übergeben“ klicken, geht alles unten Angezeigte an diese Seite.`,
+      `Die Einrichtungsseite auf ${site} fragt nach Ihren Einstellungen. Wenn Sie auf „Übergeben“ klicken, geht alles unten Angezeigte an diese Seite. Die Seite verwendet sie nur in diesem Browser und sendet oder speichert sie nirgendwo.`,
     shareParts: "Was übergeben wird",
     shareLeftOut: (count: number) =>
       `Nicht enthaltene Provider: ${count} (deaktiviert oder von einer Art, die eine Organisation nicht verteilen kann)`,

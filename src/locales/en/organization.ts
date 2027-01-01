@@ -128,7 +128,7 @@ export const organizationCopyEn = {
   site: {
     shareTitle: "Hand over your settings",
     shareIntro: (site: string) =>
-      `The setup page on ${site} is asking for your settings. If you press "Hand over", everything shown below goes to that page.`,
+      `The setup page on ${site} is asking for your settings. If you press "Hand over", everything shown below goes to that page. The page uses them only in this browser, and does not send or save them anywhere.`,
     shareParts: "What to hand over",
     shareLeftOut: (count: number) =>
       `Providers not included: ${count} (turned off, or of a kind an organization cannot distribute)`,

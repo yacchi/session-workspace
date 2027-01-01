@@ -110,7 +110,7 @@ export const organizationCopyZhCN: OrganizationCopy = {
   site: {
     shareTitle: "提供您的设置",
     shareIntro: (site: string) =>
-      `${site} 上的设置页面正在请求您的设置。按“提供”后，下方显示的全部内容会交给该页面。`,
+      `${site} 上的设置页面正在请求您的设置。按“提供”后，下方显示的全部内容会交给该页面。该页面只在此浏览器中使用收到的设置，不会发送到其他地方，也不会保存。`,
     shareParts: "要提供的内容",
     shareLeftOut: (count: number) =>
       `未包含的 Provider：${count} 个（已停用，或属于组织无法分发的类型）`,

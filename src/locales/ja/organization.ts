@@ -131,7 +131,7 @@ export const organizationCopyJa: OrganizationCopy = {
   site: {
     shareTitle: "設定をページに渡す",
     shareIntro: (site: string) =>
-      `${site} のセットアップページが、あなたの設定を求めています。「渡す」を押すと、下に表示した内容がすべてそのページに渡ります。`,
+      `${site} のセットアップページが、あなたの設定を求めています。「渡す」を押すと、下に表示した内容がすべてそのページに渡ります。ページは受け取った設定をこのブラウザの中だけで使い、ほかへ送信も保存もしません。`,
     shareParts: "渡す内容",
     shareLeftOut: (count: number) =>
       `含まない Provider: ${count} 件（オフのもの、組織の設定では配れないもの）`,

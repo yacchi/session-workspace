@@ -138,7 +138,7 @@ export const organizationCopyFr: OrganizationCopy = {
   site: {
     shareTitle: "Transmettre vos paramètres",
     shareIntro: (site: string) =>
-      `La page de configuration sur ${site} demande vos paramètres. Si vous cliquez sur « Transmettre », tout ce qui est affiché ci-dessous est transmis à cette page.`,
+      `La page de configuration sur ${site} demande vos paramètres. Si vous cliquez sur « Transmettre », tout ce qui est affiché ci-dessous est transmis à cette page. La page les utilise uniquement dans ce navigateur ; elle ne les envoie nulle part et ne les enregistre pas.`,
     shareParts: "Éléments à transmettre",
     shareLeftOut: (count: number) =>
       `Providers non inclus : ${count} (désactivés ou d'un type qu'une organisation ne peut pas distribuer)`,

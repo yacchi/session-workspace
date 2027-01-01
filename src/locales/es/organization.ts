@@ -135,7 +135,7 @@ export const organizationCopyEs: OrganizationCopy = {
   site: {
     shareTitle: "Entregar tus ajustes",
     shareIntro: (site: string) =>
-      `La página de configuración de ${site} solicita tus ajustes. Si pulsas «Entregar», todo lo que se muestra abajo se envía a esa página.`,
+      `La página de configuración de ${site} solicita tus ajustes. Si pulsas «Entregar», todo lo que se muestra abajo se envía a esa página. La página los usa solo en este navegador y no los envía ni los guarda en ningún sitio.`,
     shareParts: "Qué entregar",
     shareLeftOut: (count: number) =>
       `Providers no incluidos: ${count} (desactivados o de un tipo que una organización no puede distribuir)`,

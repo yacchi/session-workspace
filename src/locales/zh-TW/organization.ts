@@ -110,7 +110,7 @@ export const organizationCopyZhTW: OrganizationCopy = {
   site: {
     shareTitle: "提供您的設定",
     shareIntro: (site: string) =>
-      `${site} 上的設定頁面正在要求您的設定。按下「提供」後，下方顯示的所有內容會交給該頁面。`,
+      `${site} 上的設定頁面正在要求您的設定。按下「提供」後，下方顯示的所有內容會交給該頁面。該頁面只在此瀏覽器中使用收到的設定，不會傳送到其他地方，也不會儲存。`,
     shareParts: "要提供的內容",
     shareLeftOut: (count: number) =>
       `未包含的 Provider：${count} 個（已停用，或屬於組織無法發布的類型）`,

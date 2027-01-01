@@ -127,7 +127,7 @@ export const organizationCopyKo: OrganizationCopy = {
   site: {
     shareTitle: "설정 전달",
     shareIntro: (site: string) =>
-      `${site}의 설정 페이지가 내 설정을 요청하고 있습니다. "전달"을 누르면 아래에 표시된 모든 내용이 그 페이지로 전달됩니다.`,
+      `${site}의 설정 페이지가 내 설정을 요청하고 있습니다. "전달"을 누르면 아래에 표시된 모든 내용이 그 페이지로 전달됩니다. 페이지는 받은 설정을 이 브라우저 안에서만 사용하며, 다른 곳으로 보내거나 저장하지 않습니다.`,
     shareParts: "전달할 내용",
     shareLeftOut: (count: number) =>
       `포함되지 않는 Provider: ${count}개(꺼져 있거나 조직에서 배포할 수 없는 종류)`,
