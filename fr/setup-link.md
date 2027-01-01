@@ -12,6 +12,8 @@ Ce que vous saisissez ne quitte pas ce navigateur. Le lien contient des valeurs 
 
 `name` dans le modèle est le nom du portail affiché dans la liste des membres. Remplacez-le par un nom facile à reconnaître, comme celui de votre entreprise.
 
+Vous pouvez aussi remplir `organization.json` avec le formulaire de la page [Créer les paramètres de l'organisation](https://yacchi.github.io/session-workspace/fr/organization.html).
+
 La page [Pour les administrateurs](https://yacchi.github.io/session-workspace/fr/admin.html) explique comment créer le bucket, autoriser la lecture et ce que le fichier peut contenir.
 
 ## 3. Vérifier le lien, puis l'envoyer

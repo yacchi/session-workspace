@@ -12,6 +12,8 @@
 
 템플릿의 `name`은 구성원의 목록에 표시되는 포털 이름입니다. 회사 이름처럼 알아보기 쉬운 이름으로 바꾸세요.
 
+[조직 설정 만들기](https://yacchi.github.io/session-workspace/ko/organization.html)의 양식으로 `organization.json`을 작성할 수도 있습니다.
+
 버킷을 만들고 읽기를 허용하는 방법과 적을 수 있는 항목은 [관리자용](https://yacchi.github.io/session-workspace/ko/admin.html) 페이지에 있습니다.
 
 ## 3. 링크를 확인하고 보내기

@@ -765,6 +765,26 @@ However the entry arrives, the member signs in with IAM Identity Center and the 
 
 The account ID, start URL and permission set above are placeholders.
 
+# Make organization settings
+
+Make `organization.json` by filling in the form. You do not need to write JSON.
+
+What you enter does not leave this browser. This page makes no connections and saves nothing. Closing the page discards what you entered.
+
+## 1. Start
+
+Start new, or open a file you already have. An opened file keeps the items this form does not show, so you can change only part of it.
+
+## 2. Fill in
+
+Enter the tag rules, the providers and the settings. The tag color and sort weight may be left empty.
+
+## 3. Output and put it in the bucket
+
+Copy the result, or save it as a file.
+
+Put the saved `organization.json` in the bucket you prepared by following [Make a setup link](https://yacchi.github.io/session-workspace/setup-link.html). After that, change this file when you need to. You do not need to send members the link again.
+
 # Make a setup link
 
 Make a link to send to your members. They open it, check what it adds and approve it. They have nothing to look up or type.
@@ -778,6 +798,8 @@ What you enter does not leave this browser. The link contains values such as an 
 `organization.json` holds the settings you give to everyone. To change them later, edit this file. You do not need to send the link again.
 
 `name` in the template is what members see for the portal in their list. Change it to something they will recognize, such as your company name.
+
+You can also fill in `organization.json` with the form on [Make organization settings](https://yacchi.github.io/session-workspace/organization.html).
 
 [Administrators](https://yacchi.github.io/session-workspace/admin.html) explains how to make the bucket, allow members to read it, and what the file can contain.
 

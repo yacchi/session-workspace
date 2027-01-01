@@ -12,6 +12,8 @@ What you enter does not leave this browser. The link contains values such as an 
 
 `name` in the template is what members see for the portal in their list. Change it to something they will recognize, such as your company name.
 
+You can also fill in `organization.json` with the form on [Make organization settings](https://yacchi.github.io/session-workspace/organization.html).
+
 [Administrators](https://yacchi.github.io/session-workspace/admin.html) explains how to make the bucket, allow members to read it, and what the file can contain.
 
 ## 3. Check the link, then send it

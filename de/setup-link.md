@@ -12,6 +12,8 @@ Ihre Eingaben verlassen diesen Browser nicht. Der Link enthält Werte wie eine K
 
 `name` in der Vorlage ist der Name des Portals in der Liste der Mitglieder. Ändern Sie ihn in einen verständlichen Namen, zum Beispiel den Ihres Unternehmens.
 
+Sie können `organization.json` auch mit dem Formular unter [Organisationseinstellungen erstellen](https://yacchi.github.io/session-workspace/de/organization.html) ausfüllen.
+
 Unter [Für Administratoren](https://yacchi.github.io/session-workspace/de/admin.html) steht, wie Sie den Bucket anlegen, das Lesen erlauben und was die Datei enthalten kann.
 
 ## 3. Link prüfen und senden

@@ -12,6 +12,8 @@
 
 模板中的 `name` 是成员列表中显示的门户名称。请改成容易辨认的名称，例如公司名称。
 
+也可以用[生成组织设置](https://yacchi.github.io/session-workspace/zh-CN/organization.html)页面的表单填写 `organization.json`。
+
 如何创建存储桶、允许读取以及文件可包含的内容，请参阅[管理员](https://yacchi.github.io/session-workspace/zh-CN/admin.html)页面。
 
 ## 3. 检查链接后再发送

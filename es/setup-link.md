@@ -12,6 +12,8 @@ Lo que escriba no sale de este navegador. El enlace contiene valores como un ID 
 
 `name` en la plantilla es el nombre del portal que los miembros ven en su lista. Cámbielo por uno fácil de reconocer, como el de su empresa.
 
+También puede rellenar `organization.json` con el formulario de [Crear los ajustes de la organización](https://yacchi.github.io/session-workspace/es/organization.html).
+
 En [Para administradores](https://yacchi.github.io/session-workspace/es/admin.html) se explica cómo crear el bucket, permitir la lectura y qué puede contener el archivo.
 
 ## 3. Comprobar el enlace y enviarlo

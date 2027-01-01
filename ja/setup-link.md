@@ -12,6 +12,8 @@
 
 雛形の `name` は、メンバーの一覧に出るポータルの名前です。会社名など、分かりやすい名前に変えてください。
 
+`organization.json` は、[組織の設定を作る](https://yacchi.github.io/session-workspace/ja/organization.html)のフォームで入力して作ることもできます。
+
 バケットの作り方と読み取りの許可、書ける項目は、[管理者向けのページ](https://yacchi.github.io/session-workspace/ja/admin.html)を見てください。
 
 ## 3. 検証してから送る

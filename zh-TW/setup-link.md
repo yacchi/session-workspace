@@ -12,6 +12,8 @@
 
 範本中的 `name` 是成員清單中顯示的入口網站名稱。請改成容易辨認的名稱，例如公司名稱。
 
+也可以用[建立組織設定](https://yacchi.github.io/session-workspace/zh-TW/organization.html)頁面的表單填寫 `organization.json`。
+
 如何建立儲存貯體、允許讀取，以及檔案可包含的內容，請參閱[管理員](https://yacchi.github.io/session-workspace/zh-TW/admin.html)頁面。
 
 ## 3. 檢查連結後再傳送

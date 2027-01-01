@@ -12,6 +12,8 @@ O `organization.json` contém as configurações para todos. Para mudá-las depo
 
 `name` no modelo é o nome do portal que os membros veem na lista. Troque por um nome fácil de reconhecer, como o da sua empresa.
 
+Você também pode preencher o `organization.json` com o formulário da página [Criar as configurações da organização](https://yacchi.github.io/session-workspace/pt-BR/organization.html).
+
 A página [Para administradores](https://yacchi.github.io/session-workspace/pt-BR/admin.html) explica como criar o bucket, permitir a leitura e o que o arquivo pode conter.
 
 ## 3. Verificar o link e enviar
