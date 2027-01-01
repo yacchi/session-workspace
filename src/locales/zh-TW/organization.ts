@@ -120,15 +120,14 @@ export const organizationCopyZhTW: OrganizationCopy = {
     shareDeclined: "未提供任何內容。請返回原本的頁面。",
     previewTitle: "草稿預覽",
     previewIntro:
-      "顯示套用此草稿後您的角色會是什麼樣子。不會儲存或套用任何內容。",
+      "顯示在僅使用此草稿的成員的清單中，您的角色會是什麼樣子，並與您目前的清單比較。不會儲存或套用任何內容。",
     previewRoles: "您的角色",
     previewChanged: (count: number) => `會變更的角色：${count} 個`,
     previewUnchanged: (count: number) => `不變的角色：${count} 個`,
-    previewRemoved: (count: number) => `不再列出的角色：${count} 個`,
     previewUnknown: (names: string) =>
-      `以下 Provider 未連線，因此無法得知其角色：${names}`,
-    previewKept:
-      "部分項目以您自己的設定為準，而不採用推薦值，因此這些推薦值未反映在此處。",
+      `以下 Provider 的角色尚未載入，因此此處不顯示：${names}`,
+    previewRenamed: (names: string) =>
+      `以下 Provider 的名稱會變更。由名稱產生的標籤變化未反映在此處：${names}`,
     previewNoScript: "草稿中的指令碼不會執行，因此預覽未反映其效果。",
     previewContent: "草稿內容",
     gone: "此要求已過期或無效。請從原本的頁面重新開始。",

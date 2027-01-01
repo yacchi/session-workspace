@@ -18,7 +18,6 @@ import {
   previewOrganizationDocument,
   type OrganizationPreviewInput,
 } from "../src/domain/organization-preview";
-import { EMPTY_ORGANIZATION_LEDGER } from "../src/domain/organization-record";
 import {
   withSessionTags,
   type ProviderEntry,
@@ -270,7 +269,6 @@ const state = (): OrganizationPreviewInput => ({
     tagRules: [{ tag: "prod", listed: "always", color: "#aa0000" }],
   },
   providers: settingsWith([team]),
-  ledger: EMPTY_ORGANIZATION_LEDGER,
   graph,
   contributions: [
     { sourceId: team.id, kind: "provider", profileNames: ["alpha"] },
@@ -284,9 +282,8 @@ describe("the preview", () => {
     const preview = previewOrganizationDocument(before, draft);
     expect(preview).toMatchObject({
       unchanged: 2,
-      removed: 0,
       unknownProviders: ["new roles"],
-      keepsOwnValues: false,
+      renamedProviders: [],
     });
     expect(preview.changed).toEqual([
       {
@@ -313,6 +310,14 @@ describe("the preview", () => {
     const preview = previewOrganizationDocument(input, {
       version: 1,
       settings: { preferTagColor: { strength: "fixed", value: false } },
+      tagRules: [
+        {
+          tag: "prod",
+          listed: "always",
+          color: "#aa0000",
+          strength: "fixed",
+        },
+      ],
     });
     expect(preview.changed).toMatchObject([
       {
@@ -322,7 +327,7 @@ describe("the preview", () => {
     ]);
   });
 
-  it("says when the person's own rule wins over a recommended one", () => {
+  it("shows a recommended color although the person has an own rule for the tag", () => {
     const preview = previewOrganizationDocument(state(), {
       version: 1,
       tagRules: [
@@ -334,31 +339,22 @@ describe("the preview", () => {
         },
       ],
     });
-    expect(preview.changed).toEqual([]);
-    expect(preview.keepsOwnValues).toBe(true);
+    expect(preview.changed).toMatchObject([
+      { profileName: "alpha", color: { before: "#aa0000", after: "#0000aa" } },
+    ]);
   });
 
-  it("counts roles whose Provider the draft drops, and knows a Provider already read", () => {
+  it("knows a Provider already read, and says when its name changes", () => {
     const input = state();
     const entry = organizationProviderEntry(draftProvider);
-    input.providers = settingsWith([entry]);
-    input.ledger = {
-      ...EMPTY_ORGANIZATION_LEDGER,
-      providers: { [entry.id]: entry },
-    };
+    input.providers = settingsWith([{ ...entry, name: "old name" }]);
     input.contributions = [
       { sourceId: entry.id, kind: "provider", profileNames: ["alpha"] },
     ];
-    expect(previewOrganizationDocument(input, { version: 1 })).toMatchObject({
-      removed: 1,
-      unchanged: 3,
+    expect(previewOrganizationDocument(input, draft)).toMatchObject({
+      unknownProviders: [],
+      renamedProviders: ["new roles"],
     });
-    expect(
-      previewOrganizationDocument(input, {
-        version: 1,
-        providers: [draftProvider],
-      }),
-    ).toMatchObject({ removed: 0, unknownProviders: [] });
   });
 
   it("shows the draft as text, with no way to apply it, and says its script is not run", async () => {

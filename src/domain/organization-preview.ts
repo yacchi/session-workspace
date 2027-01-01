@@ -4,25 +4,26 @@ import {
   type EffectiveContribution,
   type EffectiveProfile,
 } from "./effective-configuration";
-import { applyOrganizationDocument } from "./organization-apply";
 import {
   organizationProviderEntry,
   type OrganizationDocument,
 } from "./organization-document";
-import { sameValue } from "./organization-merge";
-import type { OrganizationLedger } from "./organization-record";
 import {
   enabledProviderEntries,
   providerEntryTarget,
   type ProviderIntegrationSettings,
 } from "./provider-integration";
 import { applyTagRules } from "./tag-rules";
-import type { TagListing, TagRule, UiSettings } from "./ui-settings";
+import {
+  DEFAULT_UI_SETTINGS,
+  type TagListing,
+  type TagRule,
+  type UiSettings,
+} from "./ui-settings";
 
 export interface OrganizationPreviewInput {
   ui: UiSettings;
   providers: ProviderIntegrationSettings;
-  ledger: OrganizationLedger;
   graph: WorkflowGraph | null;
   contributions: readonly EffectiveContribution[];
 }
@@ -43,10 +44,8 @@ export interface PreviewRole {
 export interface OrganizationPreview {
   changed: PreviewRole[];
   unchanged: number;
-  removed: number;
   unknownProviders: string[];
-  keepsOwnValues: boolean;
-  overLimit: number;
+  renamedProviders: string[];
 }
 
 const changeOf = <T>(before: T, after: T): PreviewChange<T> | null =>
@@ -66,15 +65,14 @@ export const previewOrganizationDocument = (
   input: OrganizationPreviewInput,
   document: OrganizationDocument,
 ): OrganizationPreview => {
-  const { ui, providers, ledger, graph, contributions } =
-    structuredClone(input);
-  const applied = applyOrganizationDocument({
-    ui,
-    providers,
-    ledger,
-    document,
-  });
-  const nextUi: UiSettings = { ...ui, ...applied.uiPatch };
+  const { ui, providers, graph, contributions } = input;
+  const nextUi: UiSettings = {
+    ...ui,
+    tagRules: document.tagRules ?? [],
+    preferTagColor:
+      document.settings?.preferTagColor?.value ??
+      DEFAULT_UI_SETTINGS.preferTagColor,
+  };
   const rolesWith = (settings: UiSettings): EffectiveProfile[] =>
     buildEffectiveConfiguration({
       graph: graph && applyTagRules(graph, settings),
@@ -83,30 +81,14 @@ export const previewOrganizationDocument = (
       (profile) => profile.usable && profile.role === "switchable",
     );
 
-  const kept = new Set(
-    enabledProviderEntries(applied.providers ?? providers).map(({ id }) => id),
-  );
-  const dropped = new Set(
-    enabledProviderEntries(providers)
-      .map(({ id }) => id)
-      .filter((id) => !kept.has(id)),
-  );
-  const isDropped = ({ origin }: EffectiveProfile): boolean =>
-    origin.sourceIds.length > 0 &&
-    origin.sourceIds.every((id) => dropped.has(id));
-
   const before = rolesWith(ui);
   const after = new Map(
     rolesWith(nextUi).map((profile) => [profile.profileName, profile]),
   );
   const changed: PreviewRole[] = [];
-  let removed = 0;
   for (const now of before) {
     const next = after.get(now.profileName);
-    if (next === undefined || isDropped(now)) {
-      removed += 1;
-      continue;
-    }
+    if (next === undefined) continue;
     const role: PreviewRole = {
       profileName: now.profileName,
       displayName: now.displayName,
@@ -121,37 +103,24 @@ export const previewOrganizationDocument = (
   }
 
   const readSources = new Set(contributions.map(({ sourceId }) => sourceId));
-  const knownTargets = new Set(
+  const knownNames = new Map(
     enabledProviderEntries(providers)
       .filter(({ id }) => readSources.has(id))
-      .map(providerEntryTarget),
+      .map((entry) => [providerEntryTarget(entry), entry.name]),
   );
-  const overLimit = applied.skipped.filter((item) =>
-    item.startsWith("tagRule:"),
-  );
-  const preferTagColor = document.settings?.preferTagColor;
+  const unknownProviders: string[] = [];
+  const renamedProviders: string[] = [];
+  for (const provider of document.providers ?? []) {
+    const known = knownNames.get(
+      providerEntryTarget(organizationProviderEntry(provider)),
+    );
+    if (known === undefined) unknownProviders.push(provider.name);
+    else if (known !== provider.name) renamedProviders.push(provider.name);
+  }
   return {
     changed,
-    unchanged: before.length - changed.length - removed,
-    removed,
-    unknownProviders: (document.providers ?? [])
-      .filter(
-        (provider) =>
-          !knownTargets.has(
-            providerEntryTarget(organizationProviderEntry(provider)),
-          ),
-      )
-      .map(({ name }) => name),
-    keepsOwnValues:
-      (preferTagColor !== undefined &&
-        preferTagColor.value !== nextUi.preferTagColor) ||
-      (document.tagRules ?? []).some(
-        (rule) =>
-          !overLimit.includes(`tagRule:${rule.tag}`) &&
-          !nextUi.tagRules.some((own) =>
-            sameValue({ ...own, strength: rule.strength }, rule),
-          ),
-      ),
-    overLimit: overLimit.length,
+    unchanged: before.length - changed.length,
+    unknownProviders,
+    renamedProviders,
   };
 };

@@ -87,8 +87,7 @@ const rolesOf = (
   preview: OrganizationPreview,
   hasScript: boolean,
 ): HTMLElement => {
-  const copy = organizationCopy(locale);
-  const text = copy.site;
+  const text = organizationCopy(locale).site;
   const section = document.createElement("div");
   section.id = "site-preview-roles";
   section.className = "organization-review-group";
@@ -103,11 +102,10 @@ const rolesOf = (
     textElement("p", text.previewUnchanged(preview.unchanged)),
   );
   const notes: string[] = [];
-  if (preview.removed > 0) notes.push(text.previewRemoved(preview.removed));
   if (preview.unknownProviders.length > 0)
     notes.push(text.previewUnknown(preview.unknownProviders.join(", ")));
-  if (preview.keepsOwnValues) notes.push(text.previewKept);
-  if (preview.overLimit > 0) notes.push(copy.skipped(preview.overLimit));
+  if (preview.renamedProviders.length > 0)
+    notes.push(text.previewRenamed(preview.renamedProviders.join(", ")));
   if (hasScript) notes.push(text.previewNoScript);
   section.append(...notes.map((note) => textElement("p", note)));
   return section;

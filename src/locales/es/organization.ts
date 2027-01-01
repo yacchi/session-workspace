@@ -145,16 +145,14 @@ export const organizationCopyEs: OrganizationCopy = {
     shareDeclined: "No se ha entregado nada. Vuelve a la página anterior.",
     previewTitle: "Vista previa del borrador",
     previewIntro:
-      "Muestra cómo se verían tus roles con este borrador. No se guarda ni se aplica nada.",
+      "Muestra cómo vería tus roles un miembro que solo usa este borrador, en comparación con tu lista actual. No se guarda ni se aplica nada.",
     previewRoles: "Tus roles",
     previewChanged: (count: number) => `Roles que cambian: ${count}`,
     previewUnchanged: (count: number) => `Roles que no cambian: ${count}`,
-    previewRemoved: (count: number) =>
-      `Roles que dejarían de mostrarse: ${count}`,
     previewUnknown: (names: string) =>
-      `No se conocen los roles de estos Providers porque no están conectados: ${names}`,
-    previewKept:
-      "Algunos de tus propios ajustes se mantienen frente a los valores recomendados, así que esos valores no se reflejan aquí.",
+      `Los roles de estos Providers aún no se han cargado, así que no se muestran aquí: ${names}`,
+    previewRenamed: (names: string) =>
+      `Estos Providers cambian de nombre. Las etiquetas que salen del nombre no se actualizan aquí: ${names}`,
     previewNoScript:
       "El script del borrador no se ejecuta, así que la vista previa no lo refleja.",
     previewContent: "Contenido del borrador",

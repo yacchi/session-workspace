@@ -148,16 +148,14 @@ export const organizationCopyFr: OrganizationCopy = {
     shareDeclined: "Rien n'a été transmis. Revenez à la page précédente.",
     previewTitle: "Aperçu du brouillon",
     previewIntro:
-      "Montre vos rôles tels qu'ils apparaîtraient avec ce brouillon. Rien n'est enregistré ni appliqué.",
+      "Montre vos rôles tels que les verrait un membre qui utilise uniquement ce brouillon, par rapport à votre liste actuelle. Rien n'est enregistré ni appliqué.",
     previewRoles: "Vos rôles",
     previewChanged: (count: number) => `Rôles modifiés : ${count}`,
     previewUnchanged: (count: number) => `Rôles inchangés : ${count}`,
-    previewRemoved: (count: number) =>
-      `Rôles qui ne seraient plus listés : ${count}`,
     previewUnknown: (names: string) =>
-      `Les rôles de ces Providers ne sont pas connus, car ils ne sont pas connectés : ${names}`,
-    previewKept:
-      "Certains de vos propres paramètres sont conservés à la place des valeurs recommandées ; ces valeurs ne sont pas prises en compte ici.",
+      `Les rôles de ces Providers n'ont pas encore été chargés et ne sont pas affichés ici : ${names}`,
+    previewRenamed: (names: string) =>
+      `Ces Providers changent de nom. Les tags issus du nom ne sont pas mis à jour ici : ${names}`,
     previewNoScript:
       "Le script du brouillon n'est pas exécuté ; l'aperçu n'en tient pas compte.",
     previewContent: "Contenu du brouillon",

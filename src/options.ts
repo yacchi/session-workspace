@@ -664,7 +664,6 @@ const createFlowView = ({ kind, payload }: SetupLink): OrganizationFlowView => {
             const graph = (await configurationStore.read())?.graph ?? null;
             return {
               ...settings,
-              ledger: (await organizationRepository.read()).ledger,
               graph,
               contributions: await effectiveContributions(
                 graph,

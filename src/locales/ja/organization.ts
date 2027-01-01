@@ -141,15 +141,14 @@ export const organizationCopyJa: OrganizationCopy = {
     shareDeclined: "何も渡しませんでした。元のページに戻ってください。",
     previewTitle: "下書きのプレビュー",
     previewIntro:
-      "この下書きを適用した場合に、あなたのロールがどう見えるかを示します。保存も適用もしません。",
+      "この下書きだけを使うメンバーの一覧で、あなたのロールがどう見えるかを示します。今のあなたの一覧と比べます。保存も適用もしません。",
     previewRoles: "あなたのロール",
     previewChanged: (count: number) => `変わるロール: ${count} 件`,
     previewUnchanged: (count: number) => `変わらないロール: ${count} 件`,
-    previewRemoved: (count: number) => `一覧に出なくなるロール: ${count} 件`,
     previewUnknown: (names: string) =>
-      `次の Provider は接続していないため、ロールが分かりません: ${names}`,
-    previewKept:
-      "推奨の値よりあなた自身の設定が優先される項目があります。その推奨の値は、ここには反映していません。",
+      `次の Provider はロールをまだ読み込んでいないため、見え方を出せません: ${names}`,
+    previewRenamed: (names: string) =>
+      `次の Provider は名前が変わります。名前から付くタグの変化は、ここには反映していません: ${names}`,
     previewNoScript:
       "下書きのスクリプトは実行しないため、プレビューには反映していません。",
     previewContent: "下書きの内容",

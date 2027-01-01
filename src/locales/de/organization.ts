@@ -152,16 +152,14 @@ export const organizationCopyDe: OrganizationCopy = {
       "Es wurde nichts übergeben. Kehren Sie zur vorherigen Seite zurück.",
     previewTitle: "Vorschau des Entwurfs",
     previewIntro:
-      "Zeigt, wie Ihre Rollen mit diesem Entwurf aussehen würden. Es wird nichts gespeichert oder angewendet.",
+      "Zeigt, wie Ihre Rollen bei einem Mitglied aussehen würden, das nur diesen Entwurf verwendet, verglichen mit Ihrer jetzigen Liste. Es wird nichts gespeichert oder angewendet.",
     previewRoles: "Ihre Rollen",
     previewChanged: (count: number) => `Rollen, die sich ändern: ${count}`,
     previewUnchanged: (count: number) => `Rollen, die gleich bleiben: ${count}`,
-    previewRemoved: (count: number) =>
-      `Nicht mehr aufgelistete Rollen: ${count}`,
     previewUnknown: (names: string) =>
-      `Die Rollen dieser Provider sind nicht bekannt, weil sie nicht verbunden sind: ${names}`,
-    previewKept:
-      "Einige Ihrer eigenen Einstellungen haben Vorrang vor den empfohlenen Werten. Diese Werte sind hier nicht berücksichtigt.",
+      `Die Rollen dieser Provider wurden noch nicht geladen und werden hier nicht gezeigt: ${names}`,
+    previewRenamed: (names: string) =>
+      `Diese Provider erhalten einen neuen Namen. Tags, die aus dem Namen entstehen, sind hier nicht aktualisiert: ${names}`,
     previewNoScript:
       "Das Skript im Entwurf wird nicht ausgeführt und ist in der Vorschau nicht berücksichtigt.",
     previewContent: "Inhalt des Entwurfs",

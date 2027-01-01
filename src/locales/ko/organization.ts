@@ -137,15 +137,14 @@ export const organizationCopyKo: OrganizationCopy = {
     shareDeclined: "아무것도 전달하지 않았습니다. 이전 페이지로 돌아가세요.",
     previewTitle: "초안 미리 보기",
     previewIntro:
-      "이 초안을 적용하면 내 역할이 어떻게 보이는지 표시합니다. 저장하거나 적용하지 않습니다.",
+      "이 초안만 사용하는 구성원의 목록에서 내 역할이 어떻게 보이는지 현재 내 목록과 비교해 표시합니다. 저장하거나 적용하지 않습니다.",
     previewRoles: "내 역할",
     previewChanged: (count: number) => `바뀌는 역할: ${count}개`,
     previewUnchanged: (count: number) => `바뀌지 않는 역할: ${count}개`,
-    previewRemoved: (count: number) => `목록에서 사라지는 역할: ${count}개`,
     previewUnknown: (names: string) =>
-      `다음 Provider는 연결되어 있지 않아 역할을 알 수 없습니다: ${names}`,
-    previewKept:
-      "권장 값보다 내 설정이 우선하는 항목이 있습니다. 해당 권장 값은 여기에 반영되지 않습니다.",
+      `다음 Provider의 역할은 아직 불러오지 않아 여기에 표시되지 않습니다: ${names}`,
+    previewRenamed: (names: string) =>
+      `다음 Provider는 이름이 바뀝니다. 이름에서 붙는 태그의 변화는 여기에 반영되지 않습니다: ${names}`,
     previewNoScript:
       "초안의 스크립트는 실행하지 않으므로 미리 보기에 반영되지 않습니다.",
     previewContent: "초안 내용",
