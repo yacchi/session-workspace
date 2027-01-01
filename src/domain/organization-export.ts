@@ -13,7 +13,11 @@ import type {
   ProviderEntry,
   ProviderIntegrationSettings,
 } from "./provider-integration";
-import type { TagRule, UiSettings } from "./ui-settings";
+import {
+  DEFAULT_UI_SETTINGS,
+  type TagRule,
+  type UiSettings,
+} from "./ui-settings";
 
 const ORGANIZATION_EXPORT_PARTS = [
   "settings",
@@ -29,10 +33,9 @@ export interface OrganizationExport {
 
 const exportedSettings = (ui: UiSettings): OrganizationSettings =>
   Object.fromEntries(
-    ORGANIZATION_SETTING_KEYS.map((key) => [
-      key,
-      { strength: "recommended", value: ui[key] },
-    ]),
+    ORGANIZATION_SETTING_KEYS.filter(
+      (key) => ui[key] !== DEFAULT_UI_SETTINGS[key],
+    ).map((key) => [key, { strength: "recommended", value: ui[key] }]),
   );
 
 const exportedTagRule = (rule: TagRule): OrganizationTagRule => ({

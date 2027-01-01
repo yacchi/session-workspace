@@ -98,6 +98,23 @@ afterEach(() => {
 });
 
 describe("what is handed over", () => {
+  it("leaves out settings the person never changed", () => {
+    expect(
+      exportOrganizationSettings(
+        {
+          ...DEFAULT_UI_SETTINGS,
+          preferTagColor: !DEFAULT_UI_SETTINGS.preferTagColor,
+        },
+        settingsWith([]),
+      ).content.settings,
+    ).toEqual({
+      preferTagColor: {
+        strength: "recommended",
+        value: !DEFAULT_UI_SETTINGS.preferTagColor,
+      },
+    });
+  });
+
   it("expresses a Provider as it is, without its derived fields", () => {
     const exported = exportOrganizationSettings(
       ui,
