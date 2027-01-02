@@ -136,6 +136,7 @@ export const createTagsSettingsSection = (options: {
   rules: readonly TagRule[];
   preferTagColor: boolean;
   loadProfiles: () => Promise<readonly TagSubject[]>;
+  providersTagging: (tag: string) => readonly string[];
   onRulesChange: (rules: readonly TagRule[]) => void;
   onPreferTagColorChange: (preferTagColor: boolean) => void;
 }): TagsSettingsSection => {
@@ -528,26 +529,36 @@ export const createTagsSettingsSection = (options: {
     matchInput.type = "text";
     matchInput.spellcheck = false;
     matchInput.autocomplete = "off";
-    matchInput.placeholder = text.tagMatchNone;
     matchInput.setAttribute("aria-label", named(text.tagMatch));
     matchInput.value = draft ?? rule.match ?? "";
     const matchCount = document.createElement("p");
     matchCount.id = `options-tag-rule-${tag}-match-count`;
     matchCount.className = "field-help";
+    const fromProvider = document.createElement("p");
+    fromProvider.id = `options-tag-rule-${tag}-from-provider`;
+    fromProvider.className = "field-help";
     const matchError = document.createElement("p");
     matchError.id = `options-tag-rule-${tag}-match-error`;
     matchError.className = "field-error";
     matchError.setAttribute("role", "alert");
     matchInput.setAttribute(
       "aria-describedby",
-      `${matchHint.id} ${matchCount.id} ${matchError.id}`,
+      `${matchHint.id} ${fromProvider.id} ${matchCount.id} ${matchError.id}`,
     );
     const matchBlock = document.createElement("div");
     matchBlock.className = "tag-rule-match";
-    matchBlock.append(matchInput, matchCount, matchError);
+    matchBlock.append(matchInput, fromProvider, matchCount, matchError);
     nameCell.append(matchBlock);
 
     const paintCount = (): void => {
+      const providers = options.providersTagging(tag);
+      fromProvider.hidden = providers.length === 0;
+      fromProvider.textContent =
+        providers.length === 0
+          ? ""
+          : text.tagFromProvider(new Intl.ListFormat(locale).format(providers));
+      matchInput.placeholder =
+        providers.length === 0 ? text.tagMatchNone : text.tagMatchProvider;
       const parsed = parseTagMatch(matchInput.value);
       matchCount.hidden = !parsed.ok;
       matchCount.textContent = parsed.ok

@@ -123,6 +123,7 @@ const mountPreferences = () => {
         rules: DEFAULT_UI_SETTINGS.tagRules,
         preferTagColor: DEFAULT_UI_SETTINGS.preferTagColor,
         loadProfiles: async () => [],
+        providersTagging: () => [],
         onRulesChange: noop,
         onPreferTagColorChange: noop,
       }).element,

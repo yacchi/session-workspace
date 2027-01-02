@@ -98,6 +98,7 @@ import {
   MANUAL_PROVIDER_ID,
   PROVIDER_INTEGRATION_SCHEMA_VERSION,
   enabledProviderSources,
+  providersTagging,
   providerEntryOf,
   providerEntryTags,
   type ProviderEntry,
@@ -1407,6 +1408,7 @@ watchTagRules((settings) => {
   tags.setPreferTagColor(settings.preferTagColor);
 });
 
+let latestSettings: ProviderIntegrationSettings | null = null;
 const tags = createTagsSettingsSection({
   locale,
   rules: DEFAULT_UI_SETTINGS.tagRules,
@@ -1415,6 +1417,7 @@ const tags = createTagsSettingsSection({
     Object.values(
       (await configurationService.getActive())?.graph.profilesByName ?? {},
     ),
+  providersTagging: (tag) => providersTagging(latestSettings, tag),
   onRulesChange: (rules) => {
     adoptTagRuleSettings({ ...tagRuleSettings, tagRules: rules });
     void persistTagSettings({ tagRules: rules });
@@ -1742,13 +1745,13 @@ const panel = createProviderStatusPanel({
 });
 panelHost.append(panel.element);
 
-let latestSettings: ProviderIntegrationSettings | null = null;
 let savedManualConfiguration: ParsedIni | null = null;
 function adoptSettings(settings: ProviderIntegrationSettings): void {
   latestSettings = settings;
   providerList.setSettings(settings);
   hostAccess.setSettings(settings);
   void iniLinks.refresh();
+  void tags.refresh();
   renderOrganization();
 }
 

@@ -1102,6 +1102,7 @@ select[aria-invalid="true"] {
 }
 .tag-rules-table .tag-rule-match .field-help {
   font-size: 12px;
+  font-weight: 400;
   margin: 0;
 }
 .tag-rules-table button {

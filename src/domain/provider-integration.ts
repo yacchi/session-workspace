@@ -268,6 +268,14 @@ export const providerEntryTags = (entry: ProviderEntry): string[] =>
     ? [...entry.sessionTags]
     : defaultProviderTags(entry.name);
 
+export const providersTagging = (
+  settings: ProviderIntegrationSettings | null | undefined,
+  tag: string,
+): string[] =>
+  enabledProviderEntries(settings)
+    .filter((entry) => providerEntryTags(entry).includes(tag))
+    .map((entry) => entry.name);
+
 const sourcesOfEntries = (
   entries: readonly ProviderEntry[],
 ): ProviderSourceRef[] =>
