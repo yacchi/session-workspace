@@ -49,6 +49,7 @@ const buildTags = (): Built => {
     rules: [],
     preferTagColor: false,
     loadProfiles: async () => [],
+    providersTagging: () => [],
     onRulesChange: noop,
     onPreferTagColorChange: noop,
   });

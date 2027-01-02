@@ -321,6 +321,8 @@ export const providersCopyPtBR: ProvidersCopy = {
   tagRulePriorityNone: "Nenhum",
   tagMatch: "Aplicar se",
   tagMatchNone: "Não automaticamente",
+  tagMatchProvider: "Pelo nome do provider",
+  tagFromProvider: (names: string) => `Pelo nome do provider “${names}”.`,
   tagMatchHint:
     "As funções que atendem à condição recebem a tag automaticamente. Exemplo: Account(`*prod*`) && Role(`*Admin*`). * representa qualquer texto, && é e, || é ou, ! é não.",
   tagMatchCount: (count: number) => `Funções correspondentes: ${count}`,

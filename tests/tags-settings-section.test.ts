@@ -53,6 +53,7 @@ const make = (
     rules,
     preferTagColor,
     loadProfiles: async () => tags,
+    providersTagging: () => [],
     onRulesChange: (next) => {
       saved.push([...next]);
     },
@@ -403,6 +404,7 @@ describe("the tags section's table of rules and tags in the configuration", () =
       rules: [{ tag: "admin", listed: "always" }],
       preferTagColor: false,
       loadProfiles: async () => tags,
+      providersTagging: () => [],
       onRulesChange: () => undefined,
       onPreferTagColorChange: () => undefined,
     });

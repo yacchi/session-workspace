@@ -316,6 +316,9 @@ export const providersCopyJa: ProvidersCopy = {
   tagRulePriorityNone: "なし",
   tagMatch: "付ける条件",
   tagMatchNone: "自動で付けない",
+  tagMatchProvider: "Provider の名前から付く",
+  tagFromProvider: (names: string) =>
+    `Provider「${names}」の名前から付きます。`,
   tagMatchHint:
     "付ける条件に合うロールには、タグを自動で付けます。例: Account(`*prod*`) && Role(`*Admin*`)。* は任意の文字列、&& は両方、|| はどちらか、! は否定です。",
   tagMatchCount: (count: number) => `当てはまるロール: ${count} 件`,

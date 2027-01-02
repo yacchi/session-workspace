@@ -404,6 +404,7 @@ describe("typing a match in the options table", () => {
       rules: [rule("prod", { match: accountMatch("*prod*") })],
       preferTagColor: false,
       loadProfiles: async () => [],
+      providersTagging: () => [],
       onRulesChange: (next) => {
         saved.push([...next]);
       },
@@ -442,6 +443,34 @@ describe("keeping focus and typed text on the Tags page", () => {
     roleOfName: "ReadOnlyAccess",
   });
 
+  it("says when a Provider's name attaches the tag, and follows a rename", async () => {
+    let names: string[] = ["Example Corp"];
+    const section = createTagsSettingsSection({
+      locale: "en",
+      rules: [rule("example-corp"), rule("prod")],
+      preferTagColor: false,
+      loadProfiles: async () => [],
+      providersTagging: (tag) => (tag === "example-corp" ? names : []),
+      onRulesChange: () => undefined,
+      onPreferTagColorChange: () => undefined,
+    });
+    const root = fake(section.element);
+    const note = () =>
+      byId(root, "options-tag-rule-example-corp-from-provider");
+    const input = byId(root, "options-tag-rule-example-corp-match");
+    expect(note().hidden).toBe(false);
+    expect(note().textContent).toContain("Example Corp");
+    const attached = input.placeholder;
+    expect(byId(root, "options-tag-rule-prod-from-provider").hidden).toBe(true);
+    expect(byId(root, "options-tag-rule-prod-match").placeholder).not.toBe(
+      attached,
+    );
+    names = [];
+    await section.refresh();
+    expect(note().hidden).toBe(true);
+    expect(input.placeholder).not.toBe(attached);
+  });
+
   it("keeps the focus on the next control after a saved match change refreshes the counts", async () => {
     let profiles: TagSubject[] = [subject([], "Acme Production")];
     const saved: TagRule[][] = [];
@@ -450,6 +479,7 @@ describe("keeping focus and typed text on the Tags page", () => {
       rules: [rule("prod"), rule("dev")],
       preferTagColor: false,
       loadProfiles: async () => profiles,
+      providersTagging: () => [],
       onRulesChange: (next) => {
         saved.push([...next]);
       },
@@ -484,6 +514,7 @@ describe("keeping focus and typed text on the Tags page", () => {
       rules: [rule("prod"), rule("dev")],
       preferTagColor: false,
       loadProfiles: async () => profiles,
+      providersTagging: () => [],
       onRulesChange: () => undefined,
       onPreferTagColorChange: () => undefined,
     });

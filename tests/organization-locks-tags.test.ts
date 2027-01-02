@@ -74,6 +74,7 @@ const make = (
     rules,
     preferTagColor: false,
     loadProfiles: async () => tags,
+    providersTagging: () => [],
     onRulesChange: (next) => {
       saved.push([...next]);
     },

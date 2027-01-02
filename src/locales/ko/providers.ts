@@ -316,6 +316,9 @@ export const providersCopyKo: ProvidersCopy = {
   tagRulePriorityNone: "없음",
   tagMatch: "적용 조건",
   tagMatchNone: "자동으로 적용하지 않음",
+  tagMatchProvider: "Provider 이름에서 적용됨",
+  tagFromProvider: (names: string) =>
+    `Provider ‘${names}’의 이름에서 적용됩니다.`,
   tagMatchHint:
     "조건에 맞는 역할에 태그를 자동으로 붙입니다. 예: Account(`*prod*`) && Role(`*Admin*`). * 는 임의의 문자열, && 는 그리고, || 는 또는, ! 는 부정입니다.",
   tagMatchCount: (count: number) => `일치하는 역할: ${count}개`,

@@ -328,6 +328,8 @@ export const providersCopyDe: ProvidersCopy = {
   tagRulePriorityNone: "Keins",
   tagMatch: "Zuweisen, wenn",
   tagMatchNone: "Nicht automatisch",
+  tagMatchProvider: "Aus dem Provider-Namen",
+  tagFromProvider: (names: string) => `Aus dem Namen des Providers „${names}“.`,
   tagMatchHint:
     "Rollen, die die Bedingung erfüllen, erhalten das Tag automatisch. Beispiel: Account(`*prod*`) && Role(`*Admin*`). * steht für beliebigen Text, && für und, || für oder, ! für nicht.",
   tagMatchCount: (count: number) => `Passende Rollen: ${count}`,

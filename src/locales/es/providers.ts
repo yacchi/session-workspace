@@ -321,6 +321,8 @@ export const providersCopyEs: ProvidersCopy = {
   tagRulePriorityNone: "Ninguno",
   tagMatch: "Asignar si",
   tagMatchNone: "No automáticamente",
+  tagMatchProvider: "Por el nombre del Provider",
+  tagFromProvider: (names: string) => `Por el nombre del Provider «${names}».`,
   tagMatchHint:
     "Los roles que cumplen la condición reciben la etiqueta automáticamente. Ejemplo: Account(`*prod*`) && Role(`*Admin*`). * representa cualquier texto, && es y, || es o, ! es no.",
   tagMatchCount: (count: number) => `Roles coincidentes: ${count}`,

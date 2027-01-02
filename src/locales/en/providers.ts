@@ -314,6 +314,9 @@ export const providersCopyEn = {
   tagRulePriorityNone: "None",
   tagMatch: "Attach when",
   tagMatchNone: "Not automatically",
+  tagMatchProvider: "Attached from the Provider name",
+  tagFromProvider: (names: string) =>
+    `Attached from the name of the Provider “${names}”.`,
   tagMatchHint:
     "Roles that meet the condition get the tag automatically. Example: Account(`*prod*`) && Role(`*Admin*`). * is any text, && is and, || is or, ! is not.",
   tagMatchCount: (count: number) => `Matching roles: ${count}`,

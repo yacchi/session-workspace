@@ -301,6 +301,8 @@ export const providersCopyZhTW: ProvidersCopy = {
   tagRulePriorityNone: "無",
   tagMatch: "附加條件",
   tagMatchNone: "不自動附加",
+  tagMatchProvider: "依 Provider 名稱附加",
+  tagFromProvider: (names: string) => `依 Provider「${names}」的名稱附加。`,
   tagMatchHint:
     "符合條件的角色會自動獲得該標籤。例如：Account(`*prod*`) && Role(`*Admin*`)。* 代表任意文字，&& 表示且，|| 表示或，! 表示非。",
   tagMatchCount: (count: number) => `符合的角色：${count} 個`,
