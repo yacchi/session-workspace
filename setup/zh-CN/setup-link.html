@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<base href="../../zh-CN/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>创建设置链接 | Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="为组织成员创建设置链接。成员打开并确认后，即可添加 IAM Identity Center 门户和组织的设置。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="创建设置链接 | Session Workspace for AWS">
+<meta property="og:description" content="为组织成员创建设置链接。成员打开并确认后，即可添加 IAM Identity Center 门户和组织的设置。">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/zh-CN/setup-link.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/zh-CN/light/popup.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="创建设置链接 | Session Workspace for AWS">
+<meta name="twitter:description" content="为组织成员创建设置链接。成员打开并确认后，即可添加 IAM Identity Center 门户和组织的设置。">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/zh-CN/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_TW">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="zh-CN",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="setup-link.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=e37cfd192d">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/zh-CN/setup-link.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/setup-link.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/setup-link.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/setup-link.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/setup-link.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/setup-link.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/setup-link.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/setup-link.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/setup-link.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/setup-link.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/setup-link.html">
+<link rel="alternate" type="text/markdown" href="setup-link.md">
+<script src="../assets/search.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <div class="search" role="search" data-index="search.json">
+    <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sw-search-results" aria-keyshortcuts="/" aria-label="搜索" placeholder="搜索" autocomplete="off" spellcheck="false">
+    <ul id="sw-search-results" role="listbox" aria-label="搜索" hidden></ul>
+    <p class="sr-only" role="status" aria-live="polite"></p>
+    <script type="application/json" class="search-strings">{"label": "搜索", "placeholder": "搜索", "empty": "没有结果", "failed": "无法搜索。", "count": "{n} 个结果", "count1": "1 个结果", "loading": "正在准备搜索…"}</script>
+  </div>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../setup-link.html" data-lang="en">English</option><option value="../de/setup-link.html" data-lang="de">Deutsch</option><option value="../es/setup-link.html" data-lang="es">Español</option><option value="../fr/setup-link.html" data-lang="fr">Français</option><option value="../ja/setup-link.html" data-lang="ja">日本語</option><option value="../ko/setup-link.html" data-lang="ko">한국어</option><option value="../pt-BR/setup-link.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/setup-link.html" data-lang="zh-CN" selected>简体中文</option><option value="../zh-TW/setup-link.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="主题" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自动</option><option value="light">浅色</option><option value="dark">深色</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">添加到 Chrome</a>
+  </div>
+</header>
+<div class="layout">
+<aside class="side">
+  <details class="side-menu">
+    <summary>菜单</summary>
+    <nav class="primary"><p class="nav-group">入门</p><ul><li><a href="./">首页</a></li><li><a href="getting-started.html">开始使用</a></li><li><a href="aesr.html">从 AESR 迁移</a></li></ul><p class="nav-group">使用</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">自定义列表</a></li><li><a href="settings.html">设置页面</a></li><li><a href="ai.html">AI 代理</a></li><li><a href="help.html">故障排除与常见问题</a></li><li><a href="report.html">报告问题</a></li></ul><p class="nav-group">组织</p><ul><li><a href="admin.html">管理员指南</a></li><li><a href="organization.html">生成组织设置</a></li><li><a href="setup-link.html" aria-current="page">创建设置链接</a></li></ul><p class="nav-group">关于</p><ul><li><a href="changes.html">更新记录</a></li><li><a href="verify.html">核对已安装的版本</a></li><li><a href="privacy.html">隐私</a></li></ul></nav>
+  </details>
+  <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
+</aside>
+<main class="page-setup-link">
+<h1 id="_1">创建设置链接</h1>
+<p>创建发给成员的链接。成员打开链接，查看要添加的内容并批准即可，无需查找或输入任何值。</p>
+<p>您输入的内容以及从扩展程序收到的设置不会离开此浏览器，也不会被保存。链接包含账户 ID 等信息，请仅在组织内部分享。</p>
+<h2 id="1">1. 输入值</h2>
+<div id="setup-form"></div>
+
+<h2 id="2">2. 将设置放入存储桶</h2>
+<p><code>organization.json</code> 包含分发给所有人的设置。以后要更改时，只需编辑此文件，无需重新发送链接。</p>
+<div id="setup-file"></div>
+
+<p>模板中的 <code>name</code> 是成员列表中显示的门户名称。请改成容易辨认的名称，例如公司名称。</p>
+<p>也可以用<a href="organization.html">生成组织设置</a>页面的表单填写 <code>organization.json</code>。</p>
+<p>如何创建存储桶、允许读取以及文件可包含的内容，请参阅<a href="admin.html">管理员</a>页面。</p>
+<h2 id="3">3. 检查链接后再发送</h2>
+<p>将设置放入存储桶后，请先检查链接，再发送给成员。</p>
+<div id="setup-result"></div>
+
+<p>可以放在内部页面或聊天中。所有人使用同一个链接。</p>
+<h2 id="_2">不使用链接</h2>
+<p>如果您在组织中管理 Chrome，或分发 AWS 配置文件，也可以使用以下内容。步骤见<a href="admin.html">管理员</a>页面。</p>
+<div id="setup-other"></div><script type="application/json" class="setup-strings" data-extension="ebjgfmbkkbcpofhpjhhonahibpplednf">{"startUrl": "AWS 访问门户 URL", "startUrlHint": "登录 IAM Identity Center 时打开的 URL。", "startUrlInvalid": "请输入以 https:// 开头的门户 URL。", "accountId": "存放设置的账户 ID", "accountIdHint": "拥有存放 organization.json 的 S3 存储桶的账户。如果只添加门户，请留空。", "accountIdInvalid": "请输入 12 位数字。", "custom": "更改区域、权限集或文件位置", "region": "IAM Identity Center 区域", "regionHint": "门户 URL 中包含区域时会自动填写。", "regionInvalid": "请选择区域。", "regionChoose": "选择区域", "roleName": "读取设置所用的权限集", "roleNameHint": "也可以使用已分配给成员的权限集。最多 8 个，用逗号分隔；* 匹配任意文本。", "roleNameInvalid": "最多 8 个名称，可用字母、数字或 + = . @ _ - *，用逗号分隔。", "link": "设置链接", "linkWait": "输入门户 URL 后，链接会显示在这里。", "linkPortal": "此链接只添加门户。", "linkOrganization": "此链接会添加门户，并读取存储桶中的设置。", "preview": "打开成员看到的页面", "fileWait": "输入账户 ID 后显示。", "bucket": "放置位置：", "policy": "Chrome 托管策略（JSON）", "config": "AWS 配置文件中的几行", "copy": "复制", "copied": "已复制", "copyFailed": "无法复制。请选中文本后复制。", "check": "检查链接", "checkHint": "用你自己的登录确认能否读取设置。不会保存，也不会应用。", "objectUrl": "设置文件的 S3 URL", "objectUrlHint": "使用已有的存储桶时填写。留空则为默认存储桶中的 organization.json。存储桶必须属于上面的账户。如果与门户不在同一区域，请输入以 https:// 开头的对象 URL。", "objectUrlInvalid": "请输入 s3://存储桶/键，或以 https:// 开头的对象 URL。", "objectOther": "指定 S3 URL 时，只能使用设置链接。", "fromNeed": "在安装了 Session Workspace 0.7.0 或更高版本的 Chrome 中，您可以用自己的当前设置来填写。", "fromPick": "要使用的 Provider", "fromChoose": "请选择 Provider", "fromFilled": "已填写。请确认存放设置的账号和权限集是否正确。", "fromFilledPortal": "已填写门户 URL。请在下方输入存放设置的账号 ID。", "fromNone": "没有可用的 Provider。", "start.extension": "从扩展程序的当前设置开始", "start.waiting": "请在扩展程序的页面中确认内容，点击“提供”，然后返回此页面。", "start.declined": "设置未被提供。", "start.gone": "无法接收设置。请再次点击按钮。"}</script><script src="../assets/setup-link.js?v=a7f51ea382" defer></script>
+</main>
+</div>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">源代码</a> · <a href="help.html">故障排除与常见问题</a> · <a href="privacy.html">隐私</a> · <a href="verify.html">核对已安装的版本</a> · <a href="changes.html">更新记录</a></p>
+  <p class="fine">这是一个独立项目，与 Amazon Web Services, Inc. 及其关联公司无隶属、赞助或认可关系。AWS 及 AWS 服务的名称是 Amazon.com, Inc. 或其关联公司的商标。</p>
+</footer>
+</body>
+</html>

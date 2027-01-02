@@ -2,7 +2,7 @@
 
 Crie um link para enviar aos membros. Eles abrem, conferem o que será adicionado e aprovam. Não precisam procurar nem digitar nada.
 
-O que você digita não sai deste navegador. O link contém valores como o ID de uma conta; compartilhe só dentro da organização.
+O que você digita e as configurações recebidas da extensão não saem deste navegador e não são salvos. O link contém valores como o ID de uma conta; compartilhe só dentro da organização.
 
 ## 1. Digite os valores
 

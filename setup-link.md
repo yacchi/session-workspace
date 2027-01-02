@@ -2,7 +2,7 @@
 
 Make a link to send to your members. They open it, check what it adds and approve it. They have nothing to look up or type.
 
-What you enter does not leave this browser. The link contains values such as an account ID, so share it only inside your organization.
+What you enter, and any settings received from the extension, never leave this browser and are not saved. The link contains values such as an account ID, so share it only inside your organization.
 
 ## 1. Enter the values
 

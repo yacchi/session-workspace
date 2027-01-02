@@ -2,7 +2,7 @@
 
 Créez un lien à envoyer aux membres. Ils l'ouvrent, vérifient ce qu'il ajoute et donnent leur accord. Ils n'ont rien à chercher ni à saisir.
 
-Ce que vous saisissez ne quitte pas ce navigateur. Le lien contient des valeurs comme un ID de compte : ne le partagez qu'au sein de votre organisation.
+Ce que vous saisissez et les paramètres reçus de l'extension ne quittent pas ce navigateur et ne sont pas enregistrés. Le lien contient des valeurs comme un ID de compte : ne le partagez qu'au sein de votre organisation.
 
 ## 1. Saisir les valeurs
 

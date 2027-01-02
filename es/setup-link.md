@@ -2,7 +2,7 @@
 
 Cree un enlace para enviarlo a los miembros. Lo abren, revisan lo que añade y lo aprueban. No tienen que buscar ni escribir nada.
 
-Lo que escriba no sale de este navegador. El enlace contiene valores como un ID de cuenta, así que compártalo solo dentro de su organización.
+Lo que escriba y los ajustes recibidos de la extensión no salen de este navegador ni se guardan. El enlace contiene valores como un ID de cuenta, así que compártalo solo dentro de su organización.
 
 ## 1. Escriba los valores
 

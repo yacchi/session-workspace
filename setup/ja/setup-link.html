@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base href="../../ja/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>設定リンクを作る | Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="組織のメンバーに送る設定リンクを作ります。メンバーはリンクを開いて確認するだけで、IAM Identity Center のポータルと組織の設定を追加できます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="設定リンクを作る | Session Workspace for AWS">
+<meta property="og:description" content="組織のメンバーに送る設定リンクを作ります。メンバーはリンクを開いて確認するだけで、IAM Identity Center のポータルと組織の設定を追加できます。">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/ja/setup-link.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="設定リンクを作る | Session Workspace for AWS">
+<meta name="twitter:description" content="組織のメンバーに送る設定リンクを作ります。メンバーはリンクを開いて確認するだけで、IAM Identity Center のポータルと組織の設定を追加できます。">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ja",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="setup-link.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=e37cfd192d">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/ja/setup-link.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/setup-link.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/setup-link.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/setup-link.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/setup-link.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/setup-link.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/setup-link.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/setup-link.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/setup-link.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/setup-link.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/setup-link.html">
+<link rel="alternate" type="text/markdown" href="setup-link.md">
+<script src="../assets/search.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <div class="search" role="search" data-index="search.json">
+    <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sw-search-results" aria-keyshortcuts="/" aria-label="検索" placeholder="検索" autocomplete="off" spellcheck="false">
+    <ul id="sw-search-results" role="listbox" aria-label="検索" hidden></ul>
+    <p class="sr-only" role="status" aria-live="polite"></p>
+    <script type="application/json" class="search-strings">{"label": "検索", "placeholder": "検索", "empty": "一致するページはありません", "failed": "検索できません。", "count": "{n} 件", "count1": "1 件", "loading": "検索を準備しています…"}</script>
+  </div>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../setup-link.html" data-lang="en">English</option><option value="../de/setup-link.html" data-lang="de">Deutsch</option><option value="../es/setup-link.html" data-lang="es">Español</option><option value="../fr/setup-link.html" data-lang="fr">Français</option><option value="../ja/setup-link.html" data-lang="ja" selected>日本語</option><option value="../ko/setup-link.html" data-lang="ko">한국어</option><option value="../pt-BR/setup-link.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/setup-link.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/setup-link.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="テーマ" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome に追加</a>
+  </div>
+</header>
+<div class="layout">
+<aside class="side">
+  <details class="side-menu">
+    <summary>メニュー</summary>
+    <nav class="primary"><p class="nav-group">使い始める</p><ul><li><a href="./">ホーム</a></li><li><a href="getting-started.html">はじめに</a></li><li><a href="aesr.html">AESR から移る</a></li></ul><p class="nav-group">使い方</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">一覧のカスタマイズ</a></li><li><a href="settings.html">設定ページ</a></li><li><a href="ai.html">AI エージェント</a></li><li><a href="help.html">困ったとき・よくある質問</a></li><li><a href="report.html">問題を報告</a></li></ul><p class="nav-group">組織で使う</p><ul><li><a href="admin.html">管理者向け</a></li><li><a href="organization.html">組織の設定を作る</a></li><li><a href="setup-link.html" aria-current="page">設定リンクを作る</a></li></ul><p class="nav-group">情報</p><ul><li><a href="changes.html">更新履歴</a></li><li><a href="verify.html">インストールした版を確かめる</a></li><li><a href="privacy.html">プライバシー</a></li></ul></nav>
+  </details>
+  <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
+</aside>
+<main class="page-setup-link">
+<h1 id="_1">設定リンクを作る</h1>
+<p>メンバーに送るリンクを作ります。メンバーは、リンクを開いて内容を確認し、「承認」を押すだけです。値を調べたり、入力したりする必要はありません。</p>
+<p>入力した内容と、拡張機能から受け取った設定は、このブラウザの外へ送られず、保存もされません。リンクにはアカウントの ID などが含まれるので、組織の中だけで共有してください。</p>
+<h2 id="1">1. 入力する</h2>
+<div id="setup-form"></div>
+
+<h2 id="2">2. 設定をバケットに置く</h2>
+<p><code>organization.json</code> に、全員に配る設定を書きます。あとから変えるときは、このファイルを直すだけです。リンクを送り直す必要はありません。</p>
+<div id="setup-file"></div>
+
+<p>雛形の <code>name</code> は、メンバーの一覧に出るポータルの名前です。会社名など、分かりやすい名前に変えてください。</p>
+<p><code>organization.json</code> は、<a href="organization.html">組織の設定を作る</a>のフォームで入力して作ることもできます。</p>
+<p>バケットの作り方と読み取りの許可、書ける項目は、<a href="admin.html">管理者向けのページ</a>を見てください。</p>
+<h2 id="3">3. 検証してから送る</h2>
+<p>バケットに設定を置いたら、リンクを検証してからメンバーに送ってください。</p>
+<div id="setup-result"></div>
+
+<p>社内のページやチャットに貼ってください。全員に同じリンクで使えます。</p>
+<h2 id="_2">リンクを使わずに配る</h2>
+<p>Chrome を組織で管理しているときや、AWS の設定ファイルを配っているときは、こちらも使えます。手順は<a href="admin.html">管理者向けのページ</a>にあります。</p>
+<div id="setup-other"></div><script type="application/json" class="setup-strings" data-extension="ebjgfmbkkbcpofhpjhhonahibpplednf">{"startUrl": "AWS アクセスポータルの URL", "startUrlHint": "IAM Identity Center にサインインするときに開く URL です。", "startUrlInvalid": "https:// から始まるポータルの URL を入力してください。", "accountId": "設定を置くアカウントの ID", "accountIdHint": "organization.json を置く S3 バケットを持つアカウントです。ポータルの追加だけを頼むときは空のままにします。", "accountIdInvalid": "12 桁の数字で入力してください。", "custom": "リージョン・許可セット・置く場所を変える", "region": "IAM Identity Center のリージョン", "regionHint": "ポータルの URL から分かるときは自動で入ります。", "regionInvalid": "リージョンを選んでください。", "regionChoose": "リージョンを選択", "roleName": "設定を読むときに使う許可セット", "roleNameHint": "メンバーに割り当て済みの許可セットも使えます。カンマ区切りで 8 個まで、* は任意の文字列に一致します。", "roleNameInvalid": "英数字と + = . @ _ - * の名前を、カンマで区切って 8 個まで入力してください。", "link": "設定リンク", "linkWait": "ポータルの URL を入力すると、ここにリンクが出ます。", "linkPortal": "このリンクは、ポータルだけを追加します。", "linkOrganization": "このリンクは、ポータルを追加し、バケットの設定を読みます。", "preview": "メンバーに見える画面を開く", "fileWait": "アカウントの ID を入力すると表示されます。", "bucket": "置く場所:", "policy": "Chrome の管理ポリシー（JSON）", "config": "AWS の設定ファイルの行", "copy": "コピー", "copied": "コピーしました", "copyFailed": "コピーできませんでした。選択してコピーしてください。", "check": "リンクを検証する", "checkHint": "設定を読めるかを、自分のサインインで確かめます。保存も適用もしません。", "objectUrl": "設定ファイルの S3 の URL", "objectUrlHint": "すでにあるバケットを使うときに入力します。空のときは既定のバケットの organization.json です。バケットは上のアカウントのものに限ります。ポータルと別のリージョンにあるときは、https:// で始まるオブジェクト URL を入力してください。", "objectUrlInvalid": "s3://バケット/キー、または https:// で始まるオブジェクト URL を入力してください。", "objectOther": "S3 の URL を指定したときは、設定リンクだけが使えます。", "fromNeed": "Session Workspace 0.7.0 以降を入れた Chrome では、自分の今の設定から入力できます。", "fromPick": "使う Provider", "fromChoose": "Provider を選んでください", "fromFilled": "入力しました。設定を置くアカウントと許可セットが合っているか確かめてください。", "fromFilledPortal": "ポータルの URL を入力しました。設定を置くアカウントの ID は、下で入力してください。", "fromNone": "使える Provider がありませんでした。", "start.extension": "拡張機能の今の設定から始める", "start.waiting": "拡張機能の画面で内容を確かめ、「渡す」を押してから、このページに戻ってください。", "start.declined": "設定は渡されませんでした。", "start.gone": "設定を受け取れませんでした。もう一度押してください。"}</script><script src="../assets/setup-link.js?v=a7f51ea382" defer></script>
+</main>
+</div>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">ソースコード</a> · <a href="help.html">困ったとき・よくある質問</a> · <a href="privacy.html">プライバシー</a> · <a href="verify.html">インストールした版を確かめる</a> · <a href="changes.html">更新履歴</a></p>
+  <p class="fine">これは独立したプロジェクトで、Amazon Web Services, Inc. およびその関連会社とは提携・後援・承認の関係にありません。AWS および AWS のサービス名は Amazon.com, Inc. またはその関連会社の商標です。</p>
+</footer>
+</body>
+</html>

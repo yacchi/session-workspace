@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<script>location.replace("../setup/zh-TW/setup-link.html"+location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
@@ -27,7 +28,7 @@
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:locale:alternate" content="zh_CN">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="zh-TW",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="setup-link.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=d1f420a94f">
+<link rel="stylesheet" href="../assets/site.css?v=e37cfd192d">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/zh-TW/setup-link.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/setup-link.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/setup-link.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/setup-link.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/setup-link.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/setup-link.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/setup-link.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/setup-link.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/setup-link.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/setup-link.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/setup-link.html">
 <link rel="alternate" type="text/markdown" href="setup-link.md">
@@ -59,7 +60,7 @@
 <main class="page-setup-link">
 <h1 id="_1">建立設定連結</h1>
 <p>建立要傳給成員的連結。成員開啟連結，查看要新增的內容並核准即可，不需要查詢或輸入任何值。</p>
-<p>您輸入的內容不會離開此瀏覽器。連結包含帳戶 ID 等資訊，請只在組織內部分享。</p>
+<p>您輸入的內容以及從擴充功能收到的設定不會離開此瀏覽器，也不會被儲存。連結包含帳戶 ID 等資訊，請只在組織內部分享。</p>
 <h2 id="1">1. 輸入值</h2>
 <div id="setup-form"></div>
 
@@ -77,7 +78,7 @@
 <p>可以放在內部頁面或聊天中。所有人使用同一個連結。</p>
 <h2 id="_2">不使用連結</h2>
 <p>如果您在組織中管理 Chrome，或發放 AWS 設定檔，也可以使用以下內容。步驟請見<a href="admin.html">管理員</a>頁面。</p>
-<div id="setup-other"></div><script type="application/json" class="setup-strings">{"startUrl": "AWS 存取入口網站 URL", "startUrlHint": "登入 IAM Identity Center 時開啟的 URL。", "startUrlInvalid": "請輸入以 https:// 開頭的入口網站 URL。", "accountId": "存放設定的帳戶 ID", "accountIdHint": "擁有存放 organization.json 的 S3 儲存貯體的帳戶。若只要新增入口網站，請留空。", "accountIdInvalid": "請輸入 12 位數字。", "custom": "變更區域、許可集或檔案位置", "region": "IAM Identity Center 區域", "regionHint": "入口網站 URL 中包含區域時會自動填入。", "regionInvalid": "請選擇區域。", "regionChoose": "選擇區域", "roleName": "讀取設定所用的許可集", "roleNameHint": "也可以使用已指派給成員的許可集。最多 8 個，以逗號分隔；* 可比對任意文字。", "roleNameInvalid": "最多 8 個名稱，可用英文字母、數字或 + = . @ _ - *，以逗號分隔。", "link": "設定連結", "linkWait": "輸入入口網站 URL 後，連結會顯示在這裡。", "linkPortal": "此連結只會新增入口網站。", "linkOrganization": "此連結會新增入口網站，並讀取儲存貯體中的設定。", "preview": "開啟成員看到的頁面", "fileWait": "輸入帳戶 ID 後顯示。", "bucket": "放置位置：", "policy": "Chrome 受管政策（JSON）", "config": "AWS 設定檔中的幾行", "copy": "複製", "copied": "已複製", "copyFailed": "無法複製。請選取文字後複製。", "check": "檢查連結", "checkHint": "用您自己的登入確認能否讀取設定。不會儲存，也不會套用。", "objectUrl": "設定檔案的 S3 URL", "objectUrlHint": "使用既有的儲存貯體時填寫。留空則為預設儲存貯體中的 organization.json。儲存貯體必須屬於上面的帳戶。如果與入口網站不在同一區域，請輸入以 https:// 開頭的物件 URL。", "objectUrlInvalid": "請輸入 s3://儲存貯體/索引鍵，或以 https:// 開頭的物件 URL。", "objectOther": "指定 S3 URL 時，只能使用設定連結。"}</script><script src="../assets/setup-link.js?v=cd01f6daae" defer></script>
+<div id="setup-other"></div><script type="application/json" class="setup-strings" data-extension="ebjgfmbkkbcpofhpjhhonahibpplednf">{"startUrl": "AWS 存取入口網站 URL", "startUrlHint": "登入 IAM Identity Center 時開啟的 URL。", "startUrlInvalid": "請輸入以 https:// 開頭的入口網站 URL。", "accountId": "存放設定的帳戶 ID", "accountIdHint": "擁有存放 organization.json 的 S3 儲存貯體的帳戶。若只要新增入口網站，請留空。", "accountIdInvalid": "請輸入 12 位數字。", "custom": "變更區域、許可集或檔案位置", "region": "IAM Identity Center 區域", "regionHint": "入口網站 URL 中包含區域時會自動填入。", "regionInvalid": "請選擇區域。", "regionChoose": "選擇區域", "roleName": "讀取設定所用的許可集", "roleNameHint": "也可以使用已指派給成員的許可集。最多 8 個，以逗號分隔；* 可比對任意文字。", "roleNameInvalid": "最多 8 個名稱，可用英文字母、數字或 + = . @ _ - *，以逗號分隔。", "link": "設定連結", "linkWait": "輸入入口網站 URL 後，連結會顯示在這裡。", "linkPortal": "此連結只會新增入口網站。", "linkOrganization": "此連結會新增入口網站，並讀取儲存貯體中的設定。", "preview": "開啟成員看到的頁面", "fileWait": "輸入帳戶 ID 後顯示。", "bucket": "放置位置：", "policy": "Chrome 受管政策（JSON）", "config": "AWS 設定檔中的幾行", "copy": "複製", "copied": "已複製", "copyFailed": "無法複製。請選取文字後複製。", "check": "檢查連結", "checkHint": "用您自己的登入確認能否讀取設定。不會儲存，也不會套用。", "objectUrl": "設定檔案的 S3 URL", "objectUrlHint": "使用既有的儲存貯體時填寫。留空則為預設儲存貯體中的 organization.json。儲存貯體必須屬於上面的帳戶。如果與入口網站不在同一區域，請輸入以 https:// 開頭的物件 URL。", "objectUrlInvalid": "請輸入 s3://儲存貯體/索引鍵，或以 https:// 開頭的物件 URL。", "objectOther": "指定 S3 URL 時，只能使用設定連結。", "fromNeed": "在安裝了 Session Workspace 0.7.0 或更新版本的 Chrome 中，您可以用自己的目前設定來填寫。", "fromPick": "要使用的 Provider", "fromChoose": "請選擇 Provider", "fromFilled": "已填寫。請確認存放設定的帳戶和許可集是否正確。", "fromFilledPortal": "已填寫入口網站 URL。請在下方輸入存放設定的帳戶 ID。", "fromNone": "沒有可用的 Provider。", "start.extension": "從擴充功能的目前設定開始", "start.waiting": "請在擴充功能的頁面中確認內容，按一下「提供」，然後返回此頁面。", "start.declined": "設定未被提供。", "start.gone": "無法接收設定。請再按一次按鈕。"}</script><script src="../assets/setup-link.js?v=a7f51ea382" defer></script>
 </main>
 </div>
 <footer>

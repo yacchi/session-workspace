@@ -2,7 +2,7 @@
 
 Erstellen Sie einen Link für Ihre Mitglieder. Sie öffnen ihn, prüfen, was hinzugefügt wird, und stimmen zu. Sie müssen nichts nachschlagen oder eintippen.
 
-Ihre Eingaben verlassen diesen Browser nicht. Der Link enthält Werte wie eine Konto-ID. Teilen Sie ihn nur innerhalb Ihrer Organisation.
+Ihre Eingaben und die von der Erweiterung empfangenen Einstellungen verlassen diesen Browser nicht und werden nicht gespeichert. Der Link enthält Werte wie eine Konto-ID. Teilen Sie ihn nur innerhalb Ihrer Organisation.
 
 ## 1. Werte eingeben
 

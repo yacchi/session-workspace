@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<script>location.replace("../setup/ja/setup-link.html"+location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
@@ -27,7 +28,7 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ja",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="setup-link.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=d1f420a94f">
+<link rel="stylesheet" href="../assets/site.css?v=e37cfd192d">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/ja/setup-link.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/setup-link.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/setup-link.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/setup-link.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/setup-link.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/setup-link.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/setup-link.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/setup-link.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/setup-link.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/setup-link.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/setup-link.html">
 <link rel="alternate" type="text/markdown" href="setup-link.md">
@@ -59,7 +60,7 @@
 <main class="page-setup-link">
 <h1 id="_1">設定リンクを作る</h1>
 <p>メンバーに送るリンクを作ります。メンバーは、リンクを開いて内容を確認し、「承認」を押すだけです。値を調べたり、入力したりする必要はありません。</p>
-<p>入力した内容は、このブラウザの外へ送られません。リンクにはアカウントの ID などが含まれるので、組織の中だけで共有してください。</p>
+<p>入力した内容と、拡張機能から受け取った設定は、このブラウザの外へ送られず、保存もされません。リンクにはアカウントの ID などが含まれるので、組織の中だけで共有してください。</p>
 <h2 id="1">1. 入力する</h2>
 <div id="setup-form"></div>
 
@@ -77,7 +78,7 @@
 <p>社内のページやチャットに貼ってください。全員に同じリンクで使えます。</p>
 <h2 id="_2">リンクを使わずに配る</h2>
 <p>Chrome を組織で管理しているときや、AWS の設定ファイルを配っているときは、こちらも使えます。手順は<a href="admin.html">管理者向けのページ</a>にあります。</p>
-<div id="setup-other"></div><script type="application/json" class="setup-strings">{"startUrl": "AWS アクセスポータルの URL", "startUrlHint": "IAM Identity Center にサインインするときに開く URL です。", "startUrlInvalid": "https:// から始まるポータルの URL を入力してください。", "accountId": "設定を置くアカウントの ID", "accountIdHint": "organization.json を置く S3 バケットを持つアカウントです。ポータルの追加だけを頼むときは空のままにします。", "accountIdInvalid": "12 桁の数字で入力してください。", "custom": "リージョン・許可セット・置く場所を変える", "region": "IAM Identity Center のリージョン", "regionHint": "ポータルの URL から分かるときは自動で入ります。", "regionInvalid": "リージョンを選んでください。", "regionChoose": "リージョンを選択", "roleName": "設定を読むときに使う許可セット", "roleNameHint": "メンバーに割り当て済みの許可セットも使えます。カンマ区切りで 8 個まで、* は任意の文字列に一致します。", "roleNameInvalid": "英数字と + = . @ _ - * の名前を、カンマで区切って 8 個まで入力してください。", "link": "設定リンク", "linkWait": "ポータルの URL を入力すると、ここにリンクが出ます。", "linkPortal": "このリンクは、ポータルだけを追加します。", "linkOrganization": "このリンクは、ポータルを追加し、バケットの設定を読みます。", "preview": "メンバーに見える画面を開く", "fileWait": "アカウントの ID を入力すると表示されます。", "bucket": "置く場所:", "policy": "Chrome の管理ポリシー（JSON）", "config": "AWS の設定ファイルの行", "copy": "コピー", "copied": "コピーしました", "copyFailed": "コピーできませんでした。選択してコピーしてください。", "check": "リンクを検証する", "checkHint": "設定を読めるかを、自分のサインインで確かめます。保存も適用もしません。", "objectUrl": "設定ファイルの S3 の URL", "objectUrlHint": "すでにあるバケットを使うときに入力します。空のときは既定のバケットの organization.json です。バケットは上のアカウントのものに限ります。ポータルと別のリージョンにあるときは、https:// で始まるオブジェクト URL を入力してください。", "objectUrlInvalid": "s3://バケット/キー、または https:// で始まるオブジェクト URL を入力してください。", "objectOther": "S3 の URL を指定したときは、設定リンクだけが使えます。"}</script><script src="../assets/setup-link.js?v=cd01f6daae" defer></script>
+<div id="setup-other"></div><script type="application/json" class="setup-strings" data-extension="ebjgfmbkkbcpofhpjhhonahibpplednf">{"startUrl": "AWS アクセスポータルの URL", "startUrlHint": "IAM Identity Center にサインインするときに開く URL です。", "startUrlInvalid": "https:// から始まるポータルの URL を入力してください。", "accountId": "設定を置くアカウントの ID", "accountIdHint": "organization.json を置く S3 バケットを持つアカウントです。ポータルの追加だけを頼むときは空のままにします。", "accountIdInvalid": "12 桁の数字で入力してください。", "custom": "リージョン・許可セット・置く場所を変える", "region": "IAM Identity Center のリージョン", "regionHint": "ポータルの URL から分かるときは自動で入ります。", "regionInvalid": "リージョンを選んでください。", "regionChoose": "リージョンを選択", "roleName": "設定を読むときに使う許可セット", "roleNameHint": "メンバーに割り当て済みの許可セットも使えます。カンマ区切りで 8 個まで、* は任意の文字列に一致します。", "roleNameInvalid": "英数字と + = . @ _ - * の名前を、カンマで区切って 8 個まで入力してください。", "link": "設定リンク", "linkWait": "ポータルの URL を入力すると、ここにリンクが出ます。", "linkPortal": "このリンクは、ポータルだけを追加します。", "linkOrganization": "このリンクは、ポータルを追加し、バケットの設定を読みます。", "preview": "メンバーに見える画面を開く", "fileWait": "アカウントの ID を入力すると表示されます。", "bucket": "置く場所:", "policy": "Chrome の管理ポリシー（JSON）", "config": "AWS の設定ファイルの行", "copy": "コピー", "copied": "コピーしました", "copyFailed": "コピーできませんでした。選択してコピーしてください。", "check": "リンクを検証する", "checkHint": "設定を読めるかを、自分のサインインで確かめます。保存も適用もしません。", "objectUrl": "設定ファイルの S3 の URL", "objectUrlHint": "すでにあるバケットを使うときに入力します。空のときは既定のバケットの organization.json です。バケットは上のアカウントのものに限ります。ポータルと別のリージョンにあるときは、https:// で始まるオブジェクト URL を入力してください。", "objectUrlInvalid": "s3://バケット/キー、または https:// で始まるオブジェクト URL を入力してください。", "objectOther": "S3 の URL を指定したときは、設定リンクだけが使えます。", "fromNeed": "Session Workspace 0.7.0 以降を入れた Chrome では、自分の今の設定から入力できます。", "fromPick": "使う Provider", "fromChoose": "Provider を選んでください", "fromFilled": "入力しました。設定を置くアカウントと許可セットが合っているか確かめてください。", "fromFilledPortal": "ポータルの URL を入力しました。設定を置くアカウントの ID は、下で入力してください。", "fromNone": "使える Provider がありませんでした。", "start.extension": "拡張機能の今の設定から始める", "start.waiting": "拡張機能の画面で内容を確かめ、「渡す」を押してから、このページに戻ってください。", "start.declined": "設定は渡されませんでした。", "start.gone": "設定を受け取れませんでした。もう一度押してください。"}</script><script src="../assets/setup-link.js?v=a7f51ea382" defer></script>
 </main>
 </div>
 <footer>

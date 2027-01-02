@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>location.replace("../setup/ko/setup-link.html"+location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
@@ -27,7 +28,7 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ko",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="setup-link.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
-<link rel="stylesheet" href="../assets/site.css?v=d1f420a94f">
+<link rel="stylesheet" href="../assets/site.css?v=e37cfd192d">
 <link rel="canonical" href="https://yacchi.github.io/session-workspace/ko/setup-link.html">
 <link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/setup-link.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/setup-link.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/setup-link.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/setup-link.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/setup-link.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/setup-link.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/setup-link.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/setup-link.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/setup-link.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/setup-link.html">
 <link rel="alternate" type="text/markdown" href="setup-link.md">
@@ -59,7 +60,7 @@
 <main class="page-setup-link">
 <h1 id="_1">설정 링크 만들기</h1>
 <p>구성원에게 보낼 링크를 만듭니다. 구성원은 링크를 열어 내용을 확인하고 승인하기만 하면 됩니다. 값을 찾거나 입력할 필요가 없습니다.</p>
-<p>입력한 내용은 이 브라우저 밖으로 전송되지 않습니다. 링크에는 계정 ID 같은 값이 들어 있으므로 조직 안에서만 공유하세요.</p>
+<p>입력한 내용과 확장 프로그램에서 받은 설정은 이 브라우저 밖으로 전송되지 않으며 저장되지도 않습니다. 링크에는 계정 ID 같은 값이 들어 있으므로 조직 안에서만 공유하세요.</p>
 <h2 id="1">1. 값 입력</h2>
 <div id="setup-form"></div>
 
@@ -77,7 +78,7 @@
 <p>사내 페이지나 채팅에 올리세요. 모두 같은 링크를 쓸 수 있습니다.</p>
 <h2 id="_2">링크 없이 배포하기</h2>
 <p>조직에서 Chrome을 관리하거나 AWS 구성 파일을 배포한다면 이 방법도 쓸 수 있습니다. 절차는 <a href="admin.html">관리자용</a> 페이지에 있습니다.</p>
-<div id="setup-other"></div><script type="application/json" class="setup-strings">{"startUrl": "AWS 액세스 포털 URL", "startUrlHint": "IAM Identity Center에 로그인할 때 여는 URL입니다.", "startUrlInvalid": "https://로 시작하는 포털 URL을 입력하세요.", "accountId": "설정을 둘 계정의 ID", "accountIdHint": "organization.json이 있는 S3 버킷을 소유한 계정입니다. 포털만 추가하려면 비워 두세요.", "accountIdInvalid": "숫자 12자리를 입력하세요.", "custom": "리전, 권한 세트, 파일 위치 바꾸기", "region": "IAM Identity Center 리전", "regionHint": "포털 URL에 있으면 자동으로 입력됩니다.", "regionInvalid": "리전을 선택하세요.", "regionChoose": "리전 선택", "roleName": "설정을 읽을 때 쓰는 권한 세트", "roleNameHint": "구성원에게 이미 할당된 권한 세트도 쓸 수 있습니다. 쉼표로 구분해 최대 8개, *는 임의의 문자열과 일치합니다.", "roleNameInvalid": "영문자, 숫자, + = . @ _ - * 로 된 이름을 쉼표로 구분해 8개까지 입력하세요.", "link": "설정 링크", "linkWait": "포털 URL을 입력하면 여기에 링크가 나옵니다.", "linkPortal": "이 링크는 포털만 추가합니다.", "linkOrganization": "이 링크는 포털을 추가하고 버킷의 설정을 읽습니다.", "preview": "구성원에게 보이는 화면 열기", "fileWait": "계정 ID를 입력하면 표시됩니다.", "bucket": "둘 위치:", "policy": "Chrome 관리 정책(JSON)", "config": "AWS 구성 파일에 넣을 줄", "copy": "복사", "copied": "복사했습니다", "copyFailed": "복사하지 못했습니다. 텍스트를 선택해 복사하세요.", "check": "링크 확인", "checkHint": "자신의 로그인으로 설정을 읽을 수 있는지 확인합니다. 저장하거나 적용하지 않습니다.", "objectUrl": "설정 파일의 S3 URL", "objectUrlHint": "이미 있는 버킷을 사용할 때 입력합니다. 비워 두면 기본 버킷의 organization.json입니다. 버킷은 위 계정의 것이어야 합니다. 포털과 다른 리전에 있으면 https://로 시작하는 객체 URL을 입력하세요.", "objectUrlInvalid": "s3://버킷/키 또는 https://로 시작하는 객체 URL을 입력하세요.", "objectOther": "S3 URL을 지정하면 설정 링크만 사용할 수 있습니다."}</script><script src="../assets/setup-link.js?v=cd01f6daae" defer></script>
+<div id="setup-other"></div><script type="application/json" class="setup-strings" data-extension="ebjgfmbkkbcpofhpjhhonahibpplednf">{"startUrl": "AWS 액세스 포털 URL", "startUrlHint": "IAM Identity Center에 로그인할 때 여는 URL입니다.", "startUrlInvalid": "https://로 시작하는 포털 URL을 입력하세요.", "accountId": "설정을 둘 계정의 ID", "accountIdHint": "organization.json이 있는 S3 버킷을 소유한 계정입니다. 포털만 추가하려면 비워 두세요.", "accountIdInvalid": "숫자 12자리를 입력하세요.", "custom": "리전, 권한 세트, 파일 위치 바꾸기", "region": "IAM Identity Center 리전", "regionHint": "포털 URL에 있으면 자동으로 입력됩니다.", "regionInvalid": "리전을 선택하세요.", "regionChoose": "리전 선택", "roleName": "설정을 읽을 때 쓰는 권한 세트", "roleNameHint": "구성원에게 이미 할당된 권한 세트도 쓸 수 있습니다. 쉼표로 구분해 최대 8개, *는 임의의 문자열과 일치합니다.", "roleNameInvalid": "영문자, 숫자, + = . @ _ - * 로 된 이름을 쉼표로 구분해 8개까지 입력하세요.", "link": "설정 링크", "linkWait": "포털 URL을 입력하면 여기에 링크가 나옵니다.", "linkPortal": "이 링크는 포털만 추가합니다.", "linkOrganization": "이 링크는 포털을 추가하고 버킷의 설정을 읽습니다.", "preview": "구성원에게 보이는 화면 열기", "fileWait": "계정 ID를 입력하면 표시됩니다.", "bucket": "둘 위치:", "policy": "Chrome 관리 정책(JSON)", "config": "AWS 구성 파일에 넣을 줄", "copy": "복사", "copied": "복사했습니다", "copyFailed": "복사하지 못했습니다. 텍스트를 선택해 복사하세요.", "check": "링크 확인", "checkHint": "자신의 로그인으로 설정을 읽을 수 있는지 확인합니다. 저장하거나 적용하지 않습니다.", "objectUrl": "설정 파일의 S3 URL", "objectUrlHint": "이미 있는 버킷을 사용할 때 입력합니다. 비워 두면 기본 버킷의 organization.json입니다. 버킷은 위 계정의 것이어야 합니다. 포털과 다른 리전에 있으면 https://로 시작하는 객체 URL을 입력하세요.", "objectUrlInvalid": "s3://버킷/키 또는 https://로 시작하는 객체 URL을 입력하세요.", "objectOther": "S3 URL을 지정하면 설정 링크만 사용할 수 있습니다.", "fromNeed": "Session Workspace 0.7.0 이상이 설치된 Chrome에서는 내 현재 설정으로 입력할 수 있습니다.", "fromPick": "사용할 Provider", "fromChoose": "Provider를 선택하세요", "fromFilled": "입력했습니다. 설정을 둘 계정과 권한 세트가 맞는지 확인하세요.", "fromFilledPortal": "포털 URL을 입력했습니다. 설정을 둘 계정의 ID는 아래에 입력하세요.", "fromNone": "사용할 수 있는 Provider가 없습니다.", "start.extension": "확장 프로그램의 현재 설정으로 시작", "start.waiting": "확장 프로그램 화면에서 내용을 확인하고 ‘전달’을(를) 누른 다음 이 페이지로 돌아오세요.", "start.declined": "설정이 전달되지 않았습니다.", "start.gone": "설정을 받지 못했습니다. 버튼을 다시 누르세요."}</script><script src="../assets/setup-link.js?v=a7f51ea382" defer></script>
 </main>
 </div>
 <footer>
