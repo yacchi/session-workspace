@@ -82,7 +82,10 @@ export const flowSection = (options: {
   return root;
 };
 
-const secondaryButtonOf = (id: string, label: string): HTMLButtonElement => {
+export const secondaryButtonOf = (
+  id: string,
+  label: string,
+): HTMLButtonElement => {
   const node = buttonOf(id, label);
   node.className = "options-secondary";
   return node;

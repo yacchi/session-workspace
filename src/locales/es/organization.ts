@@ -132,4 +132,33 @@ export const organizationCopyEs: OrganizationCopy = {
     closing:
       "Esta comprobación no puede saber si a cada miembro se le asigna uno de estos conjuntos de permisos.",
   },
+  site: {
+    shareTitle: "Entregar tus ajustes",
+    shareIntro: (site: string) =>
+      `La página de configuración de ${site} solicita tus ajustes. Si pulsas «Entregar», todo lo que se muestra abajo se envía a esa página. La página los usa solo en este navegador y no los envía ni los guarda en ningún sitio.`,
+    shareParts: "Qué entregar",
+    shareLeftOut: (count: number) =>
+      `Providers no incluidos: ${count} (desactivados o de un tipo que una organización no puede distribuir)`,
+    shareContent: "Datos que se entregan",
+    shareApprove: "Entregar",
+    shareApproved: "Ajustes entregados. Vuelve a la página anterior.",
+    shareDeclined: "No se ha entregado nada. Vuelve a la página anterior.",
+    previewTitle: "Vista previa del borrador",
+    previewIntro:
+      "Muestra cómo vería tus roles un miembro que solo usa este borrador, en comparación con tu lista actual. No se guarda ni se aplica nada.",
+    previewRoles: "Tus roles",
+    previewChanged: (count: number) => `Roles que cambian: ${count}`,
+    previewUnchanged: (count: number) => `Roles que no cambian: ${count}`,
+    previewTagsAdded: (names: string) => `Etiquetas que se añaden: ${names}`,
+    previewTagsRemoved: (names: string) => `Etiquetas que se quitan: ${names}`,
+    previewUnknown: (names: string) =>
+      `Los roles de estos Providers aún no se han cargado, así que no se muestran aquí: ${names}`,
+    previewRenamed: (names: string) =>
+      `Estos Providers cambian de nombre. Las etiquetas que salen del nombre no se actualizan aquí: ${names}`,
+    previewNoScript:
+      "El script del borrador no se ejecuta, así que la vista previa no lo refleja.",
+    previewContent: "Contenido del borrador",
+    gone: "Esta solicitud ha caducado o no es válida. Empieza de nuevo desde la página anterior.",
+    unreadable: "No se pudieron leer tus ajustes.",
+  },
 };

@@ -1,20 +1,18 @@
 import {
-  MAX_TAG_RULES,
-  type TagRule,
-  type UiSettings,
-} from "../domain/ui-settings";
+  defaultMatchOf,
+  ROLE_STRENGTH_TAG_RULES,
+  withDefaultMatch,
+} from "../domain/default-tag-rules";
+import { MAX_TAG_RULES, type UiSettings } from "../domain/ui-settings";
+import { writeSettingsBack } from "../domain/settings-ini-write-back";
+import { appliedManualTextOf } from "./manual-provider-refresh";
 import {
+  inSettingsTurn,
   persistSettingsChange,
   type SettingsWritePorts,
 } from "./settings-change";
 
 export const DEFAULT_TAG_RULES_MARK_KEY = "settings.defaultTagRulesAdded";
-
-export const ROLE_STRENGTH_TAG_RULES: readonly TagRule[] = [
-  { tag: "admin", listed: "always", color: "#c0392b" },
-  { tag: "poweruser", listed: "always", color: "#d68910" },
-  { tag: "readonly", listed: "always", color: "#1e8449" },
-];
 
 export interface DefaultTagRulesMark {
   read(): Promise<boolean>;
@@ -25,7 +23,10 @@ export interface DefaultTagRulesPorts {
   settings: { read(): Promise<{ settings: UiSettings; malformed: boolean }> };
   write: SettingsWritePorts;
   mark: DefaultTagRulesMark;
+  scriptEdited(): Promise<boolean>;
 }
+
+export const DEFAULT_TAG_MATCHES_MARK_KEY = "settings.defaultTagMatchesAdded";
 
 export type DefaultTagRulesOutcome =
   | { kind: "skipped" }
@@ -52,9 +53,13 @@ export const addDefaultTagRules = async (
     if (read === null || read.malformed) return { kind: "not-added" };
 
     const existing = read.settings.tagRules;
+    const scriptEdited = await guarded(() => ports.scriptEdited());
+    if (scriptEdited === null) return { kind: "not-added" };
     const missing = ROLE_STRENGTH_TAG_RULES.filter(
       (rule) => !existing.some((own) => own.tag === rule.tag),
-    ).slice(0, Math.max(0, MAX_TAG_RULES - existing.length));
+    )
+      .slice(0, Math.max(0, MAX_TAG_RULES - existing.length))
+      .map(({ match, ...rule }) => (scriptEdited ? rule : { ...rule, match }));
 
     if (missing.length === 0) {
       await guarded(() => ports.mark.write());
@@ -72,4 +77,48 @@ export const addDefaultTagRules = async (
   } catch {
     return { kind: "not-added" };
   }
+};
+
+const writeMatchesToIni = ({ write }: DefaultTagRulesPorts): Promise<boolean> =>
+  inSettingsTurn(async () => {
+    const { settings } = await write.store.read();
+    const applied = appliedManualTextOf(await write.appliedIni());
+    if (applied === null) return true;
+    const before = {
+      ...settings,
+      tagRules: settings.tagRules.map((rule) => {
+        if (rule.match !== defaultMatchOf(rule.tag)) return rule;
+        const bare = { ...rule };
+        delete bare.match;
+        return bare;
+      }),
+    };
+    const back = writeSettingsBack(applied, before, settings);
+    if (!back.ok) return false;
+    return back.text === null || (await write.activate(back.text));
+  });
+
+export const addDefaultTagMatches = async (
+  ports: DefaultTagRulesPorts,
+): Promise<DefaultTagRulesOutcome> => {
+  const marked = await guarded(() => ports.mark.read());
+  const scriptEdited = await guarded(() => ports.scriptEdited());
+  if (marked !== false || scriptEdited !== false) return { kind: "skipped" };
+  const read = await guarded(() => ports.settings.read());
+  if (read === null || read.malformed) return { kind: "not-added" };
+  const existing = read.settings.tagRules;
+  const next = existing.map(withDefaultMatch);
+  const tags = next
+    .filter((rule, index) => rule !== existing[index])
+    .map((rule) => rule.tag);
+  if (tags.length > 0) {
+    const outcome = await guarded(() =>
+      persistSettingsChange(ports.write, { tagRules: next }),
+    );
+    if (outcome?.kind !== "saved") return { kind: "not-added" };
+  } else if ((await guarded(() => writeMatchesToIni(ports))) !== true) {
+    return { kind: "not-added" };
+  }
+  await guarded(() => ports.mark.write());
+  return tags.length > 0 ? { kind: "added", tags } : { kind: "nothing-to-add" };
 };

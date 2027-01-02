@@ -1,3 +1,4 @@
+import { defaultMatchOf } from "./default-tag-rules";
 import {
   CONSOLE_ENHANCEMENTS,
   DEFAULT_CONSOLE_ENHANCEMENTS,
@@ -170,16 +171,37 @@ export const applyOrganizationDocument = (
   const enhancements = applyConsoleEnhancements(input);
   if (enhancements.changed) uiPatch.consoleEnhancements = enhancements.value;
 
+  const documentRules = document.tagRules ?? [];
+  const ownMatch = (tag: string): string | undefined =>
+    ui.tagRules.find((own) => own.tag === tag)?.match;
+  const keepingMatch = <T extends TagRule>(rule: T): T => {
+    const match = ownMatch(rule.tag);
+    return rule.match !== undefined || match === undefined
+      ? rule
+      : { ...rule, match };
+  };
+  const dropped = (rule: TagRule): boolean => {
+    const before = Object.hasOwn(ledger.tagRules, rule.tag)
+      ? ledger.tagRules[rule.tag].match
+      : undefined;
+    return before !== undefined && before === ownMatch(rule.tag);
+  };
   const tagMerge = mergeOrganizationList<TagRule>({
     current: ui.tagRules,
-    admin: (document.tagRules ?? []).map(({ strength, ...rule }) => ({
+    admin: documentRules.map(({ strength, ...rule }) => ({
       key: rule.tag,
       strength,
-      item: rule,
+      item: dropped(rule) ? rule : keepingMatch(rule),
     })),
-    applied: ledger.tagRules,
+    applied: Object.fromEntries(
+      Object.entries(ledger.tagRules).map(([tag, rule]) => [
+        tag,
+        ownMatch(tag) === defaultMatchOf(tag) ? keepingMatch(rule) : rule,
+      ]),
+    ),
     keyOf: (rule) => rule.tag,
     capacity: MAX_TAG_RULES,
+    newBeforeOwn: true,
   });
   if (!sameValue(tagMerge.items, ui.tagRules))
     uiPatch.tagRules = tagMerge.items;
@@ -204,7 +226,17 @@ export const applyOrganizationDocument = (
     ledger: {
       settings,
       consoleEnhancements: enhancements.applied,
-      tagRules: tagMerge.applied,
+      tagRules: Object.fromEntries(
+        Object.entries(tagMerge.applied).map(([tag, rule]) => {
+          const source =
+            documentRules.find((own) => own.tag === tag && !dropped(own)) ??
+            null;
+          if (source === null || source.match !== undefined) return [tag, rule];
+          const own = { ...rule };
+          delete own.match;
+          return [tag, own];
+        }),
+      ),
       providers: providerMerge.applied,
     },
     skipped: [

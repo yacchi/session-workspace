@@ -698,9 +698,9 @@ export interface BuiltInStages {
    * and a profile that `match` does not select is never counted.
    *
    * A tag is how a script colours profiles: the Tags section (`tagRules`)
-   * gives the tag a colour. The default script tags profiles `admin`,
-   * `poweruser` or `readonly` by role, and the extension adds a rule with a
-   * colour for each of those three tags once.
+   * gives the tag a colour. A rule there can also attach its tag by account
+   * or role name without a script; use this stage for a choice such a
+   * condition cannot express.
    */
   tag(
     tag: string,

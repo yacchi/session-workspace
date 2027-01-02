@@ -189,6 +189,11 @@ const tagEditPlan = (
       set[priorityKey] = String(after.priority);
   } else if (written(priorityKey)) unset.push(priorityKey);
 
+  const matchKey = TAG_RULE_INI_KEYS.match;
+  if (after.match !== undefined) {
+    if (valueOf(matchKey) !== after.match) set[matchKey] = after.match;
+  } else if (written(matchKey)) unset.push(matchKey);
+
   if (Object.keys(set).length === 0 && unset.length === 0) return null;
   return { kind: "edit", tag, after, set, unset };
 };

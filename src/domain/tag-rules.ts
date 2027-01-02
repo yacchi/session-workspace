@@ -1,18 +1,79 @@
-import type { ResolvedRoleProfile, WorkflowGraph } from "./configuration";
+import {
+  MAX_PROFILE_TAGS,
+  type ResolvedRoleProfile,
+  type WorkflowGraph,
+} from "./configuration";
+import {
+  parseTagMatch,
+  tagMatchApplies,
+  type TagMatchExpression,
+  type TagMatchFunction,
+} from "./tag-match";
 import type { TagRuleSettings } from "./ui-settings";
 
 const derivedFromTag = (profile: ResolvedRoleProfile): boolean =>
-  profile.colorTag !== null || profile.priorityTag !== null;
+  profile.colorTag !== null ||
+  profile.priorityTag !== null ||
+  (profile.attachedTags?.length ?? 0) > 0;
+
+const ACCOUNT_ID = /^\d{12}$/;
+
+export type MatchSubject = Partial<
+  Pick<
+    ResolvedRoleProfile,
+    "accountName" | "accountRef" | "roleName" | "roleOfName"
+  >
+>;
+
+const nameFor = (
+  profile: MatchSubject,
+  name: TagMatchFunction,
+  pattern: string,
+): string | null => {
+  if (name === "Role") return profile.roleOfName || profile.roleName || null;
+  return (
+    (ACCOUNT_ID.test(pattern) ? profile.accountRef : profile.accountName) ||
+    null
+  );
+};
+
+export const matchesProfile = (
+  match: TagMatchExpression,
+  profile: MatchSubject,
+): boolean =>
+  tagMatchApplies(match, (name, pattern) => nameFor(profile, name, pattern));
+
+interface Attachment {
+  tag: string;
+  match: TagMatchExpression;
+}
+
+const attachmentsOf = (settings: TagRuleSettings): Attachment[] =>
+  settings.tagRules.flatMap((rule) => {
+    const parsed = rule.match === undefined ? null : parseTagMatch(rule.match);
+    return parsed?.ok ? [{ tag: rule.tag, match: parsed.expression }] : [];
+  });
 
 const applyToProfile = (
   profile: ResolvedRoleProfile,
   settings: TagRuleSettings,
+  attachments: readonly Attachment[],
 ): ResolvedRoleProfile => {
+  const previous = new Set(profile.attachedTags ?? []);
+  const own = profile.tags.filter((tag) => !previous.has(tag));
+  const attached = [
+    ...new Set(
+      attachments
+        .filter((rule) => matchesProfile(rule.match, profile))
+        .map((rule) => rule.tag),
+    ),
+  ]
+    .filter((tag) => !own.includes(tag))
+    .slice(0, Math.max(0, MAX_PROFILE_TAGS - own.length));
+  const tags = [...own, ...attached];
   const ownColor = profile.colorTag === null ? profile.color : null;
   const ownPriority = profile.priorityTag === null ? profile.arwPriority : null;
-  const matching = settings.tagRules.filter((rule) =>
-    profile.tags.includes(rule.tag),
-  );
+  const matching = settings.tagRules.filter((rule) => tags.includes(rule.tag));
   const colorRule =
     ownColor === null || settings.preferTagColor
       ? matching.find((rule) => rule.color !== undefined)
@@ -21,13 +82,17 @@ const applyToProfile = (
     ownPriority === null
       ? matching.find((rule) => rule.priority !== undefined)
       : undefined;
-  return {
+  const settled: ResolvedRoleProfile = {
     ...profile,
+    tags,
     color: colorRule?.color ?? ownColor ?? null,
     colorTag: colorRule?.tag ?? null,
     arwPriority: ownPriority ?? priorityRule?.priority ?? null,
     priorityTag: priorityRule?.tag ?? null,
   };
+  delete settled.attachedTags;
+  if (attached.length > 0) settled.attachedTags = attached;
+  return settled;
 };
 
 export const applyTagRules = (
@@ -39,12 +104,13 @@ export const applyTagRules = (
     !Object.values(graph.profilesByName).some(derivedFromTag)
   )
     return graph;
+  const attachments = attachmentsOf(settings);
   return {
     ...graph,
     profilesByName: Object.fromEntries(
       Object.entries(graph.profilesByName).map(([name, profile]) => [
         name,
-        applyToProfile(profile, settings),
+        applyToProfile(profile, settings, attachments),
       ]),
     ),
   };

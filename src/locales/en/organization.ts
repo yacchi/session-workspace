@@ -125,6 +125,36 @@ export const organizationCopyEn = {
     closing:
       "This check cannot tell whether each member is assigned one of these permission sets.",
   },
+  site: {
+    shareTitle: "Hand over your settings",
+    shareIntro: (site: string) =>
+      `The setup page on ${site} is asking for your settings. If you press "Hand over", everything shown below goes to that page. The page uses them only in this browser, and does not send or save them anywhere.`,
+    shareParts: "What to hand over",
+    shareLeftOut: (count: number) =>
+      `Providers not included: ${count} (turned off, or of a kind an organization cannot distribute)`,
+    shareContent: "Data to hand over",
+    shareApprove: "Hand over",
+    shareApproved: "Handed over. Go back to the page you came from.",
+    shareDeclined:
+      "Nothing was handed over. Go back to the page you came from.",
+    previewTitle: "Preview of the draft",
+    previewIntro:
+      "Shows how your roles would look to a member who uses only this draft, compared with your list now. Nothing is saved or applied.",
+    previewRoles: "Your roles",
+    previewChanged: (count: number) => `Roles that change: ${count}`,
+    previewUnchanged: (count: number) => `Roles that stay the same: ${count}`,
+    previewTagsAdded: (names: string) => `Tags added: ${names}`,
+    previewTagsRemoved: (names: string) => `Tags removed: ${names}`,
+    previewUnknown: (names: string) =>
+      `Roles from these providers have not been loaded, so they are not shown here: ${names}`,
+    previewRenamed: (names: string) =>
+      `These providers get a new name. Tags that come from the name are not updated here: ${names}`,
+    previewNoScript:
+      "The script in the draft is not run, so the preview does not reflect it.",
+    previewContent: "Contents of the draft",
+    gone: "This request has expired or is not valid. Start again from the page you came from.",
+    unreadable: "Your settings could not be read.",
+  },
 };
 
 export type OrganizationCopy = typeof organizationCopyEn;

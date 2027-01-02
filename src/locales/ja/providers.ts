@@ -314,6 +314,18 @@ export const providersCopyJa: ProvidersCopy = {
   tagRulePriorityHelp:
     "設定ファイルには sws_priority として書き込みます。空欄なら重みを付けません。",
   tagRulePriorityNone: "なし",
+  tagMatch: "付ける条件",
+  tagMatchNone: "自動で付けない",
+  tagMatchHint:
+    "付ける条件に合うロールには、タグを自動で付けます。例: Account(`*prod*`) && Role(`*Admin*`)。* は任意の文字列、&& は両方、|| はどちらか、! は否定です。",
+  tagMatchCount: (count: number) => `当てはまるロール: ${count} 件`,
+  tagMatchProblems: {
+    syntax: (position: number) =>
+      `${position} 文字目の付近を確かめてください。書き方の例: Account(\`*prod*\`)`,
+    function: (position: number) =>
+      `${position} 文字目の名前は使えません。使えるのは Account と Role です。`,
+    limit: () => "式が長すぎるか、かっこが深すぎます。",
+  },
   tagRuleControlFor: (control: string, tag: string) => `${tag} の${control}`,
   tagRulePriorityInvalid: (limit: number) =>
     `-${limit} から ${limit} までの整数を入力してください。`,

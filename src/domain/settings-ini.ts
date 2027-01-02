@@ -5,6 +5,7 @@ import {
 import { RETIRED_EFFECTIVE_COLUMNS } from "./effective-configuration";
 import { formatIni, type IniSection, type ParsedIni } from "./ini";
 import { ORGANIZATION_SETTING_KEYS } from "./organization-document";
+import { isTagMatch } from "./tag-match";
 import {
   isProfileColor,
   isProfilePriority,
@@ -63,6 +64,7 @@ export const TAG_RULE_INI_KEYS = {
   listed: "listed",
   color: "color",
   priority: "priority",
+  match: "match",
 } as const;
 
 export type SharedSettings = { [K in IniSettingKey]?: UiSettings[K] };
@@ -139,6 +141,9 @@ const tagRuleSections = (rules: readonly TagRule[]): IniSection[] =>
       ...(rule.priority === undefined
         ? {}
         : { [TAG_RULE_INI_KEYS.priority]: String(rule.priority) }),
+      ...(rule.match === undefined
+        ? {}
+        : { [TAG_RULE_INI_KEYS.match]: rule.match }),
     }),
   );
 
@@ -157,7 +162,10 @@ const readTagSection = (
   if (!isProfileTag(tag) || keptTags.has(tag)) return { ok: false, key: null };
   const rule: TagRule = { tag, listed: "always" };
   for (const [key, raw] of Object.entries(section.values)) {
-    if (key === TAG_RULE_INI_KEYS.listed) {
+    if (key === TAG_RULE_INI_KEYS.match) {
+      if (!isTagMatch(raw)) return { ok: false, key };
+      rule.match = raw;
+    } else if (key === TAG_RULE_INI_KEYS.listed) {
       const listed = raw.toLowerCase();
       if (!isTagListing(listed)) return { ok: false, key };
       rule.listed = listed;

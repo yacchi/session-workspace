@@ -124,4 +124,33 @@ export const organizationCopyKo: OrganizationCopy = {
     closing:
       "구성원마다 권한 세트가 할당되어 있는지는 여기서 확인할 수 없습니다.",
   },
+  site: {
+    shareTitle: "설정 전달",
+    shareIntro: (site: string) =>
+      `${site}의 설정 페이지가 내 설정을 요청하고 있습니다. "전달"을 누르면 아래에 표시된 모든 내용이 그 페이지로 전달됩니다. 페이지는 받은 설정을 이 브라우저 안에서만 사용하며, 다른 곳으로 보내거나 저장하지 않습니다.`,
+    shareParts: "전달할 내용",
+    shareLeftOut: (count: number) =>
+      `포함되지 않는 Provider: ${count}개(꺼져 있거나 조직에서 배포할 수 없는 종류)`,
+    shareContent: "전달할 데이터",
+    shareApprove: "전달",
+    shareApproved: "전달했습니다. 이전 페이지로 돌아가세요.",
+    shareDeclined: "아무것도 전달하지 않았습니다. 이전 페이지로 돌아가세요.",
+    previewTitle: "초안 미리 보기",
+    previewIntro:
+      "이 초안만 사용하는 구성원의 목록에서 내 역할이 어떻게 보이는지 현재 내 목록과 비교해 표시합니다. 저장하거나 적용하지 않습니다.",
+    previewRoles: "내 역할",
+    previewChanged: (count: number) => `바뀌는 역할: ${count}개`,
+    previewUnchanged: (count: number) => `바뀌지 않는 역할: ${count}개`,
+    previewTagsAdded: (names: string) => `붙는 태그: ${names}`,
+    previewTagsRemoved: (names: string) => `떨어지는 태그: ${names}`,
+    previewUnknown: (names: string) =>
+      `다음 Provider의 역할은 아직 불러오지 않아 여기에 표시되지 않습니다: ${names}`,
+    previewRenamed: (names: string) =>
+      `다음 Provider는 이름이 바뀝니다. 이름에서 붙는 태그의 변화는 여기에 반영되지 않습니다: ${names}`,
+    previewNoScript:
+      "초안의 스크립트는 실행하지 않으므로 미리 보기에 반영되지 않습니다.",
+    previewContent: "초안 내용",
+    gone: "이 요청은 만료되었거나 유효하지 않습니다. 이전 페이지에서 다시 시작하세요.",
+    unreadable: "설정을 읽을 수 없습니다.",
+  },
 };

@@ -138,4 +138,34 @@ export const organizationCopyDe: OrganizationCopy = {
     closing:
       "Hier lässt sich nicht prüfen, ob jedem Mitglied einer dieser Berechtigungssätze zugewiesen ist.",
   },
+  site: {
+    shareTitle: "Einstellungen übergeben",
+    shareIntro: (site: string) =>
+      `Die Einrichtungsseite auf ${site} fragt nach Ihren Einstellungen. Wenn Sie auf „Übergeben“ klicken, geht alles unten Angezeigte an diese Seite. Die Seite verwendet sie nur in diesem Browser und sendet oder speichert sie nirgendwo.`,
+    shareParts: "Was übergeben wird",
+    shareLeftOut: (count: number) =>
+      `Nicht enthaltene Provider: ${count} (deaktiviert oder von einer Art, die eine Organisation nicht verteilen kann)`,
+    shareContent: "Zu übergebende Daten",
+    shareApprove: "Übergeben",
+    shareApproved: "Übergeben. Kehren Sie zur vorherigen Seite zurück.",
+    shareDeclined:
+      "Es wurde nichts übergeben. Kehren Sie zur vorherigen Seite zurück.",
+    previewTitle: "Vorschau des Entwurfs",
+    previewIntro:
+      "Zeigt, wie Ihre Rollen bei einem Mitglied aussehen würden, das nur diesen Entwurf verwendet, verglichen mit Ihrer jetzigen Liste. Es wird nichts gespeichert oder angewendet.",
+    previewRoles: "Ihre Rollen",
+    previewChanged: (count: number) => `Rollen, die sich ändern: ${count}`,
+    previewUnchanged: (count: number) => `Rollen, die gleich bleiben: ${count}`,
+    previewTagsAdded: (names: string) => `Tags dazu: ${names}`,
+    previewTagsRemoved: (names: string) => `Tags entfallen: ${names}`,
+    previewUnknown: (names: string) =>
+      `Die Rollen dieser Provider wurden noch nicht geladen und werden hier nicht gezeigt: ${names}`,
+    previewRenamed: (names: string) =>
+      `Diese Provider erhalten einen neuen Namen. Tags, die aus dem Namen entstehen, sind hier nicht aktualisiert: ${names}`,
+    previewNoScript:
+      "Das Skript im Entwurf wird nicht ausgeführt und ist in der Vorschau nicht berücksichtigt.",
+    previewContent: "Inhalt des Entwurfs",
+    gone: "Diese Anfrage ist abgelaufen oder ungültig. Beginnen Sie auf der vorherigen Seite erneut.",
+    unreadable: "Ihre Einstellungen konnten nicht gelesen werden.",
+  },
 };

@@ -188,43 +188,8 @@ describe("The script installed when you have not written one", () => {
       ),
     ]);
 
-    expect(output).toMatch(/^sws_tags = admin$/m);
-    expect(output).toMatch(/^sws_tags = poweruser$/m);
-    expect(output).toMatch(/^sws_tags = readonly$/m);
-    expect(output).not.toContain("color =");
-  });
-
-  it("leaves a role it does not recognise untagged", async () => {
-    const output = await outputOf([
-      manual(
-        [
-          "[base]",
-          "aws_account_id = 222222222222",
-          "role_name = Bootstrap",
-          "",
-        ].join("\n"),
-      ),
-    ]);
-
-    expect(output).toContain("[profile base]");
     expect(output).not.toContain("sws_tags");
     expect(output).not.toContain("color =");
-  });
-
-  it("keeps a colour the configuration already declared and still tags the role", async () => {
-    const output = await outputOf([
-      manual(
-        [
-          "[prod]",
-          "role_arn = arn:aws:iam::222222222222:role/AdministratorAccess",
-          "color = b4341f",
-          "",
-        ].join("\n"),
-      ),
-    ]);
-
-    expect(output).toContain("color = b4341f");
-    expect(output).toMatch(/^sws_tags = admin$/m);
   });
 
   // `keep` is where a source you cannot edit gets filtered, so the shipped

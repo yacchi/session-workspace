@@ -151,10 +151,14 @@
 }
 
 .organization-flow > p,
+#site-share-body > p,
 #organization-check-results > p {
   margin: 0 0 12px;
   overflow-wrap: anywhere;
   text-wrap: pretty;
+}
+.organization-flow .options-fieldset {
+  margin-bottom: 12px;
 }
 .organization-flow dl {
   display: grid;

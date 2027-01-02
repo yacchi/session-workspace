@@ -128,4 +128,33 @@ export const organizationCopyJa: OrganizationCopy = {
     closing:
       "メンバーそれぞれに許可セットが割り当てられているかは、ここでは確かめられません。",
   },
+  site: {
+    shareTitle: "設定をページに渡す",
+    shareIntro: (site: string) =>
+      `${site} のセットアップページが、あなたの設定を求めています。「渡す」を押すと、下に表示した内容がすべてそのページに渡ります。ページは受け取った設定をこのブラウザの中だけで使い、ほかへ送信も保存もしません。`,
+    shareParts: "渡す内容",
+    shareLeftOut: (count: number) =>
+      `含まない Provider: ${count} 件（オフのもの、組織の設定では配れないもの）`,
+    shareContent: "渡すデータ",
+    shareApprove: "渡す",
+    shareApproved: "渡しました。元のページに戻ってください。",
+    shareDeclined: "何も渡しませんでした。元のページに戻ってください。",
+    previewTitle: "下書きのプレビュー",
+    previewIntro:
+      "この下書きだけを使うメンバーの一覧で、あなたのロールがどう見えるかを示します。今のあなたの一覧と比べます。保存も適用もしません。",
+    previewRoles: "あなたのロール",
+    previewChanged: (count: number) => `変わるロール: ${count} 件`,
+    previewUnchanged: (count: number) => `変わらないロール: ${count} 件`,
+    previewTagsAdded: (names: string) => `付くタグ: ${names}`,
+    previewTagsRemoved: (names: string) => `外れるタグ: ${names}`,
+    previewUnknown: (names: string) =>
+      `次の Provider はロールをまだ読み込んでいないため、見え方を出せません: ${names}`,
+    previewRenamed: (names: string) =>
+      `次の Provider は名前が変わります。名前から付くタグの変化は、ここには反映していません: ${names}`,
+    previewNoScript:
+      "下書きのスクリプトは実行しないため、プレビューには反映していません。",
+    previewContent: "下書きの内容",
+    gone: "この要求は期限切れか、有効ではありません。元のページからやり直してください。",
+    unreadable: "設定を読み取れませんでした。",
+  },
 };

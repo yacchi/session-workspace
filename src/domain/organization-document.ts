@@ -19,6 +19,7 @@ import {
 } from "./identity-center-authorization";
 import { s3ObjectKeyOf, type S3ObjectKey } from "./s3-configuration";
 import { isBoundedUtf8, MAX_SCRIPT_SOURCE_BYTES, utf8Size } from "./script";
+import { isTagMatch } from "./tag-match";
 import {
   DEFAULT_UI_SETTINGS,
   validateTagRules,
@@ -131,6 +132,7 @@ const TAG_RULE_ITEM_KEYS = keysOf<OrganizationTagRule>({
   listed: "required",
   color: "optional",
   priority: "optional",
+  match: "optional",
   strength: "required",
 });
 const PROVIDER_ID_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
@@ -292,14 +294,21 @@ const compatibleSettings = (value: unknown): unknown => {
   return settings;
 };
 
+const compatibleTagRule = (element: unknown): unknown => {
+  const rule = pickKnown(element, TAG_RULE_ITEM_KEYS);
+  if (!plain(rule) || rule.match === undefined) return rule;
+  const match = typeof rule.match === "string" ? rule.match.trim() : null;
+  if (isTagMatch(match)) rule.match = match;
+  else delete rule.match;
+  return rule;
+};
+
 const compatibleDocument = (parsed: Record<string, unknown>): unknown => {
   const document = pickKnown(parsed, DOCUMENT_KEYS) as Record<string, unknown>;
   if (Object.hasOwn(document, "settings"))
     document.settings = compatibleSettings(document.settings);
   if (Array.isArray(document.tagRules))
-    document.tagRules = document.tagRules.map((element) =>
-      pickKnown(element, TAG_RULE_ITEM_KEYS),
-    );
+    document.tagRules = document.tagRules.map(compatibleTagRule);
   if (Array.isArray(document.providers))
     document.providers = document.providers.map((element) =>
       pickKnown(element, PROVIDER_KEYS),

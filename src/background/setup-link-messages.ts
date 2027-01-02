@@ -31,6 +31,11 @@ const INVALID: SetupLinkReply = { ok: false, code: "SETUP_LINK_INVALID" };
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+export const isSiteBridgeMessage = (
+  message: unknown,
+): message is Record<string, unknown> & { type: "SITE_BRIDGE" } =>
+  isRecord(message) && message.type === "SITE_BRIDGE";
+
 export const isSetupLinkSender = (
   sender: chrome.runtime.MessageSender,
 ): sender is chrome.runtime.MessageSender & { tab: chrome.tabs.Tab } => {
@@ -75,24 +80,29 @@ export const answerSetupLink = (
   return INVALID;
 };
 
-const openSetupPage = (tab: chrome.tabs.Tab, link: SetupLink): void => {
-  void chrome.tabs.create({
+export const openSetupPage = (
+  tab: chrome.tabs.Tab,
+  link: SetupLink,
+): Promise<chrome.tabs.Tab> =>
+  chrome.tabs.create({
     url: chrome.runtime.getURL(setupLinkPage(link)),
     windowId: tab.windowId,
     index: tab.index + 1,
     openerTabId: tab.id,
   });
-};
 
 export const registerSetupLinkListener = (): void => {
   chrome.runtime.onMessageExternal.addListener(
     (message, sender, sendResponse) => {
+      if (isSiteBridgeMessage(message)) return false;
       const reply = answerSetupLink(message, sender, {
         version: chrome.runtime.getManifest().version,
-        openSetup: (tab, payload) =>
-          openSetupPage(tab, { kind: "setup", payload }),
-        openCheck: (tab, payload) =>
-          openSetupPage(tab, { kind: "check", payload }),
+        openSetup: (tab, payload) => {
+          void openSetupPage(tab, { kind: "setup", payload });
+        },
+        openCheck: (tab, payload) => {
+          void openSetupPage(tab, { kind: "check", payload });
+        },
       });
       if (reply === null) return false;
       sendResponse(reply);

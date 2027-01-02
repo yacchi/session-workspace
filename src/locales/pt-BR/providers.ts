@@ -319,6 +319,19 @@ export const providersCopyPtBR: ProvidersCopy = {
   tagRulePriorityHelp:
     "Gravado no arquivo de configuração como sws_priority. Deixe em branco para não ter peso.",
   tagRulePriorityNone: "Nenhum",
+  tagMatch: "Aplicar se",
+  tagMatchNone: "Não automaticamente",
+  tagMatchHint:
+    "As funções que atendem à condição recebem a tag automaticamente. Exemplo: Account(`*prod*`) && Role(`*Admin*`). * representa qualquer texto, && é e, || é ou, ! é não.",
+  tagMatchCount: (count: number) => `Funções correspondentes: ${count}`,
+  tagMatchProblems: {
+    syntax: (position: number) =>
+      `Verifique perto do caractere ${position}. Exemplo: Account(\`*prod*\`)`,
+    function: (position: number) =>
+      `O nome no caractere ${position} não está disponível. Use Account ou Role.`,
+    limit: () =>
+      "A condição é longa demais ou tem parênteses aninhados demais.",
+  },
   tagRuleControlFor: (control: string, tag: string) => `${control} de ${tag}`,
   tagRulePriorityInvalid: (limit: number) =>
     `Digite um número inteiro de -${limit} a ${limit}.`,

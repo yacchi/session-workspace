@@ -17,10 +17,8 @@ import {
 } from "../src/domain/provider-integration";
 import type { OrganizationCoordinatorPorts } from "../src/application/organization-coordinator";
 import { MANAGED_ORGANIZATION_DOCUMENT_KEY } from "../src/infrastructure/organization-repository";
-import {
-  DEFAULT_TAG_RULES_MARK_KEY,
-  ROLE_STRENGTH_TAG_RULES,
-} from "../src/application/default-tag-rules";
+import { DEFAULT_TAG_RULES_MARK_KEY } from "../src/application/default-tag-rules";
+import { ROLE_STRENGTH_TAG_RULES } from "../src/domain/default-tag-rules";
 
 const INI =
   "[safe]\naws_account_id = 111111111111\nrole_name = ReadOnlyAccess\n";
@@ -80,6 +78,7 @@ const stubChrome = (): void => {
         onMessageExternal: event("runtime.onMessageExternal"),
         onInstalled: event("runtime.onInstalled"),
         getURL: (path: string) => `chrome-extension://test/${path}`,
+        getManifest: () => ({ version: "0.0.0" }),
         lastError: undefined,
       },
       storage: {
@@ -385,6 +384,62 @@ describe("what the service worker is wired to", () => {
     expect(listeners["alarms.onAlarm"]).toBeGreaterThan(0);
     expect(listeners["tabs.onUpdated"]).toBeGreaterThan(0);
     expect(listeners["tabs.onRemoved"]).toBeGreaterThan(0);
+  }, 30_000);
+
+  it("gives each site bridge message one answer, from the site bridge", async () => {
+    freshWorker();
+    handlers["runtime.onMessage"] = [];
+    handlers["runtime.onMessageExternal"] = [];
+    await import("../src/background/service-worker");
+    const pause = () => new Promise((done) => setTimeout(done, 50));
+    const send = async (
+      name: string,
+      message: unknown,
+      sender: unknown,
+    ): Promise<unknown[]> => {
+      const answers: unknown[] = [];
+      for (const handler of handlers[name]!)
+        handler(message, sender, (answer: unknown) => answers.push(answer));
+      await pause();
+      return answers;
+    };
+    const site = {
+      tab: { id: 7, index: 0, windowId: 1 },
+      url: "https://yacchi.github.io/session-workspace/setup/",
+      frameId: 0,
+      documentId: "document-a",
+    };
+    const ask = (message: object, sender: object = site) =>
+      send(
+        "runtime.onMessageExternal",
+        { type: "SITE_BRIDGE", ...message },
+        sender,
+      );
+    const page = (message: object, path: string) =>
+      send("runtime.onMessage", message, {
+        id: "test-extension",
+        url: `chrome-extension://test-extension/${path}`,
+      });
+
+    expect(await ask({ op: "hello" }, { ...site, frameId: 2 })).toEqual([]);
+    const [requested, ...others] = (await ask({
+      op: "settings.request",
+    })) as Array<{ ticket: string }>;
+    expect(others).toEqual([]);
+    const { ticket } = requested!;
+    const approval = {
+      type: "SITE_BRIDGE_SHARE_APPROVE",
+      ticket,
+      document: '{"version":1}',
+    };
+    expect(await page(approval, "popup.html")).toEqual([{ ok: false }]);
+    expect(await ask({ op: "settings.result", ticket })).toEqual([
+      { ok: true, status: "pending" },
+    ]);
+    expect(await page(approval, "options.html")).toEqual([{ ok: true }]);
+    expect(await ask({ op: "settings.result", ticket })).toEqual([
+      { ok: true, status: "approved", document: '{"version":1}' },
+    ]);
   }, 30_000);
 
   it("keeps the version of an update the browser has downloaded for the pages to read", async () => {

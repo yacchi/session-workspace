@@ -197,6 +197,7 @@ import type {
   OrganizationRequestHandler,
   OrganizationResponse,
 } from "../shared/organization-messages";
+import { validateSiteBridgePageRequest } from "../shared/site-bridge-messages";
 
 export const CONSOLE_TAB_READY_ATTEMPTS = 40;
 export const CONSOLE_TAB_READY_INTERVAL_MS = 250;
@@ -2367,6 +2368,7 @@ export const registerMessageRouter = (
       return true;
     }
     if (validateProviderScriptBridgeRequest(message)) return false;
+    if (validateSiteBridgePageRequest(message) !== null) return false;
     const callbackRequest = validateIdentityCenterCallbackRequest(message);
     if (callbackRequest) {
       if (!providerRuntime || !validateIdentityCenterCallbackSender(sender)) {

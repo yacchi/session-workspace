@@ -135,4 +135,33 @@ export const organizationCopyFr: OrganizationCopy = {
     closing:
       "Cette vérification ne peut pas dire si chaque membre se voit attribuer l'un de ces ensembles d'autorisations.",
   },
+  site: {
+    shareTitle: "Transmettre vos paramètres",
+    shareIntro: (site: string) =>
+      `La page de configuration sur ${site} demande vos paramètres. Si vous cliquez sur « Transmettre », tout ce qui est affiché ci-dessous est transmis à cette page. La page les utilise uniquement dans ce navigateur ; elle ne les envoie nulle part et ne les enregistre pas.`,
+    shareParts: "Éléments à transmettre",
+    shareLeftOut: (count: number) =>
+      `Providers non inclus : ${count} (désactivés ou d'un type qu'une organisation ne peut pas distribuer)`,
+    shareContent: "Données à transmettre",
+    shareApprove: "Transmettre",
+    shareApproved: "Paramètres transmis. Revenez à la page précédente.",
+    shareDeclined: "Rien n'a été transmis. Revenez à la page précédente.",
+    previewTitle: "Aperçu du brouillon",
+    previewIntro:
+      "Montre vos rôles tels que les verrait un membre qui utilise uniquement ce brouillon, par rapport à votre liste actuelle. Rien n'est enregistré ni appliqué.",
+    previewRoles: "Vos rôles",
+    previewChanged: (count: number) => `Rôles modifiés : ${count}`,
+    previewUnchanged: (count: number) => `Rôles inchangés : ${count}`,
+    previewTagsAdded: (names: string) => `Étiquettes ajoutées : ${names}`,
+    previewTagsRemoved: (names: string) => `Étiquettes retirées : ${names}`,
+    previewUnknown: (names: string) =>
+      `Les rôles de ces Providers n'ont pas encore été chargés et ne sont pas affichés ici : ${names}`,
+    previewRenamed: (names: string) =>
+      `Ces Providers changent de nom. Les tags issus du nom ne sont pas mis à jour ici : ${names}`,
+    previewNoScript:
+      "Le script du brouillon n'est pas exécuté ; l'aperçu n'en tient pas compte.",
+    previewContent: "Contenu du brouillon",
+    gone: "Cette demande a expiré ou n'est pas valide. Recommencez depuis la page précédente.",
+    unreadable: "Impossible de lire vos paramètres.",
+  },
 };

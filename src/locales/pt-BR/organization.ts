@@ -133,4 +133,33 @@ export const organizationCopyPtBR: OrganizationCopy = {
     closing:
       "Esta verificação não consegue saber se cada membro recebe um destes conjuntos de permissões.",
   },
+  site: {
+    shareTitle: "Entregar suas configurações",
+    shareIntro: (site: string) =>
+      `A página de configuração em ${site} está pedindo suas configurações. Se você clicar em "Entregar", tudo o que aparece abaixo será enviado a essa página. A página as usa somente neste navegador e não as envia nem as salva em nenhum lugar.`,
+    shareParts: "O que entregar",
+    shareLeftOut: (count: number) =>
+      `Providers não incluídos: ${count} (desativados ou de um tipo que uma organização não pode distribuir)`,
+    shareContent: "Dados a entregar",
+    shareApprove: "Entregar",
+    shareApproved: "Configurações entregues. Volte à página anterior.",
+    shareDeclined: "Nada foi entregue. Volte à página anterior.",
+    previewTitle: "Prévia do rascunho",
+    previewIntro:
+      "Mostra como suas funções apareceriam para um membro que usa apenas este rascunho, em comparação com a sua lista atual. Nada é salvo nem aplicado.",
+    previewRoles: "Suas funções",
+    previewChanged: (count: number) => `Funções que mudam: ${count}`,
+    previewUnchanged: (count: number) => `Funções que não mudam: ${count}`,
+    previewTagsAdded: (names: string) => `Etiquetas que entram: ${names}`,
+    previewTagsRemoved: (names: string) => `Etiquetas que saem: ${names}`,
+    previewUnknown: (names: string) =>
+      `As funções destes Providers ainda não foram carregadas e não aparecem aqui: ${names}`,
+    previewRenamed: (names: string) =>
+      `Estes Providers mudam de nome. As tags que vêm do nome não são atualizadas aqui: ${names}`,
+    previewNoScript:
+      "O script do rascunho não é executado, então a prévia não o reflete.",
+    previewContent: "Conteúdo do rascunho",
+    gone: "Esta solicitação expirou ou não é válida. Comece de novo pela página anterior.",
+    unreadable: "Não foi possível ler suas configurações.",
+  },
 };

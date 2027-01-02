@@ -107,4 +107,32 @@ export const organizationCopyZhCN: OrganizationCopy = {
     warning: "有权限集无法读取设置。请查看下方内容。",
     closing: "此检查无法确认每位成员是否被分配了这些权限集。",
   },
+  site: {
+    shareTitle: "提供您的设置",
+    shareIntro: (site: string) =>
+      `${site} 上的设置页面正在请求您的设置。按“提供”后，下方显示的全部内容会交给该页面。该页面只在此浏览器中使用收到的设置，不会发送到其他地方，也不会保存。`,
+    shareParts: "要提供的内容",
+    shareLeftOut: (count: number) =>
+      `未包含的 Provider：${count} 个（已停用，或属于组织无法分发的类型）`,
+    shareContent: "要提供的数据",
+    shareApprove: "提供",
+    shareApproved: "已提供。请返回原来的页面。",
+    shareDeclined: "未提供任何内容。请返回原来的页面。",
+    previewTitle: "草稿预览",
+    previewIntro:
+      "显示在仅使用此草稿的成员的列表中，您的角色会是什么样子，并与您当前的列表比较。不会保存或应用任何内容。",
+    previewRoles: "您的角色",
+    previewChanged: (count: number) => `会变化的角色：${count} 个`,
+    previewUnchanged: (count: number) => `不变的角色：${count} 个`,
+    previewTagsAdded: (names: string) => `会加上的标签：${names}`,
+    previewTagsRemoved: (names: string) => `会去掉的标签：${names}`,
+    previewUnknown: (names: string) =>
+      `以下 Provider 的角色尚未加载，因此此处不显示：${names}`,
+    previewRenamed: (names: string) =>
+      `以下 Provider 的名称会改变。由名称产生的标签变化未反映在此处：${names}`,
+    previewNoScript: "草稿中的脚本不会运行，因此预览未反映其效果。",
+    previewContent: "草稿内容",
+    gone: "此请求已过期或无效。请从原来的页面重新开始。",
+    unreadable: "无法读取您的设置。",
+  },
 };

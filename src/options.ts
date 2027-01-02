@@ -19,6 +19,8 @@ import {
   type OrganizationFlowView,
 } from "./application/organization-setup-view";
 import { createOrganizationCheckView } from "./application/organization-check-view";
+import { createSitePreviewView } from "./application/site-preview-view";
+import { createSiteShareView } from "./application/site-share-view";
 import type { SetupPorts } from "./application/organization-setup-flow";
 import type { OrganizationDocument } from "./domain/organization-document";
 import {
@@ -31,6 +33,7 @@ import {
   sendOrganizationCheckRequest,
   sendOrganizationRequest,
 } from "./shared/organization-messages";
+import { sendSiteBridgePageRequest } from "./shared/site-bridge-messages";
 import {
   applyOrganizationAndConnect,
   connectConfigurationProvider,
@@ -190,10 +193,7 @@ import {
 } from "./domain/default-script";
 import { ScriptService } from "./application/script-service";
 import { createEffectiveConfigurationSection } from "./application/effective-configuration-section";
-import {
-  createTagsSettingsSection,
-  tagCountsOf,
-} from "./application/tags-settings-section";
+import { createTagsSettingsSection } from "./application/tags-settings-section";
 import { createScriptPreviewPanel } from "./application/script-preview-panel";
 import { createScriptAiMessagePanel } from "./application/script-ai-message-panel";
 import { buildScriptAiMessage } from "./application/script-ai-message";
@@ -546,6 +546,15 @@ const closeFlow = (): void => {
   removeFlow();
   renderOrganization();
 };
+const readStoredSettings = async (): Promise<{
+  ui: UiSettings;
+  providers: ProviderIntegrationSettings;
+} | null> => {
+  const { settings: ui, malformed } = await uiSettings.read();
+  return malformed
+    ? null
+    : { ui, providers: await providerSettingsStore.read() };
+};
 const flowPorts: SetupPorts = {
   readProviders: async () =>
     (await readProviderConnections())?.settings ?? null,
@@ -578,14 +587,16 @@ const flowPorts: SetupPorts = {
   },
   close: closeFlow,
 };
-const createFlowView = ({ kind, payload }: SetupLink): OrganizationFlowView =>
-  kind === "setup"
-    ? createOrganizationSetupView({
+const createFlowView = ({ kind, payload }: SetupLink): OrganizationFlowView => {
+  switch (kind) {
+    case "setup":
+      return createOrganizationSetupView({
         locale,
         fragment: payload,
         ports: flowPorts,
-      })
-    : createOrganizationCheckView({
+      });
+    case "check":
+      return createOrganizationCheckView({
         locale,
         fragment: payload,
         ports: {
@@ -603,6 +614,66 @@ const createFlowView = ({ kind, payload }: SetupLink): OrganizationFlowView =>
           close: closeFlow,
         },
       });
+    case "share":
+      return createSiteShareView({
+        locale,
+        ports: {
+          isPending: async () =>
+            (
+              await sendSiteBridgePageRequest({
+                type: "SITE_BRIDGE_SHARE_CHECK",
+                ticket: payload,
+              })
+            ).ok,
+          readSettings: readStoredSettings,
+          approve: async (document) =>
+            (
+              await sendSiteBridgePageRequest({
+                type: "SITE_BRIDGE_SHARE_APPROVE",
+                ticket: payload,
+                document,
+              })
+            ).ok,
+          decline: async () =>
+            (
+              await sendSiteBridgePageRequest({
+                type: "SITE_BRIDGE_SHARE_DECLINE",
+                ticket: payload,
+              })
+            ).ok,
+          close: closeFlow,
+        },
+      });
+    case "preview":
+      return createSitePreviewView({
+        locale,
+        ports: {
+          takeDraft: async () =>
+            (
+              await sendSiteBridgePageRequest({
+                type: "SITE_BRIDGE_DRAFT_TAKE",
+                id: payload,
+              })
+            ).document ?? null,
+          readState: async () => {
+            const settings = await readStoredSettings();
+            if (settings === null) return null;
+            const graph = (await configurationStore.read())?.graph ?? null;
+            return {
+              ...settings,
+              graph,
+              contributions: await effectiveContributions(
+                graph,
+                undefined,
+                settings.providers,
+              ),
+            };
+          },
+          close: closeFlow,
+        },
+      });
+  }
+};
 const openFlow = (link: SetupLink, options?: { focus: boolean }): void => {
   removeFlow();
   const section = setupLinkSectionOf(link);
@@ -1020,8 +1091,9 @@ const configurationUiSettings = new ChromeStorageUiSettingsRepository(
 const tagRulesCache = cacheTagRules(
   async () => (await configurationUiSettings.read()).settings,
 );
+const configurationStore = new ChromeStorageConfigurationRepository();
 const configurationService = new ConfigurationService(
-  new ChromeStorageConfigurationRepository(),
+  configurationStore,
   tagRulesCache.read,
 );
 const scriptExecutor = new SandboxScriptAdapter(
@@ -1204,6 +1276,7 @@ shell.panelOf("diagnostics").append(sessionDetailsSection);
 const effectiveContributions = async (
   graph: WorkflowGraph | null,
   proposedManualIni?: string | null,
+  settings: ProviderIntegrationSettings | null = latestSettings,
 ): Promise<EffectiveContribution[]> => {
   const contributions: EffectiveContribution[] = [];
   const manualIni =
@@ -1217,7 +1290,7 @@ const effectiveContributions = async (
       profileNames: profileNamesOfIni(manualIni),
     });
   for (const source of await scriptCache.readSources(
-    enabledProviderSources(latestSettings),
+    enabledProviderSources(settings),
   ))
     contributions.push({
       sourceId: source.providerId,
@@ -1225,7 +1298,7 @@ const effectiveContributions = async (
       profileNames: profileNamesOfIni(source.sourceText),
     });
   const known = new Set(
-    (latestSettings?.providers ?? []).map((provider) => provider.id),
+    (settings?.providers ?? []).map((provider) => provider.id),
   );
   const declared = new Map<string, string[]>();
   for (const profile of Object.values(graph?.profilesByName ?? {})) {
@@ -1314,28 +1387,41 @@ const adoptTagRuleSettings = (next: TagRuleSettings): void => {
   rememberTagRuleSettings(next);
   void iniLinks.refresh();
   void effective.refresh();
+  void tags.refresh();
+};
+let ownTagWrites = 0;
+const persistTagSettings = async (
+  patch: Partial<TagRuleSettings>,
+): Promise<void> => {
+  ownTagWrites += 1;
+  try {
+    await persistUiSettings(patch);
+  } finally {
+    ownTagWrites -= 1;
+  }
 };
 watchTagRules((settings) => {
+  if (ownTagWrites > 0) return;
   adoptTagRuleSettings(settings);
+  tags.setRules(settings.tagRules);
+  tags.setPreferTagColor(settings.preferTagColor);
 });
 
 const tags = createTagsSettingsSection({
   locale,
   rules: DEFAULT_UI_SETTINGS.tagRules,
   preferTagColor: DEFAULT_UI_SETTINGS.preferTagColor,
-  loadTags: async () =>
-    tagCountsOf(
-      Object.values(
-        (await configurationService.getActive())?.graph.profilesByName ?? {},
-      ),
+  loadProfiles: async () =>
+    Object.values(
+      (await configurationService.getActive())?.graph.profilesByName ?? {},
     ),
   onRulesChange: (rules) => {
     adoptTagRuleSettings({ ...tagRuleSettings, tagRules: rules });
-    void persistUiSettings({ tagRules: rules });
+    void persistTagSettings({ tagRules: rules });
   },
   onPreferTagColorChange: (preferTagColor) => {
     adoptTagRuleSettings({ ...tagRuleSettings, preferTagColor });
-    void persistUiSettings({ preferTagColor });
+    void persistTagSettings({ preferTagColor });
   },
 });
 shell.panelOf("tags").append(tags.element);
