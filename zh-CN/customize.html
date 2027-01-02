@@ -59,7 +59,7 @@
 <main class="page-customize">
 <h1 id="_1">自定义列表</h1>
 <h2 id="_2">标签</h2>
-<p>标签用于给 配置文件 分类。在设置页面的 <strong>标签</strong> 下配置规则之前，标签本身不起任何作用。扩展程序不会根据角色名或账号名推断标签。</p>
+<p>标签用于给 配置文件 分类。在设置页面的 <strong>标签</strong> 下配置规则之前，标签本身不起任何作用。只有下面的规则中写有条件时，才会根据角色名或账号名添加标签。</p>
 <h3 id="_3">编写标签</h3>
 <ul>
 <li>在 INI 中，写在 <code>sws_tags</code> 里，以逗号分隔。标签长度为 1 到 32 个字符，可使用小写字母、数字、<code>.</code>、<code>_</code> 和 <code>-</code>，并且必须以字母或数字开头。无效的标签会被丢弃并给出警告；最多保留 16 个。</li>
@@ -68,6 +68,7 @@
 <h3 id="tag-rules">标签规则</h3>
 <p><strong>标签</strong> 部分是一张表。有规则的标签按规则顺序排在前面，其下是没有规则的标签，每个都有 <strong>添加规则</strong> 按钮。<strong>配置文件</strong> 列是<a href="#effective-configuration">生效配置</a>中带有该标签的配置文件数量。最多可有 32 条规则。一条规则包含：</p>
 <ul>
+<li><strong>附加条件</strong>（0.7.0 或更高版本）：自动为符合条件的角色添加标签。留空则不自动添加。请参阅<a href="#tag-conditions">条件的写法</a>。</li>
 <li><strong>列出方式</strong>：<strong>始终列出</strong>（默认）或 <strong>仅搜索时列出</strong>。带有“仅搜索时列出”标签的 配置文件，在你搜索或选中该标签之前不会出现在弹出窗口中。</li>
 <li><strong>颜色</strong>：用于带有该标签、但自身没有 <code>color</code> 的 配置文件。</li>
 <li><strong>排序权重（sws_priority）</strong>：弹出窗口的排序选为 <strong>按 sws_priority</strong> 时，用作 <code>sws_priority</code>（−1000000 到 1000000）。</li>
@@ -77,6 +78,18 @@
 <p>在弹出窗口中，每个有规则的标签都会有一个按钮。点击后只列出带有该标签的 配置文件；再次点击则清除筛选。
 开启 <strong>优先使用标签颜色而不是 Profile 的 color</strong>（<code>prefer_tag_color</code>）后，命中带颜色规则的 Profile 即使自己有 <code>color</code>，也会使用规则的颜色。适用于所有 Profile 都写了 <code>color</code> 的配置。排序权重不变。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/popup-tag.png" alt="按标签筛选" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/popup-tag.png" alt="按标签筛选" loading="lazy"></span></p>
+<h3 id="tag-conditions">条件的写法</h3>
+<p>条件写在标签名下方的输入框中，或写在配置文件 <code>[sws-tag]</code> 小节的 <code>match</code> 中。</p>
+<pre><code>Account(`*prod*`) &amp;&amp; Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) &amp;&amp; !Role(`*ReadOnly*`)
+</code></pre>
+<ul>
+<li><code>Account</code> 与账号名比较。如果恰好是 12 位数字，则与账号 ID 比较。</li>
+<li><code>Role</code> 与角色名比较。</li>
+<li>名称用 <code>`</code> 或 <code>"</code> 括起来。用逗号分隔多个名称时，匹配其中任意一个即可。<code>*</code> 代表任意文字，不区分大小写。</li>
+<li><code>&amp;&amp;</code> 表示且，<code>||</code> 表示或，<code>!</code> 表示非。可以用括号分组。</li>
+</ul>
+<p>条件在脚本之后生效，只会添加标签，不会移除其他地方设置的标签。默认的 <code>admin</code>、<code>poweruser</code> 和 <code>readonly</code> 规则也使用条件。如果您编辑过脚本，其中原有的标签处理会照常生效。条件无法表达的选择，请在脚本中使用 <code>arw.tag</code>。</p>
 <h2 id="script"><span id="the-script"></span>脚本</h2>
 <p>所有来源都会经过同一个 JavaScript 脚本，由它转换为 配置文件，并决定名称、颜色、标签和筛选。扩展程序已装好默认脚本，你不必去动它。想改动的话，请在 <strong>脚本</strong> 下编辑，并先点击 <strong>试运行（不保存）</strong>，在你真实的配置上预览结果。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-CN/light/script.png" alt="脚本及其试运行" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-CN/dark/script.png" alt="脚本及其试运行" loading="lazy"></span></p>

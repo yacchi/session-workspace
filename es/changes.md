@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.7.0 (2027-01-02)
+
+- **Ahora puedes escribir una condición que asigne una etiqueta, en Etiquetas en la página de configuración.** Por ejemplo, `` Account(`*prod*`) `` asigna la etiqueta a los roles de las cuentas cuyo nombre contiene prod. No hace falta un script. Consulta [Escribir una condición](https://yacchi.github.io/session-workspace/es/customize.html#tag-conditions).
+- La configuración de la organización puede distribuir etiquetas con las mismas condiciones. Los miembros no tienen que adoptar un script.
+- Las etiquetas `admin`, `poweruser` y `readonly` ahora salen de las condiciones de sus reglas en Etiquetas, no del script predeterminado. La actualización añade la condición una sola vez a tus reglas existentes y conserva sus colores y su orden. Si has editado el script, no cambia nada. Si habías eliminado estas reglas, las etiquetas ya no se asignan; vuelve a añadir las reglas si las necesitas.
+- **Ahora puedes crear la configuración de tu organización con un formulario en este sitio.** Puedes empezar con tus propios ajustes actuales y ver el resultado sin guardar nada. Tus ajustes llegan a la página solo después de que los revises en la extensión y confirmes la entrega, y la página no los envía ni los guarda. Consulta [Crear los ajustes de la organización](https://yacchi.github.io/session-workspace/es/organization.html).
+
 ## 0.6.1 (2026-12-30)
 
 - **Un enlace de configuración abre ahora los ajustes de la organización en la página de ajustes, donde apruebas, revisas y aplicas.** Antes se abría una página aparte. Al principio solo ves a dónde se conecta y una breve explicación. Los conjuntos de permisos y el bucket están en «Detalles». Los enlaces ya repartidos siguen funcionando.

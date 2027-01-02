@@ -65,7 +65,7 @@
 <ol>
 <li><strong>Entrada.</strong> Cuatro valores indican a la extensión dónde buscar: la URL de inicio de IAM Identity Center, su región, la cuenta propietaria del bucket y los nombres de los conjuntos de permisos que usan los miembros (separados por comas; <code>*</code> coincide con cualquier carácter; hasta 8). Se reparten como <a href="setup-link.html">enlace de configuración</a>, como política administrada de Chrome o como líneas del archivo de configuración de AWS.</li>
 <li><strong>Bucket.</strong> La extensión lee <code>organization.json</code> del bucket <code>session-workspace-&lt;id de cuenta&gt;-&lt;región&gt;-an</code> de esa cuenta. Inicia sesión con el conjunto de permisos del propio miembro a través de IAM Identity Center y comprueba que la cuenta es la propietaria del bucket.</li>
-<li><strong>Documento.</strong> <code>organization.json</code> contiene ajustes, reglas de etiquetas, proveedores y un script. Cada ajuste es <code>recommended</code> (los miembros pueden cambiarlo) o <code>fixed</code> (no pueden).</li>
+<li><strong>Documento.</strong> <code>organization.json</code> contiene ajustes, reglas de etiquetas, proveedores y un script. Cada ajuste es <code>recommended</code> (los miembros pueden cambiarlo) o <code>fixed</code> (no pueden). El script es la excepción: no se ejecuta hasta que cada miembro lo adopta en el editor de scripts.</li>
 <li><strong>Una confirmación.</strong> Antes de aplicar por primera vez un documento leído de un bucket, se pide al miembro que confirme una vez. Un documento entregado por política administrada de Chrome no necesita confirmación.</li>
 </ol>
 <h2 id="generar-los-valores">Generar los valores</h2>
@@ -212,6 +212,12 @@ sws_s3_role_name = SessionWorkspaceReader
 <h2 id="member-view">Qué ven los miembros</h2>
 <p>Sea cual sea la forma de la entrada, el miembro inicia sesión con IAM Identity Center y la extensión lee el documento. La primera vez muestra los valores y el miembro los aplica con una confirmación. Los valores <strong>Fixed</strong> ya no se pueden cambiar; los <strong>Recommended</strong> sí. Si la entrada está en una política administrada, los miembros no introducen nada y no pueden quitarla. Si el conjunto de permisos del miembro no coincide con los patrones, o no se encuentra ningún documento, la sección Organización de la página de ajustes lo indica.</p>
 <p>El ID de cuenta, la URL de inicio y el conjunto de permisos de arriba son marcadores de posición.</p>
+<h3 id="editor-screens">Interacción con la página de edición</h3>
+<p>La página <a href="organization.html">Crear los ajustes de la organización</a> puede pedir dos cosas a la extensión a partir de la versión 0.7.0. En ambos casos se abre una página de la extensión y sus ajustes no cambian.</p>
+<ul>
+<li><strong>Entregar tus ajustes.</strong> Muestra primero todo lo que se entregaría a la página y solo lo entrega cuando pulsa el botón. Nunca incluye el script, el archivo de configuración que haya escrito, la lista de roles ni los datos de inicio de sesión. La página usa lo que recibe solo en su navegador, sin enviarlo ni guardarlo.</li>
+<li><strong>Vista previa del borrador.</strong> Muestra cómo cambiarían los colores y la visualización de sus propios roles con el borrador. La lista de roles no se entrega a la página.</li>
+</ul>
 </main>
 </div>
 <footer>

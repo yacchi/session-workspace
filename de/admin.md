@@ -8,7 +8,7 @@ Eine Organisation kann allen Mitgliedern dieselbe Startkonfiguration geben: Eins
 
 1. **Eintrag.** Vier Werte sagen der Erweiterung, wo sie suchen soll: die Start-URL von IAM Identity Center, deren Region, das Konto, dem der Bucket gehört, und die Namen der Berechtigungssätze der Mitglieder (durch Kommas getrennt; `*` steht für beliebige Zeichen; bis zu 8). Sie verteilen sie als [Einrichtungslink](https://yacchi.github.io/session-workspace/de/setup-link.html), als verwaltete Chrome-Richtlinie oder als Zeilen in der AWS-Konfigurationsdatei.
 2. **Bucket.** Die Erweiterung liest `organization.json` aus dem Bucket `session-workspace-<Konto-ID>-<Region>-an` in diesem Konto. Sie meldet sich mit dem eigenen Berechtigungssatz des Mitglieds über IAM Identity Center an und prüft, dass das Konto den Bucket besitzt.
-3. **Dokument.** `organization.json` enthält Einstellungen, Tag-Regeln, Provider und ein Skript. Jede Einstellung ist entweder `recommended` (Mitglieder dürfen sie ändern) oder `fixed` (Mitglieder dürfen sie nicht ändern).
+3. **Dokument.** `organization.json` enthält Einstellungen, Tag-Regeln, Provider und ein Skript. Jede Einstellung ist entweder `recommended` (Mitglieder dürfen sie ändern) oder `fixed` (Mitglieder dürfen sie nicht ändern). Das Skript ist die Ausnahme: Es wird erst ausgeführt, wenn das jeweilige Mitglied es im Skripteditor übernimmt.
 4. **Eine Bestätigung.** Bevor ein aus einem Bucket gelesenes Dokument zum ersten Mal angewendet wird, bestätigt das Mitglied einmal. Ein Dokument, das über die verwaltete Chrome-Richtlinie kommt, braucht keine Bestätigung.
 
 ## Werte erzeugen
@@ -198,3 +198,10 @@ Ersetzen Sie die Bezeichner und UUIDs durch Ihre eigenen.
 Gleich, wie der Eintrag ankommt: Das Mitglied meldet sich mit IAM Identity Center an, und die Erweiterung liest das Dokument. Beim ersten Mal listet sie die Werte auf, und das Mitglied wendet sie mit einer Bestätigung an. **Fixed**-Werte lassen sich danach nicht mehr ändern, **Recommended**-Werte schon. Steht der Eintrag in einer verwalteten Richtlinie, geben Mitglieder nichts ein und können ihn nicht entfernen. Passt der Berechtigungssatz nicht zu den Mustern oder wird kein Dokument gefunden, sagt das der Bereich „Organisation“ der Einstellungsseite.
 
 Konto-ID, Start-URL und Berechtigungssatz oben sind Platzhalter.
+
+### Zusammenspiel mit der Bearbeitungsseite {#editor-screens}
+
+Die Seite [Organisationseinstellungen erstellen](https://yacchi.github.io/session-workspace/de/organization.html) kann die Erweiterung ab Version 0.7.0 um zwei Dinge bitten. In beiden Fällen öffnet sich eine Seite der Erweiterung, und Ihre Einstellungen ändern sich nicht.
+
+- **Einstellungen übergeben.** Zeigt zuerst alles an, was an die Seite gehen würde, und übergibt es erst, wenn Sie auf die Schaltfläche klicken. Skript, selbst geschriebene Konfigurationsdatei, Rollenliste und Anmeldedaten sind nie enthalten. Die Seite verwendet die Daten nur in Ihrem Browser und sendet oder speichert sie nicht.
+- **Vorschau des Entwurfs.** Zeigt, wie sich Farben und Anzeige Ihrer eigenen Rollen mit dem Entwurf ändern würden. Ihre Rollenliste wird nicht an die Seite übergeben.

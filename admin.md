@@ -6,7 +6,7 @@ An organization can give every member the same starting configuration: settings,
 
 1. **Entry.** Four values tell the extension where to look: the IAM Identity Center start URL, its region, the account that owns the bucket, and the permission set names members use (comma-separated; `*` matches any characters; up to 8). You hand them out as a [setup link](https://yacchi.github.io/session-workspace/setup-link.html), as a Chrome managed policy, or as lines in the AWS config file.
 2. **Bucket.** The extension reads `organization.json` from the bucket `session-workspace-<account id>-<region>-an` in that account. It signs in with the member's own permission set through IAM Identity Center and expects the account to own the bucket.
-3. **Document.** `organization.json` holds settings, tag rules, providers and a script. Each setting is either `recommended` (members can change it) or `fixed` (members cannot).
+3. **Document.** `organization.json` holds settings, tag rules, providers and a script. Each setting is either `recommended` (members can change it) or `fixed` (members cannot). The script is the exception: it does not run until each member adopts it in the script editor.
 4. **One confirmation.** Before a document read from a bucket is applied for the first time, the member is asked to confirm once. A document delivered whole through Chrome managed policy (`organizationDocument`) needs no confirmation.
 
 ## Generate the values
@@ -196,3 +196,10 @@ Replace the identifiers and UUIDs with your own.
 However the entry arrives, the member signs in with IAM Identity Center and the extension reads the document. The first time, it lists the values and the member applies them with one confirmation. **Fixed** values then cannot be changed; **Recommended** ones can. With the entry in a managed policy, members enter nothing and cannot remove it. If the member's permission set does not match the patterns, or no document is found, the Organization section of the settings page says so.
 
 The account ID, start URL and permission set above are placeholders.
+
+### Working with the editor page {#editor-screens}
+
+The [Make organization settings](https://yacchi.github.io/session-workspace/organization.html) page can ask version 0.7.0 or later of the extension for two things. Both open a page of the extension, and neither changes your settings.
+
+- **Hand over your settings.** Shows everything that would go to the page first, and hands it over only when you press the button. Your script, the config file you wrote, your list of roles and your sign-in are never included. The page uses what it receives only in your browser, and does not send or save it.
+- **Preview of the draft.** Shows how the colors and listing of your own roles would change with the draft. Your list of roles is not given to the page.

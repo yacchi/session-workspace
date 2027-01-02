@@ -59,7 +59,7 @@
 <main class="page-customize">
 <h1 id="moldando-a-lista">Moldando a lista</h1>
 <h2 id="tags">Tags</h2>
-<p>As tags classificam os perfis, mas uma tag não faz nada sozinha até você configurar regras em <strong>Tags</strong> na página de configurações. A extensão nunca deduz tags a partir do nome de uma função ou de uma conta.</p>
+<p>As tags classificam os perfis, mas uma tag não faz nada sozinha até você configurar regras em <strong>Tags</strong> na página de configurações. Uma tag só vem do nome de uma função ou de uma conta quando uma regra abaixo tem uma condição.</p>
 <h3 id="escrevendo-tags">Escrevendo tags</h3>
 <ul>
 <li>No INI, coloque-as em <code>sws_tags</code>, separadas por vírgula. Uma tag tem de 1 a 32 caracteres: letras minúsculas, dígitos, <code>.</code>, <code>_</code> e <code>-</code>, começando por letra ou dígito. Uma tag inválida é descartada com um aviso, e no máximo 16 são mantidas.</li>
@@ -68,6 +68,7 @@
 <h3 id="tag-rules">Regras de tags</h3>
 <p>A seção <strong>Tags</strong> é uma única tabela. Primeiro vêm as tags com regra, na ordem das regras. Abaixo vêm as tags sem regra, cada uma com um botão <strong>Adicionar regra</strong>. A coluna <strong>Perfis</strong> conta os perfis que têm a tag na <a href="#effective-configuration">configuração efetiva</a>. Pode haver até 32 regras. Uma regra tem:</p>
 <ul>
+<li><strong>Aplicar se</strong> (versão 0.7.0 ou posterior): aplica a tag automaticamente às funções que atendem a uma condição. Vazio significa que não é aplicada automaticamente. Veja <a href="#tag-conditions">Como escrever uma condição</a>.</li>
 <li><strong>Listagem</strong>: <strong>Sempre listar</strong> (o padrão) ou <strong>Listar somente ao pesquisar</strong>. Um perfil com uma tag listada só na pesquisa fica fora do pop-up até você pesquisar ou escolher a tag.</li>
 <li><strong>Cor</strong>: vale para um perfil com a tag que não tenha <code>color</code> própria.</li>
 <li><strong>Peso de ordenação (sws_priority)</strong>: usado como <code>sws_priority</code> (−1000000 a 1000000) quando o pop-up é ordenado <strong>Por sws_priority</strong>.</li>
@@ -77,6 +78,18 @@
 <p>No pop-up, cada tag com regra ganha um botão. Clicar nele lista apenas os perfis com essa tag, e clicar de novo limpa o filtro.
 Ao ativar <strong>Priorizar a cor da tag sobre a cor do Profile</strong> (<code>prefer_tag_color</code>), um Profile que se enquadra em uma regra de tag com cor assume a cor da regra mesmo que tenha <code>color</code> própria. Use quando todos os Profiles têm <code>color</code>. Os pesos de ordenação não mudam.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/popup-tag.png" alt="Filtro por tag" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/popup-tag.png" alt="Filtro por tag" loading="lazy"></span></p>
+<h3 id="tag-conditions">Como escrever uma condição</h3>
+<p>Escreva a condição no campo abaixo do nome da tag ou como <code>match</code> na seção <code>[sws-tag]</code> do arquivo de configuração.</p>
+<pre><code>Account(`*prod*`) &amp;&amp; Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) &amp;&amp; !Role(`*ReadOnly*`)
+</code></pre>
+<ul>
+<li><code>Account</code> é comparado com o nome da conta. Exatamente 12 dígitos são comparados com o ID da conta.</li>
+<li><code>Role</code> é comparado com o nome da função.</li>
+<li>Coloque cada nome entre <code>`</code> ou <code>"</code>. Separe vários nomes com vírgulas; basta que um corresponda. <code>*</code> é qualquer texto, e maiúsculas e minúsculas não são diferenciadas.</li>
+<li><code>&amp;&amp;</code> é e, <code>||</code> é ou, <code>!</code> é não. Parênteses agrupam condições.</li>
+</ul>
+<p>As condições são aplicadas depois do script. Elas só adicionam tags e nunca removem uma definida em outro lugar. As regras padrão <code>admin</code>, <code>poweruser</code> e <code>readonly</code> também usam condições. Se você editou o script, a marcação na sua cópia continua funcionando como está. Para uma escolha que uma condição não consegue expressar, use <code>arw.tag</code> no script.</p>
 <h2 id="script"><span id="the-script"></span>O script</h2>
 <p>Toda fonte passa por um único script JavaScript, que a transforma em perfis e decide nomes, cores, tags e filtragem. Um script padrão já vem instalado e você não precisa mexer nele. Para mudar algo, edite-o em <strong>Script</strong> e clique em <strong>Testar sem salvar</strong> para ver o resultado na sua configuração real antes de salvar.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/pt-BR/light/script.png" alt="O script e sua execução de teste" loading="lazy"><img class="shot-dark" src="../assets/shots/pt-BR/dark/script.png" alt="O script e sua execução de teste" loading="lazy"></span></p>

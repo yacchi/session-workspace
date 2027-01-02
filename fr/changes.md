@@ -1,5 +1,12 @@
 # Modifications
 
+## 0.7.0 (2027-01-02)
+
+- **Vous pouvez désormais écrire une condition qui attribue une étiquette, sous Étiquettes dans la page des paramètres.** Par exemple, `` Account(`*prod*`) `` attribue l'étiquette aux rôles des comptes dont le nom contient prod. Aucun script n'est nécessaire. Voir [Écrire une condition](https://yacchi.github.io/session-workspace/fr/customize.html#tag-conditions).
+- Les paramètres d'organisation peuvent distribuer des étiquettes avec les mêmes conditions. Les membres n'ont pas à adopter de script.
+- Les étiquettes `admin`, `poweruser` et `readonly` viennent désormais des conditions de leurs règles sous Étiquettes, et non plus du script par défaut. La mise à jour ajoute une seule fois la condition à vos règles existantes et conserve leurs couleurs et leur ordre. Si vous avez modifié le script, rien ne change. Si vous aviez supprimé ces règles, les étiquettes ne sont plus attribuées ; recréez les règles si vous en avez besoin.
+- **Vous pouvez désormais créer les paramètres de votre organisation avec un formulaire sur ce site.** Vous pouvez partir de vos propres paramètres actuels et voir le résultat sans rien enregistrer. Vos paramètres ne sont transmis à la page qu'après que vous les avez vérifiés dans l'extension et avez confirmé, et la page ne les envoie ni ne les enregistre. Voir [Créer les paramètres de l'organisation](https://yacchi.github.io/session-workspace/fr/organization.html).
+
 ## 0.6.1 (2026-12-30)
 
 - **Un lien de configuration ouvre désormais les paramètres de l'organisation dans la page des paramètres, où vous approuvez, vérifiez et appliquez.** Auparavant, une page séparée s'ouvrait. Vous voyez d'abord seulement la destination de la connexion et une courte explication. Les jeux d'autorisations et le compartiment se trouvent sous « Détails ». Les liens déjà distribués continuent de fonctionner.

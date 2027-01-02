@@ -2,7 +2,7 @@
 
 ## Tags
 
-Tags classify profiles, and a tag does nothing on its own until you configure rules under **Tags** on the settings page. The extension never infers tags from a role or account name.
+Tags classify profiles, and a tag does nothing on its own until you configure rules under **Tags** on the settings page. Tags come from a role or account name only when a rule below has a condition.
 
 ### Writing tags
 
@@ -13,6 +13,7 @@ Tags classify profiles, and a tag does nothing on its own until you configure ru
 
 The **Tags** section is one table. Tags with a rule come first, in rule order. Below them are the tags without a rule, each with an **Add rule** button. The **Profiles** column counts the profiles that have the tag in the [effective configuration](https://yacchi.github.io/session-workspace/customize.html#effective-configuration). There can be up to 32 rules. A rule has:
 
+- **Attach when** (version 0.7.0 or later): attaches the tag automatically to roles that meet a condition. Empty means not automatically. See [Writing a condition](https://yacchi.github.io/session-workspace/customize.html#tag-conditions).
 - **Listing**: **Always list** (the default) or **List only when searching**. A profile with a tag listed only when searching stays off the popup until you search or pick the tag.
 - **Color**: for a profile with the tag that has no `color` of its own.
 - **Sort weight**: used as `sws_priority` (−1000000 to 1000000) when the popup is ordered **By sws_priority**.
@@ -25,6 +26,22 @@ In the popup, each tag with a rule gets a button. Clicking it lists only the pro
 Turn on **Prefer the tag color over the Profile color** (`prefer_tag_color`) and a Profile matched by a tag rule with a color takes the rule's color even if it has its own `color`. Use it when every Profile has a `color`. Sort weights do not change.
 
 Filter by tag
+
+### Writing a condition {#tag-conditions}
+
+Write a condition in the field under the tag name, or as `match` in the `[sws-tag]` section of the configuration file.
+
+```
+Account(`*prod*`) && Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) && !Role(`*ReadOnly*`)
+```
+
+- `Account` is compared with the account name. Exactly 12 digits are compared with the account ID instead.
+- `Role` is compared with the role name.
+- Put each name in `` ` `` or `"`. Separate names with commas to match any of them. `*` is any text, and case is ignored.
+- `&&` is and, `||` is or, `!` is not. Parentheses group conditions.
+
+Conditions run after the script. They only add tags and never remove one set elsewhere. The default `admin`, `poweruser` and `readonly` rules use conditions too. If you have edited the script, the tagging in your copy keeps working as it is. For a choice a condition cannot express, use `arw.tag` in the script.
 
 ## The script {#script}
 

@@ -59,7 +59,7 @@
 <main class="page-customize">
 <h1 id="_1">一覧を整える</h1>
 <h2 id="_2">タグ</h2>
-<p>タグはプロファイルを分類するためのものです。タグを付けただけでは何も起きず、設定ページの<strong>タグ</strong>にある規則によって動作が決まります。ロール名やアカウント名からタグが推測されることはありません。</p>
+<p>タグはプロファイルを分類するためのものです。タグを付けただけでは何も起きず、設定ページの<strong>タグ</strong>にある規則によって動作が決まります。ロール名やアカウント名からタグを付けるのは、下の規則に条件を書いたときだけです。</p>
 <h3 id="_3">タグの書き方</h3>
 <ul>
 <li>INI では <code>sws_tags</code> にカンマ区切りで書きます。タグは小文字の英字、数字、<code>.</code>、<code>_</code>、<code>-</code> からなる 1 〜 32 文字で、先頭は英字または数字です。無効なタグは警告を出して除外され、保持されるのは最大 16 個です。</li>
@@ -68,6 +68,7 @@
 <h3 id="tag-rules">タグの規則</h3>
 <p>設定ページの<strong>タグ</strong>は 1 つの表です。上に規則のあるタグが規則の順に並び、その下に、規則のないタグが <strong>規則を追加</strong> ボタンつきで並びます。<strong>Profile</strong> の列は、<a href="#effective-configuration">実際に使われる設定</a>でそのタグを持つ Profile の数です。規則は最大 32 個です。規則には次の項目があります。</p>
 <ul>
+<li><strong>付ける条件</strong>（バージョン 0.7.0 以降）: 条件に合うロールに、タグを自動で付けます。空なら自動では付けません。<a href="#tag-conditions">条件の書き方</a>を見てください。</li>
 <li><strong>一覧での表示</strong>: <strong>いつも一覧に出す</strong>（既定）か<strong>検索したときだけ出す</strong>を選びます。検索したときだけ出すタグを持つプロファイルは、検索するかそのタグを選ぶまでポップアップに表示されません。</li>
 <li><strong>色</strong>: そのタグを持ち、プロファイル自身に <code>color</code> がない場合に適用されます。</li>
 <li><strong>並び順の重み</strong>: ポップアップの並び順が <strong>sws_priority 順</strong>のとき、<code>sws_priority</code>（−1000000 〜 1000000）として使われます。</li>
@@ -77,6 +78,18 @@
 <p>ポップアップでは、規則のあるタグごとにボタンが出ます。押すとそのタグを持つプロファイルだけが並び、もう一度押すと絞り込みが解除されます。
 <strong>タグの色を Profile の color より優先する</strong>（<code>prefer_tag_color</code>）をオンにすると、色のある規則に当たる Profile は、自身の <code>color</code> があっても規則の色になります。すべての Profile に <code>color</code> が書いてある設定で使います。並び順の重みは変わりません。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/popup-tag.png" alt="タグで絞る" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/popup-tag.png" alt="タグで絞る" loading="lazy"></span></p>
+<h3 id="tag-conditions">条件の書き方</h3>
+<p>条件は、タグ名の下の欄か、設定ファイルの <code>[sws-tag]</code> の <code>match</code> に書きます。</p>
+<pre><code>Account(`*prod*`) &amp;&amp; Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) &amp;&amp; !Role(`*ReadOnly*`)
+</code></pre>
+<ul>
+<li><code>Account</code> はアカウント名と照合します。12 桁の数字だけを書くと、アカウント ID と照合します。</li>
+<li><code>Role</code> はロール名と照合します。</li>
+<li>名前は <code>`</code> か <code>"</code> で囲みます。カンマで並べると、どれかに一致すれば合います。<code>*</code> は任意の文字列で、大文字と小文字は区別しません。</li>
+<li><code>&amp;&amp;</code> は両方、<code>||</code> はどちらか、<code>!</code> は否定です。かっこでまとめられます。</li>
+</ul>
+<p>条件はスクリプトのあとに働き、タグを足すだけで、ほかで付いたタグは外しません。既定の <code>admin</code>・<code>poweruser</code>・<code>readonly</code> の規則も、この条件で付いています。スクリプトを編集している場合は、以前の既定のスクリプトにあったタグ付けがそのまま働きます。条件で表せない選び方には、スクリプトの <code>arw.tag</code> を使います。</p>
 <h2 id="script"><span id="the-script"></span>スクリプト</h2>
 <p>すべての Source は 1 本の JavaScript スクリプトで処理されてプロファイルになり、名前、色、タグ、絞り込みもここで決まります。既定のスクリプトがインストールされていて、触る必要はありません。変えたいときは<strong>スクリプト</strong>で編集し、<strong>保存せずに試す</strong>を押して、実際の設定での結果を先に確かめます。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/ja/light/script.png" alt="スクリプトと試し実行" loading="lazy"><img class="shot-dark" src="../assets/shots/ja/dark/script.png" alt="スクリプトと試し実行" loading="lazy"></span></p>

@@ -59,7 +59,7 @@
 <main class="page-customize">
 <h1 id="die-liste-anpassen">Die Liste anpassen</h1>
 <h2 id="tags">Tags</h2>
-<p>Tags ordnen Profile ein. Ein Tag bewirkt allein nichts, solange Sie nicht auf der Einstellungsseite unter <strong>Tags</strong> eine Regel dafür anlegen. Die Erweiterung leitet Tags nie aus einem Rollen- oder Kontonamen ab.</p>
+<p>Tags ordnen Profile ein. Ein Tag bewirkt allein nichts, solange Sie nicht auf der Einstellungsseite unter <strong>Tags</strong> eine Regel dafür anlegen. Aus einem Rollen- oder Kontonamen ergibt sich ein Tag nur, wenn eine Regel unten eine Bedingung hat.</p>
 <h3 id="tags-schreiben">Tags schreiben</h3>
 <ul>
 <li>In der INI stehen sie in <code>sws_tags</code>, durch Kommas getrennt. Ein Tag besteht aus 1 bis 32 Kleinbuchstaben, Ziffern, <code>.</code>, <code>_</code> und <code>-</code> und beginnt mit einem Buchstaben oder einer Ziffer. Ein ungültiges Tag wird mit einer Warnung verworfen; höchstens 16 werden behalten.</li>
@@ -68,6 +68,7 @@
 <h3 id="tag-rules">Tag-Regeln</h3>
 <p>Der Abschnitt <strong>Tags</strong> ist eine einzige Tabelle. Zuerst stehen die Tags mit einer Regel, in der Reihenfolge der Regeln. Darunter folgen die Tags ohne Regel, jeweils mit der Schaltfläche <strong>Regel hinzufügen</strong>. Die Spalte <strong>Profile</strong> zählt die Profile mit diesem Tag in der <a href="#effective-configuration">wirksamen Konfiguration</a>. Es sind bis zu 32 Regeln möglich. Eine Regel hat:</p>
 <ul>
+<li><strong>Zuweisen, wenn</strong> (ab Version 0.7.0): weist das Tag automatisch den Rollen zu, die eine Bedingung erfüllen. Leer heißt: nicht automatisch. Siehe <a href="#tag-conditions">Bedingungen schreiben</a>.</li>
 <li><strong>Anzeige in der Liste</strong>: <strong>Immer auflisten</strong> (Standard) oder <strong>Nur bei Suche auflisten</strong>. Ein Profil mit einem Tag, das nur bei der Suche gelistet wird, erscheint nicht im Popup, bis Sie suchen oder das Tag auswählen.</li>
 <li><strong>Farbe</strong>: für ein Profil mit diesem Tag, das keine eigene <code>color</code> hat.</li>
 <li><strong>Sortiergewicht (sws_priority)</strong>: wird als <code>sws_priority</code> (−1000000 bis 1000000) verwendet, wenn das Popup mit <strong>Nach sws_priority</strong> sortiert wird.</li>
@@ -77,6 +78,18 @@
 <p>Im Popup erhält jedes Tag mit einer Regel eine Schaltfläche. Ein Klick darauf listet nur die Profile mit diesem Tag; ein weiterer Klick hebt den Filter auf.
 Schalten Sie <strong>Tag-Farbe vor der Profil-Farbe verwenden</strong> (<code>prefer_tag_color</code>) ein, übernimmt ein Profil, auf das eine Tag-Regel mit Farbe passt, die Farbe der Regel, auch wenn es eine eigene <code>color</code> hat. Nutzen Sie das, wenn jedes Profil eine <code>color</code> hat. Die Sortiergewichte ändern sich nicht.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/popup-tag.png" alt="Nach Tag filtern" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/popup-tag.png" alt="Nach Tag filtern" loading="lazy"></span></p>
+<h3 id="tag-conditions">Bedingungen schreiben</h3>
+<p>Eine Bedingung steht im Feld unter dem Tag-Namen oder als <code>match</code> im Abschnitt <code>[sws-tag]</code> der Konfigurationsdatei.</p>
+<pre><code>Account(`*prod*`) &amp;&amp; Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) &amp;&amp; !Role(`*ReadOnly*`)
+</code></pre>
+<ul>
+<li><code>Account</code> wird mit dem Kontonamen verglichen. Genau 12 Ziffern werden stattdessen mit der Konto-ID verglichen.</li>
+<li><code>Role</code> wird mit dem Rollennamen verglichen.</li>
+<li>Setzen Sie jeden Namen in <code>`</code> oder <code>"</code>. Mehrere Namen trennen Sie durch Kommas; einer davon muss passen. <code>*</code> steht für beliebigen Text, Groß- und Kleinschreibung spielt keine Rolle.</li>
+<li><code>&amp;&amp;</code> heißt und, <code>||</code> heißt oder, <code>!</code> heißt nicht. Klammern fassen Bedingungen zusammen.</li>
+</ul>
+<p>Bedingungen wirken nach dem Skript. Sie fügen nur Tags hinzu und entfernen keine, die anderswo gesetzt wurden. Auch die Standardregeln <code>admin</code>, <code>poweruser</code> und <code>readonly</code> verwenden Bedingungen. Wenn Sie das Skript bearbeitet haben, funktioniert die Tag-Zuweisung darin unverändert weiter. Für eine Auswahl, die eine Bedingung nicht ausdrücken kann, verwenden Sie <code>arw.tag</code> im Skript.</p>
 <h2 id="script"><span id="the-script"></span>Das Skript</h2>
 <p>Jede Quelle durchläuft ein einziges JavaScript-Skript, das sie in Profile umwandelt und deren Namen, Farben, Tags und Filterung festlegt. Ein Standardskript ist installiert, und Sie müssen es nie anfassen. Wenn Sie etwas ändern möchten, bearbeiten Sie es unter <strong>Skript</strong> und klicken auf <strong>Ohne Speichern testen</strong>, um das Ergebnis zuerst an Ihrer echten Konfiguration in der Vorschau zu sehen.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/de/light/script.png" alt="Das Skript und sein Testlauf" loading="lazy"><img class="shot-dark" src="../assets/shots/de/dark/script.png" alt="Das Skript und sein Testlauf" loading="lazy"></span></p>

@@ -65,7 +65,7 @@
 <ol>
 <li><strong>入口。</strong> 四个值告诉扩展程序去哪里找：IAM Identity Center 的起始 URL、它的区域、拥有存储桶的账户，以及成员使用的权限集名称（用逗号分隔；<code>*</code> 匹配任意字符；最多 8 个）。可以通过<a href="setup-link.html">设置链接</a>、Chrome 托管策略或 AWS 配置文件中的几行来分发。</li>
 <li><strong>存储桶。</strong> 扩展程序从该账户的存储桶 <code>session-workspace-&lt;账户 ID&gt;-&lt;区域&gt;-an</code> 中读取 <code>organization.json</code>。它使用成员自己的权限集通过 IAM Identity Center 登录，并确认该账户拥有这个存储桶。</li>
-<li><strong>文档。</strong> <code>organization.json</code> 包含设置、标签规则、Provider 和脚本。每项设置要么是 <code>recommended</code>（成员可以更改），要么是 <code>fixed</code>（成员不能更改）。</li>
+<li><strong>文档。</strong> <code>organization.json</code> 包含设置、标签规则、Provider 和脚本。每项设置要么是 <code>recommended</code>（成员可以更改），要么是 <code>fixed</code>（成员不能更改）。脚本是例外：在每位成员于脚本编辑器中采用之前，它不会运行。</li>
 <li><strong>确认一次。</strong> 第一次应用从存储桶读取的文档之前，会请成员确认一次。通过 Chrome 托管策略送达的文档无需确认。</li>
 </ol>
 <h2 id="_3">生成这些值</h2>
@@ -212,6 +212,12 @@ sws_s3_role_name = SessionWorkspaceReader
 <h2 id="member-view">成员会看到什么</h2>
 <p>无论入口以哪种方式送达，成员都需要用 IAM Identity Center 登录，扩展程序随后读取文档。第一次会列出这些值，成员确认一次即可应用。之后 <strong>Fixed</strong> 的值不能更改，<strong>Recommended</strong> 的值可以更改。如果入口放在托管策略里，成员无需输入任何内容，也无法移除它。如果成员的权限集与模式不匹配，或找不到文档，设置页面的“组织”部分会提示。</p>
 <p>上面的账户 ID、起始 URL 和权限集名称都是示例值。</p>
+<h3 id="editor-screens">与编辑页面的交互</h3>
+<p><a href="organization.html">生成组织设置</a>页面可以向 0.7.0 或更高版本的扩展程序请求以下两项操作。两者都会打开扩展程序的页面，并且不会更改您的设置。</p>
+<ul>
+<li><strong>提供您的设置。</strong>先显示将要提供给页面的全部内容，只有在您按下按钮后才会提供。不包含脚本、您自己编写的配置文件、角色列表和登录信息。页面只在浏览器中使用收到的内容，不会发送或保存。</li>
+<li><strong>草稿预览。</strong>显示使用该草稿时，您自己的角色的颜色和显示方式会如何变化。角色列表不会提供给页面。</li>
+</ul>
 </main>
 </div>
 <footer>

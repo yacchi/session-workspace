@@ -313,7 +313,7 @@ Turns the projects of your Builder ID sign-in into profiles, without writing an 
 
 ## Tags
 
-Tags classify profiles, and a tag does nothing on its own until you configure rules under **Tags** on the settings page. The extension never infers tags from a role or account name.
+Tags classify profiles, and a tag does nothing on its own until you configure rules under **Tags** on the settings page. Tags come from a role or account name only when a rule below has a condition.
 
 ### Writing tags
 
@@ -324,6 +324,7 @@ Tags classify profiles, and a tag does nothing on its own until you configure ru
 
 The **Tags** section is one table. Tags with a rule come first, in rule order. Below them are the tags without a rule, each with an **Add rule** button. The **Profiles** column counts the profiles that have the tag in the [effective configuration](https://yacchi.github.io/session-workspace/customize.html#effective-configuration). There can be up to 32 rules. A rule has:
 
+- **Attach when** (version 0.7.0 or later): attaches the tag automatically to roles that meet a condition. Empty means not automatically. See [Writing a condition](https://yacchi.github.io/session-workspace/customize.html#tag-conditions).
 - **Listing**: **Always list** (the default) or **List only when searching**. A profile with a tag listed only when searching stays off the popup until you search or pick the tag.
 - **Color**: for a profile with the tag that has no `color` of its own.
 - **Sort weight**: used as `sws_priority` (−1000000 to 1000000) when the popup is ordered **By sws_priority**.
@@ -336,6 +337,22 @@ In the popup, each tag with a rule gets a button. Clicking it lists only the pro
 Turn on **Prefer the tag color over the Profile color** (`prefer_tag_color`) and a Profile matched by a tag rule with a color takes the rule's color even if it has its own `color`. Use it when every Profile has a `color`. Sort weights do not change.
 
 Filter by tag
+
+### Writing a condition {#tag-conditions}
+
+Write a condition in the field under the tag name, or as `match` in the `[sws-tag]` section of the configuration file.
+
+```
+Account(`*prod*`) && Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) && !Role(`*ReadOnly*`)
+```
+
+- `Account` is compared with the account name. Exactly 12 digits are compared with the account ID instead.
+- `Role` is compared with the role name.
+- Put each name in `` ` `` or `"`. Separate names with commas to match any of them. `*` is any text, and case is ignored.
+- `&&` is and, `||` is or, `!` is not. Parentheses group conditions.
+
+Conditions run after the script. They only add tags and never remove one set elsewhere. The default `admin`, `poweruser` and `readonly` rules use conditions too. If you have edited the script, the tagging in your copy keeps working as it is. For a choice a condition cannot express, use `arw.tag` in the script.
 
 ## The script {#script}
 
@@ -574,7 +591,7 @@ An organization can give every member the same starting configuration: settings,
 
 1. **Entry.** Four values tell the extension where to look: the IAM Identity Center start URL, its region, the account that owns the bucket, and the permission set names members use (comma-separated; `*` matches any characters; up to 8). You hand them out as a [setup link](https://yacchi.github.io/session-workspace/setup-link.html), as a Chrome managed policy, or as lines in the AWS config file.
 2. **Bucket.** The extension reads `organization.json` from the bucket `session-workspace-<account id>-<region>-an` in that account. It signs in with the member's own permission set through IAM Identity Center and expects the account to own the bucket.
-3. **Document.** `organization.json` holds settings, tag rules, providers and a script. Each setting is either `recommended` (members can change it) or `fixed` (members cannot).
+3. **Document.** `organization.json` holds settings, tag rules, providers and a script. Each setting is either `recommended` (members can change it) or `fixed` (members cannot). The script is the exception: it does not run until each member adopts it in the script editor.
 4. **One confirmation.** Before a document read from a bucket is applied for the first time, the member is asked to confirm once. A document delivered whole through Chrome managed policy (`organizationDocument`) needs no confirmation.
 
 ## Generate the values
@@ -765,11 +782,18 @@ However the entry arrives, the member signs in with IAM Identity Center and the 
 
 The account ID, start URL and permission set above are placeholders.
 
+### Working with the editor page {#editor-screens}
+
+The [Make organization settings](https://yacchi.github.io/session-workspace/organization.html) page can ask version 0.7.0 or later of the extension for two things. Both open a page of the extension, and neither changes your settings.
+
+- **Hand over your settings.** Shows everything that would go to the page first, and hands it over only when you press the button. Your script, the config file you wrote, your list of roles and your sign-in are never included. The page uses what it receives only in your browser, and does not send or save it.
+- **Preview of the draft.** Shows how the colors and listing of your own roles would change with the draft. Your list of roles is not given to the page.
+
 # Make organization settings
 
 Make `organization.json` by filling in the form. You do not need to write JSON.
 
-What you enter does not leave this browser. This page makes no connections and saves nothing. Closing the page discards what you entered.
+What you enter, and any settings received from the extension, never leave this browser and are not saved. Closing the page discards them.
 
 ## 1. Start
 
@@ -922,6 +946,13 @@ gh attestation verify session-workspace-<version>.zip -R yacchi/session-workspac
 The build is reproducible: the same commit gives the same files. The [README](https://github.com/yacchi/session-workspace#verifying-a-release) lists the commands to build a tag and compare `dist/` with `FILES.sha256`.
 
 # Changes
+
+## 0.7.0 (2027-01-02)
+
+- **You can now write a condition that attaches a tag, under Tags on the settings page.** For example, `` Account(`*prod*`) `` tags the roles in accounts whose name contains prod. No script is needed. See [Writing a condition](https://yacchi.github.io/session-workspace/customize.html#tag-conditions).
+- Organization settings can distribute tags with the same conditions. Members do not have to adopt a script.
+- The `admin`, `poweruser` and `readonly` tags now come from conditions on their rules under Tags, not from the default script. The update adds the condition to your existing rules once and keeps their colors and order. If you have edited the script, nothing changes. If you had deleted these rules, the tags are no longer attached; add the rules again if you want them.
+- **You can now make your organization's settings with a form on this site.** You can start from your own current settings, and preview the result without saving anything. Your settings go to the page only after you review them in the extension and press Hand over, and the page neither sends nor saves them. See [Make organization settings](https://yacchi.github.io/session-workspace/organization.html).
 
 ## 0.6.1 (2026-12-30)
 

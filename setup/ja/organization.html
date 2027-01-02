@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base href="../../ja/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="V6zlSqWPnVW8LtoQd3n2d27EIqNKvn4pTogl0QerEoA">
+<title>組織の設定を作る | Session Workspace for AWS</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<meta name="description" content="組織の設定ファイル organization.json を、フォームに入力して作ります。既にあるファイルを開いて、一部だけ直すこともできます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Session Workspace for AWS">
+<meta property="og:title" content="組織の設定を作る | Session Workspace for AWS">
+<meta property="og:description" content="組織の設定ファイル organization.json を、フォームに入力して作ります。既にあるファイルを開いて、一部だけ直すこともできます。">
+<meta property="og:url" content="https://yacchi.github.io/session-workspace/ja/organization.html">
+<meta property="og:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="組織の設定を作る | Session Workspace for AWS">
+<meta name="twitter:description" content="組織の設定ファイル organization.json を、フォームに入力して作ります。既にあるファイルを開いて、一部だけ直すこともできます。">
+<meta name="twitter:image" content="https://yacchi.github.io/session-workspace/assets/shots/ja/light/popup.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('sw-theme')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t;var cur="ja",langs=["en", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],root="../",page="organization.html";var chosen=null;try{chosen=localStorage.getItem('sw-lang')}catch(e){}if(cur!=='en'||chosen)return;function pick(tag){tag=String(tag||'').toLowerCase();if(/^zh-(tw|hk|mo|hant)/.test(tag))return 'zh-TW';if(/^zh/.test(tag))return 'zh-CN';if(/^pt/.test(tag))return 'pt-BR';var b=tag.split('-')[0];for(var i=0;i<langs.length;i++)if(langs[i].toLowerCase()===b)return langs[i];return null}var prefs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var j=0;j<prefs.length;j++){var m=pick(prefs[j]);if(m){if(m!=='en')location.replace(root+m+'/'+page);return}}})()</script>
+<link rel="stylesheet" href="../assets/site.css?v=d1f420a94f">
+<link rel="canonical" href="https://yacchi.github.io/session-workspace/ja/organization.html">
+<link rel="alternate" hreflang="en" href="https://yacchi.github.io/session-workspace/organization.html"><link rel="alternate" hreflang="de" href="https://yacchi.github.io/session-workspace/de/organization.html"><link rel="alternate" hreflang="es" href="https://yacchi.github.io/session-workspace/es/organization.html"><link rel="alternate" hreflang="fr" href="https://yacchi.github.io/session-workspace/fr/organization.html"><link rel="alternate" hreflang="ja" href="https://yacchi.github.io/session-workspace/ja/organization.html"><link rel="alternate" hreflang="ko" href="https://yacchi.github.io/session-workspace/ko/organization.html"><link rel="alternate" hreflang="pt-BR" href="https://yacchi.github.io/session-workspace/pt-BR/organization.html"><link rel="alternate" hreflang="zh-CN" href="https://yacchi.github.io/session-workspace/zh-CN/organization.html"><link rel="alternate" hreflang="zh-TW" href="https://yacchi.github.io/session-workspace/zh-TW/organization.html"><link rel="alternate" hreflang="x-default" href="https://yacchi.github.io/session-workspace/organization.html">
+<link rel="alternate" type="text/markdown" href="organization.md">
+<script src="../assets/search.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="../assets/img/icon.svg" alt="" width="28" height="28">Session Workspace</a>
+  <div class="search" role="search" data-index="search.json">
+    <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sw-search-results" aria-keyshortcuts="/" aria-label="検索" placeholder="検索" autocomplete="off" spellcheck="false">
+    <ul id="sw-search-results" role="listbox" aria-label="検索" hidden></ul>
+    <p class="sr-only" role="status" aria-live="polite"></p>
+    <script type="application/json" class="search-strings">{"label": "検索", "placeholder": "検索", "empty": "一致するページはありません", "failed": "検索できません。", "count": "{n} 件", "count1": "1 件", "loading": "検索を準備しています…"}</script>
+  </div>
+  <div class="tools">
+    <select aria-label="Language" onchange="try{localStorage.setItem('sw-lang',this.selectedOptions[0].dataset.lang)}catch(e){}location.href=this.value"><option value="../organization.html" data-lang="en">English</option><option value="../de/organization.html" data-lang="de">Deutsch</option><option value="../es/organization.html" data-lang="es">Español</option><option value="../fr/organization.html" data-lang="fr">Français</option><option value="../ja/organization.html" data-lang="ja" selected>日本語</option><option value="../ko/organization.html" data-lang="ko">한국어</option><option value="../pt-BR/organization.html" data-lang="pt-BR">Português (Brasil)</option><option value="../zh-CN/organization.html" data-lang="zh-CN">简体中文</option><option value="../zh-TW/organization.html" data-lang="zh-TW">繁體中文</option></select>
+    <select class="theme" aria-label="テーマ" onchange="var v=this.value,d=document.documentElement;try{if(v==='auto')localStorage.removeItem('sw-theme');else localStorage.setItem('sw-theme',v)}catch(e){}if(v==='auto')delete d.dataset.theme;else d.dataset.theme=v;document.querySelectorAll('.demo iframe, .scene iframe').forEach(function(f){f.contentWindow&&f.contentWindow.postMessage({source:'arw-demo-host',theme:v==='auto'?'system':v},'*')})"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select><script>(function(){var s=document.currentScript.previousElementSibling,t=document.documentElement.dataset.theme;if(t)s.value=t})()</script>
+    <a class="button small" href="https://chromewebstore.google.com/detail/ebjgfmbkkbcpofhpjhhonahibpplednf">Chrome に追加</a>
+  </div>
+</header>
+<div class="layout">
+<aside class="side">
+  <details class="side-menu">
+    <summary>メニュー</summary>
+    <nav class="primary"><p class="nav-group">使い始める</p><ul><li><a href="./">ホーム</a></li><li><a href="getting-started.html">はじめに</a></li><li><a href="aesr.html">AESR から移る</a></li></ul><p class="nav-group">使い方</p><ul><li><a href="providers.html">Provider</a></li><li><a href="customize.html">一覧のカスタマイズ</a></li><li><a href="settings.html">設定ページ</a></li><li><a href="ai.html">AI エージェント</a></li><li><a href="help.html">困ったとき・よくある質問</a></li><li><a href="report.html">問題を報告</a></li></ul><p class="nav-group">組織で使う</p><ul><li><a href="admin.html">管理者向け</a></li><li><a href="organization.html" aria-current="page">組織の設定を作る</a></li><li><a href="setup-link.html">設定リンクを作る</a></li></ul><p class="nav-group">情報</p><ul><li><a href="changes.html">更新履歴</a></li><li><a href="verify.html">インストールした版を確かめる</a></li><li><a href="privacy.html">プライバシー</a></li></ul></nav>
+  </details>
+  <script>(function(){var d=document.currentScript.previousElementSibling,m=matchMedia('(min-width: 980px)');function f(){d.open=m.matches}f();m.addEventListener('change',f)})()</script>
+</aside>
+<main class="page-organization">
+<h1 id="_1">組織の設定を作る</h1>
+<p><code>organization.json</code> を、フォームに入力して作ります。JSON を書く必要はありません。</p>
+<p>入力した内容と、拡張機能から受け取った設定は、このブラウザの外へ送られず、保存もされません。ページを閉じると消えます。</p>
+<h2 id="1">1. 始める</h2>
+<p>新しく作るか、既にあるファイルを開きます。開いたファイルは、フォームに出ない項目もそのまま残るので、一部だけ直せます。</p>
+<div id="org-start"></div>
+
+<h2 id="2">2. 入力する</h2>
+<p>配りたいものだけを入力します。使わないところは、空のままでかまいません。</p>
+<div id="org-fill"></div>
+
+<h2 id="3">3. 出力してバケットに置く</h2>
+<p>次の内容を、コピーするか、ファイルとして保存します。</p>
+<div id="org-output"></div>
+
+<p>保存した <code>organization.json</code> は、<a href="setup-link.html">設定リンクを作る</a>の手順で用意したバケットに置きます。置いたあとは、このファイルを直すだけです。メンバーへのリンクを送り直す必要はありません。</p><script type="application/json" class="organization-strings" data-extension="ebjgfmbkkbcpofhpjhhonahibpplednf">{"start.new": "新しく作る", "start.open": "ファイルを開く", "start.pasteLabel": "中身を貼り付けて開く", "start.paste": "貼り付けた内容を開く", "start.opened": "開きました。", "start.replace": "入力した内容は消えます。よろしいですか？", "start.kept": "このフォームに出ない項目は、ファイルの内容のまま残します: {list}", "open.DOCUMENT_TOO_LARGE": "ファイルが大きすぎるため、開けません。今の入力は変わっていません。", "open.DOCUMENT_MALFORMED": "organization.json の形式ではないため、開けません。今の入力は変わっていません。", "open.DOCUMENT_NEWER": "このページが対応していない新しい形式のため、開けません。今の入力は変わっていません。", "tags.heading": "タグのルール", "tags.hint": "タグの付いたロールの色と並び順を決めます。複数のルールが当てはまるときは、上にあるルールを使います。", "tags.rule": "ルール {n}", "tags.up": "上へ", "tags.down": "下へ", "tags.remove": "削除", "tags.add": "ルールを追加", "tags.needTag": "タグ名を入れてください。", "tags.full": "タグのルールは {max} 件までです。", "tag": "タグ", "tagHint": "小文字の英数字と . _ - が使えます（32 文字まで）。", "color": "色", "priority": "並び順の重み", "listed": "一覧での表示", "listed.always": "いつも一覧に出す", "listed.search": "検索したときだけ出す", "strength": "メンバーの変更", "strengthHint": "項目ごとに、メンバーが変えてよいかを選びます。「変えられない」にすると、メンバーは自分の設定で変えられません。", "strength.recommended": "変えてよい", "strength.fixed": "変えられない", "providers.heading": "Provider", "providers.hint": "メンバーの一覧に出すポータルです。メンバーに割り当てられたロールが並びます。", "providers.number": "Provider {n}", "providers.add": "Provider を追加", "providers.remove": "この Provider を削除", "providers.needName": "名前を入れてください。", "providers.full": "Provider は {max} 件までです。", "name": "名前", "nameHint": "メンバーの一覧に出る名前です。会社名など、分かりやすい名前にしてください。64 文字までです。", "startUrl": "AWS アクセスポータルの URL", "startUrlHint": "IAM Identity Center にサインインするときに開く URL です。", "portalRegion": "IAM Identity Center のリージョン", "portalRegionHint": "ポータルの URL から分かるときは自動で入ります。", "regionChoose": "リージョンを選択", "s3Url": "ロールの設定ファイルの S3 の URL", "s3UrlHint": "s3://example-bucket/profiles.ini の形で入力します。", "bucketRegion": "バケットのリージョン", "bucketRegionHint": "バケットを作ったリージョンです。例: ap-northeast-1", "accountId": "バケットのあるアカウントの ID", "accountIdHint": "12 桁の数字です。", "permissionSets": "読むときに使う許可セット", "permissionSetsHint": "メンバーに割り当て済みの許可セットも使えます。カンマ区切りで 8 個まで、* は任意の文字列に一致します。", "settings.heading": "設定", "settings.hint": "配らない項目は、ファイルに書きません。メンバーは自分の設定を使います。", "mode.none": "配らない", "mode.recommended": "変えてよい", "mode.fixed": "変えられない", "preferTagColor": "タグの色とロールに付けた色の両方があるとき", "preferTagColor.on": "タグの色を使う", "preferTagColor.off": "ロールに付けた色を使う", "sameAccountEntry": "同じアカウントの別ロールを選んだとき", "sameAccountEntry.ask": "毎回確認する", "sameAccountEntry.add": "セッションを追加する（従来どおり）", "sameAccountEntry.replace": "セッションを入れ替える", "theme": "配色", "theme.system": "ブラウザに合わせる", "theme.light": "ライト", "theme.dark": "ダーク", "locale": "表示言語", "locale.system": "ブラウザに合わせる", "providerCacheMaxAgeMinutes": "一覧を取り直すまでの時間（分）", "manual": "手動のみ", "value": "値", "output.empty": "まだ何も入っていないため、ファイルは作りません。タグのルール、Provider、設定のどれかを入れてください。", "output.invalid": "次を直すと、ファイルが出ます。", "output.copy": "コピー", "output.copied": "コピーしました", "output.copyFailed": "コピーできませんでした。選択してコピーしてください。", "output.download": "ファイルとして保存", "output.saved": "保存しました。", "output.label": "organization.json", "problem.wrong": "{label}が正しくありません", "problem.tagRule": "タグのルール {n} 件目: {what}", "problem.provider": "Provider {n} 件目: {what}", "problem.duplicateTag": "同じタグが別のルールにもあります", "problem.duplicateId": "ID が別の Provider と同じです", "problem.document": "ファイル全体の形式が正しくありません。", "open.READ_FAILED": "ファイルを読めませんでした。今の入力は変わっていません。", "kept.script": "スクリプト", "colorPick": "色を選ぶ", "readsS3": "S3 に置いたロールの設定ファイルも読む", "readsS3Hint": "ロールの名前や色を書いた設定ファイルを、S3 で共有しているときだけ選びます。organization.json のことではありません。", "none": "なし", "tags.new": "追加するタグ", "providers.new": "追加する Provider の名前", "priorityNote": "並び順の重みは、メンバーが一覧の並び順を「sws_priority 順」にしたときだけ使います。整数で入れ、大きいほど上に並びます。", "s3KeysHint": "複数のファイルを読む設定なので、ここでは変えられません。許可セットは、ファイルと同じ数、同じ順番で入力します。", "problem.minutes": "{label}は {min}〜{max} の整数で入力してください", "start.extension": "拡張機能の今の設定から始める", "start.waiting": "拡張機能の画面で内容を確かめ、「渡す」を押してから、このページに戻ってください。", "start.declined": "設定は渡されませんでした。", "start.gone": "設定を受け取れませんでした。もう一度押してください。", "start.needExtension": "Session Workspace 0.7.0 以降を入れた Chrome では、自分の今の設定から始めることと、見え方を確かめることができます。", "output.preview": "見え方を確かめる", "output.previewOpened": "拡張機能の画面に開きました。", "output.previewFailed": "拡張機能で開けませんでした。", "match": "付ける条件", "match.none": "自動で付けない", "matchHint": "付ける条件に合うロールには、タグを自動で付けます。例: Account(`*prod*`) && Role(`*Admin*`)。* は任意の文字列、&& は両方、|| はどちらか、! は否定です。バージョン 0.7.0 以降の拡張機能で有効です。", "problem.match.syntax": "{n} 文字目の付近を確かめてください。書き方の例: Account(`*prod*`)", "problem.match.function": "{n} 文字目の名前は使えません。使えるのは Account と Role です。", "problem.match.limit": "式が長すぎるか、かっこが深すぎます。"}</script><script src="../assets/organization.js?v=575262e13c" defer></script>
+</main>
+</div>
+<footer>
+  <p><a href="https://github.com/yacchi/session-workspace">ソースコード</a> · <a href="help.html">困ったとき・よくある質問</a> · <a href="privacy.html">プライバシー</a> · <a href="verify.html">インストールした版を確かめる</a> · <a href="changes.html">更新履歴</a></p>
+  <p class="fine">これは独立したプロジェクトで、Amazon Web Services, Inc. およびその関連会社とは提携・後援・承認の関係にありません。AWS および AWS のサービス名は Amazon.com, Inc. またはその関連会社の商標です。</p>
+</footer>
+</body>
+</html>

@@ -8,7 +8,7 @@ Uma organização pode dar a todos os membros a mesma configuração inicial: aj
 
 1. **Entrada.** Quatro valores dizem à extensão onde procurar: a URL inicial do IAM Identity Center, a região dele, a conta dona do bucket e os nomes dos conjuntos de permissões usados pelos membros (separados por vírgulas; `*` corresponde a quaisquer caracteres; até 8). Você os distribui como [link de configuração](https://yacchi.github.io/session-workspace/pt-BR/setup-link.html), como política gerenciada do Chrome ou como linhas no arquivo de configuração da AWS.
 2. **Bucket.** A extensão lê `organization.json` do bucket `session-workspace-<id da conta>-<região>-an` dessa conta. Ela entra com o conjunto de permissões do próprio membro pelo IAM Identity Center e verifica se a conta é dona do bucket.
-3. **Documento.** `organization.json` contém ajustes, regras de tags, provedores e um script. Cada ajuste é `recommended` (os membros podem alterá-lo) ou `fixed` (não podem).
+3. **Documento.** `organization.json` contém ajustes, regras de tags, provedores e um script. Cada ajuste é `recommended` (os membros podem alterá-lo) ou `fixed` (não podem). O script é a exceção: ele só é executado depois que cada membro o adota no editor de scripts.
 4. **Uma confirmação.** Antes de aplicar pela primeira vez um documento lido de um bucket, o membro confirma uma vez. Um documento entregue por política gerenciada do Chrome não precisa de confirmação.
 
 ## Gerar os valores
@@ -198,3 +198,10 @@ Troque os identificadores e os UUIDs pelos seus.
 Seja qual for a forma da entrada, o membro entra com o IAM Identity Center e a extensão lê o documento. Na primeira vez, ela lista os valores e o membro os aplica com uma confirmação. Os valores **Fixed** depois não podem ser alterados; os **Recommended** podem. Com a entrada em uma política gerenciada, os membros não digitam nada e não podem removê-la. Se o conjunto de permissões do membro não corresponder aos padrões, ou se nenhum documento for encontrado, a seção Organização da página de configurações informa.
 
 O ID da conta, a URL inicial e o conjunto de permissões acima são marcadores de posição.
+
+### Interação com a página de edição {#editor-screens}
+
+A página [Criar as configurações da organização](https://yacchi.github.io/session-workspace/pt-BR/organization.html) pode pedir duas coisas à extensão a partir da versão 0.7.0. Nos dois casos, uma página da extensão é aberta e suas configurações não mudam.
+
+- **Entregar suas configurações.** Mostra primeiro tudo o que seria entregue à página e só entrega quando você clica no botão. O script, o arquivo de configuração que você escreveu, a lista de funções e os dados de login nunca são incluídos. A página usa o que recebe somente no seu navegador, sem enviar nem salvar.
+- **Prévia do rascunho.** Mostra como as cores e a exibição das suas próprias funções mudariam com o rascunho. A lista de funções não é entregue à página.

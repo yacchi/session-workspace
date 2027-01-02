@@ -2,7 +2,7 @@
 
 Preencha o formulário para criar o `organization.json`. Não é preciso escrever JSON.
 
-O que você digita não sai deste navegador. Esta página não faz nenhuma conexão e não salva nada. Ao fechar a página, o que você digitou é descartado.
+O que você digita e as configurações recebidas da extensão não saem deste navegador e não são salvos. Tudo é descartado ao fechar a página.
 
 ## 1. Começar
 

@@ -58,6 +58,13 @@
 </aside>
 <main class="page-changes">
 <h1 id="anderungen">Änderungen</h1>
+<h2 id="070-2027-01-02">0.7.0 (2027-01-02)</h2>
+<ul>
+<li><strong>Sie können jetzt auf der Einstellungsseite unter Tags eine Bedingung schreiben, die ein Tag zuweist.</strong> Zum Beispiel weist <code>Account(`*prod*`)</code> das Tag den Rollen in Konten zu, deren Name prod enthält. Ein Skript ist nicht nötig. Siehe <a href="customize.html#tag-conditions">Bedingungen schreiben</a>.</li>
+<li>Organisationseinstellungen können Tags mit denselben Bedingungen verteilen. Mitglieder müssen dafür kein Skript übernehmen.</li>
+<li>Die Tags <code>admin</code>, <code>poweruser</code> und <code>readonly</code> kommen jetzt aus Bedingungen in ihren Regeln unter Tags, nicht mehr aus dem Standardskript. Das Update ergänzt die Bedingung einmal in Ihren vorhandenen Regeln; Farben und Reihenfolge bleiben. Wenn Sie das Skript bearbeitet haben, ändert sich nichts. Wenn Sie diese Regeln gelöscht hatten, werden die Tags nicht mehr zugewiesen; legen Sie die Regeln bei Bedarf neu an.</li>
+<li><strong>Sie können die Einstellungen Ihrer Organisation jetzt mit einem Formular auf dieser Website erstellen.</strong> Sie können mit Ihren eigenen aktuellen Einstellungen beginnen und das Ergebnis ansehen, ohne etwas zu speichern. Ihre Einstellungen gelangen erst auf die Seite, wenn Sie sie in der Erweiterung geprüft und die Übergabe bestätigt haben, und die Seite sendet und speichert sie nicht. Siehe <a href="organization.html">Organisationseinstellungen erstellen</a>.</li>
+</ul>
 <h2 id="061-2026-12-30">0.6.1 (2026-12-30)</h2>
 <ul>
 <li><strong>Ein Einrichtungslink öffnet jetzt die Organisationseinstellungen auf der Einstellungsseite, wo Sie zustimmen, prüfen und anwenden.</strong> Bisher öffnete sich eine eigene Seite. Zuerst sehen Sie nur, womit verbunden wird, und eine kurze Erklärung. Berechtigungssätze und Bucket stehen unter „Details“. Bereits verteilte Links funktionieren weiterhin.</li>

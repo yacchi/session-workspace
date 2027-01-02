@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.7.0 (2027-01-02)
+
+- **Sie können jetzt auf der Einstellungsseite unter Tags eine Bedingung schreiben, die ein Tag zuweist.** Zum Beispiel weist `` Account(`*prod*`) `` das Tag den Rollen in Konten zu, deren Name prod enthält. Ein Skript ist nicht nötig. Siehe [Bedingungen schreiben](https://yacchi.github.io/session-workspace/de/customize.html#tag-conditions).
+- Organisationseinstellungen können Tags mit denselben Bedingungen verteilen. Mitglieder müssen dafür kein Skript übernehmen.
+- Die Tags `admin`, `poweruser` und `readonly` kommen jetzt aus Bedingungen in ihren Regeln unter Tags, nicht mehr aus dem Standardskript. Das Update ergänzt die Bedingung einmal in Ihren vorhandenen Regeln; Farben und Reihenfolge bleiben. Wenn Sie das Skript bearbeitet haben, ändert sich nichts. Wenn Sie diese Regeln gelöscht hatten, werden die Tags nicht mehr zugewiesen; legen Sie die Regeln bei Bedarf neu an.
+- **Sie können die Einstellungen Ihrer Organisation jetzt mit einem Formular auf dieser Website erstellen.** Sie können mit Ihren eigenen aktuellen Einstellungen beginnen und das Ergebnis ansehen, ohne etwas zu speichern. Ihre Einstellungen gelangen erst auf die Seite, wenn Sie sie in der Erweiterung geprüft und die Übergabe bestätigt haben, und die Seite sendet und speichert sie nicht. Siehe [Organisationseinstellungen erstellen](https://yacchi.github.io/session-workspace/de/organization.html).
+
 ## 0.6.1 (2026-12-30)
 
 - **Ein Einrichtungslink öffnet jetzt die Organisationseinstellungen auf der Einstellungsseite, wo Sie zustimmen, prüfen und anwenden.** Bisher öffnete sich eine eigene Seite. Zuerst sehen Sie nur, womit verbunden wird, und eine kurze Erklärung. Berechtigungssätze und Bucket stehen unter „Details“. Bereits verteilte Links funktionieren weiterhin.

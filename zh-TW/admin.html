@@ -65,7 +65,7 @@
 <ol>
 <li><strong>入口。</strong> 四個值告訴擴充功能要去哪裡找：IAM Identity Center 的起始 URL、它的區域、擁有儲存貯體的帳戶，以及成員使用的許可集名稱（以逗號分隔；<code>*</code> 可比對任意字元；最多 8 個）。可以透過<a href="setup-link.html">設定連結</a>、Chrome 受管政策或 AWS 設定檔中的幾行來發放。</li>
 <li><strong>儲存貯體。</strong> 擴充功能從該帳戶的儲存貯體 <code>session-workspace-&lt;帳戶 ID&gt;-&lt;區域&gt;-an</code> 讀取 <code>organization.json</code>。它使用成員自己的許可集透過 IAM Identity Center 登入，並確認該帳戶擁有這個儲存貯體。</li>
-<li><strong>文件。</strong> <code>organization.json</code> 包含設定、標籤規則、Provider 和指令碼。每項設定不是 <code>recommended</code>（成員可以變更），就是 <code>fixed</code>（成員不能變更）。</li>
+<li><strong>文件。</strong> <code>organization.json</code> 包含設定、標籤規則、Provider 和指令碼。每項設定不是 <code>recommended</code>（成員可以變更），就是 <code>fixed</code>（成員不能變更）。指令碼是例外：在每位成員於指令碼編輯器中採用之前，它不會執行。</li>
 <li><strong>確認一次。</strong> 第一次套用從儲存貯體讀取的文件之前，會請成員確認一次。透過 Chrome 受管政策送達的文件不需要確認。</li>
 </ol>
 <h2 id="_3">產生這些值</h2>
@@ -212,6 +212,12 @@ sws_s3_role_name = SessionWorkspaceReader
 <h2 id="member-view">成員會看到什麼</h2>
 <p>無論入口以哪種方式送達，成員都需要以 IAM Identity Center 登入，擴充功能隨後讀取文件。第一次會列出這些值，成員確認一次即可套用。之後 <strong>Fixed</strong> 的值不能變更，<strong>Recommended</strong> 的值可以變更。如果入口放在受管政策中，成員不需要輸入任何內容，也無法移除它。如果成員的許可集與模式不符，或找不到文件，設定頁面的「組織」區段會提示。</p>
 <p>上面的帳戶 ID、起始 URL 和許可集名稱都是範例值。</p>
+<h3 id="editor-screens">與編輯頁面的互動</h3>
+<p><a href="organization.html">建立組織設定</a>頁面可以向 0.7.0 或更新版本的擴充功能要求以下兩項操作。兩者都會開啟擴充功能的頁面，而且不會變更您的設定。</p>
+<ul>
+<li><strong>提供您的設定。</strong>先顯示將要提供給頁面的所有內容，只有在您按下按鈕後才會提供。不包含指令碼、您自己撰寫的設定檔、角色清單和登入資訊。頁面只在瀏覽器中使用收到的內容，不會傳送或儲存。</li>
+<li><strong>草稿預覽。</strong>顯示使用該草稿時，您自己的角色的顏色和顯示方式會如何變化。角色清單不會提供給頁面。</li>
+</ul>
 </main>
 </div>
 <footer>

@@ -2,7 +2,7 @@
 
 ## Etiquetas
 
-Las etiquetas clasifican los perfiles, y una etiqueta no hace nada por sí sola hasta que configuras reglas en **Etiquetas** en la página de configuración. La extensión nunca deduce etiquetas a partir del nombre de un rol o de una cuenta.
+Las etiquetas clasifican los perfiles, y una etiqueta no hace nada por sí sola hasta que configuras reglas en **Etiquetas** en la página de configuración. Una etiqueta sale del nombre de un rol o de una cuenta solo cuando una regla de abajo tiene una condición.
 
 ### Escribir etiquetas
 
@@ -13,6 +13,7 @@ Las etiquetas clasifican los perfiles, y una etiqueta no hace nada por sí sola 
 
 La sección **Etiquetas** es una sola tabla. Primero van las etiquetas con regla, en el orden de las reglas. Debajo van las etiquetas sin regla, cada una con un botón **Añadir regla**. La columna **Perfiles** cuenta los perfiles que tienen la etiqueta en la [configuración efectiva](https://yacchi.github.io/session-workspace/es/customize.html#effective-configuration). Puede haber hasta 32 reglas. Una regla tiene:
 
+- **Asignar si** (versión 0.7.0 o posterior): asigna la etiqueta automáticamente a los roles que cumplen una condición. Vacío significa que no se asigna automáticamente. Consulta [Escribir una condición](https://yacchi.github.io/session-workspace/es/customize.html#tag-conditions).
 - **Aparición en la lista**: **Mostrar siempre** (el valor predeterminado) o **Mostrar solo al buscar**. Un perfil con una etiqueta que solo se lista al buscar no aparece en el popup hasta que buscas o eliges la etiqueta.
 - **Color**: para un perfil con la etiqueta que no tenga `color` propio.
 - **Peso de orden (sws_priority)**: se usa como `sws_priority` (de −1000000 a 1000000) cuando el popup se ordena **Por sws_priority**.
@@ -25,6 +26,22 @@ En el popup, cada etiqueta con regla tiene un botón. Al pulsarlo se listan solo
 Si activas **Dar prioridad al color de la etiqueta sobre el color del Profile** (`prefer_tag_color`), un Profile que cumple una regla de etiqueta con color toma el color de la regla aunque tenga su propio `color`. Úsalo cuando todos los Profiles tienen `color`. Los pesos de orden no cambian.
 
 Filtrar por etiqueta
+
+### Escribir una condición {#tag-conditions}
+
+Escribe la condición en el campo bajo el nombre de la etiqueta, o como `match` en la sección `[sws-tag]` del archivo de configuración.
+
+```
+Account(`*prod*`) && Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) && !Role(`*ReadOnly*`)
+```
+
+- `Account` se compara con el nombre de la cuenta. Si son exactamente 12 dígitos, se compara con el ID de la cuenta.
+- `Role` se compara con el nombre del rol.
+- Pon cada nombre entre `` ` `` o `"`. Separa varios nombres con comas; basta con que coincida uno. `*` es cualquier texto, y no se distinguen mayúsculas y minúsculas.
+- `&&` es y, `||` es o, `!` es no. Los paréntesis agrupan condiciones.
+
+Las condiciones se aplican después del script. Solo añaden etiquetas y nunca quitan una puesta en otro lugar. Las reglas predeterminadas `admin`, `poweruser` y `readonly` también usan condiciones. Si has editado el script, el etiquetado de tu copia sigue funcionando igual. Para una selección que una condición no puede expresar, usa `arw.tag` en el script.
 
 ## El script {#script}
 

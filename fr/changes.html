@@ -58,6 +58,13 @@
 </aside>
 <main class="page-changes">
 <h1 id="modifications">Modifications</h1>
+<h2 id="070-2027-01-02">0.7.0 (2027-01-02)</h2>
+<ul>
+<li><strong>Vous pouvez désormais écrire une condition qui attribue une étiquette, sous Étiquettes dans la page des paramètres.</strong> Par exemple, <code>Account(`*prod*`)</code> attribue l'étiquette aux rôles des comptes dont le nom contient prod. Aucun script n'est nécessaire. Voir <a href="customize.html#tag-conditions">Écrire une condition</a>.</li>
+<li>Les paramètres d'organisation peuvent distribuer des étiquettes avec les mêmes conditions. Les membres n'ont pas à adopter de script.</li>
+<li>Les étiquettes <code>admin</code>, <code>poweruser</code> et <code>readonly</code> viennent désormais des conditions de leurs règles sous Étiquettes, et non plus du script par défaut. La mise à jour ajoute une seule fois la condition à vos règles existantes et conserve leurs couleurs et leur ordre. Si vous avez modifié le script, rien ne change. Si vous aviez supprimé ces règles, les étiquettes ne sont plus attribuées ; recréez les règles si vous en avez besoin.</li>
+<li><strong>Vous pouvez désormais créer les paramètres de votre organisation avec un formulaire sur ce site.</strong> Vous pouvez partir de vos propres paramètres actuels et voir le résultat sans rien enregistrer. Vos paramètres ne sont transmis à la page qu'après que vous les avez vérifiés dans l'extension et avez confirmé, et la page ne les envoie ni ne les enregistre. Voir <a href="organization.html">Créer les paramètres de l'organisation</a>.</li>
+</ul>
 <h2 id="061-2026-12-30">0.6.1 (2026-12-30)</h2>
 <ul>
 <li><strong>Un lien de configuration ouvre désormais les paramètres de l'organisation dans la page des paramètres, où vous approuvez, vérifiez et appliquez.</strong> Auparavant, une page séparée s'ouvrait. Vous voyez d'abord seulement la destination de la connexion et une courte explication. Les jeux d'autorisations et le compartiment se trouvent sous « Détails ». Les liens déjà distribués continuent de fonctionner.</li>

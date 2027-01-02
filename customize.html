@@ -59,7 +59,7 @@
 <main class="page-customize">
 <h1 id="shaping-the-list">Shaping the list</h1>
 <h2 id="tags">Tags</h2>
-<p>Tags classify profiles, and a tag does nothing on its own until you configure rules under <strong>Tags</strong> on the settings page. The extension never infers tags from a role or account name.</p>
+<p>Tags classify profiles, and a tag does nothing on its own until you configure rules under <strong>Tags</strong> on the settings page. Tags come from a role or account name only when a rule below has a condition.</p>
 <h3 id="writing-tags">Writing tags</h3>
 <ul>
 <li>In the INI, put them in <code>sws_tags</code>, comma-separated. A tag is 1 to 32 lowercase letters, digits, <code>.</code>, <code>_</code> and <code>-</code>, starting with a letter or digit. An invalid tag is dropped with a warning; at most 16 are kept.</li>
@@ -68,6 +68,7 @@
 <h3 id="tag-rules">Tag rules</h3>
 <p>The <strong>Tags</strong> section is one table. Tags with a rule come first, in rule order. Below them are the tags without a rule, each with an <strong>Add rule</strong> button. The <strong>Profiles</strong> column counts the profiles that have the tag in the <a href="#effective-configuration">effective configuration</a>. There can be up to 32 rules. A rule has:</p>
 <ul>
+<li><strong>Attach when</strong> (version 0.7.0 or later): attaches the tag automatically to roles that meet a condition. Empty means not automatically. See <a href="#tag-conditions">Writing a condition</a>.</li>
 <li><strong>Listing</strong>: <strong>Always list</strong> (the default) or <strong>List only when searching</strong>. A profile with a tag listed only when searching stays off the popup until you search or pick the tag.</li>
 <li><strong>Color</strong>: for a profile with the tag that has no <code>color</code> of its own.</li>
 <li><strong>Sort weight</strong>: used as <code>sws_priority</code> (−1000000 to 1000000) when the popup is ordered <strong>By sws_priority</strong>.</li>
@@ -77,6 +78,18 @@
 <p>In the popup, each tag with a rule gets a button. Clicking it lists only the profiles with that tag; clicking it again clears the filter.
 Turn on <strong>Prefer the tag color over the Profile color</strong> (<code>prefer_tag_color</code>) and a Profile matched by a tag rule with a color takes the rule's color even if it has its own <code>color</code>. Use it when every Profile has a <code>color</code>. Sort weights do not change.</p>
 <p><span class="shot"><img class="shot-light" src="assets/shots/en/light/popup-tag.png" alt="Filter by tag" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/popup-tag.png" alt="Filter by tag" loading="lazy"></span></p>
+<h3 id="tag-conditions">Writing a condition</h3>
+<p>Write a condition in the field under the tag name, or as <code>match</code> in the <code>[sws-tag]</code> section of the configuration file.</p>
+<pre><code>Account(`*prod*`) &amp;&amp; Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) &amp;&amp; !Role(`*ReadOnly*`)
+</code></pre>
+<ul>
+<li><code>Account</code> is compared with the account name. Exactly 12 digits are compared with the account ID instead.</li>
+<li><code>Role</code> is compared with the role name.</li>
+<li>Put each name in <code>`</code> or <code>"</code>. Separate names with commas to match any of them. <code>*</code> is any text, and case is ignored.</li>
+<li><code>&amp;&amp;</code> is and, <code>||</code> is or, <code>!</code> is not. Parentheses group conditions.</li>
+</ul>
+<p>Conditions run after the script. They only add tags and never remove one set elsewhere. The default <code>admin</code>, <code>poweruser</code> and <code>readonly</code> rules use conditions too. If you have edited the script, the tagging in your copy keeps working as it is. For a choice a condition cannot express, use <code>arw.tag</code> in the script.</p>
 <h2 id="script"><span id="the-script"></span>The script</h2>
 <p>Every source passes through a single JavaScript script that turns it into profiles and decides their names, colors, tags and filtering. A default script is installed, and you never have to touch it. To change something, edit it under <strong>Script</strong> and click <strong>Try without saving</strong> to preview the result on your real configuration first.</p>
 <p><span class="shot"><img class="shot-light" src="assets/shots/en/light/script.png" alt="The script and its trial run" loading="lazy"><img class="shot-dark" src="assets/shots/en/dark/script.png" alt="The script and its trial run" loading="lazy"></span></p>

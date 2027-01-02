@@ -1,5 +1,12 @@
 # Alterações
 
+## 0.7.0 (2027-01-02)
+
+- **Agora você pode escrever uma condição que aplica uma tag, em Tags na página de configurações.** Por exemplo, `` Account(`*prod*`) `` aplica a tag às funções das contas cujo nome contém prod. Não é preciso um script. Veja [Como escrever uma condição](https://yacchi.github.io/session-workspace/pt-BR/customize.html#tag-conditions).
+- As configurações da organização podem distribuir tags com as mesmas condições. Os membros não precisam adotar um script.
+- As tags `admin`, `poweruser` e `readonly` agora vêm das condições de suas regras em Tags, e não do script padrão. A atualização adiciona a condição uma única vez às suas regras existentes e mantém as cores e a ordem. Se você editou o script, nada muda. Se você tinha excluído essas regras, as tags não são mais aplicadas; adicione as regras novamente se precisar delas.
+- **Agora você pode criar as configurações da sua organização com um formulário neste site.** Você pode começar com suas próprias configurações atuais e ver o resultado sem salvar nada. Suas configurações só vão para a página depois que você as revisa na extensão e confirma a entrega, e a página não as envia nem as salva. Veja [Criar as configurações da organização](https://yacchi.github.io/session-workspace/pt-BR/organization.html).
+
 ## 0.6.1 (2026-12-30)
 
 - **Um link de configuração agora abre as configurações da organização na página de configurações, onde você aprova, revisa e aplica.** Antes, abria uma página separada. No início, você vê apenas onde ele se conecta e uma breve explicação. Os conjuntos de permissões e o bucket ficam em “Detalhes”. Os links já distribuídos continuam funcionando.

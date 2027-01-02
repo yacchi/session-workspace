@@ -2,7 +2,7 @@
 
 ## Tags
 
-Tags ordnen Profile ein. Ein Tag bewirkt allein nichts, solange Sie nicht auf der Einstellungsseite unter **Tags** eine Regel dafür anlegen. Die Erweiterung leitet Tags nie aus einem Rollen- oder Kontonamen ab.
+Tags ordnen Profile ein. Ein Tag bewirkt allein nichts, solange Sie nicht auf der Einstellungsseite unter **Tags** eine Regel dafür anlegen. Aus einem Rollen- oder Kontonamen ergibt sich ein Tag nur, wenn eine Regel unten eine Bedingung hat.
 
 ### Tags schreiben
 
@@ -13,6 +13,7 @@ Tags ordnen Profile ein. Ein Tag bewirkt allein nichts, solange Sie nicht auf de
 
 Der Abschnitt **Tags** ist eine einzige Tabelle. Zuerst stehen die Tags mit einer Regel, in der Reihenfolge der Regeln. Darunter folgen die Tags ohne Regel, jeweils mit der Schaltfläche **Regel hinzufügen**. Die Spalte **Profile** zählt die Profile mit diesem Tag in der [wirksamen Konfiguration](https://yacchi.github.io/session-workspace/de/customize.html#effective-configuration). Es sind bis zu 32 Regeln möglich. Eine Regel hat:
 
+- **Zuweisen, wenn** (ab Version 0.7.0): weist das Tag automatisch den Rollen zu, die eine Bedingung erfüllen. Leer heißt: nicht automatisch. Siehe [Bedingungen schreiben](https://yacchi.github.io/session-workspace/de/customize.html#tag-conditions).
 - **Anzeige in der Liste**: **Immer auflisten** (Standard) oder **Nur bei Suche auflisten**. Ein Profil mit einem Tag, das nur bei der Suche gelistet wird, erscheint nicht im Popup, bis Sie suchen oder das Tag auswählen.
 - **Farbe**: für ein Profil mit diesem Tag, das keine eigene `color` hat.
 - **Sortiergewicht (sws_priority)**: wird als `sws_priority` (−1000000 bis 1000000) verwendet, wenn das Popup mit **Nach sws_priority** sortiert wird.
@@ -25,6 +26,22 @@ Im Popup erhält jedes Tag mit einer Regel eine Schaltfläche. Ein Klick darauf 
 Schalten Sie **Tag-Farbe vor der Profil-Farbe verwenden** (`prefer_tag_color`) ein, übernimmt ein Profil, auf das eine Tag-Regel mit Farbe passt, die Farbe der Regel, auch wenn es eine eigene `color` hat. Nutzen Sie das, wenn jedes Profil eine `color` hat. Die Sortiergewichte ändern sich nicht.
 
 Nach Tag filtern
+
+### Bedingungen schreiben {#tag-conditions}
+
+Eine Bedingung steht im Feld unter dem Tag-Namen oder als `match` im Abschnitt `[sws-tag]` der Konfigurationsdatei.
+
+```
+Account(`*prod*`) && Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) && !Role(`*ReadOnly*`)
+```
+
+- `Account` wird mit dem Kontonamen verglichen. Genau 12 Ziffern werden stattdessen mit der Konto-ID verglichen.
+- `Role` wird mit dem Rollennamen verglichen.
+- Setzen Sie jeden Namen in `` ` `` oder `"`. Mehrere Namen trennen Sie durch Kommas; einer davon muss passen. `*` steht für beliebigen Text, Groß- und Kleinschreibung spielt keine Rolle.
+- `&&` heißt und, `||` heißt oder, `!` heißt nicht. Klammern fassen Bedingungen zusammen.
+
+Bedingungen wirken nach dem Skript. Sie fügen nur Tags hinzu und entfernen keine, die anderswo gesetzt wurden. Auch die Standardregeln `admin`, `poweruser` und `readonly` verwenden Bedingungen. Wenn Sie das Skript bearbeitet haben, funktioniert die Tag-Zuweisung darin unverändert weiter. Für eine Auswahl, die eine Bedingung nicht ausdrücken kann, verwenden Sie `arw.tag` im Skript.
 
 ## Das Skript {#script}
 

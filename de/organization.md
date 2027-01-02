@@ -2,7 +2,7 @@
 
 Füllen Sie das Formular aus, um `organization.json` zu erstellen. Sie müssen kein JSON schreiben.
 
-Ihre Eingaben verlassen diesen Browser nicht. Diese Seite stellt keine Verbindungen her und speichert nichts. Wenn Sie die Seite schließen, werden Ihre Eingaben verworfen.
+Ihre Eingaben und die von der Erweiterung empfangenen Einstellungen verlassen diesen Browser nicht und werden nicht gespeichert. Wenn Sie die Seite schließen, werden sie verworfen.
 
 ## 1. Beginnen
 

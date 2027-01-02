@@ -2,7 +2,7 @@
 
 ## Étiquettes
 
-Les étiquettes classent les profils. Une étiquette ne fait rien tant que vous n'avez pas configuré de règles sous **Étiquettes** dans la page des paramètres. L'extension ne déduit jamais d'étiquettes du nom d'un rôle ou d'un compte.
+Les étiquettes classent les profils. Une étiquette ne fait rien tant que vous n'avez pas configuré de règles sous **Étiquettes** dans la page des paramètres. Une étiquette ne vient du nom d'un rôle ou d'un compte que si une règle ci-dessous comporte une condition.
 
 ### Écrire des étiquettes
 
@@ -13,6 +13,7 @@ Les étiquettes classent les profils. Une étiquette ne fait rien tant que vous 
 
 La section **Étiquettes** est un seul tableau. Les étiquettes avec une règle viennent d'abord, dans l'ordre des règles. Dessous viennent les étiquettes sans règle, chacune avec un bouton **Ajouter la règle**. La colonne **Profils** compte les profils qui ont l'étiquette dans la [configuration effective](https://yacchi.github.io/session-workspace/fr/customize.html#effective-configuration). Il peut y avoir jusqu'à 32 règles. Une règle comprend :
 
+- **Attribuer si** (version 0.7.0 ou ultérieure) : attribue automatiquement l'étiquette aux rôles qui remplissent une condition. Vide : pas automatiquement. Voir [Écrire une condition](https://yacchi.github.io/session-workspace/fr/customize.html#tag-conditions).
 - **Affichage** : **Toujours lister** (valeur par défaut) ou **Lister seulement lors d'une recherche**. Un profil dont l'étiquette n'est listée que lors d'une recherche reste absent du pop-up tant que vous ne cherchez pas ou ne choisissez pas cette étiquette.
 - **Couleur** : pour un profil qui porte l'étiquette et n'a pas de `color` propre.
 - **Poids de tri (sws_priority)** : utilisé comme `sws_priority` (de −1000000 à 1000000) quand le pop-up est trié **Par sws_priority**.
@@ -25,6 +26,22 @@ Dans le pop-up, chaque étiquette qui a une règle reçoit un bouton. Un clic ne
 Si vous activez **Privilégier la couleur de l'étiquette sur celle du Profile** (`prefer_tag_color`), un Profile couvert par une règle d'étiquette avec couleur prend la couleur de la règle même s'il a sa propre `color`. Utilisez-le quand tous les Profiles ont une `color`. Les poids de tri ne changent pas.
 
 Filtrer par tag
+
+### Écrire une condition {#tag-conditions}
+
+Écrivez la condition dans le champ sous le nom de l'étiquette, ou dans `match` dans la section `[sws-tag]` du fichier de configuration.
+
+```
+Account(`*prod*`) && Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) && !Role(`*ReadOnly*`)
+```
+
+- `Account` est comparé au nom du compte. Exactement 12 chiffres sont comparés à l'ID du compte.
+- `Role` est comparé au nom du rôle.
+- Mettez chaque nom entre `` ` `` ou `"`. Séparez plusieurs noms par des virgules ; il suffit que l'un corresponde. `*` représente n'importe quel texte, et la casse est ignorée.
+- `&&` signifie et, `||` ou, `!` non. Les parenthèses regroupent les conditions.
+
+Les conditions s'appliquent après le script. Elles ajoutent seulement des étiquettes et n'en retirent aucune posée ailleurs. Les règles par défaut `admin`, `poweruser` et `readonly` utilisent aussi des conditions. Si vous avez modifié le script, l'étiquetage qu'il contient continue de fonctionner tel quel. Pour un choix qu'une condition ne peut pas exprimer, utilisez `arw.tag` dans le script.
 
 ## Le script {#script}
 

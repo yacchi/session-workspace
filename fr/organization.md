@@ -2,7 +2,7 @@
 
 Remplissez le formulaire pour créer `organization.json`. Vous n'avez pas besoin d'écrire du JSON.
 
-Ce que vous saisissez ne quitte pas ce navigateur. Cette page n'établit aucune connexion et n'enregistre rien. Si vous fermez la page, votre saisie est perdue.
+Ce que vous saisissez et les paramètres reçus de l'extension ne quittent pas ce navigateur et ne sont pas enregistrés. Ils sont perdus si vous fermez la page.
 
 ## 1. Commencer
 

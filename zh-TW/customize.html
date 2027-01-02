@@ -59,7 +59,7 @@
 <main class="page-customize">
 <h1 id="_1">自訂清單</h1>
 <h2 id="_2">標籤</h2>
-<p>標籤用來為設定檔分類，在您於設定頁的<strong>標籤</strong>下設定規則之前，標籤本身不會產生任何作用。擴充功能不會根據角色名稱或帳戶名稱推測標籤。</p>
+<p>標籤用來為設定檔分類，在您於設定頁的<strong>標籤</strong>下設定規則之前，標籤本身不會產生任何作用。只有下面的規則中寫有條件時，才會根據角色名稱或帳戶名稱加上標籤。</p>
 <h3 id="_3">撰寫標籤</h3>
 <ul>
 <li>在 INI 中，寫在 <code>sws_tags</code> 裡，以逗號分隔。標籤長度為 1 到 32 個字元，可使用小寫字母、數字、<code>.</code>、<code>_</code> 與 <code>-</code>，而且必須以字母或數字開頭。無效的標籤會被捨棄並顯示警告；最多保留 16 個。</li>
@@ -68,6 +68,7 @@
 <h3 id="tag-rules">標籤規則</h3>
 <p><strong>標籤</strong>區段是一張表。有規則的標籤依規則順序排在前面，其下是沒有規則的標籤，每個都有<strong>新增規則</strong>按鈕。<strong>設定檔</strong>欄是<a href="#effective-configuration">實際使用的設定</a>中帶有該標籤的設定檔數量。規則最多 32 條。一條規則包含：</p>
 <ul>
+<li><strong>附加條件</strong>（0.7.0 或更新版本）：自動為符合條件的角色加上標籤。留空則不自動加上。請參閱<a href="#tag-conditions">條件的寫法</a>。</li>
 <li><strong>列出方式</strong>：<strong>一律列出</strong>（預設）或<strong>僅在搜尋時列出</strong>。帶有「僅在搜尋時列出」標籤的設定檔，在您搜尋或選取該標籤之前不會出現在彈出式視窗中。</li>
 <li><strong>顏色</strong>：用於帶有該標籤、但自身沒有 <code>color</code> 的設定檔。</li>
 <li><strong>排序權重（sws_priority）</strong>：當彈出式視窗的排序選擇<strong>依 sws_priority 排序</strong>時，作為 <code>sws_priority</code>（−1000000 到 1000000）使用。</li>
@@ -77,6 +78,18 @@
 <p>在彈出式視窗中，每個有規則的標籤都會有一個按鈕。點選後只列出帶有該標籤的設定檔；再點一次則清除篩選。
 開啟 <strong>優先使用標籤顏色而非 Profile 的 color</strong>（<code>prefer_tag_color</code>）後，符合帶顏色規則的 Profile 即使自己有 <code>color</code>，也會使用規則的顏色。適用於所有 Profile 都寫了 <code>color</code> 的設定。排序權重不變。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/popup-tag.png" alt="依標籤篩選" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/popup-tag.png" alt="依標籤篩選" loading="lazy"></span></p>
+<h3 id="tag-conditions">條件的寫法</h3>
+<p>條件寫在標籤名稱下方的欄位，或寫在組態檔案 <code>[sws-tag]</code> 區段的 <code>match</code> 中。</p>
+<pre><code>Account(`*prod*`) &amp;&amp; Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) &amp;&amp; !Role(`*ReadOnly*`)
+</code></pre>
+<ul>
+<li><code>Account</code> 與帳戶名稱比較。如果剛好是 12 位數字，則與帳戶 ID 比較。</li>
+<li><code>Role</code> 與角色名稱比較。</li>
+<li>名稱用 <code>`</code> 或 <code>"</code> 括起來。以逗號分隔多個名稱時，符合其中任一個即可。<code>*</code> 代表任意文字，不區分大小寫。</li>
+<li><code>&amp;&amp;</code> 表示且，<code>||</code> 表示或，<code>!</code> 表示非。可以用括號分組。</li>
+</ul>
+<p>條件在指令碼之後生效，只會加上標籤，不會移除其他地方設定的標籤。預設的 <code>admin</code>、<code>poweruser</code> 與 <code>readonly</code> 規則也使用條件。如果您編輯過指令碼，其中原有的標籤處理會照常生效。條件無法表達的選擇，請在指令碼中使用 <code>arw.tag</code>。</p>
 <h2 id="script"><span id="the-script"></span>指令碼</h2>
 <p>所有來源都會經過同一個 JavaScript 指令碼，由它轉成設定檔，並決定名稱、顏色、標籤與篩選。系統已安裝預設指令碼，您不必去動它。如果想改動什麼，請在<strong>指令碼</strong>下編輯，並先按<strong>不儲存先試執行</strong>，在您真實的設定上預覽結果。</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/zh-TW/light/script.png" alt="指令碼及其試跑" loading="lazy"><img class="shot-dark" src="../assets/shots/zh-TW/dark/script.png" alt="指令碼及其試跑" loading="lazy"></span></p>

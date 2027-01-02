@@ -65,7 +65,7 @@
 <ol>
 <li><strong>Entrada.</strong> Quatro valores dizem à extensão onde procurar: a URL inicial do IAM Identity Center, a região dele, a conta dona do bucket e os nomes dos conjuntos de permissões usados pelos membros (separados por vírgulas; <code>*</code> corresponde a quaisquer caracteres; até 8). Você os distribui como <a href="setup-link.html">link de configuração</a>, como política gerenciada do Chrome ou como linhas no arquivo de configuração da AWS.</li>
 <li><strong>Bucket.</strong> A extensão lê <code>organization.json</code> do bucket <code>session-workspace-&lt;id da conta&gt;-&lt;região&gt;-an</code> dessa conta. Ela entra com o conjunto de permissões do próprio membro pelo IAM Identity Center e verifica se a conta é dona do bucket.</li>
-<li><strong>Documento.</strong> <code>organization.json</code> contém ajustes, regras de tags, provedores e um script. Cada ajuste é <code>recommended</code> (os membros podem alterá-lo) ou <code>fixed</code> (não podem).</li>
+<li><strong>Documento.</strong> <code>organization.json</code> contém ajustes, regras de tags, provedores e um script. Cada ajuste é <code>recommended</code> (os membros podem alterá-lo) ou <code>fixed</code> (não podem). O script é a exceção: ele só é executado depois que cada membro o adota no editor de scripts.</li>
 <li><strong>Uma confirmação.</strong> Antes de aplicar pela primeira vez um documento lido de um bucket, o membro confirma uma vez. Um documento entregue por política gerenciada do Chrome não precisa de confirmação.</li>
 </ol>
 <h2 id="gerar-os-valores">Gerar os valores</h2>
@@ -212,6 +212,12 @@ sws_s3_role_name = SessionWorkspaceReader
 <h2 id="member-view">O que os membros veem</h2>
 <p>Seja qual for a forma da entrada, o membro entra com o IAM Identity Center e a extensão lê o documento. Na primeira vez, ela lista os valores e o membro os aplica com uma confirmação. Os valores <strong>Fixed</strong> depois não podem ser alterados; os <strong>Recommended</strong> podem. Com a entrada em uma política gerenciada, os membros não digitam nada e não podem removê-la. Se o conjunto de permissões do membro não corresponder aos padrões, ou se nenhum documento for encontrado, a seção Organização da página de configurações informa.</p>
 <p>O ID da conta, a URL inicial e o conjunto de permissões acima são marcadores de posição.</p>
+<h3 id="editor-screens">Interação com a página de edição</h3>
+<p>A página <a href="organization.html">Criar as configurações da organização</a> pode pedir duas coisas à extensão a partir da versão 0.7.0. Nos dois casos, uma página da extensão é aberta e suas configurações não mudam.</p>
+<ul>
+<li><strong>Entregar suas configurações.</strong> Mostra primeiro tudo o que seria entregue à página e só entrega quando você clica no botão. O script, o arquivo de configuração que você escreveu, a lista de funções e os dados de login nunca são incluídos. A página usa o que recebe somente no seu navegador, sem enviar nem salvar.</li>
+<li><strong>Prévia do rascunho.</strong> Mostra como as cores e a exibição das suas próprias funções mudariam com o rascunho. A lista de funções não é entregue à página.</li>
+</ul>
 </main>
 </div>
 <footer>

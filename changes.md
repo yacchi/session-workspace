@@ -1,5 +1,12 @@
 # Changes
 
+## 0.7.0 (2027-01-02)
+
+- **You can now write a condition that attaches a tag, under Tags on the settings page.** For example, `` Account(`*prod*`) `` tags the roles in accounts whose name contains prod. No script is needed. See [Writing a condition](https://yacchi.github.io/session-workspace/customize.html#tag-conditions).
+- Organization settings can distribute tags with the same conditions. Members do not have to adopt a script.
+- The `admin`, `poweruser` and `readonly` tags now come from conditions on their rules under Tags, not from the default script. The update adds the condition to your existing rules once and keeps their colors and order. If you have edited the script, nothing changes. If you had deleted these rules, the tags are no longer attached; add the rules again if you want them.
+- **You can now make your organization's settings with a form on this site.** You can start from your own current settings, and preview the result without saving anything. Your settings go to the page only after you review them in the extension and press Hand over, and the page neither sends nor saves them. See [Make organization settings](https://yacchi.github.io/session-workspace/organization.html).
+
 ## 0.6.1 (2026-12-30)
 
 - **A setup link now opens Organization settings on the settings page, where you approve, review and apply.** It used to open a separate page. At first you see only where it connects and a short explanation. The permission sets and the bucket are under Details. Links you already handed out keep working.

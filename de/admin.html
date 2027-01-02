@@ -65,7 +65,7 @@
 <ol>
 <li><strong>Eintrag.</strong> Vier Werte sagen der Erweiterung, wo sie suchen soll: die Start-URL von IAM Identity Center, deren Region, das Konto, dem der Bucket gehört, und die Namen der Berechtigungssätze der Mitglieder (durch Kommas getrennt; <code>*</code> steht für beliebige Zeichen; bis zu 8). Sie verteilen sie als <a href="setup-link.html">Einrichtungslink</a>, als verwaltete Chrome-Richtlinie oder als Zeilen in der AWS-Konfigurationsdatei.</li>
 <li><strong>Bucket.</strong> Die Erweiterung liest <code>organization.json</code> aus dem Bucket <code>session-workspace-&lt;Konto-ID&gt;-&lt;Region&gt;-an</code> in diesem Konto. Sie meldet sich mit dem eigenen Berechtigungssatz des Mitglieds über IAM Identity Center an und prüft, dass das Konto den Bucket besitzt.</li>
-<li><strong>Dokument.</strong> <code>organization.json</code> enthält Einstellungen, Tag-Regeln, Provider und ein Skript. Jede Einstellung ist entweder <code>recommended</code> (Mitglieder dürfen sie ändern) oder <code>fixed</code> (Mitglieder dürfen sie nicht ändern).</li>
+<li><strong>Dokument.</strong> <code>organization.json</code> enthält Einstellungen, Tag-Regeln, Provider und ein Skript. Jede Einstellung ist entweder <code>recommended</code> (Mitglieder dürfen sie ändern) oder <code>fixed</code> (Mitglieder dürfen sie nicht ändern). Das Skript ist die Ausnahme: Es wird erst ausgeführt, wenn das jeweilige Mitglied es im Skripteditor übernimmt.</li>
 <li><strong>Eine Bestätigung.</strong> Bevor ein aus einem Bucket gelesenes Dokument zum ersten Mal angewendet wird, bestätigt das Mitglied einmal. Ein Dokument, das über die verwaltete Chrome-Richtlinie kommt, braucht keine Bestätigung.</li>
 </ol>
 <h2 id="werte-erzeugen">Werte erzeugen</h2>
@@ -212,6 +212,12 @@ sws_s3_role_name = SessionWorkspaceReader
 <h2 id="member-view">Was Mitglieder sehen</h2>
 <p>Gleich, wie der Eintrag ankommt: Das Mitglied meldet sich mit IAM Identity Center an, und die Erweiterung liest das Dokument. Beim ersten Mal listet sie die Werte auf, und das Mitglied wendet sie mit einer Bestätigung an. <strong>Fixed</strong>-Werte lassen sich danach nicht mehr ändern, <strong>Recommended</strong>-Werte schon. Steht der Eintrag in einer verwalteten Richtlinie, geben Mitglieder nichts ein und können ihn nicht entfernen. Passt der Berechtigungssatz nicht zu den Mustern oder wird kein Dokument gefunden, sagt das der Bereich „Organisation“ der Einstellungsseite.</p>
 <p>Konto-ID, Start-URL und Berechtigungssatz oben sind Platzhalter.</p>
+<h3 id="editor-screens">Zusammenspiel mit der Bearbeitungsseite</h3>
+<p>Die Seite <a href="organization.html">Organisationseinstellungen erstellen</a> kann die Erweiterung ab Version 0.7.0 um zwei Dinge bitten. In beiden Fällen öffnet sich eine Seite der Erweiterung, und Ihre Einstellungen ändern sich nicht.</p>
+<ul>
+<li><strong>Einstellungen übergeben.</strong> Zeigt zuerst alles an, was an die Seite gehen würde, und übergibt es erst, wenn Sie auf die Schaltfläche klicken. Skript, selbst geschriebene Konfigurationsdatei, Rollenliste und Anmeldedaten sind nie enthalten. Die Seite verwendet die Daten nur in Ihrem Browser und sendet oder speichert sie nicht.</li>
+<li><strong>Vorschau des Entwurfs.</strong> Zeigt, wie sich Farben und Anzeige Ihrer eigenen Rollen mit dem Entwurf ändern würden. Ihre Rollenliste wird nicht an die Seite übergeben.</li>
+</ul>
 </main>
 </div>
 <footer>

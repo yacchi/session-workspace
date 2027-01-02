@@ -8,7 +8,7 @@ Une organisation peut donner à tous ses membres la même configuration de dépa
 
 1. **Entrée.** Quatre valeurs indiquent à l'extension où chercher : l'URL de démarrage d'IAM Identity Center, sa région, le compte propriétaire du bucket et les noms des ensembles d'autorisations utilisés par les membres (séparés par des virgules ; `*` correspond à n'importe quels caractères ; 8 au maximum). Vous les distribuez sous forme de [lien de configuration](https://yacchi.github.io/session-workspace/fr/setup-link.html), de stratégie gérée Chrome ou de lignes dans le fichier de configuration AWS.
 2. **Bucket.** L'extension lit `organization.json` dans le bucket `session-workspace-<id du compte>-<région>-an` de ce compte. Elle se connecte avec l'ensemble d'autorisations du membre via IAM Identity Center et vérifie que le compte est bien propriétaire du bucket.
-3. **Document.** `organization.json` contient des paramètres, des règles d'étiquettes, des fournisseurs et un script. Chaque paramètre est soit `recommended` (les membres peuvent le modifier), soit `fixed` (ils ne le peuvent pas).
+3. **Document.** `organization.json` contient des paramètres, des règles d'étiquettes, des fournisseurs et un script. Chaque paramètre est soit `recommended` (les membres peuvent le modifier), soit `fixed` (ils ne le peuvent pas). Le script fait exception : il ne s'exécute pas tant que chaque membre ne l'a pas adopté dans l'éditeur de script.
 4. **Une confirmation.** Avant d'appliquer pour la première fois un document lu dans un bucket, le membre confirme une fois. Un document fourni par la stratégie gérée Chrome n'exige aucune confirmation.
 
 ## Générer les valeurs
@@ -198,3 +198,10 @@ Remplacez les identifiants et les UUID par les vôtres.
 Quelle que soit la façon dont l'entrée arrive, le membre se connecte avec IAM Identity Center et l'extension lit le document. La première fois, elle liste les valeurs et le membre les applique en confirmant une fois. Les valeurs **Fixed** ne peuvent ensuite plus être modifiées ; les valeurs **Recommended** le peuvent. Quand l'entrée est dans une stratégie gérée, les membres ne saisissent rien et ne peuvent pas la retirer. Si leur ensemble d'autorisations ne correspond pas aux motifs, ou si aucun document n'est trouvé, la section Organisation de la page des paramètres l'indique.
 
 L'ID de compte, l'URL de démarrage et l'ensemble d'autorisations ci-dessus sont des valeurs d'exemple.
+
+### Échanges avec la page d'édition {#editor-screens}
+
+La page [Créer les paramètres de l'organisation](https://yacchi.github.io/session-workspace/fr/organization.html) peut demander deux choses à l'extension, à partir de la version 0.7.0. Dans les deux cas, une page de l'extension s'ouvre et vos paramètres ne changent pas.
+
+- **Transmettre vos paramètres.** Affiche d'abord tout ce qui serait transmis à la page, et ne le transmet que lorsque vous cliquez sur le bouton. Le script, le fichier de configuration que vous avez écrit, la liste de vos rôles et vos informations de connexion ne sont jamais inclus. La page utilise ce qu'elle reçoit uniquement dans votre navigateur, sans l'envoyer ni l'enregistrer.
+- **Aperçu du brouillon.** Montre comment les couleurs et l'affichage de vos propres rôles changeraient avec le brouillon. La liste de vos rôles n'est pas transmise à la page.

@@ -58,6 +58,13 @@
 </aside>
 <main class="page-changes">
 <h1 id="changes">Changes</h1>
+<h2 id="070-2027-01-02">0.7.0 (2027-01-02)</h2>
+<ul>
+<li><strong>You can now write a condition that attaches a tag, under Tags on the settings page.</strong> For example, <code>Account(`*prod*`)</code> tags the roles in accounts whose name contains prod. No script is needed. See <a href="customize.html#tag-conditions">Writing a condition</a>.</li>
+<li>Organization settings can distribute tags with the same conditions. Members do not have to adopt a script.</li>
+<li>The <code>admin</code>, <code>poweruser</code> and <code>readonly</code> tags now come from conditions on their rules under Tags, not from the default script. The update adds the condition to your existing rules once and keeps their colors and order. If you have edited the script, nothing changes. If you had deleted these rules, the tags are no longer attached; add the rules again if you want them.</li>
+<li><strong>You can now make your organization's settings with a form on this site.</strong> You can start from your own current settings, and preview the result without saving anything. Your settings go to the page only after you review them in the extension and press Hand over, and the page neither sends nor saves them. See <a href="organization.html">Make organization settings</a>.</li>
+</ul>
 <h2 id="061-2026-12-30">0.6.1 (2026-12-30)</h2>
 <ul>
 <li><strong>A setup link now opens Organization settings on the settings page, where you approve, review and apply.</strong> It used to open a separate page. At first you see only where it connects and a short explanation. The permission sets and the bucket are under Details. Links you already handed out keep working.</li>

@@ -59,7 +59,7 @@
 <main class="page-customize">
 <h1 id="adapter-la-liste">Adapter la liste</h1>
 <h2 id="etiquettes">Étiquettes</h2>
-<p>Les étiquettes classent les profils. Une étiquette ne fait rien tant que vous n'avez pas configuré de règles sous <strong>Étiquettes</strong> dans la page des paramètres. L'extension ne déduit jamais d'étiquettes du nom d'un rôle ou d'un compte.</p>
+<p>Les étiquettes classent les profils. Une étiquette ne fait rien tant que vous n'avez pas configuré de règles sous <strong>Étiquettes</strong> dans la page des paramètres. Une étiquette ne vient du nom d'un rôle ou d'un compte que si une règle ci-dessous comporte une condition.</p>
 <h3 id="ecrire-des-etiquettes">Écrire des étiquettes</h3>
 <ul>
 <li>Dans l'INI, placez-les dans <code>sws_tags</code>, séparées par des virgules. Une étiquette compte de 1 à 32 lettres minuscules, chiffres, <code>.</code>, <code>_</code> et <code>-</code>, et commence par une lettre ou un chiffre. Une étiquette invalide est ignorée avec un avertissement ; 16 étiquettes au maximum sont conservées.</li>
@@ -68,6 +68,7 @@
 <h3 id="tag-rules">Règles d'étiquettes</h3>
 <p>La section <strong>Étiquettes</strong> est un seul tableau. Les étiquettes avec une règle viennent d'abord, dans l'ordre des règles. Dessous viennent les étiquettes sans règle, chacune avec un bouton <strong>Ajouter la règle</strong>. La colonne <strong>Profils</strong> compte les profils qui ont l'étiquette dans la <a href="#effective-configuration">configuration effective</a>. Il peut y avoir jusqu'à 32 règles. Une règle comprend :</p>
 <ul>
+<li><strong>Attribuer si</strong> (version 0.7.0 ou ultérieure) : attribue automatiquement l'étiquette aux rôles qui remplissent une condition. Vide : pas automatiquement. Voir <a href="#tag-conditions">Écrire une condition</a>.</li>
 <li><strong>Affichage</strong> : <strong>Toujours lister</strong> (valeur par défaut) ou <strong>Lister seulement lors d'une recherche</strong>. Un profil dont l'étiquette n'est listée que lors d'une recherche reste absent du pop-up tant que vous ne cherchez pas ou ne choisissez pas cette étiquette.</li>
 <li><strong>Couleur</strong> : pour un profil qui porte l'étiquette et n'a pas de <code>color</code> propre.</li>
 <li><strong>Poids de tri (sws_priority)</strong> : utilisé comme <code>sws_priority</code> (de −1000000 à 1000000) quand le pop-up est trié <strong>Par sws_priority</strong>.</li>
@@ -77,6 +78,18 @@
 <p>Dans le pop-up, chaque étiquette qui a une règle reçoit un bouton. Un clic ne liste que les profils qui portent cette étiquette ; un second clic retire le filtre.
 Si vous activez <strong>Privilégier la couleur de l'étiquette sur celle du Profile</strong> (<code>prefer_tag_color</code>), un Profile couvert par une règle d'étiquette avec couleur prend la couleur de la règle même s'il a sa propre <code>color</code>. Utilisez-le quand tous les Profiles ont une <code>color</code>. Les poids de tri ne changent pas.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/popup-tag.png" alt="Filtrer par tag" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/popup-tag.png" alt="Filtrer par tag" loading="lazy"></span></p>
+<h3 id="tag-conditions">Écrire une condition</h3>
+<p>Écrivez la condition dans le champ sous le nom de l'étiquette, ou dans <code>match</code> dans la section <code>[sws-tag]</code> du fichier de configuration.</p>
+<pre><code>Account(`*prod*`) &amp;&amp; Role(`*Admin*`)
+Account(`*prod*`, `111122223333`) &amp;&amp; !Role(`*ReadOnly*`)
+</code></pre>
+<ul>
+<li><code>Account</code> est comparé au nom du compte. Exactement 12 chiffres sont comparés à l'ID du compte.</li>
+<li><code>Role</code> est comparé au nom du rôle.</li>
+<li>Mettez chaque nom entre <code>`</code> ou <code>"</code>. Séparez plusieurs noms par des virgules ; il suffit que l'un corresponde. <code>*</code> représente n'importe quel texte, et la casse est ignorée.</li>
+<li><code>&amp;&amp;</code> signifie et, <code>||</code> ou, <code>!</code> non. Les parenthèses regroupent les conditions.</li>
+</ul>
+<p>Les conditions s'appliquent après le script. Elles ajoutent seulement des étiquettes et n'en retirent aucune posée ailleurs. Les règles par défaut <code>admin</code>, <code>poweruser</code> et <code>readonly</code> utilisent aussi des conditions. Si vous avez modifié le script, l'étiquetage qu'il contient continue de fonctionner tel quel. Pour un choix qu'une condition ne peut pas exprimer, utilisez <code>arw.tag</code> dans le script.</p>
 <h2 id="script"><span id="the-script"></span>Le script</h2>
 <p>Chaque source passe par un unique script JavaScript. Il la transforme en profils et décide de leurs noms, couleurs, étiquettes et du filtrage. Un script par défaut est installé, et vous n'avez jamais besoin d'y toucher. Pour changer quelque chose, modifiez-le sous <strong>Script</strong>, puis cliquez sur <strong>Essayer sans enregistrer</strong> pour voir d'abord le résultat sur votre vraie configuration.</p>
 <p><span class="shot"><img class="shot-light" src="../assets/shots/fr/light/script.png" alt="Le script et son essai" loading="lazy"><img class="shot-dark" src="../assets/shots/fr/dark/script.png" alt="Le script et son essai" loading="lazy"></span></p>

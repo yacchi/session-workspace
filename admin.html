@@ -63,7 +63,7 @@
 <ol>
 <li><strong>Entry.</strong> Four values tell the extension where to look: the IAM Identity Center start URL, its region, the account that owns the bucket, and the permission set names members use (comma-separated; <code>*</code> matches any characters; up to 8). You hand them out as a <a href="setup-link.html">setup link</a>, as a Chrome managed policy, or as lines in the AWS config file.</li>
 <li><strong>Bucket.</strong> The extension reads <code>organization.json</code> from the bucket <code>session-workspace-&lt;account id&gt;-&lt;region&gt;-an</code> in that account. It signs in with the member's own permission set through IAM Identity Center and expects the account to own the bucket.</li>
-<li><strong>Document.</strong> <code>organization.json</code> holds settings, tag rules, providers and a script. Each setting is either <code>recommended</code> (members can change it) or <code>fixed</code> (members cannot).</li>
+<li><strong>Document.</strong> <code>organization.json</code> holds settings, tag rules, providers and a script. Each setting is either <code>recommended</code> (members can change it) or <code>fixed</code> (members cannot). The script is the exception: it does not run until each member adopts it in the script editor.</li>
 <li><strong>One confirmation.</strong> Before a document read from a bucket is applied for the first time, the member is asked to confirm once. A document delivered whole through Chrome managed policy (<code>organizationDocument</code>) needs no confirmation.</li>
 </ol>
 <h2 id="generate-the-values">Generate the values</h2>
@@ -210,6 +210,12 @@ sws_s3_role_name = SessionWorkspaceReader
 <h2 id="member-view">What members see</h2>
 <p>However the entry arrives, the member signs in with IAM Identity Center and the extension reads the document. The first time, it lists the values and the member applies them with one confirmation. <strong>Fixed</strong> values then cannot be changed; <strong>Recommended</strong> ones can. With the entry in a managed policy, members enter nothing and cannot remove it. If the member's permission set does not match the patterns, or no document is found, the Organization section of the settings page says so.</p>
 <p>The account ID, start URL and permission set above are placeholders.</p>
+<h3 id="editor-screens">Working with the editor page</h3>
+<p>The <a href="organization.html">Make organization settings</a> page can ask version 0.7.0 or later of the extension for two things. Both open a page of the extension, and neither changes your settings.</p>
+<ul>
+<li><strong>Hand over your settings.</strong> Shows everything that would go to the page first, and hands it over only when you press the button. Your script, the config file you wrote, your list of roles and your sign-in are never included. The page uses what it receives only in your browser, and does not send or save it.</li>
+<li><strong>Preview of the draft.</strong> Shows how the colors and listing of your own roles would change with the draft. Your list of roles is not given to the page.</li>
+</ul>
 </main>
 </div>
 <footer>

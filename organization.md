@@ -2,7 +2,7 @@
 
 Make `organization.json` by filling in the form. You do not need to write JSON.
 
-What you enter does not leave this browser. This page makes no connections and saves nothing. Closing the page discards what you entered.
+What you enter, and any settings received from the extension, never leave this browser and are not saved. Closing the page discards them.
 
 ## 1. Start
 

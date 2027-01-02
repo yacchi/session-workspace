@@ -8,7 +8,7 @@ Una organización puede dar a todos los miembros la misma configuración inicial
 
 1. **Entrada.** Cuatro valores indican a la extensión dónde buscar: la URL de inicio de IAM Identity Center, su región, la cuenta propietaria del bucket y los nombres de los conjuntos de permisos que usan los miembros (separados por comas; `*` coincide con cualquier carácter; hasta 8). Se reparten como [enlace de configuración](https://yacchi.github.io/session-workspace/es/setup-link.html), como política administrada de Chrome o como líneas del archivo de configuración de AWS.
 2. **Bucket.** La extensión lee `organization.json` del bucket `session-workspace-<id de cuenta>-<región>-an` de esa cuenta. Inicia sesión con el conjunto de permisos del propio miembro a través de IAM Identity Center y comprueba que la cuenta es la propietaria del bucket.
-3. **Documento.** `organization.json` contiene ajustes, reglas de etiquetas, proveedores y un script. Cada ajuste es `recommended` (los miembros pueden cambiarlo) o `fixed` (no pueden).
+3. **Documento.** `organization.json` contiene ajustes, reglas de etiquetas, proveedores y un script. Cada ajuste es `recommended` (los miembros pueden cambiarlo) o `fixed` (no pueden). El script es la excepción: no se ejecuta hasta que cada miembro lo adopta en el editor de scripts.
 4. **Una confirmación.** Antes de aplicar por primera vez un documento leído de un bucket, se pide al miembro que confirme una vez. Un documento entregado por política administrada de Chrome no necesita confirmación.
 
 ## Generar los valores
@@ -198,3 +198,10 @@ Sustituya los identificadores y los UUID por los suyos.
 Sea cual sea la forma de la entrada, el miembro inicia sesión con IAM Identity Center y la extensión lee el documento. La primera vez muestra los valores y el miembro los aplica con una confirmación. Los valores **Fixed** ya no se pueden cambiar; los **Recommended** sí. Si la entrada está en una política administrada, los miembros no introducen nada y no pueden quitarla. Si el conjunto de permisos del miembro no coincide con los patrones, o no se encuentra ningún documento, la sección Organización de la página de ajustes lo indica.
 
 El ID de cuenta, la URL de inicio y el conjunto de permisos de arriba son marcadores de posición.
+
+### Interacción con la página de edición {#editor-screens}
+
+La página [Crear los ajustes de la organización](https://yacchi.github.io/session-workspace/es/organization.html) puede pedir dos cosas a la extensión a partir de la versión 0.7.0. En ambos casos se abre una página de la extensión y sus ajustes no cambian.
+
+- **Entregar tus ajustes.** Muestra primero todo lo que se entregaría a la página y solo lo entrega cuando pulsa el botón. Nunca incluye el script, el archivo de configuración que haya escrito, la lista de roles ni los datos de inicio de sesión. La página usa lo que recibe solo en su navegador, sin enviarlo ni guardarlo.
+- **Vista previa del borrador.** Muestra cómo cambiarían los colores y la visualización de sus propios roles con el borrador. La lista de roles no se entrega a la página.
